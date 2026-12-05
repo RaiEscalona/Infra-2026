@@ -1,0 +1,189 @@
+{
+  "categoria": "base",
+  "actualizado": "2026-12-05",
+  "crs": "EPSG:4326",
+  "capas": [
+    {
+      "id": "edificios",
+      "nombre": "Edificios 3D (Overture + altura estimada)",
+      "archivo_web": "data/base/web/buildings.pmtiles",
+      "source_layer": "buildings",
+      "tipo_geom": "polygon",
+      "zoom": [
+        13,
+        16
+      ],
+      "campo_extrusion": "height",
+      "campo_base": "min_height",
+      "campo_colorear": "height_src",
+      "valores_colorear": [
+        "overture",
+        "pisos",
+        "censo_deptos",
+        "ghsl_censo",
+        "ghsl",
+        "defecto"
+      ],
+      "unidades": "m",
+      "cobertura": "Gran Santiago, Gran Valparaíso y Gran Concepción",
+      "nota": "height_src: overture/pisos = altura real (OSM); el resto es estimado (ver CATALOGO.md)",
+      "tamano_mb": 118
+    },
+    {
+      "id": "edificios_chile",
+      "nombre": "Edificios 3D de Chile (país)",
+      "archivo_web": "data/base/web/buildings_chile.pmtiles",
+      "source_layer": "buildings",
+      "tipo_geom": "polygon",
+      "zoom": [
+        13,
+        16
+      ],
+      "campo_extrusion": "height",
+      "campo_base": "min_height",
+      "campo_colorear": "height_src",
+      "valores_colorear": [
+        "overture",
+        "pisos",
+        "censo_deptos",
+        "ghsl_censo",
+        "ghsl",
+        "defecto"
+      ],
+      "unidades": "m",
+      "cobertura": "Chile continental (16 regiones; R12, R14 y RM fuera del Gran Santiago, parciales)",
+      "nota": "height_src: overture/pisos = altura real (OSM); el resto es estimado (ver CATALOGO.md)",
+      "tamano_mb": 663
+    },
+    {
+      "id": "vialidad",
+      "nombre": "Calles y ferrocarril/metro (Overture transportation)",
+      "archivo_web": "data/base/web/roads.pmtiles",
+      "source_layer": [
+        "roads",
+        "rail"
+      ],
+      "tipo_geom": "line",
+      "zoom": [
+        5,
+        15
+      ],
+      "campo_colorear": "class",
+      "valores_colorear_roads": [
+        "motorway",
+        "trunk",
+        "primary",
+        "secondary",
+        "tertiary",
+        "residential",
+        "living_street",
+        "unclassified",
+        "service",
+        "footway",
+        "cycleway",
+        "path",
+        "pedestrian",
+        "steps",
+        "track",
+        "unknown"
+      ],
+      "valores_colorear_rail": [
+        "subway",
+        "standard_gauge",
+        "light_rail",
+        "tram",
+        "funicular",
+        "monorail",
+        "unknown"
+      ],
+      "campo_etiqueta": "name",
+      "unidades": null,
+      "cobertura": "Chile (clases principales + rieles); Gran Santiago con todas las clases",
+      "tamano_mb": 113
+    },
+    {
+      "id": "limites",
+      "nombre": "Límites administrativos y manzanas Censo 2024 (INE)",
+      "archivo_web": "data/base/web/limites.pmtiles",
+      "source_layer": [
+        "regiones",
+        "provincias",
+        "comunas",
+        "limite_urbano",
+        "manzanas"
+      ],
+      "tipo_geom": "polygon",
+      "zoom": [
+        3,
+        14
+      ],
+      "campo_clave": {
+        "regiones": "cod_region",
+        "provincias": "cod_provincia",
+        "comunas": "cut",
+        "manzanas": "manzent"
+      },
+      "campo_colorear": "dens_hab_ha",
+      "unidades": "hab/ha (manzanas)",
+      "cobertura": "Chile (regiones, provincias, comunas); manzanas de RM, Valparaíso y Biobío",
+      "zoom_por_capa": {
+        "regiones": [
+          3,
+          12
+        ],
+        "provincias": [
+          3,
+          12
+        ],
+        "comunas": [
+          3,
+          12
+        ],
+        "limite_urbano": [
+          3,
+          12
+        ],
+        "manzanas": [
+          11,
+          14
+        ]
+      },
+      "campos_manzanas": [
+        "manzent",
+        "cut",
+        "n_per",
+        "n_viv",
+        "dens_hab_ha"
+      ],
+      "tamano_mb": 46
+    },
+    {
+      "id": "terreno",
+      "nombre": "Relieve (AWS Terrain Tiles, Terrarium)",
+      "archivo_web": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
+      "tipo_geom": "raster-dem",
+      "encoding": "terrarium",
+      "tileSize": 256,
+      "zoom": [
+        0,
+        15
+      ],
+      "unidades": "m",
+      "cobertura": "Global (Chile verificado)"
+    }
+  ],
+  "satelite_recomendado": [
+    {
+      "nombre": "Sentinel-2 cloudless 2024 (EOX)",
+      "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg",
+      "licencia": "CC BY-NC-SA 4.0",
+      "atribucion": "Sentinel-2 cloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)"
+    },
+    {
+      "nombre": "Esri World Imagery",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      "licencia": "Términos Esri (atribución obligatoria)",
+      "atribucion": "Esri, Maxar, Earthstar Geographics"
+    }
+  ]
+}

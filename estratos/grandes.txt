@@ -1,3 +1,17 @@
+data/base/edificios_chile.parquet
+data/base/edificios_concepcion.parquet
+data/base/edificios_santiago.parquet
+data/base/edificios_valparaiso.parquet
+data/base/limites_comunas.parquet
+data/base/limites_limite_urbano.parquet
+data/base/limites_provincias.parquet
+data/base/limites_regiones.parquet
+data/base/manzanas_censo2024.parquet
+data/base/vialidad_chile.parquet
+data/base/vialidad_santiago.parquet
+data/base/web/buildings_chile.pmtiles
+data/base/web/buildings.pmtiles
+data/base/web/roads.pmtiles
 data/social/censo/censo2024_manzanas_chile.parquet
 data/social/censo/censo2024_manzanas_rm.parquet
 data/social/servicios/overture_places_chile.parquet
