@@ -1,0 +1,124 @@
+{
+ "fuente": "data/territorio/raw/dga_derechos/Derechos_Concedidos_XIII_Region.xls",
+ "bbox": {
+  "lon": [
+   -70.95,
+   -70.35
+  ],
+  "lat": [
+   -33.75,
+   -33.15
+  ]
+ },
+ "filas_planilla_RM": 11875,
+ "subterraneos": {
+  "total_RM": 9036,
+  "con_coordenadas": 6897,
+  "en_bbox": 3026,
+  "en_bbox_con_caudal_ls": 3026,
+  "en_bbox_sin_caudal_convertible": 0,
+  "caudal_total_ls": 57142.7,
+  "caudal_total_m3s": 57.143,
+  "caudal_total_ls_solo_permanentes": 57103.2,
+  "por_uso": {
+   "sin dato": 1053,
+   "Riego": 909,
+   "Otros Usos": 615,
+   "Bebida/Uso Domestico/Saneamiento": 394,
+   "Uso Industrial": 48,
+   "Uso Minero": 6,
+   "Uso Medicinal": 1
+  },
+  "por_ejercicio": {
+   "Permanente y Continuo": 2821,
+   "Perm. y Cont. y Provisionales": 184,
+   "Permanente y Discontinuo": 11,
+   "Permanente y Alternado": 6,
+   "Eventual y Continuo": 3,
+   "Perm. y Disc. y Provisionales": 1
+  },
+  "caudal_ls_por_comuna": {
+   "Colina": 9474.9,
+   "Maipu": 8015.9,
+   "Lampa": 6568.2,
+   "Pudahuel": 4053.2,
+   "San Bernardo": 2446.5,
+   "Peñaflor": 2099.0,
+   "Quilicura": 2083.3,
+   "Huechuraba": 1916.0,
+   "Buin": 1790.2,
+   "Lo Barnechea": 1720.0,
+   "Talagante": 1604.8,
+   "Renca": 1493.2,
+   "Las Condes": 1477.5,
+   "Calera de Tango": 1419.3,
+   "Til-Til": 1410.0,
+   "Cerrillos": 1400.0,
+   "Isla de Maipo": 1248.5,
+   "Vitacura": 1170.7,
+   "Padre Hurtado": 760.8,
+   "Pirque": 674.7,
+   "La Pintana": 659.0,
+   "Estacion Central": 491.3,
+   "Conchali": 410.4,
+   "Lo Espejo": 382.0,
+   "Cerro Navia": 378.1,
+   "Pedro Aguirre Cerda": 314.0,
+   "La Cisterna": 237.5,
+   "Independencia": 185.0,
+   "Puente Alto": 181.9,
+   "Quinta Normal": 172.5,
+   "San Joaquin": 172.1,
+   "San Jose de Maipo": 150.4,
+   "Santiago": 131.3,
+   "Macul": 130.0,
+   "Lo Prado": 97.5,
+   "Peñalolen": 57.8,
+   "El Monte": 56.7,
+   "Providencia": 45.1,
+   "Ñuñoa": 16.5,
+   "La Reina": 13.0,
+   "Paine": 8.5,
+   "San Miguel": 8.0,
+   "Melipilla": 5.2,
+   "La Granja": 5.0,
+   "La Florida": 2.9,
+   "Recoleta": 2.8,
+   "sin dato": 1.3
+  },
+  "expedientes_unicos_en_bbox": 2786,
+  "con_datum_asumido": 75
+ },
+ "superficiales": {
+  "total_RM": 2819,
+  "con_coordenadas": 1059,
+  "en_bbox": 513,
+  "caudal_total_ls_en_bbox": 196067.5
+ },
+ "naturaleza_sin_dato": 20,
+ "conversion_caudal_a_ls": {
+  "Lt/s": 1.0,
+  "Lt/min": 0.016666666666666666,
+  "Lt/h": 0.0002777777777777778,
+  "m3/s": 1000.0,
+  "m3/min": 16.666666666666668,
+  "m3/h": 0.2777777777777778,
+  "m3/dia": 0.011574074074074073,
+  "m3/mes": 0.0003802570537683474,
+  "m3/año": 3.168808781402895e-05,
+  "Mm3/año": 31.68808781402895
+ },
+ "crs": {
+  "1956": "PSAD56 UTM19S EPSG:24879",
+  "1969": "SAD69 UTM19S EPSG:29189",
+  "1984": "WGS84 UTM19S EPSG:32719",
+  "vacio": "asumido PSAD56 EPSG:24879"
+ },
+ "notas": [
+  "Cada fila de la planilla es un punto de captación; un expediente puede repetirse (varios puntos o solicitudes).",
+  "caudal_ls es el caudal medio anual concedido (no el extraído real); suma de derechos, no de uso efectivo.",
+  "Unidades Acciones/Regadores/%/Partes no son convertibles a l/s: caudal_ls null, se guarda caudal_orig y unidad_orig.",
+  "anio = año de la fecha de resolución/envío al juez/inscripción CBR.",
+  "acuifero = columna Fuente (sector hidrogeológico de aprovechamiento común, ej. Santiago Central); a veces dice solo \"Acuífero\" o viene vacía."
+ ]
+}
