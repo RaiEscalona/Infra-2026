@@ -3,7 +3,7 @@
 **Pregunta:** ¿cuánto material pesa lo construido aquí, cuántos áridos sacados de pozos y ríos guarda, cuánto CO₂ trajo consigo y de dónde sale?
 Estratos: **suelo** (áridos, pozos, origen) y **ciudad** (stock construido, carbono incorporado).
 
-**Frase para el guion:** "Esta torre de 24 pisos se come una montaña de áridos del Maipo, ahí al lado en fantasma, y de esos pozos llegan los arcos verdes. Si baja a 8 pisos, la montaña se encoge a un tercio."
+**Frase para el guion:** "Esta torre de 24 pisos se come una montaña de áridos del Maipo, ahí al lado en fantasma (al sur, hacia la cámara habitual), y de esos pozos llegan los arcos verdes. Si baja a 8 pisos, la montaña se encoge a un tercio."
 
 ## Método
 1. **Stock construido** (`scripts/sim/materia/procesar.py`, DuckDB espacial): por cada uno de los 1,29 millones de edificios de
@@ -32,15 +32,18 @@ Estratos: **suelo** (áridos, pozos, origen) y **ciudad** (stock construido, car
 - Zoom ciudad: columnas verdes de 500 m cuya altura es la masa construida de la celda.
 - Zoom barrio: cada edificio coloreado por toneladas de material por m² de suelo (verde oscuro → blanco cálido).
 - Pozos de áridos (verde), caliza/cemento (blanco), plantas de hormigón, rellenos (ocre) y relaves (naranja roca) con halo.
-- Selección: arcos 3D animados (extrusiones por tramo con un pulso de luz que viaja del pozo al destino; grosor ∝ toneladas)
-  y, en un proyecto, "su montaña" fantasma junto a él. Panel con barras por material y tabla A vs B.
+- Selección: cada flujo es una línea en el suelo con halo difuso y un pulso de luz animado (line-gradient sobre line-progress) que viaja
+  del pozo al destino, más una cinta 3D en arco hecha de tramos de ~10 m (sin escalones) con el mismo pulso; grosor ∝ toneladas.
+  En un proyecto, "su montaña" fantasma (cono de árido, opacidad 0,8) junto a él, con halo en la base para que se lea entre edificios.
+  Panel con barras por material y tabla A vs B.
 
 ## Limitaciones
 - Alturas mayormente estimadas (GHSL/censo): la superficie construida total parece alta; las cifras son orden de magnitud.
 - RASMI no tiene celda chilena (Chile cae en LAM-M y la mayoría de sus valores son imputados de regiones vecinas).
 - Albañilería vs hormigón por número de pisos es una regla simple; edificios de 3–4 pisos de hormigón quedan subestimados.
 - Faltan los pozos de áridos de cauce sin mapear en OSM y los permisos municipales/DOH de extracción (no abiertos).
-- El banco de pruebas `demo.html` existe porque el núcleo aún no monta `src/sim/*`; no es parte del visor.
+- `demo.html` es un banco de pruebas aislado (de antes de que el núcleo montara `src/sim/*`); la verificación vigente es en el visor real:
+  `npx vite --config ../scripts/sim/materia/vite.sinhmr.ts --port 5195` y `node scripts/sim/materia/capturas.mjs` (escenas A, B, comuna).
 
 ## Referencias
 Ver `ciencia.refs` en `index.ts` (RASMI doi:10.1038/s41597-024-03190-7; Heeren & Fishman 2019 doi:10.1038/s41597-019-0021-x;
