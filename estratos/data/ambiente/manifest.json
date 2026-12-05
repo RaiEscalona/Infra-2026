@@ -4,6 +4,33 @@
  "clave_territorial": "cut (string 5 dígitos)",
  "capas": [
   {
+   "id": "sat_ndvi_s2",
+   "nombre": "NDVI Sentinel-2 10 m (mosaico mediana nov-2026, Gran Santiago)",
+   "archivo_web": "data/ambiente/web/sat_ndvi_s2.pmtiles",
+   "png": "data/ambiente/web/sat_ndvi_s2.png",
+   "tipo_geom": "raster",
+   "campo_color": "rgba (RdYlGn, -0.1..0.8)",
+   "unidades": "NDVI",
+   "coordinates": [
+    [
+     -70.857518,
+     -33.294655
+    ],
+    [
+     -70.444057,
+     -33.294655
+    ],
+    [
+     -70.444057,
+     -33.655368
+    ],
+    [
+     -70.857518,
+     -33.655368
+    ]
+   ]
+  },
+  {
    "id": "sat_lst_verano",
    "nombre": "Temperatura superficial Landsat 8/9 30 m (mediana verano 2025-26)",
    "archivo_web": "data/ambiente/web/sat_lst_verano.pmtiles",

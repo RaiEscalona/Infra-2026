@@ -1,3 +1,4 @@
+data/ambiente/sat_ndvi_s2_2026-11.tif
 data/base/edificios_chile.parquet
 data/base/edificios_concepcion.parquet
 data/base/edificios_santiago.parquet
