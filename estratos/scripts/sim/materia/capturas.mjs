@@ -28,7 +28,7 @@ try {
     if (e === 'A' || e === 'B') {
       if (e === 'B') await page.evaluate((s) => window.__visor.sims.sondear(s), proy('A'));
       await page.evaluate((s) => window.__visor.sims.sondear(s), proy(e));
-      await page.evaluate(() => window.__visor.map.jumpTo({ center: [-70.6066, -33.4262], zoom: 16.1, pitch: 64, bearing: -20 }));
+      await page.evaluate(() => window.__visor.map.jumpTo({ center: [-70.6088, -33.4262], zoom: 16.0, pitch: 62, bearing: -15 }));
     } else if (e === 'B-arcos') {
       await page.evaluate(() => window.__visor.map.jumpTo({ center: [-70.598, -33.438], zoom: 13.4, pitch: 62, bearing: -40 }));
     } else {
@@ -36,6 +36,7 @@ try {
       await page.evaluate(() => window.__visor.map.jumpTo({ center: [-70.66, -33.475], zoom: 10.9, pitch: 60, bearing: -15 }));
     }
     await idle(40000); await shot(e);
+    if (e === 'B') { await page.waitForTimeout(100); await page.screenshot({ path: `${OUT}/sim-materia-B-pulso2.png` }); console.log('captura pulso2'); }
   }
 } catch (e) { console.error('FALLO', e); await page.screenshot({ path: `${OUT}/sim-materia-error.png` }); }
 console.log(errores.slice(0, 12).join('\n'));

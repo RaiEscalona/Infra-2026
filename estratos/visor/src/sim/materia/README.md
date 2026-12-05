@@ -3,7 +3,7 @@
 **Pregunta:** ¿cuánto material pesa lo construido aquí, cuántos áridos sacados de pozos y ríos guarda, cuánto CO₂ trajo consigo y de dónde sale?
 Estratos: **suelo** (áridos, pozos, origen) y **ciudad** (stock construido, carbono incorporado).
 
-**Frase para el guion:** "Esta torre de 24 pisos se come una montaña de áridos del Maipo, ahí al lado en fantasma (al sur, hacia la cámara habitual), y de esos pozos llegan los arcos verdes. Si baja a 8 pisos, la montaña se encoge a un tercio."
+**Frase para el guion:** "Esta torre de 24 pisos se come una montaña de áridos del Maipo, ahí al lado en fantasma, y de esos pozos llegan los arcos verdes. Si baja a 8 pisos, la montaña se encoge a un tercio."
 
 ## Método
 1. **Stock construido** (`scripts/sim/materia/procesar.py`, DuckDB espacial): por cada uno de los 1,29 millones de edificios de
@@ -34,7 +34,9 @@ Estratos: **suelo** (áridos, pozos, origen) y **ciudad** (stock construido, car
 - Pozos de áridos (verde), caliza/cemento (blanco), plantas de hormigón, rellenos (ocre) y relaves (naranja roca) con halo.
 - Selección: cada flujo es una línea en el suelo con halo difuso y un pulso de luz animado (line-gradient sobre line-progress) que viaja
   del pozo al destino, más una cinta 3D en arco hecha de tramos de ~10 m (sin escalones) con el mismo pulso; grosor ∝ toneladas.
-  En un proyecto, "su montaña" fantasma (cono de árido, opacidad 0,8) junto a él, con halo en la base para que se lea entre edificios.
+  La cinta 3D solo aparece a escala ciudad (zoom ≤ 14,5 y sin proyecto); con un proyecto queda solo la línea con pulso en el suelo.
+  En un proyecto, "su montaña" fantasma (cono de árido, opacidad 0,8) al oeste, lejos del pilar, con halo en la base. Si mide menos de
+  ~60 m se dibuja exagerada (×2 a ×4 en radio y alto) y la etiqueta lo dice ("dibujada ×k para verla"); las cifras son las reales.
   Panel con barras por material y tabla A vs B.
 
 ## Limitaciones

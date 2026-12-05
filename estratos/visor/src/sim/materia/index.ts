@@ -50,7 +50,7 @@ const TIPO_FUENTE: Record<string, { nombre: string; color: string }> = {
 
 const st = {
   mi: null as MI | null, com: {} as Record<string, Com>, grilla: EMPTY, fuentes: EMPTY,
-  activo: false, raf: 0, fase: 0, ultimo: 0, prevEdif: null as string | null,
+  activo: false, cinta: true, raf: 0, fase: 0, ultimo: 0, prevEdif: null as string | null,
   variantes: {} as Partial<Record<'A' | 'B', CalcProyecto>>,
 };
 
@@ -123,16 +123,20 @@ function arcos(flujos: Flujo[]): { tramos: FC; suelo: FC } {
       tramos.push({ type: 'Feature', properties: { s: i / N, b: Math.max(0, zm - dz - grosor / 2), h: zm + dz + grosor / 2, tipo: f.tipo },
         geometry: { type: 'Polygon', coordinates: [ring] } });
     }
-    suelo.push({ type: 'Feature', properties: { w: 2 + 6 * w, tipo: f.tipo }, geometry: { type: 'LineString', coordinates: pts } });
+    suelo.push({ type: 'Feature', properties: { w: 3.5 + 7 * w, tipo: f.tipo }, geometry: { type: 'LineString', coordinates: pts } });
   }
   return { tramos: { type: 'FeatureCollection', features: tramos }, suelo: { type: 'FeatureCollection', features: suelo } };
 }
 
 /** «Su montaña»: cono de árido suelto (ángulo de reposo) junto al proyecto, como discos apilados. */
-function montana(centro: Pos, offsetM: number, vol: number): { fc: FC; r: number; h: number } {
+function montana(centro: Pos, offsetM: number, vol: number): { fc: FC; r: number; h: number; k: number } {
   const tan = Math.tan((ANG_REPOSO * Math.PI) / 180);
-  const r = Math.cbrt((3 * vol) / (Math.PI * tan)), h = r * tan;
-  const c = turf.destination(centro, (offsetM + r + 45) / 1000, 180).geometry.coordinates as Pos;
+  const r0 = Math.cbrt((3 * vol) / (Math.PI * tan)), h0 = r0 * tan;
+  // Exageración solo visual (se declara en la etiqueta): que la montaña alcance ~60 m de alto y se lea entre edificios.
+  const k = Math.min(4, Math.max(1, Math.ceil(60 / Math.max(1, h0))));
+  const r = r0 * k, h = h0 * k;
+  // Al oeste del proyecto, separada del pilar de luz del núcleo.
+  const c = turf.destination(centro, (offsetM + r + 60) / 1000, 270).geometry.coordinates as Pos;
   const n = 16, feats: any[] = [];
   for (let k = 0; k < n; k++) {
     const rk = r * (1 - k / n); // cono por capas
@@ -140,7 +144,7 @@ function montana(centro: Pos, offsetM: number, vol: number): { fc: FC; r: number
     feats.push({ ...turf.circle(c, rk / 1000, { steps: 40 }), properties: { b: (h * k) / n, h: (h * (k + 1)) / n, k } });
   }
   feats.push({ type: 'Feature', properties: { etiqueta: '' }, geometry: { type: 'Point', coordinates: c } });
-  return { fc: { type: 'FeatureCollection', features: feats }, r, h };
+  return { fc: { type: 'FeatureCollection', features: feats }, r: r0, h: h0, k };
 }
 
 // ------------------------------------------------------------------ cálculos
@@ -199,7 +203,7 @@ function dibujarFlujos(map: MLMap, destino: Pos, tAridos: number, extra: Flujo[]
 
 function anim(map: MLMap) {
   cancelAnimationFrame(st.raf);
-  const BASE = '#3f6212', BRILLO = '#ffffff';
+  const BASE = '#84cc16', BRILLO = '#ffffff'; const LINEA = '#a3e635';
   const loop = (t: number) => {
     if (!st.activo) return;
     st.raf = requestAnimationFrame(loop);
@@ -213,8 +217,9 @@ function anim(map: MLMap) {
     // Pulso en el suelo: cola difusa detrás de la cabeza brillante (line-progress va de 0 en el pozo a 1 en el destino).
     const st0: [number, string][] = [[0, BASE]];
     const a = f - 0.18, b = f - 0.04, c = f, e = f + 0.015;
-    for (const [x, col] of [[a, '#4d7c0f'], [b, '#a3e635'], [c, BRILLO], [e, BASE]] as [number, string][]) if (x > st0[st0.length - 1][0] + 1e-4 && x < 1) st0.push([x, col]);
-    st0.push([1, BASE]);
+    const st0b: [number, string][] = [[0, LINEA]]; st0.length = 0; st0.push(...st0b);
+    for (const [x, col] of [[a, LINEA], [b, '#ecfccb'], [c, BRILLO], [e, LINEA]] as [number, string][]) if (x > st0[st0.length - 1][0] + 1e-4 && x < 1) st0.push([x, col]);
+    st0.push([1, LINEA]);
     map.setPaintProperty(S + 'arcos-suelo', 'line-gradient', ['interpolate', ['linear'], ['line-progress'], ...st0.flat()] as any);
   };
   st.raf = requestAnimationFrame(loop);
@@ -296,11 +301,11 @@ const modulo: ModuloSim = {
       paint: { 'text-color': '#ecfccb', 'text-halo-color': '#0a0910', 'text-halo-width': 1.4 } } as any, before('anchor-overlay'));
     // Línea en el suelo: halo ancho y difuso + núcleo con pulso animado (line-gradient).
     map.addLayer({ id: S + 'arcos-halo', type: 'line', source: S + 'arcos-suelo', layout: { ...hid, 'line-cap': 'round' },
-      paint: { 'line-color': '#84cc16', 'line-width': ['*', ['get', 'w'], 4], 'line-blur': ['*', ['get', 'w'], 3], 'line-opacity': 0.35 } } as any, before('anchor-overlay'));
+      paint: { 'line-color': '#84cc16', 'line-width': ['*', ['get', 'w'], 4], 'line-blur': ['*', ['get', 'w'], 3], 'line-opacity': 0.55 } } as any, before('anchor-overlay'));
     map.addLayer({ id: S + 'arcos-suelo', type: 'line', source: S + 'arcos-suelo', layout: { ...hid, 'line-cap': 'round' },
       paint: { 'line-width': ['get', 'w'], 'line-blur': 1.2, 'line-opacity': 0.95,
         'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, '#3f6212', 1, '#a3e635'] } } as any, before('anchor-overlay'));
-    map.addLayer({ id: S + 'arcos', type: 'fill-extrusion', source: S + 'arcos', layout: hid,
+    map.addLayer({ id: S + 'arcos', type: 'fill-extrusion', source: S + 'arcos', maxzoom: 14.5, layout: hid,
       paint: { 'fill-extrusion-color': '#84cc16', 'fill-extrusion-base': ['get', 'b'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.92,
         'fill-extrusion-vertical-gradient': false } } as any, before('anchor-overlay'));
     map.addLayer({ id: S + 'origenes', type: 'symbol', source: S + 'origenes', layout: { ...hid,
@@ -319,7 +324,7 @@ const modulo: ModuloSim = {
 
   activar(ctx: Contexto, on: boolean) {
     const map = ctx.map; st.activo = on;
-    for (const id of CAPAS) if (map.getLayer(S + id)) map.setLayoutProperty(S + id, 'visibility', on ? 'visible' : 'none');
+    for (const id of CAPAS) if (map.getLayer(S + id)) map.setLayoutProperty(S + id, 'visibility', on && !(id === 'arcos' && st.cinta === false) ? 'visible' : 'none');
     // Una capa protagonista: los edificios del núcleo ceden su lugar a los coloreados por masa.
     if (map.getLayer('edificios')) {
       if (on) { st.prevEdif = (map.getLayoutProperty('edificios', 'visibility') as string) ?? 'visible'; map.setLayoutProperty('edificios', 'visibility', 'none'); }
@@ -333,6 +338,9 @@ const modulo: ModuloSim = {
     const map = ctx.map; const out: Lectura[] = [];
     const RAS = 'RASMI (Fishman et al. 2024) × Overture';
     set(map, 'montana', EMPTY);
+    // Con un proyecto seleccionado solo queda la línea con pulso en el suelo; la cinta 3D es para la escala ciudad.
+    st.cinta = !(sel.tipo === 'proyecto' && sel.proyecto);
+    if (map.getLayer(S + 'arcos')) map.setLayoutProperty(S + 'arcos', 'visibility', st.activo && st.cinta ? 'visible' : 'none');
     if (sel.tipo === 'proyecto' && sel.proyecto) {
       const c = calcProyecto(sel.proyecto); st.variantes[c.variante] = c;
       const cen = turf.centroid(sel.proyecto.poligono).geometry.coordinates as Pos;
@@ -341,7 +349,7 @@ const modulo: ModuloSim = {
       const cem = cercanas(cen, ['caliza', 'cemento'], 1).map((f) => ({ desde: f.pos, hasta: cen, t: c.aridos[1] * 0.25, tipo: 'caliza' })); // grosor solo visual (cemento), no es cifra
       dibujarFlujos(map, cen, c.aridos[1], cem);
       const m = montana(cen, semi, c.volArido);
-      (m.fc.features[m.fc.features.length - 1].properties as any).etiqueta = `Su montaña: ${fmt(c.volArido)} m³ de áridos · ${fmt(m.h, 0)} m de alto`;
+      (m.fc.features[m.fc.features.length - 1].properties as any).etiqueta = `Su montaña: ${fmt(c.volArido)} m³ de áridos · ${fmt(m.h, 0)} m de alto${m.k > 1 ? ` (dibujada ×${m.k} para verla)` : ''}`;
       set(map, 'montana', m.fc);
       out.push(
         { estrato: 'ciudad', etiqueta: `Masa de materiales (variante ${c.variante})`, valor: Math.round(c.masa[1]), unidad: 't', nivel: Math.min(1, c.masa[1] / 120000),
