@@ -1,0 +1,3 @@
+data/social/censo/censo2024_manzanas_chile.parquet
+data/social/censo/censo2024_manzanas_rm.parquet
+data/social/servicios/overture_places_chile.parquet

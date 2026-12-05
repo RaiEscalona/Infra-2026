@@ -1,0 +1,346 @@
+cut,comuna,region,poblacion_censo2024,sol_2024,sol_por_1000hab_2024,veces_mediana,dist_obs_km,obs_cercano
+02103,Sierra Gorda,Región de Antofagasta,1472,42591.0,28934.1,162.19,162.07,alma
+12104,San Gregorio,Región de Magallanes y Antártica Chilena,241,2188.0,9078.84,50.89,2459.2,rubin
+12302,Primavera,Región de Magallanes y Antártica Chilena,431,2742.0,6361.95,35.66,2504.08,rubin
+12103,Río Verde,Región de Magallanes y Antártica Chilena,102,315.0,3088.24,17.31,2501.3,rubin
+02302,María Elena,Región de Antofagasta,4834,14632.0,3026.89,16.97,201.51,alma
+01405,Pica,Región de Tarapacá,6272,14989.0,2389.83,13.4,321.63,alma
+12402,Torres del Paine,Región de Magallanes y Antártica Chilena,203,300.0,1477.83,8.28,2320.54,rubin
+03103,Tierra Amarilla,Región de Atacama,11846,15170.0,1280.6,7.18,159.0,las_campanas
+01403,Colchane,Región de Tarapacá,790,954.0,1207.59,6.77,417.51,alma
+02203,San Pedro de Atacama,Región de Antofagasta,9843,11545.0,1172.91,6.57,30.0,alma
+03202,Diego de Almagro,Región de Atacama,11397,12945.0,1135.83,6.37,194.95,cta_sur
+02202,Ollagüe,Región de Antofagasta,256,262.0,1023.44,5.74,187.95,alma
+13203,San José de Maipo,Región Metropolitana de Santiago,17441,17771.0,1018.92,5.71,383.47,rubin
+06202,La Estrella,Región del Libertador Bernardo O'Higgins,4609,4316.0,936.43,5.25,446.71,rubin
+13505,San Pedro,Región Metropolitana de Santiago,11108,9956.0,896.29,5.02,414.09,rubin
+15102,Camarones,Región de Arica y Parinacota,861,748.0,868.76,4.87,492.43,alma
+01401,Pozo Almonte,Región de Tarapacá,16878,14447.0,855.97,4.8,292.13,alma
+13502,Alhué,Región Metropolitana de Santiago,7768,6612.0,851.18,4.77,423.64,rubin
+12303,Timaukel,Región de Magallanes y Antártica Chilena,157,119.0,757.96,4.25,2661.23,rubin
+02102,Mejillones,Región de Antofagasta,14084,10490.0,744.82,4.18,191.78,elt_armazones
+07107,Pencahue,Región del Maule,9181,5955.0,648.62,3.64,569.83,rubin
+15202,General Lagos,Región de Arica y Parinacota,508,305.0,600.39,3.37,605.25,alma
+13303,Tiltil,Región Metropolitana de Santiago,19742,11381.0,576.49,3.23,313.45,rubin
+08104,Florida,Región del Bío-Bío,12958,7425.0,573.01,3.21,749.53,rubin
+05102,Casablanca,Región de Valparaíso,29876,16888.0,565.27,3.17,348.22,rubin
+05405,Zapallar,Región de Valparaíso,7980,4245.0,531.95,2.98,264.69,rubin
+02104,Taltal,Región de Antofagasta,12097,6197.0,512.28,2.87,90.09,cta_sur
+04104,La Higuera,Región de Coquimbo,4335,2134.0,492.27,2.76,23.26,la_silla
+11102,Lago Verde,Región de Aysén del Gral.Ibañez del Campo,779,378.0,485.24,2.72,1576.04,rubin
+06203,Litueche,Región del Libertador Bernardo O'Higgins,8852,4240.0,478.99,2.68,437.37,rubin
+15201,Putre,Región de Arica y Parinacota,1547,726.0,469.3,2.63,526.48,alma
+16206,Ranquil,Región de Ñuble,6508,3041.0,467.27,2.62,730.88,rubin
+03201,Chañaral,Región de Atacama,12345,5495.0,445.12,2.5,194.3,cta_sur
+06204,Marchigüe,Región del Libertador Bernardo O'Higgins,8715,3821.0,438.44,2.46,464.16,rubin
+13202,Pirque,Región Metropolitana de Santiago,29060,12665.0,435.82,2.44,388.97,rubin
+03302,Alto del Carmen,Región de Atacama,4788,2070.0,432.33,2.42,50.87,gmt
+09113,Perquenco,Región de La Araucanía,7438,3157.0,424.44,2.38,920.96,rubin
+11202,Cisnes,Región de Aysén del Gral.Ibañez del Campo,5137,2174.0,423.2,2.37,1613.12,rubin
+06102,Codegua,Región del Libertador Bernardo O'Higgins,13955,5893.0,422.29,2.37,420.79,rubin
+07110,San Rafael,Región del Maule,11230,4723.0,420.57,2.36,562.5,rubin
+07306,Romeral,Región del Maule,17233,7227.0,419.37,2.35,536.13,rubin
+05506,Nogales,Región de Valparaíso,22136,9140.0,412.9,2.31,276.97,rubin
+05606,Santo Domingo,Región de Valparaíso,13171,5353.0,406.42,2.28,399.88,rubin
+05704,Panquehue,Región de Valparaíso,7269,2928.0,402.81,2.26,281.02,rubin
+06304,Lolol,Región del Libertador Bernardo O'Higgins,7791,3123.0,400.85,2.25,512.34,rubin
+06110,Mostazal,Región del Libertador Bernardo O'Higgins,27394,10938.0,399.28,2.24,411.35,rubin
+01402,Camiña,Región de Tarapacá,1335,533.0,399.25,2.24,445.06,alma
+06116,Requínoa,Región del Libertador Bernardo O'Higgins,29508,11776.0,399.08,2.24,457.37,rubin
+13503,Curacaví,Región Metropolitana de Santiago,35165,13995.0,397.98,2.23,349.07,rubin
+06103,Coinco,Región del Libertador Bernardo O'Higgins,7916,3081.0,389.21,2.18,448.99,rubin
+06309,Pumanque,Región del Libertador Bernardo O'Higgins,4559,1730.0,379.47,2.13,490.55,rubin
+11302,O'Higgins,Región de Aysén del Gral.Ibañez del Campo,647,244.0,377.13,2.11,2033.04,rubin
+09204,Ercilla,Región de La Araucanía,7730,2817.0,364.42,2.04,880.66,rubin
+16205,Portezuelo,Región de Ñuble,5203,1887.0,362.68,2.03,717.48,rubin
+07308,Teno,Región del Maule,30113,10883.0,361.41,2.03,518.1,rubin
+05105,Puchuncaví,Región de Valparaíso,22539,8129.0,360.66,2.02,284.51,rubin
+13504,María Pinto,Región Metropolitana de Santiago,15352,5491.0,357.67,2.0,363.37,rubin
+12301,Porvenir,Región de Magallanes y Antártica Chilena,6809,2413.0,354.38,1.99,2574.03,rubin
+01404,Huara,Región de Tarapacá,2858,1009.0,353.04,1.98,414.49,alma
+04204,Salamanca,Región de Coquimbo,27823,9768.0,351.08,1.97,183.43,rubin
+12102,Laguna Blanca,Región de Magallanes y Antártica Chilena,269,94.0,349.44,1.96,2444.82,rubin
+08303,Cabrero,Región del Bío-Bío,31256,10793.0,345.31,1.94,771.56,rubin
+07106,Pelarco,Región del Maule,9229,3162.0,342.62,1.92,572.62,rubin
+09209,Renaico,Región de La Araucanía,10686,3645.0,341.1,1.91,845.98,rubin
+12201,Cabo de Hornos,Región de Magallanes y Antártica Chilena,1750,592.0,338.29,1.9,2713.24,rubin
+10401,Chaitén,Región de Los Lagos,4025,1357.0,337.14,1.89,1425.02,rubin
+16105,Pemuco,Región de Ñuble,8930,3000.0,335.95,1.88,757.63,rubin
+06306,Palmilla,Región del Libertador Bernardo O'Higgins,13060,4345.0,332.7,1.86,477.87,rubin
+03304,Huasco,Región de Atacama,9369,3093.0,330.13,1.85,89.18,las_campanas
+11401,Chile Chico,Región de Aysén del Gral.Ibañez del Campo,4905,1619.0,330.07,1.85,1839.0,rubin
+03102,Caldera,Región de Atacama,18805,6171.0,328.16,1.84,196.25,las_campanas
+16102,Bulnes,Región de Ñuble,23863,7787.0,326.32,1.83,741.0,rubin
+06307,Peralillo,Región del Libertador Bernardo O'Higgins,12493,4018.0,321.62,1.8,472.24,rubin
+05302,Calle Larga,Región de Valparaíso,16597,5258.0,316.8,1.78,303.96,rubin
+06107,Las Cabras,Región del Libertador Bernardo O'Higgins,27554,8710.0,316.11,1.77,438.56,rubin
+07307,Sagrada Familia,Región del Maule,19427,6091.0,313.53,1.76,549.89,rubin
+11402,Río Ibáñez,Región de Aysén del Gral.Ibañez del Campo,2723,846.0,310.69,1.74,1788.88,rubin
+06108,Machalí,Región del Libertador Bernardo O'Higgins,60875,18343.0,301.32,1.69,460.27,rubin
+14106,Mariquina,Región de Los Ríos,22973,6871.0,299.09,1.68,1046.75,rubin
+07405,Retiro,Región del Maule,22310,6625.0,296.95,1.66,647.93,rubin
+07108,Río Claro,Región del Maule,14276,4197.0,293.99,1.65,561.87,rubin
+07408,Yerbas Buenas,Región del Maule,20035,5889.0,293.94,1.65,605.67,rubin
+04103,Andacollo,Región de Coquimbo,11566,3394.0,293.45,1.64,26.6,ctio
+07407,Villa Alegre,Región del Maule,17919,5255.0,293.26,1.64,611.1,rubin
+05304,San Esteban,Región de Valparaíso,20112,5885.0,292.61,1.64,272.13,rubin
+06109,Malloa,Región del Libertador Bernardo O'Higgins,13882,4048.0,291.6,1.63,471.69,rubin
+08307,Negrete,Región del Bío-Bío,10723,3122.0,291.15,1.63,832.24,rubin
+06303,Chimbarongo,Región del Libertador Bernardo O'Higgins,37258,10830.0,290.68,1.63,500.36,rubin
+08305,Mulchén,Región del Bío-Bío,29036,8436.0,290.54,1.63,854.79,rubin
+08310,San Rosendo,Región del Bío-Bío,3575,1038.0,290.35,1.63,795.45,rubin
+05602,Algarrobo,Región de Valparaíso,16076,4663.0,290.06,1.63,351.12,rubin
+16109,Yungay,Región de Ñuble,18680,5342.0,285.97,1.6,766.11,rubin
+10307,San Pablo,Región de Los Lagos,10883,3097.0,284.57,1.6,1151.0,rubin
+06308,Placilla,Región del Libertador Bernardo O'Higgins,9438,2675.0,283.43,1.59,486.34,rubin
+16305,San Nicolás,Región de Ñuble,15099,4278.0,283.33,1.59,706.67,rubin
+07302,Hualañé,Región del Maule,10775,3042.0,282.32,1.58,530.9,rubin
+06113,Pichidegua,Región del Libertador Bernardo O'Higgins,20363,5708.0,280.31,1.57,455.86,rubin
+05403,Papudo,Región de Valparaíso,7561,2110.0,279.06,1.56,253.54,rubin
+08202,Arauco,Región del Bío-Bío,37163,10330.0,277.96,1.56,817.42,rubin
+08309,Quilleco,Región del Bío-Bío,9700,2695.0,277.84,1.56,800.57,rubin
+09202,Collipulli,Región de La Araucanía,24303,6734.0,277.09,1.55,869.49,rubin
+09105,Freire,Región de La Araucanía,26164,7244.0,276.87,1.55,981.71,rubin
+08105,Hualqui,Región del Bío-Bío,25795,7107.0,275.52,1.54,780.59,rubin
+08313,Yumbel,Región del Bío-Bío,23170,6381.0,275.4,1.54,779.46,rubin
+07305,Rauco,Región del Maule,11266,3099.0,275.08,1.54,526.48,rubin
+05303,Rinconada,Región de Valparaíso,11855,3244.0,273.64,1.53,290.69,rubin
+05706,Santa María,Región de Valparaíso,15134,4115.0,271.9,1.52,268.81,rubin
+08308,Quilaco,Región del Bío-Bío,4440,1203.0,270.95,1.52,862.87,rubin
+06302,Chépica,Región del Libertador Bernardo O'Higgins,15668,4212.0,268.83,1.51,509.75,rubin
+05605,El Tabo,Región de Valparaíso,16260,4352.0,267.65,1.5,368.01,rubin
+02201,Calama,Región de Antofagasta,166334,44502.0,267.55,1.5,130.99,alma
+06112,Peumo,Región del Libertador Bernardo O'Higgins,14243,3798.0,266.66,1.49,455.89,rubin
+05703,Llaillay,Región de Valparaíso,25484,6764.0,265.42,1.49,292.57,rubin
+09108,Lautaro,Región de La Araucanía,41936,10946.0,261.02,1.46,931.68,rubin
+05603,Cartagena,Región de Valparaíso,24599,6409.0,260.54,1.46,371.68,rubin
+05702,Catemu,Región de Valparaíso,13760,3538.0,257.12,1.44,273.16,rubin
+05705,Putaendo,Región de Valparaíso,17336,4442.0,256.23,1.44,248.32,rubin
+14105,Máfil,Región de Los Ríos,8074,2059.0,255.02,1.43,1067.92,rubin
+03303,Freirina,Región de Atacama,7577,1912.0,252.34,1.41,59.63,las_campanas
+04203,Los Vilos,Región de Coquimbo,22879,5629.0,246.03,1.38,192.58,rubin
+10304,Puyehue,Región de Los Lagos,11712,2866.0,244.71,1.37,1171.37,rubin
+10109,Puerto Varas,Región de Los Lagos,52942,12947.0,244.55,1.37,1216.7,rubin
+16302,Coihueco,Región de Ñuble,29766,7243.0,243.33,1.36,724.3,rubin
+09206,Los Sauces,Región de La Araucanía,7348,1780.0,242.24,1.36,880.18,rubin
+10204,Curaco de Vélez,Región de Los Lagos,3662,884.0,241.4,1.35,1374.72,rubin
+11201,Aysén,Región de Aysén del Gral.Ibañez del Campo,23170,5452.0,235.3,1.32,1676.47,rubin
+10107,Llanquihue,Región de Los Lagos,18088,4208.0,232.64,1.3,1239.31,rubin
+04304,Punitaqui,Región de Coquimbo,12076,2800.0,231.86,1.3,100.23,rubin
+05503,Hijuelas,Región de Valparaíso,19286,4456.0,231.05,1.3,295.48,rubin
+11301,Cochrane,Región de Aysén del Gral.Ibañez del Campo,3458,795.0,229.9,1.29,1911.06,rubin
+07103,Curepto,Región del Maule,9519,2170.0,227.97,1.28,558.06,rubin
+06305,Nancagua,Región del Libertador Bernardo O'Higgins,18723,4259.0,227.47,1.28,493.76,rubin
+09115,Pucón,Región de La Araucanía,32321,7286.0,225.43,1.26,1008.51,rubin
+16107,Quillón,Región de Ñuble,19165,4266.0,222.59,1.25,746.25,rubin
+09119,Vilcún,Región de La Araucanía,31575,6999.0,221.66,1.24,949.09,rubin
+06206,Paredones,Región del Libertador Bernardo O'Higgins,7228,1586.0,219.42,1.23,498.27,rubin
+09107,Gorbea,Región de La Araucanía,14148,3096.0,218.83,1.23,1005.7,rubin
+07303,Licantén,Región del Maule,6892,1502.0,217.93,1.22,536.44,rubin
+06114,Quinta de Tilcoco,Región del Libertador Bernardo O'Higgins,13558,2952.0,217.73,1.22,455.93,rubin
+07402,Colbún,Región del Maule,22637,4921.0,217.39,1.22,646.4,rubin
+09211,Victoria,Región de La Araucanía,34464,7446.0,216.05,1.21,906.07,rubin
+06111,Olivar,Región del Libertador Bernardo O'Higgins,13901,2973.0,213.87,1.2,440.05,rubin
+03301,Vallenar,Región de Atacama,54222,11554.0,213.09,1.19,40.07,las_campanas
+07109,San Clemente,Región del Maule,47380,10085.0,212.85,1.19,612.32,rubin
+05803,Olmué,Región de Valparaíso,19778,4198.0,212.26,1.19,310.22,rubin
+16104,El Carmen,Región de Ñuble,13186,2754.0,208.86,1.17,749.64,rubin
+04302,Combarbalá,Región de Coquimbo,12954,2650.0,204.57,1.15,99.67,rubin
+13115,Lo Barnechea,Región Metropolitana de Santiago,112620,22944.0,203.73,1.14,338.08,rubin
+08304,Laja,Región del Bío-Bío,23706,4825.0,203.53,1.14,801.14,rubin
+10105,Frutillar,Región de Los Lagos,22554,4585.0,203.29,1.14,1222.67,rubin
+16108,San Ignacio,Región de Ñuble,17405,3529.0,202.76,1.14,738.88,rubin
+13404,Paine,Región Metropolitana de Santiago,78828,15969.0,202.58,1.14,402.94,rubin
+12401,Natales,Región de Magallanes y Antártica Chilena,24152,4870.0,201.64,1.13,2465.01,rubin
+16103,Chillán Viejo,Región de Ñuble,32688,6494.0,198.67,1.11,726.46,rubin
+13403,Calera de Tango,Región Metropolitana de Santiago,25491,4924.0,193.17,1.08,373.52,rubin
+07403,Longaví,Región del Maule,33299,6400.0,192.2,1.08,653.12,rubin
+07203,Pelluhue,Región del Maule,8578,1648.0,192.12,1.08,647.41,rubin
+08109,Santa Juana,Región del Bío-Bío,14947,2865.0,191.68,1.07,805.25,rubin
+14201,La Unión,Región de Los Ríos,38907,7415.0,190.58,1.07,1126.03,rubin
+06117,San Vicente,Región del Libertador Bernardo O'Higgins,49559,9395.0,189.57,1.06,470.87,rubin
+13603,Isla de Maipo,Región Metropolitana de Santiago,39274,7442.0,189.49,1.06,389.01,rubin
+05401,La Ligua,Región de Valparaíso,39270,7440.0,189.46,1.06,241.56,rubin
+04305,Río Hurtado,Región de Coquimbo,4334,813.0,187.59,1.05,24.51,rubin
+04106,Vicuña,Región de Coquimbo,28047,5257.0,187.44,1.05,44.99,ctio
+04202,Canela,Región de Coquimbo,9639,1799.0,186.64,1.05,150.32,rubin
+14108,Panguipulli,Región de Los Ríos,35098,6415.0,182.77,1.02,1062.85,rubin
+07406,San Javier,Región del Maule,49559,9058.0,182.77,1.02,608.43,rubin
+08206,Los Alamos,Región del Bío-Bío,21950,3998.0,182.14,1.02,860.93,rubin
+10305,Río Negro,Región de Los Lagos,13874,2517.0,181.42,1.02,1193.9,rubin
+08302,Antuco,Región del Bío-Bío,4373,793.0,181.34,1.02,789.22,rubin
+06201,Pichilemu,Región del Libertador Bernardo O'Higgins,19847,3564.0,179.57,1.01,470.36,rubin
+05802,Limache,Región de Valparaíso,56145,10080.0,179.54,1.01,312.31,rubin
+14203,Lago Ranco,Región de Los Ríos,10527,1878.0,178.4,1.0,1130.05,rubin
+13301,Colina,Región Metropolitana de Santiago,173293,30875.0,178.17,1.0,322.21,rubin
+06205,Navidad,Región del Libertador Bernardo O'Higgins,8885,1583.0,178.17,1.0,432.14,rubin
+07304,Molina,Región del Maule,48949,8716.0,178.06,1.0,563.27,rubin
+14107,Paillaco,Región de Los Ríos,19802,3521.0,177.81,1.0,1105.99,rubin
+05402,Cabildo,Región de Valparaíso,20015,3531.0,176.42,0.99,242.13,rubin
+06104,Coltauco,Región del Libertador Bernardo O'Higgins,21373,3749.0,175.41,0.98,450.02,rubin
+05404,Petorca,Región de Valparaíso,10206,1787.0,175.09,0.98,220.34,rubin
+10303,Purranque,Región de Los Lagos,19542,3400.0,173.98,0.98,1212.92,rubin
+16203,Coelemu,Región de Ñuble,15895,2760.0,173.64,0.97,718.1,rubin
+09109,Loncoche,Región de La Araucanía,25158,4351.0,172.95,0.97,1024.11,rubin
+10302,Puerto Octay,Región de Los Lagos,8865,1532.0,172.81,0.97,1196.43,rubin
+08311,Santa Bárbara,Región del Bío-Bío,14075,2431.0,172.72,0.97,824.64,rubin
+08312,Tucapel,Región del Bío-Bío,15729,2706.0,172.04,0.96,783.32,rubin
+13501,Melipilla,Región Metropolitana de Santiago,136325,23380.0,171.5,0.96,392.17,rubin
+10206,Puqueldón,Región de Los Lagos,4048,689.0,170.21,0.95,1400.16,rubin
+08306,Nacimiento,Región del Bío-Bío,26140,4448.0,170.16,0.95,818.39,rubin
+16207,Treguaco,Región de Ñuble,6124,1032.0,168.52,0.94,708.04,rubin
+16204,Ninhue,Región de Ñuble,5763,965.0,167.45,0.94,694.31,rubin
+04303,Monte Patria,Región de Coquimbo,29997,4999.0,166.65,0.93,73.38,rubin
+09112,Padre Las Casas,Región de La Araucanía,80656,13430.0,166.51,0.93,964.89,rubin
+16301,San Carlos,Región de Ñuble,55847,9145.0,163.75,0.92,690.81,rubin
+04301,Ovalle,Región de Coquimbo,118696,19418.0,163.59,0.92,95.92,rubin
+06105,Doñihue,Región del Libertador Bernardo O'Higgins,21925,3586.0,163.56,0.92,438.71,rubin
+08205,Curanilahue,Región del Bío-Bío,31119,5075.0,163.08,0.91,838.97,rubin
+14102,Corral,Región de Los Ríos,5501,887.0,161.24,0.9,1107.91,rubin
+06115,Rengo,Región del Libertador Bernardo O'Higgins,63620,10250.0,161.11,0.9,465.25,rubin
+06301,San Fernando,Región del Libertador Bernardo O'Higgins,75585,12138.0,160.59,0.9,500.2,rubin
+14103,Lanco,Región de Los Ríos,16876,2708.0,160.46,0.9,1043.66,rubin
+10205,Dalcahue,Región de Los Lagos,14894,2377.0,159.59,0.89,1369.45,rubin
+06310,Santa Cruz,Región del Libertador Bernardo O'Higgins,41209,6537.0,158.63,0.89,491.67,rubin
+14202,Futrono,Región de Los Ríos,15635,2478.0,158.49,0.89,1102.36,rubin
+09120,Villarrica,Región de La Araucanía,67737,10699.0,157.95,0.89,1012.52,rubin
+14204,Río Bueno,Región de Los Ríos,33363,5263.0,157.75,0.88,1147.03,rubin
+16304,San Fabián,Región de Ñuble,5245,825.0,157.29,0.88,711.29,rubin
+10102,Calbuco,Región de Los Lagos,36474,5734.0,157.21,0.88,1289.18,rubin
+09208,Purén,Región de La Araucanía,12184,1905.0,156.35,0.88,888.74,rubin
+08301,Los Angeles,Región del Bío-Bío,219441,34158.0,155.66,0.87,809.93,rubin
+07104,Empedrado,Región del Maule,3990,617.0,154.64,0.87,611.49,rubin
+16106,Pinto,Región de Ñuble,12502,1930.0,154.38,0.87,740.64,rubin
+05604,El Quisco,Región de Valparaíso,18971,2928.0,154.34,0.87,361.73,rubin
+08111,Tomé,Región del Bío-Bío,56907,8696.0,152.81,0.86,732.13,rubin
+04201,Illapel,Región de Coquimbo,32009,4883.0,152.55,0.86,149.34,rubin
+06106,Graneros,Región del Libertador Bernardo O'Higgins,35938,5431.0,151.12,0.85,424.11,rubin
+02101,Antofagasta,Región de Antofagasta,401096,60252.0,150.22,0.84,95.71,elt_armazones
+10103,Cochamó,Región de Los Lagos,4199,628.0,149.56,0.84,1282.83,rubin
+07102,Constitución,Región del Maule,47004,7016.0,149.26,0.84,583.09,rubin
+05107,Quintero,Región de Valparaíso,35754,5299.0,148.21,0.83,296.63,rubin
+09203,Curacautín,Región de La Araucanía,18536,2738.0,147.71,0.83,914.9,rubin
+05301,Los Andes,Región de Valparaíso,63440,9359.0,147.53,0.83,304.82,rubin
+09201,Angol,Región de La Araucanía,53022,7635.0,144.0,0.81,859.9,rubin
+08203,Cañete,Región del Bío-Bío,34640,4988.0,144.0,0.81,887.02,rubin
+09106,Galvarino,Región de La Araucanía,12710,1800.0,141.62,0.79,929.67,rubin
+14104,Los Lagos,Región de Los Ríos,21431,3015.0,140.68,0.79,1079.02,rubin
+10402,Futaleufú,Región de Los Lagos,3062,428.0,139.78,0.78,1437.1,rubin
+04105,Paihuano,Región de Coquimbo,4649,648.0,139.38,0.78,35.42,gemini_sur
+07202,Chanco,Región del Maule,9446,1314.0,139.11,0.78,627.98,rubin
+07105,Maule,Región del Maule,61081,8348.0,136.67,0.77,591.02,rubin
+09210,Traiguén,Región de La Araucanía,18873,2525.0,133.79,0.75,903.07,rubin
+13302,Lampa,Región Metropolitana de Santiago,145160,19352.0,133.31,0.75,334.58,rubin
+07309,Vichuquén,Región del Maule,4716,622.0,131.89,0.74,522.48,rubin
+08201,Lebu,Región del Bío-Bío,25246,3296.0,130.56,0.73,859.89,rubin
+03101,Copiapó,Región de Atacama,168831,21949.0,130.01,0.73,194.19,las_campanas
+07404,Parral,Región del Maule,45323,5846.0,128.99,0.72,670.14,rubin
+08204,Contulmo,Región del Bío-Bío,5905,755.0,127.86,0.72,898.64,rubin
+02301,Tocopilla,Región de Antofagasta,25400,3237.0,127.44,0.71,252.6,alma
+16303,Ñiquén,Región de Ñuble,12797,1620.0,126.59,0.71,678.09,rubin
+09205,Lonquimay,Región de La Araucanía,10247,1292.0,126.09,0.71,916.77,rubin
+16202,Cobquecura,Región de Ñuble,5495,686.0,124.84,0.7,682.94,rubin
+07201,Cauquenes,Región del Maule,42798,5180.0,121.03,0.68,655.34,rubin
+11101,Coyhaique,Región de Aysén del Gral.Ibañez del Campo,57823,6974.0,120.61,0.68,1695.81,rubin
+07401,Linares,Región del Maule,96744,11553.0,119.42,0.67,636.73,rubin
+08207,Tirúa,Región del Bío-Bío,10208,1215.0,119.02,0.67,927.07,rubin
+10207,Queilén,Región de Los Lagos,5690,669.0,117.57,0.66,1418.92,rubin
+05504,La Cruz,Región de Valparaíso,24939,2927.0,117.37,0.66,289.86,rubin
+10203,Chonchi,Región de Los Lagos,16078,1886.0,117.3,0.66,1408.15,rubin
+10404,Palena,Región de Los Lagos,1903,222.0,116.66,0.65,1492.64,rubin
+10201,Castro,Región de Los Lagos,46997,5329.0,113.39,0.64,1383.59,rubin
+13602,El Monte,Región Metropolitana de Santiago,37497,4228.0,112.76,0.63,382.36,rubin
+10403,Hualaihué,Región de Los Lagos,9480,1065.0,112.34,0.63,1337.39,rubin
+13402,Buin,Región Metropolitana de Santiago,116969,12958.0,110.78,0.62,388.44,rubin
+05501,Quillota,Región de Valparaíso,96753,10511.0,108.64,0.61,299.78,rubin
+05104,Juan Fernández,Región de Valparaíso,904,98.0,108.41,0.61,853.8,ctio
+10208,Quellón,Región de Los Lagos,28460,3081.0,108.26,0.61,1458.41,rubin
+16201,Quirihue,Región de Ñuble,11746,1263.0,107.53,0.6,687.39,rubin
+09103,Cunco,Región de La Araucanía,19177,2056.0,107.21,0.6,973.33,rubin
+09111,Nueva Imperial,Región de La Araucanía,33988,3593.0,105.71,0.59,959.18,rubin
+13601,Talagante,Región Metropolitana de Santiago,76429,7966.0,104.23,0.58,381.07,rubin
+05601,San Antonio,Región de Valparaíso,96770,10037.0,103.72,0.58,383.47,rubin
+10101,Puerto Montt,Región de Los Lagos,277040,27778.0,100.27,0.56,1262.23,rubin
+09110,Melipeuco,Región de La Araucanía,6796,668.0,98.29,0.55,951.61,rubin
+05103,Concón,Región de Valparaíso,48294,4708.0,97.49,0.55,308.25,rubin
+09114,Pitrufquén,Región de La Araucanía,27041,2605.0,96.34,0.54,999.59,rubin
+10301,Osorno,Región de Los Lagos,166455,16028.0,96.29,0.54,1170.62,rubin
+12101,Punta Arenas,Región de Magallanes y Antártica Chilena,132363,12461.0,94.14,0.53,2560.45,rubin
+08107,Penco,Región del Bío-Bío,48971,4604.0,94.01,0.53,748.13,rubin
+10104,Fresia,Región de Los Lagos,12320,1143.0,92.78,0.52,1235.1,rubin
+10108,Maullín,Región de Los Lagos,15063,1387.0,92.08,0.52,1287.64,rubin
+10106,Los Muermos,Región de Los Lagos,17162,1562.0,91.02,0.51,1262.97,rubin
+09121,Cholchol,Región de La Araucanía,13167,1189.0,90.3,0.51,948.96,rubin
+08102,Coronel,Región del Bío-Bío,123648,11078.0,89.59,0.5,782.39,rubin
+07301,Curicó,Región del Maule,159968,13934.0,87.1,0.49,551.47,rubin
+10209,Quemchi,Región de Los Lagos,8409,732.0,87.05,0.49,1354.78,rubin
+09207,Lumaco,Región de La Araucanía,9253,800.0,86.46,0.48,915.46,rubin
+05701,San Felipe,Región de Valparaíso,80413,6856.0,85.26,0.48,277.39,rubin
+04101,La Serena,Región de Coquimbo,250141,20654.0,82.57,0.46,46.61,ctio
+08106,Lota,Región del Bío-Bío,39980,3169.0,79.26,0.44,795.45,rubin
+16101,Chillán,Región de Ñuble,190382,14925.0,78.4,0.44,721.12,rubin
+05201,Isla de Pascua,Región de Valparaíso,4800,363.0,75.62,0.42,4042.43,ctio
+14101,Valdivia,Región de Los Ríos,170043,11867.0,69.79,0.39,1088.13,rubin
+04102,Coquimbo,Región de Coquimbo,263719,18244.0,69.18,0.39,50.67,ctio
+11203,Guaitecas,Región de Aysén del Gral.Ibañez del Campo,1598,110.0,68.84,0.39,1539.69,rubin
+09104,Curarrehue,Región de La Araucanía,7733,528.0,68.28,0.38,1007.59,rubin
+10202,Ancud,Región de Los Lagos,40949,2712.0,66.23,0.37,1338.02,rubin
+08314,Alto Biobío,Región del Bío-Bío,6016,393.0,65.33,0.37,843.94,rubin
+13604,Padre Hurtado,Región Metropolitana de Santiago,81243,5273.0,64.9,0.36,366.66,rubin
+10210,Quinchao,Región de Los Lagos,7678,497.0,64.73,0.36,1377.54,rubin
+15101,Arica,Región de Arica y Parinacota,241653,15601.0,64.56,0.36,555.62,alma
+09102,Carahue,Región de La Araucanía,24957,1597.0,63.99,0.36,958.41,rubin
+05801,Quilpué,Región de Valparaíso,162559,10360.0,63.73,0.36,325.76,rubin
+05502,Calera,Región de Valparaíso,50631,3164.0,62.49,0.35,286.99,rubin
+07101,Talca,Región del Maule,232131,13440.0,57.9,0.32,581.31,rubin
+09118,Toltén,Región de La Araucanía,10041,572.0,56.97,0.32,1015.76,rubin
+09116,Saavedra,Región de La Araucanía,12877,725.0,56.3,0.32,981.65,rubin
+13124,Pudahuel,Región Metropolitana de Santiago,227820,12234.0,53.7,0.3,352.47,rubin
+09101,Temuco,Región de La Araucanía,292518,15082.0,51.56,0.29,953.1,rubin
+01107,Alto Hospicio,Región de Tarapacá,142086,7223.0,50.84,0.28,393.94,alma
+13605,Peñaflor,Región Metropolitana de Santiago,94402,4709.0,49.88,0.28,374.02,rubin
+08110,Talcahuano,Región del Bío-Bío,147322,7030.0,47.72,0.27,750.01,rubin
+08108,San Pedro de la Paz,Región del Bío-Bío,150992,7077.0,46.87,0.26,767.42,rubin
+06101,Rancagua,Región del Libertador Bernardo O'Higgins,257744,11875.0,46.07,0.26,430.34,rubin
+09117,Teodoro Schmidt,Región de La Araucanía,15639,720.0,46.04,0.26,1006.12,rubin
+08101,Concepción,Región del Bío-Bío,230375,10178.0,44.18,0.25,760.46,rubin
+05101,Valparaíso,Región de Valparaíso,284938,12309.0,43.2,0.24,329.81,rubin
+08103,Chiguayante,Región del Bío-Bío,85822,3632.0,42.32,0.24,766.81,rubin
+08112,Hualpén,Región del Bío-Bío,87731,3604.0,41.08,0.23,758.84,rubin
+13401,San Bernardo,Región Metropolitana de Santiago,306371,11584.0,37.81,0.21,373.55,rubin
+01101,Iquique,Región de Tarapacá,199587,7264.0,36.4,0.2,348.94,alma
+13107,Huechuraba,Región Metropolitana de Santiago,101808,3519.0,34.57,0.19,345.45,rubin
+10306,San Juan de la Costa,Región de Los Lagos,7776,266.0,34.21,0.19,1165.21,rubin
+05804,Villa Alemana,Región de Valparaíso,139571,4110.0,29.45,0.17,318.4,rubin
+05109,Viña del Mar,Región de Valparaíso,334871,9682.0,28.91,0.16,316.2,rubin
+13132,Vitacura,Región Metropolitana de Santiago,86420,2256.0,26.11,0.15,349.17,rubin
+13113,La Reina,Región Metropolitana de Santiago,89870,2291.0,25.49,0.14,355.82,rubin
+13128,Renca,Región Metropolitana de Santiago,143622,3024.0,21.06,0.12,349.81,rubin
+13114,Las Condes,Región Metropolitana de Santiago,296134,6041.0,20.4,0.11,353.61,rubin
+13125,Quilicura,Región Metropolitana de Santiago,205624,3950.0,19.21,0.11,345.54,rubin
+13119,Maipú,Región Metropolitana de Santiago,503635,9393.0,18.65,0.1,363.29,rubin
+13112,La Pintana,Región Metropolitana de Santiago,175421,3148.0,17.95,0.1,369.98,rubin
+13110,La Florida,Región Metropolitana de Santiago,374836,6178.0,16.48,0.09,364.36,rubin
+13122,Peñalolén,Región Metropolitana de Santiago,236478,3547.0,15.0,0.08,358.87,rubin
+13102,Cerrillos,Región Metropolitana de Santiago,85041,1197.0,14.08,0.08,360.58,rubin
+13201,Puente Alto,Región Metropolitana de Santiago,568086,7036.0,12.39,0.07,371.32,rubin
+13118,Macul,Región Metropolitana de Santiago,123800,1260.0,10.18,0.06,360.33,rubin
+13116,Lo Espejo,Región Metropolitana de Santiago,87295,756.0,8.66,0.05,363.33,rubin
+13109,La Cisterna,Región Metropolitana de Santiago,103157,882.0,8.55,0.05,364.18,rubin
+13129,San Joaquín,Región Metropolitana de Santiago,95602,756.0,7.91,0.04,360.58,rubin
+13121,Pedro Aguirre Cerda,Región Metropolitana de Santiago,96062,756.0,7.87,0.04,359.98,rubin
+13105,El Bosque,Región Metropolitana de Santiago,155257,1197.0,7.71,0.04,367.78,rubin
+13127,Recoleta,Región Metropolitana de Santiago,154615,1134.0,7.33,0.04,350.3,rubin
+13111,La Granja,Región Metropolitana de Santiago,112022,756.0,6.75,0.04,365.29,rubin
+13104,Conchalí,Región Metropolitana de Santiago,121587,819.0,6.74,0.04,348.58,rubin
+13106,Estación Central,Región Metropolitana de Santiago,181049,1134.0,6.26,0.04,356.85,rubin
+13120,Ñuñoa,Región Metropolitana de Santiago,241467,1323.0,5.48,0.03,356.8,rubin
+13130,San Miguel,Región Metropolitana de Santiago,150829,819.0,5.43,0.03,360.4,rubin
+13126,Quinta Normal,Región Metropolitana de Santiago,129351,693.0,5.36,0.03,353.41,rubin
+13123,Providencia,Región Metropolitana de Santiago,143974,756.0,5.25,0.03,352.34,rubin
+13131,San Ramón,Región Metropolitana de Santiago,76002,378.0,4.97,0.03,365.21,rubin
+13117,Lo Prado,Región Metropolitana de Santiago,91290,441.0,4.83,0.03,354.96,rubin
+13103,Cerro Navia,Región Metropolitana de Santiago,127250,567.0,4.46,0.02,353.0,rubin
+13108,Independencia,Región Metropolitana de Santiago,116943,441.0,3.77,0.02,351.12,rubin
+13101,Santiago,Región Metropolitana de Santiago,438856,1386.0,3.16,0.02,356.04,rubin
+11303,Tortel,Región de Aysén del Gral.Ibañez del Campo,505,0.0,0.0,0.0,2038.79,rubin

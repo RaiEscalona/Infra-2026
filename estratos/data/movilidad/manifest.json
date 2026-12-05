@@ -1,0 +1,187 @@
+{
+  "categoria": "movilidad",
+  "actualizado": "2026-12-05",
+  "crs": "EPSG:4326",
+  "clave_territorial": "cut (5 dígitos, string)",
+  "capas": [
+    {
+      "id": "movilidad_zona",
+      "nombre": "Indicadores de movilidad por zona EOD (Bip!, oferta TP, EOD 2012, siniestros, ciclovías)",
+      "archivo_web": "data/movilidad/web/movilidad_zona.geojson",
+      "geoparquet": "data/movilidad/movilidad_zona.parquet",
+      "tipo_geom": "polygon",
+      "campo_colorear": "indice_oferta_tp",
+      "unidades": "índice 0-100",
+      "otros_campos_colorear": {
+        "subidas_metro_tren_dia": "subidas/día laboral",
+        "subidas_bus_dia": "subidas/día laboral",
+        "buses_h_punta_am": "buses/hora (suma en paraderos)",
+        "siniestros_2020_2025": "siniestros",
+        "pct_tp": "%",
+        "pct_auto": "%",
+        "viajes_atraidos": "viajes/día laboral (2012)",
+        "ciclovias_km": "km"
+      },
+      "cobertura": "Gran Santiago (45 comunas EOD)"
+    },
+    {
+      "id": "metro_carga",
+      "nombre": "Carga relativa de estaciones de Metro (subidas punta AM por tren)",
+      "archivo_web": "data/movilidad/web/metro_carga.geojson",
+      "geoparquet": "data/movilidad/metro_carga.parquet",
+      "tipo_geom": "point",
+      "campo_colorear": "subidas_por_tren_punta_am",
+      "unidades": "subidas por tren que pasa (06:30-08:30)",
+      "cobertura": "Gran Santiago, 126 estaciones"
+    },
+    {
+      "id": "metro_estaciones",
+      "nombre": "Estaciones de Metro (GTFS DTPM) con trenes/hora",
+      "archivo_web": "data/movilidad/web/metro_estaciones.geojson",
+      "geoparquet": "data/movilidad/metro_estaciones.parquet",
+      "tipo_geom": "point",
+      "campo_colorear": "trenes_h_punta_am",
+      "unidades": "trenes/hora (ambos sentidos, todas las líneas)",
+      "cobertura": "Gran Santiago"
+    },
+    {
+      "id": "bip_subidas_paradas",
+      "nombre": "Subidas Bip! por paradero y estación (abril 2026)",
+      "archivo_web": "data/movilidad/web/bip_subidas_paradas.geojson",
+      "geoparquet": "data/movilidad/bip_subidas_paradas.parquet",
+      "tipo_geom": "point",
+      "campo_colorear": "sub_laboral",
+      "unidades": "subidas/día laboral promedio",
+      "campo_filtro": "modo (BUS, Metro, Tren)",
+      "campo_serie": "perfil_laboral_48 (48 medias horas desde 00:00)",
+      "cobertura": "Gran Santiago"
+    },
+    {
+      "id": "tp_rutas",
+      "nombre": "Recorridos de buses, Metro y Metrotren con frecuencia",
+      "archivo_web": "data/movilidad/web/tp_rutas.geojson",
+      "geoparquet": "data/movilidad/tp_rutas.parquet",
+      "tipo_geom": "line",
+      "campo_colorear": "veh_h_punta_am",
+      "unidades": "vehículos/hora 07-09 laboral",
+      "campo_color_fijo": "color",
+      "campo_filtro": "modo",
+      "cobertura": "Gran Santiago + Rancagua/Nos"
+    },
+    {
+      "id": "tp_paradas",
+      "nombre": "Paraderos y andenes con frecuencia en punta",
+      "archivo_web": "data/movilidad/web/tp_paradas.geojson",
+      "geoparquet": "data/movilidad/tp_paradas.parquet",
+      "tipo_geom": "point",
+      "campo_colorear": "veh_h_punta_am",
+      "unidades": "vehículos/hora 07-09 laboral",
+      "zoom": [
+        13,
+        18
+      ],
+      "cobertura": "Gran Santiago"
+    },
+    {
+      "id": "eod2012_zonas",
+      "nombre": "EOD 2012: viajes generados/atraídos y partición modal por zona",
+      "archivo_web": "data/movilidad/web/eod2012_zonas.geojson",
+      "geoparquet": "data/movilidad/eod2012_zonas.parquet",
+      "tipo_geom": "polygon",
+      "campo_colorear": "atraidos_por_km2",
+      "unidades": "viajes atraídos/día/km2",
+      "cobertura": "Gran Santiago (866 zonas)"
+    },
+    {
+      "id": "eod2012_od_comuna_lineas",
+      "nombre": "EOD 2012: deseos de viaje entre comunas (>2000 viajes/día)",
+      "archivo_web": "data/movilidad/web/eod2012_od_comuna_lineas.geojson",
+      "tipo_geom": "line",
+      "campo_colorear": "viajes",
+      "unidades": "viajes/día laboral",
+      "cobertura": "Gran Santiago"
+    },
+    {
+      "id": "siniestros_rm",
+      "nombre": "Siniestros de tránsito RM 2024-2025 (CONASET/Carabineros)",
+      "archivo_web": "data/movilidad/web/siniestros_rm.geojson",
+      "geoparquet": "data/movilidad/siniestros.parquet",
+      "tipo_geom": "point",
+      "campo_colorear": "severidad",
+      "valores_colorear": [
+        "fatal",
+        "grave",
+        "con_lesionados",
+        "solo_danos"
+      ],
+      "unidades": null,
+      "zoom": [
+        12,
+        18
+      ],
+      "cobertura": "Web: RM 2024-2025. GeoParquet: todo Chile 2020-2025 (436.521 registros)"
+    },
+    {
+      "id": "siniestros_zona_eod",
+      "nombre": "Siniestros 2020-2025 por zona EOD",
+      "archivo_web": "data/movilidad/web/siniestros_zona_eod.geojson",
+      "geoparquet": "data/movilidad/siniestros_zona_eod.parquet",
+      "tipo_geom": "polygon",
+      "campo_colorear": "siniestros_km2",
+      "unidades": "siniestros/km2 (6 años)",
+      "cobertura": "Gran Santiago"
+    },
+    {
+      "id": "ciclovias",
+      "nombre": "Ciclovías y ciclobandas (OSM)",
+      "archivo_web": "data/movilidad/web/ciclovias.geojson",
+      "geoparquet": "data/movilidad/ciclovias.parquet",
+      "tipo_geom": "line",
+      "campo_colorear": "tipo",
+      "valores_colorear": [
+        "ciclovia_segregada",
+        "ciclovia_en_calzada_segregada",
+        "ciclobanda"
+      ],
+      "unidades": null,
+      "cobertura": "Gran Santiago (bbox)"
+    },
+    {
+      "id": "bike_estaciones",
+      "nombre": "Estaciones Bike Santiago (snapshot)",
+      "archivo_web": "data/movilidad/web/bike_estaciones.geojson",
+      "geoparquet": "data/movilidad/bike_estaciones.parquet",
+      "tipo_geom": "point",
+      "campo_colorear": "capacidad",
+      "unidades": "anclajes",
+      "tiempo_real": {
+        "url": "https://santiago.publicbikesystem.net/customer/gbfs/v2/pt/station_status",
+        "cors": true,
+        "ttl_s": 30,
+        "nota": "unir por station_id con station_information; o usar proxy /bikes (GeoJSON listo)"
+      },
+      "cobertura": "Santiago oriente-centro"
+    }
+  ],
+  "tiempo_real": [
+    {
+      "id": "red_prediccion",
+      "nombre": "Llegadas de buses Red por paradero",
+      "endpoint_proxy": "http://localhost:8787/red/prediccion?paradero={simt}",
+      "script": "scripts/movilidad/proxy_tiempo_real.py",
+      "origen": "https://www.red.cl/predictorPlus/prediccion?t={jwt}&codsimt={simt}",
+      "cors_origen": "solo https://www.red.cl (requiere proxy)",
+      "clave_union": "simt de bip_subidas_paradas / stop_id de tp_paradas"
+    },
+    {
+      "id": "bike_santiago_gbfs",
+      "nombre": "Disponibilidad Bike Santiago",
+      "endpoint_proxy": "http://localhost:8787/bikes",
+      "origen": "https://santiago.publicbikesystem.net/customer/gbfs/v2/gbfs.json",
+      "cors_origen": "Access-Control-Allow-Origin: *"
+    }
+  ],
+  "herramientas": {
+    "ficha_impacto_barrio": "uv run --with duckdb,pyarrow python -I scripts/movilidad/06_impacto_barrio.py --lat <lat> --lon <lon> --radio 1000 --json"
+  }
+}

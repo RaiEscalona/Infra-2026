@@ -1,0 +1,13 @@
+{
+ "modelo": "IGRF-14 (ppigrf)",
+ "epoca": "2026-12-05T00:00:00",
+ "minimo_saa_550km": {
+  "lon": -60.0,
+  "lat": -22.0,
+  "F_nT_550km": 17924.67419888201
+ },
+ "F0_chile_min": 22297.5,
+ "F0_chile_max": 31420.1,
+ "comuna_F0_min": "San Pedro de Atacama",
+ "comuna_F0_max": "Cabo de Hornos"
+}

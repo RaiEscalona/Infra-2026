@@ -1,0 +1,31 @@
+{
+  "categoria": "extra",
+  "actualizado": "2026-12-05",
+  "crs": "EPSG:4326",
+  "capas": [
+    {"id": "extra_globeatnight", "nombre": "Brillo del cielo medido por ciudadanos (Globe at Night 2006-2025)",
+     "archivo_web": "data/extra/web/globeatnight_chile.geojson", "tipo_geom": "point",
+     "campo_colorear": "sqm_mag_arcsec2", "campo_alternativo": "mag_limite", "unidades": "mag/arcsec² (SQM; mayor = cielo más oscuro) / magnitud límite a ojo (0-7)",
+     "cobertura": "Chile, 7.086 observaciones (1.541 con SQM)"},
+    {"id": "extra_fuego_firms", "nombre": "Detecciones de fuego/calor satelital VIIRS 2023-2025 (confianza nominal/alta, vegetación)",
+     "archivo_web": "data/extra/web/firms_viirs_chile_2023_2025.geojson", "tipo_geom": "point",
+     "campo_colorear": "frp_mw", "campo_filtro": "fecha", "unidades": "MW (potencia radiativa del fuego)",
+     "cobertura": "Chile; el GeoParquet completo (102.479 detecciones) incluye fuentes industriales estáticas (tipo=2: fundiciones, acerías)"},
+    {"id": "extra_sismos", "nombre": "Sismos M≥4,5 (USGS, 2000-2026)",
+     "archivo_web": "data/extra/web/sismos_usgs_m45_2000_2026.geojson", "tipo_geom": "point",
+     "campo_colorear": "mag", "campo_altura": "prof_km", "unidades": "magnitud Mw / km de profundidad",
+     "cobertura": "Caja -56,5..-17 lat, -77..-66 lon (incluye mar y Argentina fronteriza)"},
+    {"id": "extra_luminarias_osm", "nombre": "Luminarias públicas mapeadas en OpenStreetMap",
+     "archivo_web": "data/extra/web/osm_luminarias_chile.geojson", "tipo_geom": "point",
+     "campo_colorear": "tipo", "unidades": "categoría",
+     "cobertura": "Chile, 6.859 puntos: cobertura MUY parcial (sirve para mostrar el vacío de datos, no como inventario)"},
+    {"id": "extra_por_comuna", "nombre": "Indicadores extra por comuna (cielo ciudadano, fuego, sismos, luminarias)",
+     "archivo_web": "data/extra/web/extra_por_comuna.geojson", "tipo_geom": "polygon",
+     "campo_colorear": "gan_sqm_mediana",
+     "campos": ["gan_n_obs", "gan_mag_limite_mediana", "gan_sqm_mediana", "gan_sqm_n", "fuego_n_2023", "fuego_n_2024", "fuego_n_2025", "sismos_m45_epicentro_n", "osm_luminarias_n"],
+     "unidades": "ver CATALOGO.md", "cobertura": "346 comunas (CUT)"},
+    {"id": "extra_clima_espacial", "nombre": "Clima espacial mensual (Kp máx, Ap medio, manchas solares) 2000-2026",
+     "archivo_web": "data/extra/web/clima_espacial_mensual_2000_2026.json", "tipo_geom": "none (serie temporal)",
+     "campo_colorear": "kp_max", "unidades": "índice Kp (0-9)", "cobertura": "global (planetario)"}
+  ]
+}

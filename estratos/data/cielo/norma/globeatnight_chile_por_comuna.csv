@@ -1,0 +1,221 @@
+cut,comuna,region,n_obs,n_sqm,limiting_mag_mediana,sqm_mediana,anio_min,anio_max
+01101,Iquique,Región de Tarapacá,6,1,2.0,17.77,2007,2021
+01402,Camiña,Región de Tarapacá,1,1,4.0,18.68,2013,2013
+01405,Pica,Región de Tarapacá,1,0,6.0,,2012,2012
+02101,Antofagasta,Región de Antofagasta,140,24,3.0,16.525,2006,2025
+02102,Mejillones,Región de Antofagasta,1,0,5.0,,2021,2021
+02103,Sierra Gorda,Región de Antofagasta,2,1,4.0,19.0,2012,2017
+02104,Taltal,Región de Antofagasta,10,2,5.0,20.92,2006,2013
+02201,Calama,Región de Antofagasta,16,10,3.0,17.5,2011,2021
+02203,San Pedro de Atacama,Región de Antofagasta,12,10,5.5,21.29,2012,2024
+02301,Tocopilla,Región de Antofagasta,1,0,2.0,,2021,2021
+02302,María Elena,Región de Antofagasta,12,0,4.0,,2006,2020
+03101,Copiapó,Región de Atacama,100,11,4.0,18.46,2010,2025
+03103,Tierra Amarilla,Región de Atacama,2,0,5.0,,2010,2014
+03201,Chañaral,Región de Atacama,4,1,5.5,18.54,2013,2024
+03202,Diego de Almagro,Región de Atacama,1,0,1.0,,2024,2024
+03301,Vallenar,Región de Atacama,31,7,5.0,21.54,2012,2023
+03302,Alto del Carmen,Región de Atacama,1,1,6.0,21.22,2010,2010
+03303,Freirina,Región de Atacama,4,3,5.5,20.8,2010,2010
+03304,Huasco,Región de Atacama,1,0,4.0,,2012,2012
+04101,La Serena,Región de Coquimbo,464,150,4.0,18.3235,2006,2024
+04102,Coquimbo,Región de Coquimbo,87,24,4.0,18.685,2006,2025
+04103,Andacollo,Región de Coquimbo,88,15,3.0,19.17,2011,2025
+04104,La Higuera,Región de Coquimbo,68,23,5.0,20.81,2006,2023
+04105,Paihuano,Región de Coquimbo,29,6,5.0,20.555,2006,2023
+04106,Vicuña,Región de Coquimbo,453,64,5.0,21.09,2006,2025
+04201,Illapel,Región de Coquimbo,29,5,5.0,20.01,2010,2021
+04202,Canela,Región de Coquimbo,27,11,6.0,21.25,2010,2021
+04203,Los Vilos,Región de Coquimbo,92,3,4.0,18.34,2010,2020
+04204,Salamanca,Región de Coquimbo,191,13,3.0,20.0,2010,2021
+04301,Ovalle,Región de Coquimbo,199,106,5.0,20.994999999999997,2009,2021
+04302,Combarbalá,Región de Coquimbo,60,49,6.0,20.99,2009,2023
+04303,Monte Patria,Región de Coquimbo,22,1,5.0,21.85,2015,2025
+04304,Punitaqui,Región de Coquimbo,14,10,5.5,20.549999999999997,2010,2021
+04305,Río Hurtado,Región de Coquimbo,45,9,6.0,21.22,2011,2023
+05101,Valparaíso,Región de Valparaíso,14,0,3.0,,2012,2021
+05103,Concón,Región de Valparaíso,2,0,2.0,,2021,2021
+05107,Quintero,Región de Valparaíso,1,0,2.0,,2021,2021
+05109,Viña del Mar,Región de Valparaíso,15,3,3.0,15.06,2012,2021
+05201,Isla de Pascua,Región de Valparaíso,1,1,6.0,21.46,2024,2024
+05301,Los Andes,Región de Valparaíso,1,0,3.0,,2021,2021
+05302,Calle Larga,Región de Valparaíso,2,0,4.0,,2018,2018
+05303,Rinconada,Región de Valparaíso,2,0,3.5,,2021,2021
+05304,San Esteban,Región de Valparaíso,4,1,4.0,21.05,2014,2021
+05401,La Ligua,Región de Valparaíso,3,0,5.0,,2022,2022
+05404,Petorca,Región de Valparaíso,1,0,5.0,,2022,2022
+05501,Quillota,Región de Valparaíso,5,1,3.0,20.3,2011,2023
+05502,Calera,Región de Valparaíso,1,0,3.0,,2021,2021
+05503,Hijuelas,Región de Valparaíso,5,0,4.0,,2013,2021
+05504,La Cruz,Región de Valparaíso,1,0,2.0,,2020,2020
+05601,San Antonio,Región de Valparaíso,9,8,4.0,18.045,2012,2021
+05602,Algarrobo,Región de Valparaíso,1,0,4.0,,2022,2022
+05603,Cartagena,Región de Valparaíso,2,0,2.5,,2021,2021
+05605,El Tabo,Región de Valparaíso,1,0,4.0,,2024,2024
+05701,San Felipe,Región de Valparaíso,1,1,4.0,18.36,2012,2012
+05703,Llaillay,Región de Valparaíso,1,0,4.0,,2021,2021
+05705,Putaendo,Región de Valparaíso,2,0,5.0,,2007,2021
+05706,Santa María,Región de Valparaíso,1,0,4.0,,2014,2014
+05801,Quilpué,Región de Valparaíso,7,0,2.0,,2015,2021
+05802,Limache,Región de Valparaíso,6,0,3.0,,2021,2021
+05803,Olmué,Región de Valparaíso,2,1,6.0,21.09,2011,2018
+05804,Villa Alemana,Región de Valparaíso,3,0,2.0,,2020,2024
+06101,Rancagua,Región del Libertador Bernardo O'Higgins,2,0,1.5,,2021,2021
+06102,Codegua,Región del Libertador Bernardo O'Higgins,1,0,3.0,,2021,2021
+06103,Coinco,Región del Libertador Bernardo O'Higgins,1,0,3.0,,2021,2021
+06108,Machalí,Región del Libertador Bernardo O'Higgins,5,0,3.0,,2007,2016
+06114,Quinta de Tilcoco,Región del Libertador Bernardo O'Higgins,1,0,5.0,,2021,2021
+06115,Rengo,Región del Libertador Bernardo O'Higgins,1,0,5.0,,2021,2021
+06116,Requínoa,Región del Libertador Bernardo O'Higgins,3,0,4.0,,2021,2021
+06117,San Vicente,Región del Libertador Bernardo O'Higgins,1,0,3.0,,2021,2021
+06201,Pichilemu,Región del Libertador Bernardo O'Higgins,22,18,4.0,19.5,2009,2025
+06206,Paredones,Región del Libertador Bernardo O'Higgins,1,0,0.0,,2012,2012
+06301,San Fernando,Región del Libertador Bernardo O'Higgins,4,0,1.0,,2021,2021
+06302,Chépica,Región del Libertador Bernardo O'Higgins,1,0,3.0,,2021,2021
+06303,Chimbarongo,Región del Libertador Bernardo O'Higgins,4,0,4.5,,2021,2021
+06305,Nancagua,Región del Libertador Bernardo O'Higgins,1,0,5.0,,2021,2021
+06308,Placilla,Región del Libertador Bernardo O'Higgins,1,0,3.0,,2021,2021
+06310,Santa Cruz,Región del Libertador Bernardo O'Higgins,3,0,2.0,,2021,2021
+07101,Talca,Región del Maule,1174,4,3.0,15.0,2006,2021
+07102,Constitución,Región del Maule,8,0,3.0,,2011,2021
+07104,Empedrado,Región del Maule,2,0,2.0,,2021,2021
+07105,Maule,Región del Maule,100,0,3.0,,2011,2021
+07106,Pelarco,Región del Maule,18,0,2.0,,2014,2021
+07107,Pencahue,Región del Maule,62,1,3.0,21.14,2009,2023
+07108,Río Claro,Región del Maule,7,0,4.0,,2009,2021
+07109,San Clemente,Región del Maule,66,1,4.0,19.55,2009,2015
+07110,San Rafael,Región del Maule,28,0,3.0,,2011,2021
+07201,Cauquenes,Región del Maule,19,3,3.0,18.0,2012,2021
+07301,Curicó,Región del Maule,7,2,3.0,19.354999999999997,2021,2023
+07304,Molina,Región del Maule,3,2,2.0,10.0,2015,2021
+07306,Romeral,Región del Maule,4,0,2.5,,2021,2021
+07307,Sagrada Familia,Región del Maule,1,0,2.0,,2021,2021
+07401,Linares,Región del Maule,27,3,3.0,17.0,2012,2021
+07402,Colbún,Región del Maule,20,0,4.0,,2007,2021
+07403,Longaví,Región del Maule,3,0,3.0,,2021,2021
+07404,Parral,Región del Maule,7,0,3.0,,2016,2021
+07406,San Javier,Región del Maule,32,2,2.0,12.0,2011,2021
+07407,Villa Alegre,Región del Maule,1,0,3.0,,2014,2014
+07408,Yerbas Buenas,Región del Maule,16,0,4.0,,2009,2023
+08101,Concepción,Región del Bío-Bío,348,156,3.0,17.060000000000002,2006,2025
+08102,Coronel,Región del Bío-Bío,56,22,3.0,17.744999999999997,2007,2025
+08103,Chiguayante,Región del Bío-Bío,48,27,4.0,19.13,2006,2025
+08105,Hualqui,Región del Bío-Bío,14,8,4.0,19.0,2012,2023
+08106,Lota,Región del Bío-Bío,5,0,3.0,,2012,2016
+08107,Penco,Región del Bío-Bío,58,53,3.0,17.28,2012,2025
+08108,San Pedro de la Paz,Región del Bío-Bío,109,79,3.0,17.86,2007,2025
+08110,Talcahuano,Región del Bío-Bío,89,56,4.0,18.41,2007,2024
+08111,Tomé,Región del Bío-Bío,6,0,5.0,,2007,2024
+08112,Hualpén,Región del Bío-Bío,40,7,4.0,16.3,2012,2024
+08202,Arauco,Región del Bío-Bío,5,2,4.0,20.11,2012,2018
+08203,Cañete,Región del Bío-Bío,1,0,2.0,,2015,2015
+08205,Curanilahue,Región del Bío-Bío,15,13,5.0,20.77,2012,2022
+08301,Los Angeles,Región del Bío-Bío,27,1,3.0,17.0,2012,2024
+08302,Antuco,Región del Bío-Bío,1,0,2.0,,2021,2021
+08303,Cabrero,Región del Bío-Bío,2,1,4.5,20.25,2013,2016
+08305,Mulchén,Región del Bío-Bío,9,9,6.0,20.76,2012,2012
+08309,Quilleco,Región del Bío-Bío,1,0,4.0,,2021,2021
+09101,Temuco,Región de La Araucanía,27,1,3.0,17.0,2012,2023
+09102,Carahue,Región de La Araucanía,2,0,3.5,,2023,2023
+09105,Freire,Región de La Araucanía,2,0,2.0,,2021,2021
+09107,Gorbea,Región de La Araucanía,2,0,3.0,,2021,2021
+09108,Lautaro,Región de La Araucanía,1,0,3.0,,2021,2021
+09114,Pitrufquén,Región de La Araucanía,2,0,5.5,,2021,2021
+09115,Pucón,Región de La Araucanía,1,0,6.0,,2016,2016
+09120,Villarrica,Región de La Araucanía,6,0,3.5,,2021,2024
+09201,Angol,Región de La Araucanía,3,0,3.0,,2021,2021
+09202,Collipulli,Región de La Araucanía,16,0,4.0,,2013,2021
+09203,Curacautín,Región de La Araucanía,1,0,3.0,,2021,2021
+09205,Lonquimay,Región de La Araucanía,1,1,7.0,22.17,2020,2020
+09208,Purén,Región de La Araucanía,1,0,6.0,,2014,2014
+09209,Renaico,Región de La Araucanía,1,0,5.0,,2021,2021
+09211,Victoria,Región de La Araucanía,1,0,5.0,,2023,2023
+10101,Puerto Montt,Región de Los Lagos,13,2,3.0,19.6,2011,2021
+10102,Calbuco,Región de Los Lagos,2,0,3.0,,2011,2011
+10103,Cochamó,Región de Los Lagos,11,0,0.0,,2010,2024
+10104,Fresia,Región de Los Lagos,2,0,4.5,,2021,2021
+10107,Llanquihue,Región de Los Lagos,1,0,3.0,,2021,2021
+10108,Maullín,Región de Los Lagos,1,0,6.0,,2011,2011
+10109,Puerto Varas,Región de Los Lagos,1,0,3.0,,2021,2021
+10201,Castro,Región de Los Lagos,2,0,3.5,,2021,2021
+10202,Ancud,Región de Los Lagos,4,0,3.0,,2021,2021
+10204,Curaco de Vélez,Región de Los Lagos,1,0,4.0,,2021,2021
+10205,Dalcahue,Región de Los Lagos,1,0,5.0,,2021,2021
+10206,Puqueldón,Región de Los Lagos,1,0,4.0,,2006,2006
+10210,Quinchao,Región de Los Lagos,1,0,5.0,,2012,2012
+10301,Osorno,Región de Los Lagos,34,1,4.0,12.0,2012,2021
+10403,Hualaihué,Región de Los Lagos,1,0,1.0,,2006,2006
+10404,Palena,Región de Los Lagos,1,0,1.0,,2006,2006
+11101,Coyhaique,Región de Aysén del Gral.Ibañez del Campo,3,0,3.0,,2007,2024
+11201,Aysén,Región de Aysén del Gral.Ibañez del Campo,13,0,3.0,,2006,2021
+11301,Cochrane,Región de Aysén del Gral.Ibañez del Campo,2,0,5.0,,2016,2024
+11401,Chile Chico,Región de Aysén del Gral.Ibañez del Campo,1,0,4.0,,2024,2024
+12101,Punta Arenas,Región de Magallanes y Antártica Chilena,10,4,3.0,17.0,2012,2022
+12102,Laguna Blanca,Región de Magallanes y Antártica Chilena,1,0,4.0,,2014,2014
+13101,Santiago,Región Metropolitana de Santiago,41,4,3.0,18.82,2010,2025
+13102,Cerrillos,Región Metropolitana de Santiago,4,0,3.5,,2014,2021
+13103,Cerro Navia,Región Metropolitana de Santiago,1,0,3.0,,2014,2014
+13104,Conchalí,Región Metropolitana de Santiago,2,0,3.0,,2014,2021
+13105,El Bosque,Región Metropolitana de Santiago,2,0,3.0,,2014,2021
+13106,Estación Central,Región Metropolitana de Santiago,2,0,4.0,,2010,2010
+13107,Huechuraba,Región Metropolitana de Santiago,4,0,3.0,,2021,2021
+13108,Independencia,Región Metropolitana de Santiago,6,0,3.0,,2011,2021
+13109,La Cisterna,Región Metropolitana de Santiago,2,0,2.5,,2012,2021
+13110,La Florida,Región Metropolitana de Santiago,17,0,3.0,,2007,2024
+13111,La Granja,Región Metropolitana de Santiago,2,0,1.5,,2021,2021
+13112,La Pintana,Región Metropolitana de Santiago,3,0,2.0,,2021,2021
+13113,La Reina,Región Metropolitana de Santiago,10,1,2.0,16.07,2007,2023
+13114,Las Condes,Región Metropolitana de Santiago,62,9,2.0,17.34,2011,2024
+13115,Lo Barnechea,Región Metropolitana de Santiago,18,9,4.0,18.26,2007,2021
+13116,Lo Espejo,Región Metropolitana de Santiago,1,0,1.0,,2021,2021
+13118,Macul,Región Metropolitana de Santiago,5,0,2.0,,2014,2021
+13119,Maipú,Región Metropolitana de Santiago,18,0,2.5,,2006,2024
+13120,Ñuñoa,Región Metropolitana de Santiago,11,1,2.0,13.84,2011,2021
+13121,Pedro Aguirre Cerda,Región Metropolitana de Santiago,1,0,2.0,,2021,2021
+13122,Peñalolén,Región Metropolitana de Santiago,32,0,3.0,,2007,2024
+13123,Providencia,Región Metropolitana de Santiago,19,3,2.0,17.0,2011,2024
+13124,Pudahuel,Región Metropolitana de Santiago,10,0,3.0,,2011,2021
+13125,Quilicura,Región Metropolitana de Santiago,29,0,2.0,,2011,2021
+13126,Quinta Normal,Región Metropolitana de Santiago,4,0,3.5,,2009,2014
+13128,Renca,Región Metropolitana de Santiago,6,0,3.0,,2014,2021
+13129,San Joaquín,Región Metropolitana de Santiago,1,0,3.0,,2021,2021
+13130,San Miguel,Región Metropolitana de Santiago,3,0,3.0,,2011,2021
+13131,San Ramón,Región Metropolitana de Santiago,2,0,3.0,,2014,2014
+13132,Vitacura,Región Metropolitana de Santiago,10,4,3.0,17.375,2007,2021
+13201,Puente Alto,Región Metropolitana de Santiago,49,6,2.0,15.5,2007,2024
+13202,Pirque,Región Metropolitana de Santiago,1,0,6.0,,2011,2011
+13203,San José de Maipo,Región Metropolitana de Santiago,5,0,4.0,,2010,2024
+13301,Colina,Región Metropolitana de Santiago,9,0,3.0,,2017,2021
+13302,Lampa,Región Metropolitana de Santiago,10,0,2.0,,2014,2021
+13303,Tiltil,Región Metropolitana de Santiago,1,0,3.0,,2021,2021
+13401,San Bernardo,Región Metropolitana de Santiago,11,0,3.0,,2007,2021
+13402,Buin,Región Metropolitana de Santiago,10,0,3.5,,2021,2024
+13404,Paine,Región Metropolitana de Santiago,6,1,4.0,20.5,2021,2025
+13501,Melipilla,Región Metropolitana de Santiago,2,0,3.5,,2020,2021
+13503,Curacaví,Región Metropolitana de Santiago,3,0,3.0,,2014,2021
+13504,María Pinto,Región Metropolitana de Santiago,1,0,3.0,,2021,2021
+13601,Talagante,Región Metropolitana de Santiago,16,7,4.0,18.0,2010,2022
+13602,El Monte,Región Metropolitana de Santiago,1,0,2.0,,2021,2021
+13603,Isla de Maipo,Región Metropolitana de Santiago,3,0,3.0,,2014,2021
+13604,Padre Hurtado,Región Metropolitana de Santiago,16,0,3.0,,2009,2024
+13605,Peñaflor,Región Metropolitana de Santiago,6,0,4.0,,2011,2021
+14101,Valdivia,Región de Los Ríos,14,0,3.0,,2021,2021
+14104,Los Lagos,Región de Los Ríos,31,0,4.0,,2011,2021
+14106,Mariquina,Región de Los Ríos,3,0,3.0,,2021,2021
+14108,Panguipulli,Región de Los Ríos,4,0,5.0,,2021,2023
+14201,La Unión,Región de Los Ríos,2,0,5.0,,2021,2022
+14204,Río Bueno,Región de Los Ríos,1,0,0.0,,2023,2023
+15101,Arica,Región de Arica y Parinacota,7,0,5.0,,2010,2021
+16101,Chillán,Región de Ñuble,14,6,3.0,19.06,2012,2022
+16103,Chillán Viejo,Región de Ñuble,2,1,2.5,18.2,2012,2021
+16106,Pinto,Región de Ñuble,1,0,5.0,,2012,2012
+16107,Quillón,Región de Ñuble,3,1,3.0,21.03,2012,2021
+16108,San Ignacio,Región de Ñuble,4,3,4.0,18.48,2007,2013
+16201,Quirihue,Región de Ñuble,1,0,6.0,,2016,2016
+16202,Cobquecura,Región de Ñuble,2,2,5.0,19.744999999999997,2012,2012
+16203,Coelemu,Región de Ñuble,19,18,5.0,19.854999999999997,2012,2023
+16207,Treguaco,Región de Ñuble,3,3,6.0,20.86,2012,2013
+16301,San Carlos,Región de Ñuble,8,3,4.5,19.89,2011,2021
+16302,Coihueco,Región de Ñuble,9,3,5.0,20.92,2012,2021
+16303,Ñiquén,Región de Ñuble,2,0,3.5,,2013,2013
+16304,San Fabián,Región de Ñuble,141,40,5.0,20.945,2012,2013

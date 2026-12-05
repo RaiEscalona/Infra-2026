@@ -1,0 +1,226 @@
+{
+ "categoria": "social",
+ "crs": "EPSG:4326",
+ "capas": [
+  {
+   "id": "comunas_social",
+   "nombre": "Indicadores sociales por comuna",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "censo_pct_viv_hacinadas",
+   "unidades": "%",
+   "descripcion": "Tabla maestra: Censo 2024, agentes What If, Casen/SAE, CEAD, SINIM, electoral y conteos de servicios por CUT",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "comunas_poblacion",
+   "nombre": "Población Censo 2024 por comuna",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "censo_n_per",
+   "unidades": "personas",
+   "descripcion": "INE Censo 2024",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "comunas_densidad",
+   "nombre": "Densidad de población",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "censo_densidad_hab_km2",
+   "unidades": "hab/km²",
+   "descripcion": "Censo 2024 / área DPA",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "comunas_nse_whatif",
+   "nombre": "NSE medio de los agentes What If",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "whatif_nse_quintil_medio",
+   "unidades": "quintil 1-5",
+   "descripcion": "Casen imputado sobre Censo",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "zonas_censo_rm",
+   "nombre": "Zonas censales RM (Censo 2024)",
+   "archivo": "data/social/web/censo2024_zonas_rm.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "pct_viv_hacinadas",
+   "unidades": "%",
+   "descripcion": "INE Censo 2024, zona censal urbana",
+   "mb": 4.25,
+   "clave": "cut"
+  },
+  {
+   "id": "manzanas_censo_rm",
+   "nombre": "Manzanas RM (Censo 2024)",
+   "archivo": "data/social/web/censo2024_manzanas_rm.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "n_per",
+   "unidades": "personas",
+   "descripcion": "INE Censo 2024, manzana (extruir por n_per o n_vp)",
+   "mb": 19.12,
+   "clave": "cut"
+  },
+  {
+   "id": "osm_servicios_rm",
+   "nombre": "Comisarías, bomberos, bibliotecas y ferias RM (OSM)",
+   "archivo": "data/social/web/osm_rm_servicios_publicos.geojson",
+   "tipo_geom": "point",
+   "campo_color": "grupo",
+   "unidades": "categoría",
+   "descripcion": "OpenStreetMap vía Overpass",
+   "mb": 0.15,
+   "clave": "cut"
+  },
+  {
+   "id": "comunas_pobreza",
+   "nombre": "Pobreza por ingresos 2024 (SAE)",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "pobreza_ingresos_2024_pct",
+   "unidades": "%",
+   "descripcion": "MDSF, estimación de áreas pequeñas Casen 2024",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "comunas_pobreza_multi",
+   "nombre": "Pobreza multidimensional 2024 (SAE)",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "pobreza_multidimensional_2024_pct",
+   "unidades": "%",
+   "descripcion": "MDSF SAE 2024",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "comunas_delitos",
+   "nombre": "Casos policiales 2025 por 100 mil hab.",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "delitos_total_tasa100k_2025",
+   "unidades": "casos/100k hab",
+   "descripcion": "CEAD (taxonomía nueva, no DMCS)",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "comunas_robos_violentos",
+   "nombre": "Robos violentos 2025 por 100 mil hab.",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "delitos_robos_violentos_tasa100k_2025",
+   "unidades": "casos/100k hab",
+   "descripcion": "CEAD",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "comunas_areas_verdes",
+   "nombre": "Áreas verdes por habitante (SINIM 2024)",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "m2_areas_verdes_por_hab_2024",
+   "unidades": "m²/hab",
+   "descripcion": "SINIM, parques+plazas / población Censo 2024",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "comunas_presupuesto",
+   "nombre": "Disponibilidad presupuestaria municipal por habitante",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "disponibilidad_presupuestaria_por_hab_2024_mclp",
+   "unidades": "miles CLP/hab",
+   "descripcion": "SINIM 2024",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "comunas_kast_2025",
+   "nombre": "Kast 2ª vuelta 2025 (% válidos)",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "pres2025_v2_kast_pct",
+   "unidades": "%",
+   "descripcion": "SERVEL, cómputo preliminar",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "comunas_pleb2022",
+   "nombre": "Rechazo plebiscito 2022",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "pleb2022_rechazo_pct",
+   "unidades": "%",
+   "descripcion": "SERVEL",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "comunas_colegios",
+   "nombre": "Colegios por 10 mil hab.",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "colegios_x10k",
+   "unidades": "por 10k hab",
+   "descripcion": "MINEDUC 2026 / Censo 2024",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "comunas_whatif_confianza",
+   "nombre": "Confianza en el gobierno (agentes What If)",
+   "archivo": "data/social/web/comunas.geojson",
+   "tipo_geom": "polygon",
+   "campo_color": "whatif_pct_confia_gobierno",
+   "unidades": "%",
+   "descripcion": "CEP 96 imputada; no representativa por comuna",
+   "mb": 4.53,
+   "clave": "cut"
+  },
+  {
+   "id": "establecimientos_educacion",
+   "nombre": "Establecimientos educacionales (MINEDUC)",
+   "archivo": "data/social/web/mineduc_establecimientos.geojson",
+   "tipo_geom": "point",
+   "campo_color": "matricula_total",
+   "unidades": "alumnos",
+   "descripcion": "Directorio oficial MINEDUC 2026 (en funcionamiento)",
+   "mb": 3.43,
+   "clave": "cut"
+  },
+  {
+   "id": "establecimientos_salud",
+   "nombre": "Establecimientos de salud (DEIS)",
+   "archivo": "data/social/web/deis_establecimientos_salud.geojson",
+   "tipo_geom": "point",
+   "campo_color": "nivel_atencion",
+   "unidades": "categoría",
+   "descripcion": "DEIS MINSAL (vigentes)",
+   "mb": 2.02,
+   "clave": "cut"
+  },
+  {
+   "id": "pois_overture",
+   "nombre": "Puntos de interés RM (Overture Places)",
+   "archivo": "data/social/web/overture_places_rm.geojson",
+   "tipo_geom": "point",
+   "campo_color": "grupo",
+   "unidades": "categoría",
+   "descripcion": "Overture Maps places 2026-11-18.0, confianza >= 0,5",
+   "mb": 14.55,
+   "clave": "cut"
+  }
+ ]
+}

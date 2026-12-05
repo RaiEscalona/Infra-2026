@@ -1,0 +1,58 @@
+{
+ "t_utc": "2026-12-05T22:44:00+00:00",
+ "fuente_tle_starlink": "espejo tle.ivanstanojevic.me (TLE CelesTrak), epoca < 10 dias; 6400 registros descargados de un total declarado por el espejo",
+ "n_starlink": 4887,
+ "sobre_territorio_chile": 9,
+ "sobre_horizonte_pachon": 196,
+ "sobre_30_pachon": 14,
+ "sobre_horizonte_stgo": 200,
+ "sobre_30_stgo": 15,
+ "resumen_24h": [
+  {
+   "sitio": "Antofagasta",
+   "prom_sobre_30": 14.0,
+   "max_sobre_30": 27,
+   "prom_horizonte": 184.7,
+   "prom_iluminados_sobre_30_noche_astro": 1.2,
+   "minutos_noche_astro": 454,
+   "distintos_por_hora_prom": 289.6
+  },
+  {
+   "sitio": "Cerro Pachon (Rubin)",
+   "prom_sobre_30": 16.4,
+   "max_sobre_30": 27,
+   "prom_horizonte": 203.2,
+   "prom_iluminados_sobre_30_noche_astro": 1.8,
+   "minutos_noche_astro": 410,
+   "distintos_por_hora_prom": 340.8
+  },
+  {
+   "sitio": "La Serena",
+   "prom_sobre_30": 16.4,
+   "max_sobre_30": 28,
+   "prom_horizonte": 203.3,
+   "prom_iluminados_sobre_30_noche_astro": 1.7,
+   "minutos_noche_astro": 410,
+   "distintos_por_hora_prom": 338.0
+  },
+  {
+   "sitio": "San Pedro de Atacama",
+   "prom_sobre_30": 13.6,
+   "max_sobre_30": 24,
+   "prom_horizonte": 181.2,
+   "prom_iluminados_sobre_30_noche_astro": 1.2,
+   "minutos_noche_astro": 460,
+   "distintos_por_hora_prom": 283.0
+  },
+  {
+   "sitio": "Santiago",
+   "prom_sobre_30": 18.5,
+   "max_sobre_30": 32,
+   "prom_horizonte": 218.3,
+   "prom_iluminados_sobre_30_noche_astro": 2.5,
+   "minutos_noche_astro": 380,
+   "distintos_por_hora_prom": 380.8
+  }
+ ],
+ "iss_pasos_visibles": 13
+}

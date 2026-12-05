@@ -1,0 +1,11 @@
+{
+ "crs": "EPSG:4326",
+ "bounds_lonlat_wsen": [
+  -76.004167,
+  -56.595833,
+  -66.004167,
+  -16.995833
+ ],
+ "ntl_2024.png": "DN simVIIRS 2024 (0-63), alfa=0 bajo DN 7",
+ "ntl_crecimiento_2014_2024.png": "rojo = aumento DN>=4, azul = disminución DN<=-4, opacidad ~ magnitud (sat. 30 DN)"
+}

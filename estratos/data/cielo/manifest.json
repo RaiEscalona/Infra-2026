@@ -1,0 +1,191 @@
+{
+ "categoria": "cielo",
+ "generado": "2026-12-05",
+ "capas": [
+  {
+   "id": "ntl_comunas",
+   "nombre": "Crecimiento de la luz nocturna por comuna 2014-2024",
+   "archivo": "data/cielo/web/ntl_comunas.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "crec_relativo_pais_pct",
+   "unidades": "% cambio de cuota nacional",
+   "nota": "alternativas: sol_2024 (DN), crec_pct_2014_2024 (%), sol_por_1000hab_2024"
+  },
+  {
+   "id": "ntl_2024_png",
+   "nombre": "Luz nocturna 2024 (VIIRS armonizado)",
+   "archivo": "data/cielo/web/ntl_2024.png",
+   "tipo_geom": "raster-png",
+   "campo_color": null,
+   "unidades": "DN 0-63",
+   "nota": "bounds en web/ntl_png_bounds.json"
+  },
+  {
+   "id": "ntl_crec_png",
+   "nombre": "Cambio de luz nocturna 2014-2024",
+   "archivo": "data/cielo/web/ntl_crecimiento_2014_2024.png",
+   "tipo_geom": "raster-png",
+   "campo_color": null,
+   "unidades": "ΔDN",
+   "nota": "rojo aumento, azul baja; bounds en web/ntl_png_bounds.json"
+  },
+  {
+   "id": "observatorios",
+   "nombre": "Observatorios astronómicos",
+   "archivo": "data/cielo/web/observatorios.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "tipo",
+   "unidades": "categoría",
+   "nota": "tamaño sugerido: inversion_musd_aprox; altura: altitud_m"
+  },
+  {
+   "id": "observatorios_buffers",
+   "nombre": "Radios de influencia de observatorios (30/100/200 km)",
+   "archivo": "data/cielo/web/observatorios_buffers.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "radio_km",
+   "unidades": "km"
+  },
+  {
+   "id": "cruce_luz_observatorios",
+   "nombre": "Luz artificial alrededor de cada observatorio 2014-2024",
+   "archivo": "data/cielo/web/cruce_luz_observatorios.json",
+   "tipo_geom": "tabla",
+   "campo_color": "sol_dn",
+   "unidades": "suma DN",
+   "nota": "series por observatorio|radio"
+  },
+  {
+   "id": "alerce_transientes",
+   "nombre": "Supernovas y transientes recientes (ALeRCE)",
+   "archivo": "data/cielo/web/alerce_transientes_recientes.json",
+   "tipo_geom": "cielo-radec",
+   "campo_color": "clase",
+   "unidades": "categoría",
+   "nota": "coordenadas celestes RA/Dec"
+  },
+  {
+   "id": "alma_objetivos",
+   "nombre": "Objetivos observados por ALMA 2025-2026",
+   "archivo": "data/cielo/web/alma_objetivos_2025.json",
+   "tipo_geom": "cielo-radec",
+   "campo_color": "categoria",
+   "unidades": "categoría",
+   "nota": "coordenadas celestes RA/Dec"
+  },
+  {
+   "id": "eso_actividad",
+   "nombre": "Actividad ESO 2025 por instrumento",
+   "archivo": "data/cielo/web/eso_actividad_2025.json",
+   "tipo_geom": "tabla",
+   "campo_color": "n",
+   "unidades": "cuadros crudos"
+  },
+  {
+   "id": "condiciones_sitio",
+   "nombre": "Seeing Paranal y vapor de agua APEX",
+   "archivo": "data/cielo/web/condiciones_sitio.json",
+   "tipo_geom": "tabla",
+   "campo_color": "seeing_med_arcsec",
+   "unidades": "arcsec / mm"
+  },
+  {
+   "id": "norma_luminica",
+   "nombre": "Norma lumínica DS 1/2022 por comuna",
+   "archivo": "data/cielo/web/norma_luminica_comunas.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "zona_norma",
+   "unidades": "categoría"
+  },
+  {
+   "id": "sitios_cielo_oscuro",
+   "nombre": "Santuarios, reservas y sitios de cielo oscuro",
+   "archivo": "data/cielo/web/sitios_cielo_oscuro.geojson",
+   "tipo_geom": "Point+Polygon",
+   "campo_color": "tipo_cod",
+   "unidades": "categoría"
+  },
+  {
+   "id": "sernatur_astro",
+   "nombre": "Prestadores de astroturismo SERNATUR por comuna",
+   "archivo": "data/cielo/web/sernatur_astro_comunas.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "prestadores_astro",
+   "unidades": "prestadores",
+   "nota": "punto = centroide comunal"
+  },
+  {
+   "id": "globeatnight",
+   "nombre": "Mediciones ciudadanas de brillo del cielo (Globe at Night)",
+   "archivo": "data/cielo/web/globeatnight_chile.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "sqm_mag_arcsec2",
+   "unidades": "mag/arcsec²",
+   "nota": "si falta, limiting_mag (0-7)"
+  },
+  {
+   "id": "meteoritos",
+   "nombre": "Meteoritos encontrados en Chile",
+   "archivo": "data/cielo/web/espacio_meteoritos_chile.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "masa_g",
+   "unidades": "g"
+  },
+  {
+   "id": "saa_comunas",
+   "nombre": "Anomalía del Atlántico Sur: campo magnético por comuna",
+   "archivo": "data/cielo/web/espacio_saa_comunas.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "F_nT_550km",
+   "unidades": "nT"
+  },
+  {
+   "id": "saa_isolineas",
+   "nombre": "Anomalía del Atlántico Sur: isolíneas",
+   "archivo": "data/cielo/web/espacio_saa_isolineas.geojson",
+   "tipo_geom": "LineString",
+   "campo_color": "F_nT",
+   "unidades": "nT"
+  },
+  {
+   "id": "starlink_snapshot",
+   "nombre": "Starlink: posición sub-satelital (instantánea)",
+   "archivo": "data/cielo/web/espacio_starlink_snapshot.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "elev_pachon_deg",
+   "unidades": "grados"
+  },
+  {
+   "id": "satelites_cielo_chile",
+   "nombre": "Satélites sobre ciudades y observatorios (24 h)",
+   "archivo": "data/cielo/web/espacio_satelites_cielo_chile.json",
+   "tipo_geom": "tabla",
+   "campo_color": "starlink_distintos_sobre_30_en_la_hora",
+   "unidades": "satélites/hora"
+  },
+  {
+   "id": "aurora_ovation",
+   "nombre": "Probabilidad de aurora austral (OVATION)",
+   "archivo": "data/cielo/web/espacio_aurora_ovation_sur.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "prob_aurora_pct",
+   "unidades": "%"
+  },
+  {
+   "id": "estaciones_terrenas",
+   "nombre": "Estaciones terrenas satelitales en Chile",
+   "archivo": "data/cielo/web/espacio_estaciones_terrenas.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "operador",
+   "unidades": "categoría"
+  },
+  {
+   "id": "clima_espacial",
+   "nombre": "Clima espacial (Kp, Dst, alertas NOAA SWPC)",
+   "archivo": "data/cielo/web/espacio_clima_espacial.json",
+   "tipo_geom": "tabla",
+   "campo_color": "kp",
+   "unidades": "índice Kp"
+  }
+ ]
+}

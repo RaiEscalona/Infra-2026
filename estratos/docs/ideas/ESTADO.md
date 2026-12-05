@@ -1,0 +1,5 @@
+# Estado de la iteración de ideas
+
+- 19:08 Ronda 1 terminada: 10 conceptos en ronda1.md (Cielo Común/SVF, Bóveda Oscura, Resonancia, Testigo, Luz que delata, Interfaz de fuego, Agua bajo los pies, Corredores de aire, Asamblea de 1,5M, De la cantera a la manzana).
+- 19:10 Ronda 2 terminada: ronda2.md. Empate Cielo Común y Asamblea (25/30), Bóveda Oscura 23. Verificado: Norma Lumínica DS 1/2022 en plena vigencia nacional desde 19-10-2026 (corregido con investigacion/noticias_y_redes.md). Finalistas: A Cielo Común (proyecto, suelo a cielo, con Asamblea encima) y B Bóveda (territorio nocturno y observatorios).
+- 19:16 Ronda 3 terminada: FINALISTAS.md con A Cielo Común (26/30, recomendada) y B Bóveda (24/30): guiones de 3 min, capas con rutas reales de data/, modelo (horizonte urbano → SVF, horas de sol, estrellas visibles; Walker calibrado; ficha DS 1), pendientes priorizados, riesgos y pitch. Verificado: umbral IAU 10 % (Smith 1979, declarado insuficiente en 2025) y límites del DS 1 (0 lm al hemisferio superior, 2.200/2.700 K). Sin verificar: Oke con SVF y la conversión SQM→magnitud límite (se propone ajustarla con Globe at Night).
