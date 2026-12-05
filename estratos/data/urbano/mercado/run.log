@@ -1,0 +1,4 @@
+/home/jeanfb/proyectos/infra-futuro/scripts/urbano/mercado.py:241: Pandas4Warning: ExcelFile.parse is deprecated. Use pd.read_excel instead.
+  return xl.parse(hoja)
+/home/jeanfb/proyectos/infra-futuro/scripts/urbano/mercado.py:241: Pandas4Warning: ExcelFile.parse is deprecated. Use pd.read_excel instead.
+  return xl.parse(hoja)

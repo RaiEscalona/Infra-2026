@@ -8,3 +8,7 @@ data/territorio/suelos_capacidad_uso_ciren.parquet
 data/territorio/uso_suelo_conaf_2001_2019.parquet
 data/territorio/web/suelos_capacidad_uso_ciren.pmtiles
 data/territorio/web/uso_suelo_conaf_2001_2019.pmtiles
+data/urbano/deficit_cualitativo_comunal.parquet
+data/urbano/densidad_viviendas_ams_2016.parquet
+data/urbano/prc_rm_zonificacion.parquet
+data/urbano/zonificacion_rm_altura.parquet

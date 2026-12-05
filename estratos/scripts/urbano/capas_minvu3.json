@@ -1,0 +1,5 @@
+[
+ {"id":"condominios_sociales","url":"https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_de_condominios_sociales/FeatureServer/0","chunk":200,"offset":0.00002},
+ {"id":"viviendas_sociales_catastro","url":"https://geoide.minvu.cl/server/rest/services/Catastros/Catastro_Nacional_Viviendas_Sociales/FeatureServer/0","chunk":200,"offset":0.00002},
+ {"id":"barrios_historicos_pqmb","url":"https://geoide.minvu.cl/server/rest/services/Planes_Programas/Barrios_Historicos/FeatureServer/0","chunk":100,"offset":0.00002}
+]

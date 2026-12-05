@@ -1,0 +1,7 @@
+[
+ {"id":"ocuc_normativa_prc_ams_densidad_altura","url":"https://services9.arcgis.com/kKJR3Qt68ohAWuet/arcgis/rest/services/Normativa_vigente_PRMS_junto_las_manzanas_próximas_al_metro/FeatureServer/0","chunk":100},
+ {"id":"ocuc_prms_2010","url":"https://services9.arcgis.com/kKJR3Qt68ohAWuet/arcgis/rest/services/Plan_Regulador_Metropolitano_de_Santiago_(2010)/FeatureServer/0","chunk":200},
+ {"id":"ocuc_vivienda_social_1936_2013","url":"https://services9.arcgis.com/kKJR3Qt68ohAWuet/arcgis/rest/services/Vivienda_Social_en_Chile_de_1936_a_2013/FeatureServer/0"},
+ {"id":"ocuc_quiero_mi_barrio_gran_santiago","url":"https://services9.arcgis.com/kKJR3Qt68ohAWuet/arcgis/rest/services/Programa_Quiero_Mi_Barrio_Gran_Santiago/FeatureServer/0"},
+ {"id":"ocuc_densidad_viviendas_ams_2016","url":"https://services9.arcgis.com/kKJR3Qt68ohAWuet/arcgis/rest/services/Densidad_Viviendas_Santiago_2016/FeatureServer/0","chunk":200}
+]

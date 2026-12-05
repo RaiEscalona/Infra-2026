@@ -1,0 +1,314 @@
+[
+ {
+  "id": "prms__prms_resguardo_linea",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRMS/FeatureServer/0"
+ },
+ {
+  "id": "prms__prms_resguardo_poligono",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRMS/FeatureServer/1"
+ },
+ {
+  "id": "prms__prms_riesgo_quebradas",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRMS/FeatureServer/2"
+ },
+ {
+  "id": "prms__prms_riesgo",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRMS/FeatureServer/3"
+ },
+ {
+  "id": "prms__prms_rural",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRMS/FeatureServer/4"
+ },
+ {
+  "id": "prms__prms_uso_suelo",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRMS/FeatureServer/5"
+ },
+ {
+  "id": "prms__prms_lu",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRMS/FeatureServer/6"
+ },
+ {
+  "id": "prc_rm__norte__prc_colina_area_de_riesgo",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/0"
+ },
+ {
+  "id": "prc_rm__norte__prc_colina_zona_de_restriccion",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/1"
+ },
+ {
+  "id": "prc_rm__norte__prc_colina",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/2"
+ },
+ {
+  "id": "prc_rm__norte__prc_cerro_navia_area_de_riesgo",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/3"
+ },
+ {
+  "id": "prc_rm__norte__prc_cerro_navia",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/4"
+ },
+ {
+  "id": "prc_rm__norte__prc_conchali",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/5"
+ },
+ {
+  "id": "prc_rm__norte__prc_curacavi",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/6"
+ },
+ {
+  "id": "prc_rm__norte__prc_estacion_central",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/7"
+ },
+ {
+  "id": "prc_rm__norte__prc_huechuraba",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/8"
+ },
+ {
+  "id": "prc_rm__norte__prc_independencia",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/9"
+ },
+ {
+  "id": "prc_rm__norte__prc_la_reina",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/10"
+ },
+ {
+  "id": "prc_rm__norte__prc_las_condes",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/11"
+ },
+ {
+  "id": "prc_rm__norte__prc_lo_barnechea_area_de_riesgo",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/12"
+ },
+ {
+  "id": "prc_rm__norte__prc_lo_barnechea",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/13"
+ },
+ {
+  "id": "prc_rm__norte__prc_lo_prado_zne",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/14"
+ },
+ {
+  "id": "prc_rm__norte__prc_lo_prado",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/15"
+ },
+ {
+  "id": "prc_rm__norte__prc_nunoa_ap",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/16"
+ },
+ {
+  "id": "prc_rm__norte__prc_nunoa",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/17"
+ },
+ {
+  "id": "prc_rm__norte__prc_pudahuel_area_de_riesgo",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/18"
+ },
+ {
+  "id": "prc_rm__norte__prc_pudahuel",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/19"
+ },
+ {
+  "id": "prc_rm__norte__prc_providencia_zch",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/20"
+ },
+ {
+  "id": "prc_rm__norte__prc_providencia",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/21"
+ },
+ {
+  "id": "prc_rm__norte__prc_quilicura",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/22"
+ },
+ {
+  "id": "prc_rm__norte__prc_quinta_normal",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/23"
+ },
+ {
+  "id": "prc_rm__norte__prc_recoleta",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/24"
+ },
+ {
+  "id": "prc_rm__norte__prc_renca_zona_de_restriccion",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/25"
+ },
+ {
+  "id": "prc_rm__norte__prc_renca_zona_de_restriccion_linea",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/26"
+ },
+ {
+  "id": "prc_rm__norte__prc_renca_area_de_riesgo",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/27"
+ },
+ {
+  "id": "prc_rm__norte__prc_renca_area_de_riesgo_linea",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/28"
+ },
+ {
+  "id": "prc_rm__norte__prc_renca",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/29"
+ },
+ {
+  "id": "prc_rm__norte__prc_vitacura_area_de_riesgo",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/30"
+ },
+ {
+  "id": "prc_rm__norte__prc_santiago",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/31"
+ },
+ {
+  "id": "prc_rm__norte__prc_vitacura",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/32"
+ },
+ {
+  "id": "prc_rm__norte__limite_urbano",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/33"
+ },
+ {
+  "id": "prc_rm__sur__prc_san_ramon",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/0"
+ },
+ {
+  "id": "prc_rm__sur__prc_cerrillos",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/1"
+ },
+ {
+  "id": "prc_rm__sur__prc_el_bosque",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/2"
+ },
+ {
+  "id": "prc_rm__sur__prc_isla_de_maipo",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/3"
+ },
+ {
+  "id": "prc_rm__sur__prc_la_cisterna",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/4"
+ },
+ {
+  "id": "prc_rm__sur__prc_la_florida",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/5"
+ },
+ {
+  "id": "prc_rm__sur__prc_la_granja",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/6"
+ },
+ {
+  "id": "prc_rm__sur__prc_la_pintana",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/7"
+ },
+ {
+  "id": "prc_rm__sur__prc_lo_espejo",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/8"
+ },
+ {
+  "id": "prc_rm__sur__prc_macul",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/9"
+ },
+ {
+  "id": "prc_rm__sur__prc_maipu",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/10"
+ },
+ {
+  "id": "prc_rm__sur__prc_melipilla",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/11"
+ },
+ {
+  "id": "prc_rm__sur__prc_padre_hurtado",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/12"
+ },
+ {
+  "id": "prc_rm__sur__prc_paine",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/13"
+ },
+ {
+  "id": "prc_rm__sur__prc_pedro_aguirre_cerda_patrimonio",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/14"
+ },
+ {
+  "id": "prc_rm__sur__prc_pedro_aguirre_cerda",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/15"
+ },
+ {
+  "id": "prc_rm__sur__prc_penalolen",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/16"
+ },
+ {
+  "id": "prc_rm__sur__prc_penaflor",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/17"
+ },
+ {
+  "id": "prc_rm__sur__prc_pirque",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/18"
+ },
+ {
+  "id": "prc_rm__sur__plano_seccional_villa_las_vinas_de_puente_alto",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/19"
+ },
+ {
+  "id": "prc_rm__sur__prc_puente_alto",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/20"
+ },
+ {
+  "id": "prc_rm__sur__prc_san_bernardo",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/21"
+ },
+ {
+  "id": "prc_rm__sur__prc_san_miguel_area_de_riesgo",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/22"
+ },
+ {
+  "id": "prc_rm__sur__prc_san_miguel",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/23"
+ },
+ {
+  "id": "prc_rm__sur__prc_talagante",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/24"
+ },
+ {
+  "id": "prc_rm__sur__prc_san_joaquin_area_de_riesgo",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/25"
+ },
+ {
+  "id": "prc_rm__sur__prc_san_joaquin",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/26"
+ },
+ {
+  "id": "prc_rm__sur__limite_urbano",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer/27"
+ },
+ {
+  "id": "patrimonio_zch",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/Patrimonio/FeatureServer/1"
+ },
+ {
+  "id": "patrimonio_ich",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/Patrimonio/FeatureServer/0"
+ },
+ {
+  "id": "campamentos_2026",
+  "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastros_campamentos/FeatureServer/1"
+ },
+ {
+  "id": "campamentos_2024",
+  "url": "https://geoide.minvu.cl/server/rest/services/Catastros/Catastros_campamentos/FeatureServer/2"
+ },
+ {
+  "id": "deficit_cualitativo_comunal",
+  "url": "https://geoide.minvu.cl/server/rest/services/Otros/Map/FeatureServer/1"
+ },
+ {
+  "id": "limite_urbano_prc",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/Limites_Urbanos/FeatureServer/0"
+ },
+ {
+  "id": "limite_urbano_prms",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/Limites_Urbanos/FeatureServer/2"
+ },
+ {
+  "id": "ipt_area_riesgo_prc",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/IPT_AREA_RIESGO/FeatureServer/0"
+ },
+ {
+  "id": "areas_verdes_ipt",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/Áreas_verdes_IPT/FeatureServer/0"
+ }
+]

@@ -1,0 +1,432 @@
+{
+ "generado": "2026-12-05",
+ "normas": {
+  "LGUC": {
+   "id_bcn": "13560",
+   "nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560"
+  },
+  "OGUC": {
+   "id_bcn": "8201",
+   "nombre": "DS 47 (1992) Ordenanza General de Urbanismo y Construcciones",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+  },
+  "MONUMENTOS": {
+   "id_bcn": "28892",
+   "nombre": "Ley 17.288 (1970) de Monumentos Nacionales",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=28892"
+  },
+  "SEIA": {
+   "id_bcn": "30667",
+   "nombre": "Ley 19.300 (1994) Bases Generales del Medio Ambiente",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=30667"
+  },
+  "APORTES": {
+   "id_bcn": "1095541",
+   "nombre": "Ley 20.958 (2016) Aportes al Espacio Público",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1095541"
+  },
+  "INTEGRACION": {
+   "id_bcn": "1176603",
+   "nombre": "Ley 21.450 (2022) Integración Social en la Planificación Urbana",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1176603"
+  },
+  "AGILIZACION": {
+   "id_bcn": "1208743",
+   "nombre": "Ley 21.718 (2024) Agilización de Permisos de Construcción",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1208743"
+  },
+  "LUMINICA": {
+   "id_bcn": "1197027",
+   "nombre": "DS 1 MMA (2022, publ. 2023) Norma de emisión de luminosidad artificial",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1197027"
+  }
+ },
+ "temas": [
+  {
+   "id": "permiso",
+   "titulo": "Permiso de edificación y quién lo otorga",
+   "articulos": [
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "116",
+     "porque": "Toda construcción requiere permiso de la Dirección de Obras Municipales (DOM).",
+     "extracto": "Artículo 116.- La construcción, reconstrucción, reparación, alteración, ampliación y demolición de edificios y obras de urbanización de cualquier naturaleza, sean urbanas o rurales, requerirán permiso de la Dirección de Obras Municipales a solicitud del propietario. Con todo, la Ordenanza General señalará las excepciones que no requieren permiso de la Dirección de Obras Municipales y aquellas en que se habilita su ejecución mediante el uso de otras técnicas, las que en ningún caso podrán implicar una carga administrativa mayor para el propietario que la obtención de los permisos a que se refiere este inciso. Deberán cumplir con esta obligación las urbanizaciones y construcciones fiscales, se…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "118",
+     "porque": "Plazos de la DOM para pronunciarse sobre el permiso.",
+     "extracto": "Artículo 118.- La Dirección de Obras Municipales dispondrá del plazo de veinticinco días hábiles, contado desde la presentación de la solicitud y sus antecedentes, para pronunciarse sobre los permisos de construcción. Dicho plazo será de quince días hábiles si a la solicitud se acompaña informe favorable de un revisor independiente, con inscripción vigente en el registro a que se refiere el inciso primero del artículo 116 bis. Excepcionalmente, los plazos indicados en el inciso anterior serán de: a) Cincuenta días hábiles en proyectos de edificación cuya carga de ocupación sea igual o superior a 1.000 personas, o de treinta días hábiles si a dicha solicitud se acompaña informe favorable de u…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "117",
+     "porque": "Postergación de permisos mientras se estudia un cambio al plan regulador.",
+     "extracto": "Artículo 117.- Los permisos de subdivisión, loteo o urbanización predial y de construcciones podrán postergarse hasta por un plazo de tres meses, cuando el sector de ubicación del terreno esté afectado por estudios sobre modificaciones del Plan Regulador Intercomunal o Comunal, aprobados por resolución del Alcalde. Esta postergación deberá ser informada previa y favorablemente por la Secretaría Regional correspondiente del Ministerio de Vivienda y Urbanismo. En caso necesario, el citado plazo de tres meses podrá ser prorrogado hasta completar un máximo de doce meses. La prórroga se dispondrá por decreto supremo del Ministerio de Vivienda y Urbanismo dictado \"por orden del Presidente de la Re…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "144",
+     "porque": "Recepción definitiva de las obras por la DOM.",
+     "extracto": "Artículo 144.- Terminada una obra o parte de la misma que pueda habilitarse independientemente, el propietario y el arquitecto solicitarán su recepción definitiva por la Dirección de Obras Municipales. Sin perjuicio de las recepciones definitivas parciales, habrá, en todo caso, una recepción definitiva del total de las obras. A la solicitud de recepción deberá adjuntarse un informe del arquitecto, y del revisor independiente cuando lo hubiere, en que se certifique que las obras se han ejecutado de acuerdo al permiso aprobado, incluidas sus modificaciones, conforme a lo indicado en el inciso segundo del artículo 119 de esta ley. En caso que la construcción hubiere contado con un inspector téc…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "12",
+     "porque": "Reclamo ante la SEREMI MINVU contra resoluciones del Director de Obras.",
+     "extracto": "Artículo 12.- La Secretaría Regional correspondiente del Ministerio de Vivienda y Urbanismo resolverá las reclamaciones interpuestas por particulares interesados en contra de las resoluciones dictadas por el Director de Obras Municipales y de los rechazos señalados en el inciso cuarto del artículo 118, por contravenir las disposiciones legales, reglamentarias y administrativas sobre construcción y urbanización contenidas en esta ley, su Ordenanza General o los instrumentos de planificación territorial, o normas técnicas de aplicación obligatoria. 12",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "4",
+     "porque": "La SEREMI MINVU interpreta la normativa urbanística (circulares DDU).",
+     "extracto": "Artículo 4.- Al Ministerio de Vivienda y Urbanismo corresponderá, a través de la División de Desarrollo Urbano, interpretar las disposiciones de esta ley y su Ordenanza General, así como impartir las instrucciones que sean necesarias para su aplicación mediante circulares, que deberán mantenerse a disposición de cualquier interesado en el sitio electrónico institucional. Dicho ministerio deberá publicar en el Diario Oficial, dentro de los diez primeros días hábiles de cada mes, un aviso en que informe las circulares que se hayan emitido, modificado o derogado, según sea el caso, con indicación de la fecha en que fueron publicadas en el sitio electrónico institucional. Asimismo, a través de l…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "OGUC",
+     "norma_nombre": "DS 47 (1992) Ordenanza General de Urbanismo y Construcciones",
+     "articulo": "1.4.4",
+     "porque": "Certificado de Informaciones Previas: qué norma rige un predio.",
+     "extracto": "Artículo 1.4.4. La Dirección de Obras Municipales o las Secretarías Regionales Ministeriales de Vivienda y Urbanismo cuando una Municipalidad no cuente con la aludida unidad, a petición de cualquier interesado, emitirá, en un plazo máximo de 7 días, un Certificado de Informaciones Previas, que contenga las condiciones aplicables al predio de que se trate, de acuerdo con las normas urbanísticas derivadas del Instrumento de Planificación Territorial respectivo. En caso que la citada Dirección no contare con información catastral sobre el predio, el plazo máximo para emitir el certificado será de 15 días. El predio o lote sobre el cual se solicita la emisión de un Certificado de Informaciones P…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    }
+   ]
+  },
+  {
+   "id": "planes",
+   "titulo": "Planes reguladores: dónde se fija la norma",
+   "articulos": [
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "28",
+     "porque": "Niveles de planificación: nacional, regional, intercomunal y comunal.",
+     "extracto": "Artículo 28 octies.- Imagen objetivo de los instrumentos de planificación territorial y consulta pública. En el proceso de elaboración de los planes reguladores intercomunales o metropolitanos y sus modificaciones; en el proceso de elaboración de los planes reguladores comunales y de los planes seccionales, sus modificaciones integrales y aquellas que involucren una modificación del límite urbano o afecten al 50% o más del territorio regulado por el instrumento, ya sea que dicho porcentaje se supere en una única modificación o de forma acumulativa en modificaciones consecutivas, y en los demás casos que disponga la Ordenanza General, deberá formularse una imagen objetivo del desarrollo urban…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "41",
+     "porque": "El Plan Regulador Comunal y sus normas urbanísticas.",
+     "extracto": "Artículo 41°.- Se entenderá por Planificación Urbana Comunal aquella que promueve el desarrollo armónico del territorio comunal, en especial de sus centros poblados, en concordancia con las metas regionales de desarrollo social, económico, cultural y medioambiental y que incorpora disposiciones que resguardan y promueven la integración social y el acceso equitativo a bienes y servicios públicos urbanos. La planificación urbana comunal se realizará por medio del Plan Regulador Comunal. El Plan Regulador es un instrumento constituido por un conjunto de normas sobre adecuadas condiciones de higiene y seguridad en los edificios y espacios urbanos, y de comodidad en la relación funcional entre la…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "43",
+     "porque": "Aprobación del PRC: municipio, concejo, consulta y SEREMI.",
+     "extracto": "Artículo 43.- El anteproyecto de plan regulador comunal o de sus modificaciones será elaborado por la municipalidad correspondiente, considerará la formulación y consulta de su imagen objetivo en los casos en que así corresponda, conforme con el artículo 28 octies, y se ajustará a lo dispuesto en el inciso cuarto del artículo 7° bis de la ley N° 19.300. De conformidad al inciso quinto del señalado artículo 7° bis, el anteproyecto de plan regulador que se elabore contendrá un informe ambiental que será remitido al Ministerio del Medio Ambiente para sus observaciones. Al mismo tiempo se solicitará la opinión del gobierno regional correspondiente, que deberá pronunciarse sobre el anteproyecto d…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "116 bis",
+     "porque": "Obras de urbanización y edificación en loteos.",
+     "extracto": "Artículo 116 bis F.- Toda torre soporte de antenas y sistemas radiantes de transmisión de telecomunicaciones de más de doce metros de altura, incluidos en ello sus antenas y sistemas radiantes, instalada por concesionarios, requerirá permiso de instalación de la Dirección de Obras Municipales respectiva. Con todo, las municipalidades deberán determinar mediante ordenanza dictada conforme con el artículo 65 letra k) de la ley Nº 18.695, las zonas de los bienes municipales o nacionales de uso público que administran, donde preferentemente se tendrá derecho de uso para el emplazamiento de torres soporte de antenas de más de doce metros. Dicha ordenanza establecerá las tarifas que la municipalid…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    }
+   ]
+  },
+  {
+   "id": "envolvente",
+   "titulo": "Alturas, rasantes, densidad y constructibilidad",
+   "articulos": [
+    {
+     "norma": "OGUC",
+     "norma_nombre": "DS 47 (1992) Ordenanza General de Urbanismo y Construcciones",
+     "articulo": "1.1.2",
+     "porque": "Definiciones: altura de edificación, rasante, coeficiente de constructibilidad, densidad.",
+     "extracto": "Artículo 1.1.2. Definiciones. Los siguientes vocablos tienen en esta Ordenanza el significado que se expresa: «Accesibilidad universal»: la condición que deben cumplir los entornos, procesos, bienes, productos y servicios, así como los objetos o instrumentos, herramientas y dispositivos, para ser comprensibles, utilizables y practicables por todas las personas, en condiciones de seguridad y comodidad, de la forma más autónoma y natural posible. «Acera»: parte de una vía destinada principalmente para circulación de peatones, separada de la circulación de vehículos. «Actualización de un Instrumento de Planificación Territorial»: modificación, que puede o no ser integral, que se realiza como co…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "OGUC",
+     "norma_nombre": "DS 47 (1992) Ordenanza General de Urbanismo y Construcciones",
+     "articulo": "2.6.3",
+     "porque": "Rasantes y distanciamientos: el plano inclinado que limita el volumen.",
+     "extracto": "Artículo 2.6.3. Las edificaciones aisladas deberán cumplir los distanciamientos a los deslindes señalados en el presente artículo. Asimismo, no podrán sobrepasar en ningún punto las rasantes que se indican más adelante, salvo que se acojan al procedimiento y condiciones que establece el artículo 2.6.11. de este mismo Capítulo. Las rasantes se levantarán en todos los puntos que forman los deslindes con otros predios y en el punto medio entre líneas oficiales del espacio público que enfrenta el predio, salvo que el predio colinde con un área verde pública, en cuyo caso las rasantes se aplicarán en el deslinde entre ambos. En los casos que el ancho entre líneas oficiales sea superior a 100 m o …",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "OGUC",
+     "norma_nombre": "DS 47 (1992) Ordenanza General de Urbanismo y Construcciones",
+     "articulo": "2.6.2",
+     "porque": "Adosamientos: norma complementaria a los agrupamientos.",
+     "extracto": "Artículo 2.6.2. Sin perjuicio de lo dispuesto en el artículo anterior y como una norma complementaria de los tres tipos de agrupamiento indicados, se entenderá por adosamiento, para los efectos de la aplicación de este artículo, la edificación no subterránea que se ubica contigua a los deslindes, o bien aquélla inscrita en la envolvente que describen los puntos que se señalan a continuación: 1. La longitud del adosamiento no podrá exceder del 40% de la longitud total del deslinde común con el vecino. Cuando la edificación existente sea pareada o continua, a la longitud total de dicho deslinde debe descontarse el tramo ocupado por la parte pareada o continua. El adosamiento no podrá en ningún…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "OGUC",
+     "norma_nombre": "DS 47 (1992) Ordenanza General de Urbanismo y Construcciones",
+     "articulo": "2.6.1",
+     "porque": "Sistemas de agrupamiento (aislado, pareado, continuo) los fija el PRC.",
+     "extracto": "Artículo 2.6.1. El agrupamiento de los edificios se determinará en los Planes Reguladores Comunales o Planes Seccionales y estará destinado a definir las alternativas de emplazamiento de éstos dentro de un predio. Para los fines previstos en el inciso anterior, se distinguen tres tipos de agrupamiento de las edificaciones: aislada, pareada y continua. La edificación pareada se aceptará cuando las dos edificaciones que conforman el pareo se ejecutan en forma simultánea. Los Planes Reguladores Comunales podrán establecer las características que deberán cumplir las edificaciones continuas, incluídas las posibilidades de retranqueos, encuentros con predios en que exista edificación aislada, y si…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "63",
+     "porque": "Fusión de predios: +30 % de constructibilidad.",
+     "extracto": "Artículo 63°.- La fusión de dos o más terrenos en uno solo tendrá un beneficio de mayor densidad, a través de aumentar el coeficiente de constructibilidad del predio en un 30%. Cuando resulten terrenos de 2.500 m2. o más, podrán acogerse a los beneficios que otorga el concepto de \"Conjunto Armónico\". 63",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "107",
+     "porque": "Conjunto armónico: excepciones de altura y densidad.",
+     "extracto": "Artículo 107°.- Las normas generales de los Planes Reguladores y su Ordenanza Local, respecto a la agrupación de las construcciones, coeficientes de constructibilidad, alturas mínimas y máximas, y tamaños de los predios, podrán variarse cuando los proyectos tengan la calidad de \"conjuntos armónicos\". Para este efecto se considerará como tales aquellas agrupaciones de construcciones que, por condiciones de uso, localización, dimensión o ampliación de otras estén relacionadas entre sí, de tal manera que constituyan una unidad espacial propia, distinta del carácter general del barrio o sector. 107",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    }
+   ]
+  },
+  {
+   "id": "estacionamientos",
+   "titulo": "Estacionamientos",
+   "articulos": [
+    {
+     "norma": "OGUC",
+     "norma_nombre": "DS 47 (1992) Ordenanza General de Urbanismo y Construcciones",
+     "articulo": "2.4.1",
+     "porque": "Dotación mínima de estacionamientos fijada por el plan regulador.",
+     "extracto": "Artículo 2.4.1. Todo edificio que se construya deberá proyectarse con una dotación mínima de estacionamientos de acuerdo a lo que fije el Instrumento de Planificación Territorial respectivo. Tratándose de proyectos relacionados con Monumentos Nacionales, zonas típicas, inmuebles o zonas de conservación histórica, o que se emplacen al costado de vías de más de 100 años de antigüedad o de paseos peatonales, el Director de Obras Municipales deberá autorizar excepciones a las disposiciones de este Capítulo, siempre que el interesado acompañe una solicitud fundada. Los proyectos de vivienda y/o equipamiento clase servicio que se encuentren en alguna de las situaciones contempladas en el inciso te…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "OGUC",
+     "norma_nombre": "DS 47 (1992) Ordenanza General de Urbanismo y Construcciones",
+     "articulo": "2.4.2",
+     "porque": "Accesibilidad y dimensiones de estacionamientos.",
+     "extracto": "Artículo 2.4.2. Las exigencias de estacionamientos deberán cumplirse en el predio en que se emplaza el edificio que genera la obligación, o en otros predios o edificaciones que consulten estacionamientos y que no hubieren sido destinados al cumplimiento de tales exigencias respecto de otro edificio. En este último caso deberá cumplirse con las disposiciones señaladas en este artículo. Para los casos de estacionamientos ubicados en otros predios o edificaciones, la distancia entre el acceso de éstos y el acceso del edificio que genera la obligación, medida a través de un recorrido peatonal por vías de tránsito público, no podrá superar los 300 m tratándose de edificios de vivienda y 600 m en …",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    }
+   ]
+  },
+  {
+   "id": "aportes",
+   "titulo": "Aportes al espacio público e impacto vial",
+   "articulos": [
+    {
+     "norma": "APORTES",
+     "norma_nombre": "Ley 20.958 (2016) Aportes al Espacio Público",
+     "articulo": "1",
+     "porque": "Ley 20.958 incorpora a la LGUC el sistema de aportes y mitigaciones (IMIV).",
+     "extracto": "Artículo 1.- Modifícase el decreto con fuerza de ley N° 458, del Ministerio de Vivienda y Urbanismo, de 1975, Ley General de Urbanismo y Construcciones, de la siguiente forma: 1) Agrégase el siguiente artículo 28 ter: \"Artículo 28 ter.- Asimismo, a través de planos de detalle subordinados a los planes reguladores comunales, seccionales o intercomunales, podrán fijarse con exactitud el diseño y características de los espacios públicos, los límites de las distintas zonas o áreas del plan y, en el caso de los planes reguladores comunales y seccionales, el agrupamiento de edificios y las características arquitectónicas de los proyectos a realizarse en sectores vinculados con monumentos nacionale…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=1095541&idParte=9739621",
+     "via_croma": "/cl/leychile/norm/v1"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "170",
+     "porque": "Mitigaciones directas: Informe de Mitigación de Impacto Vial.",
+     "extracto": "artículo 170. A través de este sistema, la Secretaría Regional Ministerial de Transportes y Telecomunicaciones indicará si el titular debe elaborar un informe de mitigación. En caso afirmativo, éste se presentará y tramitará, a través del mismo sistema, ante la autoridad que corresponda conforme al inciso siguiente. El informe de mitigación se elaborará y evaluará conforme al procedimiento y a la metodología que fije el reglamento expedido por decreto del Ministerio de Transportes y Telecomunicaciones, suscrito por el Ministro de Vivienda y Urbanismo, y aplicará los principios de celeridad, economía procedimental y no formalización. Atendiendo a las características y al impacto que pueda pro…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "175",
+     "porque": "Aportes al espacio público según densidad y destino.",
+     "extracto": "Artículo 175.- Los proyectos que conlleven crecimiento urbano por densificación deberán dar cumplimiento a lo dispuesto en el artículo 70, directamente, o a través de un aporte equivalente al avalúo fiscal del porcentaje de terreno a ceder a la municipalidad respectiva, para las finalidades y en la forma que se establecen en los artículos siguientes. Los aportes se ajustarán a la densidad y al destino del proyecto, en la forma que disponga la Ordenanza General. 175 URBANISMO / LEGISLACION / CHILE PLANIFICACION URBANA CONSTRUCCION",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    }
+   ]
+  },
+  {
+   "id": "integracion",
+   "titulo": "Integración social y suelo",
+   "articulos": [
+    {
+     "norma": "INTEGRACION",
+     "norma_nombre": "Ley 21.450 (2022) Integración Social en la Planificación Urbana",
+     "articulo": "1",
+     "porque": "Ley 21.450 modifica la LGUC: integración social, gestión de suelo, plan de emergencia habitacional.",
+     "extracto": "Artículo 1.- El Ministerio de Vivienda y Urbanismo, con el objeto de promover la integración urbana de las familias ubicadas en el tramo del 40% más vulnerable de la población, podrá destinar una parte de los recursos anuales del programa Fondo Solidario de Elección de Vivienda, o aquel que lo reemplace, para financiar estudios preliminares y/o la adquisición de terrenos por parte de los Servicios Regionales de Vivienda y Urbanización, conforme a las siguientes reglas: a) El porcentaje máximo de recursos que el Ministerio podrá destinar a tales efectos será definido anualmente en la Ley de Presupuestos del Sector Público. b) Los terrenos que podrán ser objeto de este tipo de financiamiento d…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=1176603&idParte=10337122",
+     "via_croma": "/cl/leychile/norm/v1"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "184",
+     "porque": "Incentivos normativos a cambio de integración social / espacio público.",
+     "extracto": "Artículo 184.- Los planes reguladores comunales podrán otorgar incentivos en las normas urbanísticas aplicadas en todo o parte de su territorio condicionados al desarrollo de proyectos de viviendas de interés público, de espacios públicos o de espacios privados abiertos al uso o tránsito público; al mejoramiento de los espacios públicos existentes; a la materialización, reparación o mejoramiento de equipamientos públicos; a la instalación o incorporación de obras de arte en el espacio público; a la incorporación de equipamiento y obras que aporten al cuidado ambiental y a la eficiencia energética; a la incorporación de viviendas de interés público o usos de suelo en los proyectos o al cumpli…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    }
+   ]
+  },
+  {
+   "id": "luminica",
+   "titulo": "Norma lumínica (DS 1/2022 MMA)",
+   "articulos": [
+    {
+     "norma": "LUMINICA",
+     "norma_nombre": "DS 1 MMA (2022, publ. 2023) Norma de emisión de luminosidad artificial",
+     "articulo": "1",
+     "porque": "Objeto y ámbito: protege la calidad del cielo nocturno.",
+     "extracto": "Artículo 1. Objetivo. El objetivo de la presente norma es controlar las emisiones provenientes del alumbrado de exteriores, de manera de prevenir la contaminación por luminosidad artificial, protegiendo la calidad astronómica de los cielos nocturnos, la salud de las personas y la biodiversidad, particularmente en las Áreas de Protección Especial indicadas en la presente norma.",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=1197027&idParte=10464768",
+     "via_croma": "/cl/leychile/norm/v1"
+    },
+    {
+     "norma": "LUMINICA",
+     "norma_nombre": "DS 1 MMA (2022, publ. 2023) Norma de emisión de luminosidad artificial",
+     "articulo": "2",
+     "porque": "Ámbito territorial: zonas y áreas de protección astronómica.",
+     "extracto": "Artículo 2. Ámbito Territorial. La presente norma de emisión se aplicará en todo el territorio nacional.",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=1197027&idParte=10464769",
+     "via_croma": "/cl/leychile/norm/v1"
+    },
+    {
+     "norma": "LUMINICA",
+     "norma_nombre": "DS 1 MMA (2022, publ. 2023) Norma de emisión de luminosidad artificial",
+     "articulo": "5",
+     "porque": "Límites de emisión y temperatura de color.",
+     "extracto": "Artículo 5. Límites para alumbrado peatonal, vehicular e industrial. 1. Límite de emisión de intensidad luminosa. Respecto de la distribución de la intensidad luminosa, los límites de emisión para las luminarias que formen parte del alumbrado peatonal, vehicular e industrial serán los siguientes: 1.1. Una distribución de intensidad luminosa máxima, para un ángulo gama igual a 90°, que esté comprendida entre 0,00 y 0,49 candelas por cada 1.000 lúmenes de luminaria. 1.2. Una distribución de intensidad luminosa de 0 candelas, para un ángulo gama mayor a 90°, por cada 1.000 lúmenes de luminaria. La luminaria deberá ser instalada respetando el ángulo de instalación indicado en el certificado que …",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=1197027&idParte=10464773",
+     "via_croma": "/cl/leychile/norm/v1"
+    }
+   ]
+  },
+  {
+   "id": "patrimonio",
+   "titulo": "Monumentos y zonas típicas",
+   "articulos": [
+    {
+     "norma": "MONUMENTOS",
+     "norma_nombre": "Ley 17.288 (1970) de Monumentos Nacionales",
+     "articulo": "11",
+     "porque": "Monumentos Históricos: toda obra requiere autorización del Consejo de Monumentos Nacionales (CMN).",
+     "extracto": "ARTICULO 11° Los Monumentos Históricos quedan bajo el control y la supervigilancia del Consejo de Monumentos Nacionales y todo trabajo de conservación, reparación o restauración de ellos, estará sujeto a su autorización previa. Los objetos que formen parte o pertenezcan a un Monumento Histórico no podrán ser removidos sin autorización del Consejo, el cual indicará la forma en que se debe proceder en cada caso. Estarán exentos de esta autorización los préstamos de colecciones o piezas museoló 11",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=28892",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "MONUMENTOS",
+     "norma_nombre": "Ley 17.288 (1970) de Monumentos Nacionales",
+     "articulo": "29",
+     "porque": "Zonas Típicas o Pintorescas.",
+     "extracto": "Artículo 29°.- Para el efecto de mantener el carácter ambiental y propio de ciertas poblaciones o lugares donde existieren ruinas arqueológicas, o ruinas y edificios declarados Monumentos Históricos, el Consejo de Monumentos Nacionales podrá solicitar se declare de interés público la protección y conservación del aspecto típico y pintoresco de dichas poblaciones o lugares o de determinadas zonas de ellas. 29",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=28892",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "MONUMENTOS",
+     "norma_nombre": "Ley 17.288 (1970) de Monumentos Nacionales",
+     "articulo": "30",
+     "porque": "En Zona Típica, construir requiere autorización previa del CMN.",
+     "extracto": "ARTICULO 30° La declaración que previene el artículo anterior se hará por medio de decreto y sus efectos serán los siguientes: 1.- Para hacer construcciones nuevas en una zona declarada típica o pintoresca, o para ejecutar obras de reconstrucción o de mera conservación, se requerirá la autorización previa del Consejo de Monumentos Nacionales, la que sólo se concederá cuando la obra guarde relación con el estilo arquitectónico general de dicha zona, de acuerdo a los proyectos presentados. 2.- En las zonas declaradas típicas o pintorescas se sujetarán al reglamento de esta ley los anuncios, avisos o carteles, los estacionamientos de automóviles y expendio de gasolina y lubricantes, los hilos t…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=28892",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "LGUC",
+     "norma_nombre": "DFL 458 (1975) Ley General de Urbanismo y Construcciones",
+     "articulo": "60",
+     "porque": "Inmuebles y Zonas de Conservación Histórica en el PRC (SEREMI MINVU).",
+     "extracto": "Artículo 60°.- El Plan Regulador o Plan Seccional señalará los terrenos afectados por riesgos y las normas que les sean aplicables. Asimismo, señalará cuáles de dichos terrenos, por su especial naturaleza y ubicación, no serán edificables, no podrán subdividirse y sólo se aceptará en éstos la ubicación de actividades transitorias, manteniéndose las características rústicas del predio. Adicionalmente, el Plan Regulador o Seccional incorporará o establecerá, cuando corresponda, las áreas, zonas, franjas o radios de restricción, relativos a: a) Infraestructura, tales como aeródromos, aeropuertos, helipuertos, oleoductos, gaseoductos, líneas de alta tensión, de conformidad con el ordenamiento ju…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    }
+   ]
+  },
+  {
+   "id": "seia",
+   "titulo": "Evaluación ambiental (SEIA)",
+   "articulos": [
+    {
+     "norma": "SEIA",
+     "norma_nombre": "Ley 19.300 (1994) Bases Generales del Medio Ambiente",
+     "articulo": "8",
+     "porque": "Los proyectos del art. 10 solo se ejecutan tras evaluación ambiental.",
+     "extracto": "Artículo 8°.- Los proyectos o actividades señalados en el artículo 10 sólo podrán ejecutarse o modificarse previa evaluación de su impacto ambiental, de acuerdo a lo establecido en la presente ley. Todos los permisos o pronunciamientos de carácter ambiental, que de acuerdo con la legislación vigente deban o puedan emitir los organismos del Estado, respecto de proyectos o actividades sometidos al sistema de evaluación, serán otorgados a través de dicho sistema, de acuerdo a las normas de este párrafo y su reglamento. Sin perjuicio de los permisos o pronunciamientos sectoriales, siempre se requerirá el informe del Gobierno Regional, del Municipio respectivo y la autoridad marítima competente, …",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=30667",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "SEIA",
+     "norma_nombre": "Ley 19.300 (1994) Bases Generales del Medio Ambiente",
+     "articulo": "10",
+     "porque": "Lista de proyectos que ingresan al SEIA (letra h: proyectos inmobiliarios en zonas saturadas/latentes).",
+     "extracto": "Artículo 10.- Los proyectos o actividades susceptibles de causar impacto ambiental, en cualesquiera de sus fases, que deberán someterse al sistema de evaluación de impacto ambiental, son los siguientes: a) Acueductos, embalses o tranques y sifones que deban someterse a la autorización establecida en el artículo 294 del Código de Aguas, presas, drenaje, desecación, dragado, defensa o alteración, significativos, de cuerpos o cursos naturales de aguas; b) Líneas de transmisión eléctrica de alto voltaje y sus subestaciones; c) Centrales generadoras de energía mayores a 3 MW; d) Reactores y establecimientos nucleares e instalaciones relacionadas; e) Aeropuertos, terminales de buses, camiones y fe…",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=30667",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "SEIA",
+     "norma_nombre": "Ley 19.300 (1994) Bases Generales del Medio Ambiente",
+     "articulo": "11",
+     "porque": "Cuándo se exige Estudio (EIA) y no Declaración (DIA).",
+     "extracto": "Artículo 11.- Los proyectos o actividades enumerados en el artículo precedente requerirán la elaboración de un Estudio de Impacto Ambiental, si generan o presentan a lo menos uno de los siguientes efectos, características o circunstancias: a) Riesgo para la salud de la población, debido a la cantidad y calidad de efluentes, emisiones o residuos; b) Efectos adversos significativos sobre la cantidad y calidad de los recursos naturales renovables, incluidos el suelo, agua y aire; c) Reasentamiento de comunidades humanas, o alteración significativa de los sistemas de vida y costumbres de grupos humanos; d) Localización en o próxima a poblaciones, recursos y áreas protegidas, sitios prioritarios …",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=30667",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    },
+    {
+     "norma": "SEIA",
+     "norma_nombre": "Ley 19.300 (1994) Bases Generales del Medio Ambiente",
+     "articulo": "20",
+     "porque": "Reclamación contra la Resolución de Calificación Ambiental.",
+     "extracto": "Artículo 20.- En contra de la resolución que califique ambientalmente favorable, desfavorable, o que establezca condiciones o exigencias a una Declaración de Impacto Ambiental, procederá el recurso especial de reclamación ante el Director Ejecutivo. En contra de la resolución que apruebe, rechace o establezca condiciones o exigencias a un Estudio de Impacto Ambiental, procederá el recurso especial de reclamación ante un comité integrado por el Ministro del Medio Ambiente, que lo presidirá, y los Ministros de Salud, de Economía, Fomento y Turismo, de Agricultura, de Energía y de Minería. El Comité deberá sesionar con la periodicidad necesaria para el oportuno conocimiento y resolución de las …",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=30667",
+     "via_croma": "/global/extract/markdown/v1 (XML BCN)"
+    }
+   ]
+  },
+  {
+   "id": "agilizacion",
+   "titulo": "Agilización de permisos (Ley 21.718)",
+   "articulos": [
+    {
+     "norma": "AGILIZACION",
+     "norma_nombre": "Ley 21.718 (2024) Agilización de Permisos de Construcción",
+     "articulo": "1",
+     "porque": "Modifica la LGUC para acelerar permisos y revisores independientes.",
+     "extracto": "\"Artículo 1.- Introdúcense las siguientes modificaciones en el decreto con fuerza de ley N° 458, de 1975, del Ministerio de Vivienda y Urbanismo, Ley General de Urbanismo y Construcciones: 1. Agrégase en el artículo 11, entre la palabra \"permisos\" y los vocablos \"serán otorgados\", lo siguiente: \", autorizaciones y certificados establecidos en esta ley o en leyes especiales, incluidas las solicitudes para acogerse al régimen de copropiedad inmobiliaria,\". 2. Reemplázase el artículo 12 por el siguiente: \"Artículo 12.- La Secretaría Regional correspondiente del Ministerio de Vivienda y Urbanismo resolverá las reclamaciones interpuestas por particulares interesados en contra de las resoluciones …",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=1208743&idParte=10525205",
+     "via_croma": "/cl/leychile/norm/v1"
+    }
+   ]
+  }
+ ],
+ "no_encontrados": []
+}

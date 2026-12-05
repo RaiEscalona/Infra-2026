@@ -1,0 +1,3482 @@
+{
+ "01101": {
+  "comuna": "Iquique",
+  "n_dictamenes": 10,
+  "n_fallos": 11,
+  "temas": {
+   "permiso": 15,
+   "plan_regulador": 9,
+   "envolvente": 3,
+   "ambiental": 3,
+   "luminica": 2,
+   "aportes_mitigacion": 2,
+   "patrimonio": 1
+  },
+  "top": [
+   "D496N26",
+   "OF213708N26",
+   "61332418",
+   "60716876",
+   "60210834"
+  ]
+ },
+ "01401": {
+  "comuna": "Pozo Almonte",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "60588805"
+  ]
+ },
+ "02101": {
+  "comuna": "Antofagasta",
+  "n_dictamenes": 7,
+  "n_fallos": 11,
+  "temas": {
+   "permiso": 15,
+   "plan_regulador": 5,
+   "luminica": 2,
+   "ambiental": 2,
+   "aportes_mitigacion": 2
+  },
+  "top": [
+   "58398109",
+   "57129132",
+   "E22664N25",
+   "7661414",
+   "55773696"
+  ]
+ },
+ "02102": {
+  "comuna": "Mejillones",
+  "n_dictamenes": 1,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 3,
+   "plan_regulador": 1
+  },
+  "top": [
+   "60530092",
+   "3016348",
+   "033501N16"
+  ]
+ },
+ "02103": {
+  "comuna": "Sierra Gorda",
+  "n_dictamenes": 4,
+  "n_fallos": 1,
+  "temas": {
+   "plan_regulador": 4,
+   "permiso": 1
+  },
+  "top": [
+   "5669222",
+   "000997B21",
+   "013013N20",
+   "006700N20",
+   "011243N19"
+  ]
+ },
+ "02104": {
+  "comuna": "Taltal",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "026921N16"
+  ]
+ },
+ "02201": {
+  "comuna": "Calama",
+  "n_dictamenes": 1,
+  "n_fallos": 9,
+  "temas": {
+   "permiso": 8,
+   "plan_regulador": 3,
+   "patrimonio": 2
+  },
+  "top": [
+   "62892119",
+   "61867629",
+   "61744662",
+   "D314N26",
+   "58266754"
+  ]
+ },
+ "02203": {
+  "comuna": "San Pedro de Atacama",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "58842823"
+  ]
+ },
+ "02301": {
+  "comuna": "Tocopilla",
+  "n_dictamenes": 0,
+  "n_fallos": 3,
+  "temas": {
+   "patrimonio": 2,
+   "ambiental": 2,
+   "luminica": 1
+  },
+  "top": [
+   "5771076",
+   "5771068",
+   "1280664"
+  ]
+ },
+ "03101": {
+  "comuna": "Copiapó",
+  "n_dictamenes": 3,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 4,
+   "plan_regulador": 2
+  },
+  "top": [
+   "51648980",
+   "E172004N22",
+   "082166N16",
+   "008865N15"
+  ]
+ },
+ "03102": {
+  "comuna": "Caldera",
+  "n_dictamenes": 1,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 4,
+   "patrimonio": 1
+  },
+  "top": [
+   "60804114",
+   "019392N19",
+   "2898551",
+   "2686918"
+  ]
+ },
+ "03103": {
+  "comuna": "Tierra Amarilla",
+  "n_dictamenes": 1,
+  "n_fallos": 1,
+  "temas": {
+   "plan_regulador": 1,
+   "luminica": 1
+  },
+  "top": [
+   "E208168N22",
+   "35808318"
+  ]
+ },
+ "03201": {
+  "comuna": "Chañaral",
+  "n_dictamenes": 1,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 2
+  },
+  "top": [
+   "58239879",
+   "001349N18"
+  ]
+ },
+ "04101": {
+  "comuna": "La Serena",
+  "n_dictamenes": 4,
+  "n_fallos": 11,
+  "temas": {
+   "permiso": 12,
+   "aportes_mitigacion": 2,
+   "plan_regulador": 2,
+   "patrimonio": 1,
+   "luminica": 1
+  },
+  "top": [
+   "60863099",
+   "59622865",
+   "58856293",
+   "57993745",
+   "7303290"
+  ]
+ },
+ "04102": {
+  "comuna": "Coquimbo",
+  "n_dictamenes": 5,
+  "n_fallos": 15,
+  "temas": {
+   "permiso": 17,
+   "plan_regulador": 2,
+   "envolvente": 1,
+   "integracion": 1,
+   "luminica": 1,
+   "ambiental": 1,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "61688638",
+   "61293920",
+   "7960541",
+   "59425834",
+   "59226080"
+  ]
+ },
+ "04103": {
+  "comuna": "Andacollo",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "58178968"
+  ]
+ },
+ "04104": {
+  "comuna": "La Higuera",
+  "n_dictamenes": 1,
+  "n_fallos": 14,
+  "temas": {
+   "otro": 8,
+   "ambiental": 6,
+   "envolvente": 1,
+   "permiso": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "8312115",
+   "8311988",
+   "61490611",
+   "60758438",
+   "7864691"
+  ]
+ },
+ "04201": {
+  "comuna": "Illapel",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "018707N16"
+  ]
+ },
+ "04203": {
+  "comuna": "Los Vilos",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "60474430"
+  ]
+ },
+ "04204": {
+  "comuna": "Salamanca",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "62219764"
+  ]
+ },
+ "04301": {
+  "comuna": "Ovalle",
+  "n_dictamenes": 1,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 3,
+   "envolvente": 1,
+   "aportes_mitigacion": 1,
+   "luminica": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "48909538",
+   "3355524",
+   "16542821",
+   "039390N14"
+  ]
+ },
+ "04302": {
+  "comuna": "Combarbalá",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "4433748"
+  ]
+ },
+ "05101": {
+  "comuna": "Valparaíso",
+  "n_dictamenes": 12,
+  "n_fallos": 23,
+  "temas": {
+   "permiso": 27,
+   "plan_regulador": 9,
+   "envolvente": 6,
+   "patrimonio": 3,
+   "luminica": 3,
+   "ambiental": 3,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "62806883",
+   "60293737",
+   "59685488",
+   "56192262",
+   "7532474"
+  ]
+ },
+ "05102": {
+  "comuna": "Casablanca",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "58569731"
+  ]
+ },
+ "05103": {
+  "comuna": "Concón",
+  "n_dictamenes": 1,
+  "n_fallos": 21,
+  "temas": {
+   "permiso": 21,
+   "patrimonio": 6,
+   "ambiental": 5,
+   "plan_regulador": 3,
+   "envolvente": 1,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "62637565",
+   "59019056",
+   "58650267",
+   "58650194",
+   "58650146"
+  ]
+ },
+ "05105": {
+  "comuna": "Puchuncaví",
+  "n_dictamenes": 2,
+  "n_fallos": 14,
+  "temas": {
+   "permiso": 16,
+   "plan_regulador": 4,
+   "ambiental": 3,
+   "aportes_mitigacion": 2,
+   "luminica": 1
+  },
+  "top": [
+   "62192954",
+   "60294512",
+   "58021165",
+   "57488830",
+   "57297606"
+  ]
+ },
+ "05107": {
+  "comuna": "Quintero",
+  "n_dictamenes": 1,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 3
+  },
+  "top": [
+   "48242218",
+   "073004N15",
+   "190825"
+  ]
+ },
+ "05109": {
+  "comuna": "Viña del Mar",
+  "n_dictamenes": 9,
+  "n_fallos": 27,
+  "temas": {
+   "permiso": 32,
+   "plan_regulador": 7,
+   "envolvente": 6,
+   "ambiental": 4,
+   "aportes_mitigacion": 3,
+   "luminica": 1,
+   "patrimonio": 1,
+   "integracion": 1
+  },
+  "top": [
+   "61983859",
+   "61926524",
+   "61284279",
+   "59206167",
+   "7823292"
+  ]
+ },
+ "05201": {
+  "comuna": "Isla de Pascua",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "000360B24"
+  ]
+ },
+ "05301": {
+  "comuna": "Los Andes",
+  "n_dictamenes": 4,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 4
+  },
+  "top": [
+   "E196036N25",
+   "001955N23",
+   "002641N21",
+   "005735N20"
+  ]
+ },
+ "05303": {
+  "comuna": "Rinconada",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2
+  },
+  "top": [
+   "58284455",
+   "4515931"
+  ]
+ },
+ "05304": {
+  "comuna": "San Esteban",
+  "n_dictamenes": 3,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 3,
+   "permiso": 1
+  },
+  "top": [
+   "011795N18",
+   "031650N17",
+   "043018N16"
+  ]
+ },
+ "05401": {
+  "comuna": "La Ligua",
+  "n_dictamenes": 1,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2,
+   "ambiental": 1
+  },
+  "top": [
+   "38824227",
+   "2811517",
+   "025421N16"
+  ]
+ },
+ "05403": {
+  "comuna": "Papudo",
+  "n_dictamenes": 1,
+  "n_fallos": 11,
+  "temas": {
+   "permiso": 10,
+   "plan_regulador": 5,
+   "ambiental": 4,
+   "aportes_mitigacion": 2,
+   "envolvente": 1
+  },
+  "top": [
+   "62914234",
+   "62914239",
+   "62357496",
+   "62076160",
+   "57688385"
+  ]
+ },
+ "05405": {
+  "comuna": "Zapallar",
+  "n_dictamenes": 4,
+  "n_fallos": 5,
+  "temas": {
+   "permiso": 7,
+   "plan_regulador": 6,
+   "patrimonio": 1,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "59285289",
+   "E146519N25",
+   "E130949N25",
+   "57646332",
+   "00E739N25"
+  ]
+ },
+ "05501": {
+  "comuna": "Quillota",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "57851113"
+  ]
+ },
+ "05504": {
+  "comuna": "La Cruz",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "envolvente": 1,
+   "permiso": 1
+  },
+  "top": [
+   "47928528"
+  ]
+ },
+ "05601": {
+  "comuna": "San Antonio",
+  "n_dictamenes": 0,
+  "n_fallos": 5,
+  "temas": {
+   "permiso": 5,
+   "ambiental": 1
+  },
+  "top": [
+   "59105788",
+   "58575942",
+   "57325691",
+   "57225176",
+   "7634622"
+  ]
+ },
+ "05602": {
+  "comuna": "Algarrobo",
+  "n_dictamenes": 1,
+  "n_fallos": 10,
+  "temas": {
+   "permiso": 8,
+   "ambiental": 4,
+   "plan_regulador": 3,
+   "envolvente": 1,
+   "patrimonio": 1
+  },
+  "top": [
+   "61739793",
+   "61382490",
+   "58907672",
+   "6556368",
+   "46264556"
+  ]
+ },
+ "05603": {
+  "comuna": "Cartagena",
+  "n_dictamenes": 0,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 3
+  },
+  "top": [
+   "63048099",
+   "61212003",
+   "60107595"
+  ]
+ },
+ "05604": {
+  "comuna": "El Quisco",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "8274480"
+  ]
+ },
+ "05605": {
+  "comuna": "El Tabo",
+  "n_dictamenes": 0,
+  "n_fallos": 5,
+  "temas": {
+   "permiso": 5,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "60758728",
+   "60516869",
+   "58788562",
+   "58165533",
+   "5426485"
+  ]
+ },
+ "05606": {
+  "comuna": "Santo Domingo",
+  "n_dictamenes": 0,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 3,
+   "envolvente": 1
+  },
+  "top": [
+   "62740826",
+   "57945215",
+   "4308512"
+  ]
+ },
+ "05701": {
+  "comuna": "San Felipe",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "53423734"
+  ]
+ },
+ "05704": {
+  "comuna": "Panquehue",
+  "n_dictamenes": 2,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 2
+  },
+  "top": [
+   "019995N19",
+   "010356N17"
+  ]
+ },
+ "05706": {
+  "comuna": "Santa María",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "007644N23"
+  ]
+ },
+ "05801": {
+  "comuna": "Quilpué",
+  "n_dictamenes": 1,
+  "n_fallos": 7,
+  "temas": {
+   "permiso": 5,
+   "luminica": 2,
+   "plan_regulador": 2,
+   "patrimonio": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "59665545",
+   "58963251",
+   "58819539",
+   "55750053",
+   "49450581"
+  ]
+ },
+ "05802": {
+  "comuna": "Limache",
+  "n_dictamenes": 3,
+  "n_fallos": 2,
+  "temas": {
+   "plan_regulador": 3,
+   "permiso": 2,
+   "envolvente": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "7729094",
+   "000208N25",
+   "7624831",
+   "001884N22",
+   "085107N13"
+  ]
+ },
+ "05803": {
+  "comuna": "Olmué",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2,
+   "aportes_mitigacion": 1,
+   "envolvente": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "4513524",
+   "4022492"
+  ]
+ },
+ "05804": {
+  "comuna": "Villa Alemana",
+  "n_dictamenes": 1,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 3,
+   "envolvente": 1,
+   "ambiental": 1,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "62998970",
+   "57942211",
+   "3006661",
+   "076135N12"
+  ]
+ },
+ "06101": {
+  "comuna": "Rancagua",
+  "n_dictamenes": 2,
+  "n_fallos": 16,
+  "temas": {
+   "permiso": 17,
+   "plan_regulador": 1,
+   "envolvente": 1,
+   "integracion": 1,
+   "luminica": 1
+  },
+  "top": [
+   "63177958",
+   "62699335",
+   "62497889",
+   "60822904",
+   "59974061"
+  ]
+ },
+ "06102": {
+  "comuna": "Codegua",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "52495161"
+  ]
+ },
+ "06104": {
+  "comuna": "Coltauco",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "integracion": 1,
+   "permiso": 1
+  },
+  "top": [
+   "60605319"
+  ]
+ },
+ "06106": {
+  "comuna": "Graneros",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "7245395"
+  ]
+ },
+ "06107": {
+  "comuna": "Las Cabras",
+  "n_dictamenes": 0,
+  "n_fallos": 6,
+  "temas": {
+   "permiso": 6
+  },
+  "top": [
+   "62835398",
+   "49506640",
+   "4513551",
+   "2850847",
+   "2791955"
+  ]
+ },
+ "06108": {
+  "comuna": "Machalí",
+  "n_dictamenes": 0,
+  "n_fallos": 5,
+  "temas": {
+   "permiso": 5,
+   "envolvente": 2
+  },
+  "top": [
+   "63014363",
+   "61304475",
+   "60382854",
+   "49507189",
+   "573932"
+  ]
+ },
+ "06109": {
+  "comuna": "Malloa",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "ambiental": 1
+  },
+  "top": [
+   "51050910"
+  ]
+ },
+ "06110": {
+  "comuna": "Mostazal",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "62529655"
+  ]
+ },
+ "06113": {
+  "comuna": "Pichidegua",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "ambiental": 1
+  },
+  "top": [
+   "37195231"
+  ]
+ },
+ "06114": {
+  "comuna": "Quinta de Tilcoco",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "026472N15"
+  ]
+ },
+ "06115": {
+  "comuna": "Rengo",
+  "n_dictamenes": 1,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 2
+  },
+  "top": [
+   "58369750",
+   "E368426N23"
+  ]
+ },
+ "06116": {
+  "comuna": "Requínoa",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2
+  },
+  "top": [
+   "7354997",
+   "49470742"
+  ]
+ },
+ "06117": {
+  "comuna": "San Vicente",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "patrimonio": 1
+  },
+  "top": [
+   "62067900"
+  ]
+ },
+ "06201": {
+  "comuna": "Pichilemu",
+  "n_dictamenes": 1,
+  "n_fallos": 8,
+  "temas": {
+   "permiso": 9,
+   "plan_regulador": 1
+  },
+  "top": [
+   "8331835",
+   "8331805",
+   "OF139854N26",
+   "61104397",
+   "55673870"
+  ]
+ },
+ "06202": {
+  "comuna": "La Estrella",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "ambiental": 1,
+   "permiso": 1
+  },
+  "top": [
+   "3728085"
+  ]
+ },
+ "06204": {
+  "comuna": "Marchihue",
+  "n_dictamenes": 1,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "58279363",
+   "018104N19"
+  ]
+ },
+ "06205": {
+  "comuna": "Navidad",
+  "n_dictamenes": 1,
+  "n_fallos": 6,
+  "temas": {
+   "permiso": 7,
+   "plan_regulador": 1
+  },
+  "top": [
+   "54794938",
+   "54660174",
+   "7084180",
+   "52595078",
+   "52595022"
+  ]
+ },
+ "06206": {
+  "comuna": "Paredones",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2,
+   "plan_regulador": 1
+  },
+  "top": [
+   "7632497",
+   "54459753"
+  ]
+ },
+ "06301": {
+  "comuna": "San Fernando",
+  "n_dictamenes": 0,
+  "n_fallos": 6,
+  "temas": {
+   "permiso": 6,
+   "plan_regulador": 1
+  },
+  "top": [
+   "62853859",
+   "57581130",
+   "56193631",
+   "7312914",
+   "52272168"
+  ]
+ },
+ "06305": {
+  "comuna": "Nancagua",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "patrimonio": 1
+  },
+  "top": [
+   "7571984"
+  ]
+ },
+ "06306": {
+  "comuna": "Palmilla",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2,
+   "ambiental": 1
+  },
+  "top": [
+   "61042671",
+   "3451991"
+  ]
+ },
+ "06307": {
+  "comuna": "Peralillo",
+  "n_dictamenes": 2,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1,
+   "permiso": 1
+  },
+  "top": [
+   "018103N19",
+   "070402N15"
+  ]
+ },
+ "06308": {
+  "comuna": "Placilla",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "ambiental": 1
+  },
+  "top": [
+   "45371782"
+  ]
+ },
+ "06309": {
+  "comuna": "Pumanque",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "027674N19"
+  ]
+ },
+ "06310": {
+  "comuna": "Santa Cruz",
+  "n_dictamenes": 0,
+  "n_fallos": 5,
+  "temas": {
+   "permiso": 4,
+   "luminica": 1,
+   "ambiental": 1,
+   "envolvente": 1
+  },
+  "top": [
+   "56651569",
+   "2835368",
+   "2390222",
+   "2390221",
+   "1840067"
+  ]
+ },
+ "07101": {
+  "comuna": "Talca",
+  "n_dictamenes": 2,
+  "n_fallos": 7,
+  "temas": {
+   "permiso": 7,
+   "ambiental": 2,
+   "plan_regulador": 1,
+   "aportes_mitigacion": 1,
+   "patrimonio": 1,
+   "envolvente": 1
+  },
+  "top": [
+   "63194578",
+   "62627334",
+   "62560810",
+   "61790496",
+   "58117789"
+  ]
+ },
+ "07102": {
+  "comuna": "Constitución",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "58832103",
+   "4205219"
+  ]
+ },
+ "07105": {
+  "comuna": "Maule",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2
+  },
+  "top": [
+   "62448147",
+   "61948528"
+  ]
+ },
+ "07106": {
+  "comuna": "Pelarco",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "luminica": 1,
+   "permiso": 1
+  },
+  "top": [
+   "51068726",
+   "49831288"
+  ]
+ },
+ "07107": {
+  "comuna": "Pencahue",
+  "n_dictamenes": 3,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 2,
+   "luminica": 1,
+   "patrimonio": 1
+  },
+  "top": [
+   "012771N20",
+   "013747N19",
+   "000344N96"
+  ]
+ },
+ "07109": {
+  "comuna": "San Clemente",
+  "n_dictamenes": 1,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 2,
+   "ambiental": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "61475500",
+   "59642812",
+   "54805083",
+   "018538N18"
+  ]
+ },
+ "07201": {
+  "comuna": "Cauquenes",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2
+  },
+  "top": [
+   "60519739",
+   "47805619"
+  ]
+ },
+ "07203": {
+  "comuna": "Pelluhue",
+  "n_dictamenes": 1,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 4
+  },
+  "top": [
+   "60745394",
+   "7651518",
+   "56811130",
+   "083861N15"
+  ]
+ },
+ "07301": {
+  "comuna": "Curicó",
+  "n_dictamenes": 2,
+  "n_fallos": 4,
+  "temas": {
+   "permiso": 6,
+   "envolvente": 2,
+   "plan_regulador": 1,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "62884106",
+   "6013009",
+   "2939989",
+   "2704004",
+   "025425N17"
+  ]
+ },
+ "07302": {
+  "comuna": "Hualañé",
+  "n_dictamenes": 2,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 2
+  },
+  "top": [
+   "001508N19",
+   "014007N18"
+  ]
+ },
+ "07303": {
+  "comuna": "Licantén",
+  "n_dictamenes": 1,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "62194620",
+   "023509N18"
+  ]
+ },
+ "07304": {
+  "comuna": "Molina",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "018744N18"
+  ]
+ },
+ "07307": {
+  "comuna": "Sagrada Familia",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2
+  },
+  "top": [
+   "62560873",
+   "59064896"
+  ]
+ },
+ "07308": {
+  "comuna": "Teno",
+  "n_dictamenes": 0,
+  "n_fallos": 3,
+  "temas": {
+   "patrimonio": 1,
+   "ambiental": 1,
+   "permiso": 1,
+   "luminica": 1
+  },
+  "top": [
+   "61331604",
+   "7441924",
+   "15363093"
+  ]
+ },
+ "07309": {
+  "comuna": "Vichuquén",
+  "n_dictamenes": 1,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2,
+   "plan_regulador": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "54425081",
+   "E126151N21",
+   "30188039"
+  ]
+ },
+ "07401": {
+  "comuna": "Linares",
+  "n_dictamenes": 0,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 2,
+   "ambiental": 1
+  },
+  "top": [
+   "62488458",
+   "61209219",
+   "44105225"
+  ]
+ },
+ "07402": {
+  "comuna": "Colbún",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "63165853"
+  ]
+ },
+ "07403": {
+  "comuna": "Longaví",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "013574N18"
+  ]
+ },
+ "07404": {
+  "comuna": "Parral",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "62717319"
+  ]
+ },
+ "07405": {
+  "comuna": "Retiro",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "014937N18"
+  ]
+ },
+ "07406": {
+  "comuna": "San Javier",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "3522146"
+  ]
+ },
+ "07407": {
+  "comuna": "Villa Alegre",
+  "n_dictamenes": 1,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "61297762",
+   "004300N18"
+  ]
+ },
+ "07408": {
+  "comuna": "Yerbas Buenas",
+  "n_dictamenes": 4,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 3,
+   "aportes_mitigacion": 1,
+   "ambiental": 1,
+   "envolvente": 1
+  },
+  "top": [
+   "E83270N21",
+   "026197N18",
+   "038183N17",
+   "082520N15"
+  ]
+ },
+ "08101": {
+  "comuna": "Concepción",
+  "n_dictamenes": 3,
+  "n_fallos": 25,
+  "temas": {
+   "permiso": 21,
+   "ambiental": 9,
+   "envolvente": 7,
+   "plan_regulador": 6,
+   "luminica": 2,
+   "patrimonio": 1
+  },
+  "top": [
+   "63055285",
+   "62546469",
+   "62394488",
+   "60589367",
+   "59977527"
+  ]
+ },
+ "08102": {
+  "comuna": "Coronel",
+  "n_dictamenes": 1,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2,
+   "ambiental": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "50074470",
+   "3299298",
+   "029361N19"
+  ]
+ },
+ "08103": {
+  "comuna": "Chiguayante",
+  "n_dictamenes": 2,
+  "n_fallos": 9,
+  "temas": {
+   "permiso": 9,
+   "ambiental": 2,
+   "patrimonio": 1,
+   "luminica": 1,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "62675205",
+   "57694164",
+   "0E5108N25",
+   "7301634",
+   "52438120"
+  ]
+ },
+ "08104": {
+  "comuna": "Florida",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "51246924"
+  ]
+ },
+ "08105": {
+  "comuna": "Hualqui",
+  "n_dictamenes": 0,
+  "n_fallos": 4,
+  "temas": {
+   "permiso": 4
+  },
+  "top": [
+   "59793928",
+   "59120544",
+   "54912072",
+   "3531548"
+  ]
+ },
+ "08106": {
+  "comuna": "Lota",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "59624486"
+  ]
+ },
+ "08107": {
+  "comuna": "Penco",
+  "n_dictamenes": 0,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 3
+  },
+  "top": [
+   "60855196",
+   "6857425",
+   "48586314"
+  ]
+ },
+ "08108": {
+  "comuna": "San Pedro de la Paz",
+  "n_dictamenes": 4,
+  "n_fallos": 16,
+  "temas": {
+   "permiso": 14,
+   "ambiental": 5,
+   "plan_regulador": 2,
+   "envolvente": 1,
+   "patrimonio": 1,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "62450619",
+   "61015733",
+   "60910804",
+   "57624158",
+   "57121734"
+  ]
+ },
+ "08110": {
+  "comuna": "Talcahuano",
+  "n_dictamenes": 0,
+  "n_fallos": 8,
+  "temas": {
+   "permiso": 7,
+   "luminica": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "62891824",
+   "59088462",
+   "58087718",
+   "57823105",
+   "7663023"
+  ]
+ },
+ "08111": {
+  "comuna": "Tomé",
+  "n_dictamenes": 1,
+  "n_fallos": 5,
+  "temas": {
+   "permiso": 6,
+   "integracion": 1,
+   "patrimonio": 1,
+   "ambiental": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "62061912",
+   "57647928",
+   "49631030",
+   "49457711",
+   "2918199"
+  ]
+ },
+ "08112": {
+  "comuna": "Hualpén",
+  "n_dictamenes": 2,
+  "n_fallos": 9,
+  "temas": {
+   "permiso": 9,
+   "patrimonio": 2,
+   "ambiental": 2,
+   "plan_regulador": 1,
+   "luminica": 1
+  },
+  "top": [
+   "62252295",
+   "8044709",
+   "59531411",
+   "59531300",
+   "58213110"
+  ]
+ },
+ "08201": {
+  "comuna": "Lebu",
+  "n_dictamenes": 2,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 2
+  },
+  "top": [
+   "000232N25",
+   "022680N18"
+  ]
+ },
+ "08202": {
+  "comuna": "Arauco",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "59740428"
+  ]
+ },
+ "08203": {
+  "comuna": "Cañete",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "61926298"
+  ]
+ },
+ "08204": {
+  "comuna": "Contulmo",
+  "n_dictamenes": 2,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 2
+  },
+  "top": [
+   "000767B22",
+   "026721N19"
+  ]
+ },
+ "08206": {
+  "comuna": "Los Alamos",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2,
+   "ambiental": 1
+  },
+  "top": [
+   "7644242",
+   "3578190"
+  ]
+ },
+ "08207": {
+  "comuna": "Tirúa",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "61016060"
+  ]
+ },
+ "08301": {
+  "comuna": "Los Angeles",
+  "n_dictamenes": 0,
+  "n_fallos": 9,
+  "temas": {
+   "permiso": 7,
+   "ambiental": 3,
+   "envolvente": 1
+  },
+  "top": [
+   "62968938",
+   "60811274",
+   "57269865",
+   "7426009",
+   "53161511"
+  ]
+ },
+ "08304": {
+  "comuna": "Laja",
+  "n_dictamenes": 0,
+  "n_fallos": 6,
+  "temas": {
+   "permiso": 4,
+   "ambiental": 2
+  },
+  "top": [
+   "61750653",
+   "4679197",
+   "33792209",
+   "3219723",
+   "3000872"
+  ]
+ },
+ "08306": {
+  "comuna": "Nacimiento",
+  "n_dictamenes": 2,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1,
+   "ambiental": 1,
+   "permiso": 1
+  },
+  "top": [
+   "000699B22",
+   "E63586N20"
+  ]
+ },
+ "08307": {
+  "comuna": "Negrete",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "008741N20"
+  ]
+ },
+ "08308": {
+  "comuna": "Quilaco",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "envolvente": 2,
+   "permiso": 2
+  },
+  "top": [
+   "57407711",
+   "57407691"
+  ]
+ },
+ "08311": {
+  "comuna": "Santa Bárbara",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "ambiental": 1,
+   "permiso": 1
+  },
+  "top": [
+   "4968076"
+  ]
+ },
+ "08313": {
+  "comuna": "Yumbel",
+  "n_dictamenes": 1,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "62812299",
+   "017348N19"
+  ]
+ },
+ "08314": {
+  "comuna": "Alto Biobío",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "63131168"
+  ]
+ },
+ "09101": {
+  "comuna": "Temuco",
+  "n_dictamenes": 8,
+  "n_fallos": 22,
+  "temas": {
+   "permiso": 29,
+   "envolvente": 12,
+   "plan_regulador": 5,
+   "ambiental": 1
+  },
+  "top": [
+   "62468871",
+   "62357099",
+   "60049799",
+   "58515475",
+   "57750570"
+  ]
+ },
+ "09103": {
+  "comuna": "Cunco",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "024239N19"
+  ]
+ },
+ "09105": {
+  "comuna": "Freire",
+  "n_dictamenes": 1,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1,
+   "plan_regulador": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "60062505",
+   "000508N23"
+  ]
+ },
+ "09106": {
+  "comuna": "Galvarino",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "patrimonio": 1
+  },
+  "top": [
+   "61277713"
+  ]
+ },
+ "09107": {
+  "comuna": "Gorbea",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "51620103"
+  ]
+ },
+ "09108": {
+  "comuna": "Lautaro",
+  "n_dictamenes": 1,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 1,
+   "ambiental": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "61300543",
+   "43290608",
+   "021868N18"
+  ]
+ },
+ "09111": {
+  "comuna": "Nueva Imperial",
+  "n_dictamenes": 4,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 4,
+   "ambiental": 1
+  },
+  "top": [
+   "000212N25",
+   "000786N22",
+   "024534N19",
+   "018489N17"
+  ]
+ },
+ "09112": {
+  "comuna": "Padre Las Casas",
+  "n_dictamenes": 1,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2,
+   "plan_regulador": 2,
+   "ambiental": 1
+  },
+  "top": [
+   "59669705",
+   "5346423",
+   "E116594N21"
+  ]
+ },
+ "09114": {
+  "comuna": "Pitrufquén",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "48302866"
+  ]
+ },
+ "09115": {
+  "comuna": "Pucón",
+  "n_dictamenes": 2,
+  "n_fallos": 20,
+  "temas": {
+   "permiso": 20,
+   "ambiental": 7,
+   "plan_regulador": 2,
+   "aportes_mitigacion": 2
+  },
+  "top": [
+   "8342152",
+   "61588846",
+   "60887846",
+   "8097482",
+   "58035227"
+  ]
+ },
+ "09118": {
+  "comuna": "Toltén",
+  "n_dictamenes": 5,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 4,
+   "permiso": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "OF37009N26",
+   "000776N24",
+   "E210588N22",
+   "001218N22",
+   "015243N19"
+  ]
+ },
+ "09119": {
+  "comuna": "Vilcún",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "patrimonio": 1
+  },
+  "top": [
+   "59788062"
+  ]
+ },
+ "09120": {
+  "comuna": "Villarrica",
+  "n_dictamenes": 0,
+  "n_fallos": 11,
+  "temas": {
+   "permiso": 7,
+   "ambiental": 4
+  },
+  "top": [
+   "62572560",
+   "59079534",
+   "57444594",
+   "7649745",
+   "52989548"
+  ]
+ },
+ "09121": {
+  "comuna": "Cholchol",
+  "n_dictamenes": 0,
+  "n_fallos": 3,
+  "temas": {
+   "ambiental": 3,
+   "permiso": 3
+  },
+  "top": [
+   "58845966",
+   "58845933",
+   "58845865"
+  ]
+ },
+ "09201": {
+  "comuna": "Angol",
+  "n_dictamenes": 3,
+  "n_fallos": 2,
+  "temas": {
+   "plan_regulador": 3,
+   "permiso": 2
+  },
+  "top": [
+   "61389244",
+   "58027819",
+   "001885N22",
+   "009537N20",
+   "013254N18"
+  ]
+ },
+ "09202": {
+  "comuna": "Collipulli",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "luminica": 1
+  },
+  "top": [
+   "51150145"
+  ]
+ },
+ "09203": {
+  "comuna": "Curacautín",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2
+  },
+  "top": [
+   "62280189",
+   "59725693"
+  ]
+ },
+ "09207": {
+  "comuna": "Lumaco",
+  "n_dictamenes": 2,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 2
+  },
+  "top": [
+   "003347N22",
+   "025318N18"
+  ]
+ },
+ "09208": {
+  "comuna": "Purén",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "002392N21"
+  ]
+ },
+ "09209": {
+  "comuna": "Renaico",
+  "n_dictamenes": 3,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 3,
+   "permiso": 1
+  },
+  "top": [
+   "005462N22",
+   "015242N19",
+   "080119N16"
+  ]
+ },
+ "09210": {
+  "comuna": "Traiguén",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "025744N17"
+  ]
+ },
+ "10101": {
+  "comuna": "Puerto Montt",
+  "n_dictamenes": 1,
+  "n_fallos": 22,
+  "temas": {
+   "permiso": 23,
+   "aportes_mitigacion": 4,
+   "envolvente": 3,
+   "ambiental": 3,
+   "plan_regulador": 2,
+   "patrimonio": 1
+  },
+  "top": [
+   "62765617",
+   "8097295",
+   "59859324",
+   "58762881",
+   "58467979"
+  ]
+ },
+ "10102": {
+  "comuna": "Calbuco",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "59446469"
+  ]
+ },
+ "10103": {
+  "comuna": "Cochamó",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "001355N21"
+  ]
+ },
+ "10105": {
+  "comuna": "Frutillar",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "patrimonio": 1
+  },
+  "top": [
+   "065511N13"
+  ]
+ },
+ "10106": {
+  "comuna": "Los Muermos",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "025668N19"
+  ]
+ },
+ "10108": {
+  "comuna": "Maullín",
+  "n_dictamenes": 3,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 3
+  },
+  "top": [
+   "000893N22",
+   "005412N19",
+   "006671N18"
+  ]
+ },
+ "10109": {
+  "comuna": "Puerto Varas",
+  "n_dictamenes": 4,
+  "n_fallos": 4,
+  "temas": {
+   "permiso": 5,
+   "plan_regulador": 3,
+   "ambiental": 2,
+   "luminica": 1
+  },
+  "top": [
+   "60258215",
+   "58215700",
+   "000277N25",
+   "000517N24",
+   "E283911N22"
+  ]
+ },
+ "10201": {
+  "comuna": "Castro",
+  "n_dictamenes": 3,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 4,
+   "aportes_mitigacion": 3,
+   "patrimonio": 1
+  },
+  "top": [
+   "6566243",
+   "4935677",
+   "082695N13",
+   "032662N13",
+   "061211N12"
+  ]
+ },
+ "10202": {
+  "comuna": "Ancud",
+  "n_dictamenes": 1,
+  "n_fallos": 11,
+  "temas": {
+   "permiso": 11,
+   "envolvente": 1,
+   "ambiental": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "62056000",
+   "58255613",
+   "57716654",
+   "57434831",
+   "7687202"
+  ]
+ },
+ "10205": {
+  "comuna": "Dalcahue",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1,
+   "permiso": 1
+  },
+  "top": [
+   "036156N16"
+  ]
+ },
+ "10208": {
+  "comuna": "Quellón",
+  "n_dictamenes": 0,
+  "n_fallos": 4,
+  "temas": {
+   "permiso": 3,
+   "ambiental": 2
+  },
+  "top": [
+   "8296165",
+   "60981176",
+   "4471653",
+   "34867636"
+  ]
+ },
+ "10209": {
+  "comuna": "Quemchi",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "001284N21"
+  ]
+ },
+ "10210": {
+  "comuna": "Quinchao",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "58716157"
+  ]
+ },
+ "10301": {
+  "comuna": "Osorno",
+  "n_dictamenes": 2,
+  "n_fallos": 9,
+  "temas": {
+   "permiso": 9,
+   "envolvente": 1,
+   "ambiental": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "61525827",
+   "59422331",
+   "58574157",
+   "57822966",
+   "57437664"
+  ]
+ },
+ "10303": {
+  "comuna": "Purranque",
+  "n_dictamenes": 1,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "62459210",
+   "000418N24"
+  ]
+ },
+ "10401": {
+  "comuna": "Chaitén",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "004490N16"
+  ]
+ },
+ "11101": {
+  "comuna": "Coihaique",
+  "n_dictamenes": 3,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 4,
+   "plan_regulador": 1
+  },
+  "top": [
+   "089841N16",
+   "012501N16",
+   "052890N14",
+   "263173"
+  ]
+ },
+ "11201": {
+  "comuna": "Aisén",
+  "n_dictamenes": 1,
+  "n_fallos": 1,
+  "temas": {
+   "aportes_mitigacion": 1,
+   "permiso": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "57752427",
+   "000597N18"
+  ]
+ },
+ "11301": {
+  "comuna": "Cochrane",
+  "n_dictamenes": 2,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 2,
+   "envolvente": 1,
+   "ambiental": 1,
+   "permiso": 1
+  },
+  "top": [
+   "043291N17",
+   "023209N11"
+  ]
+ },
+ "11401": {
+  "comuna": "Chile Chico",
+  "n_dictamenes": 2,
+  "n_fallos": 0,
+  "temas": {
+   "permiso": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "OF139067N26",
+   "044051N17"
+  ]
+ },
+ "12101": {
+  "comuna": "Punta Arenas",
+  "n_dictamenes": 4,
+  "n_fallos": 4,
+  "temas": {
+   "ambiental": 4,
+   "permiso": 3,
+   "plan_regulador": 3,
+   "patrimonio": 3
+  },
+  "top": [
+   "62727254",
+   "51003932",
+   "005524N22",
+   "000721N22",
+   "39570733"
+  ]
+ },
+ "12102": {
+  "comuna": "Laguna Blanca",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "002283N21"
+  ]
+ },
+ "12201": {
+  "comuna": "Cabo de Hornos",
+  "n_dictamenes": 3,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 3
+  },
+  "top": [
+   "000467N24",
+   "002422N21",
+   "019424N19"
+  ]
+ },
+ "12301": {
+  "comuna": "Porvenir",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "5214614"
+  ]
+ },
+ "12302": {
+  "comuna": "Primavera",
+  "n_dictamenes": 3,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 3
+  },
+  "top": [
+   "007573N23",
+   "001630N21",
+   "008502N19"
+  ]
+ },
+ "12303": {
+  "comuna": "Timaukel",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1
+  },
+  "top": [
+   "000893N24"
+  ]
+ },
+ "12401": {
+  "comuna": "Natales",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2
+  },
+  "top": [
+   "62958341",
+   "60884885"
+  ]
+ },
+ "12402": {
+  "comuna": "Torres del Paine",
+  "n_dictamenes": 1,
+  "n_fallos": 2,
+  "temas": {
+   "envolvente": 3,
+   "patrimonio": 2,
+   "plan_regulador": 1
+  },
+  "top": [
+   "59632191",
+   "59631702",
+   "000587N24"
+  ]
+ },
+ "13101": {
+  "comuna": "Santiago",
+  "n_dictamenes": 50,
+  "n_fallos": 49,
+  "temas": {
+   "permiso": 82,
+   "patrimonio": 22,
+   "plan_regulador": 19,
+   "envolvente": 19,
+   "ambiental": 9,
+   "aportes_mitigacion": 5,
+   "luminica": 1
+  },
+  "top": [
+   "63139063",
+   "63115920",
+   "62906909",
+   "62526960",
+   "62300847"
+  ]
+ },
+ "13102": {
+  "comuna": "Cerrillos",
+  "n_dictamenes": 2,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 4,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "7927084",
+   "56419451",
+   "059191N14",
+   "036640N01"
+  ]
+ },
+ "13103": {
+  "comuna": "Cerro Navia",
+  "n_dictamenes": 7,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 8,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "E298169N23",
+   "2985042",
+   "036320N17",
+   "045251N16",
+   "016288N16"
+  ]
+ },
+ "13104": {
+  "comuna": "Conchalí",
+  "n_dictamenes": 1,
+  "n_fallos": 10,
+  "temas": {
+   "permiso": 10,
+   "plan_regulador": 3,
+   "integracion": 1,
+   "envolvente": 1
+  },
+  "top": [
+   "61172209",
+   "60501838",
+   "7901506",
+   "56618750",
+   "53818328"
+  ]
+ },
+ "13105": {
+  "comuna": "El Bosque",
+  "n_dictamenes": 1,
+  "n_fallos": 2,
+  "temas": {
+   "envolvente": 1,
+   "permiso": 1,
+   "patrimonio": 1,
+   "integracion": 1
+  },
+  "top": [
+   "62970121",
+   "62733690",
+   "OF161105N26"
+  ]
+ },
+ "13106": {
+  "comuna": "Estación Central",
+  "n_dictamenes": 11,
+  "n_fallos": 23,
+  "temas": {
+   "permiso": 34,
+   "envolvente": 13,
+   "plan_regulador": 10,
+   "ambiental": 3,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "61952725",
+   "8213840",
+   "61372661",
+   "59796273",
+   "7831323"
+  ]
+ },
+ "13107": {
+  "comuna": "Huechuraba",
+  "n_dictamenes": 3,
+  "n_fallos": 6,
+  "temas": {
+   "permiso": 7,
+   "plan_regulador": 5,
+   "envolvente": 3,
+   "aportes_mitigacion": 2,
+   "ambiental": 1
+  },
+  "top": [
+   "7718545",
+   "7718538",
+   "52716794",
+   "52109548",
+   "32413381"
+  ]
+ },
+ "13108": {
+  "comuna": "Independencia",
+  "n_dictamenes": 3,
+  "n_fallos": 4,
+  "temas": {
+   "permiso": 6,
+   "ambiental": 2,
+   "patrimonio": 1
+  },
+  "top": [
+   "7173669",
+   "39390928",
+   "3910830",
+   "3766040",
+   "062301N15"
+  ]
+ },
+ "13109": {
+  "comuna": "La Cisterna",
+  "n_dictamenes": 6,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 7,
+   "plan_regulador": 3,
+   "aportes_mitigacion": 2,
+   "envolvente": 1
+  },
+  "top": [
+   "E123183N21",
+   "3766394",
+   "008896N20",
+   "3421288",
+   "008352N18"
+  ]
+ },
+ "13110": {
+  "comuna": "La Florida",
+  "n_dictamenes": 14,
+  "n_fallos": 13,
+  "temas": {
+   "permiso": 24,
+   "envolvente": 5,
+   "aportes_mitigacion": 4,
+   "plan_regulador": 4,
+   "ambiental": 3,
+   "luminica": 1
+  },
+  "top": [
+   "61681154",
+   "61681145",
+   "61681142",
+   "61681134",
+   "59730455"
+  ]
+ },
+ "13111": {
+  "comuna": "La Granja",
+  "n_dictamenes": 1,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "4913126",
+   "077236N15"
+  ]
+ },
+ "13112": {
+  "comuna": "La Pintana",
+  "n_dictamenes": 0,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 3
+  },
+  "top": [
+   "58012023",
+   "51143144",
+   "3982228"
+  ]
+ },
+ "13113": {
+  "comuna": "La Reina",
+  "n_dictamenes": 13,
+  "n_fallos": 11,
+  "temas": {
+   "permiso": 18,
+   "plan_regulador": 8,
+   "aportes_mitigacion": 5,
+   "ambiental": 3,
+   "envolvente": 1
+  },
+  "top": [
+   "OF224694N26",
+   "D460N26",
+   "7610428",
+   "6133957",
+   "5395375"
+  ]
+ },
+ "13114": {
+  "comuna": "Las Condes",
+  "n_dictamenes": 76,
+  "n_fallos": 46,
+  "temas": {
+   "permiso": 109,
+   "plan_regulador": 31,
+   "envolvente": 25,
+   "ambiental": 5,
+   "integracion": 4,
+   "aportes_mitigacion": 4,
+   "luminica": 2,
+   "patrimonio": 1
+  },
+  "top": [
+   "62949896",
+   "62456317",
+   "62265031",
+   "62003154",
+   "61996947"
+  ]
+ },
+ "13115": {
+  "comuna": "Lo Barnechea",
+  "n_dictamenes": 21,
+  "n_fallos": 23,
+  "temas": {
+   "permiso": 37,
+   "plan_regulador": 15,
+   "ambiental": 7,
+   "patrimonio": 5,
+   "envolvente": 5,
+   "aportes_mitigacion": 4
+  },
+  "top": [
+   "OF225644N26",
+   "62966399",
+   "61470067",
+   "61395114",
+   "61345774"
+  ]
+ },
+ "13116": {
+  "comuna": "Lo Espejo",
+  "n_dictamenes": 2,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 3
+  },
+  "top": [
+   "59630569",
+   "E19362N25",
+   "003285N16"
+  ]
+ },
+ "13117": {
+  "comuna": "Lo Prado",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "021647N14"
+  ]
+ },
+ "13118": {
+  "comuna": "Macul",
+  "n_dictamenes": 4,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 4,
+   "plan_regulador": 1,
+   "ambiental": 1,
+   "luminica": 1
+  },
+  "top": [
+   "E111407N25",
+   "4563624",
+   "E95164N21",
+   "33326589",
+   "094233N15"
+  ]
+ },
+ "13119": {
+  "comuna": "Maipú",
+  "n_dictamenes": 11,
+  "n_fallos": 7,
+  "temas": {
+   "permiso": 13,
+   "plan_regulador": 7,
+   "envolvente": 3,
+   "ambiental": 3,
+   "luminica": 1,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "62737680",
+   "61405619",
+   "7999911",
+   "5298838",
+   "4965995"
+  ]
+ },
+ "13120": {
+  "comuna": "Ñuñoa",
+  "n_dictamenes": 14,
+  "n_fallos": 28,
+  "temas": {
+   "permiso": 38,
+   "envolvente": 10,
+   "plan_regulador": 5,
+   "aportes_mitigacion": 2,
+   "luminica": 2,
+   "ambiental": 1
+  },
+  "top": [
+   "D14N26",
+   "57557291",
+   "6514691",
+   "49939981",
+   "E190918N22"
+  ]
+ },
+ "13121": {
+  "comuna": "Pedro Aguirre Cerda",
+  "n_dictamenes": 2,
+  "n_fallos": 5,
+  "temas": {
+   "permiso": 5,
+   "envolvente": 1,
+   "plan_regulador": 1,
+   "aportes_mitigacion": 1,
+   "luminica": 1
+  },
+  "top": [
+   "63200251",
+   "D293N26",
+   "8021215",
+   "58707635",
+   "2950312"
+  ]
+ },
+ "13122": {
+  "comuna": "Peñalolén",
+  "n_dictamenes": 8,
+  "n_fallos": 9,
+  "temas": {
+   "permiso": 14,
+   "ambiental": 6,
+   "plan_regulador": 5,
+   "envolvente": 2,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "61886902",
+   "OF138945N26",
+   "57619847",
+   "6197273",
+   "41025944"
+  ]
+ },
+ "13123": {
+  "comuna": "Providencia",
+  "n_dictamenes": 25,
+  "n_fallos": 28,
+  "temas": {
+   "permiso": 48,
+   "envolvente": 15,
+   "plan_regulador": 12,
+   "luminica": 3,
+   "ambiental": 3,
+   "aportes_mitigacion": 2,
+   "patrimonio": 2
+  },
+  "top": [
+   "61519766",
+   "8027651",
+   "59551778",
+   "59048995",
+   "E152248N25"
+  ]
+ },
+ "13124": {
+  "comuna": "Pudahuel",
+  "n_dictamenes": 12,
+  "n_fallos": 28,
+  "temas": {
+   "permiso": 34,
+   "plan_regulador": 10,
+   "ambiental": 2
+  },
+  "top": [
+   "62280892",
+   "62280871",
+   "62280673",
+   "61108890",
+   "61108740"
+  ]
+ },
+ "13125": {
+  "comuna": "Quilicura",
+  "n_dictamenes": 2,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 3,
+   "ambiental": 1,
+   "integracion": 1
+  },
+  "top": [
+   "7598568",
+   "38347009",
+   "085883N16",
+   "040199N13"
+  ]
+ },
+ "13126": {
+  "comuna": "Quinta Normal",
+  "n_dictamenes": 11,
+  "n_fallos": 5,
+  "temas": {
+   "permiso": 15,
+   "envolvente": 3,
+   "luminica": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "61825663",
+   "61633353",
+   "51791044",
+   "6223899",
+   "6196149"
+  ]
+ },
+ "13127": {
+  "comuna": "Recoleta",
+  "n_dictamenes": 11,
+  "n_fallos": 19,
+  "temas": {
+   "permiso": 27,
+   "aportes_mitigacion": 6,
+   "ambiental": 3,
+   "plan_regulador": 2,
+   "envolvente": 2,
+   "integracion": 1,
+   "patrimonio": 1
+  },
+  "top": [
+   "60602254",
+   "59610981",
+   "58509431",
+   "57010934",
+   "54504815"
+  ]
+ },
+ "13128": {
+  "comuna": "Renca",
+  "n_dictamenes": 1,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 3,
+   "patrimonio": 1,
+   "envolvente": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "4923241",
+   "4441206",
+   "084387N14"
+  ]
+ },
+ "13129": {
+  "comuna": "San Joaquín",
+  "n_dictamenes": 0,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 3
+  },
+  "top": [
+   "62763654",
+   "59540182",
+   "49237702"
+  ]
+ },
+ "13130": {
+  "comuna": "San Miguel",
+  "n_dictamenes": 6,
+  "n_fallos": 8,
+  "temas": {
+   "permiso": 8,
+   "plan_regulador": 6,
+   "patrimonio": 2,
+   "luminica": 1
+  },
+  "top": [
+   "62076981",
+   "7662998",
+   "7124267",
+   "7124265",
+   "49964916"
+  ]
+ },
+ "13131": {
+  "comuna": "San Ramón",
+  "n_dictamenes": 1,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 4,
+   "plan_regulador": 3
+  },
+  "top": [
+   "7684425",
+   "7684429",
+   "53002766",
+   "E82934N21"
+  ]
+ },
+ "13132": {
+  "comuna": "Vitacura",
+  "n_dictamenes": 23,
+  "n_fallos": 23,
+  "temas": {
+   "permiso": 44,
+   "plan_regulador": 12,
+   "envolvente": 9,
+   "ambiental": 5,
+   "aportes_mitigacion": 4,
+   "luminica": 1,
+   "integracion": 1
+  },
+  "top": [
+   "63131454",
+   "62464057",
+   "7950606",
+   "58993146",
+   "58534722"
+  ]
+ },
+ "13201": {
+  "comuna": "Puente Alto",
+  "n_dictamenes": 10,
+  "n_fallos": 12,
+  "temas": {
+   "permiso": 17,
+   "envolvente": 5,
+   "plan_regulador": 3,
+   "ambiental": 2,
+   "patrimonio": 1
+  },
+  "top": [
+   "62149035",
+   "61844486",
+   "60792196",
+   "55486518",
+   "E404171N23"
+  ]
+ },
+ "13202": {
+  "comuna": "Pirque",
+  "n_dictamenes": 3,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 6,
+   "plan_regulador": 1
+  },
+  "top": [
+   "58559468",
+   "57818068",
+   "2975657",
+   "007216N18",
+   "020085N17"
+  ]
+ },
+ "13301": {
+  "comuna": "Colina",
+  "n_dictamenes": 8,
+  "n_fallos": 5,
+  "temas": {
+   "permiso": 8,
+   "plan_regulador": 7,
+   "aportes_mitigacion": 2,
+   "otro": 1,
+   "patrimonio": 1
+  },
+  "top": [
+   "61902705",
+   "7191478",
+   "E404165N23",
+   "E144328N21",
+   "2920800"
+  ]
+ },
+ "13302": {
+  "comuna": "Lampa",
+  "n_dictamenes": 5,
+  "n_fallos": 8,
+  "temas": {
+   "permiso": 11,
+   "plan_regulador": 5,
+   "ambiental": 2
+  },
+  "top": [
+   "62268690",
+   "60061174",
+   "6133850",
+   "E325488N23",
+   "4964419"
+  ]
+ },
+ "13303": {
+  "comuna": "Tiltil",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "049341N16"
+  ]
+ },
+ "13401": {
+  "comuna": "San Bernardo",
+  "n_dictamenes": 3,
+  "n_fallos": 6,
+  "temas": {
+   "permiso": 8,
+   "plan_regulador": 2,
+   "ambiental": 1
+  },
+  "top": [
+   "62555406",
+   "7903339",
+   "58560650",
+   "3461323",
+   "029613N18"
+  ]
+ },
+ "13402": {
+  "comuna": "Buin",
+  "n_dictamenes": 2,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 4,
+   "envolvente": 1
+  },
+  "top": [
+   "63179737",
+   "57569951",
+   "077481N14",
+   "071905N14"
+  ]
+ },
+ "13403": {
+  "comuna": "Calera de Tango",
+  "n_dictamenes": 2,
+  "n_fallos": 7,
+  "temas": {
+   "permiso": 9,
+   "aportes_mitigacion": 1,
+   "plan_regulador": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "60206459",
+   "59777324",
+   "7957986",
+   "59664200",
+   "59066229"
+  ]
+ },
+ "13404": {
+  "comuna": "Paine",
+  "n_dictamenes": 6,
+  "n_fallos": 7,
+  "temas": {
+   "permiso": 12,
+   "plan_regulador": 3
+  },
+  "top": [
+   "62691998",
+   "61784922",
+   "58831719",
+   "7711028",
+   "57292760"
+  ]
+ },
+ "13501": {
+  "comuna": "Melipilla",
+  "n_dictamenes": 5,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 6,
+   "aportes_mitigacion": 2,
+   "ambiental": 1,
+   "plan_regulador": 1,
+   "patrimonio": 1
+  },
+  "top": [
+   "6138426",
+   "016574N19",
+   "2710278",
+   "091276N16",
+   "058011N16"
+  ]
+ },
+ "13503": {
+  "comuna": "Curacaví",
+  "n_dictamenes": 2,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 3,
+   "ambiental": 1,
+   "integracion": 1,
+   "plan_regulador": 1
+  },
+  "top": [
+   "44733970",
+   "018928N16",
+   "053796N14"
+  ]
+ },
+ "13505": {
+  "comuna": "San Pedro",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "021213N15"
+  ]
+ },
+ "13601": {
+  "comuna": "Talagante",
+  "n_dictamenes": 5,
+  "n_fallos": 8,
+  "temas": {
+   "permiso": 11,
+   "ambiental": 2,
+   "plan_regulador": 2,
+   "aportes_mitigacion": 1,
+   "envolvente": 1,
+   "luminica": 1
+  },
+  "top": [
+   "8358938",
+   "7778472",
+   "50789908",
+   "49526801",
+   "E68318N21"
+  ]
+ },
+ "13602": {
+  "comuna": "El Monte",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "59197208"
+  ]
+ },
+ "13603": {
+  "comuna": "Isla de Maipo",
+  "n_dictamenes": 1,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 3,
+   "ambiental": 1
+  },
+  "top": [
+   "62661421",
+   "62123476",
+   "075087N15"
+  ]
+ },
+ "13604": {
+  "comuna": "Padre Hurtado",
+  "n_dictamenes": 2,
+  "n_fallos": 0,
+  "temas": {
+   "permiso": 2,
+   "plan_regulador": 1
+  },
+  "top": [
+   "036491N17",
+   "019856N02"
+  ]
+ },
+ "13605": {
+  "comuna": "Peñaflor",
+  "n_dictamenes": 1,
+  "n_fallos": 3,
+  "temas": {
+   "permiso": 3,
+   "luminica": 1
+  },
+  "top": [
+   "OF85705N26",
+   "58984594",
+   "7769294",
+   "57745218"
+  ]
+ },
+ "14101": {
+  "comuna": "Valdivia",
+  "n_dictamenes": 9,
+  "n_fallos": 10,
+  "temas": {
+   "permiso": 10,
+   "plan_regulador": 8,
+   "ambiental": 6,
+   "patrimonio": 4,
+   "envolvente": 2,
+   "aportes_mitigacion": 1
+  },
+  "top": [
+   "D507N26",
+   "7276527",
+   "E422376N23",
+   "52491639",
+   "43437589"
+  ]
+ },
+ "14102": {
+  "comuna": "Corral",
+  "n_dictamenes": 1,
+  "n_fallos": 1,
+  "temas": {
+   "luminica": 1,
+   "patrimonio": 1
+  },
+  "top": [
+   "14924986",
+   "074090N10"
+  ]
+ },
+ "14104": {
+  "comuna": "Los Lagos",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "57404784"
+  ]
+ },
+ "14105": {
+  "comuna": "Máfil",
+  "n_dictamenes": 2,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 2
+  },
+  "top": [
+   "000477N24",
+   "000281N21"
+  ]
+ },
+ "14107": {
+  "comuna": "Paillaco",
+  "n_dictamenes": 3,
+  "n_fallos": 1,
+  "temas": {
+   "plan_regulador": 3,
+   "permiso": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "61243115",
+   "001897N22",
+   "002321N21",
+   "012448N20"
+  ]
+ },
+ "14108": {
+  "comuna": "Panguipulli",
+  "n_dictamenes": 0,
+  "n_fallos": 6,
+  "temas": {
+   "permiso": 6,
+   "ambiental": 1
+  },
+  "top": [
+   "61331804",
+   "60931529",
+   "60141772",
+   "51381682",
+   "51336683"
+  ]
+ },
+ "14201": {
+  "comuna": "La Unión",
+  "n_dictamenes": 2,
+  "n_fallos": 0,
+  "temas": {
+   "permiso": 2,
+   "envolvente": 1
+  },
+  "top": [
+   "000761N18",
+   "091205N14"
+  ]
+ },
+ "14202": {
+  "comuna": "Futrono",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "ambiental": 1
+  },
+  "top": [
+   "63072118"
+  ]
+ },
+ "14204": {
+  "comuna": "Río Bueno",
+  "n_dictamenes": 2,
+  "n_fallos": 1,
+  "temas": {
+   "plan_regulador": 2,
+   "permiso": 1
+  },
+  "top": [
+   "59053593",
+   "002127B21",
+   "001505N21"
+  ]
+ },
+ "15101": {
+  "comuna": "Arica",
+  "n_dictamenes": 4,
+  "n_fallos": 5,
+  "temas": {
+   "permiso": 7,
+   "plan_regulador": 3,
+   "patrimonio": 1
+  },
+  "top": [
+   "62500066",
+   "000330B24",
+   "52306382",
+   "E290138N22",
+   "4394188"
+  ]
+ },
+ "16101": {
+  "comuna": "Chillán",
+  "n_dictamenes": 1,
+  "n_fallos": 12,
+  "temas": {
+   "permiso": 11,
+   "envolvente": 2,
+   "plan_regulador": 2,
+   "integracion": 1,
+   "ambiental": 1
+  },
+  "top": [
+   "61850529",
+   "61260948",
+   "61260918",
+   "61260895",
+   "61260854"
+  ]
+ },
+ "16103": {
+  "comuna": "Chillán Viejo",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "60581510"
+  ]
+ },
+ "16105": {
+  "comuna": "Pemuco",
+  "n_dictamenes": 1,
+  "n_fallos": 0,
+  "temas": {
+   "plan_regulador": 1,
+   "permiso": 1
+  },
+  "top": [
+   "051664N10"
+  ]
+ },
+ "16106": {
+  "comuna": "Pinto",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "aportes_mitigacion": 1,
+   "envolvente": 1,
+   "permiso": 1
+  },
+  "top": [
+   "60698974"
+  ]
+ },
+ "16107": {
+  "comuna": "Quillón",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "permiso": 1
+  },
+  "top": [
+   "59953609"
+  ]
+ },
+ "16202": {
+  "comuna": "Cobquecura",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "envolvente": 1,
+   "permiso": 1
+  },
+  "top": [
+   "57978988"
+  ]
+ },
+ "16207": {
+  "comuna": "Treguaco",
+  "n_dictamenes": 0,
+  "n_fallos": 1,
+  "temas": {
+   "envolvente": 1,
+   "permiso": 1
+  },
+  "top": [
+   "4871718"
+  ]
+ },
+ "16301": {
+  "comuna": "San Carlos",
+  "n_dictamenes": 0,
+  "n_fallos": 2,
+  "temas": {
+   "permiso": 2
+  },
+  "top": [
+   "61153182",
+   "53174581"
+  ]
+ }
+}

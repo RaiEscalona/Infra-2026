@@ -1,0 +1,26 @@
+[
+ {
+  "id": "limite_urbano_prc",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/Limites_Urbanos/FeatureServer/0",
+  "chunk": 50,
+  "offset": 5e-05
+ },
+ {
+  "id": "limite_urbano_prms",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/Limites_Urbanos/FeatureServer/2",
+  "chunk": 50,
+  "offset": 5e-05
+ },
+ {
+  "id": "ipt_area_riesgo_prc",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/IPT_AREA_RIESGO/FeatureServer/0",
+  "chunk": 50,
+  "offset": 5e-05
+ },
+ {
+  "id": "areas_verdes_ipt",
+  "url": "https://geoide.minvu.cl/server/rest/services/IPT/Áreas_verdes_IPT/FeatureServer/0",
+  "chunk": 50,
+  "offset": 5e-05
+ }
+]

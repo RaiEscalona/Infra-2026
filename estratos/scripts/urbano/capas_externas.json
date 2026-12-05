@@ -1,0 +1,35 @@
+[
+ {
+  "id": "cmn_monumentos_poligonos",
+  "url": "https://services2.arcgis.com/mQ0T5ijzGExuCc9o/arcgis/rest/services/Polígonos_Oficiales_Monumentos_Nacionales_1/FeatureServer/0"
+ },
+ {
+  "id": "cmn_monumentos_puntos",
+  "url": "https://services2.arcgis.com/mQ0T5ijzGExuCc9o/arcgis/rest/services/Puntos_Oficiales_Monumentos_Nacionales_(Vista)/FeatureServer/0"
+ },
+ {
+  "id": "icvu_2023",
+  "url": "https://services9.arcgis.com/kKJR3Qt68ohAWuet/arcgis/rest/services/ICVU2023/FeatureServer/0"
+ },
+ {
+  "id": "icvu_2011_2020_auc",
+  "url": "https://services9.arcgis.com/kKJR3Qt68ohAWuet/arcgis/rest/services/ICVU_FINAL_2020_2011_AUC/FeatureServer/0"
+ },
+ {
+  "id": "ocuc_permisos_edificacion_2010_2020",
+  "url": "https://services9.arcgis.com/kKJR3Qt68ohAWuet/arcgis/rest/services/Permisos_edificacion_2010_2020/FeatureServer/0"
+ },
+ {
+  "id": "seia_aprobados_1996_2024_andesdelsur",
+  "url": "https://services3.arcgis.com/WVBPIs5P5P9qvbbo/arcgis/rest/services/Proyectos_aprobados_en_el_SEIA_1996_a_2024/FeatureServer/0"
+ },
+ {
+  "id": "mop_rca_concesiones_pol",
+  "url": "https://services3.arcgis.com/aSoEm9TBK2shtWjP/arcgis/rest/services/RCA_POL/FeatureServer/0"
+ },
+ {
+  "id": "siedu_consolidado_tabla",
+  "url": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/BBDD_SIEDU_CONSOLIDADO_FINAL/FeatureServer/2",
+  "geom": false
+ }
+]
