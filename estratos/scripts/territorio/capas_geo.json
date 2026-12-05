@@ -1,0 +1,6 @@
+[
+ {"id": "geologia_chile_1m", "url": "https://services1.arcgis.com/Jv4ezovgAQ6StsZU/arcgis/rest/services/Mapa_Geologico_de_Chile/FeatureServer/0", "offset": 0.0005, "fields": "FID,geo,epoca,composicio,era,periodo"},
+ {"id": "geologia_hoja_santiago", "url": "https://services.arcgis.com/7CRlmWNEbeCqEJ6a/arcgis/rest/services/Chile_Geology/FeatureServer/509"},
+ {"id": "geologia_10k_sngm", "url": "https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/Geolog%C3%ADa_10k/FeatureServer/0"},
+ {"id": "falla_san_ramon", "url": "https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/FallaSanRamon/FeatureServer/0"}
+]

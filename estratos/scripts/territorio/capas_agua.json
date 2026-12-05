@@ -1,0 +1,43 @@
+[
+ {
+  "id": "dga_decretos_escasez_hidrica",
+  "url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DGA/Decretos_Escasez_Hidrica/MapServer/0",
+  "offset": 0.0005,
+  "esrijson": true
+ },
+ {
+  "id": "dga_red_hidrometrica",
+  "url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DGA/Red_Hidrometrica/MapServer/0",
+  "esrijson": true
+ },
+ {
+  "id": "dga_declaracion_de_agotamiento",
+  "url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DGA/Declaracion_de_Agotamiento/MapServer/0",
+  "offset": 0.0005,
+  "esrijson": true
+ },
+ {
+  "id": "dga_areas_de_restriccion_y_zonas_de_prohibicion",
+  "url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DGA/Areas_de_Restriccion_y_Zonas_de_Prohibicion/MapServer/0",
+  "offset": 0.0005,
+  "esrijson": true
+ },
+ {
+  "id": "dga_acuiferos_protegidos",
+  "url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DGA/Acuiferos_Protegidos/MapServer/0",
+  "offset": 0.0005,
+  "esrijson": true
+ },
+ {
+  "id": "dga_estacion_embalse",
+  "url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DGA/ESTACION_EMBALSE/MapServer/0",
+  "offset": 0.0005,
+  "esrijson": true
+ },
+ {
+  "id": "dga_decretos_caudales_de_reserva",
+  "url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DGA/Decretos_Caudales_de_Reserva/MapServer/0",
+  "offset": 0.0005,
+  "esrijson": true
+ }
+]

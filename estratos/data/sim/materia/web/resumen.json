@@ -1,0 +1,20 @@
+{
+ "edificios": 1286476,
+ "sup_m2": 529371403,
+ "t25": 370235083,
+ "t50": 662491563,
+ "t75": 968857524,
+ "hormigon_t": 351038973,
+ "celda_m": 500,
+ "altura_piso_m": 3.0,
+ "fuentes": {
+  "aridos": 114,
+  "cemento": 2,
+  "hormigon": 6,
+  "relave": 35,
+  "relleno": 17,
+  "esteril": 5,
+  "mina": 3,
+  "caliza": 16
+ }
+}

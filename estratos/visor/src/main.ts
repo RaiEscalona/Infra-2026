@@ -1,0 +1,588 @@
+import maplibregl, { type GeoJSONSource, type MapMouseEvent } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import './style.css';
+import { Protocol } from 'pmtiles';
+import * as turf from './geo';
+import { baseStyle, ofmTiles, VECTOR_ONLY } from './basemap';
+import { loadAllManifests, DISCIPLINAS, CATS, type LayerDef } from './manifest';
+import { addLayer, setOpacity, setVisible, legendHtml, fmt, esc, type LayerState } from './datalayers';
+import { OSM_BUILDINGS, detectOverture, addBuildings, colorExpr, legendHtml as bldLegend, type BuildingSource, type ColorMode } from './buildings';
+import { buildingStats, layerStats, H_BINS, type Zone, type LayerStat } from './stats';
+import { hbars, columns, stack } from './charts';
+import { initProjectLayers, computeProject, clearProject, lightFromSun, type Proyecto } from './project';
+import { whatIf, type PropuestaProyecto } from './whatif';
+import { GOOGLE_KEY, enablePhotoreal, disablePhotoreal } from './photoreal';
+import { initNight, setNight, updateObservatorios } from './night';
+import { initSims, sondear, setFechaHora, limpiarColumna, getEscenario } from './sim-core';
+
+const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
+const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+
+const protocol = new Protocol();
+maplibregl.addProtocol('pmtiles', protocol.tile);
+
+const params = new URLSearchParams(location.search);
+const hasHash = location.hash.length > 3;
+const map = new maplibregl.Map({
+  container: 'map',
+  style: baseStyle(await ofmTiles()),
+  center: hasHash ? [-70.65, -33.44] : [-72, -30],
+  zoom: hasHash ? 12 : 0.9,
+  pitch: 0,
+  maxPitch: 85,
+  hash: true,
+  attributionControl: false,
+  canvasContextAttributes: { antialias: true },
+} as any);
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
+(window as any).__visor = { map };
+
+// ---------------------------------------------------------------- estado
+let bsrc: BuildingSource = OSM_BUILDINGS;
+let colorMode: ColorMode = 'real';
+type Tool = 'explorar' | 'sondear' | 'poligono' | 'radio' | 'proyecto';
+let tool: Tool = 'explorar';
+const states = new Map<string, LayerState>();
+let zone: { feature: Zone; titulo: string; sub?: string; cut?: string } | null = null;
+let proyecto: Proyecto | null = null;
+let comunasIndex: { cut: string; nombre: string; region: string; bbox: [number, number, number, number] }[] = [];
+
+// ---------------------------------------------------------------- carga
+map.on('load', async () => {
+  map.addSource('comunas', { type: 'geojson', data: '/fallback/comunas.geojson', promoteId: 'cut' } as any);
+  map.addLayer({ id: 'comunas-fill', type: 'fill', source: 'comunas', paint: { 'fill-color': '#a78bfa', 'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.08, 0] } }, 'anchor-data');
+  map.addLayer({ id: 'comunas-line', type: 'line', source: 'comunas', minzoom: 6,
+    paint: { 'line-color': '#c4b5fd', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.25, 12, 0.45], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.4, 14, 1.4] } }, 'anchor-overlay');
+  map.addSource('zone', { type: 'geojson', data: EMPTY });
+  map.addLayer({ id: 'zone-fill', type: 'fill', source: 'zone', paint: { 'fill-color': '#a78bfa', 'fill-opacity': 0.1 } }, 'anchor-data');
+  map.addLayer({ id: 'zone-line', type: 'line', source: 'zone', paint: { 'line-color': '#a78bfa', 'line-width': 2.5, 'line-blur': 0.5 } }, 'anchor-overlay');
+  map.addSource('draw', { type: 'geojson', data: EMPTY });
+  map.addLayer({ id: 'draw-fill', type: 'fill', source: 'draw', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#a78bfa', 'fill-opacity': 0.15 } }, 'anchor-overlay');
+  map.addLayer({ id: 'draw-line', type: 'line', source: 'draw', paint: { 'line-color': '#fff', 'line-width': 1.5, 'line-dasharray': [2, 1.5] } }, 'anchor-overlay');
+  map.addLayer({ id: 'draw-pt', type: 'circle', source: 'draw', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 4, 'circle-color': '#a78bfa', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } }, 'anchor-overlay');
+  initProjectLayers(map);
+  initNight(map);
+  addBuildings(map, bsrc, colorMode);
+  refreshBldUi();
+  (window as any).__visor.ready = true;
+  initSims(map, (e) => { if (proyecto) { proyecto.fecha = e.fechaTxt; proyecto.hora = e.hora; schedule(); } })
+    .catch((e) => console.error('[sim] registro', e));
+
+  fetch('/fallback/comunas_index.json').then((r) => r.json()).then((d) => (comunasIndex = d));
+  // Overture (data/base) cubre solo su bbox; fuera de él se usan los edificios OSM de OpenFreeMap.
+  detectOverture().then((o) => { if (o) { overture = o; pickBuildings(); map.on('moveend', pickBuildings); } });
+  await reloadManifests();
+  setInterval(reloadManifests, 60_000); // otros agentes siguen publicando capas
+
+  const vista = params.get('vista');
+  if (!hasHash && !params.has('sinvuelo')) introFlight();
+  if (vista === 'santiago') jumpSantiago();
+  if (params.get('noche') === '1') toggleNight(true);
+});
+
+function introFlight() {
+  // espacio → Chile → ciudad, interrumpible con cualquier interacción
+  setTimeout(() => {
+    map.flyTo({ center: [-71.2, -36.5], zoom: 3.6, pitch: 0, bearing: 0, duration: 4200, curve: 1.2, essential: true });
+    map.once('moveend', () => {
+      if ((map as any)._userMoved) return;
+      setTimeout(() => map.flyTo({ center: [-70.6065, -33.4175], zoom: 15.3, pitch: 64, bearing: -32, duration: 9000, curve: 1.6, essential: true }), 700);
+    });
+  }, 900);
+}
+function jumpSantiago() { map.jumpTo({ center: [-70.6065, -33.4175], zoom: 15.3, pitch: 64, bearing: -32 }); }
+for (const ev of ['mousedown', 'wheel', 'touchstart'] as const) map.getCanvas().addEventListener(ev, () => ((map as any)._userMoved = true), { passive: true });
+
+// ---------------------------------------------------------------- edificios / terreno
+let overture: BuildingSource | null = null;
+function pickBuildings() {
+  if (!overture?.bounds) return;
+  const c = map.getCenter(), b = overture.bounds;
+  const want = c.lng >= b[0] && c.lng <= b[2] && c.lat >= b[1] && c.lat <= b[3] ? overture : OSM_BUILDINGS;
+  if (want === bsrc) return;
+  const vis = map.getLayoutProperty('edificios', 'visibility');
+  bsrc = want; addBuildings(map, bsrc, colorMode); if (vis === 'none') map.setLayoutProperty('edificios', 'visibility', 'none');
+  refreshBldUi();
+}
+function refreshBldUi() {
+  $('#bld-source').textContent = bsrc.nombre;
+  $('#bld-legend').innerHTML = bldLegend(bsrc, colorMode);
+}
+$('#chk-buildings').addEventListener('change', (e) => map.setLayoutProperty('edificios', 'visibility', (e.target as HTMLInputElement).checked ? 'visible' : 'none'));
+$('#bld-color').addEventListener('change', (e) => {
+  colorMode = (e.target as HTMLSelectElement).value as ColorMode;
+  map.setPaintProperty('edificios', 'fill-extrusion-color', colorExpr(bsrc, colorMode));
+  refreshBldUi();
+});
+$('#chk-terrain').addEventListener('change', (e) => {
+  const on = (e.target as HTMLInputElement).checked;
+  map.setTerrain(on ? { source: 'dem', exaggeration: Number(($('#exag') as HTMLInputElement).value) } : null);
+});
+$('#exag').addEventListener('input', (e) => { if (map.getTerrain()) map.setTerrain({ source: 'dem', exaggeration: Number((e.target as HTMLInputElement).value) }); });
+$('#chk-comunas').addEventListener('change', (e) => map.setLayoutProperty('comunas-line', 'visibility', (e.target as HTMLInputElement).checked ? 'visible' : 'none'));
+
+// ---------------------------------------------------------------- fondo
+let night = false;
+function toggleNight(on = !night) {
+  night = on; setNight(map, on, [...states.values()]);
+  document.querySelectorAll('#basemap-seg button[data-base=noche]').forEach((b) => b.classList.toggle('on', on));
+}
+const seg = $('#basemap-seg');
+seg.insertAdjacentHTML('beforeend', '<button data-base="noche" title="Cielo, luces nocturnas (VIIRS) y observatorios">Noche ✦</button>');
+if (!GOOGLE_KEY) ($('#btn-foto') as HTMLButtonElement).disabled = true;
+seg.addEventListener('click', async (e) => {
+  const b = (e.target as HTMLElement).closest('button'); if (!b || (b as HTMLButtonElement).disabled) return;
+  const base = b.dataset.base!;
+  if (base === 'noche') return toggleNight();
+  seg.querySelectorAll('button:not([data-base=noche])').forEach((x) => x.classList.toggle('on', x === b));
+  const vec = base === 'vector';
+  disablePhotoreal(map);
+  map.setLayoutProperty('sat', 'visibility', vec || base === 'foto' ? 'none' : 'visible');
+  VECTOR_ONLY.forEach((id) => map.setLayoutProperty(id, 'visibility', vec ? 'visible' : 'none'));
+  map.setPaintProperty('hillshade', 'hillshade-exaggeration', vec ? 0.6 : 0.25);
+  if (base === 'foto') {
+    map.setTerrain(null); map.setLayoutProperty('edificios', 'visibility', 'none');
+    try { await enablePhotoreal(map, (c) => ($('#attrib').textContent = `Google · ${c}`)); } catch (err) { hint(String(err), 4000); }
+  } else {
+    if (($('#chk-terrain') as HTMLInputElement).checked) map.setTerrain({ source: 'dem', exaggeration: Number(($('#exag') as HTMLInputElement).value) });
+    if (($('#chk-buildings') as HTMLInputElement).checked) map.setLayoutProperty('edificios', 'visibility', 'visible');
+  }
+});
+
+// ---------------------------------------------------------------- capas desde manifest.json
+async function reloadManifests() {
+  const { layers, status } = await loadAllManifests();
+  let changed = false;
+  for (const def of layers) {
+    if (states.has(def.key)) continue;
+    changed = true;
+    states.set(def.key, { def, added: false, visible: false, opacity: 0.8, sourceId: `d-${def.key.replace(/[^\w]/g, '_')}`, layerIds: [], geom: def.geom });
+  }
+  $('#manifest-status').innerHTML = CATS.map((c) => `${c}: ${status[c]}`).join(' · ');
+  if (changed || !$('#groups').children.length) renderLayerPanel();
+  updateObservatorios(map, [...states.values()]);
+}
+$('#reload-manifests').addEventListener('click', reloadManifests);
+
+function renderLayerPanel() {
+  const html = DISCIPLINAS.map((d) => {
+    const ls = [...states.values()].filter((s) => s.def.disciplina === d.id);
+    const items = ls.map((s) => `
+      <div class="layer" data-key="${esc(s.def.key)}">
+        <label class="row"><input type="checkbox" ${s.visible ? 'checked' : ''}/> <span>${esc(s.def.nombre)}</span><span class="tag">${s.def.cat}</span></label>
+        <div class="meta">${esc(s.def.descripcion ?? s.def.fuente ?? s.def.url.split('/').pop())}</div>
+        <div class="ctl ${s.visible ? '' : 'hidden'}">opacidad <input type="range" min="0" max="1" step="0.05" value="${s.opacity}"/></div>
+        <div class="legend">${s.added && s.visible ? legendHtml(s) : ''}</div>
+      </div>`).join('');
+    const empty = d.id === 'participacion'
+      ? '<div class="empty">Simulación de opinión con What If Chile en el modo Proyecto.</div>'
+      : '<div class="empty">Sin capas aún: se leen de data/*/manifest.json.</div>';
+    return `<section class="group"><div class="group-h mono"><span>${d.icon} ${d.nombre}</span><span class="n">${ls.length}</span></div>${items || empty}</section>`;
+  }).join('');
+  $('#groups').innerHTML = html;
+}
+
+$('#groups').addEventListener('change', async (e) => {
+  const t = e.target as HTMLInputElement; const el = t.closest('.layer') as HTMLElement; if (!el || t.type !== 'checkbox') return;
+  const st = states.get(el.dataset.key!)!;
+  st.visible = t.checked;
+  el.querySelector('.ctl')!.classList.toggle('hidden', !t.checked);
+  try {
+    if (t.checked && !st.added) { el.querySelector('.legend')!.innerHTML = '<span class="note">cargando…</span>'; await addLayer(map, st); }
+    else setVisible(map, st, t.checked);
+    el.querySelector('.legend')!.innerHTML = t.checked ? legendHtml(st) : '';
+  } catch (err) { st.error = String(err); el.querySelector('.legend')!.innerHTML = `<span class="note">error: ${esc(err)}</span>`; }
+});
+$('#groups').addEventListener('input', (e) => {
+  const t = e.target as HTMLInputElement; if (t.type !== 'range') return;
+  const st = states.get((t.closest('.layer') as HTMLElement).dataset.key!)!; setOpacity(map, st, Number(t.value));
+});
+
+// ---------------------------------------------------------------- buscador
+const sInput = $('#search') as HTMLInputElement, sRes = $('#search-results');
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+let lastNominatim = 0;
+sInput.addEventListener('input', () => {
+  const q = norm(sInput.value.trim()); if (q.length < 2) return sRes.classList.add('hidden');
+  const hits = comunasIndex.filter((c) => norm(c.nombre).includes(q)).sort((a, b) => Number(!norm(a.nombre).startsWith(q)) - Number(!norm(b.nombre).startsWith(q))).slice(0, 6);
+  sRes.innerHTML = hits.map((c) => `<div data-cut="${c.cut}">${esc(c.nombre)}<small>Comuna · ${esc(c.region)}</small></div>`).join('')
+    + `<div data-q="${esc(sInput.value)}">Buscar dirección «${esc(sInput.value)}»<small>OpenStreetMap Nominatim · Enter</small></div>`;
+  sRes.classList.remove('hidden');
+});
+sInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const first = sRes.querySelector('div') as HTMLElement; first?.click(); } if (e.key === 'Escape') sRes.classList.add('hidden'); });
+sRes.addEventListener('click', async (e) => {
+  const d = (e.target as HTMLElement).closest('div[data-cut],div[data-q]') as HTMLElement; if (!d) return;
+  sRes.classList.add('hidden');
+  if (d.dataset.cut) return selectComuna(d.dataset.cut);
+  const now = Date.now(); if (now - lastNominatim < 1100) return hint('Espera un segundo entre búsquedas (límite de Nominatim)', 2000);
+  lastNominatim = now;
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=cl&accept-language=es&q=${encodeURIComponent(d.dataset.q!)}`);
+    const res = await r.json();
+    if (!res.length) return hint('Sin resultados', 2000);
+    sRes.innerHTML = res.map((x: any) => `<div data-ll="${x.lon},${x.lat}">${esc(x.display_name.split(',').slice(0, 2).join(','))}<small>${esc(x.display_name.split(',').slice(2, 5).join(','))}</small></div>`).join('');
+    sRes.classList.remove('hidden');
+  } catch { hint('Nominatim no respondió', 2500); }
+});
+sRes.addEventListener('click', (e) => {
+  const d = (e.target as HTMLElement).closest('div[data-ll]') as HTMLElement; if (!d) return;
+  const [lon, lat] = d.dataset.ll!.split(',').map(Number); sRes.classList.add('hidden');
+  map.flyTo({ center: [lon, lat], zoom: 16.5, pitch: 60, duration: 3500 });
+});
+
+async function selectComuna(cut: string) {
+  const c = comunasIndex.find((x) => x.cut === cut); if (!c) return;
+  const data: any = await (await fetch('/fallback/comunas.geojson')).json();
+  const f = data.features.find((x: any) => x.properties.cut === cut);
+  map.fitBounds(c.bbox, { padding: { top: 80, bottom: 60, left: 330, right: 390 }, pitch: 45, duration: 3000, maxZoom: 14 });
+  map.once('moveend', () => setZone(f, c.nombre, `Comuna · CUT ${cut} · ${c.region}`, cut));
+}
+
+// ---------------------------------------------------------------- herramientas
+const toolSeg = $('#tool-seg');
+toolSeg.querySelector('[data-tool=navegar]')!.textContent = 'Explorar';
+(toolSeg.querySelector('[data-tool=navegar]') as HTMLElement).dataset.tool = 'explorar';
+toolSeg.querySelector('[data-tool=seleccionar]')!.textContent = 'Sondear';
+(toolSeg.querySelector('[data-tool=seleccionar]') as HTMLElement).title = 'Clic en cualquier punto: columna de estratos de la roca a las estrellas';
+(toolSeg.querySelector('[data-tool=seleccionar]') as HTMLElement).dataset.tool = 'sondear';
+toolSeg.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) setTool(b.dataset.tool as Tool); });
+
+let drawPts: [number, number][] = []; let radioCenter: [number, number] | null = null; let drawingFootprint = false;
+function setTool(t: Tool) {
+  tool = t; drawPts = []; radioCenter = null; drawingFootprint = false;
+  (map.getSource('draw') as GeoJSONSource)?.setData(EMPTY);
+  toolSeg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tool === t));
+  map.doubleClickZoom[t === 'poligono' ? 'disable' : 'enable']();
+  map.getCanvas().style.cursor = t === 'explorar' ? '' : 'crosshair';
+  const msg: Record<Tool, string> = {
+    explorar: '', sondear: 'Clic en cualquier punto para levantar su columna de estratos', poligono: 'Clic para agregar vértices · doble clic o clic en el primero para cerrar · Esc cancela',
+    radio: 'Clic en el centro, mueve para el radio y clic para fijar', proyecto: 'Clic en el mapa para ubicar el edificio (luego ajusta altura, planta, fecha y hora)',
+  };
+  hint(msg[t]);
+  if (t === 'proyecto' && proyecto) { document.getElementById('p-results')?.remove(); renderProject(); }
+}
+let hintTimer: any;
+function hint(s: string, ms = 0) {
+  const h = $('#hint'); h.textContent = s; h.classList.toggle('on', !!s);
+  clearTimeout(hintTimer); if (ms) hintTimer = setTimeout(() => h.classList.remove('on'), ms);
+}
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setTool('explorar'); });
+
+function drawPreview(cursor?: [number, number]) {
+  const feats: any[] = drawPts.map((p) => turf.point(p));
+  const ring = cursor ? [...drawPts, cursor] : drawPts;
+  if (ring.length >= 2) feats.push(turf.lineString(ring));
+  if (ring.length >= 3) feats.push(turf.polygon([[...ring, ring[0]]]));
+  (map.getSource('draw') as GeoJSONSource).setData(turf.featureCollection(feats) as any);
+}
+function finishPolygon() {
+  if (drawPts.length < 3) return;
+  const poly = turf.polygon([[...drawPts, drawPts[0]]]);
+  const wasFootprint = drawingFootprint;
+  setTool(wasFootprint ? 'proyecto' : 'explorar');
+  if (wasFootprint && proyecto) { proyecto.footprint = poly as any; renderProject(); return; }
+  setZone(poly as any, 'Polígono dibujado', `${fmt(turf.area(poly) / 1e6, 2)} km²`);
+}
+
+map.on('mousemove', (e) => {
+  $('#coords').textContent = `${e.lngLat.lat.toFixed(5)}, ${e.lngLat.lng.toFixed(5)} · z${map.getZoom().toFixed(1)}`;
+  const p: [number, number] = [e.lngLat.lng, e.lngLat.lat];
+  if (tool === 'poligono' && drawPts.length) drawPreview(p);
+  if (tool === 'radio' && radioCenter) {
+    const r = turf.distance(radioCenter, p, { units: 'kilometers' });
+    (map.getSource('draw') as GeoJSONSource).setData(turf.featureCollection([turf.circle(radioCenter, r, { steps: 64 }), turf.point(radioCenter)]) as any);
+    hint(`Radio ${r < 1 ? Math.round(r * 1000) + ' m' : r.toFixed(2) + ' km'} · clic para fijar`);
+  }
+});
+let hoverCut: string | null = null;
+map.on('mousemove', 'comunas-fill', (e) => {
+  if (tool !== 'explorar') return;
+  const id = e.features?.[0]?.id as string; if (id === hoverCut) return;
+  if (hoverCut) map.setFeatureState({ source: 'comunas', id: hoverCut }, { hover: false });
+  hoverCut = id; if (id) map.setFeatureState({ source: 'comunas', id }, { hover: true });
+});
+
+map.on('click', (e: MapMouseEvent) => {
+  const p: [number, number] = [e.lngLat.lng, e.lngLat.lat];
+  if (tool === 'poligono') {
+    if (drawPts.length >= 3) {
+      const a = map.project(drawPts[0]); if (Math.hypot(a.x - e.point.x, a.y - e.point.y) < 10) return finishPolygon();
+    }
+    drawPts.push(p); drawPreview(); return;
+  }
+  if (tool === 'radio') {
+    if (!radioCenter) { radioCenter = p; return; }
+    const r = turf.distance(radioCenter, p, { units: 'kilometers' });
+    const c = turf.circle(radioCenter, r, { steps: 96 }); setTool('explorar');
+    return setZone(c as any, `Radio de ${r < 1 ? Math.round(r * 1000) + ' m' : r.toFixed(2) + ' km'}`, `${p[1].toFixed(4)}, ${p[0].toFixed(4)}`);
+  }
+  if (tool === 'sondear') { sondearPunto(p); return; }
+  if (tool === 'proyecto') {
+    if (drawingFootprint) { drawPts.push(p); drawPreview(); return; }
+    return placeProject(p);
+  }
+  // explorar: manzana (si hay capa visible) > comuna
+  const manz = [...states.values()].filter((s) => s.visible && /manzana/i.test(s.def.id) && s.geom === 'polygon').flatMap((s) => s.layerIds.filter((l) => l.endsWith('-f')));
+  if (manz.length) {
+    const f = map.queryRenderedFeatures(e.point, { layers: manz })[0];
+    if (f) {
+      const g = { type: 'Feature', properties: f.properties, geometry: f.geometry } as any;
+      return setZone(g, 'Manzana', Object.entries(f.properties ?? {}).slice(0, 3).map(([k, v]) => `${k}: ${v}`).join(' · '));
+    }
+  }
+  const c = map.queryRenderedFeatures(e.point, { layers: ['comunas-fill'] })[0];
+  if (c) {
+    const cut = c.properties!.cut as string;
+    fetch('/fallback/comunas.geojson').then((r) => r.json()).then((d: any) => {
+      const f = d.features.find((x: any) => x.properties.cut === cut);
+      setZone(f, c.properties!.nombre, `Comuna · CUT ${cut} · ${c.properties!.region}`, cut);
+    });
+  }
+});
+map.on('dblclick', (e) => { if (tool === 'poligono' || drawingFootprint) { e.preventDefault(); finishPolygon(); } });
+
+async function sondearPunto(p: [number, number]) {
+  // los módulos que usan edificios necesitan teselas cargadas: acercar a z15 si el clic fue de lejos
+  if (map.getZoom() < 15) {
+    map.flyTo({ center: p, zoom: 15.2, pitch: Math.max(55, map.getPitch()), duration: 1800 });
+    await new Promise<void>((r) => map.once('idle', () => r()));
+  }
+  const cut = await cutAt(p);
+  const com = comunasIndex.find((c) => c.cut === cut);
+  openInfo('SONDAJE', `<div class="note">${p[1].toFixed(5)}, ${p[0].toFixed(5)}${com ? ' · ' + esc(com.nombre) : ''}</div>`);
+  (map.getSource('zone') as GeoJSONSource).setData(EMPTY);
+  sondear({ tipo: 'punto', punto: p, cut });
+}
+
+// ---------------------------------------------------------------- zona e indicadores
+async function setZone(f: Zone, titulo: string, sub?: string, cut?: string) {
+  zone = { feature: f, titulo, sub, cut };
+  (map.getSource('zone') as GeoJSONSource).setData(f as any);
+  openInfo(titulo.toUpperCase(), `<div class="note">${esc(sub ?? '')}</div><div class="note">Calculando indicadores…</div>`);
+  // Carga perezosa: capas vectoriales no activas se agregan invisibles para poder agregarlas a la zona.
+  const pend = [...states.values()].filter((s) => !s.added && s.geom !== 'raster').slice(0, 30);
+  await Promise.allSettled(pend.map((s) => addLayer(map, s, { analysisOnly: true })));
+  await new Promise<void>((res) => { if (map.loaded()) setTimeout(res, 50); else map.once('idle', () => res()); setTimeout(res, 6000); });
+  if (zone?.feature !== f) return;
+  renderZone();
+  comunasGeo ??= await (await fetch('/fallback/comunas.geojson')).json();
+  const coms = comunasGeo.features.filter((c: any) => turf.booleanIntersects(c, f)).map((c: any) => ({ cut: c.properties.cut, feature: c }));
+  sondear({ tipo: 'zona', punto: turf.centroid(f as any).geometry.coordinates as [number, number], zona: f as any, cut: cut ?? (coms.length === 1 ? coms[0].cut : undefined) }, cut ? undefined : coms);
+}
+
+function openInfo(title: string, html: string) {
+  $('#info-title').textContent = title; $('#info-body').innerHTML = html; $('#info-panel').classList.remove('hidden');
+}
+$('#info-close').addEventListener('click', () => {
+  $('#info-panel').classList.add('hidden'); limpiarColumna(); zone = null; (map.getSource('zone') as GeoJSONSource).setData(EMPTY);
+  if (tool === 'proyecto') { proyecto = null; clearProject(map); }
+});
+
+function layerRows(ls: LayerStat[]) {
+  return ls.map((s) => {
+    const u = s.st.def.unidades ? ` ${esc(s.st.def.unidades)}` : '';
+    if (s.n < 0) return `<li><span>${esc(s.st.def.nombre)}</span><b>ráster</b></li>`;
+    let v = `${fmt(s.n, 0)} elem.`;
+    if (s.valor != null) v = `${s.modo === 'suma' ? 'Σ' : 'x̄'} ${fmt(s.valor)}${u}`;
+    let extra = '';
+    if (s.top?.length) extra = hbars(s.top.map(([l, n]) => ({ label: l, value: n })));
+    return `<li><span>${esc(s.st.def.nombre)}</span><b>${v}</b></li>${extra ? `<li style="display:block;border:0">${extra}</li>` : ''}`;
+  }).join('');
+}
+
+function renderZone() {
+  if (!zone) return;
+  const f = zone.feature;
+  const area = turf.area(f as any) / 1e6;
+  const b = buildingStats(map, f, bsrc);
+  const ls = layerStats(map, f, [...states.values()].filter((s) => s.added));
+  const pop = ls.find((s) => s.modo === 'suma' && /pob|personas|habit/i.test(s.st.def.campo ?? ''));
+  const kpis = [
+    `<div class="kpi"><div class="v">${fmt(area, 2)}<small> km²</small></div><div class="l">Superficie</div></div>`,
+    pop ? `<div class="kpi"><div class="v">${fmt(pop.valor!, 0)}</div><div class="l">Población (${esc(pop.st.def.nombre)})</div></div>`
+      : `<div class="kpi"><div class="v">—</div><div class="l">Población: falta capa social</div></div>`,
+    `<div class="kpi"><div class="v">${b.n ? fmt(b.n, 0) : '—'}</div><div class="l">Edificios ${b.cargados ? 'cargados' : '(acerca a z13+)'}</div></div>`,
+    `<div class="kpi"><div class="v">${b.n ? fmt(b.hMean) : '—'}<small> m</small></div><div class="l">Altura media · máx ${fmt(b.hMax, 0)} m</div></div>`,
+  ];
+  if (b.n) kpis.push(`<div class="kpi"><div class="v">${fmt(b.floorM2 / Math.max(1, area * 1e6), 2)}</div><div class="l">Constructibilidad aprox. (m² const./m² suelo)</div></div>`,
+    `<div class="kpi"><div class="v">${fmt((b.footprintM2 / Math.max(1, area * 1e6)) * 100, 0)}<small> %</small></div><div class="l">Ocupación de suelo</div></div>`);
+  let html = `<div class="note">${esc(zone.sub ?? '')}</div><div class="kpis">${kpis.join('')}</div>`;
+  if (b.n) html += `<div class="sec">Edificios por altura</div>${columns(b.hist, H_BINS.map((h, i) => (i === H_BINS.length - 1 ? `${h}+` : `${h}`)), ['#2e1065', '#4c1d95', '#7c3aed', '#a78bfa', '#f0abfc', '#fef3c7'])}<div class="note">Fuente: ${esc(bsrc.nombre)} · solo teselas cargadas en pantalla.</div>`;
+  for (const d of DISCIPLINAS) {
+    const g = ls.filter((s) => s.st.def.disciplina === d.id);
+    if (!g.length) continue;
+    html += `<div class="sec">${d.icon} ${d.nombre}</div><ul class="lst">${layerRows(g)}</ul>`;
+    const counts = g.filter((s) => s.n > 0 && s.valor == null && !s.top);
+    if (counts.length > 1) html += hbars(counts.map((s) => ({ label: s.st.def.nombre, value: s.n })));
+  }
+  if (!ls.length) html += `<div class="sec">Capas temáticas</div><div class="note">Aún no hay capas en data/*/manifest.json. Apenas los agentes de datos publiquen, la zona se cruza con todas automáticamente (normativa, movilidad, servicios, riesgos, satélite).</div>`;
+  html += `<div class="sec">Acciones</div><div class="ctlrow"><button class="btn" id="z-proj">Simular un proyecto aquí</button><button class="btn sec2" id="z-geo">Descargar GeoJSON</button></div>`;
+  openInfo(zone.titulo.toUpperCase(), html);
+  $('#z-proj').onclick = () => { setTool('proyecto'); placeProject(turf.centroid(f as any).geometry.coordinates as [number, number]); };
+  $('#z-geo').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: 'application/geo+json' })); a.download = 'zona.geojson'; a.click(); };
+}
+
+// ---------------------------------------------------------------- modo proyecto
+const projDims = { ancho: 30, largo: 45, rot: 0 };
+function rectAt(c: [number, number]) {
+  const { ancho, largo, rot } = projDims;
+  const pts = [[-ancho / 2, -largo / 2], [ancho / 2, -largo / 2], [ancho / 2, largo / 2], [-ancho / 2, largo / 2]].map(([x, y]) => {
+    const a = (rot * Math.PI) / 180; const xr = x * Math.cos(a) - y * Math.sin(a), yr = x * Math.sin(a) + y * Math.cos(a);
+    const dist = Math.hypot(xr, yr) / 1000, brg = (Math.atan2(xr, yr) * 180) / Math.PI;
+    return turf.destination(c, dist, brg, { units: 'kilometers' }).geometry.coordinates;
+  });
+  return turf.polygon([[...pts, pts[0]]]);
+}
+function placeProject(c: [number, number]) {
+  document.getElementById('p-results')?.remove();
+  const today = new Date(); const fecha = `${today.getFullYear()}-12-21`;
+  const g = getEscenario(); void fecha;
+  proyecto = { footprint: rectAt(c) as any, altura: proyecto?.altura ?? 60, fecha: g.fechaTxt, hora: g.hora };
+  (map as any).__projCenter = c;
+  if (map.getZoom() < 15.5) map.flyTo({ center: c, zoom: 16.4, pitch: 60, duration: 2000 });
+  map.once('idle', renderProject);
+  renderProject();
+}
+
+let whatIfHtml = '';
+let lastCtx: any = {};
+function renderProject() {
+  if (!proyecto) return;
+  const imp = computeProject(map, proyecto, bsrc);
+  lightFromSun(map, imp.sol);
+  const c = turf.centroid(proyecto.footprint).geometry.coordinates as [number, number];
+  const pisos = Math.round(proyecto.altura / 3);
+  const hh = Math.floor(proyecto.hora), mm = Math.round((proyecto.hora % 1) * 60);
+  const area = turf.area(proyecto.footprint);
+  const r500 = turf.circle(c, 0.5, { steps: 64 }) as any, r1k = turf.circle(c, 1, { steps: 64 }) as any;
+  const b500 = buildingStats(map, r500, bsrc);
+  const ls500 = layerStats(map, r500, [...states.values()].filter((s) => s.added));
+  const ls1k = layerStats(map, r1k, [...states.values()].filter((s) => s.added));
+  // normativa en el punto (si hay capa de urbano con campo de altura)
+  let norma = '';
+  for (const s of states.values()) {
+    if (!s.added || s.def.disciplina !== 'normativa') continue;
+    const feats = s.geojson ? s.geojson.features : map.querySourceFeatures(s.sourceId, { sourceLayer: s.sourceLayer });
+    const hit = feats.find((f: any) => /Polygon/.test(f.geometry?.type) && turf.booleanPointInPolygon(c, f));
+    if (hit) {
+      const p = hit.properties ?? {};
+      const hk = Object.keys(p).find((k) => /altura/i.test(k));
+      const hmax = hk ? Number(p[hk]) : NaN;
+      norma += `<li><span>${esc(s.def.nombre)}</span><b>${esc(p[s.def.campo ?? ''] ?? Object.values(p)[0] ?? '')}</b></li>`;
+      if (Number.isFinite(hmax) && hmax > 0) norma += `<li><span>Altura permitida</span><b style="color:${proyecto.altura > hmax ? 'var(--bad)' : 'var(--ok)'}">${fmt(hmax, 0)} m · ${proyecto.altura > hmax ? 'EXCEDE' : 'cumple'}</b></li>`;
+    }
+  }
+  const body = `
+    <div class="note">Volumen hipotético en ${c[1].toFixed(5)}, ${c[0].toFixed(5)} · planta ${fmt(area, 0)} m² · ${fmt(area * pisos, 0)} m² construidos aprox.</div>
+    <div class="ctlrow"><label>Altura</label><input type="range" id="p-h" min="6" max="240" step="3" value="${proyecto.altura}"/><output>${proyecto.altura} m · ${pisos} p</output></div>
+    <div class="ctlrow"><label>Ancho</label><input type="range" id="p-w" min="8" max="120" step="1" value="${projDims.ancho}"/><output>${projDims.ancho} m</output></div>
+    <div class="ctlrow"><label>Largo</label><input type="range" id="p-l" min="8" max="160" step="1" value="${projDims.largo}"/><output>${projDims.largo} m</output></div>
+    <div class="ctlrow"><label>Rotación</label><input type="range" id="p-r" min="0" max="180" step="1" value="${projDims.rot}"/><output>${projDims.rot}°</output></div>
+    <div class="ctlrow"><label>Fecha</label><input type="date" id="p-d" value="${proyecto.fecha}"/>
+      <button class="btn sec2" data-f="06-21">Inv.</button><button class="btn sec2" data-f="12-21">Ver.</button></div>
+    <div class="ctlrow"><label>Hora</label><input type="range" id="p-t" min="6" max="21" step="0.25" value="${proyecto.hora}"/><output>${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}</output></div>
+    <div class="ctlrow"><button class="btn sec2" id="p-draw">Dibujar planta a mano</button><button class="btn sec2" id="p-play">▶ Día completo</button></div>
+    <div id="p-results">`;
+  const results = `<div class="sec">Sol y sombra</div>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${imp.sol.alt > 0 ? fmt(imp.sol.alt, 0) + '°' : 'noche'}</div><div class="l">Altura del sol · azimut ${fmt(imp.sol.az, 0)}°</div></div>
+      <div class="kpi"><div class="v">${imp.sombra ? fmt(Math.min(proyecto.altura / Math.tan((imp.sol.alt * Math.PI) / 180), 2500), 0) : '—'}<small> m</small></div><div class="l">Largo de la sombra ahora</div></div>
+      <div class="kpi ${imp.afectados.n > 20 ? 'bad' : imp.afectados.n > 5 ? 'warn' : 'ok'}"><div class="v">${imp.afectados.n}</div><div class="l">Edificios vecinos que sombrea (8–20 h)</div></div>
+      <div class="kpi ${imp.afectados.maxHoras > 3 ? 'bad' : imp.afectados.maxHoras > 1 ? 'warn' : ''}"><div class="v">${imp.afectados.maxHoras}<small> h</small></div><div class="l">Máx. horas de sombra a un vecino</div></div>
+    </div>
+    <div class="note">Vecinos sombreados por hora del día seleccionado:</div>
+    ${columns(imp.afectados.horas, imp.afectados.horas.map((_, i) => String(8 + i)), '#fbbf24')}
+    <div class="sec">Impacto en el barrio</div>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${b500.n ? fmt(b500.n, 0) : '—'}</div><div class="l">Edificios en 500 m · altura media ${fmt(b500.hMean, 0)} m</div></div>
+      <div class="kpi"><div class="v">${b500.hMean ? fmt(proyecto.altura / b500.hMean, 1) + '×' : '—'}</div><div class="l">Contraste de altura vs entorno</div></div>
+    </div>
+    ${norma ? `<ul class="lst">${norma}</ul>` : '<div class="note">Normativa en el punto: aparecerá al existir capas de data/urbano (PRC, alturas máximas).</div>'}
+    ${ls500.length ? `<div class="note">Elementos de cada capa en 500 m / 1 km:</div><ul class="lst">${ls500.map((s, i) => `<li><span>${esc(s.st.def.nombre)}</span><b>${s.n < 0 ? 'ráster' : `${fmt(s.n, 0)} / ${fmt(ls1k[i].n, 0)}`}</b></li>`).join('')}</ul>`
+      : '<div class="note">Servicios, transporte, riesgos y población del radio se calculan con las capas de data/* apenas estén publicadas.</div>'}`;
+  const tail = `</div>
+    <div class="sec">❝ Opinión vecinal · What If Chile</div>
+    <div class="note">${esc(whatIf.nombre)}${whatIf.disponible ? '' : ' — levanta What If Chile y usa VITE_WHATIF=1 para consultar a los ~1,5M agentes del Censo 2024.'}</div>
+    <div class="ctlrow"><label>Uso</label><select id="p-uso"><option>residencial</option><option>oficinas</option><option>mixto</option><option>equipamiento</option></select>
+      <select id="p-rad"><option value="500">vecinos a 500 m</option><option value="1000">vecinos a 1 km</option></select></div>
+    <button class="btn" id="p-wi">Simular opinión vecinal</button>
+    <div id="p-wi-out">${whatIfHtml}</div>`;
+  lastCtx = { c, b500, imp, pisos };
+  sondearProyecto(c, pisos);
+  const outs = [`${proyecto.altura} m · ${pisos} p`, `${projDims.ancho} m`, `${projDims.largo} m`, `${projDims.rot}°`, `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`];
+  if (document.getElementById('p-results')) {
+    $('#p-results').innerHTML = results;
+    ['#p-h', '#p-w', '#p-l', '#p-r', '#p-t'].forEach((id, i) => { const o = $(id).nextElementSibling; if (o) o.textContent = outs[i]; });
+    ($('#p-d') as HTMLInputElement).value = proyecto.fecha; ($('#p-t') as HTMLInputElement).value = String(proyecto.hora);
+    return;
+  }
+  openInfo('PROYECTO · IMPACTO', body + results + tail);
+  const num = (id: string) => Number(($(id) as HTMLInputElement).value);
+  const ctr = (map as any).__projCenter ?? c;
+  const re = () => { proyecto!.footprint = rectAt(ctr) as any; schedule(); };
+  $('#p-h').oninput = () => { proyecto!.altura = num('#p-h'); schedule(); };
+  $('#p-w').oninput = () => { projDims.ancho = num('#p-w'); re(); };
+  $('#p-l').oninput = () => { projDims.largo = num('#p-l'); re(); };
+  $('#p-r').oninput = () => { projDims.rot = num('#p-r'); re(); };
+  $('#p-t').oninput = () => { proyecto!.hora = num('#p-t'); setFechaHora(proyecto!.fecha, proyecto!.hora); schedule(); };
+  $('#p-d').onchange = () => { proyecto!.fecha = ($('#p-d') as HTMLInputElement).value; setFechaHora(proyecto!.fecha, proyecto!.hora); schedule(); };
+  document.querySelectorAll<HTMLButtonElement>('#info-body [data-f]').forEach((b) => (b.onclick = () => { proyecto!.fecha = `${proyecto!.fecha.slice(0, 4)}-${b.dataset.f}`; setFechaHora(proyecto!.fecha, proyecto!.hora); schedule(); }));
+  $('#p-draw').onclick = () => { drawPts = []; drawingFootprint = true; map.doubleClickZoom.disable(); hint('Dibuja la planta: clic por vértice, doble clic para cerrar'); };
+  $('#p-play').onclick = () => playDay();
+  $('#p-wi').onclick = async () => {
+    if (whatIf.disponible && !confirm('Esto lanza una corrida en What If Chile (modelo de lenguaje, tiene costo). ¿Seguir?')) return;
+    const { c, b500, imp, pisos } = lastCtx;
+    const p: PropuestaProyecto = {
+      id: `proj-${Date.now()}`, tipo: 'edificio', descripcion: `Edificio ${pisos} pisos (${proyecto!.altura} m), ${($('#p-uso') as HTMLSelectElement).value}`,
+      centro: c, geometria: proyecto!.footprint.geometry, altura_m: proyecto!.altura, pisos, uso: ($('#p-uso') as HTMLSelectElement).value as any,
+      radio_m: Number(($('#p-rad') as HTMLSelectElement).value), cut: await cutAt(c) ?? zone?.cut,
+      contexto: { edificios_500m: b500.n, altura_media_500m: Math.round(b500.hMean), vecinos_sombreados: imp.afectados.n, max_horas_sombra: imp.afectados.maxHoras },
+    };
+    $('#p-wi-out').innerHTML = '<div class="note">Consultando agentes…</div>';
+    try {
+      const r = await whatIf.simular(p);
+      whatIfHtml = `<div class="note">${r.fuente === 'simulado' ? '⚠ Resultado de ejemplo, no es una predicción.' : 'Respuestas simuladas por un modelo (validado a nivel nacional, no comunal). INE Censo 2024 · Casen 2024 · CEP N° 96'} · ${fmt(r.n_agentes, 0)} agentes</div>
+        ${stack([{ v: r.apoyo, c: '#4ade80' }, { v: r.indiferente, c: '#52525b' }, { v: r.rechazo, c: '#f87171' }])}
+        <div class="ramp-l"><span>apoyo ${fmt(r.apoyo * 100, 0)}%</span><span>rechazo ${fmt(r.rechazo * 100, 0)}%</span></div>
+        ${hbars(r.segmentos.map((s) => ({ label: s.nombre, value: Math.round(s.apoyo * 100), color: s.apoyo >= s.rechazo ? '#4ade80' : '#f87171' })), '%')}
+        <ul class="lst">${r.argumentos.a_favor.map((a) => `<li><span>+ ${esc(a)}</span></li>`).join('')}${r.argumentos.en_contra.map((a) => `<li><span>− ${esc(a)}</span></li>`).join('')}</ul>`;
+      $('#p-wi-out').innerHTML = whatIfHtml;
+    } catch (err) { $('#p-wi-out').innerHTML = `<div class="note">Error: ${esc(err)}</div>`; }
+  };
+}
+let sondT: any; let sondKey = '';
+function sondearProyecto(c: [number, number], pisos: number) {
+  // la columna del proyecto se relee solo si cambia la geometría/altura (no con la hora) y con retardo
+  const key = JSON.stringify([proyecto!.footprint.geometry.coordinates[0][0], proyecto!.altura, projDims, getEscenario().variante]);
+  if (key === sondKey) return; sondKey = key;
+  clearTimeout(sondT);
+  sondT = setTimeout(async () => {
+    if (!proyecto) return;
+    sondear({ tipo: 'proyecto', punto: c, cut: await cutAt(c), proyecto: { poligono: proyecto.footprint as any, altura: proyecto.altura, pisos,
+      uso: (document.getElementById('p-uso') as HTMLSelectElement | null)?.value ?? 'residencial', variante: getEscenario().variante ?? 'A' } });
+  }, 700);
+}
+let raf = 0;
+function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => renderProject()); }
+let playing: any = null;
+function playDay() {
+  if (playing) { clearInterval(playing); playing = null; return; }
+  proyecto!.hora = 7;
+  playing = setInterval(() => {
+    if (!proyecto || proyecto.hora >= 20) { clearInterval(playing); playing = null; return; }
+    proyecto.hora += 0.25; schedule();
+  }, 120);
+}
+
+let comunasGeo: any = null;
+async function cutAt(c: [number, number]): Promise<string | undefined> {
+  comunasGeo ??= await (await fetch('/fallback/comunas.geojson')).json();
+  return comunasGeo.features.find((f: any) => turf.booleanPointInPolygon(c, f))?.properties.cut;
+}
+
+// ---------------------------------------------------------------- fps
+let frames = 0, last = performance.now();
+(function loop() { frames++; const n = performance.now(); if (n - last > 1000) { $('#fps').textContent = `${Math.round((frames * 1000) / (n - last))} fps`; frames = 0; last = n; } requestAnimationFrame(loop); })();
+
+Object.assign((window as any).__visor, { map, states, setZone, selectComuna, setTool, placeProject, toggleNight, jumpSantiago });

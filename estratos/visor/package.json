@@ -1,0 +1,22 @@
+{
+  "name": "visor-chile-3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5180 --strictPort",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview --host 127.0.0.1 --port 5181",
+    "capturas": "node scripts/capturas.mjs"
+  },
+  "dependencies": {
+    "maplibre-gl": "5.24.1",
+    "pmtiles": "^4.3.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

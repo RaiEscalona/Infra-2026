@@ -1,0 +1,98 @@
+{
+ "rm_ha_I_III_urbanizado_2001_2019": 24275.2,
+ "rm_ha_I_III_urbano_2019": 32345.1,
+ "rm_ha_I_III_total_estudio": 209357.6,
+ "valpo_ha_I_III_urbanizado_2001_2019": 5527.6,
+ "top10": [
+  {
+   "cut": "13501",
+   "comuna": "Melipilla",
+   "ha_I_III_estudio": 33558.1,
+   "ha_I_III_urbano_2019": 3132.6,
+   "ha_I_III_urbanizado_2001_2019": 2543.3,
+   "ha_I_III_cultivo_a_urbano_2001_2019": 2394.1,
+   "pct_I_III_perdido_2001_2019": 7.6
+  },
+  {
+   "cut": "13301",
+   "comuna": "Colina",
+   "ha_I_III_estudio": 13676.6,
+   "ha_I_III_urbano_2019": 2508.6,
+   "ha_I_III_urbanizado_2001_2019": 2105.2,
+   "ha_I_III_cultivo_a_urbano_2001_2019": 1736.3,
+   "pct_I_III_perdido_2001_2019": 15.4
+  },
+  {
+   "cut": "13404",
+   "comuna": "Paine",
+   "ha_I_III_estudio": 17940.9,
+   "ha_I_III_urbano_2019": 2692.3,
+   "ha_I_III_urbanizado_2001_2019": 1880.6,
+   "ha_I_III_cultivo_a_urbano_2001_2019": 1776.3,
+   "pct_I_III_perdido_2001_2019": 10.5
+  },
+  {
+   "cut": "13302",
+   "comuna": "Lampa",
+   "ha_I_III_estudio": 12589.2,
+   "ha_I_III_urbano_2019": 1875.3,
+   "ha_I_III_urbanizado_2001_2019": 1517.1,
+   "ha_I_III_cultivo_a_urbano_2001_2019": 1173.9,
+   "pct_I_III_perdido_2001_2019": 12.0
+  },
+  {
+   "cut": "13601",
+   "comuna": "Talagante",
+   "ha_I_III_estudio": 8002.9,
+   "ha_I_III_urbano_2019": 2232.5,
+   "ha_I_III_urbanizado_2001_2019": 1502.7,
+   "ha_I_III_cultivo_a_urbano_2001_2019": 1481.6,
+   "pct_I_III_perdido_2001_2019": 18.8
+  },
+  {
+   "cut": "13402",
+   "comuna": "Buin",
+   "ha_I_III_estudio": 13454.9,
+   "ha_I_III_urbano_2019": 1781.7,
+   "ha_I_III_urbanizado_2001_2019": 1415.2,
+   "ha_I_III_cultivo_a_urbano_2001_2019": 1410.8,
+   "pct_I_III_perdido_2001_2019": 10.5
+  },
+  {
+   "cut": "13401",
+   "comuna": "San Bernardo",
+   "ha_I_III_estudio": 9583.9,
+   "ha_I_III_urbano_2019": 1723.8,
+   "ha_I_III_urbanizado_2001_2019": 1262.3,
+   "ha_I_III_cultivo_a_urbano_2001_2019": 1242.2,
+   "pct_I_III_perdido_2001_2019": 13.2
+  },
+  {
+   "cut": "13124",
+   "comuna": "Pudahuel",
+   "ha_I_III_estudio": 3949.7,
+   "ha_I_III_urbano_2019": 1522.4,
+   "ha_I_III_urbanizado_2001_2019": 1170.2,
+   "ha_I_III_cultivo_a_urbano_2001_2019": 840.1,
+   "pct_I_III_perdido_2001_2019": 29.6
+  },
+  {
+   "cut": "13603",
+   "comuna": "Isla de Maipo",
+   "ha_I_III_estudio": 9354.9,
+   "ha_I_III_urbano_2019": 1301.8,
+   "ha_I_III_urbanizado_2001_2019": 1119.3,
+   "ha_I_III_cultivo_a_urbano_2001_2019": 1090.5,
+   "pct_I_III_perdido_2001_2019": 12.0
+  },
+  {
+   "cut": "13403",
+   "comuna": "Calera de Tango",
+   "ha_I_III_estudio": 4603.8,
+   "ha_I_III_urbano_2019": 1832.2,
+   "ha_I_III_urbanizado_2001_2019": 1029.7,
+   "ha_I_III_cultivo_a_urbano_2001_2019": 1026.7,
+   "pct_I_III_perdido_2001_2019": 22.4
+  }
+ ]
+}

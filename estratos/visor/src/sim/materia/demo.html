@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Materia · banco de pruebas</title>
+<style>
+  html,body{margin:0;height:100%;background:#0a0910;color:#e5e7eb;font:13px system-ui,sans-serif}
+  #map{position:absolute;inset:0 380px 0 0}
+  #side{position:absolute;top:0;right:0;bottom:0;width:380px;overflow:auto;padding:14px;box-sizing:border-box;background:#110f19;border-left:1px solid #2b2148}
+  h2{font:600 14px ui-monospace,monospace;color:#a78bfa;margin:0 0 8px}
+  button{background:#1e1b2e;color:#ddd6fe;border:1px solid #3b2f6b;border-radius:6px;padding:5px 8px;margin:2px;cursor:pointer}
+  .note{color:#a8a29e;font-size:11.5px;margin:4px 0}
+  .lect{border-left:3px solid var(--c);padding:3px 8px;margin:5px 0;background:#15121f}
+  .cats span{display:inline-block;margin:2px 6px 2px 0;font-size:11px}.cats span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:4px}
+  .ramp{height:8px;border-radius:4px;margin-top:6px}.ramp-l{display:flex;justify-content:space-between;font-size:10.5px;color:#a8a29e}
+  th,td{text-align:left;padding:2px 4px}
+</style></head>
+<body><div id="map"></div><div id="side"><h2>MATERIA · banco de pruebas</h2>
+<div><button data-a="comuna">Comuna Santiago</button><button data-a="zona">Zona Providencia</button><button data-a="A">Proyecto A (24 pisos)</button><button data-a="B">Proyecto B (8 pisos)</button><button data-a="off">Apagar</button></div>
+<div id="lecturas"></div><div id="panel"></div></div>
+<script type="module" src="./demo.ts"></script></body></html>

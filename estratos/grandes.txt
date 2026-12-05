@@ -1,3 +1,10 @@
 data/social/censo/censo2024_manzanas_chile.parquet
 data/social/censo/censo2024_manzanas_rm.parquet
 data/social/servicios/overture_places_chile.parquet
+data/territorio/geologia_1m.parquet
+data/territorio/glaciares_2022.parquet
+data/territorio/propiedad_minera.parquet
+data/territorio/suelos_capacidad_uso_ciren.parquet
+data/territorio/uso_suelo_conaf_2001_2019.parquet
+data/territorio/web/suelos_capacidad_uso_ciren.pmtiles
+data/territorio/web/uso_suelo_conaf_2001_2019.pmtiles

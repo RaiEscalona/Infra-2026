@@ -1,0 +1,17 @@
+[
+ {
+  "id": "doh_apr",
+  "url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DOH/APR/MapServer/0",
+  "esrijson": true
+ },
+ {
+  "id": "doh_ssr_ley20998",
+  "url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DOH/SSR_Clasificados_Ley_20998/MapServer/0",
+  "esrijson": true
+ },
+ {
+  "id": "doh_embalses",
+  "url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DOH/Embalses/MapServer/0",
+  "esrijson": true
+ }
+]

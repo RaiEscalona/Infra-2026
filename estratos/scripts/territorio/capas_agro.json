@@ -1,0 +1,64 @@
+[
+ {
+  "id": "conaf_cambio_uso_13_rm_2001_2019",
+  "url": "https://esri.ciren.cl/server/rest/services/IDEMINAGRI/USO_DE_LA_TIERRA_CUT_CONAF/MapServer/6",
+  "offset": 5e-05,
+  "fields": "objectid,cod_com,nom_com,uso_ipcc01,sub_ipcc01,des_uso_01,uso_ipcc19,sub_ipcc19,des_uso_19,sup_ha"
+ },
+ {
+  "id": "conaf_cambio_uso_05_valparaiso_2001_2019",
+  "url": "https://esri.ciren.cl/server/rest/services/IDEMINAGRI/USO_DE_LA_TIERRA_CUT_CONAF/MapServer/5",
+  "offset": 8e-05,
+  "fields": "objectid,cod_com,nom_com,uso_ipcc01,sub_ipcc01,des_uso_01,uso_ipcc19,sub_ipcc19,des_uso_19,sup_ha"
+ },
+ {
+  "id": "censoagro_distrito_riego",
+  "url": "https://esri.ciren.cl/server/rest/services/IDEMINAGRI/CENSO_AGROPECUARIO_MINIS_INSTI/FeatureServer/34",
+  "offset": 0.002
+ },
+ {
+  "id": "censoagro_distrito_frutales_mayores",
+  "url": "https://esri.ciren.cl/server/rest/services/IDEMINAGRI/CENSO_AGROPECUARIO_MINIS_INSTI/FeatureServer/11",
+  "offset": 0.002
+ },
+ {
+  "id": "censoagro_distrito_hortalizas",
+  "url": "https://esri.ciren.cl/server/rest/services/IDEMINAGRI/CENSO_AGROPECUARIO_MINIS_INSTI/FeatureServer/43",
+  "offset": 0.002
+ },
+ {
+  "id": "censoagro_distrito_cereales",
+  "url": "https://esri.ciren.cl/server/rest/services/IDEMINAGRI/CENSO_AGROPECUARIO_MINIS_INSTI/FeatureServer/35",
+  "offset": 0.002
+ },
+ {
+  "id": "censoagro_distrito_bovinos",
+  "url": "https://esri.ciren.cl/server/rest/services/IDEMINAGRI/CENSO_AGROPECUARIO_MINIS_INSTI/FeatureServer/46",
+  "offset": 0.002
+ },
+ {
+  "id": "censoagro_distrito_vinas",
+  "url": "https://esri.ciren.cl/server/rest/services/IDEMINAGRI/CENSO_AGROPECUARIO_MINIS_INSTI/FeatureServer/26",
+  "offset": 0.002
+ },
+ {
+  "id": "censoagro_distrito_forestal",
+  "url": "https://esri.ciren.cl/server/rest/services/IDEMINAGRI/CENSO_AGROPECUARIO_MINIS_INSTI/FeatureServer/5",
+  "offset": 0.002
+ },
+ {
+  "id": "doh_apr",
+  "url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DOH/APR/MapServer/0",
+  "esrijson": true
+ },
+ {
+  "id": "doh_ssr_ley20998",
+  "url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DOH/SSR_Clasificados_Ley_20998/MapServer/0",
+  "esrijson": true
+ },
+ {
+  "id": "doh_embalses",
+  "url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DOH/Embalses/MapServer/0",
+  "esrijson": true
+ }
+]

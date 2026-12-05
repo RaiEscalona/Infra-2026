@@ -1,0 +1,171 @@
+{
+ "relaves_total": 839,
+ "relaves_con_escuela_a_1km": 204,
+ "relaves_con_escuela_a_2km": 370,
+ "relaves_con_escuela_a_5km": 625,
+ "escuelas_distintas_a_2km": 368,
+ "matricula_escuelas_a_2km": 122052,
+ "escuelas_distintas_a_5km": 763,
+ "por_estado_escuela_2km": {
+  "ABANDONADO": 198,
+  "INACTIVO": 127,
+  "ACTIVO": 35,
+  "EN CONSTRUCCION": 4,
+  "ELIMINADO": 4,
+  "EN REVISION": 2
+ },
+ "top_comunas_escuelas_2km": [
+  {
+   "cut": "03101",
+   "comuna": "COPIAPÓ",
+   "escuelas": 57,
+   "matricula": 33453
+  },
+  {
+   "cut": "04102",
+   "comuna": "COQUIMBO",
+   "escuelas": 67,
+   "matricula": 23131
+  },
+  {
+   "cut": "03301",
+   "comuna": "VALLENAR",
+   "escuelas": 31,
+   "matricula": 11784
+  },
+  {
+   "cut": "05502",
+   "comuna": "CALERA",
+   "escuelas": 33,
+   "matricula": 10128
+  },
+  {
+   "cut": "05701",
+   "comuna": "SAN FELIPE",
+   "escuelas": 19,
+   "matricula": 7368
+  },
+  {
+   "cut": "04201",
+   "comuna": "ILLAPEL",
+   "escuelas": 23,
+   "matricula": 5622
+  },
+  {
+   "cut": "04204",
+   "comuna": "SALAMANCA",
+   "escuelas": 17,
+   "matricula": 3806
+  },
+  {
+   "cut": "05402",
+   "comuna": "CABILDO",
+   "escuelas": 11,
+   "matricula": 3200
+  },
+  {
+   "cut": "02104",
+   "comuna": "TALTAL",
+   "escuelas": 5,
+   "matricula": 2490
+  },
+  {
+   "cut": "04101",
+   "comuna": "LA SERENA",
+   "escuelas": 13,
+   "matricula": 2471
+  }
+ ],
+ "top_relaves": [
+  {
+   "instalacion": "PAPAPIETRO",
+   "faena": "PAPAPIETRO",
+   "estado": "ABANDONADO",
+   "comuna": "Copiapó",
+   "escuelas_2km": 33,
+   "matricula_2km": 20099,
+   "dist_escuela_m": 261.0
+  },
+  {
+   "instalacion": "CUBETA 1",
+   "faena": "PLANTA GUAYACAN",
+   "estado": "ABANDONADO",
+   "comuna": "Coquimbo",
+   "escuelas_2km": 55,
+   "matricula_2km": 19888,
+   "dist_escuela_m": 531.0
+  },
+  {
+   "instalacion": "CUBETA 2",
+   "faena": "PLANTA GUAYACAN",
+   "estado": "ABANDONADO",
+   "comuna": "Coquimbo",
+   "escuelas_2km": 55,
+   "matricula_2km": 19704,
+   "dist_escuela_m": 469.0
+  },
+  {
+   "instalacion": "VICTORIA",
+   "faena": "PLANTA VICTORIA",
+   "estado": "ABANDONADO",
+   "comuna": "Copiapó",
+   "escuelas_2km": 28,
+   "matricula_2km": 18756,
+   "dist_escuela_m": 390.0
+  },
+  {
+   "instalacion": "TRANQUE DE RELAVE",
+   "faena": "OJANCOS",
+   "estado": "ABANDONADO",
+   "comuna": "Copiapó",
+   "escuelas_2km": 22,
+   "matricula_2km": 14919,
+   "dist_escuela_m": 488.0
+  },
+  {
+   "instalacion": "DESCONOCIDO",
+   "faena": "DESCONOCIDO",
+   "estado": "ABANDONADO",
+   "comuna": "Copiapó",
+   "escuelas_2km": 22,
+   "matricula_2km": 14715,
+   "dist_escuela_m": 700.0
+  },
+  {
+   "instalacion": "OJANCOS 1",
+   "faena": "OJANCOS",
+   "estado": "ABANDONADO",
+   "comuna": "Copiapó",
+   "escuelas_2km": 19,
+   "matricula_2km": 12744,
+   "dist_escuela_m": 571.0
+  },
+  {
+   "instalacion": "DINA 1-2-3-4",
+   "faena": "PLANTA DINA",
+   "estado": "ABANDONADO",
+   "comuna": "Coquimbo",
+   "escuelas_2km": 27,
+   "matricula_2km": 10167,
+   "dist_escuela_m": 739.0
+  },
+  {
+   "instalacion": "CAOLIN",
+   "faena": "PROQUIMIN",
+   "estado": "ELIMINADO",
+   "comuna": "Calera",
+   "escuelas_2km": 33,
+   "matricula_2km": 10128,
+   "dist_escuela_m": 810.0
+  },
+  {
+   "instalacion": "RELAVES CARMEN",
+   "faena": "PLANTA CARMEN",
+   "estado": "INACTIVO",
+   "comuna": "Vallenar",
+   "escuelas_2km": 22,
+   "matricula_2km": 9280,
+   "dist_escuela_m": 99.0
+  }
+ ]
+}

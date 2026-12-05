@@ -1,0 +1,255 @@
+{
+ "categoria": "territorio",
+ "capas": [
+  {
+   "id": "relaves",
+   "nombre": "Depósitos de relaves (SERNAGEOMIN 2026)",
+   "archivo": "web/relaves.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "estado",
+   "unidades": "categoría"
+  },
+  {
+   "id": "relaves_poligonos",
+   "nombre": "Huella de depósitos de relaves",
+   "archivo": "web/relaves_poligonos.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "estado",
+   "unidades": "categoría"
+  },
+  {
+   "id": "relaves_geoquimica",
+   "nombre": "Geoquímica de relaves (55 elementos)",
+   "archivo": "web/relaves_geoquimica.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "con_as",
+   "unidades": "ppm (g/t)"
+  },
+  {
+   "id": "instalaciones_mineras",
+   "nombre": "Instalaciones mineras catastradas (SERNAGEOMIN nov-2025)",
+   "archivo": "web/instalaciones_mineras.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "tipo_instalacion",
+   "unidades": "categoría"
+  },
+  {
+   "id": "pasivos_ambientales_mineros",
+   "nombre": "Pasivos ambientales mineros (riesgo AHP)",
+   "archivo": "web/pasivos_ambientales_mineros.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "nivel_riesgo",
+   "unidades": "categoría"
+  },
+  {
+   "id": "minerales_criticos_depositos",
+   "nombre": "Depósitos de minerales críticos (litio, cobalto, tierras raras…)",
+   "archivo": "web/minerales_criticos_depositos.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "ESTADO_DEPOSITO",
+   "unidades": "categoría"
+  },
+  {
+   "id": "comunas_fondo_mineras",
+   "nombre": "Comunas del Fondo de Comunas Mineras (indicador actividad minera 2025)",
+   "archivo": "web/comunas_fondo_mineras.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "N_REL",
+   "unidades": "n° relaves"
+  },
+  {
+   "id": "propiedad_minera",
+   "nombre": "Concesiones mineras (Propiedad Minera abr-2025)",
+   "archivo": "web/propiedad_minera.pmtiles",
+   "tipo_geom": "Polygon",
+   "campo_color": "estado_rol",
+   "unidades": "categoría"
+  },
+  {
+   "id": "geologia_1m",
+   "nombre": "Mapa geológico de Chile 1:1.000.000",
+   "archivo": "web/geologia_1m.pmtiles",
+   "tipo_geom": "Polygon",
+   "campo_color": "composicio",
+   "unidades": "categoría"
+  },
+  {
+   "id": "geologia_hoja_santiago",
+   "nombre": "Geología Hoja Santiago (detalle)",
+   "archivo": "web/geologia_hoja_santiago.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "INT_ORIG",
+   "unidades": "categoría"
+  },
+  {
+   "id": "geologia_10k_sngm",
+   "nombre": "Geología 1:10.000 SERNAGEOMIN (sector cubierto)",
+   "archivo": "web/geologia_10k_sngm.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "UNIDAD",
+   "unidades": "categoría"
+  },
+  {
+   "id": "dga_escasez_hidrica",
+   "nombre": "Decretos de escasez hídrica (DGA)",
+   "archivo": "web/dga_escasez_hidrica.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "VIGENTE",
+   "unidades": "categoría"
+  },
+  {
+   "id": "dga_red_hidrometrica",
+   "nombre": "Red hidrométrica DGA (fluviométricas, pozos, meteo…)",
+   "archivo": "web/dga_red_hidrometrica.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "TIPO_ESTACION",
+   "unidades": "categoría"
+  },
+  {
+   "id": "dga_agotamiento",
+   "nombre": "Declaraciones de agotamiento de cauces (DGA)",
+   "archivo": "web/dga_agotamiento.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "AREA_KM2",
+   "unidades": "km²"
+  },
+  {
+   "id": "dga_restriccion_prohibicion",
+   "nombre": "Áreas de restricción y zonas de prohibición de acuíferos (DGA)",
+   "archivo": "web/dga_restriccion_prohibicion.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "NOM_ACUIF",
+   "unidades": "acuífero"
+  },
+  {
+   "id": "dga_acuiferos_protegidos",
+   "nombre": "Acuíferos protegidos (humedales altoandinos, DGA)",
+   "archivo": "web/dga_acuiferos_protegidos.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "AREA_KM2",
+   "unidades": "km²"
+  },
+  {
+   "id": "dga_caudales_reserva",
+   "nombre": "Decretos de caudales de reserva (DGA)",
+   "archivo": "web/dga_caudales_reserva.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "TIPO_RESERVA",
+   "unidades": "categoría"
+  },
+  {
+   "id": "apr",
+   "nombre": "Agua Potable Rural (APR, DOH)",
+   "archivo": "web/apr.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "CLAS_OP",
+   "unidades": "categoría"
+  },
+  {
+   "id": "embalses",
+   "nombre": "Catastro de embalses (DOH)",
+   "archivo": "web/embalses.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "TIPO_EMBAL",
+   "unidades": "categoría"
+  },
+  {
+   "id": "energia_plantas_osm",
+   "nombre": "Centrales de generación (OSM)",
+   "archivo": "web/energia_plantas_osm.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "plant_source",
+   "unidades": "fuente"
+  },
+  {
+   "id": "suelos_capacidad_uso_ciren",
+   "nombre": "Capacidad de uso del suelo (CIREN, clases I-VIII)",
+   "archivo": "web/suelos_capacidad_uso_ciren.pmtiles",
+   "tipo_geom": "Polygon",
+   "campo_color": "clase_num",
+   "unidades": "clase (1=mejor, 8=sin uso agrícola)"
+  },
+  {
+   "id": "derechos_agua",
+   "nombre": "Derechos de aprovechamiento de aguas concedidos (DGA, puntos de captación)",
+   "archivo": "web/derechos_agua.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "naturaleza",
+   "unidades": "l/s (caudal_ls)",
+   "regiones": [
+    "Antofagasta",
+    "Arica y Parinacota",
+    "Atacama",
+    "Coquimbo",
+    "Metropolitana",
+    "O'Higgins",
+    "Tarapaca",
+    "Valparaiso"
+   ]
+  },
+  {
+   "id": "cuencas_bna",
+   "nombre": "Cuencas BNA (DGA)",
+   "archivo": "web/cuencas_bna.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "NOM_CUEN",
+   "unidades": "cuenca"
+  },
+  {
+   "id": "subcuencas_bna",
+   "nombre": "Subcuencas BNA (DGA)",
+   "archivo": "web/subcuencas_bna.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "NOM_SUBC",
+   "unidades": "subcuenca"
+  },
+  {
+   "id": "uso_suelo_conaf_2001_2019",
+   "nombre": "Uso de suelo CONAF 2001→2019 (RM y Valparaíso)",
+   "archivo": "web/uso_suelo_conaf_2001_2019.pmtiles",
+   "tipo_geom": "Polygon",
+   "campo_color": "uso_ipcc19",
+   "unidades": "categoría IPCC"
+  },
+  {
+   "id": "censo_agropecuario_comuna",
+   "nombre": "Censo Agropecuario 2021 por comuna",
+   "archivo": "web/censo_agropecuario_comuna.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "riego__sup_riego",
+   "unidades": "ha regadas"
+  },
+  {
+   "id": "glaciares_2022",
+   "nombre": "Inventario Público de Glaciares 2022 (DGA)",
+   "archivo": "web/glaciares_2022.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "CLASIFICA",
+   "unidades": "tipo de glaciar"
+  },
+  {
+   "id": "cruce_relaves_escuelas",
+   "nombre": "CRUCE: relaves y escuelas a 1/2/5 km",
+   "archivo": "web/cruce_relaves_escuelas.geojson",
+   "tipo_geom": "Point",
+   "campo_color": "matricula_2km",
+   "unidades": "estudiantes a <2 km"
+  },
+  {
+   "id": "cruce_suelo_I_III_urbanizado_2001_2019",
+   "nombre": "CRUCE: suelo clase I-III urbanizado 2001-2019 (RM, Valparaíso)",
+   "archivo": "web/cruce_suelo_I_III_urbanizado_2001_2019.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "clase",
+   "unidades": "clase CIREN"
+  },
+  {
+   "id": "agua_por_comuna",
+   "nombre": "CRUCE: estrés hídrico por comuna",
+   "archivo": "web/agua_por_comuna.geojson",
+   "tipo_geom": "Polygon",
+   "campo_color": "decretos_escasez_total",
+   "unidades": "n° decretos 2008-2023"
+  }
+ ]
+}

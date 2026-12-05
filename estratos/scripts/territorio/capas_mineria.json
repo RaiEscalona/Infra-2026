@@ -1,0 +1,12 @@
+[
+ {"id": "relaves_2026_pts", "url": "https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/Catastro_Relaves_Dashboard/FeatureServer/30"},
+ {"id": "relaves_2026_pol", "url": "https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/Catastro_Relaves_Dashboard/FeatureServer/31"},
+ {"id": "relaves_geoquimica_as", "url": "https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/Catastro_Relaves_Dashboard/FeatureServer/2"},
+ {"id": "relaves_geoquimica_unificada", "url": "https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/GQ_RELAVES_UNIFICADA2/FeatureServer/0"},
+ {"id": "instalaciones_mineras_2025", "url": "https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/INSTALACIONES_MINERAS_20251126/FeatureServer/0"},
+ {"id": "pasivos_ambientales_mineros", "url": "https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/Pasivos_Ambientales_Mineros/FeatureServer/0"},
+ {"id": "minerales_criticos_depositos", "url": "https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/Minerales_Criticos_Chile/FeatureServer/0"},
+ {"id": "comunas_fondo_mineras_2026", "url": "https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/Indicador_De_Actividad_Minera_Y_Fondo_De_Comunas_Mineras_2025_vista/FeatureServer/1", "offset": 0.001},
+ {"id": "geologia_indice_escalas", "url": "https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/Web_map_superf_geolo/FeatureServer/0", "offset": 0.001},
+ {"id": "propiedad_minera_2025", "url": "https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/PM_CHILE_0804202/FeatureServer/0", "offset": 0.0003, "chunk": 2000}
+]

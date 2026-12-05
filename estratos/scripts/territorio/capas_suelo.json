@@ -1,0 +1,74 @@
+[
+ {
+  "id": "cus_ciren_13_metropolitana",
+  "url": "https://esri.ciren.cl/server/rest/services/ESTUDIO_AGROLOGICO_SUELOS/FeatureServer/3",
+  "offset": 8e-05,
+  "chunk": 2000
+ },
+ {
+  "id": "cus_ciren_05_valparaiso",
+  "url": "https://esri.ciren.cl/server/rest/services/ESTUDIO_AGROLOGICO_SUELOS/FeatureServer/2",
+  "offset": 8e-05,
+  "chunk": 2000
+ },
+ {
+  "id": "cus_ciren_06_ohiggins",
+  "url": "https://esri.ciren.cl/server/rest/services/ESTUDIO_AGROLOGICO_SUELOS/FeatureServer/4",
+  "offset": 8e-05,
+  "chunk": 2000
+ },
+ {
+  "id": "cus_ciren_04_coquimbo",
+  "url": "https://esri.ciren.cl/server/rest/services/ESTUDIO_AGROLOGICO_SUELOS/FeatureServer/1",
+  "offset": 8e-05,
+  "chunk": 2000
+ },
+ {
+  "id": "cus_ciren_07_maule",
+  "url": "https://esri.ciren.cl/server/rest/services/ESTUDIO_AGROLOGICO_SUELOS/FeatureServer/5",
+  "offset": 8e-05,
+  "chunk": 2000
+ },
+ {
+  "id": "cus_ciren_16_nuble",
+  "url": "https://esri.ciren.cl/server/rest/services/ESTUDIO_AGROLOGICO_SUELOS/FeatureServer/6",
+  "offset": 8e-05,
+  "chunk": 2000
+ },
+ {
+  "id": "cus_ciren_08_biobio",
+  "url": "https://esri.ciren.cl/server/rest/services/ESTUDIO_AGROLOGICO_SUELOS/FeatureServer/7",
+  "offset": 8e-05,
+  "chunk": 2000
+ },
+ {
+  "id": "cus_ciren_09_araucania",
+  "url": "https://esri.ciren.cl/server/rest/services/ESTUDIO_AGROLOGICO_SUELOS/FeatureServer/8",
+  "offset": 8e-05,
+  "chunk": 2000
+ },
+ {
+  "id": "cus_ciren_14_losrios",
+  "url": "https://esri.ciren.cl/server/rest/services/ESTUDIO_AGROLOGICO_SUELOS/FeatureServer/9",
+  "offset": 8e-05,
+  "chunk": 2000
+ },
+ {
+  "id": "cus_ciren_10_loslagos",
+  "url": "https://esri.ciren.cl/server/rest/services/ESTUDIO_AGROLOGICO_SUELOS/FeatureServer/10",
+  "offset": 8e-05,
+  "chunk": 2000
+ },
+ {
+  "id": "cus_ciren_03_atacama",
+  "url": "https://esri.ciren.cl/server/rest/services/ESTUDIO_AGROLOGICO_SUELOS/FeatureServer/0",
+  "offset": 8e-05,
+  "chunk": 2000
+ },
+ {
+  "id": "cus_ciren_11_aysen",
+  "url": "https://esri.ciren.cl/server/rest/services/ESTUDIO_AGROLOGICO_SUELOS/FeatureServer/11",
+  "offset": 8e-05,
+  "chunk": 2000
+ }
+]

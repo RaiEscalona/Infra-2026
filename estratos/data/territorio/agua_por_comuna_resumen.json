@@ -1,0 +1,77 @@
+{
+ "comunas_con_algún_decreto": 108,
+ "comunas_decreto_vigente": 7,
+ "poblacion_en_comunas_con_decreto_vigente": 9531,
+ "top_decretos": [
+  {
+   "comuna": "Los Vilos",
+   "decretos_escasez_total": 11,
+   "anio_primer_decreto": 2010.0,
+   "n_apr": 9,
+   "ha_riego_censo2021": 1205.9099999999999
+  },
+  {
+   "comuna": "Tiltil",
+   "decretos_escasez_total": 10,
+   "anio_primer_decreto": 2011.0,
+   "n_apr": 9,
+   "ha_riego_censo2021": 4715.7
+  },
+  {
+   "comuna": "La Higuera",
+   "decretos_escasez_total": 10,
+   "anio_primer_decreto": 2014.0,
+   "n_apr": 8,
+   "ha_riego_censo2021": 279.66
+  },
+  {
+   "comuna": "Vicuña",
+   "decretos_escasez_total": 10,
+   "anio_primer_decreto": 2014.0,
+   "n_apr": 16,
+   "ha_riego_censo2021": 5755.03
+  },
+  {
+   "comuna": "La Serena",
+   "decretos_escasez_total": 10,
+   "anio_primer_decreto": 2014.0,
+   "n_apr": 10,
+   "ha_riego_censo2021": 5006.14
+  },
+  {
+   "comuna": "Salamanca",
+   "decretos_escasez_total": 9,
+   "anio_primer_decreto": 2011.0,
+   "n_apr": 23,
+   "ha_riego_censo2021": 6738.32
+  },
+  {
+   "comuna": "Ovalle",
+   "decretos_escasez_total": 9,
+   "anio_primer_decreto": 2014.0,
+   "n_apr": 38,
+   "ha_riego_censo2021": 23440.41
+  },
+  {
+   "comuna": "Combarbalá",
+   "decretos_escasez_total": 9,
+   "anio_primer_decreto": 2014.0,
+   "n_apr": 18,
+   "ha_riego_censo2021": 2349.81
+  },
+  {
+   "comuna": "Illapel",
+   "decretos_escasez_total": 9,
+   "anio_primer_decreto": 2011.0,
+   "n_apr": 27,
+   "ha_riego_censo2021": 4512.96
+  },
+  {
+   "comuna": "Punitaqui",
+   "decretos_escasez_total": 9,
+   "anio_primer_decreto": 2014.0,
+   "n_apr": 5,
+   "ha_riego_censo2021": 2447.81
+  }
+ ]
+}
