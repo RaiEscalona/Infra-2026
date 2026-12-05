@@ -1,0 +1,23 @@
+{
+ "tesela_grados": 0.01,
+ "escala": 100000,
+ "nombre": "<ix>_<iy>.json con ix=floor(lon*100), iy=floor(lat*100)",
+ "bbox": [
+  -70.88379,
+  -33.68398,
+  -70.34645,
+  -33.21182
+ ],
+ "teselas": 1579,
+ "nodos": 858127,
+ "arcos": 987333,
+ "km_red": 23338.5,
+ "formato": {
+  "o": "origen de la tesela en enteros 1e-5 grados [ix*1000, iy*1000]",
+  "n": "pares dx,dy relativos a o (enteros 1e-5 grados); nodo global = o + (dx,dy)",
+  "e": "tríos a,b,largo_dm con índices locales a n; largo en decímetros",
+  "costura": "arcos entre teselas aparecen en ambas; contar una vez (tesela del extremo de menor clave global)"
+ },
+ "metodo": "Overture transportation segments, subtype road sin class motorway/motorway_link (trunk incluido), sin rail. Todos los vértices redondeados a 1e-5 grados son nodos; arcos entre vértices consecutivos; largo equirectangular a lat -33,45. Sin niveles (puentes) ni sentido: red peatonal bidireccional.",
+ "fuente": "data/base/vialidad_santiago.parquet"
+}
