@@ -1,0 +1,54 @@
+{
+ "sat_ndvi_s2": {
+  "png": "web/sat_ndvi_s2.png",
+  "coordinates": [
+   [
+    -70.857518,
+    -33.294655
+   ],
+   [
+    -70.444057,
+    -33.294655
+   ],
+   [
+    -70.444057,
+    -33.655368
+   ],
+   [
+    -70.857518,
+    -33.655368
+   ]
+  ],
+  "cmap": "RdYlGn",
+  "vmin": -0.1,
+  "vmax": 0.8,
+  "unidad": "NDVI",
+  "fuente_cog": "sat_ndvi_s2_2026-11.tif"
+ },
+ "sat_lst_verano": {
+  "png": "web/sat_lst_verano.png",
+  "coordinates": [
+   [
+    -70.85752,
+    -33.294655
+   ],
+   [
+    -70.443951,
+    -33.294655
+   ],
+   [
+    -70.443951,
+    -33.655548
+   ],
+   [
+    -70.85752,
+    -33.655548
+   ]
+  ],
+  "cmap": "inferno",
+  "vmin": 25,
+  "vmax": 55,
+  "unidad": "°C",
+  "fuente_cog": "sat_lst_landsat_verano2026.tif"
+ }
+}
