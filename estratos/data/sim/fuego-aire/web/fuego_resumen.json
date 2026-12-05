@@ -1,0 +1,493 @@
+{
+ "stgo": {
+  "nombre": "Gran Santiago",
+  "pendiente_dem": true,
+  "bbox": [
+   -70.85,
+   -33.65,
+   -70.4,
+   -33.3
+  ],
+  "manchas_grandes_km2": 781.1,
+  "viv_wui": 859885,
+  "viv_intermix": 101932,
+  "viv_500m": 190640,
+  "per_wui": 2291042,
+  "viv_total": 2373373,
+  "comunas": {
+   "13107": {
+    "comuna": "Huechuraba",
+    "viv": 30711,
+    "per": 100699,
+    "viv_interface": 25898,
+    "viv_intermix": 4779,
+    "per_wui": 100582,
+    "viv_500m": 19450
+   },
+   "13301": {
+    "comuna": "Colina",
+    "viv": 4831,
+    "per": 15403,
+    "viv_interface": 4062,
+    "viv_intermix": 562,
+    "per_wui": 14819,
+    "viv_500m": 4174
+   },
+   "13302": {
+    "comuna": "Lampa",
+    "viv": 16175,
+    "per": 44342,
+    "viv_interface": 287,
+    "viv_intermix": 567,
+    "per_wui": 1845,
+    "viv_500m": 56
+   },
+   "13104": {
+    "comuna": "Conchalí",
+    "viv": 38336,
+    "per": 120365,
+    "viv_interface": 21400,
+    "viv_intermix": 0,
+    "per_wui": 70477,
+    "viv_500m": 0
+   },
+   "13108": {
+    "comuna": "Independencia",
+    "viv": 49440,
+    "per": 115162,
+    "viv_interface": 30365,
+    "viv_intermix": 0,
+    "per_wui": 68688,
+    "viv_500m": 0
+   },
+   "13127": {
+    "comuna": "Recoleta",
+    "viv": 54304,
+    "per": 150729,
+    "viv_interface": 49240,
+    "viv_intermix": 778,
+    "per_wui": 137713,
+    "viv_500m": 13432
+   },
+   "13112": {
+    "comuna": "La Pintana",
+    "viv": 52388,
+    "per": 173448,
+    "viv_interface": 210,
+    "viv_intermix": 109,
+    "per_wui": 1055,
+    "viv_500m": 0
+   },
+   "13201": {
+    "comuna": "Puente Alto",
+    "viv": 187499,
+    "per": 560713,
+    "viv_interface": 128977,
+    "viv_intermix": 5965,
+    "per_wui": 402782,
+    "viv_500m": 37410
+   },
+   "13106": {
+    "comuna": "Estación Central",
+    "viv": 75310,
+    "per": 179223,
+    "viv_interface": 0,
+    "viv_intermix": 134,
+    "per_wui": 343,
+    "viv_500m": 0
+   },
+   "13117": {
+    "comuna": "Lo Prado",
+    "viv": 30490,
+    "per": 90079,
+    "viv_interface": 0,
+    "viv_intermix": 0,
+    "per_wui": 0,
+    "viv_500m": 0
+   },
+   "13116": {
+    "comuna": "Lo Espejo",
+    "viv": 26875,
+    "per": 85958,
+    "viv_interface": 0,
+    "viv_intermix": 0,
+    "per_wui": 0,
+    "viv_500m": 0
+   },
+   "13121": {
+    "comuna": "Pedro Aguirre Cerda",
+    "viv": 30436,
+    "per": 94610,
+    "viv_interface": 0,
+    "viv_intermix": 81,
+    "per_wui": 210,
+    "viv_500m": 0
+   },
+   "13401": {
+    "comuna": "San Bernardo",
+    "viv": 97127,
+    "per": 292725,
+    "viv_interface": 38012,
+    "viv_intermix": 1846,
+    "per_wui": 115763,
+    "viv_500m": 2160
+   },
+   "13403": {
+    "comuna": "Calera De Tango",
+    "viv": 7813,
+    "per": 23764,
+    "viv_interface": 5040,
+    "viv_intermix": 2744,
+    "per_wui": 23670,
+    "viv_500m": 7099
+   },
+   "13105": {
+    "comuna": "El Bosque",
+    "viv": 49136,
+    "per": 151990,
+    "viv_interface": 37,
+    "viv_intermix": 0,
+    "per_wui": 108,
+    "viv_500m": 0
+   },
+   "13109": {
+    "comuna": "La Cisterna",
+    "viv": 41035,
+    "per": 101845,
+    "viv_interface": 0,
+    "viv_intermix": 0,
+    "per_wui": 0,
+    "viv_500m": 0
+   },
+   "13110": {
+    "comuna": "La Florida",
+    "viv": 142119,
+    "per": 371233,
+    "viv_interface": 49511,
+    "viv_intermix": 4089,
+    "per_wui": 150976,
+    "viv_500m": 14347
+   },
+   "13122": {
+    "comuna": "Peñalolén",
+    "viv": 73930,
+    "per": 232654,
+    "viv_interface": 39804,
+    "viv_intermix": 6311,
+    "per_wui": 144717,
+    "viv_500m": 13826
+   },
+   "13113": {
+    "comuna": "La Reina",
+    "viv": 31356,
+    "per": 89300,
+    "viv_interface": 12872,
+    "viv_intermix": 5137,
+    "per_wui": 55262,
+    "viv_500m": 4856
+   },
+   "13114": {
+    "comuna": "Las Condes",
+    "viv": 127632,
+    "per": 292863,
+    "viv_interface": 48249,
+    "viv_intermix": 28373,
+    "per_wui": 184274,
+    "viv_500m": 14064
+   },
+   "13115": {
+    "comuna": "Lo Barnechea",
+    "viv": 33456,
+    "per": 109243,
+    "viv_interface": 16608,
+    "viv_intermix": 16669,
+    "per_wui": 108782,
+    "viv_500m": 28804
+   },
+   "13132": {
+    "comuna": "Vitacura",
+    "viv": 34125,
+    "per": 85380,
+    "viv_interface": 24403,
+    "viv_intermix": 9722,
+    "per_wui": 85324,
+    "viv_500m": 11000
+   },
+   "13103": {
+    "comuna": "Cerro Navia",
+    "viv": 39200,
+    "per": 124888,
+    "viv_interface": 0,
+    "viv_intermix": 512,
+    "per_wui": 1331,
+    "viv_500m": 0
+   },
+   "13126": {
+    "comuna": "Quinta Normal",
+    "viv": 46076,
+    "per": 127669,
+    "viv_interface": 0,
+    "viv_intermix": 0,
+    "per_wui": 0,
+    "viv_500m": 0
+   },
+   "13102": {
+    "comuna": "Cerrillos",
+    "viv": 30443,
+    "per": 81648,
+    "viv_interface": 0,
+    "viv_intermix": 0,
+    "per_wui": 0,
+    "viv_500m": 0
+   },
+   "13119": {
+    "comuna": "Maipú",
+    "viv": 167104,
+    "per": 498041,
+    "viv_interface": 75835,
+    "viv_intermix": 869,
+    "per_wui": 238317,
+    "viv_500m": 3442
+   },
+   "13124": {
+    "comuna": "Pudahuel",
+    "viv": 68990,
+    "per": 213880,
+    "viv_interface": 4169,
+    "viv_intermix": 270,
+    "per_wui": 14277,
+    "viv_500m": 4190
+   },
+   "13604": {
+    "comuna": "Padre Hurtado",
+    "viv": 25935,
+    "per": 74258,
+    "viv_interface": 22194,
+    "viv_intermix": 865,
+    "per_wui": 66145,
+    "viv_500m": 1435
+   },
+   "13605": {
+    "comuna": "Peñaflor",
+    "viv": 1540,
+    "per": 4359,
+    "viv_interface": 556,
+    "viv_intermix": 264,
+    "per_wui": 2359,
+    "viv_500m": 87
+   },
+   "13118": {
+    "comuna": "Macul",
+    "viv": 50238,
+    "per": 122712,
+    "viv_interface": 0,
+    "viv_intermix": 0,
+    "per_wui": 0,
+    "viv_500m": 0
+   },
+   "13120": {
+    "comuna": "Ñuñoa",
+    "viv": 120585,
+    "per": 239730,
+    "viv_interface": 5140,
+    "viv_intermix": 565,
+    "per_wui": 9347,
+    "viv_500m": 0
+   },
+   "13125": {
+    "comuna": "Quilicura",
+    "viv": 66256,
+    "per": 203623,
+    "viv_interface": 4301,
+    "viv_intermix": 764,
+    "per_wui": 16153,
+    "viv_500m": 131
+   },
+   "13128": {
+    "comuna": "Renca",
+    "viv": 46008,
+    "per": 142305,
+    "viv_interface": 0,
+    "viv_intermix": 617,
+    "per_wui": 1865,
+    "viv_500m": 0
+   },
+   "13202": {
+    "comuna": "Pirque",
+    "viv": 3067,
+    "per": 8208,
+    "viv_interface": 1046,
+    "viv_intermix": 1969,
+    "per_wui": 8100,
+    "viv_500m": 3015
+   },
+   "13203": {
+    "comuna": "San José De Maipo",
+    "viv": 2342,
+    "per": 5404,
+    "viv_interface": 132,
+    "viv_intermix": 1948,
+    "per_wui": 5114,
+    "viv_500m": 2080
+   },
+   "13129": {
+    "comuna": "San Joaquín",
+    "viv": 33528,
+    "per": 94824,
+    "viv_interface": 0,
+    "viv_intermix": 14,
+    "per_wui": 53,
+    "viv_500m": 0
+   },
+   "13130": {
+    "comuna": "San Miguel",
+    "viv": 65322,
+    "per": 149778,
+    "viv_interface": 0,
+    "viv_intermix": 4,
+    "per_wui": 10,
+    "viv_500m": 0
+   },
+   "13111": {
+    "comuna": "La Granja",
+    "viv": 36249,
+    "per": 110812,
+    "viv_interface": 0,
+    "viv_intermix": 0,
+    "per_wui": 0,
+    "viv_500m": 0
+   },
+   "13131": {
+    "comuna": "San Ramón",
+    "viv": 23355,
+    "per": 74802,
+    "viv_interface": 0,
+    "viv_intermix": 0,
+    "per_wui": 0,
+    "viv_500m": 0
+   },
+   "13101": {
+    "comuna": "Santiago",
+    "viv": 236565,
+    "per": 432081,
+    "viv_interface": 92418,
+    "viv_intermix": 1051,
+    "per_wui": 148125,
+    "viv_500m": 0
+   },
+   "13123": {
+    "comuna": "Providencia",
+    "viv": 75834,
+    "per": 142742,
+    "viv_interface": 57175,
+    "viv_intermix": 4154,
+    "per_wui": 111895,
+    "viv_500m": 5404
+   },
+   "13402": {
+    "comuna": "Buin",
+    "viv": 52,
+    "per": 171,
+    "viv_interface": 0,
+    "viv_intermix": 52,
+    "per_wui": 171,
+    "viv_500m": 52
+   },
+   "13601": {
+    "comuna": "Talagante",
+    "viv": 160,
+    "per": 390,
+    "viv_interface": 12,
+    "viv_intermix": 148,
+    "per_wui": 390,
+    "viv_500m": 126
+   }
+  },
+  "evento": {},
+  "n_focos_2023_2025": 687
+ },
+ "valpo": {
+  "nombre": "Valparaíso – Viña del Mar",
+  "pendiente_dem": true,
+  "bbox": [
+   -71.75,
+   -33.15,
+   -71.35,
+   -32.95
+  ],
+  "manchas_grandes_km2": 609.9,
+  "viv_wui": 400397,
+  "viv_intermix": 61395,
+  "viv_500m": 186595,
+  "per_wui": 883738,
+  "viv_total": 408749,
+  "comunas": {
+   "05103": {
+    "comuna": "Concón",
+    "viv": 950,
+    "per": 2485,
+    "viv_interface": 70,
+    "viv_intermix": 759,
+    "per_wui": 2233,
+    "viv_500m": 829
+   },
+   "05804": {
+    "comuna": "Villa Alemana",
+    "viv": 50815,
+    "per": 127599,
+    "viv_interface": 49834,
+    "viv_intermix": 940,
+    "per_wui": 127524,
+    "viv_500m": 19588
+   },
+   "05109": {
+    "comuna": "Viña Del Mar",
+    "viv": 161591,
+    "per": 330092,
+    "viv_interface": 128441,
+    "viv_intermix": 30499,
+    "per_wui": 324823,
+    "viv_500m": 78844
+   },
+   "05801": {
+    "comuna": "Quilpué",
+    "viv": 63872,
+    "per": 159295,
+    "viv_interface": 59149,
+    "viv_intermix": 4615,
+    "per_wui": 159182,
+    "viv_500m": 29867
+   },
+   "05101": {
+    "comuna": "Valparaíso",
+    "viv": 129624,
+    "per": 278744,
+    "viv_interface": 101508,
+    "viv_intermix": 22721,
+    "per_wui": 267027,
+    "viv_500m": 55606
+   },
+   "05802": {
+    "comuna": "Limache",
+    "viv": 1897,
+    "per": 3004,
+    "viv_interface": 0,
+    "viv_intermix": 1861,
+    "per_wui": 2949,
+    "viv_500m": 1861
+   }
+  },
+  "evento": {
+   "evento": "Incendio Valparaíso – Viña del Mar, 2 al 6 de febrero de 2024",
+   "detecciones": 407,
+   "huella_ha": 4936,
+   "viv_en_huella": 23719,
+   "per_en_huella": 55102,
+   "viv_en_huella_wui": 23532,
+   "pct_viv_huella_clasificadas_wui": 99.2,
+   "pct_viv_huella_primera_linea": 87.5,
+   "pct_viv_area_primera_linea": 49.8
+  },
+  "n_focos_2023_2025": 608
+ }
+}
