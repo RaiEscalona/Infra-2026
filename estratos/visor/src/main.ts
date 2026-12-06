@@ -459,7 +459,7 @@ function setTool(t: Tool) {
   map.doubleClickZoom[t === 'poligono' ? 'disable' : 'enable']();
   map.getCanvas().style.cursor = t === 'explorar' ? '' : 'crosshair';
   const msg: Record<Tool, string> = {
-    explorar: '', sondear: 'Clic en cualquier punto para levantar su columna de estratos', poligono: 'Clic para agregar vértices · doble clic o clic en el primero para cerrar · Esc cancela',
+    explorar: '', sondear: 'Clic en cualquier punto para ver cómo está ese lugar', poligono: 'Clic para agregar vértices · doble clic o clic en el primero para cerrar · Esc cancela',
     radio: 'Clic en el centro, mueve para el radio y clic para fijar', edificio: 'Clic sobre un edificio o predio existente', proyecto: 'Clic en el mapa para ubicar el edificio (luego ajusta altura, planta, fecha y hora)',
   };
   hint(msg[t]);

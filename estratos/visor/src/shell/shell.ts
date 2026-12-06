@@ -270,7 +270,7 @@ function alSeleccionar(s: Sel) {
     vivaDiag.then((r) => { if (sel !== yo || !r) return; lineaBase = r.lineaBase ?? null; cobertura = r.cobertura ?? []; if (paso === 'diagnostico') render(); else renderCabecera(); });
   } else vivaDiag = null;
   document.querySelectorAll('#nt-herr button').forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
-  $('nt-ayuda').textContent = 'La torre de estratos se levanta en tu selección';
+  $('nt-ayuda').textContent = 'Los datos del lugar están en el panel de la derecha';
   if (!s.ejemplo) menu(); // los ejemplos van directo a su acción
   irPaso('diagnostico');
 }

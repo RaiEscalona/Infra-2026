@@ -306,6 +306,9 @@ function initColumna() {
 function radioM() { return Math.max(8, Math.min(4000, 30 * 2 ** (15.5 - map.getZoom()))); }
 
 function construir(t: number) {
+  // Jean (06-12): el cilindro de estratos no representa nada en el mapa y tapa la selección; los datos ya están en el panel.
+  // Se deja de dibujar (la selección se marca con el resalte 3D/contorno). `?torre` lo vuelve a mostrar para comparar.
+  if (!location.search.includes('torre')) { (map.getSource('col') as GeoJSONSource)?.setData(EMPTY); (map.getSource('col-halo') as GeoJSONSource)?.setData(EMPTY); return; }
   const r = radioM(); const unidad = r * 1.8;
   const feats: any[] = []; const halos: any[] = [];
   pilares.forEach((p, pi) => {
