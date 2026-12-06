@@ -110,7 +110,8 @@ export interface PiezaPrograma {
 }
 
 export type IdObjetivo = 'carbono_neto_30a' | 'evitar_cemento' | 'captura_co2' | 'produccion_o2' | 'calor' | 'aire' | 'agua'
-  | 'agua_riego' | 'biodiversidad' | 'acceso' | 'belleza' | 'costo' | 'superficie';
+  | 'agua_riego' | 'biodiversidad' | 'acceso' | 'belleza' | 'costo' | 'superficie'
+  | 'transformacion';   // transformación visible (estetica.md §6): opcional, no reemplaza a la ciencia
 export interface Objetivo { id: IdObjetivo; dir: 'min' | 'max'; peso: number }
 
 export interface RestriccionesNeteo {
@@ -123,6 +124,7 @@ export interface RestriccionesNeteo {
   objetivos: Objetivo[];                            // Pareto sobre los primeros 4
   edificios_excluidos?: string[];                   // patrimonio
   carga_techo_max_kg_m2?: number;                   // sin cálculo estructural: 150
+  paquetes_acceso?: boolean;                        // false = no usar los paquetes de ruta de H (reproduce corridas anteriores a M4)
   texto_original?: string;
   notas?: string[];
 }

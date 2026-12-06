@@ -30,6 +30,11 @@ export const METR: Record<string, DefMetrica> = {
   'aire.mp25_kg_anio': { n: 'MP2,5 removido', u: 'kg/año', mejor: 'mayor', estrato: 'aire' },
   'acceso.personas': { n: 'Personas con ruta accesible y con sombra', u: 'pers.', mejor: 'mayor', estrato: 'gente' },
   'acceso.tramos_empeorados': { n: 'Tramos de vereda empeorados', u: '', mejor: 'menor', estrato: 'gente' },
+  'acceso.demanda': { n: 'Viajes a pie con ruta (personas-destino)', u: 'pers.-destino', mejor: 'mayor', estrato: 'gente' },
+  'acceso.ruta_continua_m': { n: 'Ruta accesible continua', u: 'm', mejor: 'mayor', estrato: 'gente' },
+  'acceso.cruces_accesibles_frac': { n: 'Cruces con rebaje accesible', u: '%', mejor: 'mayor', estrato: 'gente' },
+  'acceso.ruta_sombra_frac': { n: 'Ruta accesible con sombra', u: '%', mejor: 'mayor', estrato: 'gente' },
+  'acceso.vereda_mal_estado_2011': { n: 'Tramos con vereda mala (2011) sin reparar', u: 'tramos', mejor: 'menor', estrato: 'gente' },
   'belleza.indice': { n: 'Atractivo', u: '0–1', mejor: 'mayor', estrato: 'gente' },
   'superficie.util_m2': { n: 'Superficie útil', u: 'm²', mejor: 'mayor', estrato: 'ciudad' },
   'energia.pv_kwh_anio': { n: 'Energía solar', u: 'kWh/año', mejor: 'mayor', estrato: 'ciudad' },
@@ -54,7 +59,7 @@ export const METRICA_DE: Record<IdObjetivo, string[]> = {
   calor: ['calor.utci_vereda_c', 'calor.dt_c', 'calor.dlst_c', 'calor.sombra_vereda_frac'], aire: ['aire.mp25_kg_anio'],
   agua: ['agua.escorrentia_invierno_m3', 'agua.neta_m3', 'proto.agua_retenida_m3'], agua_riego: ['agua.riego_verano_m3'],
   biodiversidad: ['biodiversidad.baf', 'biodiversidad.n_especies', 'biodiversidad.shannon', 'proto.especies_nativas'], acceso: ['acceso.personas'],
-  belleza: ['belleza.indice'], costo: ['costo.capex_uf'], superficie: ['superficie.util_m2'],
+  belleza: ['belleza.indice'], costo: ['costo.capex_uf'], superficie: ['superficie.util_m2'], transformacion: [],
 };
 
 // ---------------------------------------------------------------- formato
@@ -68,8 +73,10 @@ export function fmt(x: number | null | undefined, signo = false): string {
   const txt = r.toLocaleString('es-CL', { maximumFractionDigits: Math.max(0, 1 - d), minimumFractionDigits: 0 });
   return (x < 0 ? '−' : signo ? '+' : '') + txt;
 }
+/** Las fracciones 0–1 se muestran en % (y sus Δ en puntos porcentuales). */
+export const esFrac = (id: string, unidad?: string) => id.endsWith('_frac') || unidad === 'fracción';
 export const fmtM = (id: string, x: number | null | undefined, signo = false) => {
-  if (x != null && (id.endsWith('_frac'))) return fmt(x * 100, signo);
+  if (x != null && esFrac(id)) return fmt(x * 100, signo);
   return fmt(x, signo);
 };
 
@@ -180,7 +187,7 @@ interface Fila { id: string; nombre: string; unidad: string; base?: number; prop
 function filas(f: FinVista): Fila[] {
   if (f.ev?.metricas && Object.keys(f.ev.metricas).length) {
     return Object.values(f.ev.metricas).map((m: Metrica) => ({
-      id: m.id, nombre: METR[m.id]?.n ?? m.nombre, unidad: m.unidad, base: m.base.central, prop: m.propuesta.central, delta: m.delta,
+      id: m.id, nombre: METR[m.id]?.n ?? m.nombre, unidad: esFrac(m.id, m.unidad) ? '%' : m.unidad, base: m.base.central, prop: m.propuesta.central, delta: m.delta,
       conf: m.confianza, fuentes: m.fuentes.join(', '), mejorEs: m.mejorEs,
     }));
   }
@@ -193,13 +200,41 @@ function filas(f: FinVista): Fila[] {
 const ORDEN = ['acceso.personas', 'calor.utci_vereda_c', 'calor.dt_c', 'calor.dlst_c', 'calor.fresca_frac', 'calor.sombra_vereda_frac', 'carbono.neto_30a_t', 'proto.co2_neto_t_anio',
   'agua.escorrentia_invierno_m3', 'proto.agua_retenida_m3', 'agua.riego_verano_m3', 'biodiversidad.baf', 'proto.especies_nativas', 'costo.capex_uf'];
 
-export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef: TablaCoef | null; objetivos: IdObjetivo[]; titulo: string }): string {
+const ACC4 = ['acceso.ruta_continua_m', 'acceso.cruces_accesibles_frac', 'acceso.ruta_sombra_frac', 'acceso.vereda_mal_estado_2011'];
+const pct = (id: string, x: number | undefined) => (x == null ? '—' : esFrac(id) ? fmt(x * 100) + ' %' : fmt(x));
+function accesoHTML(fs: Fila[]): string {
+  const xs = ACC4.map((id) => fs.find((x) => x.id === id)).filter(Boolean) as Fila[];
+  if (!xs.length) return '';
+  return `<div class="sec">Accesibilidad</div><div class="kpis ne-kpis">${xs.map((x) => `<div class="kpi ne-kpi ${x.delta && x.delta.central !== 0 ? ((x.delta.central > 0) === (x.mejorEs === 'mayor') ? 'mejor' : 'peor') : ''}">
+    <div class="v">${pct(x.id, x.prop)}${x.unidad && x.unidad !== '%' ? `<small> ${esc(x.unidad)}</small>` : ''}</div>
+    <div class="l">${esc(x.nombre)} <span class="chip ${esc(x.conf)}">${esc(x.conf)}</span></div><div class="ne-band">hoy ${pct(x.id, x.base)}</div></div>`).join('')}</div>`;
+}
+/** "NETEO ×N frente a la regla simple": el factor depende del presupuesto, por eso va con su curva. */
+function reglaSimpleHTML(rs: any): string {
+  if (!rs?.curva?.length) return '';
+  const W = 300, H = 92, P = 22;
+  const xs = rs.curva.map((c: any) => c.presupuesto_uf), ys = rs.curva.flatMap((c: any) => [c.neteo, c.regla_simple]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y1 = Math.max(...ys, 1);
+  const X = (v: number) => P + ((v - x0) / (x1 - x0 || 1)) * (W - P - 8), Y = (v: number) => H - 14 - (v / y1) * (H - 22);
+  const linea = (k: string) => rs.curva.map((c: any) => `${X(c.presupuesto_uf).toFixed(1)},${Y(c[k]).toFixed(1)}`).join(' ');
+  const xm = X(rs.presupuesto_uf);
+  const svg = `<svg viewBox="0 0 ${W} ${H}" class="chart"><line x1="${P}" y1="${H - 14}" x2="${W}" y2="${H - 14}" stroke="#333"/>
+    <line x1="${xm}" y1="4" x2="${xm}" y2="${H - 14}" stroke="#6b6878" stroke-dasharray="2 3"/>
+    <polyline points="${linea('regla_simple')}" fill="none" stroke="#9b98a8" stroke-width="1.4"/><polyline points="${linea('neteo')}" fill="none" stroke="#f472b6" stroke-width="1.8"/>
+    ${rs.curva.map((c: any) => `<text x="${X(c.presupuesto_uf)}" y="${H - 3}" font-size="8" fill="#6b6878" text-anchor="middle" font-family="IBM Plex Mono">${fmt(c.presupuesto_uf)}</text>`).join('')}
+    <text x="${P + 2}" y="10" font-size="8.5" fill="#f472b6" font-family="IBM Plex Mono">NETEO</text><text x="${P + 44}" y="10" font-size="8.5" fill="#9b98a8" font-family="IBM Plex Mono">regla simple</text></svg>`;
+  return `<div class="ne-rs"><div class="ne-rs-h"><b>${rs.veces != null ? `×${fmt(rs.veces)}` : '—'}</b><span>${esc(rs.texto ?? '')}</span></div>${svg}
+    <div class="ne-nota">Personas-destino con ruta completa según el presupuesto en calle (UF). El factor cambia con el presupuesto: no es una ventaja absoluta.
+    Con ${fmt(rs.presupuesto_uf)} UF: ${fmt(rs.demanda_neteo)} frente a ${fmt(rs.demanda_regla_simple)} (${rs.paquetes_neteo} y ${rs.paquetes_regla_simple} rutas completas).</div></div>`;
+}
+
+export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef: TablaCoef | null; objetivos: IdObjetivo[]; titulo: string; asamblea?: string }): string {
   const fs = filas(f).sort((a, b) => (ORDEN.indexOf(a.id) + 1 || 99) - (ORDEN.indexOf(b.id) + 1 || 99));
   const hero = [...fs.filter((x) => x.delta && x.delta.central !== 0 && x.id !== 'costo.capex_uf'), ...fs.filter((x) => x.delta && x.delta.central === 0 && x.id !== 'costo.capex_uf')].slice(0, 4);
   const sinBanda = fs.some((x) => x.delta && !Number.isFinite(x.delta.p10));
   const bueno = (x: Fila) => !x.delta || x.delta.central === 0 ? '' : (x.delta.central > 0) === (x.mejorEs === 'mayor') ? 'mejor' : 'peor';
-  const heroH = hero.map((x) => `<div class="kpi ne-kpi ${bueno(x)}"><div class="v">${fmtM(x.id, x.delta!.central, true)}<small> ${esc(x.unidad)}</small></div>
-      <div class="l">${esc(x.nombre)} ${chip(x.conf)}</div>${Number.isFinite(x.delta!.p10) ? `<div class="ne-band">p10–p90 ${fmtM(x.id, x.delta!.p10, true)} a ${fmtM(x.id, x.delta!.p90, true)}</div>` : ''}</div>`).join('');
+  const heroH = hero.map((x) => `<div class="kpi ne-kpi ${bueno(x)}"><div class="v">${fmtM(x.id, x.delta!.central, true)}<small> ${esc(x.unidad === '%' ? 'pp' : x.unidad)}</small></div>
+      <div class="l">${esc(x.nombre)} ${chip(x.conf)}</div>${x.unidad === '%' ? `<div class="ne-band">${pct(x.id, x.base)} → ${pct(x.id, x.prop)}</div>` : ''}${Number.isFinite(x.delta!.p10) ? `<div class="ne-band">p10–p90 ${fmtM(x.id, x.delta!.p10, true)} a ${fmtM(x.id, x.delta!.p90, true)}</div>` : ''}</div>`).join('');
   const rows = fs.map((x) => `<tr class="${bueno(x)}" title="${esc(x.fuentes)}"><td>${esc(x.nombre)}${x.unidad ? ` <span class="ne-dim">${esc(x.unidad)}</span>` : ''}</td>
       <td>${fmtM(x.id, x.base)}</td><td>${fmtM(x.id, x.prop)}</td><td class="d">${x.delta ? fmtM(x.id, x.delta.central, true) : '—'}${x.delta && Number.isFinite(x.delta.p10) ? `<small>${fmtM(x.id, x.delta.p10, true)}…${fmtM(x.id, x.delta.p90, true)}</small>` : ''}</td>
       <td>${chip(x.conf)}</td></tr>`).join('');
@@ -208,12 +243,18 @@ export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef:
     : '<li class="ne-dim">Sin partidas identificadas en esta alternativa.</li>';
   const fuentesH = fs.map((x) => `<li><b>${esc(x.nombre)}</b> — ${esc(x.conf)} · ${esc(x.fuentes)}</li>`).join('') + ps.map((p) => `<li><b>${esc(p.paga)}</b> — ${esc(p.fuente)}</li>`).join('');
   const muestraCmp = opc.objetivos.includes('captura_co2') || opc.objetivos.includes('produccion_o2') || f.sus['carbono.captura_t_anio'] != null;
-  const avisos = [...new Set([...f.avisos, ...(f.ev?.avisos ?? [])])];
+  const ev: any = f.ev ?? {};
+  const rs = ev.acceso?.regla_simple;
+  const avisos = [...new Set([...f.avisos, ...(ev.avisos ?? [])])].filter((a) => !rs || a !== rs.texto);
+  const frente = ev.frente_a_referencia;
   return `<div class="ne-ficha">
     <div class="ne-ficha-h"><span class="mono">MANZANA NETA</span><b>${esc(opc.titulo)}</b>${f.origen === 'precalculado' ? '<span class="ne-pre">precalculado</span>' : ''}</div>
+    ${frente ? `<div class="ne-frente"><b>${fmt(frente.veces)}×</b> la referencia · ${esc(frente.texto)}</div>` : ''}
     <div class="kpis ne-kpis">${heroH}</div>
     ${sinBanda ? '<div class="ne-nota">Sin banda p10–p90: estas cifras son del prototipo; el evaluador con Monte Carlo (M2) las reemplaza.</div>' : ''}
     ${avisos.length ? `<ul class="ne-avisos">${avisos.slice(0, 4).map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+    ${accesoHTML(fs)}${reglaSimpleHTML(rs)}
+    ${opc.asamblea ?? ''}
     <div class="sec">Base · propuesta · Δ</div>
     <table class="ne-tabla"><thead><tr><th></th><th>base</th><th>prop.</th><th>Δ</th><th></th></tr></thead><tbody>${rows}</tbody></table>
     ${muestraCmp ? comparadorHTML('captura_co2', opc.coef, f) : ''}

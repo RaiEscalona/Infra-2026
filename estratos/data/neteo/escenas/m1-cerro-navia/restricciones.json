@@ -45,6 +45,16 @@
    "metrica": "acceso.tramos_empeorados",
    "op": "==",
    "valor": 0
+  },
+  {
+   "regla": "ruta_accesible",
+   "params": {
+    "origen": "escena",
+    "destinos": [
+     "cesfam"
+    ]
+   },
+   "nota": "agregado por A (motor) a pedido del coordinador tras la asamblea W1: la ruta accesible de la escena al CESFAM va incluida"
   }
  ],
  "objetivos": [
@@ -62,6 +72,7 @@
  "texto_original": "solo fachadas y techos, sin tocar calles, con el mismo presupuesto que repavimentar las veredas igual que antes",
  "notas": [
   "\"sin tocar calles\": calles y edificios (volumen) fijos",
-  "X = 2352.5 UF, referencia con anchos de vereda estimados"
+  "X = 2352.5 UF, referencia con anchos de vereda estimados",
+  "ruta accesible al CESFAM obligatoria (asamblea W1: 21 de 26 frases en contra pedían arreglar las veredas)"
  ]
 }

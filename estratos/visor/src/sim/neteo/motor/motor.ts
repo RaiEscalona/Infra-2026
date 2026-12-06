@@ -102,7 +102,7 @@ export function preparar(escena: EscenaNeteo, R?: RestriccionesNeteo): Prep {
   const nSlots = R?.mutable.includes('programa') ? (R.programa ?? []).filter(x => x.pieza !== 'parque').reduce((s, x) => s + x.cantidad, 0) : 0;
   const nExistentes = edificios.length;
   for (let i = 0; i < nSlots; i++) edificios.push({ id: `slot-${i}`, altura: 0, areaTecho: 0, aristas: [], fachadaUtil: { N: 0, O: 0, E: 0, S: 0 }, anillo: [], areaHuella: 0, m2Util: 0, factorSombra: 1, aptoPV: true, aptoVerde: true, slot: true });
-  return { edificios, areaManzana, areaLibre: Math.max(0, areaManzana - ocupada), anilloManzana, anillosParcelas, callesPeatonales, callesSinArbol, callesLocales: R?.mutable.includes('calles') ? escena.calles.filter(c => CALZADA_SUPUESTA[c.clase] != null && largoEje(c.eje) > 5).map(c => ({ id: c.id, nombre: c.nombre || c.id, eje: c.eje, largo: largoEje(c.eje), ancho: c.ancho_vereda_m ?? ANCHO_VEREDA_SUPUESTO[c.clase] ?? 1.8, calzada: CALZADA_SUPUESTA[c.clase] })) : [], acceso: accesoPara(accesoDe(escena), !R || R.mutable.includes('calles')), calles, m2Vereda, nSlots, nExistentes };
+  return { edificios, areaManzana, areaLibre: Math.max(0, areaManzana - ocupada), anilloManzana, anillosParcelas, callesPeatonales, callesSinArbol, callesLocales: R?.mutable.includes('calles') ? escena.calles.filter(c => CALZADA_SUPUESTA[c.clase] != null && largoEje(c.eje) > 5).map(c => ({ id: c.id, nombre: c.nombre || c.id, eje: c.eje, largo: largoEje(c.eje), ancho: c.ancho_vereda_m ?? ANCHO_VEREDA_SUPUESTO[c.clase] ?? 1.8, calzada: CALZADA_SUPUESTA[c.clase] })) : [], acceso: R?.paquetes_acceso === false ? null : accesoPara(accesoDe(escena), !R || R.mutable.includes('calles')), calles, m2Vereda, nSlots, nExistentes };
 }
 
 // ---------- genoma ----------
@@ -211,6 +211,7 @@ export interface Metricas {
   retencion_m3_anio: number; riego_m3_anio: number; agua_neta_m3_anio: number;
   fraccion_fresca: number; deltaT_c: number; shannon_habitats: number; n_habitats: number; n_especies: number;
   gasto_vertical: number; areas: Record<string, number>;
+  transf: { indice: number; techos: number; fachadas: number; gvi: number; tipologias: number; pegote: boolean };
   dutci_proxy: number; acceso_demanda: number; acceso_personas: number; acceso_uf: number; gasto_calle: number; acceso_a_medias: number;
   secuestro_kg_anio: number; n_arboles: number; copa_m2: number; m2_util: number; area_parque_m2: number;
 }
@@ -264,6 +265,21 @@ export function evaluar(g: Genoma, p0: Prep, C: Coef): Metricas {
     const ap = p.callesLocales.reduce((s, c) => s + c.largo * c.ancho * 2, 0) * g.calle.permeable;
     costo += ap * C.calle.pavimento_permeable_calle.uf_m2; inc += ap * C.suelo.pavimento_permeable.co2_incorp_kg_m2; ret += ap * Pp * 0.7; fresco += ap * 0.3; add('pavimento_permeable_calle', ap);
   }
+  // transformación visible (estetica.md §6, término opcional; no reemplaza a la ciencia): cobertura de techos aptos con techo
+  // verde/biosolar/parque, cobertura de fachadas que dan a la calle, verde visible a nivel peatón y número de tipologías
+  let aTech = 0, aTechV = 0, aFach = 0, aFachV = 0;
+  p.edificios.forEach((e, i) => {
+    if (e.slot && !e.areaTecho) return;
+    if (e.aptoVerde || e.aptoPV) { aTech += e.areaTecho; const tn = TECHOS[g.techo[i].t]; if (tn === 'techo_verde_nativo' || tn === 'biosolar' || tn === 'techo_parque') aTechV += e.areaTecho * g.techo[i].f; }
+    const fu = e.fachadaUtil.N + e.fachadaUtil.O + e.fachadaUtil.E + e.fachadaUtil.S; aFach += fu;
+    if (FACHADAS[g.fachada[i].t] !== 'ninguna') aFachV += fu * g.fachada[i].f;
+  });
+  const fTech = aTech > 0 ? aTechV / aTech : 0, fFach = aFach > 0 ? aFachV / aFach : 0;
+  const verdeVisible = (areas.fachada_verde ?? 0) + (areas.brise_jardinera ?? 0) * 0.6 + (areas.enredadera_cables ?? 0) * 0.8 + (areas.arbol_calle ?? 0) * 1.5 + ((areas.miyawaki ?? 0) + (areas.jardin_lluvia ?? 0) + (areas.pradera_nativa ?? 0)) * 0.3;
+  const gvi = Math.min(1, verdeVisible / Math.max(1, aFach * 0.5));
+  const tipos = Object.keys(areas).filter(k => areas[k] > 1 && k !== 'techo_frio');
+  const totA = Object.values(areas).reduce((a, b) => a + b, 0); const pegote = tipos.some(k => areas[k] > 0.5 * totA) && tipos.length > 0;
+  const transf = (0.4 * gvi + 0.3 * Math.min(1, tipos.length / 8) + 0.3 * (fTech + fFach) / 2) * (pegote ? 0.7 : 1);
   const co2Neto = ((kwhPV + kwhAh) * fe + sec - inc / vida) / 1000;
   const fraccion = Math.min(1, fresco / (p.areaManzana + L * 10));   // fracción en [0,1]: en un predio chico las fachadas suman más m² que el suelo
   const hab: Record<string, number> = {};
@@ -283,6 +299,7 @@ export function evaluar(g: Genoma, p0: Prep, C: Coef): Metricas {
     retencion_m3_anio: ret, riego_m3_anio: riego, agua_neta_m3_anio: ret - riego, fraccion_fresca: fraccion,
     deltaT_c: fraccion * C.enfriamiento.deltaT_por_fraccion_fresca, shannon_habitats: tot > 0 ? H : 0, n_habitats: Object.keys(hab).length,
     n_especies: nEsp, gasto_vertical: costo > 0 ? costoFach / costo : 0, areas,
+    transf: { indice: transf, techos: fTech, fachadas: fFach, gvi, tipologias: tipos.length, pegote },
     dutci_proxy: dutciProxy, acceso_demanda: accD, acceso_personas: accP, acceso_uf: accUF, gasto_calle: costo > 0 ? accUF / costo : 0, acceso_a_medias: accMed,
     secuestro_kg_anio: sec, n_arboles: nArb, copa_m2: nArb * (C.calle.arbol_calle.copa_m2 ?? 0) + (areas.miyawaki ?? 0),
     m2_util: res ? res.m2_util : p.edificios.reduce((s, e) => s + e.m2Util, 0), area_parque_m2: res?.area_parque_m2 ?? 0,
@@ -317,6 +334,11 @@ export function plano(m: Metricas): MetricasSustituto {
     'superficie.util_m2': m.m2_util,
     'programa.parque_m2': m.area_parque_m2,
     'gasto_vertical': m.gasto_vertical,
+    'transformacion.indice': m.transf.indice,
+    'transformacion.techos_frac': m.transf.techos,
+    'transformacion.fachadas_frac': m.transf.fachadas,
+    'transformacion.gvi_proxy': m.transf.gvi,
+    'transformacion.tipologias': m.transf.tipologias,
   };
 }
 
@@ -335,6 +357,7 @@ export const DEF_OBJETIVOS: Record<IdObjetivo, DefObjetivo> = {
   biodiversidad: { metrica: 'biodiversidad.shannon', escalaMin: 0, escalaFija: Math.log(8) },
   acceso: { metrica: 'acceso.demanda', escalaMin: 1 },
   belleza: { metrica: 'biodiversidad.n_especies', escalaMin: 1 },
+  transformacion: { metrica: 'transformacion.indice', escalaMin: 0, escalaFija: 1 },
   costo: { metrica: 'costo.capex_uf', escalaMin: 0, escalaFija: 1e5 },
   superficie: { metrica: 'superficie.util_m2', escalaMin: 1 },
 };
@@ -351,6 +374,7 @@ export function aptitud(m: MetricasSustituto, objs: Objetivo[], N: Normalizacion
 const MONOTONAS = ['costo.capex_uf', 'agua.riego_verano_m3', 'carbono.incorporado_t'];
 export interface Reparado { g: Genoma; m: Metricas; mp: MetricasSustituto; ok: boolean; motivo?: string }
 
+const clonConPrep = (g: Genoma) => { const h = clon(g); const prev = prepDin.get(g); if (prev) prepDin.set(h, prev); return h; };
 function escalar(g: Genoma, k: number): Genoma {
   const h = clon(g); const prev = prepDin.get(g); if (prev) prepDin.set(h, prev);
   h.techo.forEach(x => (x.f = Math.min(1, x.f * k))); h.fachada.forEach(x => (x.f = Math.min(1, x.f * k)));
@@ -409,6 +433,14 @@ export function reparar(g: Genoma, p: Prep, R: RestriccionesNeteo, C: Coef, refs
       h = escalar(h, Math.max(0, objetivo - f) / (v - f)); m = evaluar(h, p, C); mp = plano(m);
     }
   }
+  // balance de agua (agua.neta_m3 ≥ v): las fachadas riegan sin retener lluvia, así que se recortan primero (por fachada, en proporción)
+  for (const x of R.restricciones) {
+    if (!('metrica' in x) || x.metrica !== 'agua.neta_m3') continue; const c = cota(x, refs); if (!c || !(mp['agua.neta_m3'] < c.lo)) continue;
+    const riegoF = FACHADAS.slice(1).reduce((sum, f) => sum + (m.areas[f] ?? 0) * (C.fachadas[f]?.riego_m3_m2_anio ?? 0), 0);
+    const falta = c.lo - mp['agua.neta_m3'];
+    const kf = riegoF > 0 ? Math.max(0, 1 - falta / riegoF) * 0.999 : 0;
+    h = clonConPrep(h); h.fachada.forEach(f => (f.f *= kf)); m = evaluar(h, p, C); mp = plano(m);
+  }
   const vi = violaciones(mp, R, refs, 1e-3);
   if (vi.length) return { g: h, m, mp, ok: false, motivo: `${(vi[0].restriccion as any).metrica} = ${Math.round(vi[0].valor)} fuera de ${vi[0].limite}` };
   return { g: h, m, mp, ok: true };
@@ -457,15 +489,33 @@ export function crearCorrida(p: Prep, R: RestriccionesNeteo, C: Coef, opts: Opts
   const N: Normalizacion = { base: refs.base, escalas };
   const archivo = new Map<string, Elite>(); let evals = 0, descartadas = 0, iterHechas = 0;
   const motivos = new Map<string, number>();
-  const intentar = (g0: Genoma) => {
+  const intentar = (g0: Genoma): Elite | undefined => {
     const rep = reparar(g0, p, R, C, refs, opts.escena); evals++;
-    if (!rep.ok) { descartadas++; const k = rep.motivo ?? '?'; motivos.set(k, (motivos.get(k) ?? 0) + 1); return; }
+    if (!rep.ok) { descartadas++; const k = rep.motivo ?? '?'; motivos.set(k, (motivos.get(k) ?? 0) + 1); return undefined; }
     const fit = aptitud(rep.mp, objs, N);
     const c: [number, number] = [Math.min(nb - 1, Math.floor((descCalle ? rep.m.gasto_calle : rep.m.gasto_vertical) * nb)), Math.min(nb - 1, Math.floor((rep.m.shannon_habitats / Hmax) * nb))];
     const k = c.join(','); const prev = archivo.get(k);
-    if (!prev || fit > prev.fit) archivo.set(k, { g: rep.g, m: rep.m, mp: rep.mp, fit, celda: c });
+    const el: Elite = { g: rep.g, m: rep.m, mp: rep.mp, fit, celda: c };
+    if (!prev || fit > prev.fit) archivo.set(k, el);
+    return el;
   };
+  const transformadoras: Elite[] = [];   // semillas de envolvente completa ya reparadas: candidatas a "la que más transforma"
   for (const s of opts.semillas ?? []) intentar(s);
+  if (objs.some(o => o.id === 'transformacion')) {   // semillas "transformadoras": techos verdes/biosolares en todos los aptos, fachadas completas
+    for (const [tt, ff] of [['techo_verde_nativo', 'enredadera_cables'], ['biosolar', 'brise_jardinera'], ['techo_verde_nativo', 'brise_jardinera']] as const) {
+      const g = genomaVacio(p);
+      p.edificios.forEach((e, i) => { g.techo[i] = { t: TECHOS.indexOf(e.aptoVerde ? tt : 'solar_pv'), f: 1 }; g.fachada[i] = { t: FACHADAS.indexOf(i % 3 === 0 ? 'enredadera_cables' : ff), f: 1 }; });
+      g.suelo = [0.3, 0.25, 0.15, 0.3]; g.calle = { arboles: 1, permeable: 0.6 }; const e1 = intentar(g); if (e1) transformadoras.push(e1);
+    }
+    // y una "solo envolvente": techo verde en todos los aptos y trepadoras en todas las fachadas a la calle (lo más barato por m²)
+    const g = genomaVacio(p);
+    p.edificios.forEach((e, i) => { g.techo[i] = { t: TECHOS.indexOf(e.aptoVerde ? 'techo_verde_nativo' : e.aptoPV ? 'solar_pv' : 'ninguno'), f: 1 }; g.fachada[i] = { t: FACHADAS.indexOf('enredadera_cables'), f: 1 }; });
+    { const e1 = intentar(g); if (e1) transformadoras.push(e1); }
+    // la misma con jardines de lluvia que reciben las bajadas de techo (retienen la lluvia que luego riega las fachadas)
+    const g2 = clon(g); g2.suelo = [0, 0.3, 0, 0.1]; { const e2 = intentar(g2); if (e2) transformadoras.push(e2); }
+    const g3 = clon(g2); g3.calle = { arboles: 0.6, permeable: 0.3 }; { const e3 = intentar(g3); if (e3) transformadoras.push(e3); }
+    const g4 = clon(g2); g4.fachada.forEach((x, i) => { if (i % 4 === 0) x.t = FACHADAS.indexOf('brise_jardinera'); }); { const e4 = intentar(g4); if (e4) transformadoras.push(e4); }
+  }
   if (A && descCalle) {   // semilla greedy por paquetes (demanda / costo marginal), sola y combinada con las semillas dadas
     const capHi = Math.min(...R.restricciones.map(x => ('metrica' in x && x.metrica === 'costo.capex_uf' ? cota(x, refs)?.hi ?? Infinity : Infinity)));
     const bits = greedyPaquetes(A, Number.isFinite(capHi) ? capHi * 0.999 : Infinity);
@@ -507,7 +557,7 @@ export function crearCorrida(p: Prep, R: RestriccionesNeteo, C: Coef, opts: Opts
       const sc = new Map(elites.map(e => [e, puntajes(e.mp, ejes, N)]));
       const dom = (x: number[], y: number[]) => x.every((v, i) => v >= y[i]) && x.some((v, i) => v > y[i]);
       const pareto = elites.filter(e => !elites.some(o => o !== e && dom(sc.get(o)!, sc.get(e)!)));
-      return { elites, pareto, evals, descartadas, refs, N, historial, ejes };
+      return { elites, pareto, evals, descartadas, refs, N, historial, ejes, transformadoras };
     },
   };
 }
@@ -531,6 +581,11 @@ export function elegirFinalistas(res: ReturnType<ReturnType<typeof crearCorrida>
   const mejorEn = (cand: Elite[], f: (e: Elite) => number) => [...cand].sort((a, b) => f(b) - f(a) || b.fit - a.fit)[0];
   pone('mas_vertical', 'La vertical (fachadas)', mejorEn(elites.filter(e => e.fit >= elites[0].fit * 0.6), e => e.m.gasto_vertical));
   pone('mas_diversa', 'La más diversa', mejorEn(elites.filter(e => e.fit >= elites[0].fit * 0.6), e => e.m.shannon_habitats));
+  // la que más transforma: más del 50 % de techos aptos y de fachadas a la calle cambian (si alguna élite lo logra)
+  const cobertura = (e: Elite) => Math.min(e.m.transf.techos, e.m.transf.fachadas);
+  const candT = [...elites, ...(res.transformadoras ?? [])]; const sobre = candT.filter(e => cobertura(e) > 0.5);
+  const transformadora = sobre.length ? [...sobre].sort((a, b) => b.fit - a.fit)[0] : mejorEn(candT, e => Math.min(e.m.transf.techos, e.m.transf.fachadas) + 0.01 * e.m.transf.indice);
+  if (transformadora && Math.min(transformadora.m.transf.techos, transformadora.m.transf.fachadas) > 0.3) { const ya = out.findIndex(o => o.e === transformadora); if (ya >= 0) out[ya].etiqueta += ' · la que más transforma'; else if (out.length < max) out.push({ nombre: 'transformadora', etiqueta: 'La que más transforma', e: transformadora }); else out[out.length - 1] = { nombre: 'transformadora', etiqueta: 'La que más transforma', e: transformadora }; }
   pone('mas_horizontal', 'La de suelo y techos', mejorEn(elites.filter(e => e.fit >= elites[0].fit * 0.6), e => -e.m.gasto_vertical));
   ejes.forEach((o, i) => pone(`pareto_${o.id}`, `La mejor en ${o.id}`, mejorEn(pareto, e => puntajes(e.mp, [o], res.N)[0] + 0 * i)));
   return out;

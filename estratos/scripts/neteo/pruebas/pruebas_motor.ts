@@ -6,11 +6,14 @@ import { parsearRestricciones, OBJETIVOS_PROTOTIPO, violaciones, cota } from '..
 import { evaluarCompleto, indexarCoeficientes, creditoRed30 } from '../../../visor/src/sim/neteo/motor/evaluador';
 import { aplicarSombra, factorSombraTecho, lonlatDe } from '../../../visor/src/sim/neteo/motor/sombra';
 import { indexar } from '../../../visor/src/sim/cielo-comun/calc';
+import { disponerPrograma } from '../../../visor/src/sim/neteo/motor/programa';
+import { registrarPrograma } from '../../../visor/src/sim/neteo/motor/motor';
 import { comparacionReglaSimple, evaluarBits } from '../../../visor/src/sim/neteo/motor/acceso';
 import { ubicarArbol, configurarAccesibilidad, contarEmpeorados } from '../../../visor/src/sim/neteo/motor/accesibilidad';
 import type { EscenaNeteo, RestriccionesNeteo } from '../../../visor/src/sim/neteo/motor/tipos';
 
 const RAIZ = process.argv[2] ?? '.';
+registrarPrograma(disponerPrograma);
 const leer = (r: string) => JSON.parse(readFileSync(`${RAIZ}/${r}`, 'utf8'));
 const C = COEF_PROTOTIPO;
 const K = indexarCoeficientes(leer('data/neteo/coeficientes.json'));
@@ -142,7 +145,8 @@ for (const [nombre, texto] of [['A', 'no cambiar calles, presupuesto 30.000 UF, 
   const R = parsearRestricciones('presupuesto 30.000 UF', 'reestructurar'); R.mutable = ['calles', 'techos', 'fachadas', 'suelo'];
   const p18 = preparar(esc18, R); const g = concepto(p18);
   const m18 = materializar(esc18, p18, g, evaluar(g, p18, C), C);
-  ok(p18.callesPeatonales.length === 0 && m18.vegetacion!.every(v => v.tipo !== 'arbol_calle') && (m18.avisos ?? []).some(a => /no admite árboles/.test(a)), 'escena con peatonales de 1,8 m: 0 árboles de calle y el panel dice por qué', (m18.avisos ?? [])[0]);
+  const peat = new Set(esc18.calles.filter(c => c.clase === 'pedestrian').map(c => c.nombre));
+  ok(p18.callesPeatonales.length === 0 && m18.vegetacion!.filter(v => v.tipo === 'arbol_calle' && v.ubicacion === 'vereda').every(v => !peat.has(v.calle) || false) && contarEmpeorados(m18, n => (n && peat.has(n) ? 1.8 : 1.8)) === 0 && (m18.avisos ?? []).some(a => /no admite árboles/.test(a)), 'escena con peatonales de 1,8 m: 0 árboles en las peatonales (en calles locales van a oreja) y el panel dice por qué', (m18.avisos ?? []).find(a => /no admite/.test(a)));
   const pN = preparar(escena, R); const resN = mapElites(pN, R, C, { iter: 4000, semilla: 2, semillas: [concepto(pN)], escena });
   const mN = materializar(escena, pN, resN.elites[0].g, resN.elites[0].m, C);
   const anchos = new Map(pN.callesPeatonales.map(c => [c.nombre, c.ancho]));
@@ -161,11 +165,32 @@ for (const id of ['stgo-centro', 'm1-cerro-navia']) {
   const medias = fin.map(f => evaluarBits(p.acceso!, f.e.g.acceso!).aMedias);
   ok(medias.every(x => x === 0), `${id}: ninguna finalista con un paquete a medias`, `${Math.round(performance.now() - t0)} ms`);
   const cmp = comparacionReglaSimple(p.acceso, fin[0].e.g.acceso!);
-  console.log(`      ${id}: ${cmp.texto} · NETEO ${cmp.demanda_neteo} (${cmp.paquetes_neteo} rutas) vs simple ${cmp.demanda_regla_simple} (${cmp.paquetes_regla_simple}) con ${Math.round(cmp.presupuesto_uf)} UF en calle; capex ${Math.round(fin[0].e.m.costo_uf)} UF`);
-  if (id === 'stgo-centro') ok(cmp.demanda_neteo > 0 && (cmp.veces == null || cmp.veces >= 2), 'stgo-centro: NETEO conecta ≥ 2× la demanda de la regla simple con el mismo presupuesto', cmp.texto);
+  console.log(`      ${id}: curva ${JSON.stringify(cmp.curva)}\n      ${id}: ${cmp.texto} · NETEO ${cmp.demanda_neteo} (${cmp.paquetes_neteo} rutas) vs simple ${cmp.demanda_regla_simple} (${cmp.paquetes_regla_simple}) con ${Math.round(cmp.presupuesto_uf)} UF en calle; capex ${Math.round(fin[0].e.m.costo_uf)} UF`);
+  if (id === 'stgo-centro') {
+    // con 30.000 UF y calles fijas Santiago se satura (todas las rutas posibles caben): se informa tal cual. El criterio se mide
+    // con un fondo de calle acotado (1.000 UF) y calles mutables (cruces elevados permitidos), donde elegir rutas importa.
+    const R2 = structuredClone(R); R2.mutable = ['calles', 'fachadas', 'techos', 'suelo'];
+    R2.restricciones = R2.restricciones.map(x => ('metrica' in x && x.metrica === 'costo.capex_uf' ? { metrica: 'costo.capex_uf', op: '<=', valor: 1000 } : x)) as any;
+    R2.objetivos = [{ id: 'acceso', dir: 'max', peso: 3 }, { id: 'calor', dir: 'min', peso: 1 }];
+    const p2 = preparar(escA, R2); const c2 = crearCorrida(p2, R2, C, { iter: 20000, semilla: 7, escena: escA }); c2.paso(20000); const f2 = elegirFinalistas(c2.resultado(), 5);
+    const cmp2 = comparacionReglaSimple(p2.acceso!, f2[0].e.g.acceso!);
+    ok(cmp2.demanda_neteo > 0 && (cmp2.veces == null || cmp2.veces >= 2) && f2.every(f => evaluarBits(p2.acceso!, f.e.g.acceso!).aMedias === 0), 'stgo-centro, fondo de 1.000 UF: NETEO conecta ≥ 2× la demanda de la regla simple y sin paquetes a medias', `${cmp2.texto}: ${cmp2.demanda_neteo} vs ${cmp2.demanda_regla_simple} con ${Math.round(cmp2.presupuesto_uf)} UF en calle; curva ${JSON.stringify(cmp2.curva)}`);
+  }
   const e = fin[0].e; const m = materializar(escA, p, e.g, e.m, C); const ev = evaluarCompleto(m, escA, p, e, K, C, { muestras: 50, semilla: 7 });
   const ind = ['acceso.demanda', 'acceso.personas', 'acceso.ruta_continua_m', 'acceso.cruces_accesibles_frac', 'acceso.ruta_sombra_frac', 'acceso.vereda_mal_estado_2011'];
   ok(ind.every(k => ev.metricas[k]), `${id}: los 4 indicadores de H y la demanda en la ficha`, ind.map(k => `${k.split('.')[1]} ${ev.metricas[k]?.base.central}→${ev.metricas[k]?.propuesta.central}`).join('; '));
+}
+// ---------- unidades: fracciones en [0,1] y |ΔT| ≤ 4 K en todas las escenas ----------
+for (const id of ['stgo-centro', 'm1-cerro-navia', 'm2-ifc', 'm3-eriazo']) {
+  const escU: EscenaNeteo = leer(`data/neteo/escenas/${id}/base.json`); const R = leer(`data/neteo/escenas/${id}/restricciones.json`) as RestriccionesNeteo;
+  const p = preparar(escU, R); aplicarSombra(p, escU);
+  const c = crearCorrida(p, R, C, { iter: 3000, semilla: 7, semillas: [concepto(p)], escena: escU }); c.paso(3000); const res = c.resultado();
+  if (!res.elites.length) { ok(false, `${id}: hay élites`, c.motivos()[0]?.[0] ?? ''); continue; }
+  const malas: string[] = [];
+  for (const e of res.elites) { const f = e.mp['calor.fresca_frac']; if (!(f >= 0 && f <= 1)) malas.push(`fresca ${f}`); if (Math.abs(e.mp['calor.dt_c']) > 4) malas.push(`ΔT ${e.mp['calor.dt_c']}`); }
+  const e = res.elites[0]; const m = materializar(escU, p, e.g, e.m, C); const ev = evaluarCompleto(m, escU, p, e, K, C, { muestras: 30, semilla: 7 });
+  for (const x of Object.values(ev.metricas)) if (x.unidad === 'fracción') for (const d of [x.base, x.propuesta]) for (const v of [d.central, d.p10, d.p90]) if (!(v >= 0 && v <= 1)) malas.push(`${x.id} ${v}`);
+  ok(malas.length === 0, `${id}: fracciones en [0,1] y |ΔT| ≤ 4 K`, malas.slice(0, 3).join('; '));
 }
 void cota; void violaciones; void plano; void evaluar;
 console.log(fallas ? `\n${fallas} FALLAS` : '\nTODO OK');

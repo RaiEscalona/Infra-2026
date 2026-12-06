@@ -5,7 +5,7 @@
 import './estilos.css';
 import type { ModuloSim, Contexto, Seleccion, Lectura } from '../contrato';
 import { MUTABLE_POR_MODO, type DelWorker, type AlWorker, type EscenaNeteo, type ModoNeteo, type RestriccionesNeteo, type Restriccion, type PiezaPrograma } from './motor/tipos';
-import { render, pintarAvance, type EstadoNeteo, type InfoEscena, type Acciones, type Vista } from './panel';
+import { render, renderParte, pintarAvance, type EstadoNeteo, type InfoEscena, type Acciones, type Vista, type Parte } from './panel';
 import { deMotor, dePrototipo, METR, type FinVista, type TablaCoef, type Coef } from './ficha';
 import { montarCobertura, quitarCobertura } from './cobertura';
 import { activarPorque, habilitarPorque } from './porque';
@@ -32,7 +32,7 @@ const ESCENAS: Record<ModoNeteo, DefEscena> = {
     id: 'm2-ifc', dir: 'neteo/escenas/m2-ifc', nombre: 'Proyecto IFC', lugar: 'IFC de muestra en un predio residencial de Cerro Navia',
     centro: [-70.7372, -33.4205], zoom: 17.8, pitch: 62, bearing: 20,
     respaldoUrl: 'neteo/escena_resultado_A.json', respaldoBase: 'neteo/escena_base_13101021005024.json',
-    texto: 'm² útiles al menos los del proyecto, presupuesto adicional hasta 8.000 UF, cumplir normativa y accesibilidad',
+    texto: 'm² útiles al menos los del proyecto, presupuesto adicional hasta 1.500 UF, cumplir normativa y accesibilidad',
   },
   armar: {
     id: 'm3-eriazo', dir: 'neteo/escenas/m3-eriazo', nombre: 'Sitio eriazo', lugar: 'Colina · 10,7 ha en zona que permite vivienda',
@@ -42,17 +42,29 @@ const ESCENAS: Record<ModoNeteo, DefEscena> = {
   },
 };
 
+/** Encargos de demostración por modo: cada uno trae sus restricciones*.json y su resultado*.json precalculado (guion R3/R8). */
+interface DefEncargo { id: string; n: string; sufijo?: string; dir?: string; nombre?: string; lugar?: string }
+const ENCARGOS: Record<ModoNeteo, DefEncargo[]> = {
+  reestructurar: [{ id: '', n: 'Solo fachadas y techos' }, { id: 'calle_vivible', n: 'Calle vivible', sufijo: '_calle_vivible' }, { id: 'ambiciosa', n: 'Ambiciosa ×10', sufijo: '_ambiciosa' }],
+  optimizar: [],
+  armar: [{ id: '', n: 'Colina' }, { id: 'pudahuel', n: 'Ver caso de rechazo (Pudahuel)', dir: 'neteo/escenas/m3-eriazo-pudahuel', nombre: 'Eriazo de Pudahuel', lugar: '48 ha en zona L del PRC (no permite vivienda)' }],
+};
+const encargoDef = () => ENCARGOS[S.modo].find((e) => e.id === S.encargo) ?? { id: '', n: '' };
+/** Grabaciones de la asamblea (agente I) por encargo del modo 1. */
+const GRAB: Record<string, string> = { '': 'sim/asamblea/web/grabaciones/neteo_m1.json', calle_vivible: 'sim/asamblea/web/grabaciones/neteo_m1_vivible.json' };
+const ASAMBLEA = import.meta.glob('./asamblea.ts') as Record<string, () => Promise<any>>;
+
 /** Restricciones por defecto de cada modo (DISENO §2b). `mutable` sale de MUTABLE_POR_MODO del motor. */
 function presetR(modo: ModoNeteo, texto: string): RestriccionesNeteo {
   const reglas: Restriccion[] = [{ regla: 'normativa' }, { regla: 'accesibilidad_oguc_2_2_8' }, { regla: 'no_empeorar_acceso' }];
   const base = { version: 'neteo-restricciones/0.2' as const, modo, mutable: [...MUTABLE_POR_MODO[modo]], texto_original: texto, notas: [] as string[] };
-  if (modo === 'reestructurar') return { ...base, mutable: ['fachadas', 'techos'],
+  if (modo === 'reestructurar') return { ...base, mutable: ['fachadas', 'techos', 'suelo'],
     referencias: { base: { tipo: 'linea_base' }, X: { tipo: 'escena', id: 'repavimentacion_convencional' } },
     restricciones: [{ metrica: 'costo.capex_uf', op: '==', relativo_a: 'X', factor: 1, tol: 0.02, nota: 'mismo presupuesto que repavimentar las veredas igual que antes (acera SERVIU 1,0089 UF/m²)' }, ...reglas, { regla: 'solo_nativas' }],
     objetivos: [{ id: 'calor', dir: 'min', peso: 3 }, { id: 'acceso', dir: 'max', peso: 2 }] };
   if (modo === 'optimizar') return { ...base,
     referencias: { base: { tipo: 'linea_base' } },
-    restricciones: [{ metrica: 'superficie.util_m2', op: '>=', relativo_a: 'base', factor: 1 }, { metrica: 'costo.capex_uf', op: '<=', valor: 8000 }, ...reglas],
+    restricciones: [{ metrica: 'superficie.util_m2', op: '>=', relativo_a: 'base', factor: 1 }, { metrica: 'costo.capex_uf', op: '<=', valor: 1500 }, ...reglas],
     objetivos: [{ id: 'carbono_neto_30a', dir: 'min', peso: 2 }, { id: 'calor', dir: 'min', peso: 1 }] };
   return { ...base,
     restricciones: [...reglas, { regla: 'solo_nativas' }],
@@ -73,6 +85,12 @@ function interpretarLocal(texto: string, modo: ModoNeteo, prev: RestriccionesNet
   else { const m = /presupuesto(?: adicional)?(?: de| hasta| <=| ≤| maximo)?\s*([\d.,]+)\s*(mil)?\s*uf/.exec(t); if (m) { R.restricciones.unshift({ metrica: 'costo.capex_uf', op: '<=', valor: num(m[1]) * (m[2] ? 1000 : 1) }); usados.push('presupuesto'); } }
   const ag = /agua\s*(?:<|≤|menor a|hasta)\s*([\d.,]+)\s*m3/.exec(t); if (ag) R.restricciones.push({ metrica: 'agua.riego_verano_m3', op: '<=', valor: num(ag[1]) });
   if (/m(2|²) (utiles )?(al menos|minimo|>=|≥).{0,20}(proyecto|base)|m(2|²) utiles al menos/.test(t)) R.restricciones.unshift({ metrica: 'superficie.util_m2', op: '>=', relativo_a: 'base', factor: 1 });
+  // "calle vivible": la frase pide la ruta accesible o arreglar veredas (no basta con nombrar "repavimentar las veredas")
+  if (/ruta accesible|calle vivible|(arreglar|reparar|primero) (las )?veredas|veredas? (firmes|parejas|accesibles)/.test(t)) {
+    if (!R.restricciones.some((r) => 'regla' in r && r.regla === 'ruta_accesible')) R.restricciones.push({ regla: 'ruta_accesible', params: { origen: 'escena' } });
+    if (!/(sin|no) (tocar|cambiar|modificar) (las )?calles/.test(t)) R.mutable = [...new Set(['calles' as const, ...R.mutable])];
+    usados.push('ruta accesible');
+  }
   if (/nativas/.test(t) && !R.restricciones.some((r) => 'regla' in r && r.regla === 'solo_nativas')) R.restricciones.push({ regla: 'solo_nativas' });
   const prog: PiezaPrograma[] = [];
   const ca = /(\d+)\s*casas?(?: de)?(?:\s*(\d+)\s*pisos?)?(?:\s*y)?(?:\s*(\d+)\s*m(?:2|²))?/.exec(t);
@@ -95,7 +113,7 @@ let activo = false;
 const S: EstadoNeteo = {
   modo: 'reestructurar', vista: 'encargo', texto: ESCENAS.reestructurar.texto, R: presetR('reestructurar', ESCENAS.reestructurar.texto), sinInterpretar: [],
   escena: ESCENAS.reestructurar, motor: 'cargando', corrida: null, fins: [], elegida: 0, avisos: [], descartadas: 0, variante: 'A',
-  coef: null, escenaRes: null, base: null,
+  coef: null, escenaRes: null, base: null, encargo: '', encargos: ENCARGOS.reestructurar.map(({ id, n }) => ({ id, n })), lineaBase: null,
 };
 const datos: Partial<Record<ModoNeteo, { base: EscenaNeteo | null; resultado: any; restricciones: any; lineaBase: any; respaldo: boolean }>> = {};
 let worker: Worker | null = null;
@@ -103,10 +121,13 @@ let workerListo: Promise<boolean> | null = null;
 let corridaId = '';
 let pedidoParse = '';
 let capa: any = null;
+let netearPendiente = false;   // D: tras apretar Netear la capa queda en el DESPUÉS, anima y encuadra en aérea (una vez)
 let reproduccion = 0;
 
 const getJSON = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-const repintar = () => { if (root) render(root, S, acciones); };
+const montados = new Map<HTMLElement, Parte>();
+const repintar = () => { if (root) render(root, S, acciones); for (const [el, p] of montados) if (el.isConnected) renderParte(el, p, S, acciones); else montados.delete(el); };
+const pintarVivo = () => { pintarVivo(); for (const [el, p] of montados) if (p === 'alternativas') pintarAvance(el, S); };
 /** Lleva el scroll del panel lateral al inicio de NETEO (no mueve la cámara). */
 const alPanel = () => root?.scrollIntoView({ block: 'start', behavior: reducido() ? 'auto' : 'smooth' });
 
@@ -114,8 +135,9 @@ const alPanel = () => root?.scrollIntoView({ block: 'start', behavior: reducido(
 async function cargarDatosEscena(modo: ModoNeteo) {
   if (datos[modo]) return datos[modo]!;
   const d = ESCENAS[modo]; const c = ctxG!;
+  const en = ENCARGOS[modo].find((e) => e.id === S.encargo); const dir = en?.dir ?? d.dir; const suf = en?.sufijo ?? '';
   const [base, resultado, restr, lb] = await Promise.all([
-    getJSON(c.data(`${d.dir}/base.json`)), getJSON(c.data(`${d.dir}/resultado.json`)), getJSON(c.data(`${d.dir}/restricciones.json`)), getJSON(c.data(`${d.dir}/linea_base.json`)),
+    getJSON(c.data(`${dir}/base.json`)), getJSON(c.data(`${dir}/resultado${suf}.json`)), getJSON(c.data(`${dir}/restricciones${suf}.json`)), getJSON(c.data(`${dir}/linea_base.json`)),
   ]);
   const respaldo = !base || !resultado;
   const out = {
@@ -130,7 +152,11 @@ async function aplicarModo(modo: ModoNeteo, conservarTexto = false) {
   S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor; S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined;
   const d = ESCENAS[modo];
   if (!conservarTexto) S.texto = d.texto;
-  S.escena = { ...d };
+  S.encargos = ENCARGOS[modo].map(({ id, n }) => ({ id, n }));
+  if (!ENCARGOS[modo].some((e) => e.id === S.encargo)) S.encargo = '';
+  const en = encargoDef();
+  S.escena = { ...d, ...(en.nombre ? { nombre: en.nombre } : {}), ...(en.lugar ? { lugar: en.lugar } : {}) };
+  S.asamblea = undefined;
   S.R = presetR(modo, S.texto);
   repintar();
   const D = await cargarDatosEscena(modo);
@@ -140,14 +166,27 @@ async function aplicarModo(modo: ModoNeteo, conservarTexto = false) {
   S.escena = { ...S.escena, X: typeof X === 'number' ? X : null,
     respaldo: D.respaldo ? 'Escena del modo aún sin precalcular: se usa la manzana de Santiago centro (prototipo) como respaldo.' : undefined,
     normaAviso: avisoNorma(D.base) };
-  S.base = D.base;
+  S.base = D.base; S.lineaBase = D.lineaBase ?? null;
+  cargarAsamblea(modo);
   const ll = D.base?.origen?.lonlat; if (ll && !D.respaldo) S.escena.centro = ll;
   repintar();
   if (D.base) cargarEnMotor(D.base);
 }
+async function cargarAsamblea(modo: ModoNeteo) {
+  const ruta = modo === 'reestructurar' ? GRAB[S.encargo] : undefined;
+  const carga = ASAMBLEA['./asamblea.ts'];
+  if (!ruta || !carga || !ctxG) return;
+  try {
+    const m = await carga(); const enc = S.encargo;
+    const g = await m.cargarGrabacion(ctxG.data, ruta);
+    if (S.modo !== modo || S.encargo !== enc || !g) return;
+    S.asamblea = m.panelHTML(m.resultadoDeGrabacion(g)); if (S.vista === 'detalle') repintar();
+  } catch (e) { console.warn('[neteo] asamblea', ruta, e); }
+}
 function avisoNorma(b: EscenaNeteo | null): string | undefined {
-  const n = b?.parcelas?.[0]?.normativa; if (!n) return undefined;
-  if (n.usos_prohibidos?.some((u) => /residencial|vivienda/i.test(u))) return `La zona ${n.zona ?? ''} del PRC no permite vivienda: el motor rechazará las casas y lo dirá.`;
+  const n: any = b?.parcelas?.[0]?.normativa; if (!n) return undefined;
+  if (n.residencial_permitido === false) return `La zona ${n.zona ?? ''} del PRC no permite vivienda: el motor rechazará las casas y lo dirá.`;
+  if (n.usos_prohibidos?.some((u: string) => /residencial|vivienda/i.test(u))) return `La zona ${n.zona ?? ''} del PRC no permite vivienda: el motor rechazará las casas y lo dirá.`;
   return undefined;
 }
 
@@ -186,7 +225,7 @@ function alMensaje(m: DelWorker) {
     case 'avance':
       if (m.idCorrida !== corridaId || !S.corrida) return;
       Object.assign(S.corrida, { evals: m.evals, celdas: m.celdas, mejor: m.mejor, mapa: m.mapa, ms: m.ms });
-      if (root) pintarAvance(root, S);
+      pintarVivo();
       break;
     case 'finalistas': {
       if (m.idCorrida !== corridaId || !S.corrida) return;
@@ -212,6 +251,7 @@ function alMensaje(m: DelWorker) {
 
 // ---------------------------------------------------------------- NETEAR
 function netear() {
+  netearPendiente = true;
   S.vista = 'alternativas'; S.fins = []; S.avisos = []; S.descartadas = 0; S.escenaRes = null;
   corridaId = `c${Date.now().toString(36)}`;
   if (worker && S.motor === 'listo') {
@@ -247,7 +287,7 @@ function repetirPrecalculado() {
       const n = Math.ceil(u * mapa.length);
       Object.assign(S.corrida, h ? { evals: h.evals, celdas: h.celdas, mejor: h.mejor } : { evals: Math.round(u * (total ?? 0)), celdas: n });
       S.corrida.mapa = mapa.slice(0, n);
-      if (root) pintarAvance(root, S);
+      pintarVivo();
     }
     if (u < 1) { reproduccion = requestAnimationFrame(paso); return; }
     S.corrida.evals = total ?? S.corrida.evals; S.corrida.celdas = nuevo ? mapa.length : res?.optimizacion?.celdas_llenas ?? S.corrida.celdas;
@@ -271,6 +311,13 @@ async function mostrarEnMapa(escena: EscenaNeteo, buffers: any) {
     if (capa && typeof capa.actualizar === 'function') capa.actualizar(escena, buffers);
     else { capa?.quitar?.(); capa = await montar(ctxG.map, escena, { buffers, variante: S.variante, reducido: reducido(), base: S.base }); }
     capa?.ponerVariante?.(S.variante);
+    if (netearPendiente && capa) {
+      netearPendiente = false;
+      // el "después" queda fijo en el selector global A/B (notifica a todos los módulos y a esta capa)
+      const bB = document.querySelector<HTMLButtonElement>('#g-ab button[data-v="B"]');
+      if (ctxG.escenario().variante !== 'B') { if (bB) bB.click(); else { ctxG.escenario().variante = 'B'; S.variante = 'B'; capa.ponerVariante?.('B'); } }
+      capa.reproducir?.(); capa.encuadreAereo?.({ animar: !reducido() });   // única vez que la cámara se mueve sola: la pidió Netear
+    }
     if (reducido()) capa?.saltar?.();
   } catch (e) { console.warn('[neteo] capa3d', e); }
   if (S.R.objetivos.some((o) => o.id === 'acceso')) montarCobertura(ctxG.map, escena, ctxG.data); else quitarCobertura(ctxG.map);
@@ -280,11 +327,12 @@ async function mostrarEnMapa(escena: EscenaNeteo, buffers: any) {
 // ---------------------------------------------------------------- acciones del panel
 const selDeEscena = (): Seleccion => ({ tipo: 'zona', punto: S.escena.centro, neteo: { modo: S.modo, escenaUrl: ctxG?.data(`${ESCENAS[S.modo].dir}/base.json`) } });
 const acciones: Acciones = {
-  modo: (m) => { if (m !== S.modo) aplicarModo(m); },
+  modo: (m) => { if (m !== S.modo) { S.encargo = ''; aplicarModo(m); } },
+  encargo: (id) => { if (id === S.encargo) return; S.encargo = id; delete datos[S.modo]; aplicarModo(S.modo); },
   irEscena: () => {
     // única acción que mueve la cámara (regla del visor): la pide el usuario con este botón
     const e = ESCENAS[S.modo];
-    ctxG?.map.flyTo({ center: e.centro, zoom: e.zoom, pitch: e.pitch, bearing: e.bearing, duration: 1800, essential: true });
+    ctxG?.map.flyTo({ center: S.escena.centro ?? e.centro, zoom: e.zoom, pitch: e.pitch, bearing: e.bearing, duration: 1800, essential: true });
     Promise.resolve((window as any).__visor?.sims?.sondear?.(selDeEscena())).then(alPanel);
   },
   netear,
@@ -406,5 +454,12 @@ const modulo: ModuloSim = {
     return f(ctx, sel, { escena: S.escenaRes, base: S.base, variante: S.variante, reducido: reducido(), alternativa: S.fins[S.elegida]?.etiqueta });
   },
 };
-(window as any).__neteo = { S, acciones, netear, aplicarModo };
+/** Piezas montables por paso para el stepper de U (main/shell): devuelven una función para desmontar. */
+function montar(el: HTMLElement, parte: Parte) { montados.set(el, parte); renderParte(el, parte, S, acciones); return () => { montados.delete(el); }; }
+export const montarEncargo = (el: HTMLElement) => montar(el, 'encargo');
+export const montarAlternativas = (el: HTMLElement) => montar(el, 'alternativas');
+export const montarFicha = (el: HTMLElement) => montar(el, 'ficha');
+export const montarLineaBase = (el: HTMLElement) => montar(el, 'lineaBase');
+export const neteoAcciones = acciones;
+(window as any).__neteo = { S, acciones, netear, aplicarModo, montarEncargo, montarAlternativas, montarFicha, montarLineaBase };
 export default modulo;

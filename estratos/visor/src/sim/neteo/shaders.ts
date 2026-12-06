@@ -4,8 +4,11 @@
 // Así una animación de 16 s no toca buffers por cuadro: solo cambia un float.
 
 /** Uniformes compartidos por todos los materiales de un mismo constructor (se pasan por referencia). */
-export interface UniformesAnim { uT: { value: number }; uMostrar: { value: number }; uRealce: { value: number } }
-export const uniformesAnim = (): UniformesAnim => ({ uT: { value: 1e4 }, uMostrar: { value: 1 }, uRealce: { value: 0 } });
+/** uDiv: divisor antes|después en espacio de pantalla (0..1 desde la izquierda; < 0 = apagado); uAncho: ancho del búfer en px. */
+export interface UniformesAnim { uT: { value: number }; uMostrar: { value: number }; uRealce: { value: number }; uDiv: { value: number }; uAncho: { value: number } }
+export const uniformesAnim = (): UniformesAnim => ({ uT: { value: 1e4 }, uMostrar: { value: 1 }, uRealce: { value: 0 }, uDiv: { value: -1 }, uAncho: { value: 1 } });
+/** GLSL: ¿este fragmento cae en el lado "antes" del divisor? */
+export const GLSL_DIV = 'uniform float uDiv; uniform float uAncho;\nbool ladoAntes() { return uDiv >= 0.0 && gl_FragCoord.x < uDiv * uAncho; }';
 /** Color del realce de lo nuevo (lila NETEO). */
 export const LILA = [0.62, 0.52, 1.0];
 
@@ -45,7 +48,7 @@ export interface OpcionesParche {
 export function parchear(mat: any, u: UniformesAnim, op: OpcionesParche): any {
   const extra = { uTronco: { value: op.tronco ?? [0.16, 0.11, 0.07] } };
   mat.onBeforeCompile = (sh: any) => {
-    sh.uniforms.uT = u.uT; sh.uniforms.uMostrar = u.uMostrar; sh.uniforms.uTronco = extra.uTronco; sh.uniforms.uRealce = u.uRealce;
+    sh.uniforms.uT = u.uT; sh.uniforms.uMostrar = u.uMostrar; sh.uniforms.uTronco = extra.uTronco; sh.uniforms.uRealce = u.uRealce; sh.uniforms.uDiv = u.uDiv; sh.uniforms.uAncho = u.uAncho;
     let vs: string = sh.vertexShader;
     vs = vs.replace('#include <common>', `#include <common>
 uniform float uT; uniform float uMostrar; uniform vec3 uTronco; attribute vec2 aNac; varying float vNuevo;
@@ -71,7 +74,8 @@ vColor *= aParte < 0.5 ? uTronco : (aParte < 1.5 ? fol : mix(fol, aFlor.rgb, aFl
     sh.vertexShader = vs;
     // realce de lo nuevo al terminar la animación (lila tenue, desactivable con uRealce = 0)
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uRealce; varying float vNuevo;')
+      .replace('#include <common>', `#include <common>\nuniform float uRealce; varying float vNuevo;\n${GLSL_DIV}`)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vNuevo > 0.5 && ladoAntes()) discard;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(${LILA.join(', ')}) * uRealce * vNuevo * 0.22;`);
     if (op.modo === 'barrido') {
       sh.fragmentShader = sh.fragmentShader
@@ -100,7 +104,7 @@ if (vTipo > 0.5) {   // membrana de techo frío: paños de 1 m con traslapo y su
 export function materialMuro(THREE: any, u: UniformesAnim) {
   return new THREE.ShaderMaterial({
     uniforms: {
-      uT: u.uT, uMostrar: u.uMostrar, uRealce: u.uRealce,
+      uT: u.uT, uMostrar: u.uMostrar, uRealce: u.uRealce, uDiv: u.uDiv, uAncho: u.uAncho,
       uSol: { value: new THREE.Vector3(...SOL) },
       uV1: { value: new THREE.Color('#3f5a32') }, uV2: { value: new THREE.Color('#6f8f4e') }, uV3: { value: new THREE.Color('#9db36a') },
       uFlor: { value: new THREE.Color('#e0662a') }, uFlorA: { value: 0.0 },
@@ -117,10 +121,12 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`,
     fragmentShader: /* glsl */ `
+${GLSL_DIV}
 uniform float uRealce; uniform vec3 uSol; uniform vec3 uV1; uniform vec3 uV2; uniform vec3 uV3; uniform vec3 uFlor; uniform float uFlorA;
 varying vec2 vUV; varying vec4 vMuro; varying float vProg; varying vec3 vN; varying vec3 vP;
 ${GLSL_CRECER}
 void main() {
+  if (ladoAntes()) discard;
   float semilla = vMuro.w;
   vec3 q = vec3(vUV * 1.6, semilla);
   float n = fbm3(q);
@@ -158,7 +164,7 @@ void main() {
  */
 export function materialFantasma(THREE: any, u: UniformesAnim) {
   return new THREE.ShaderMaterial({
-    uniforms: { uT: u.uT, uMostrar: u.uMostrar, uCol: { value: new THREE.Color('#c4b5fd') } },
+    uniforms: { uT: u.uT, uMostrar: u.uMostrar, uDiv: u.uDiv, uAncho: u.uAncho, uCol: { value: new THREE.Color('#c4b5fd') } },
     vertexShader: /* glsl */ `
 uniform float uT; attribute vec2 aUV; attribute vec2 aNac; varying vec2 vUV; varying float vProg; varying vec3 vP;
 ${GLSL_CRECER}
@@ -169,8 +175,14 @@ void main() {
 }`,
     fragmentShader: /* glsl */ `
 uniform vec3 uCol; uniform float uMostrar; varying vec2 vUV; varying float vProg; varying vec3 vP;
+${GLSL_DIV}
 ${GLSL_CRECER}
 void main() {
+  if (ladoAntes() && uMostrar > 0.5) {   // comparador: del lado "antes" se marca en lila lo que va a cambiar
+    vec2 f0 = vUV / vec2(4.0, 3.0); vec2 w0 = fwidth(f0) * 1.2; vec2 g0 = abs(fract(f0 - 0.5) - 0.5) / max(w0, 1e-4);
+    float l0 = 1.0 - min(min(g0.x, g0.y), 1.0);
+    gl_FragColor = vec4(uCol, 0.12 + 0.5 * l0); return;
+  }
   if (vProg <= 0.0 || vProg >= 1.0 || uMostrar < 0.5) discard;
   float d = ruido3(vP * 0.45) * 0.7 + ruido3(vP * 1.7) * 0.3;
   float corte = smoothstep(0.35, 1.0, vProg) * 1.1;

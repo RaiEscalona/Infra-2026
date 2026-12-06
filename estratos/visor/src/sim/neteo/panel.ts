@@ -3,7 +3,7 @@
 import type { CeldaMapa, EscenaNeteo, IdObjetivo, ModoNeteo, Objetivo, Ranura, Restriccion, RestriccionesNeteo } from './motor/tipos';
 import { esc } from '../../datalayers';
 import { ESTRATOS } from '../contrato';
-import { METR, METRICA_DE, comparadorHTML, fichaHTML, fmt, fmtM, type FinVista, type TablaCoef } from './ficha';
+import { METR, METRICA_DE, comparadorHTML, esFrac, fichaHTML, fmt, fmtM, type FinVista, type TablaCoef } from './ficha';
 
 export type Vista = 'encargo' | 'alternativas' | 'detalle';
 export interface InfoEscena { id: string; nombre: string; lugar: string; centro: [number, number]; zoom: number; respaldo?: string; X?: number | null; normaAviso?: string }
@@ -13,10 +13,13 @@ export interface EstadoNeteo {
   escena: InfoEscena; motor: 'listo' | 'cargando' | 'ausente' | 'error'; motorMsg?: string;
   corrida: Corrida | null; fins: FinVista[]; elegida: number; avisos: string[]; descartadas: number;
   variante: 'A' | 'B'; coef: TablaCoef | null; escenaRes: EscenaNeteo | null; base: EscenaNeteo | null; ifcNombre?: string; trabajando?: string;
+  encargo: string; encargos: { id: string; n: string }[];   // encargos de demo del modo (resultado y restricciones precalculados)
+  lineaBase: any | null;                                     // linea_base.json de la escena
+  asamblea?: string;                                         // HTML del panel de vecinos (asamblea.ts) para la ficha
 }
 export interface Acciones {
   modo(m: ModoNeteo): void; irEscena(): void; netear(): void; interpretar(t: string): void; elegir(i: number): void;
-  vista(v: Vista): void; mirar(): void; cambio(): void; cargarIfc(f: File): void; reproducir(): void;
+  vista(v: Vista): void; mirar(): void; cambio(): void; cargarIfc(f: File): void; reproducir(): void; encargo(id: string): void;
 }
 
 export const MODOS: { id: ModoNeteo; n: string; q: string }[] = [
@@ -43,7 +46,7 @@ export const OBJETIVOS: { id: IdObjetivo; n: string; dir: 'min' | 'max'; color: 
 ];
 const RANURAS: Ranura[] = ['calles', 'edificios', 'fachadas', 'techos', 'suelo', 'programa'];
 const REGLAS: Record<string, string> = {
-  normativa: 'Normativa PRC + OGUC', accesibilidad_oguc_2_2_8: 'Vereda libre ≥ 1,20 m (OGUC 2.2.8)', solo_nativas: 'Solo nativas',
+  normativa: 'Normativa PRC + OGUC', ruta_accesible: 'Primero la ruta accesible (CESFAM, paradero, plaza)', accesibilidad_oguc_2_2_8: 'Vereda libre ≥ 1,20 m (OGUC 2.2.8)', solo_nativas: 'Solo nativas',
   no_empeorar_acceso: 'Ningún tramo empeora',
 };
 const OP: Record<string, string> = { '<=': '≤', '>=': '≥', '<': '<', '>': '>', '==': '=' };
@@ -56,15 +59,24 @@ export function render(root: HTMLElement, s: EstadoNeteo, a: Acciones) {
       ${s.escena.respaldo ? `<div class="ne-pre-l">${esc(s.escena.respaldo)}</div>` : ''}</div>
       <button class="btn sec2" data-a="ir" title="Lleva la cámara a la escena de demostración de este modo">Ir a la escena</button></div>`;
   const pasos: [Vista, string][] = [['encargo', 'Encargo'], ['alternativas', 'Alternativas'], ['detalle', 'Detalle']];
+  const encH = s.encargos.length > 1 ? `<div class="ne-k mono">ENCARGO DE DEMOSTRACIÓN</div><div class="seg ne-encargos" role="group" aria-label="Encargo de demostración">${s.encargos.map((e) => `<button data-encargo="${esc(e.id)}" class="${e.id === s.encargo ? 'on' : ''}" aria-pressed="${e.id === s.encargo}">${esc(e.n)}</button>`).join('')}</div>` : '';
   const navH = `<nav class="ne-pasos">${pasos.map(([v, n], i) => `<button data-vista="${v}" class="${s.vista === v ? 'on' : ''}" ${v !== 'encargo' && !s.fins.length && !(v === 'alternativas' && s.corrida) ? 'disabled' : ''}><i>${i + 1}</i>${n}</button>`).join('')}</nav>`;
   const motorH = s.motor === 'listo' ? '' : `<div class="ne-motor ${s.motor}">${s.motor === 'cargando' ? 'Preparando el motor…' : s.motor === 'ausente' ? 'Motor en vivo aún no disponible: se usa la corrida precalculada.' : (s.motorMsg?.startsWith('sin respuesta') ? 'El motor en vivo tardó más de 8 s: se muestra la corrida precalculada de esta escena.' : 'Motor con error: ' + esc(s.motorMsg ?? '') + ' · se usa la corrida precalculada.')}</div>`;
   let cuerpo = '';
-  if (s.vista === 'encargo') cuerpo = encargoHTML(s);
+  if (s.vista === 'encargo') cuerpo = lineaBaseHTML(s) + encargoHTML(s);
   else if (s.vista === 'alternativas') cuerpo = alternativasHTML(s);
   else cuerpo = detalleHTML(s);
-  root.innerHTML = `<div class="neteo" data-estado="${s.vista}">${modoH}${escH}${navH}${motorH}${s.trabajando ? `<div class="ne-motor">${esc(s.trabajando)}</div>` : ''}<div class="ne-cuerpo">${cuerpo}</div>
+  root.innerHTML = `<div class="neteo" data-estado="${s.vista}">${modoH}${escH}${encH}${navH}${motorH}${s.trabajando ? `<div class="ne-motor">${esc(s.trabajando)}</div>` : ''}<div class="ne-cuerpo">${cuerpo}</div>
     <p class="ne-sr" aria-live="polite">${esc(resumenTexto(s))}</p></div>`;
   enlazar(root, s, a);
+}
+
+/** Piezas montables por paso (para el stepper de U): cada una dibuja solo su parte, con los mismos eventos. */
+export type Parte = 'encargo' | 'alternativas' | 'ficha' | 'lineaBase';
+export function renderParte(el: HTMLElement, parte: Parte, s: EstadoNeteo, a: Acciones) {
+  const html = parte === 'encargo' ? encargoHTML(s) : parte === 'alternativas' ? alternativasHTML(s) : parte === 'ficha' ? detalleHTML(s) : lineaBaseHTML(s);
+  el.innerHTML = `<div class="neteo" data-estado="${parte}">${html}</div>`;
+  enlazar(el, s, a);
 }
 
 /** Resumen textual de la vista (V6: accesibilidad de la propia app; lo leen los lectores de pantalla). */
@@ -73,6 +85,28 @@ export function resumenTexto(s: EstadoNeteo): string {
   if (s.vista === 'encargo') return `Modo ${m}. Escena ${s.escena.nombre}. ${s.R.restricciones.length} restricciones y ${s.R.objetivos.length} objetivos. Botón NETEAR.`;
   if (s.vista === 'alternativas') return `${s.fins.length} alternativas. ${s.corrida ? s.corrida.evals + ' propuestas evaluadas.' : ''}`;
   const f = s.fins[s.elegida]; return f ? `Detalle de la alternativa ${f.etiqueta}.` : '';
+}
+
+// ---------------------------------------------------------------- Línea base (R5 del guion: C1–C4)
+/** C4 del guion: Precenso INE 2011 (GORE RM) cruzado con las manzanas del Censo 2024 (investigacion/accesschile/B_edificios_calles_inversion.md). */
+const C4 = { valor: '1,1 M', texto: 'personas en la RM viven en manzanas con veredas malas o sin vereda', fuente: 'Precenso INE 2011 (GORE RM) × Censo 2024: 809 mil en veredas malas + 289 mil sin vereda · medido, dato de 2011' };
+export function lineaBaseHTML(s: EstadoNeteo): string {
+  const lb = s.lineaBase; if (!lb) return '';
+  const v = (o: any) => (o == null ? null : typeof o.valor === 'object' && o.valor ? o.valor.media ?? null : o.valor);
+  const k = (o: any, n: string, u = '') => {
+    const x = v(o); if (x == null) return '';
+    return `<div class="kpi" title="${esc(o.fuente ?? '')}"><div class="v">${fmt(x)}${u ? `<small> ${esc(u)}</small>` : ''}</div><div class="l">${esc(n)} <span class="chip ${esc(o.confianza ?? '')}">${esc(o.confianza ?? '')}</span></div></div>`;
+  };
+  const P = lb.poblacion ?? {};
+  const ve = lb.veredas_estado_2011;
+  const veH = ve?.valor && typeof ve.valor === 'object' ? Object.entries(ve.valor).map(([e, n]) => `${n} ${String(e).toLowerCase()}`).join(' · ') : '';
+  const kpis = [k(P.n_per, 'personas'), k(P.n_edad_60_mas, '60 años o más'), k(P.n_dificultad_mover, 'con dificultad para moverse'),
+    k(lb.calor?.lst_verano_c, 'superficie en verano', '°C'), k(lb.verde?.copa_pct, 'copa de árboles', '%'), k(P.n_discapacidad, 'con discapacidad')].join('');
+  const fuentes = [P.n_per, lb.calor?.lst_verano_c, lb.verde?.copa_pct, ve].filter(Boolean).map((o: any) => `<li>${esc(o.fuente ?? '')} · ${esc(o.confianza ?? '')}</li>`).join('');
+  return `<section class="ne-lb" aria-label="Línea base"><div class="mono ne-k">LÍNEA BASE · HOY</div><div class="kpis">${kpis}</div>
+    ${veH ? `<div class="ne-dim">Veredas en 2011 (manzanas): ${esc(veH)}</div>` : ''}
+    <div class="ne-lb-rm" title="${esc(C4.fuente)}"><b>${C4.valor}</b> ${esc(C4.texto)} <span class="chip medido">2011</span></div>
+    <details class="metodo"><summary>ⓘ Fuentes</summary><ul class="lst">${fuentes}<li>${esc(C4.fuente)}</li></ul></details></section>`;
 }
 
 // ---------------------------------------------------------------- Encargo
@@ -143,16 +177,22 @@ function cifrasDe(f: FinVista, objs: Objetivo[]): string[] {
 }
 function tarjetaHTML(f: FinVista, i: number, s: EstadoNeteo): string {
   const ids = cifrasDe(f, s.R.objetivos);
+  // R3: las mismas cifras que la ficha (evaluador completo); si no hay, se rotula "estimación rápida"
+  const evm = f.ev?.metricas ?? {};
   const cif = ids.map((id) => {
-    const b = f.base[id]; const v = f.sus[id]; const d = METR[id];
+    const m = evm[id]; const b = f.base[id]; const v = f.sus[id]; const d = METR[id];
+    const frac = esFrac(id, m?.unidad);
+    const u = frac ? 'pp' : (d?.u ?? m?.unidad ?? '');
+    if (m) return `<div><b>${fmtM(id, m.delta.central, true)}</b><small>${esc(d?.n ?? m.nombre)}${u ? ' · ' + esc(u) : ''}</small></div>`;
     const delta = b != null && d && !id.startsWith('proto.') ? v - b : null;
     const val = delta != null ? fmtM(id, delta, true) : fmtM(id, v, !!d?.signo);
-    return `<div><b>${val}</b><small>${esc(d?.n ?? id)}${d?.u ? ' · ' + esc(d.u) : ''}</small></div>`;
+    return `<div><b>${val}</b><small>${esc(d?.n ?? id)}${u ? ' · ' + esc(u) : ''}</small></div>`;
   }).join('');
-  const capex = f.sus['costo.capex_uf'];
+  const rapida = ids.some((id) => !evm[id]);
+  const capex = evm['costo.capex_uf']?.propuesta.central ?? f.sus['costo.capex_uf'];
   return `<button class="ne-card ${i === s.elegida ? 'on' : ''}" data-elegir="${i}" aria-pressed="${i === s.elegida}">
     <div class="ne-card-h"><span class="mono">${LETRA[i]} · ${esc(f.etiqueta.toUpperCase())}</span>${capex != null ? `<span class="mono ne-capex">${fmt(capex)} UF</span>` : ''}</div>
-    <div class="ne-cifras">${cif}</div>
+    <div class="ne-cifras">${cif}</div>${rapida ? '<div class="ne-rapida">ESTIMACIÓN RÁPIDA · la ficha trae el evaluador completo</div>' : ''}
     <div class="ne-card-p">${f.cumple ? '<span class="ok">cumple las restricciones</span>' : '<span class="no">no cumple</span>'}${f.avisos.length ? ` · ${f.avisos.length} aviso${f.avisos.length > 1 ? 's' : ''}` : ''}<span class="ne-ver">ficha ›</span></div></button>`;
 }
 function alternativasHTML(s: EstadoNeteo): string {
@@ -228,13 +268,14 @@ function detalleHTML(s: EstadoNeteo): string {
   const f = s.fins[s.elegida]; if (!f) return '<div class="ne-dim">Elige una alternativa.</div>';
   const otras = s.fins.slice(0, 3).map((x, i) => `<button class="${i === s.elegida ? 'on' : ''}" data-elegir-d="${i}">${LETRA[i]}</button>`).join('');
   return `<div class="ne-det-h"><button class="btn sec2" data-vista="alternativas">‹ Alternativas</button><span class="seg ne-letras">${otras}</span></div>
-    ${fichaHTML(f, { escena: s.escenaRes, coef: s.coef, objetivos: s.R.objetivos.map((o) => o.id), titulo: `${LETRA[s.elegida]} · ${f.etiqueta}` })}${accionesH(s)}`;
+    ${fichaHTML(f, { escena: s.escenaRes, coef: s.coef, objetivos: s.R.objetivos.map((o) => o.id), titulo: `${LETRA[s.elegida]} · ${f.etiqueta}`, asamblea: s.asamblea })}${accionesH(s)}`;
 }
 
 // ---------------------------------------------------------------- eventos
 function enlazar(root: HTMLElement, s: EstadoNeteo, a: Acciones) {
   const $$ = <T extends HTMLElement>(q: string) => root.querySelectorAll<T>(q);
   $$('[data-modo]').forEach((b) => (b.onclick = () => a.modo(b.dataset.modo as ModoNeteo)));
+  $$('[data-encargo]').forEach((b) => (b.onclick = () => a.encargo(b.dataset.encargo!)));
   $$('[data-vista]').forEach((b) => (b.onclick = () => a.vista(b.dataset.vista as Vista)));
   $$('[data-a]').forEach((b) => (b.onclick = () => ({ ir: a.irEscena, netear: a.netear, mirar: a.mirar, anim: a.reproducir } as Record<string, () => void>)[b.dataset.a!]?.()));
   $$('[data-elegir]').forEach((b) => (b.onclick = () => { a.elegir(Number(b.dataset.elegir)); a.vista('detalle'); }));

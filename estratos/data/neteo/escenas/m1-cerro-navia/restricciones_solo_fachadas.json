@@ -1,0 +1,70 @@
+{
+ "version": "neteo-restricciones/0.2",
+ "modo": "reestructurar",
+ "escena": "m1-cerro-navia",
+ "mutable": [
+  "fachadas",
+  "techos",
+  "suelo"
+ ],
+ "referencias": {
+  "base": {
+   "tipo": "linea_base"
+  },
+  "X": {
+   "tipo": "repavimentar",
+   "id": "repavimentacion_convencional",
+   "uf_m2": 1.0089,
+   "m2_vereda": 2332.0,
+   "valores": {
+    "costo.capex_uf": 2352.5
+   },
+   "capex_uf": 2352.5,
+   "calculo": "2332.0 m² × 1.0089 UF/m²",
+   "fuente": "área de veredas × 1.0089 UF/m² (acera de hormigón, SERVIU Valparaíso 2025; PLAN §1)"
+  }
+ },
+ "restricciones": [
+  {
+   "metrica": "costo.capex_uf",
+   "op": "==",
+   "relativo_a": "X",
+   "factor": 1.0,
+   "tol": 0.02
+  },
+  {
+   "regla": "normativa"
+  },
+  {
+   "regla": "accesibilidad_oguc_2_2_8"
+  },
+  {
+   "regla": "solo_nativas"
+  },
+  {
+   "metrica": "acceso.tramos_empeorados",
+   "op": "==",
+   "valor": 0
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "calor",
+   "dir": "min",
+   "peso": 3
+  },
+  {
+   "id": "acceso",
+   "dir": "max",
+   "peso": 2
+  }
+ ],
+ "texto_original": "solo fachadas y techos, sin tocar calles, con el mismo presupuesto que repavimentar las veredas igual que antes",
+ "notas": [
+  "\"sin tocar calles\": calles y edificios (volumen) fijos",
+  "X = 2352.5 UF, referencia con anchos de vereda estimados",
+  "versión votada en la asamblea W1 (sin ruta accesible obligatoria)",
+  "paquetes_acceso: false reproduce la corrida votada (anterior al eje Acceso M4); el objetivo acceso valía 0 en esa versión"
+ ],
+ "paquetes_acceso": false
+}

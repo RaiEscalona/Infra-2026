@@ -59,12 +59,17 @@
   {
    "id": "calor",
    "dir": "min",
-   "peso": 3
+   "peso": 2
   },
   {
    "id": "acceso",
    "dir": "max",
-   "peso": 1
+   "peso": 2
+  },
+  {
+   "id": "transformacion",
+   "dir": "max",
+   "peso": 2
   }
  ],
  "carga_techo_max_kg_m2": 150,
@@ -72,6 +77,7 @@
  "notas": [
   "pedido del coordinador tras la asamblea W1: 21 de 26 frases en contra pedían arreglar las veredas",
   "calles mutables solo para veredas, arbolado en vereda u oreja y cruces; el trazado no cambia",
-  "la ruta de la escena (CESFAM, paradero, plaza) es dura; el resto del presupuesto se reparte entre sombra/verde (peso 3) y más rutas (peso 1)"
+  "la ruta de la escena (CESFAM, paradero, plaza) es dura; el resto del presupuesto se reparte por igual entre sombra en vereda (peso 2) y más rutas accesibles (peso 2)",
+  "objetivo opcional \"transformacion\" (transformación visible, estetica.md §6: verde visible, tipologías, cobertura de techos aptos y fachadas a la calle); no reemplaza a las métricas científicas"
  ]
 }

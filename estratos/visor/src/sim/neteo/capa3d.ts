@@ -29,6 +29,9 @@ export interface Capa3d {
   ponerRealce(activo: boolean): void;      // halo lila tenue sobre lo nuevo al terminar (por defecto activo)
   ponerEscenario(e: Escenario): void;
   animando(): boolean;
+  ponerDivisor(x01: number | null): void;   // comparador: izquierda = antes, derecha = después (null = apagado)
+  encuadreAereo(op?: { animar?: boolean; pitch?: number }): void;   // cámara a ~45° mostrando la zona completa
+  estado(): { t: number; mostrar: number; reproduciendo: boolean; enMapa: boolean; realce: boolean };
   duracion: number;
   stats(): { llamadas: number; triangulos: number; instancias: number; msConstruir: number };
   quitar(): void;
@@ -88,6 +91,8 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   const anillo = (escena.parcelas[0]?.poligono[0] ?? escena.edificios.flatMap((e) => e.huella[0])) as P[];
   for (const q of anillo) { const W = aMundo(q[0], q[1]); minX = Math.min(minX, W[0]); maxX = Math.max(maxX, W[0]); minZ = Math.min(minZ, W[2]); maxZ = Math.max(maxZ, W[2]); }
+  const anilloLL: [number, number][] = [...escena.parcelas.flatMap((p) => p.poligono[0] ?? []), ...escena.edificios.flatMap((e) => e.huella[0] ?? [])]
+    .map((q) => (usarUTM ? utmALonLat(ox + q[0], oy + q[1]) : lonlatLocal(origen, q[0], q[1])));
   const altoMax = Math.max(30, ...escena.edificios.map((e) => e.altura_m)) + 12;
   const matEsc = materialEscaneo(THREE);
   const gEsc = new THREE.PlaneGeometry(maxX - minX + 40, altoMax); gEsc.translate(0, altoMax / 2 - 2, 0);
@@ -96,14 +101,14 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
 
   // velo del "antes": gris cálido translúcido sobre todo el cuadro (mapa incluido) que apaga y desatura al alternar a A
   const matVelo = new THREE.ShaderMaterial({
-    uniforms: { uA: { value: 0 } },
+    uniforms: { uA: { value: 0 }, uDiv: { value: -1 }, uAncho: { value: 1 } },
     vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: 'uniform float uA; void main() { gl_FragColor = vec4(0.52, 0.52, 0.55, uA); }',
+    fragmentShader: 'uniform float uA; uniform float uDiv; uniform float uAncho; void main() { float a = uA; if (uDiv >= 0.0 && gl_FragCoord.x < uDiv * uAncho) a = max(a, 0.42); if (a <= 0.001) discard; gl_FragColor = vec4(0.52, 0.52, 0.55, a); }',
     transparent: true, depthTest: false, depthWrite: false,
   });
   const gVelo = new THREE.PlaneGeometry(2, 2); const velo = new THREE.Mesh(gVelo, matVelo); velo.frustumCulled = false; velo.renderOrder = 100; velo.visible = false;
   escena3.add(velo);
-  let realceActivo = true, tFin = -1e9; let detalle = -1;
+  let realceActivo = true, tFin = -1e9; let detalle = -1; let divisor: number | null = null;
 
   const camara = new THREE.Camera();
   let renderer: any = null;
@@ -120,7 +125,7 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
   };
   const aplicarMostrar = (f: number) => {
     for (const p of partes) p.ponerMostrar ? p.ponerMostrar(f) : p.ponerVariante(f > 0.5 ? 'B' : 'A');
-    matVelo.uniforms.uA.value = 0.42 * (1 - f); velo.visible = f < 0.99;
+    matVelo.uniforms.uA.value = 0.42 * (1 - f); velo.visible = f < 0.99 || divisor !== null;
   };
   /** Realce: pulso de 1,5 s al terminar y luego un halo constante muy tenue. */
   const aplicarRealce = (ahora: number) => {
@@ -157,6 +162,8 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       const principal = args?.defaultProjectionData?.mainMatrix ?? args?.modelViewProjectionMatrix ?? args;
       M1.fromArray(principal); M2.fromArray(tr.getMatrixForModel(origen, elev0));
       camara.projectionMatrix.copy(M1.multiply(M2)); camara.projectionMatrixInverse.copy(camara.projectionMatrix).invert();
+      const ancho = (_gl as WebGL2RenderingContext).drawingBufferWidth; matVelo.uniforms.uAncho.value = ancho;
+      for (const p of partes) if (p.uniformes) p.uniformes.uAncho.value = ancho;
       renderer.resetState();
       renderer.render(escena3, camara);
       if (seguir) map.triggerRepaint();
@@ -185,12 +192,30 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       if (e.fecha) api.ponerMes(e.fecha.getMonth() + 1);
     },
     animando: () => reproduciendo || !!fundido,
+    ponerDivisor(x) {
+      divisor = x === null || !Number.isFinite(x) ? null : Math.min(1, Math.max(0, x)); const v = divisor ?? -1;
+      for (const p of partes) if (p.uniformes) p.uniformes.uDiv.value = v;
+      matVelo.uniforms.uDiv.value = v; velo.visible = mostrar < 0.99 || divisor !== null; map.triggerRepaint();
+    },
+    encuadreAereo(o = {}) {
+      const ll = anilloLL; if (!ll.length) return;
+      let w = Infinity, e = -Infinity, s2 = Infinity, n = -Infinity;
+      for (const [lo, la] of ll) { w = Math.min(w, lo); e = Math.max(e, lo); s2 = Math.min(s2, la); n = Math.max(n, la); }
+      const izq = (document.getElementById('info-panel')?.getBoundingClientRect().width ?? 320) + 40;
+      const cam = map.cameraForBounds([[w, s2], [e, n]], { padding: { top: 90, bottom: 140, left: izq, right: 60 }, bearing: map.getBearing() });
+      if (!cam) return;
+      const pitch = o.pitch ?? 45; const zoom = Math.min(18.2, (cam.zoom ?? 17) - 0.25);   // con 45° la zona se ve más corta: un poco más lejos
+      const dest = { center: cam.center, zoom, pitch, bearing: map.getBearing() };
+      if (o.animar === false) map.jumpTo(dest); else map.easeTo({ ...dest, duration: 1600, essential: true });
+    },
+    estado: () => ({ t, mostrar, reproduciendo, enMapa: (() => { try { return !!map.getLayer(id); } catch { return false; } })(), realce: realceActivo }),
     stats: () => ({
       llamadas: renderer?.info.render.calls ?? 0, triangulos: renderer?.info.render.triangles ?? 0,
       instancias: partes.reduce((a, p) => a + (p.stats?.instancias ?? 0), 0), msConstruir,
     }),
     quitar() { window.removeEventListener('keydown', tecla); if (map.getLayer(id)) map.removeLayer(id); },
   };
+  (window as any).__neteo3d = api;   // depuración y capturas
   return api;
 }
 

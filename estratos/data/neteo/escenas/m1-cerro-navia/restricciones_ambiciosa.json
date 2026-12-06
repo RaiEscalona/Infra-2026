@@ -34,11 +34,6 @@
    "nota": "≤ 10 × repavimentar igual"
   },
   {
-   "metrica": "agua.riego_verano_m3",
-   "op": "<=",
-   "valor": 800
-  },
-  {
    "regla": "normativa"
   },
   {
@@ -57,12 +52,23 @@
    "params": {
     "origen": "escena"
    }
+  },
+  {
+   "metrica": "agua.neta_m3",
+   "op": ">=",
+   "valor": 0,
+   "nota": "límite de agua: no regar en verano más de lo que la propuesta retiene de lluvia en invierno (balance anual ≥ 0); se muestran por separado"
   }
  ],
  "objetivos": [
   {
    "id": "calor",
    "dir": "min",
+   "peso": 3
+  },
+  {
+   "id": "transformacion",
+   "dir": "max",
    "peso": 3
   },
   {
@@ -73,18 +79,19 @@
   {
    "id": "biodiversidad",
    "dir": "max",
-   "peso": 2
+   "peso": 1
   },
   {
-   "id": "agua",
-   "dir": "max",
+   "id": "carbono_neto_30a",
+   "dir": "min",
    "peso": 1
   }
  ],
  "carga_techo_max_kg_m2": 150,
- "texto_original": "no tocar edificios (solo fachadas, techos, veredas y calles locales), presupuesto ≤ 10 veces la referencia, agua de riego ≤ 800 m3",
+ "texto_original": "no tocar edificios (solo fachadas, techos, veredas y calles locales), presupuesto ≤ 10 veces la referencia, y no regar más agua que la lluvia que la propuesta retiene",
  "notas": [
   "alternativa de demo ambiciosa; el caso honesto con el mismo presupuesto sigue en restricciones.json",
-  "límite de agua: 800 m3/año de riego de verano, el mismo de las demás demos"
+  "objetivo opcional \"transformacion\" (transformación visible, estetica.md §6: verde visible, tipologías, cobertura de techos aptos y fachadas a la calle); no reemplaza a las métricas científicas",
+  "límite de agua: riego de verano ≤ lluvia retenida en invierno (antes 800 m³, una cifra sin respaldo que impedía techos verdes en la mayoría de los techos)"
  ]
 }

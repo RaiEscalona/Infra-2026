@@ -8,7 +8,7 @@ import { entrarInmersion, dirAltAz, easeInOut, type EscenaInmersion } from '../.
 import { edificiosDelMapa, calles as callesMapa, FRENTE_GLSL } from '../../inmersion/entorno';
 import { sunPosition } from '../../geo';
 import { utmALonLat } from './capa3d';
-import { instancias as instVeg, type AMundo } from './vegetacion';
+import { instancias as instVeg, especie, type AMundo } from './vegetacion';
 import { instancias as instFach } from './fachadas';
 import { resumenPaquetes } from './motor/accesibilidad';
 
@@ -39,8 +39,9 @@ function elegirObservador(esc: EscenaNeteo) {
   const pesos: { c: P; w: number }[] = [];
   for (const b of esc.edificios) {
     const n = b.intervenciones?.length ?? 0; if (!n) continue;
-    const fach = b.intervenciones!.filter((i) => i.elemento === 'fachada').length;
-    pesos.push({ c: centroide(limpio(b.huella[0])), w: 1 + 2 * fach });
+    // lo estructural pesa más que los árboles: fachadas verdes y brise-soleil, luego techos verdes, al final FV y techo frío
+    const w = b.intervenciones!.reduce((a, i) => a + (i.elemento === 'fachada' ? 3 : /verde|biosolar|parque|sedum|pradera|habitat/.test(i.tipo) ? 2.5 : 1), 0);
+    pesos.push({ c: centroide(limpio(b.huella[0])), w });
   }
   for (const v of esc.vegetacion ?? []) if (!v.existente && v.tipo !== 'arbol_existente') pesos.push({ c: v.pos, w: 0.15 });
   const veredas: any[] = (esc as any).veredas ?? [];
@@ -55,8 +56,13 @@ function elegirObservador(esc: EscenaNeteo) {
     for (const sgn of [1, -1]) {
       const dir: P = [t[0] * sgn, t[1] * sgn];
       const ini = sgn > 0 ? a : b;
-      const s0 = Math.min(6, L * 0.15);
-      const p: P = [ini[0] + dir[0] * s0 + n[0] * w, ini[1] + dir[1] * s0 + n[1] * w];
+      // primer punto sin copa encima (que la persona no quede dentro de un árbol)
+      const altas = (esc.vegetacion ?? []).filter((q) => (q.altura_m ?? 0) > 0.6);
+      let s0 = Math.min(6, L * 0.15), p: P = [0, 0];
+      for (; s0 < L * 0.5; s0 += 1.5) {
+        p = [ini[0] + dir[0] * s0 + n[0] * w, ini[1] + dir[1] * s0 + n[1] * w];
+        if (!altas.some((q) => Math.hypot(q.pos[0] - p[0], q.pos[1] - p[1]) < Math.max(2.2, (q.radio_copa_m ?? 1.5) + 0.6))) break;
+      }
       const ade: P = [p[0] + dir[0] * 16, p[1] + dir[1] * 16];
       let sc = 0;
       for (const q of pesos) { const d = Math.hypot(q.c[0] - ade[0], q.c[1] - ade[1]); sc += q.w * Math.exp(-d / 16); }
@@ -128,28 +134,114 @@ function parcharFrente(THREE: any, mesh: any, U: any, hechos: WeakSet<any>) {
 }
 
 // ---------------------------------------------------------------- materiales y mallas de día
+const GLSL_RUIDO = /* glsl */ `
+  float hEd(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vrn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hEd(i), hEd(i + vec2(1, 0)), f.x), mix(hEd(i + vec2(0, 1)), hEd(i + vec2(1, 1)), f.x), f.y); }
+  float fbm2(vec2 p){ return 0.5 * vrn(p) + 0.3 * vrn(p * 2.1 + 3.7) + 0.2 * vrn(p * 4.3 + 9.1); }`;
+
+/**
+ * Fachadas de Cerro Navia en el shader (sin texturas externas): estuco con manchas o ladrillo a la vista, zócalo de cemento,
+ * ventanas con marco, vidrio que refleja el cielo y rejas en el primer piso, puertas, y techos de fibrocemento o zinc ondulado.
+ * aF = (u a lo largo del muro en m, v altura en m, alto del edificio); en techos aF = (−1, x, z). aM = 0 estuco, 1 ladrillo.
+ */
 function materialEdificio(THREE: any) {
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
   mat.onBeforeCompile = (sh: any) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aF; varying vec3 vF;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = aF;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vF; float hEd(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aF; attribute float aM; varying vec3 vF; varying float vM;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = aF; vM = aM;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vF; varying float vM;\n${GLSL_RUIDO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float ven = 0.0;
+        float vid = 0.0, metal = 0.0;
         if (vF.x >= 0.0) {
-          vec2 q = vec2(vF.x / 3.2, vF.y / 2.7); vec2 c = floor(q), f = fract(q);
-          vec2 aa = fwidth(q) * 1.2;
+          vec2 P = vF.xy; float lej = clamp(length(fwidth(P)) * 6.0, 0.0, 1.0);
+          vec3 base = diffuseColor.rgb;
+          if (vM > 0.5) {   // ladrillo fiscal con junta de mortero
+            vec2 bq = vec2(P.x / 0.29, P.y / 0.075); bq.x += 0.5 * mod(floor(bq.y), 2.0);
+            vec2 bf = fract(bq); vec2 aa = fwidth(bq) * 1.5;
+            float junta = max(1.0 - smoothstep(0.0, 0.07 + aa.x, bf.x), 1.0 - smoothstep(0.0, 0.16 + aa.y, bf.y));
+            vec3 lad = base * (0.82 + 0.3 * hEd(floor(bq)));
+            base = mix(mix(lad, vec3(0.70, 0.66, 0.60), junta * 0.8), base * 0.97, lej);
+          } else {          // estuco pintado: manchas de humedad y grano
+            base *= 0.9 + 0.12 * fbm2(P * vec2(0.7, 0.5) + vF.z) + 0.05 * (vrn(P * 23.0) - 0.5) * (1.0 - lej);
+            base *= 1.0 - 0.12 * smoothstep(1.2, 0.0, P.y) * fbm2(P * 2.0);   // salpicado de tierra abajo
+          }
+          // zócalo de cemento
+          float zoc = 1.0 - smoothstep(0.42, 0.46, P.y);
+          base = mix(base, vec3(0.50, 0.49, 0.47) * (0.9 + 0.15 * vrn(P * 9.0)), zoc);
+          // vanos: ventanas por piso (2,6 m) cada 3,4 m, puerta en algunos módulos del primer piso
+          vec2 q = vec2(P.x / 3.4, P.y / 2.6); vec2 c = floor(q), f = fract(q); vec2 aq = fwidth(q);
           float r = hEd(c + vec2(vF.z * 13.1, vF.z));
-          ven = smoothstep(0.28 - aa.x, 0.28 + aa.x, f.x) * smoothstep(0.72 + aa.x, 0.72 - aa.x, f.x)
-              * smoothstep(0.33 - aa.y, 0.33 + aa.y, f.y) * smoothstep(0.80 + aa.y, 0.80 - aa.y, f.y);
-          ven *= step(0.22, r) * step(vF.y + 0.5, vF.z);
-          ven *= 1.0 - smoothstep(0.35, 0.8, max(aa.x, aa.y));
-          diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.25, 0.55, vF.y));   // zócalo
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.035, 0.04, 0.045) + 0.05 * r, ven * 0.9);
+          bool puerta = c.y < 0.5 && r < 0.22;
+          vec4 v = puerta ? vec4(0.36, 0.64, 0.0, 0.82) : vec4(0.24, 0.76, 0.34, 0.82);
+          float dentro = step(v.x, f.x) * step(f.x, v.y) * step(v.z, f.y) * step(f.y, v.w);
+          float m = 0.035;   // marco
+          float vano = step(v.x + m, f.x) * step(f.x, v.y - m) * step(v.z + m * 1.3, f.y) * step(f.y, v.w - m * 1.3);
+          float ok = step(0.18, fract(r * 7.7)) * step(P.y + 0.6, vF.z) * (1.0 - lej * 0.7);
+          dentro *= ok; vano *= ok;
+          vec3 marco = puerta ? vec3(0.30, 0.22, 0.16) : vec3(0.86, 0.85, 0.82);
+          vec3 col = mix(base, marco, dentro);
+          if (vano > 0.5) {
+            if (puerta) { col = vec3(0.34, 0.20, 0.12) * (0.85 + 0.25 * vrn(vec2(P.x * 40.0, P.y * 2.0))); }
+            else {
+              float fy = (f.y - v.z) / (v.w - v.z);
+              col = mix(vec3(0.05, 0.06, 0.07), vec3(0.42, 0.50, 0.58), 0.25 + 0.55 * fy);   // cielo reflejado
+              col = mix(col, vec3(0.12, 0.10, 0.09), step(0.48, abs(fract((f.x - v.x) / (v.y - v.x) * 2.0) - 0.5)) * 0.0);
+              float trav = 1.0 - step(0.012, abs(fy - 0.66));
+              col = mix(col, marco, trav);
+              vid = 1.0;
+            }
+            // rejas de fierro en el primer piso (típicas del barrio)
+            if (c.y < 0.5) {
+              float barra = 1.0 - smoothstep(0.0, 0.09 + fwidth(P.x / 0.13) * 1.5, abs(fract(P.x / 0.13) - 0.5) * 2.0 - 0.8);
+              float trav2 = 1.0 - step(0.03, min(abs(f.y - v.z - 0.06), abs(f.y - v.w + 0.06)));
+              float rej = clamp(barra + trav2, 0.0, 1.0) * (1.0 - lej);
+              col = mix(col, vec3(0.07, 0.07, 0.075), rej); metal = max(metal, rej); vid *= 1.0 - rej;
+            }
+          }
+          diffuseColor.rgb = col;
+        } else {
+          // techo ondulado (fibrocemento o zinc) con suciedad
+          float ond = 0.5 + 0.5 * sin(vF.y * 34.0);
+          float lej = clamp(fwidth(vF.y * 34.0) * 0.5, 0.0, 1.0);
+          diffuseColor.rgb *= mix(0.86 + 0.18 * ond, 0.95, lej) * (0.85 + 0.25 * fbm2(vF.yz * 0.4));
         }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.18, ven);');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.08, vid); roughnessFactor = mix(roughnessFactor, 0.5, metal);');
   };
-  mat.customProgramCacheKey = () => 'neteo-inm-edificio';
+  mat.customProgramCacheKey = () => 'neteo-inm-edificio-2';
+  mat.extensions = { derivatives: true };
+  return mat;
+}
+
+/** Suelos con dibujo en el shader según la posición en el mundo: asfalto, baldosa de vereda, tierra de platabanda. */
+function materialSuelo(THREE: any, tipo: 'asfalto' | 'baldosa' | 'tierra' | 'campo', color: string) {
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: tipo === 'asfalto' ? 0.93 : 0.97, metalness: 0, side: THREE.DoubleSide, polygonOffset: tipo !== 'campo', polygonOffsetFactor: tipo === 'asfalto' ? -0.5 : -1, polygonOffsetUnits: tipo === 'asfalto' ? -0.5 : -1 });
+  const T = { asfalto: 0, baldosa: 1, tierra: 2, campo: 3 }[tipo];
+  mat.onBeforeCompile = (sh: any) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWs;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWs = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWs;\n${GLSL_RUIDO}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 P = vWs.xz; float lej = clamp(length(fwidth(P)) * 3.0, 0.0, 1.0);
+        #if ${T} == 0
+          diffuseColor.rgb *= 0.86 + 0.2 * fbm2(P * 0.25) + 0.12 * (vrn(P * 31.0) - 0.5) * (1.0 - lej);
+          float grieta = smoothstep(0.03, 0.0, abs(vrn(P * 0.7) - 0.5)) * (1.0 - lej) * 0.25;
+          float parche = step(0.72, fbm2(P * 0.09 + 4.0));
+          diffuseColor.rgb *= (1.0 - grieta) * (1.0 - 0.1 * parche);
+        #elif ${T} == 1
+          vec2 t = P / 0.5; vec2 tf = fract(t); vec2 aa = fwidth(t) * 1.5;
+          float j = max(1.0 - smoothstep(0.0, 0.04 + aa.x, min(tf.x, 1.0 - tf.x)), 1.0 - smoothstep(0.0, 0.04 + aa.y, min(tf.y, 1.0 - tf.y)));
+          diffuseColor.rgb *= (0.9 + 0.12 * hEd(floor(t))) * (0.92 + 0.12 * fbm2(P * 0.6));
+          diffuseColor.rgb *= 1.0 - 0.28 * j * (1.0 - lej);
+          // botones podotáctiles no: solo baldosa microvibrada gastada
+          diffuseColor.rgb *= 1.0 + 0.06 * (vrn(P * 40.0) - 0.5) * (1.0 - lej);
+        #elif ${T} == 2
+          diffuseColor.rgb *= 0.78 + 0.3 * fbm2(P * 0.5) + 0.15 * (vrn(P * 14.0) - 0.5);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.44, 0.30), smoothstep(0.62, 0.8, fbm2(P * 0.35 + 7.0)) * 0.35);  // pasto seco
+        #else
+          diffuseColor.rgb *= 0.85 + 0.2 * fbm2(P * 0.05) + 0.1 * fbm2(P * 0.6);
+        #endif`);
+  };
+  mat.customProgramCacheKey = () => `neteo-inm-suelo-${T}`;
   mat.extensions = { derivatives: true };
   return mat;
 }
@@ -160,16 +252,21 @@ const TECHOS = ['#8e8a84', '#7b7068', '#9a8f80', '#6f6a66', '#a39484'];
 interface Huella { ring: P[]; holes: P[][]; h: number; base: number }
 /** Extruye huellas (en x este / y norte del mundo) a una sola malla con color por edificio y coordenadas de fachada (aF). */
 function mallaDia(THREE: any, eds: Huella[], semilla: number) {
-  const pos: number[] = [], nor: number[] = [], col: number[] = [], fa: number[] = [];
+  const pos: number[] = [], nor: number[] = [], col: number[] = [], fa: number[] = [], am: number[] = [];
   const C = new THREE.Color(), CT = new THREE.Color();
   eds.forEach((e, idx) => {
     let ring = limpio(e.ring); if (ring.length < 3 || Math.abs(areaF(ring)) < 1) return;
     if (areaF(ring) < 0) ring = ring.reverse();
     const holes = e.holes.map(limpio).filter((r) => r.length >= 3 && Math.abs(areaF(r)) > 1).map((r) => (areaF(r) > 0 ? r.reverse() : r));
     const r1 = hash(idx * 7.3 + semilla), r2 = hash(idx * 3.1 + semilla + 9);
-    C.set(MUROS[Math.floor(r1 * MUROS.length)]); C.offsetHSL(0, 0, (r2 - 0.5) * 0.05);
+    const ladrillo = r1 > 0.82 ? 1 : 0;
+    C.set(ladrillo ? '#a5603f' : MUROS[Math.floor(r1 * MUROS.length)]); C.offsetHSL(0, 0, (r2 - 0.5) * 0.05);
     CT.set(TECHOS[Math.floor(r2 * TECHOS.length)]);
-    const b = e.base, h = Math.max(e.h, b + 2.4);
+    const b = e.base, h = Math.max(e.h, b + 2.4) + (idx % 5) * 0.03;
+    // muros medianeros coincidentes: cada edificio se encoge unos cm distintos para que no parpadeen (z-fighting)
+    const c0 = centroide(ring), enc = 1 - 0.0015 * (1 + (idx % 7));
+    const achicar = (r: P[]) => r.map(([x, y]) => [c0[0] + (x - c0[0]) * enc, c0[1] + (y - c0[1]) * enc] as P);
+    ring = achicar(ring); holes.splice(0, holes.length, ...holes.map(achicar));
     for (const r of [ring, ...holes]) {
       let u = 0;
       for (let i = 0; i < r.length; i++) {
@@ -177,7 +274,7 @@ function mallaDia(THREE: any, eds: Huella[], semilla: number) {
         const nx = (y2 - y1) / L, ny = -(x2 - x1) / L;
         const Pp = [[x1, b, -y1], [x2, b, -y2], [x2, h, -y2], [x1, b, -y1], [x2, h, -y2], [x1, h, -y1]];
         const Uu = [[u, 0], [u + L, 0], [u + L, h - b], [u, 0], [u + L, h - b], [u, h - b]];
-        for (let k = 0; k < 6; k++) { pos.push(...Pp[k]); nor.push(nx, 0, -ny); col.push(C.r, C.g, C.b); fa.push(Uu[k][0], Uu[k][1], h - b); }
+        for (let k = 0; k < 6; k++) { pos.push(...Pp[k]); nor.push(nx, 0, -ny); col.push(C.r, C.g, C.b); fa.push(Uu[k][0], Uu[k][1], h - b); am.push(ladrillo); }
         u += L;
       }
     }
@@ -187,19 +284,19 @@ function mallaDia(THREE: any, eds: Huella[], semilla: number) {
       for (const t of tri) {
         const [p0, p1, p2] = t.map((k: number) => todos[k]);
         const cw = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]) < 0;
-        for (const q of cw ? [p0, p2, p1] : [p0, p1, p2]) { pos.push(q[0], h, -q[1]); nor.push(0, 1, 0); col.push(CT.r, CT.g, CT.b); fa.push(-1, 0, 0); }
+        for (const q of cw ? [p0, p2, p1] : [p0, p1, p2]) { pos.push(q[0], h, -q[1]); nor.push(0, 1, 0); col.push(CT.r, CT.g, CT.b); fa.push(-1, q[0] * 0.8 + q[1] * 0.6, q[1] * 0.8 - q[0] * 0.6); am.push(0); }
       }
     } catch { /* techo degenerado */ }
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(fa, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(fa, 3)); g.setAttribute('aM', new THREE.Float32BufferAttribute(am, 1));
   const m = new THREE.Mesh(g, materialEdificio(THREE)); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
   return m;
 }
 
 /** Polígonos planos (x este / y norte) a una malla horizontal a la cota y. */
-function losas(THREE: any, polis: P[][][], y: number, color: string, opc: { borde?: number; rough?: number } = {}) {
+function losas(THREE: any, polis: P[][][], y: number, color: string, opc: { borde?: number; rough?: number; tipo?: 'baldosa' | 'tierra' } = {}) {
   const pos: number[] = [], nor: number[] = [];
   for (const pol of polis) {
     let ring = limpio(pol[0] ?? []); if (ring.length < 3) continue; if (areaF(ring) < 0) ring = ring.reverse();
@@ -223,7 +320,7 @@ function losas(THREE: any, polis: P[][][], y: number, color: string, opc: { bord
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: opc.rough ?? 0.95, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  const m = new THREE.Mesh(g, materialSuelo(THREE, opc.tipo ?? 'tierra', color));
   m.receiveShadow = true; m.frustumCulled = false; return m;
 }
 
@@ -240,7 +337,7 @@ function asfalto(THREE: any, ejes: { a: P; b: P; w: number }[]) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
   const n = g.attributes.normal.array as Float32Array; for (let i = 0; i < n.length; i += 3) { n[i] = 0; n[i + 1] = 1; n[i + 2] = 0; }
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#57534f', roughness: 0.97, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -0.5 }));
+  const m = new THREE.Mesh(g, materialSuelo(THREE, 'asfalto', '#5a5652'));
   m.receiveShadow = true; m.frustumCulled = false; return m;
 }
 
@@ -266,6 +363,69 @@ function cieloDia(THREE: any, sol: [number, number, number]) {
     side: THREE.BackSide, depthWrite: false, fog: false,
   });
   const m = new THREE.Mesh(g, mat); m.renderOrder = -10; m.frustumCulled = false; return m;
+}
+
+
+// ---------------------------------------------------------------- follaje: tarjetas de hojas sobre las copas de D
+/** Atlas de hojas dibujado en canvas (gris claro con variación; el color lo da cada instancia). */
+function atlasHojas(THREE: any) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d')!;
+  g.clearRect(0, 0, 256, 256);
+  let sem = 7; const R = () => ((sem = (sem * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 150; i++) {
+    const x = 128 + (R() - 0.5) * 210 * Math.sqrt(R()), y = 128 + (R() - 0.5) * 210 * Math.sqrt(R());
+    if (Math.hypot(x - 128, y - 128) > 118) continue;
+    const l = 150 + Math.floor(R() * 105);
+    g.fillStyle = `rgb(${l * 0.92 | 0},${l},${l * 0.85 | 0})`;
+    g.save(); g.translate(x, y); g.rotate(R() * Math.PI * 2);
+    g.beginPath(); g.ellipse(0, 0, 9 + R() * 7, 3.5 + R() * 2.5, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.anisotropy = 4;
+  return t;
+}
+
+/** Tarjetas de hojas (billboards con alfa) en una cáscara alrededor de cada copa: rompe la silueta poliédrica. */
+function follaje(THREE: any, esc: EscenaNeteo, aMundo: AMundo, solVista: any) {
+  const arboles = (esc.vegetacion ?? []).filter((v) => (v.altura_m ?? 0) >= 2.2 && !/palma/.test(String(v.especie ?? '')));
+  const tarj: { x: number; y: number; z: number; s: number; q: any; c: any; ex: boolean }[] = [];
+  const Q = new THREE.Quaternion(), Eu = new THREE.Euler(), C = new THREE.Color();
+  let sem = 11; const R = () => ((sem = (sem * 16807) % 2147483647) / 2147483647);
+  for (const v of arboles) {
+    const e = especie(v.especie, v.tipo); const ex = !!v.existente || v.tipo === 'arbol_existente';
+    const h = v.altura_m; const rc = v.radio_copa_m ?? Math.max(1.2, (e.copa / 2) * Math.min(1.3, h / Math.max(1, e.altura)));
+    const yc = h * (e.silueta === 'columnar' ? 0.55 : 0.64), ry = Math.max(rc * 0.75, h * 0.3);
+    const [X, , Z] = aMundo(v.pos[0], v.pos[1]);
+    const n = Math.round(Math.min(90, Math.max(18, rc * rc * 5.5)));
+    for (let i = 0; i < n; i++) {
+      const u = R() * 2 - 1, th = R() * Math.PI * 2, rr = 0.78 + 0.32 * Math.sqrt(R()), sq = Math.sqrt(1 - u * u);
+      Eu.set(R() * 6.28, R() * 6.28, R() * 6.28); Q.setFromEuler(Eu);
+      C.set(ex ? '#59673f' : e.follaje); const hsl = { h: 0, s: 0, l: 0 }; C.getHSL(hsl);
+      C.setHSL(hsl.h + (R() - 0.5) * 0.05, Math.min(1, hsl.s * (0.8 + R() * 0.4)), Math.min(1, hsl.l * (0.8 + R() * 0.45) * (u > 0 ? 1.12 : 0.85)));
+      tarj.push({ x: X + Math.cos(th) * sq * rc * rr, y: yc + u * ry * rr, z: Z + Math.sin(th) * sq * rc * rr, s: (0.9 + R() * 0.8) * Math.min(1.4, 0.55 + rc * 0.22), q: Q.clone(), c: C.clone(), ex });
+    }
+  }
+  if (!tarj.length) return null;
+  const geo = new THREE.PlaneGeometry(1, 1);
+  const mat = new THREE.MeshLambertMaterial({ map: atlasHojas(THREE), alphaTest: 0.45, side: THREE.DoubleSide });
+  const uSol = { value: solVista };
+  mat.onBeforeCompile = (sh: any) => {
+    sh.uniforms.uSolV = uSol;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTV; varying float vAlto;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n vAlto = instanceMatrix[3].y;\n#endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uSolV; varying float vAlto;')
+      .replace('#include <opaque_fragment>', `
+        // translucidez a contraluz: el sol atraviesa las hojas
+        float back = pow(max(dot(-normalize(vViewPosition), normalize(uSolV)), 0.0), 3.0);
+        outgoingLight += diffuseColor.rgb * vec3(1.0, 0.95, 0.55) * (0.15 + 0.85 * back) * 0.55;
+        #include <opaque_fragment>`);
+  };
+  mat.customProgramCacheKey = () => 'neteo-inm-hojas';
+  const m = new THREE.InstancedMesh(geo, mat, tarj.length);
+  const nac = new Float32Array(tarj.length * 2); const M = new THREE.Matrix4(), S = new THREE.Vector3(), Pv = new THREE.Vector3();
+  tarj.forEach((t, i) => { M.compose(Pv.set(t.x, t.y, t.z), t.q, S.set(t.s, t.s, t.s)); m.setMatrixAt(i, M); m.setColorAt(i, t.c); nac[i * 2] = 0; nac[i * 2 + 1] = t.ex ? -1 : 1; });
+  geo.setAttribute('aNac', new THREE.InstancedBufferAttribute(nac, 2));
+  m.frustumCulled = false; m.name = 'neteo-inm-hojas';
+  return m;
 }
 
 // ---------------------------------------------------------------- datos
@@ -335,12 +495,12 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     scene.add(luz, luz.target);
 
     // suelo, manzanas, veredas y calles de la escena
-    const suelo = new THREE.Mesh(new THREE.CircleGeometry(1500, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#a59d90', roughness: 1 }));
+    const suelo = new THREE.Mesh(new THREE.CircleGeometry(1500, 64).rotateX(-Math.PI / 2), materialSuelo(THREE, 'campo', '#a59d90'));
     suelo.receiveShadow = true; suelo.position.y = -0.01; scene.add(suelo);
     const parcelas = E.parcelas.map((p) => p.poligono.map((r) => r.map(aXY)));
-    scene.add(losas(THREE, parcelas, 0.05, '#a89f90'));
+    scene.add(losas(THREE, parcelas, 0.05, '#9b8a72', { tipo: 'tierra' }));
     const veredas: any[] = (E as any).veredas ?? [];
-    scene.add(losas(THREE, veredas.map((v) => (v.poligono ?? []).map((r: P[]) => r.map(aXY))), 0.15, '#c3bcb0', { borde: 0.15, rough: 0.9 }));
+    scene.add(losas(THREE, veredas.map((v) => (v.poligono ?? []).map((r: P[]) => r.map(aXY))), 0.15, '#c3bcb0', { borde: 0.15, rough: 0.9, tipo: 'baldosa' }));
     const ANCHO: Record<string, number> = { primary: 12, secondary: 10, tertiary: 9, residential: 7, living_street: 6, service: 4.5, unclassified: 7, minor: 7 };
     const ejes: { a: P; b: P; w: number }[] = [];
     for (const c of E.calles) { const w = ANCHO[c.clase] ?? (/foot|path|ped|cycle|steps/.test(c.clase) ? 0 : 6); if (!w) continue; for (let i = 0; i < c.eje.length - 1; i++) ejes.push({ a: aXY(c.eje[i]), b: aXY(c.eje[i + 1]), w }); }
@@ -370,7 +530,11 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     for (const p of [veg, fach]) { p.ponerT(1e4); p.ponerVariante('B'); p.ponerMostrar?.(1); }
     const U = { uFrente: { value: 1e5 }, uLado: { value: -1 }, uCentro: { value: new THREE.Vector2(0, 0) } };
     const hechos = new WeakSet<any>(); const propuesta: any[] = [];
-    for (const o of [...veg.objetos, ...fach.objetos]) { scene.add(o); o.traverse((m: any) => { if (m.isMesh || m.isPoints) { parcharFrente(THREE, m, U, hechos); propuesta.push(m); } }); }
+    const solVista = new THREE.Vector3();
+    const hojas = follaje(THREE, E, aMundo, solVista);
+    for (const o of [...veg.objetos, ...fach.objetos, ...(hojas ? [hojas] : [])]) { scene.add(o); o.traverse((m: any) => { if (m.isMesh || m.isPoints) { parcharFrente(THREE, m, U, hechos); propuesta.push(m); } }); }
+    if (hojas) hojas.castShadow = false;
+    const solMundo = new THREE.Vector3(...solDir);
     const radio = Math.max(80, ...E.edificios.map((b) => { const c = aXY(centroide(limpio(b.huella[0]))); return Math.hypot(c[0], c[1]) + 30; }));
 
     // ---------------- antes / después
@@ -399,7 +563,9 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         for (const alt of [-45, 0, 45]) for (let k = 0; k < 6; k++) {
           cam.rotation.y = -(rumbo + k * 60) * Math.PI / 180; cam.rotation.x = alt * Math.PI / 180; cam.updateMatrixWorld();
           renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, W, H, buf);
-          for (let i = 0; i < buf.length; i += 4) { const r = buf[i], g = buf[i + 1], b = buf[i + 2]; n++; if (g > r * 1.04 + 2 && g > b * 1.04 + 2) v++; }
+          let sr = 0, sg = 0, sb = 0;
+          for (let i = 0; i < buf.length; i += 4) { const r = buf[i], g = buf[i + 1], b = buf[i + 2]; sr += r; sg += g; sb += b; n++; if (g > r * 1.04 + 2 && g > b * 1.04 + 2) v++; }
+          (estado as any).gviDbg = [sr, sg, sb].map((x) => Math.round(x / (W * H)));
         }
         return (100 * v) / n;
       };
@@ -418,6 +584,14 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       return new THREE.Vector3(x, OJO, -y);
     });
     const riel = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    // techo verde para mirar hacia arriba: la casa intervenida más cercana al final del riel
+    const fin = pts[pts.length - 1];
+    let techo: { az: number; alt: number; x: number; z: number } | null = null; let dMin = 45;
+    for (const b of E.edificios) {
+      if (!b.intervenciones?.some((i) => /techo_verde|biosolar|techo_parque|sedum|pradera|habitat/.test(i.tipo))) continue;
+      const c = aXY(centroide(limpio(b.huella[0]))); const dx = c[0] - fin.x, dy = c[1] + fin.z; const d = Math.hypot(dx, dy);
+      if (d < dMin && d > 6) { dMin = d; const dE = Math.max(4, d - 4); techo = { az: azDe(dx, dy), alt: Math.min(35, (Math.atan2(b.altura_m + 0.8 - OJO, dE) * 180) / Math.PI + 4), x: c[0], z: -c[1] }; }
+    }
     const recorrido = () => { estado.riel = estado.riel ? null : { t0: performance.now() }; pintar(); };
 
     // ---------------- interfaz
@@ -525,6 +699,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     let gviHecho = false;
     e.alCuadro((_t, dt) => {
       let cambio = false;
+      solVista.copy(solMundo).transformDirection(camera.matrixWorldInverse);
       const g = (window as any).__inmersion;
       if (!gviHecho && g?.fase === 'libre') { gviHecho = true; setTimeout(medirGVI, 300); }
       if (estado.riel && g?.fase === 'libre') {
@@ -532,8 +707,9 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         const p = riel.getPointAt(s), tg = riel.getTangentAt(Math.min(0.999, s + 0.001));
         camera.position.set(p.x, OJO + 0.025 * Math.sin(u * DUR_RIEL * 2 * Math.PI * 0.9), p.z);
         const azT = azDe(tg.x, -tg.z);
-        e.mirada.az = (azT + Math.sign(lado) * (12 + 22 * Math.sin(Math.PI * u) ** 2) + 360) % 360;
-        e.mirada.alt = 2 + 4 * Math.sin(Math.PI * u);
+        let az = azT + Math.sign(lado) * (12 + 22 * Math.sin(Math.PI * u) ** 2), alt = 2 + 4 * Math.sin(Math.PI * u);
+        if (techo) { const k = easeInOut(Math.max(0, (u - 0.7) / 0.3)); az += angDif(az, techo.az) * k; alt += (techo.alt - alt) * k; }
+        e.mirada.az = (az + 360) % 360; e.mirada.alt = alt;
         if (u >= 1) { estado.riel = null; pintar(); }
         cambio = true;
       }
@@ -548,7 +724,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     });
 
     (window as any).__neteoInm = {
-      estado, ir, recorrido, medirGVI, riel, obs: { ...obs, lon, lat, rumbo, azMirada, sol }, radio,
+      estado, ir, recorrido, medirGVI, riel, techo, obs: { ...obs, lon, lat, rumbo, azMirada, sol }, radio,
       stats: { edificiosEscena: hEsc.length, edificiosMapa: nMapa, propuesta: propuesta.length, veg: veg.stats, fach: fach.stats },
       pose: (x: number, z: number, alt: number, az: number) => { camera.position.set(x, OJO, z); Object.assign(e.mirada, { alt, az }); e.sucio(); },
     };
