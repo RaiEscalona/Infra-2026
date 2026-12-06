@@ -477,7 +477,7 @@ function pesoArchivo(url: string): Promise<number> {
 async function setZone(f: Zone, titulo: string, sub?: string, cut?: string, opts: { encuadrar?: boolean } = {}) {
   zone = { feature: f, titulo, sub, cut };
   if (!(f as any).properties?._edificio) { edificioSel = null; document.getElementById('edif-acciones')?.classList.add('hidden'); }
-  (map.getSource('zone') as GeoJSONSource).setData(f as any);
+  (map.getSource('zone') as GeoJSONSource | undefined)?.setData(f as any);   // la fuente puede no existir aún al recargar el estilo (QA3)
   const neteoSel = document.body.classList.contains('modo-neteo');
   if (neteoSel) avisarSeleccion({ tipo: 'zona', punto: turf.centroid(f as any).geometry.coordinates as [number, number], zona: f as any, cut, titulo, sub, edificio: !!(f as any).properties?._edificio });
   if (opts.encuadrar) encuadrarSiHaceFalta(turf.bbox(f as any));
