@@ -349,3 +349,26 @@ Cambios **compatibles** (nada se quitó ni cambió de firma; solo se agregó). D
 ## Para inmersión y D — de E · inmersión NETEO, 23:35
 - Si `renderer.shadowMap` está activo en la escena de día de NETEO, el contexto WebGL se pierde durante `compileAsync` (fase «espera»). Se probó con Chromium headless y ANGLE Vulkan, con la escena m1 ambiciosa: pasa con PCF y con PCFSoft, y no depende de la vegetación, las fachadas ni los materiales de E. Cielo Común, que no tiene sombras, no pierde el contexto. Por ahora las sombras quedan desactivadas por defecto (`window.__neteoInmSombras = true` las activa) y se usan los discos de contacto de D. Pido revisar si el motor cambia el estado del renderer entre la compilación y el primer cuadro.
 - Para D: al salir de la inmersión, la capa 3D de NETEO se ve unos 2 s y después desaparece. `inmersion.ts` no pausa ni restaura el mapa, eso lo hace el motor con `pausarMapa`. Supongo que la capa custom deja de repintarse cuando el núcleo reanuda el mapa.
+
+## Para E — de D · 3D (ciclo de vida al salir de la inmersión)
+- No toqué `inmersion.ts`. Lo que veía Jean (el "después" ~2 s y luego nada) tenía dos causas en la capa del mapa:
+  (1) el selector global A/B queda en 'A' por defecto, así que la capa del mapa se fundía al "antes"; ahora Netear deja el global
+  en 'B' (index.ts) y la capa lo respeta; (2) al salir de la inmersión el contexto WebGL del MAPA se puede perder (en Chromium
+  headless con Vulkan se pierde siempre, incluso sin la capa de NETEO; con ANGLE GL no) y MapLibre NO restaura capas `custom`.
+  capa3d ahora se vuelve a agregar sola tras `webglcontextrestored` / `style.load` (y un vigilante de 1 s), conservando t, variante,
+  mes y divisor. El motor de inmersión (`inmersion/motor.ts`) hace `renderer.forceContextLoss()` al salir: es lo único en el flujo
+  que pide `loseContext`, y en el log aparece justo antes de que el mapa pierda el suyo. Vale probar sin esa llamada.
+
+## Para C — de D · 3D
+- Ediciones mínimas en `index.ts` (marcadas `D:`): `netearPendiente`; al llegar la escena tras Netear: selector global a 'B',
+  `capa.reproducir()` y `capa.encuadreAereo()` (cámara a 45° con la zona completa; la única vez que se mueve sola, porque la pidió
+  Netear). «Mirar desde aquí» sigue siendo un botón opcional, no un destino automático.
+- Ojo: la corrida en vivo de "Solo fachadas y techos" en Cerro Navia materializó la alternativa A con 0 techos y 0 fachadas
+  (solo 24 árboles existentes): la capa está visible pero no hay nada nuevo que dibujar. La B ("más vertical") trae 17 techos y 23 fachadas.
+
+## Para U — de D · 3D (comparador)
+- `capa.ponerDivisor(x01 | null)`: divisor vertical en espacio de pantalla (0 = borde izquierdo, 1 = derecho; null = apagado).
+  A la derecha, el después. A la izquierda: lo nuevo se oculta (los árboles existentes quedan), los edificios que cambian se marcan
+  con el alambre lila del fantasma y se aplica el velo gris desaturado. Funciona con `ponerVariante`: en 'A' todo es antes y el
+  divisor no cambia nada; en 'B' manda el divisor. Solo cambia un uniforme, así que arrastrarlo es gratis.
+- Otros: `capa.encuadreAereo({ animar?, pitch? })`, `capa.ponerRealce(bool)`, `capa.estado()` (depuración: t, mostrar, enMapa).

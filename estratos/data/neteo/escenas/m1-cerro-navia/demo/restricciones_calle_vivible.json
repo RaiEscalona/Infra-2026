@@ -1,0 +1,83 @@
+{
+ "version": "neteo-restricciones/0.2",
+ "modo": "reestructurar",
+ "escena": "m1-cerro-navia",
+ "mutable": [
+  "calles",
+  "fachadas",
+  "techos",
+  "suelo"
+ ],
+ "referencias": {
+  "base": {
+   "tipo": "linea_base"
+  },
+  "X": {
+   "tipo": "repavimentar",
+   "id": "repavimentacion_convencional",
+   "uf_m2": 1.0089,
+   "m2_vereda": 2332.0,
+   "valores": {
+    "costo.capex_uf": 2352.5
+   },
+   "capex_uf": 2352.5,
+   "calculo": "2332.0 m² × 1.0089 UF/m²",
+   "fuente": "área de veredas × 1.0089 UF/m² (acera de hormigón, SERVIU Valparaíso 2025; PLAN §1)"
+  }
+ },
+ "restricciones": [
+  {
+   "metrica": "costo.capex_uf",
+   "op": "==",
+   "relativo_a": "X",
+   "factor": 1.0,
+   "tol": 0.02
+  },
+  {
+   "regla": "normativa"
+  },
+  {
+   "regla": "accesibilidad_oguc_2_2_8"
+  },
+  {
+   "regla": "solo_nativas"
+  },
+  {
+   "metrica": "acceso.tramos_empeorados",
+   "op": "==",
+   "valor": 0
+  },
+  {
+   "regla": "ruta_accesible",
+   "params": {
+    "origen": "escena"
+   },
+   "nota": "la ruta accesible de las manzanas de la escena (CESFAM, paradero y plaza dentro del umbral) es obligatoria"
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "calor",
+   "dir": "min",
+   "peso": 2
+  },
+  {
+   "id": "acceso",
+   "dir": "max",
+   "peso": 2
+  },
+  {
+   "id": "transformacion",
+   "dir": "max",
+   "peso": 2
+  }
+ ],
+ "carga_techo_max_kg_m2": 150,
+ "texto_original": "calle vivible: sin tocar edificios, con el mismo presupuesto que repavimentar las veredas, primero la ruta accesible al CESFAM, al paradero y a la plaza, y que la calle quede más fresca y verde",
+ "notas": [
+  "pedido del coordinador tras la asamblea W1: 21 de 26 frases en contra pedían arreglar las veredas",
+  "calles mutables solo para veredas, arbolado en vereda u oreja y cruces; el trazado no cambia",
+  "la ruta de la escena (CESFAM, paradero, plaza) es dura; el resto del presupuesto se reparte por igual entre sombra en vereda (peso 2) y más rutas accesibles (peso 2)",
+  "objetivo opcional \"transformacion\" (transformación visible, estetica.md §6: verde visible, tipologías, cobertura de techos aptos y fachadas a la calle); no reemplaza a las métricas científicas"
+ ]
+}

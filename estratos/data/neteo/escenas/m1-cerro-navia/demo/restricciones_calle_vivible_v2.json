@@ -1,0 +1,101 @@
+{
+ "version": "neteo-restricciones/0.2",
+ "modo": "reestructurar",
+ "escena": "m1-cerro-navia",
+ "mutable": [
+  "calles",
+  "fachadas",
+  "techos",
+  "suelo"
+ ],
+ "referencias": {
+  "base": {
+   "tipo": "linea_base"
+  },
+  "X": {
+   "tipo": "repavimentar",
+   "id": "repavimentacion_convencional",
+   "uf_m2": 1.0089,
+   "m2_vereda": 2332.0,
+   "valores": {
+    "costo.capex_uf": 2352.5
+   },
+   "capex_uf": 2352.5,
+   "calculo": "2332.0 m² × 1.0089 UF/m²",
+   "fuente": "área de veredas × 1.0089 UF/m² (acera de hormigón, SERVIU Valparaíso 2025; PLAN §1)"
+  }
+ },
+ "restricciones": [
+  {
+   "regla": "normativa"
+  },
+  {
+   "regla": "accesibilidad_oguc_2_2_8"
+  },
+  {
+   "regla": "solo_nativas"
+  },
+  {
+   "metrica": "acceso.tramos_empeorados",
+   "op": "==",
+   "valor": 0
+  },
+  {
+   "regla": "ruta_accesible",
+   "params": {
+    "origen": "escena"
+   },
+   "nota": "la ruta accesible de las manzanas de la escena (CESFAM, paradero y plaza dentro del umbral) es obligatoria"
+  },
+  {
+   "regla": "vereda_mal_estado_2011",
+   "params": {
+    "alcance": "todas"
+   },
+   "nota": "todos los tramos de vereda en mal estado según el precenso 2011 en las rutas del piloto (55 tramos), con costo de acera SERVIU Valparaíso 2025 (1,0089 UF/m²)"
+  },
+  {
+   "metrica": "costo.capex_uf",
+   "op": "==",
+   "relativo_a": "X",
+   "factor": 2.592,
+   "tol": 0.02,
+   "nota": "X × 2.592: lo mínimo para todas las veredas en mal estado + rutas obligatorias (4.898 UF) más lo mismo que la calle vivible gasta en sombra y verde (1.199 UF)"
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "calor",
+   "dir": "min",
+   "peso": 3
+  },
+  {
+   "id": "transformacion",
+   "dir": "max",
+   "peso": 1
+  },
+  {
+   "id": "acceso",
+   "dir": "max",
+   "peso": 1
+  }
+ ],
+ "carga_techo_max_kg_m2": 150,
+ "texto_original": "calle vivible v2: todas las veredas que estaban en mal estado (2011) y la ruta accesible al CESFAM, paradero y plaza, y con el resto sombra, árboles y techos",
+ "notas": [
+  "pedido del coordinador tras la asamblea W1: 21 de 26 frases en contra pedían arreglar las veredas",
+  "calles mutables solo para veredas, arbolado en vereda u oreja y cruces; el trazado no cambia",
+  "la ruta de la escena (CESFAM, paradero, plaza) es dura; el resto del presupuesto se reparte por igual entre sombra en vereda (peso 2) y más rutas accesibles (peso 2)",
+  "objetivo opcional \"transformacion\" (transformación visible, estetica.md §6: verde visible, tipologías, cobertura de techos aptos y fachadas a la calle); no reemplaza a las métricas científicas",
+  "v2 tras la asamblea W1 (calle vivible 62 % contra repavimentar 75 %): los vecinos piden \"veredas parejas\""
+ ],
+ "no_cabe_en_X": {
+  "presupuesto_X_uf": 2352.5,
+  "costo_minimo_veredas_y_rutas_uf": 4898,
+  "de_eso_rutas_obligatorias_uf": 1116,
+  "tramos_mal_estado_2011": 55,
+  "falta_uf": 2545.5,
+  "falta_pct": 108,
+  "texto": "Con el mismo presupuesto (X = 2.352 UF) no cabe: arreglar los 55 tramos en mal estado (2011) y las rutas accesibles cuesta 4.898 UF, 2.546 UF más (+108 %). Con +159 % (6.097 UF) se arreglan todas las veredas Y se refresca la calle con lo mismo que la calle vivible gasta en sombra y verde."
+ }
+}
