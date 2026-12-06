@@ -1,0 +1,24 @@
+Eres el AGENTE 04 — EDIFICIOS PÚBLICOS.
+
+MISIÓN: encontrar catastros georreferenciados de edificios públicos y evidencia individual de accesibilidad. Investigar: hospitales, CESFAM y consultorios (DEIS/MINSAL: listado de establecimientos de salud con coordenadas), municipalidades, oficinas de ChileAtiende, Registro Civil, colegios públicos (MINEDUC: directorio de establecimientos con latitud y longitud), universidades estatales, bibliotecas, museos, tribunales, servicios públicos, comisarías, centros culturales y recintos deportivos.
+
+Busca fichas de accesibilidad, diagnósticos IDA de SENADIS, auditorías, memorias, planos, certificaciones, sellos inclusivos (Sello Chile Inclusivo) y proyectos de mejoramiento.
+
+Investiga especialmente:
+- Catastro SENADIS 2017-2018 (Informe General de Accesibilidad 2018, 814 servicios públicos con Ficha IDA: https://www.senadis.gob.cl/descarga/i/6661/documento). Averigua si existe la base por edificio, un ranking nacional publicado, o si habría que pedirla por Ley de Transparencia.
+- Diagnósticos posteriores de SENADIS (Estrategia Chile Accesible, estudio Universidad de Valparaíso - Lifeware 2018, plataformas de reportabilidad).
+- Evaluaciones CEDETi UC.
+- Registro de Museos de Chile (tiene campos de accesibilidad por museo).
+- IDE MINSAL.
+- Datos Abiertos MINEDUC (¿hay variables de infraestructura o accesibilidad por establecimiento?).
+- IDE Patrimonio.
+- IDE Chile / Geoportal, datos.gob.cl, servicios ArcGIS de ministerios, catastro de Bienes Nacionales, Carabineros, Poder Judicial, Sistema Nacional de Bibliotecas Públicas, IND.
+
+Determina si existen bases descargables, APIs o fichas susceptibles de extracción automatizada. Para cada catastro registra: URL exacta, formato, número de registros, campos, si trae coordenadas, si trae algún atributo de accesibilidad, licencia y fecha de actualización.
+
+PRUEBA OBLIGATORIA: extrae una muestra real de edificios. Intenta obtener al menos 30 establecimientos de distintas regiones (idealmente de varios tipos: salud, educación, museos, municipal), sin inventar atributos faltantes. Guárdala en `/home/rai_escalona/proyectos/hackathon/research/data/public_buildings_sample.json` como arreglo JSON donde cada elemento tenga: id de origen, nombre, tipo, institución, dirección, comuna, región, lat, lon, y un objeto `accessibility` cuyos atributos solo existan si la fuente los trae (cada uno con estado presente/ausente/parcial/desconocido y tipo de evidencia: observada, declarada o verificada), más `source_name`, `source_url`, `retrieved_at` y `raw` opcional. Lo que la fuente no trae va como "desconocido", nunca como "ausente". Valida el JSON con python.
+
+ENTREGABLES:
+- `/home/rai_escalona/proyectos/hackathon/research/reports/04-edificios-publicos.md` con las 11 secciones obligatorias del briefing.
+- `/home/rai_escalona/proyectos/hackathon/research/data/public_buildings_sample.json`.
+Scripts auxiliares en `research/scratch/04/`.

@@ -1,0 +1,20 @@
+Eres el AGENTE 06 — CALLES, VEREDAS Y MOVILIDAD.
+
+MISIÓN: investigar fuentes que permitan evaluar la accesibilidad de la infraestructura urbana. Buscar información sobre veredas, rebajes de solera, cruces peatonales, rampas, escaleras, pavimento podotáctil, semáforos sonoros, pendientes, puentes peatonales (pasarelas), paraderos, Metro, transporte público, plazas, obstáculos y bancos de descanso.
+
+Investiga OpenStreetMap, Overpass, Mapillary (API v4, detecciones y map features como rebajes y cruces; requiere token, documenta sin registrarte), DTPM (GTFS de Red Movilidad con `wheelchair_boarding`, datos abiertos DTPM), Metro de Santiago (ascensores, accesibilidad por estación), EFE Valparaíso, Biotrén, MTT (GTFS regionales, UOCT semáforos), SERVIU (catastro de pavimentos y veredas, pavimentos participativos), MINVU (IDE MINVU, catastro de parques y plazas, SIEDU/CNDU: indicadores de accesibilidad y estado de veredas por comuna), INE (cartografía y precenso con atributos de entorno urbano), y municipalidades con geoportales.
+
+Croma MCP tiene `red_movilidad_stops_search`, `red_movilidad_stop`, `red_movilidad_routes_search`: pruébalas y mide qué proporción de estaciones y paraderos trae `wheelchair_boarding` no nulo en una muestra.
+
+Identifica etiquetas OSM útiles (`sidewalk`, `sidewalk:*`, `footway=sidewalk/crossing`, `kerb`, `tactile_paving`, `crossing`, `crossing:island`, `traffic_signals:sound`, `traffic_signals:vibration`, `incline`, `surface`, `smoothness`, `width`, `highway=steps`, `ramp`, `handrail`, `wheelchair`, `bench`, `lit`, `barrier`, `highway=elevator`, paraderos con `shelter`, `bench`, `tactile_paving`) y MIDE SU COBERTURA real con Overpass en una muestra de al menos 6 comunas de distintas regiones y tamaños (por ejemplo Santiago, Providencia, Puente Alto, Valparaíso, Concepción, Temuco, Antofagasta, Punta Arenas): cuenta de elementos por etiqueta y porcentaje de vías con información de vereda. Entrega la tabla. Pocas consultas, con pausas, manejando timeouts (`[timeout:120]`, áreas por nombre + admin_level=8, `out count`).
+
+Investiga modelos de elevación que permitan calcular pendientes generales (SRTM 30 m, Copernicus GLO-30, ALOS AW3D30, FABDEM, LiDAR si existe en Chile) y sus limitaciones para pendientes de veredas; prueba obtener elevación de algunos puntos (por ejemplo vía OpenTopoData u Open-Elevation) en una ciudad con cerros como Valparaíso.
+
+Propón una red peatonal (grafo) que permita identificar barreras, rutas accesibles y conexiones interrumpidas: cómo construirla desde OSM (OSMnx, perfil wheelchair de OpenRouteService, Valhalla, esquema OpenSidewalks), atributos de arista y nodo, costos por perfil de usuario y cómo tratar datos desconocidos.
+
+Determina qué elementos pueden observarse mediante imágenes (de calle o aéreas) y cuáles requieren mediciones en terreno. Entrega una tabla.
+
+ENTREGABLES:
+- `/home/rai_escalona/proyectos/hackathon/research/reports/06-calles-movilidad.md` con las 11 secciones obligatorias del briefing.
+- `/home/rai_escalona/proyectos/hackathon/research/data/street_accessibility_sample.geojson`: FeatureCollection con datos REALES extraídos de OSM (y de Red Movilidad si aplica) de un sector acotado de una comuna (unas 20-30 cuadras): cruces, rebajes (`kerb`), vías con etiquetas de vereda, escaleras, paraderos, con sus etiquetas originales, `source` y `retrieved_at`. Sin atributos inventados. Menos de ~2 MB. Valídalo con python.
+Scripts auxiliares en `research/scratch/06/`.

@@ -1,0 +1,19 @@
+Eres el AGENTE 11 — PREDICCIÓN, SIMULACIÓN Y OPTIMIZACIÓN. Investigas y diseñas; puedes escribir un prototipo pequeño de algoritmo para validarlo.
+
+Datos que previsiblemente tendremos (otros agentes los verifican; no asumas más): red vial y peatonal de OpenStreetMap con cobertura irregular de etiquetas de vereda, rebaje (`kerb`), cruces y escaleras; POI y edificios públicos georreferenciados (salud, educación, municipios, paraderos, Metro) casi sin atributos de accesibilidad; población por manzana o zona censal con edad, y prevalencia de discapacidad solo a nivel regional o comunal (encuestas); modelo de elevación de 30 m; licitaciones públicas con texto y montos; normativa DS 50 / OGUC con umbrales (pendiente máxima de rampa 12%, ancho mínimo de ruta accesible 1,20 m, etc.).
+
+MISIÓN: investigar métodos que conviertan los datos disponibles en recomendaciones útiles. Diseña alternativas para: identificar zonas con mayor déficit de accesibilidad; detectar edificios prioritarios para auditoría; encontrar barreras que interrumpen rutas completas (aristas puente, centralidad sobre la red accesible, componentes desconectadas, eslabón faltante); simular construcción de rampas; simular reparación de veredas; simular adaptación de edificios; estimar población potencialmente beneficiada; estimar necesidades futuras por envejecimiento; optimizar presupuestos municipales; comparar escenarios de intervención; identificar desigualdades territoriales.
+
+Investiga teoría de grafos, análisis multicriterio (AHP, TOPSIS, suma ponderada), optimización combinatoria (mochila, cobertura máxima con presupuesto y su garantía greedy, diseño de redes, localización de instalaciones), OR-Tools (CP-SAT), NetworkX, OSMnx, igraph, Pandana, r5py, isócronas, medidas de accesibilidad acumulada y gravitacional (2SFCA), índices de equidad (Gini, Palma, curvas de concentración), proyección por cohortes, y literatura sobre priorización de veredas y planes de transición ADA (cita trabajos reales con enlace verificado: AccessMap, Project Sidewalk, priorización de rebajes).
+
+Propón métricas explicables y distingue rigurosamente datos observados, estimaciones, escenarios hipotéticos y predicciones (define cómo etiquetar cada número en la interfaz).
+
+Incorpora incertidumbre (datos desconocidos como escenarios optimista/pesimista, intervalos, análisis de sensibilidad), equidad territorial (pesos por vulnerabilidad, mínimos por barrio) y prevención de doble conteo de beneficiarios (una persona beneficiada por dos rampas cuenta una vez).
+
+Define un índice de déficit que no castigue la falta de datos como si fuera falta de accesibilidad (separa puntaje, cobertura de información y confianza).
+
+Propón un ALGORITMO MÍNIMO implementable durante la hackathon (24-48 horas, equipo pequeño): entradas, pasos, pseudocódigo, complejidad, librerías, salidas, cómo se explica al usuario y al jurado, y qué se precalcula. Ideal: dado un presupuesto B en una comuna piloto y un catálogo de intervenciones candidatas con costo unitario, elegir el conjunto que maximiza la población (ponderada por necesidad) que gana una ruta accesible a servicios esenciales (salud, transporte, municipio), sin doble conteo.
+
+PRUEBA: escribe y ejecuta un prototipo pequeño en Python en `research/scratch/11/` (puedes instalar networkx y ortools con `pip install --user`; si no puedes, usa Python puro) sobre un grafo sintético o un recorte pequeño real de OSM, que compare el greedy de cobertura con presupuesto frente a una línea base (ordenar por costo o al azar) y, si puedes, frente al óptimo de CP-SAT. Reporta los números reales obtenidos y deja claro que son de un ejemplo sintético si lo son.
+
+ENTREGABLE: `/home/rai_escalona/proyectos/hackathon/research/reports/11-optimizacion.md` con las 11 secciones obligatorias del briefing (adapta "Fuentes verificadas" a literatura y librerías; "Pruebas de acceso" al prototipo ejecutado).

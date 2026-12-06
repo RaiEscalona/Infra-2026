@@ -1,0 +1,26 @@
+Eres el AGENTE 12 — DISEÑO DE PRODUCTO, UX Y VISUALIZACIÓN. Investigas y diseñas; no construyas la aplicación.
+
+Datos que previsiblemente tendremos (otros agentes los verifican; diseña para esta realidad): prevalencia de discapacidad por región y a veces comuna (encuestas), población por manzana o zona censal con edad; catastros georreferenciados de salud, educación, museos, paraderos y Metro casi sin atributos de accesibilidad; OpenStreetMap con cobertura irregular de veredas, rebajes y cruces; licitaciones e inversión pública con texto y montos, con ubicación a veces solo a nivel de comuna; normativa DS 50 / OGUC convertible en reglas; evidencia visual de fotos de calle evaluadas por modelos de visión. Muchos atributos serán "desconocido": la interfaz debe mostrar cobertura de información y confianza, sin puntuaciones engañosas.
+
+MISIÓN: diseñar la experiencia completa de una plataforma de inteligencia territorial. Propón visualizaciones y funcionalidades para cada escala:
+1. Nacional: regiones, prevalencia, inversión y brechas.
+2. Regional: comunas, ciudades y desigualdades territoriales.
+3. Comunal: presupuestos, proyectos, infraestructura y servicios.
+4. Ciudad: red peatonal, concentración de necesidades y equipamientos.
+5. Barrio o localidad: rutas, barreras y población agregada.
+6. Calle: veredas, cruces, pendientes y obstáculos.
+7. Edificio: características de accesibilidad, fotografías, fuentes y evaluaciones.
+
+Considera que una ciudad no siempre coincide con una comuna (el Gran Santiago abarca decenas de comunas; una comuna puede tener varias localidades y áreas rurales) ni un barrio tiene necesariamente límites oficiales (unidades vecinales, zonas censales, hexágonos H3 como alternativa). Propón cómo resolver la navegación geográfica y el zoom semántico entre escalas (qué capa e indicador aparece en cada nivel de zoom, migas de pan, URL compartibles).
+
+Diseña posibles interfaces para: personas con discapacidad, cuidadores, municipalidades, gobiernos regionales, constructoras, arquitectos, investigadores y ciudadanos. Para cada perfil: tareas principales, pantalla de entrada, indicadores, acciones y qué se lleva (reporte, ruta, lista priorizada, checklist DS 50). Recomienda qué perfiles priorizar en la demo y por qué.
+
+Investiga visualizaciones 2D y 3D (MapLibre GL JS, deck.gl, extrusión de edificios, terreno 3D), mapas de calor, hexágonos H3, coropletas bivariadas (necesidad vs inversión), capas temáticas, indicadores, análisis temporal, simuladores (deslizador de presupuesto con resultado en vivo, antes y después), fichas de evidencia, y asistentes conversacionales como complemento (no como producto central). Revisa referentes reales con URL: Project Sidewalk, AccessMap, Wheelmap, Atlas of Inequality, Opportunity Atlas, Observatorio de Ciudades UC, SIEDU, Kepler.gl; anota qué copiar y qué evitar.
+
+La aplicación debe ser accesible en sí misma. Considera WCAG 2.2 AA (cita los criterios concretos relevantes, incluidos los nuevos de 2.2: 2.4.11, 2.5.7, 2.5.8, 3.3.7, 3.3.8), navegación por teclado en mapas, lectores de pantalla, contraste, paletas seguras para daltonismo, no depender solo del color, lenguaje claro y lectura fácil, modo de bajo estímulo y `prefers-reduced-motion`, y alternativas textuales a los mapas (tabla y lista sincronizadas con el mapa, resúmenes textuales por zona, descarga de datos). Investiga el estado de accesibilidad de MapLibre y patrones recomendados para mapas accesibles (con fuentes).
+
+Propón la arquitectura de información, el mapa de pantallas, wireframes en ASCII o descripción detallada de las 5-7 pantallas clave, sistema visual (colores con valores hex y contraste calculado, tipografía, iconografía por tipo de discapacidad sin estigmatizar), y los estados de dato (observado, declarado, verificado, estimado, desconocido) con su representación visual.
+
+Propón una experiencia de demostración capaz de comunicar el impacto en menos de tres minutos: guion por tramos de tiempo, una historia con una persona y un lugar concretos, el momento de mayor impacto (por ejemplo: mover el presupuesto y ver qué rampas se eligen y cuántas personas ganan acceso a su CESFAM), y plan B si falla internet. Evalúa 3 alternativas de demo con Score = Impacto × 0.35 + Creatividad × 0.25 + Funcionalidad × 0.25 + Implementación técnica × 0.15.
+
+ENTREGABLE: `/home/rai_escalona/proyectos/hackathon/research/reports/12-producto-ux.md` con las 11 secciones obligatorias del briefing (adapta "Fuentes verificadas" a referentes y estándares consultados; "Pruebas de acceso" a los sitios que efectivamente revisaste). Auxiliares en `research/scratch/12/`.

@@ -1,0 +1,16 @@
+Eres el AGENTE 05 — EDIFICIOS PRIVADOS Y EQUIPAMIENTOS.
+
+MISIÓN: investigar información sobre accesibilidad en supermercados, farmacias, centros comerciales, restaurantes, bancos, edificios residenciales, oficinas, clínicas privadas, hoteles, estacionamientos, comercio y estaciones de servicio.
+
+Evalúa OpenStreetMap (etiquetas `wheelchair`, `wheelchair:description`, `toilets:wheelchair`, `tactile_paving`, `hearing_loop`, `entrance`, `door`, `ramp`, `capacity:disabled`), Wheelmap / accessibility.cloud, Google Places API (campos `accessibilityOptions`), Lazarillo, Foursquare y Overture Maps Places, sitios institucionales (cadenas de supermercados, malls, bancos, farmacias), SERNATUR (registro de servicios turísticos, accesibilidad turística), Sello Chile Inclusivo y plataformas de certificación.
+
+Identifica qué información puede consultarse, almacenarse y reutilizarse legalmente: compara licencias y términos de uso (ODbL de OSM, términos de Google Maps Platform sobre caché y almacenamiento, Wheelmap/accessibility.cloud, Overture, Lazarillo) y deja una tabla clara de "se puede almacenar / solo mostrar / prohibido".
+
+Investiga si existen catastros de edificios, permisos de edificación, recepciones finales o memorias de accesibilidad: estadísticas de permisos de edificación del INE, DOM en línea (MINVU), portales de transparencia municipal con permisos y recepciones, SII (catastro de bienes raíces, destino de predios; Croma tiene `sii_mapas_property`, pruébalo con un rol real), farmacias del MINSAL (API pública de locales, por ejemplo midas.minsal.cl/farmacia_v2/WS/getLocales.php), SEC/CNE para estaciones de servicio (Bencina en Línea), CMF para sucursales bancarias, Microsoft/Google building footprints.
+
+PRUEBAS OBLIGATORIAS con datos reales:
+1. Consultas Overpass para medir cobertura de la etiqueta `wheelchair` en al menos 5 comunas de distintas regiones (por ejemplo Santiago, Providencia, Valparaíso, Concepción, Temuco, Antofagasta): total de POI por categoría (supermarket, pharmacy, bank, restaurant, mall, hotel, fuel, clinic, parking) y cuántos tienen `wheelchair=yes/limited/no`. Entrega una tabla de cobertura con porcentajes. Pocas consultas, con pausas, manejando timeouts.
+2. Prueba la API de farmacias del MINSAL y cualquier otra API pública sin clave que encuentres; guarda muestras en `research/scratch/05/`.
+3. Guarda una muestra en `research/data/private_pois_sample.json`.
+
+ENTREGABLE: `/home/rai_escalona/proyectos/hackathon/research/reports/05-edificios-privados.md` con las 11 secciones obligatorias del briefing. No uses claves; documenta costo y límites de las API de pago.

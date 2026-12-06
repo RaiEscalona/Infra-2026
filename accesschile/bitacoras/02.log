@@ -1,0 +1,109 @@
+Comienzo leyendo el briefing obligatorio.
+
+Excelente: el tabulado P1 trae datos por comuna y por tipo de dificultad. Extraigo nota metodológica y datos regionales.
+
+Cifras coinciden con las publicadas (Ñuble 15,3%, RM 9,9%). Ahora REDATAM, microdatos y cartografía censal 2024.
+
+La base manzana-entidad (189 variables) es clave. Busco los enlaces de descarga y el diccionario.
+
+El bucket público del INE es listable. Reviso el resto del listado (agrupado) y descargo la base manzana-entidad (25,5 MB).
+
+Falla DNS transitoria (`Temporary failure in name resolution`); reintento con curl.
+
+Mientras descarga, reviso el diccionario de microdatos ya descargado.
+
+Los microdatos traen las 6 preguntas WG + variable `discapacidad` (nivel comuna-área). Ahora reviso columnas de la base manzana-entidad.
+
+Hallazgo clave: la base manzana-entidad incluye `n_dificultad_ver/oir/mover/cogni/cuidado/comunic` y `n_discapacidad` por manzana. Verifico definiciones, supresión y consistencia.
+
+La cartografía GPKG ya trae los atributos de discapacidad por manzana, zona, localidad y entidad (EPSG:4674). Calculo densidades reales en Arica como prueba.
+
+Mientras instala, avanzo con otras fuentes (ENDIDE, ENDISC, CASEN).
+
+Datos ENDISC III regionales obtenidos. Ahora la prueba de densidad con geometrías reales (Arica).
+
+Densidades reales por manzana y zona calculadas. Escribo una primera versión del informe ahora y luego sigo con CASEN, RND, BIDAT, IPS y proyecciones.
+
+El espejo ArcGIS del MINVU sirve los atributos de discapacidad por manzana vía API. Busco ahora los servicios propios del INE.
+
+La organización ArcGIS `hUyD8u3TeZLKPe4T` es del INE (urlKey INE-CHILE). Descargo la capa comunal completa (sin geometría) para tener los porcentajes oficiales.
+
+Ahora CASEN 2024 vía el CKAN del BIDAT (Ministerio de Desarrollo Social).
+
+CASEN 2024 (WG, 5+): 10,45% nacional. El CSV RSH∩RND trae nivel **unidad vecinal**; lo analizo.
+
+La primera descarga quedó truncada por mi `--max-time 60` (2,5 MB de 4,8 MB). Reanalizo el archivo completo.
+
+Ahora el Registro Nacional de la Discapacidad (estadísticas agregadas) y dependencia en RSH.
+
+Mientras descarga, busco SAE comunal, IPS y proyecciones.
+
+Otra descarga truncada (2,98 MB de 14 MB). La relanzo en segundo plano sin límite corto.
+
+Proyecciones base 2024 regionales publicadas el 30-11-2026. Ahora SAE comunal 2024, IPS y libro de códigos ENDIDE.
+
+Cruzo prevalencia comunal Censo 2024 con pobreza SAE 2024 y envejecimiento (validación de proxies).
+
+Hallazgo metodológico: a nivel de manzana, el % de 60+ explica solo el 18,5% de la varianza de la tasa de discapacidad. Reviso la descarga de dependencia y el libro de códigos ENDIDE.
+
+Mientras descarga, escribo el JSON de muestra con cifras reales por región.
+
+Error de emparejamiento en Los Lagos (tomó Los Ríos: 12,2 vs 11,1 oficial). Lo corrijo con emparejamiento exacto.
+
+JSON corregido y validado (conteos INE = tabulado en las 16 regiones). Reviso la descarga ENDIDE.
+
+Descarga parcial otra vez (curl exit 18, 1,67 de 11 MB). Reintento con reanudación (`-C -`).
+
+Mientras tanto, reviso la nota técnica INE sobre control de divulgación y tratamiento de no respuesta (relevante para la incertidumbre de los datos por manzana).
+
+Las variables derivadas existen (`disc_adulto`, `depen_adulto`, `depen_grado_adulto`, `s26` RND). Calculo estimaciones puntuales regionales ponderadas.
+
+Reproduje exactamente las cifras oficiales nacionales ENDIDE (17,61% / 9,76% / 2,74%), lo que valida el método. Agrego estas estimaciones al JSON y calculo envejecimiento regional.
+
+Verifico si existe una capa nacional de unidades vecinales (necesaria para cruzar RSH por UV con geometría).
+
+Encontré el IGVUST (Índice Global de Vulnerabilidad Socioterritorial, mensual por UV). Lo pruebo.
+
+El servidor BIDAT corta conexiones de nuevo; reanudo con `-C -` en bucle.
+
+Tengo todo lo necesario. Escribo el informe completo.
+
+Reviso afirmaciones del informe. Corrijo tres imprecisiones: la comparación ENDISC severa vs Censo, el 22,2% (que solo leí) y la fila de provincia del tabulado.
+
+Valido el JSON final y libero espacio borrando extracciones grandes que creé yo y que se pueden volver a generar (conservo los zip originales y los derivados pequeños).
+
+## Resumen final del Agente 02 (Demografía)
+
+El informe tiene las 11 secciones del briefing. El hallazgo principal: el INE publica conteos reales de discapacidad por tipo de dificultad **a nivel de manzana**, así que no hace falta usar la edad como proxy.
+
+### Archivos escritos
+- **Informe:** [02-demografia.md](file:///home/rai_escalona/proyectos/hackathon/research/reports/02-demografia.md). Incluye la matriz fuente × nivel geográfico × variable × año y el registro de 28 pruebas de acceso.
+- **Datos:** [disability_population_sample.json](file:///home/rai_escalona/proyectos/hackathon/research/data/disability_population_sample.json). Trae las 16 regiones con 5 fuentes, cada cifra con definición, URL y fecha. Comprobé que las sumas regionales calzan con los totales nacionales.
+- **`research/scratch/02/`:** scripts, tabulados, CSV derivados (comunal, regional, densidad de Arica, cruce con pobreza SAE e índice de vulnerabilidad IGVUST) y los zip originales (80 MB). Borré archivos grandes que yo mismo había extraído (CSV de 115 MB, `.dta` de 215 MB, el zip del IGVUST de 82 MB). Para volver a correr `analyze_manzana.py`, `density_arica.py` y `endide_regional.py` hay que descomprimir los zip de `big/`; el zip del IGVUST hay que volver a descargarlo.
+
+### Hallazgos clave
+1. **Censo 2024:** usó por primera vez las 6 preguntas del Grupo de Washington (ver, oír, caminar, recordar, autocuidado, comunicarse). Resultado: 1.950.388 personas de 5+ con discapacidad (11,1%). Por tipo: caminar 5,2%, ver 4,8%, recordar 2,8%, oír 2,3%, autocuidado 1,7%, comunicarse 1,1%.
+2. **Datos por manzana:** la base "manzana-entidad" y la cartografía en GPKG/GeoParquet traen `n_discapacidad` y los 6 conteos `n_dificultad_*` para unas 197.000 manzanas y entidades rurales. Se bajan sin registro desde un bucket público del INE. La suma por manzanas reproduce el total nacional (solo 6 personas suprimidas). También hay acceso por API: servicio ArcGIS del INE (país, región, comuna) y espejo del MINVU (manzanas y zonas).
+3. **La edad no sirve como proxy:** el % de personas de 60+ explica solo el 18,5% de la variación de la tasa de discapacidad por manzana. A nivel comunal, edad y pobreza juntas explican el 60%.
+4. **Definiciones distintas:** Censo 2024 (11,1%) y CASEN 2024 (10,45%) miden lo mismo. La encuesta ENDISC III/ENDIDE 2022 usa otra escala y da 17,6% de adultos. La supuesta equivalencia "Censo ≈ discapacidad severa de ENDISC" no se cumple región por región: en la RM es 9,9% frente a 12,4%.
+5. **Dependencia:** no está en el Censo. ENDIDE da 9,8% de adultos (2,7% severa); reproduje esas cifras oficiales exactas con los microdatos. El Registro Social de Hogares tiene 297.497 personas con dependencia moderada o postradas, por unidad vecinal (nov-2026).
+6. **Registro Nacional de la Discapacidad:** solo el 11,6% de los adultos con discapacidad está inscrito (8,8% en la RM), según mi cálculo con ENDIDE. No sirve como denominador.
+7. **Pobreza:** en las comunas más vulnerables la tasa es más alta (15,2%), pero ahí vive solo el 9% de las personas con discapacidad; en el cuartil menos vulnerable viven 881 mil. La prevalencia comunal va de 4,4% (Lo Barnechea) a 17,0% (Lota).
+8. **Otros datos con resolución fina:** Índice Global de Vulnerabilidad Socioterritorial (IGVUST, mensual por unidad vecinal), pobreza comunal 2024 con intervalos de confianza y polígonos oficiales de unidades vecinales.
+9. **Privacidad:** el INE publica manzanas con apenas 1 a 3 personas con discapacidad (46.575 manzanas). En el informe propongo mostrar solo zonas o celdas con al menos 10 personas.
+
+### Sin verificar
+- No hice consultas en REDATAM, así que no sé si permite bajar de comuna.
+- No encontré proyecciones comunales base 2024 (las regionales salieron el 30-11-2026).
+- No localicé estadísticas del Registro Nacional de la Discapacidad directamente en Registro Civil o COMPIN.
+- No sé qué significa el campo `MZ_BASE_CENSO`, que podría permitir comparar manzanas de 2017 y 2024.
+- Mis cifras regionales de ENDIDE no tienen error estándar de diseño.
+- Lo del Censo 2002 y la ENDISC 2004 lo leí, no lo procesé.
+
+### Fallas de herramientas
+- **Servidor del BIDAT (Desarrollo Social):** cortó en silencio 4 descargas. Lo detecté comparando con el tamaño declarado y reintenté con reanudación (`curl -C -`).
+- **DNS:** un fallo temporal (`Temporary failure in name resolution`); funcionó al reintentar.
+- **ArcGIS del INE:** rechazó un filtro de campos con comodín (error 400); funcionó listando los campos.
+- **Otras:** `pdftotext` no está instalado (usé `pypdf`); `webfetch` devolvió el PDF en binario (usé Croma `extract_markdown`); el portal REDATAM no se puede automatizar con curl.
+- **Error mío:** al unir datos por nombre de región, asigné los valores de Los Ríos a Los Lagos. Lo detecté y lo corregí con emparejamiento exacto.
+- Ninguna página web contenía instrucciones dirigidas a agentes.

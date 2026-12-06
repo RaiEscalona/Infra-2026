@@ -1,0 +1,156 @@
+Comienzo leyendo el briefing obligatorio.
+
+Excelente, el CSV de establecimientos de salud está actualizado al 2026-12-01. Lo descargo.
+
+Salud: 5.887 registros, 5.410 con coordenadas, sin campos de accesibilidad. Ahora MINEDUC.
+
+Hay un dataset "Accesibilidad de lugares en Valdivia" que vale la pena revisar. Pruebo eso y el portal de datos abiertos de MINEDUC.
+
+No hay descompresor RAR instalado. Busco alternativas (node/WASM, pip).
+
+Uso `node-unrar-js` (WASM, versión fijada 2.0.2, antigua) instalado localmente en scratch/04.
+
+Directorio MINEDUC 2026: 16.831 registros, 13.692 con lat. Reviso el documento de registro (códigos, PIE, enseñanza especial).
+
+Creo un entorno virtual local en scratch/04 (para no tocar fuera de research/) con versiones fijadas antiguas de pypdf y openpyxl.
+
+Ahora listo herramientas de Croma (obligatorio antes de usarlas).
+
+Ahora el informe SENADIS 2018 (documento 6661) y búsquedas en paralelo.
+
+curl falló con exit 6 (no resuelve `www.senadis.gob.cl`). Reviso el resto del resultado de Croma y pruebo DNS.
+
+Extraigo el informe 2018 completo con Croma para revisar si publica resultados por edificio o ranking.
+
+El informe 2018 solo trae agregados nacionales y regionales; no hay datos por edificio. Busco el Ranking 2013, solicitudes de transparencia y la plataforma de reportabilidad.
+
+El Registro de Museos tiene páginas por "propertyvalue" (listas de museos por servicio de accesibilidad) — muy útil. Reviso los resultados restantes.
+
+Hallazgo importante: las Bases Técnicas 2017 de SENADIS (`descarga/i/4583`) contienen un Anexo 7 con listado de instituciones por región y su **% IDA**. Lo descargo directamente.
+
+Anexo 7: 54 edificios con % IDA (región + institución, sin dirección). Guardo esto como JSON y escribo la primera versión del informe antes de seguir.
+
+Escribo una primera versión del informe con lo verificado hasta ahora.
+
+La ficha de museo tiene servicios de accesibilidad declarados. Busco coordenadas en el HTML crudo ("Ver mapa") y la estructura de listado.
+
+Las fichas traen coordenadas en el HTML. Reviso cómo están marcados los servicios de accesibilidad.
+
+Cada museo tiene KML y los servicios usan identificadores estables (`pnid-1490`). Busco un listado global/KML de todos los museos.
+
+La página de taxonomía antigua "Acceso para personas con movilidad reducida" lista 150 museos. Pruebo páginas por región para tener una muestra territorial.
+
+While that runs, I'll check the SENADIS documents list and the 2013 Ranking in parallel.
+
+Funciona. Ajusto: el campo "comuna" a veces captura la provincia (jerarquía región→provincia→comuna), y agrego un reintento por fallas DNS intermitentes.
+
+Agrego caché local de HTML para no repetir peticiones y corro sobre la lista anterior + la página regional de Los Ríos.
+
+While it runs, I'll check the Carabineros ArcGIS service on geoportal.cl and the IDE MINSAL.
+
+El servicio ArcGIS de Carabineros en geoportal.cl ya no existe (404). Espero el scraper de museos.
+
+Algunos museos no muestran el bloque. Verifico si declaran explícitamente "No cuenta con servicios de accesibilidad" o simplemente no informan.
+
+Los museos sin bloque simplemente no informan → irán como "desconocido". Ahora pruebo OSM (Overpass, espejo) para municipalidades y la etiqueta `wheelchair`.
+
+Ambos espejos devuelven el mismo error de base de datos de Overpass. Pruebo otro espejo público (maps.mail.ru) una vez.
+
+Mientras espera, reviso el catálogo de IDE Chile / Geoportal y el portal de datos MINSAL.
+
+Overpass: mail.ru devolvió 504 para la consulta de todo Chile; lo reintentaré más tarde con una consulta acotada. Exploro el nuevo catálogo de geoportal.cl.
+
+Aparece "Propiedad Fiscal Administrada" (Bienes Nacionales). Reviso esa ficha y la categoría "Instalaciones y edificaciones".
+
+Hay un GeoServer en geoportal.cl. Consulto el GetCapabilities global para enumerar capas (comisarías, tribunales, etc.).
+
+Propiedad Fiscal Administrada (Bienes Nacionales) vía WFS: 9.444 polígonos con rol SII, sin uso ni ocupante. Busco el parámetro de búsqueda del catálogo.
+
+Encontré "Cuarteles de Carabineros", "Municipios" e "Infraestructura deportiva". Extraigo sus servicios WFS y pruebo muestras.
+
+urllib agotó el tiempo con geoportal (curl sí funcionó). Cambio el helper para usar curl.
+
+While waiting: I'll check the MINSAL GeoServer / IDE MINSAL and the Biblioredes / SNBP.
+
+IDE Patrimonio tiene un ArcGIS Server con capa de Bibliotecas (SNBP). Reviso el probe de geoportal y listo los servicios de IDE Patrimonio.
+
+Las capas exponen WMS; pruebo el WFS del mismo workspace (Carabineros, Municipios, Infraestructura deportiva).
+
+Ahora pruebo las capas de Museos y Bibliotecas de IDE Patrimonio (campos y conteo).
+
+IDE Patrimonio: Museos (444, con `aid_rmc` que enlaza a la ficha del Registro de Museos, sin accesibilidad) y Bibliotecas (445, sin accesibilidad). Reviso la descarga completa de Mindep.
+
+Respuesta truncada. Pagino en bloques de 5.000 con `startIndex`.
+
+While that downloads, I'll check the MINEDUC infrastructure data, Ciudad Fácil Valdivia, and the Poder Judicial.
+
+Mindep: 20.701 recintos deportivos con campo `acceso_dis` (Posee 7.229 / No posee 13.472), binario y sin categoría "sin dato", algo clave para interpretarlo. Reintento Overpass.
+
+Overpass sigue caído en ambos espejos (mismo error de base de datos). Alternativa: Nominatim con `extratags=1` para pocos edificios (1 req/s), que devuelve la etiqueta `wheelchair` de OSM.
+
+Nominatim funciona y expone etiquetas OSM. Reviso rápidamente el dataset "Ciudad Fácil" de Valdivia (codificación de sus campos).
+
+Reviso la página de cifras del Registro de Museos (totales de servicios de accesibilidad).
+
+Hay 485 fichas y 120 museos declaran "No cuenta con servicios de accesibilidad". Ahora consulto Nominatim (con caché, 1,5 s entre llamadas) para algunas municipalidades y hospitales de la muestra.
+
+OSM: solo el Hospital Regional de Antofagasta trae `wheelchair=yes` en la entidad del hospital; el resto no tiene etiqueta (→ desconocido). Ahora el script que arma la muestra.
+
+Coinciden: Hospital Dr. Leonardo Guzmán (DEIS 103100) ↔ OSM way 234844823 a ~80 m. Escribo el constructor de la muestra.
+
+El filtro de Carabineros no coincidía ("REGION ATACAMA" sin "DE"). Corrijo y valido.
+
+Muestra válida: 48 registros, 7 tipos, 45 con coordenadas, sin errores. Guardo avance del informe y luego sigo con SENADIS (reportabilidad, Chile Accesible), ChileAtiende/Registro Civil y MINVU.
+
+ChileAtiende tiene una API pública de sucursales con lat/lon y observaciones (p. ej. "atención en lengua de señas"). La pruebo.
+
+La API requiere `access_token` que "se debe solicitar" (no me registro). Pruebo si las páginas públicas de oficinas exponen los mismos datos.
+
+Los datos de oficinas van incrustados en el HTML (prop `data`). Los busco en la página.
+
+Muestra final: 51 registros. Reviso licencias (CKAN salud, términos del Registro de Museos) y busco el registro MINVU de edificios accesibles y solicitudes previas de transparencia.
+
+Calculo algunas cifras finales para el informe (cobertura de coordenadas por subconjunto relevante).
+
+Tengo todo lo necesario. Escribo el informe final completo.
+
+Verifico dos datos citados en el informe (coordenadas del recinto Mindep y distancia del cruce OSM) para no dejar valores aproximados.
+
+Agrego una limitación sobre la normalización de nombres de región en la muestra y cierro.
+
+Hay catastros georreferenciados de edificios públicos para casi todos los tipos pedidos, pero muy poca evidencia de accesibilidad por edificio, y casi toda es declarada. No existe ninguna base pública de SENADIS por edificio. La muestra pedida tiene 51 edificios y pasa la validación con Python sin errores.
+
+**Archivos escritos**
+- `research/reports/04-edificios-publicos.md`: informe con las 11 secciones y notas para otros agentes.
+- `research/data/public_buildings_sample.json`: 51 edificios de 7 tipos (salud, educación, museos y bibliotecas, municipal, deporte, servicios públicos, comisarías), 48 con coordenadas.
+- `research/scratch/04/`: scripts de extracción y validación y datos descargados. Lo principal es `build_sample.py`, `validate_sample.py` y `museos_scrape.py`.
+
+**Hallazgos clave**
+1. **Salud (DEIS/MINSAL):** 5.887 establecimientos, 5.410 con coordenadas, licencia CC0 y actualización mensual (corte 2026-12-01). No trae ningún campo de accesibilidad.
+2. **Educación (MINEDUC 2026):** 16.831 establecimientos, 11.966 de los que funcionan tienen coordenadas, aunque "solo referenciales". No trae dirección ni infraestructura. Sí permite saber cuáles tienen programa de integración escolar (6.161) y cuáles imparten educación especial (1.970).
+3. **SENADIS, Informe 2018:** solo publica agregados nacionales y regionales de los 814 servicios evaluados. Solo el 9% supera el 70% de la Ficha IDA, el 46% tiene barreras en el ingreso y el 81% no tiene baño accesible.
+4. **SENADIS, única evidencia por edificio publicada:** el Anexo 7 de las Bases 2017 (`descarga/i/4583`) da el % IDA de 54 oficinas, entre 0 y 65, sin dirección. La base completa habría que pedirla por Ley de Transparencia.
+5. **Registro de Museos de Chile:** es la mejor fuente por edificio. Cada ficha trae coordenadas y hasta 12 servicios de accesibilidad autodeclarados, que cubren discapacidad física, visual, auditiva y cognitiva. 120 de 485 museos declaran no tener servicios. La capa de IDE Patrimonio (444 museos) enlaza cada punto con su ficha, así que la extracción se puede automatizar.
+6. **Ministerio del Deporte:** 20.701 recintos con un campo `acceso_dis` (Posee 7.229 / No posee 13.472). Es de 2014, no trae comuna y es binario sin opción "sin información", así que "No posee" puede incluir recintos no evaluados.
+7. **ChileAtiende:** la API exige token, pero la página pública de sucursales incrusta un JSON con 401 oficinas al día. Solo 12 informan el piso de atención.
+8. **Municipios (345), Carabineros (874), bibliotecas (445) y Bienes Nacionales (9.444 predios):** todos tienen servicio web y coordenadas. Ninguno trae atributos de accesibilidad.
+9. **OpenStreetMap:** de 10 edificios consultados, solo el Hospital Regional de Antofagasta tiene la etiqueta de acceso en silla de ruedas.
+10. **Catastro de Infraestructura Escolar 2012-2014:** solo el 22,8% de los locales municipales tenía acceso completo y el 40,3% ninguna solución. Solo encontré esos agregados.
+
+**No verificado**
+- Si existen la base por edificio de la Ficha IDA y los resultados de CEDETi UC (120 edificios) y USS, y en qué condiciones se entregarían.
+- Qué significa `acceso_dis` y cómo se levantó.
+- Los microdatos del catastro escolar.
+- El diagnóstico 2014 del Poder Judicial (306 inmuebles) y una capa de tribunales con coordenadas.
+- Las licencias de todas las fuentes salvo DEIS.
+- Un registro MINVU de edificios accesibles.
+- Catastros oficiales de Registro Civil, universidades estatales y JUNJI.
+- La cobertura nacional de la etiqueta de accesibilidad en OSM.
+
+**Fallas de herramientas**
+- **Overpass:** los dos espejos del briefing devolvieron error de base de datos y maps.mail.ru dio HTTP 504. Lo reemplacé por Nominatim.
+- **API ChileAtiende:** HTTP 403 sin token. Usé el JSON de la página pública.
+- **Servicio antiguo de Carabineros en geoportal.cl:** HTTP 404, porque el servicio se migró. Usé el nuevo servicio WFS.
+- **DNS intermitente:** curl no resolvía senadis.gob.cl ni registromuseoschile.cl. Lo resolví con el `extract_markdown` de Croma y reintentos.
+- **Descompresión del RAR de MINEDUC:** no había `unrar`. Lo descomprimí con `node-unrar-js` instalado dentro de scratch/04.
+- **Mindep:** la descarga completa llegó truncada y la repetí en páginas de 5.000 registros.

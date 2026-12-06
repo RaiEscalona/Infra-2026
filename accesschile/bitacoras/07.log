@@ -1,0 +1,57 @@
+Mientras descarga, exploro la documentación de la API de Mercado Público y otras fuentes.
+
+Excelente: la API de GEO-CGR responde (1,9 MB para Santiago). Reviso su estructura.
+
+Datastore activo. Pruebo búsqueda de texto completo en BIP 2026.
+
+Mientras tanto, investigo DIPRES/SENADIS, SINIM y SUBDERE.
+
+Ahora escribo una primera versión del informe con lo verificado hasta ahora.
+
+Ahora escribo el grueso del informe mientras terminan las descargas.warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+Mientras corre, escribo el informe completo.
+
+Actualizo el informe con este hallazgo verificado.
+
+Terminé la investigación. La muestra tiene 56 registros reales (el mínimo eran 20) y el JSON valida con Python. La conclusión principal: en Chile no existe una partida presupuestaria de "accesibilidad universal", pero ese gasto se puede reconstruir con fuentes abiertas sin clave que comparten identificadores.
+
+**Archivos**
+- `research/reports/07-inversion-publica.md`: informe con las 11 secciones y notas para otros agentes.
+- `research/data/procurement_sample.json`: 30 obras de Contraloría (GEO-CGR), 15 licitaciones de ChileCompra y 11 proyectos del Banco Integrado de Proyectos (BIP). Cubre las 16 regiones; los montos van etiquetados por concepto y moneda, y los proveedores que son personas naturales están anonimizados.
+- `research/scratch/07/`: scripts y salidas intermedias (52 MB en total, ningún archivo pasa de 50 MB).
+
+**Hallazgos clave**
+1. **Se puede seguir el dinero.** El código de Mercado Público une ChileCompra, la API de adjudicaciones (OCDS) y GEO-CGR; el código BIP une el BIP con GEO-CGR (37 % de las obras lo traen). Ejemplo verificado en Puente Alto: estimado CLP 153,9 millones → adjudicado CLP 123,1 millones → contratado CLP 146,5 millones (el adjudicado más IVA).
+2. **GEO-CGR es la mejor fuente para el mapa.** Tiene una API pública sin documentar que devuelve obras con coordenadas, montos, avance y paralizaciones. Descargué 26 comunas: 11.862 registros. Un 5,9 % trae un punto por defecto repetido, no una ubicación real, y hay que descartarlo.
+3. **La accesibilidad casi siempre es un componente de otros proyectos.**
+   - **BIP:** entre 44 y 79 iniciativas al año (2019–2026) la tienen en el nombre, apenas el 0,24–0,48 % del total. Las que la mencionan en algún texto suben del 9,8 % al 13,5 %.
+   - **GEO-CGR:** solo el 0,4 % del monto contratado en las 26 comunas es de accesibilidad por título (CLP 36.797 millones).
+4. **Los datos abiertos del BIP tienen fallas.** La versión consultable en línea está truncada (2026: 4.000 filas contra 21.563 registros reales) y el CSV trae comillas sueltas que rompen un lector estándar. Mi lector propio reproduce exactamente los totales de 2019, 2021 y 2022.
+5. **No se puede sumar sin normalizar.** Hay montos con y sin IVA según el servicio, adjudicaciones en UF y montos estimados exportados en notación científica redondeada.
+6. **Los códigos de producto (UNSPSC) no sirven para filtrar:** la mayoría de las obras usa el genérico 72131702. Hace falta clasificar el texto; propuse un esquema de extracción en el informe. Falsos positivos frecuentes: rampas portuarias, "accesibilidad" vial, funiculares de Valparaíso y mantención de ascensores.
+7. **SENADIS pesa poco en inversión física.** El programa que incluye accesibilidad en instituciones públicas tiene M$ 797.518 en la Ley 2026. En 2025 se pagó cerca del 96 % de la asignación "Aplicación Ley 20.422".
+8. **Costos unitarios oficiales** (SERVIU Valparaíso 2025): rebaje de solera 0,9171 UF por metro lineal (≈ CLP 35.444); rebaje peatonal completo con baldosa táctil 9,0355 UF (≈ CLP 349.203). Sumé precios reales de licitaciones (baldosa podotáctil, dispositivo sonoro, salvaescaleras, plataformas elevadoras, ascensores, baños accesibles).
+9. **Contraloría** dictaminó que la recepción de una obra no certifica que sea accesible (dictámenes E10529N25 y D418N26).
+
+**No verificado**
+- El nombre del programa MINVU que financia las "rutas peatonales" de los SERVIU.
+- La definición exacta de la variable de inversión municipal de SINIM (IADM22) y del parámetro `corrmon`.
+- Las coordenadas del BIP, que no están en los datos abiertos.
+- Los montos del BIP en los registros mal formados.
+- El precio unitario de las botoneras acústicas de Puente Alto (solo en un agregador privado).
+- Datos abiertos de Pavimentación Participativa, Quiero Mi Barrio y FRIL, e informes de auditoría de Contraloría sobre accesibilidad.
+- El volumen de compra ágil y trato directo: del archivo de órdenes de compra (~100 MB al mes) solo leí el encabezado.
+
+**Fallas de herramientas**
+- La descarga masiva de ChileCompra no reanudaba (error 33). Funciona agregando la cabecera `x-ms-version: 2020-04-08`.
+- La ficha clásica de Mercado Público devuelve 403 a curl, y la nueva es una aplicación JavaScript que Croma tampoco pudo leer.
+- GEO-CGR tuvo timeouts y fallas de DNS intermitentes; funcionó al reintentar.
+- El servicio de mapas del MOP responde a los metadatos, pero las consultas de datos se quedan en timeout.
+- El portal de proyectos SUBDERE (PMU/PMB) está protegido por reCAPTCHA; no intenté saltarlo.
+- El entorno rechazó una llamada a SINIM para obtener población y no la repetí.
+- `observatoriofiscal.cl` no respondió.
+- `pdftotext` no estaba instalado; usé la librería pypdf.
+
+Ninguna página consultada contenía instrucciones dirigidas al agente.

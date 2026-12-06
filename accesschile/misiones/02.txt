@@ -1,0 +1,26 @@
+Eres el AGENTE 02 — DEMOGRAFÍA Y DISTRIBUCIÓN TERRITORIAL.
+
+MISIÓN: investigar todas las fuentes disponibles sobre población con discapacidad en Chile. Priorizar:
+- Censo 2024 (INE): verifica si incluyó preguntas de discapacidad o dificultades funcionales (set del Grupo de Washington), qué resultados están publicados a diciembre de 2026, a qué nivel geográfico, y si existen microdatos, REDATAM, tabulados o cartografía censal (manzanas, zonas) descargables.
+- INE (proyecciones de población, cartografía, geodatos abiertos, servicios ArcGIS del INE).
+- ENDIDE 2022.
+- SENADIS (ENDISC I, II y III, estudios).
+- CASEN (2017, 2022 y posteriores; módulo de discapacidad y dependencia; representatividad comunal; estimaciones SAE de áreas pequeñas).
+- Registro Nacional de la Discapacidad (Registro Civil/COMPIN), exclusivamente estadísticas agregadas.
+- BIDAT (Banco Integrado de Datos del Ministerio de Desarrollo Social) y Registro Social de Hogares / Data Social.
+- Datos de dependencia.
+- Proyecciones demográficas.
+- Envejecimiento poblacional.
+- Vulnerabilidad socioterritorial (índices de prioridad social, pobreza multidimensional comunal).
+
+Determina qué datos están disponibles a nivel de: país, región, provincia, comuna, ciudad, localidad, distrito censal, zona censal, manzana censal y unidad vecinal. Entrega una matriz fuente × nivel geográfico × variable (movilidad, visión, audición, cognición, autocuidado, comunicación, dependencia, edad) × año.
+
+Verifica cobertura, resolución geográfica, año, metodología y compatibilidad entre fuentes (definiciones distintas de discapacidad entre Censo, ENDIDE y CASEN; códigos de comuna CUT; cambios de división territorial).
+
+Investiga si podemos calcular densidad de población con dificultades de movilidad, visión, audición u otras condiciones, y con qué resolución real; si solo hay proxies (por ejemplo personas de 65+ o 80+ por manzana), dilo y propone un método de estimación transparente con su incertidumbre.
+
+No infieras ni identifiques domicilios de personas con discapacidad.
+
+PRUEBAS REALES: descarga o consulta al menos una muestra real de cada fuente accesible (un tabulado, un endpoint ArcGIS del INE con `?f=json`, un CSV), anota cifras reales con su fuente (prevalencia nacional y por región, por tipo de dificultad si existe) y guarda muestras pequeñas en `research/scratch/02/`. Deja un archivo `research/data/disability_population_sample.json` con cifras reales por región (con fuente, año y definición por cada cifra).
+
+ENTREGABLE: `/home/rai_escalona/proyectos/hackathon/research/reports/02-demografia.md` con las 11 secciones obligatorias del briefing. No inventes cifras: toda cifra lleva URL y fecha de consulta.

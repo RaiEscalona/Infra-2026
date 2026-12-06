@@ -1,0 +1,1742 @@
+{
+ "_meta": {
+  "descripcion": "Cifras reales de población con discapacidad por región de Chile, multi-fuente. Cada cifra trae fuente, año, definición, URL y fecha de consulta. No comparables directamente entre fuentes (definiciones distintas).",
+  "generado_por": "Agente 02 AccessChile",
+  "fecha_consulta": "2026-12-05",
+  "definiciones": {
+   "censo": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+   "censo_tipo": "Personas de 5+ con \"mucha dificultad\" o \"no puede hacerlo\" en ese dominio específico (no excluyentes entre sí).",
+   "endisc": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+   "casen": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+   "rnd": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+   "dep": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH."
+  },
+  "urls": {
+   "censo_tab": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+   "censo_arcgis": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+   "endisc": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+   "casen": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+   "rnd": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+   "dep": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv"
+  },
+  "notas": [
+   "Censo: los porcentajes \"prevalencia_pct_ine\" son los oficiales del INE (servicio ArcGIS INE-CHILE, denominador excluye no respuesta). \"prevalencia_pct_calc\" = PcD / total población 5+ incluyendo no respuesta (calculado por el agente desde P1-Discapacidad.xlsx hojas 1 y 5).",
+   "Tipos de dificultad Censo: pct calculado por el agente = (mucha dificultad + no puede) / total 5+ incluida no respuesta (hoja 5 de P1-Discapacidad.xlsx).",
+   "ENDISC III: cifras transcritas de Tabla 9 y Gráfico 9 del libro III ENDISC (SENADIS 2023), texto extraído con pypdf.",
+   "CASEN 2024: hoja 5 de discapacidad_casen_2024.xlsx; incluye error estándar y casos muestrales.",
+   "RND∩RSH a dic-2025 y dependencia RSH a nov-2026: totales regionales tomados de las columnas \"- región\" de los CSV del BIDAT.",
+   "endide2022_microdatos_agente: el agente reprodujo exactamente las cifras oficiales nacionales (17,6% discapacidad, 9,8% dependencia, 2,7% dependencia severa), lo que valida el procesamiento; las cifras regionales de dependencia y % inscritos en RND NO están publicadas oficialmente en esa forma.",
+   "por_tipo_pct_ine: porcentajes oficiales por tipo de dificultad del servicio ArcGIS del INE (campos dis_22_por_*)."
+  ]
+ },
+ "nacional": {
+  "censo2024": {
+   "pcd_5mas": 1950388,
+   "prevalencia_pct_ine": 11.1,
+   "hombres": 811489,
+   "mujeres": 1138899,
+   "pcd_65mas": 839336,
+   "por_tipo_n": {
+    "ver": 847002,
+    "oir": 399070,
+    "caminar": 908712,
+    "recordar": 498237,
+    "autocuidado": 302103,
+    "comunicarse": 199711
+   },
+   "por_tipo_pct_ine": {
+    "ver": 4.8,
+    "oir": 2.3,
+    "caminar": 5.2,
+    "recordar": 2.8,
+    "autocuidado": 1.7,
+    "comunicarse": 1.1
+   },
+   "fuente": "INE Censo 2024",
+   "url": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/1/query?where=1%3D1&outFields=*&returnGeometry=false&f=json"
+  },
+  "endisc3_2022": {
+   "pcd_18mas": 2703893,
+   "pct": 17.6,
+   "severa_pct": 11.4,
+   "leve_moderada_pct": 6.2,
+   "pcd_2mas": 3291602,
+   "pct_2mas": 17.0,
+   "url": "https://www.senadis.gob.cl/descarga/i/7442/documento"
+  },
+  "endide2022_dependencia": {
+   "dependencia_18mas": 1498977,
+   "pct": 9.8,
+   "leve": 529274,
+   "moderada": 549424,
+   "severa": 420279,
+   "url": "https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/endide/Presentacion_resultados_ENDIDE_2022_Poblacion_adulta_version_mayo_2023.pdf"
+  },
+  "casen2024": {
+   "pcd_5mas_expandida": 1980272,
+   "pct": 10.45,
+   "error_estandar_pp": 0.101,
+   "casos_muestrales": 24674,
+   "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx"
+  },
+  "rnd_en_rsh_dic2025": {
+   "personas": 387860,
+   "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv"
+  },
+  "dependencia_rsh_nov2026": {
+   "moderada": 215430,
+   "postradas": 82067,
+   "total": 297497,
+   "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv"
+  },
+  "endide2022_microdatos_agente": {
+   "n_muestral": 30010,
+   "pob_expandida": 15355960,
+   "pct_discapacidad": 17.61,
+   "pct_dependencia": 9.76,
+   "pct_dependencia_severa": 2.74,
+   "pct_pcd_inscritas_RND": 11.6,
+   "pct_adultos_dificultad_severa_o_extrema_salir_calle": 5.49
+  },
+  "envejecimiento_censo2024": {
+   "pob_total_censada": 18480432,
+   "pob_60mas": 3664998,
+   "pct_60mas": 19.83,
+   "hogares_solo_60mas": 1080204
+  }
+ },
+ "regiones": [
+  {
+   "cod_region": 15,
+   "region": "Arica y Parinacota",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 231750,
+    "pcd_5mas": 23875,
+    "pcd_hombres": 10467,
+    "pcd_mujeres": 13408,
+    "pcd_65mas": 9954,
+    "prevalencia_pct_ine": 10.4,
+    "prevalencia_pct_calc": 10.3,
+    "por_tipo_n": {
+     "ver": 10579,
+     "oir": 5141,
+     "caminar": 10306,
+     "recordar": 6104,
+     "autocuidado": 3707,
+     "comunicarse": 2782
+    },
+    "por_tipo_pct_calc": {
+     "ver": 4.56,
+     "oir": 2.22,
+     "caminar": 4.45,
+     "recordar": 2.63,
+     "autocuidado": 1.6,
+     "comunicarse": 1.2
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 4.6,
+     "oir": 2.2,
+     "caminar": 4.5,
+     "recordar": 2.7,
+     "autocuidado": 1.6,
+     "comunicarse": 1.2
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 26235,
+    "pct_18mas": 13.4,
+    "pct_leve_moderada": 4.1,
+    "pct_severa": 9.3,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 6.73,
+     "2022": 8.4,
+     "2024": 8.87
+    },
+    "pcd_5mas_expandida_2024": 21712,
+    "error_estandar_pp_2024": 0.479,
+    "casos_muestrales_2024": 782,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 5143,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 4469,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 950,
+    "pct_discapacidad": 13.4,
+    "pct_dependencia": 7.7,
+    "pct_dependencia_severa": 2.4,
+    "pct_pcd_inscritas_RND": 13.2,
+    "pct_dificultad_sev_ext_salir_calle": 4.6,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 244569,
+    "pob_60mas": 43479,
+    "pct_60mas": 17.78,
+    "hogares": 80620,
+    "hogares_solo_60mas": 11058,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 1,
+   "region": "Tarapacá",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 347474,
+    "pcd_5mas": 32671,
+    "pcd_hombres": 14064,
+    "pcd_mujeres": 18607,
+    "pcd_65mas": 11071,
+    "prevalencia_pct_ine": 9.5,
+    "prevalencia_pct_calc": 9.4,
+    "por_tipo_n": {
+     "ver": 14916,
+     "oir": 5911,
+     "caminar": 13529,
+     "recordar": 8323,
+     "autocuidado": 4654,
+     "comunicarse": 3670
+    },
+    "por_tipo_pct_calc": {
+     "ver": 4.29,
+     "oir": 1.7,
+     "caminar": 3.89,
+     "recordar": 2.4,
+     "autocuidado": 1.34,
+     "comunicarse": 1.06
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 4.3,
+     "oir": 1.7,
+     "caminar": 3.9,
+     "recordar": 2.4,
+     "autocuidado": 1.4,
+     "comunicarse": 1.1
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 31235,
+    "pct_18mas": 10.8,
+    "pct_leve_moderada": 3.9,
+    "pct_severa": 6.9,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 6.25,
+     "2022": 8.19,
+     "2024": 9.3
+    },
+    "pcd_5mas_expandida_2024": 34919,
+    "error_estandar_pp_2024": 0.408,
+    "casos_muestrales_2024": 931,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 8490,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 4570,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 896,
+    "pct_discapacidad": 10.8,
+    "pct_dependencia": 6.2,
+    "pct_dependencia_severa": 1.6,
+    "pct_pcd_inscritas_RND": 21.6,
+    "pct_dificultad_sev_ext_salir_calle": 5.0,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 369806,
+    "pob_60mas": 51775,
+    "pct_60mas": 14.0,
+    "hogares": 121511,
+    "hogares_solo_60mas": 12943,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 2,
+   "region": "Antofagasta",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 601907,
+    "pcd_5mas": 49876,
+    "pcd_hombres": 21217,
+    "pcd_mujeres": 28659,
+    "pcd_65mas": 17537,
+    "prevalencia_pct_ine": 8.3,
+    "prevalencia_pct_calc": 8.29,
+    "por_tipo_n": {
+     "ver": 22560,
+     "oir": 10108,
+     "caminar": 20139,
+     "recordar": 12199,
+     "autocuidado": 7693,
+     "comunicarse": 5908
+    },
+    "por_tipo_pct_calc": {
+     "ver": 3.75,
+     "oir": 1.68,
+     "caminar": 3.35,
+     "recordar": 2.03,
+     "autocuidado": 1.28,
+     "comunicarse": 0.98
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 3.8,
+     "oir": 1.7,
+     "caminar": 3.4,
+     "recordar": 2,
+     "autocuidado": 1.3,
+     "comunicarse": 1
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 43902,
+    "pct_18mas": 7.8,
+    "pct_leve_moderada": 2.7,
+    "pct_severa": 5.1,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 7.55,
+     "2022": 8.39,
+     "2024": 8.41
+    },
+    "pcd_5mas_expandida_2024": 56483,
+    "error_estandar_pp_2024": 0.331,
+    "casos_muestrales_2024": 940,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 13723,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 6518,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 1473,
+    "pct_discapacidad": 7.8,
+    "pct_dependencia": 4.5,
+    "pct_dependencia_severa": 1.4,
+    "pct_pcd_inscritas_RND": 21.6,
+    "pct_dificultad_sev_ext_salir_calle": 2.5,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 635416,
+    "pob_60mas": 91826,
+    "pct_60mas": 14.45,
+    "hogares": 213747,
+    "hogares_solo_60mas": 22613,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 3,
+   "region": "Atacama",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 284332,
+    "pcd_5mas": 29182,
+    "pcd_hombres": 12462,
+    "pcd_mujeres": 16720,
+    "pcd_65mas": 11750,
+    "prevalencia_pct_ine": 10.3,
+    "prevalencia_pct_calc": 10.26,
+    "por_tipo_n": {
+     "ver": 13652,
+     "oir": 5823,
+     "caminar": 12601,
+     "recordar": 6487,
+     "autocuidado": 4198,
+     "comunicarse": 3039
+    },
+    "por_tipo_pct_calc": {
+     "ver": 4.8,
+     "oir": 2.05,
+     "caminar": 4.43,
+     "recordar": 2.28,
+     "autocuidado": 1.48,
+     "comunicarse": 1.07
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 4.8,
+     "oir": 2.1,
+     "caminar": 4.5,
+     "recordar": 2.3,
+     "autocuidado": 1.5,
+     "comunicarse": 1.1
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 40699,
+    "pct_18mas": 16.7,
+    "pct_leve_moderada": 4.1,
+    "pct_severa": 12.6,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 7.88,
+     "2022": 9.24,
+     "2024": 10.15
+    },
+    "pcd_5mas_expandida_2024": 30357,
+    "error_estandar_pp_2024": 0.401,
+    "casos_muestrales_2024": 1010,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 8137,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 5192,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 1058,
+    "pct_discapacidad": 16.7,
+    "pct_dependencia": 9.7,
+    "pct_dependencia_severa": 3.1,
+    "pct_pcd_inscritas_RND": 10.3,
+    "pct_dificultad_sev_ext_salir_calle": 7.3,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 299180,
+    "pob_60mas": 54672,
+    "pct_60mas": 18.27,
+    "hogares": 103057,
+    "hogares_solo_60mas": 15704,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 4,
+   "region": "Coquimbo",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 794835,
+    "pcd_5mas": 86646,
+    "pcd_hombres": 36422,
+    "pcd_mujeres": 50224,
+    "pcd_65mas": 37750,
+    "prevalencia_pct_ine": 11,
+    "prevalencia_pct_calc": 10.9,
+    "por_tipo_n": {
+     "ver": 37459,
+     "oir": 17700,
+     "caminar": 38763,
+     "recordar": 22226,
+     "autocuidado": 13513,
+     "comunicarse": 9314
+    },
+    "por_tipo_pct_calc": {
+     "ver": 4.71,
+     "oir": 2.23,
+     "caminar": 4.88,
+     "recordar": 2.8,
+     "autocuidado": 1.7,
+     "comunicarse": 1.17
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 4.7,
+     "oir": 2.2,
+     "caminar": 4.9,
+     "recordar": 2.8,
+     "autocuidado": 1.7,
+     "comunicarse": 1.2
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 70431,
+    "pct_18mas": 10.6,
+    "pct_leve_moderada": 3.2,
+    "pct_severa": 7.4,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 7.76,
+     "2022": 7.13,
+     "2024": 9.99
+    },
+    "pcd_5mas_expandida_2024": 83253,
+    "error_estandar_pp_2024": 0.356,
+    "casos_muestrales_2024": 1089,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 17246,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 13310,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 1510,
+    "pct_discapacidad": 10.6,
+    "pct_dependencia": 5.9,
+    "pct_dependencia_severa": 2.4,
+    "pct_pcd_inscritas_RND": 13.9,
+    "pct_dificultad_sev_ext_salir_calle": 3.5,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 832864,
+    "pob_60mas": 167475,
+    "pct_60mas": 20.11,
+    "hogares": 292567,
+    "hogares_solo_60mas": 50296,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 5,
+   "region": "Valparaíso",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 1813785,
+    "pcd_5mas": 210218,
+    "pcd_hombres": 86378,
+    "pcd_mujeres": 123840,
+    "pcd_65mas": 97204,
+    "prevalencia_pct_ine": 11.7,
+    "prevalencia_pct_calc": 11.59,
+    "por_tipo_n": {
+     "ver": 86490,
+     "oir": 42487,
+     "caminar": 101521,
+     "recordar": 54817,
+     "autocuidado": 34190,
+     "comunicarse": 21331
+    },
+    "por_tipo_pct_calc": {
+     "ver": 4.77,
+     "oir": 2.34,
+     "caminar": 5.6,
+     "recordar": 3.02,
+     "autocuidado": 1.89,
+     "comunicarse": 1.18
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 4.8,
+     "oir": 2.4,
+     "caminar": 5.6,
+     "recordar": 3,
+     "autocuidado": 1.9,
+     "comunicarse": 1.2
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 267035,
+    "pct_18mas": 16.5,
+    "pct_leve_moderada": 6.2,
+    "pct_severa": 10.3,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 8.34,
+     "2022": 10.55,
+     "2024": 10.37
+    },
+    "pcd_5mas_expandida_2024": 199268,
+    "error_estandar_pp_2024": 0.268,
+    "casos_muestrales_2024": 2510,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 43459,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 30833,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 3086,
+    "pct_discapacidad": 16.5,
+    "pct_dependencia": 9.0,
+    "pct_dependencia_severa": 2.4,
+    "pct_pcd_inscritas_RND": 12.7,
+    "pct_dificultad_sev_ext_salir_calle": 5.2,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 1896053,
+    "pob_60mas": 433342,
+    "pct_60mas": 22.85,
+    "hogares": 701072,
+    "hogares_solo_60mas": 139185,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 13,
+   "region": "Metropolitana de Santiago",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 7052195,
+    "pcd_5mas": 694469,
+    "pcd_hombres": 282361,
+    "pcd_mujeres": 412108,
+    "pcd_65mas": 290790,
+    "prevalencia_pct_ine": 9.9,
+    "prevalencia_pct_calc": 9.85,
+    "por_tipo_n": {
+     "ver": 290612,
+     "oir": 138099,
+     "caminar": 318344,
+     "recordar": 187013,
+     "autocuidado": 107299,
+     "comunicarse": 71869
+    },
+    "por_tipo_pct_calc": {
+     "ver": 4.12,
+     "oir": 1.96,
+     "caminar": 4.51,
+     "recordar": 2.65,
+     "autocuidado": 1.52,
+     "comunicarse": 1.02
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 4.1,
+     "oir": 2,
+     "caminar": 4.5,
+     "recordar": 2.7,
+     "autocuidado": 1.5,
+     "comunicarse": 1
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 1204060,
+    "pct_18mas": 19.1,
+    "pct_leve_moderada": 6.7,
+    "pct_severa": 12.4,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 6.53,
+     "2022": 8.47,
+     "2024": 9.79
+    },
+    "pcd_5mas_expandida_2024": 777469,
+    "error_estandar_pp_2024": 0.198,
+    "casos_muestrales_2024": 4275,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 93361,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 110649,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 6622,
+    "pct_discapacidad": 19.1,
+    "pct_dependencia": 11.0,
+    "pct_dependencia_severa": 3.0,
+    "pct_pcd_inscritas_RND": 8.8,
+    "pct_dificultad_sev_ext_salir_calle": 5.9,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 7400741,
+    "pob_60mas": 1392727,
+    "pct_60mas": 18.82,
+    "hogares": 2599621,
+    "hogares_solo_60mas": 371400,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 6,
+   "region": "Libertador General Bernardo O'Higgins",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 940230,
+    "pcd_5mas": 118376,
+    "pcd_hombres": 50463,
+    "pcd_mujeres": 67913,
+    "pcd_65mas": 51622,
+    "prevalencia_pct_ine": 12.6,
+    "prevalencia_pct_calc": 12.59,
+    "por_tipo_n": {
+     "ver": 51423,
+     "oir": 23984,
+     "caminar": 58084,
+     "recordar": 28621,
+     "autocuidado": 17582,
+     "comunicarse": 11169
+    },
+    "por_tipo_pct_calc": {
+     "ver": 5.47,
+     "oir": 2.55,
+     "caminar": 6.18,
+     "recordar": 3.04,
+     "autocuidado": 1.87,
+     "comunicarse": 1.19
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 5.5,
+     "oir": 2.6,
+     "caminar": 6.2,
+     "recordar": 3.1,
+     "autocuidado": 1.9,
+     "comunicarse": 1.2
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 115507,
+    "pct_18mas": 14.4,
+    "pct_leve_moderada": 4.9,
+    "pct_severa": 9.6,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 6.38,
+     "2022": 10.96,
+     "2024": 11.43
+    },
+    "pcd_5mas_expandida_2024": 110570,
+    "error_estandar_pp_2024": 0.334,
+    "casos_muestrales_2024": 1760,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 24539,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 15441,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 1777,
+    "pct_discapacidad": 14.4,
+    "pct_dependencia": 9.4,
+    "pct_dependencia_severa": 2.4,
+    "pct_pcd_inscritas_RND": 17.0,
+    "pct_dificultad_sev_ext_salir_calle": 5.2,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 987228,
+    "pob_60mas": 209505,
+    "pct_60mas": 21.22,
+    "hogares": 350372,
+    "hogares_solo_60mas": 63697,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 7,
+   "region": "Maule",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 1068519,
+    "pcd_5mas": 139705,
+    "pcd_hombres": 59372,
+    "pcd_mujeres": 80333,
+    "pcd_65mas": 62178,
+    "prevalencia_pct_ine": 13.1,
+    "prevalencia_pct_calc": 13.07,
+    "por_tipo_n": {
+     "ver": 63276,
+     "oir": 28262,
+     "caminar": 68734,
+     "recordar": 33214,
+     "autocuidado": 20958,
+     "comunicarse": 13348
+    },
+    "por_tipo_pct_calc": {
+     "ver": 5.92,
+     "oir": 2.64,
+     "caminar": 6.43,
+     "recordar": 3.11,
+     "autocuidado": 1.96,
+     "comunicarse": 1.25
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 5.9,
+     "oir": 2.7,
+     "caminar": 6.5,
+     "recordar": 3.1,
+     "autocuidado": 2,
+     "comunicarse": 1.3
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 127180,
+    "pct_18mas": 14.2,
+    "pct_leve_moderada": 5.1,
+    "pct_severa": 9.1,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 8.31,
+     "2022": 11.1,
+     "2024": 11.58
+    },
+    "pcd_5mas_expandida_2024": 127787,
+    "error_estandar_pp_2024": 0.351,
+    "casos_muestrales_2024": 1822,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 30883,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 18961,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 2022,
+    "pct_discapacidad": 14.2,
+    "pct_dependencia": 7.3,
+    "pct_dependencia_severa": 1.6,
+    "pct_pcd_inscritas_RND": 8.5,
+    "pct_dificultad_sev_ext_salir_calle": 3.5,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 1123008,
+    "pob_60mas": 240896,
+    "pct_60mas": 21.45,
+    "hogares": 406964,
+    "hogares_solo_60mas": 78262,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 16,
+   "region": "Ñuble",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 488842,
+    "pcd_5mas": 74711,
+    "pcd_hombres": 31431,
+    "pcd_mujeres": 43280,
+    "pcd_65mas": 33854,
+    "prevalencia_pct_ine": 15.3,
+    "prevalencia_pct_calc": 15.28,
+    "por_tipo_n": {
+     "ver": 34307,
+     "oir": 15256,
+     "caminar": 37040,
+     "recordar": 18794,
+     "autocuidado": 11229,
+     "comunicarse": 7014
+    },
+    "por_tipo_pct_calc": {
+     "ver": 7.02,
+     "oir": 3.12,
+     "caminar": 7.58,
+     "recordar": 3.84,
+     "autocuidado": 2.3,
+     "comunicarse": 1.43
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 7,
+     "oir": 3.1,
+     "caminar": 7.6,
+     "recordar": 3.9,
+     "autocuidado": 2.3,
+     "comunicarse": 1.4
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 90531,
+    "pct_18mas": 22.9,
+    "pct_leve_moderada": 6.4,
+    "pct_severa": 16.6,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 11.45,
+     "2022": 12.51,
+     "2024": 16.75
+    },
+    "pcd_5mas_expandida_2024": 82971,
+    "error_estandar_pp_2024": 0.522,
+    "casos_muestrales_2024": 1621,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 19394,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 10344,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 1068,
+    "pct_discapacidad": 22.9,
+    "pct_dependencia": 13.1,
+    "pct_dependencia_severa": 4.5,
+    "pct_pcd_inscritas_RND": 14.8,
+    "pct_dificultad_sev_ext_salir_calle": 6.7,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 512289,
+    "pob_60mas": 119152,
+    "pct_60mas": 23.26,
+    "hogares": 190402,
+    "hogares_solo_60mas": 40088,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 8,
+   "region": "Biobío",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 1538986,
+    "pcd_5mas": 198990,
+    "pcd_hombres": 82830,
+    "pcd_mujeres": 116160,
+    "pcd_65mas": 86159,
+    "prevalencia_pct_ine": 13,
+    "prevalencia_pct_calc": 12.93,
+    "por_tipo_n": {
+     "ver": 87888,
+     "oir": 41922,
+     "caminar": 94970,
+     "recordar": 50824,
+     "autocuidado": 31563,
+     "comunicarse": 20216
+    },
+    "por_tipo_pct_calc": {
+     "ver": 5.71,
+     "oir": 2.72,
+     "caminar": 6.17,
+     "recordar": 3.3,
+     "autocuidado": 2.05,
+     "comunicarse": 1.31
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 5.7,
+     "oir": 2.7,
+     "caminar": 6.2,
+     "recordar": 3.3,
+     "autocuidado": 2.1,
+     "comunicarse": 1.3
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 301028,
+    "pct_18mas": 21.9,
+    "pct_leve_moderada": 8.8,
+    "pct_severa": 13.0,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 9.06,
+     "2022": 12.05,
+     "2024": 10.82
+    },
+    "pcd_5mas_expandida_2024": 172666,
+    "error_estandar_pp_2024": 0.263,
+    "casos_muestrales_2024": 2620,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 53477,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 33477,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 3150,
+    "pct_discapacidad": 21.9,
+    "pct_dependencia": 9.9,
+    "pct_dependencia_severa": 2.9,
+    "pct_pcd_inscritas_RND": 13.6,
+    "pct_dificultad_sev_ext_salir_calle": 5.4,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 1613059,
+    "pob_60mas": 336279,
+    "pct_60mas": 20.85,
+    "hogares": 579170,
+    "hogares_solo_60mas": 101477,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 9,
+   "region": "La Araucanía",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 962036,
+    "pcd_5mas": 127007,
+    "pcd_hombres": 53581,
+    "pcd_mujeres": 73426,
+    "pcd_65mas": 57535,
+    "prevalencia_pct_ine": 13.3,
+    "prevalencia_pct_calc": 13.2,
+    "por_tipo_n": {
+     "ver": 60021,
+     "oir": 29023,
+     "caminar": 59274,
+     "recordar": 30859,
+     "autocuidado": 19955,
+     "comunicarse": 12799
+    },
+    "por_tipo_pct_calc": {
+     "ver": 6.24,
+     "oir": 3.02,
+     "caminar": 6.16,
+     "recordar": 3.21,
+     "autocuidado": 2.07,
+     "comunicarse": 1.33
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 6.3,
+     "oir": 3,
+     "caminar": 6.2,
+     "recordar": 3.2,
+     "autocuidado": 2.1,
+     "comunicarse": 1.3
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 179161,
+    "pct_18mas": 22.0,
+    "pct_leve_moderada": 7.4,
+    "pct_severa": 14.6,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 9.11,
+     "2022": 11.89,
+     "2024": 11.19
+    },
+    "pcd_5mas_expandida_2024": 108721,
+    "error_estandar_pp_2024": 0.335,
+    "casos_muestrales_2024": 1770,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 31028,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 19052,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 1966,
+    "pct_discapacidad": 22.0,
+    "pct_dependencia": 11.5,
+    "pct_dependencia_severa": 3.3,
+    "pct_pcd_inscritas_RND": 14.0,
+    "pct_dificultad_sev_ext_salir_calle": 6.7,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 1010423,
+    "pob_60mas": 213466,
+    "pct_60mas": 21.13,
+    "hogares": 373360,
+    "hogares_solo_60mas": 70889,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 14,
+   "region": "Los Ríos",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 380673,
+    "pcd_5mas": 46185,
+    "pcd_hombres": 19683,
+    "pcd_mujeres": 26502,
+    "pcd_65mas": 21029,
+    "prevalencia_pct_ine": 12.2,
+    "prevalencia_pct_calc": 12.13,
+    "por_tipo_n": {
+     "ver": 20329,
+     "oir": 9978,
+     "caminar": 21923,
+     "recordar": 11100,
+     "autocuidado": 7358,
+     "comunicarse": 4764
+    },
+    "por_tipo_pct_calc": {
+     "ver": 5.34,
+     "oir": 2.62,
+     "caminar": 5.76,
+     "recordar": 2.92,
+     "autocuidado": 1.93,
+     "comunicarse": 1.25
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 5.4,
+     "oir": 2.6,
+     "caminar": 5.8,
+     "recordar": 2.9,
+     "autocuidado": 1.9,
+     "comunicarse": 1.3
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 61404,
+    "pct_18mas": 22.0,
+    "pct_leve_moderada": 6.9,
+    "pct_severa": 15.1,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 6.6,
+     "2022": 10.58,
+     "2024": 10.63
+    },
+    "pcd_5mas_expandida_2024": 41286,
+    "error_estandar_pp_2024": 0.408,
+    "casos_muestrales_2024": 1060,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 9610,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 7000,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 904,
+    "pct_discapacidad": 22.0,
+    "pct_dependencia": 11.6,
+    "pct_dependencia_severa": 3.9,
+    "pct_pcd_inscritas_RND": 16.1,
+    "pct_dificultad_sev_ext_salir_calle": 7.7,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 398230,
+    "pob_60mas": 86545,
+    "pct_60mas": 21.73,
+    "hogares": 148643,
+    "hogares_solo_60mas": 28428,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 10,
+   "region": "Los Lagos",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 848904,
+    "pcd_5mas": 93441,
+    "pcd_hombres": 40135,
+    "pcd_mujeres": 53306,
+    "pcd_65mas": 40146,
+    "prevalencia_pct_ine": 11.1,
+    "prevalencia_pct_calc": 11.01,
+    "por_tipo_n": {
+     "ver": 42591,
+     "oir": 20099,
+     "caminar": 42363,
+     "recordar": 21869,
+     "autocuidado": 14448,
+     "comunicarse": 9955
+    },
+    "por_tipo_pct_calc": {
+     "ver": 5.02,
+     "oir": 2.37,
+     "caminar": 4.99,
+     "recordar": 2.58,
+     "autocuidado": 1.7,
+     "comunicarse": 1.17
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 5,
+     "oir": 2.4,
+     "caminar": 5,
+     "recordar": 2.6,
+     "autocuidado": 1.7,
+     "comunicarse": 1.2
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 116876,
+    "pct_18mas": 17.0,
+    "pct_leve_moderada": 6.4,
+    "pct_severa": 10.6,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 6.88,
+     "2022": 12.02,
+     "2024": 12.67
+    },
+    "pcd_5mas_expandida_2024": 109622,
+    "error_estandar_pp_2024": 0.387,
+    "casos_muestrales_2024": 1550,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 18626,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 13949,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 1537,
+    "pct_discapacidad": 17.0,
+    "pct_dependencia": 9.8,
+    "pct_dependencia_severa": 2.9,
+    "pct_pcd_inscritas_RND": 12.0,
+    "pct_dificultad_sev_ext_salir_calle": 5.8,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 890284,
+    "pob_60mas": 171152,
+    "pct_60mas": 19.22,
+    "hogares": 332395,
+    "hogares_solo_60mas": 56066,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 11,
+   "region": "Aysén del General Carlos Ibáñez del Campo",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 95935,
+    "pcd_5mas": 10321,
+    "pcd_hombres": 4523,
+    "pcd_mujeres": 5798,
+    "pcd_65mas": 4194,
+    "prevalencia_pct_ine": 10.8,
+    "prevalencia_pct_calc": 10.76,
+    "por_tipo_n": {
+     "ver": 4989,
+     "oir": 2214,
+     "caminar": 4283,
+     "recordar": 2336,
+     "autocuidado": 1351,
+     "comunicarse": 1026
+    },
+    "por_tipo_pct_calc": {
+     "ver": 5.2,
+     "oir": 2.31,
+     "caminar": 4.46,
+     "recordar": 2.43,
+     "autocuidado": 1.41,
+     "comunicarse": 1.07
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 5.2,
+     "oir": 2.3,
+     "caminar": 4.5,
+     "recordar": 2.4,
+     "autocuidado": 1.4,
+     "comunicarse": 1.1
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 15748,
+    "pct_18mas": 19.6,
+    "pct_leve_moderada": 8.4,
+    "pct_severa": 11.2,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 7.92,
+     "2022": 8.93,
+     "2024": 9.3
+    },
+    "pcd_5mas_expandida_2024": 9504,
+    "error_estandar_pp_2024": 0.569,
+    "casos_muestrales_2024": 424,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 5817,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 1657,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 914,
+    "pct_discapacidad": 19.6,
+    "pct_dependencia": 10.3,
+    "pct_dependencia_severa": 2.5,
+    "pct_pcd_inscritas_RND": 19.5,
+    "pct_dificultad_sev_ext_salir_calle": 4.2,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 100745,
+    "pob_60mas": 18319,
+    "pct_60mas": 18.18,
+    "hogares": 39964,
+    "hogares_solo_60mas": 6943,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  },
+  {
+   "cod_region": 12,
+   "region": "Magallanes y de la Antártica Chilena",
+   "censo2024": {
+    "anio": 2024,
+    "fuente": "INE, Censo de Población y Vivienda 2024",
+    "pob_5mas": 159336,
+    "pcd_5mas": 14715,
+    "pcd_hombres": 6100,
+    "pcd_mujeres": 8615,
+    "pcd_65mas": 6563,
+    "prevalencia_pct_ine": 9.3,
+    "prevalencia_pct_calc": 9.24,
+    "por_tipo_n": {
+     "ver": 5910,
+     "oir": 3063,
+     "caminar": 6838,
+     "recordar": 3451,
+     "autocuidado": 2405,
+     "comunicarse": 1507
+    },
+    "por_tipo_pct_calc": {
+     "ver": 3.71,
+     "oir": 1.92,
+     "caminar": 4.29,
+     "recordar": 2.17,
+     "autocuidado": 1.51,
+     "comunicarse": 0.95
+    },
+    "definicion": "Personas de 5+ años que declaran \"mucha dificultad\" o \"no puede hacerlo\" en al menos 1 de 6 dominios del set corto del Grupo de Washington (ver, oír, caminar/subir escaleras, recordar/concentrarse, autocuidado, comunicarse). Censo de Población y Vivienda 2024 (enumeración completa, residentes habituales).",
+    "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/06/P1-Discapacidad.xlsx",
+    "url_alternativa": "https://services5.arcgis.com/hUyD8u3TeZLKPe4T/arcgis/rest/services/CENSO2024_H4_gdb/FeatureServer/2/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+    "fecha_consulta": "2026-12-05",
+    "por_tipo_pct_ine": {
+     "ver": 3.7,
+     "oir": 1.9,
+     "caminar": 4.3,
+     "recordar": 2.2,
+     "autocuidado": 1.5,
+     "comunicarse": 1
+    }
+   },
+   "endisc3_2022_adultos": {
+    "anio": 2022,
+    "fuente": "SENADIS, III ENDISC (base ENDIDE 2022), Tabla 9 y Gráfico 9",
+    "pcd_18mas": 12861,
+    "pct_18mas": 9.3,
+    "pct_leve_moderada": 3.3,
+    "pct_severa": 6.0,
+    "definicion": "III ENDISC / ENDIDE 2022: población de 18+ con discapacidad según escala CIF/Encuesta Modelo de Discapacidad (OMS-BM), versión corta; incluye leve-moderada y severa; muestra de hogares (35.536 personas de 2+), representativa nacional/regional/urbano-rural para adultos.",
+    "url": "https://www.senadis.gob.cl/descarga/i/7442/documento",
+    "fecha_consulta": "2026-12-05"
+   },
+   "casen": {
+    "fuente": "MDSF, CASEN (tabla 5, discapacidad_casen_2024.xlsx)",
+    "pct_5mas": {
+     "2017": 7.83,
+     "2022": 8.02,
+     "2024": 7.9
+    },
+    "pcd_5mas_expandida_2024": 13684,
+    "error_estandar_pp_2024": 0.483,
+    "casos_muestrales_2024": 510,
+    "definicion": "CASEN 2024: personas de 5+ con discapacidad según set del Grupo de Washington (mismo criterio que Censo); encuesta por muestreo; representativa nacional, regional y urbano/rural; NO comunal.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/00c0df1f-a85c-4c6f-959d-e6c1d5305167/resource/28fbd616-50d8-402c-a0a3-656180f07170/download/discapacidad_casen_2024.xlsx",
+    "fecha_consulta": "2026-12-05"
+   },
+   "rnd_en_rsh_dic2025": {
+    "personas": 4927,
+    "definicion": "Personas presentes en el Registro Social de Hogares que están inscritas en el Registro Nacional de la Discapacidad (credencial COMPIN). Registro administrativo; subcobertura importante respecto de la prevalencia real (requiere trámite de calificación).",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/ebe9238b-a63f-4b26-936f-2e0ef5387624/resource/d52bb085-102e-4491-a15e-c3846dabf286/download/ind_278_202512.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "dependencia_rsh_nov2026": {
+    "personas_moderada_o_postradas": 2075,
+    "definicion": "Personas en el Registro Social de Hogares con dependencia moderada o postradas según el módulo de dependencia funcional del RSH (autodeclarado en el formulario RSH). Registro administrativo; solo cubre población inscrita en RSH.",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/284d542e-899e-41b6-baa5-71ccb7c992bb/resource/f3f79078-7e7d-444c-b23f-cc553ab32c56/download/ind_427_430_202611.csv",
+    "fecha_consulta": "2026-12-05"
+   },
+   "endide2022_microdatos_agente": {
+    "n_muestral": 1077,
+    "pct_discapacidad": 9.3,
+    "pct_dependencia": 4.6,
+    "pct_dependencia_severa": 1.5,
+    "pct_pcd_inscritas_RND": 21.5,
+    "pct_dificultad_sev_ext_salir_calle": 11.5,
+    "fuente": "MDSF ENDIDE 2022 microdatos públicos (Stata), cálculo del agente 02 con factor fexp",
+    "advertencia": "Estimación puntual sin error estándar de diseño; n muestral regional 900-6.600; pct_pcd_inscritas_RND y salir_calle con n pequeños en regiones chicas",
+    "url": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/dataset/f07a7497-3b7c-42ca-90bd-e5b7d7dcb17c/resource/cbe2759c-c1c3-4e85-8000-3787e4e71cba/download/230630_base_de_datos_endide_2022_adultos_cuidadores_y_nna.dta.dta.zip",
+    "fecha_consulta": "2026-12-05"
+   },
+   "envejecimiento_censo2024": {
+    "pob_total_censada": 166537,
+    "pob_60mas": 34388,
+    "pct_60mas": 20.65,
+    "hogares": 63062,
+    "hogares_solo_60mas": 11155,
+    "fuente": "INE Base manzana-entidad Censo 2024 (suma por región, calculado por el agente)",
+    "url": "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip",
+    "fecha_consulta": "2026-12-05"
+   }
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+Eres el AGENTE 07 — PRESUPUESTO, LICITACIONES E INVERSIÓN PÚBLICA.
+
+MISIÓN: investigar cuánto dinero invierten las municipalidades, gobiernos regionales y organismos públicos en accesibilidad universal. Fuentes prioritarias:
+- ChileCompra / Mercado Público: API oficial (api.mercadopublico.cl, requiere ticket; documenta cómo se obtiene, no te registres), datos abiertos de ChileCompra (datos-abiertos.chilecompra.cl, descargas masivas mensuales de licitaciones y órdenes de compra, estándar OCDS, API OCDS si existe sin clave), buscador público de licitaciones.
+- SINIM (datos municipales: ingresos, gastos, inversión).
+- Banco Integrado de Proyectos (BIP, Ministerio de Desarrollo Social: consulta pública, código BIP, etapas, montos, georreferenciación).
+- SUBDERE (PMU, PMB, FRIL; datos abiertos).
+- DIPRES (Ley de Presupuestos, ejecución presupuestaria, presupuesto abierto; programas de SENADIS como Accesibilidad en Instituciones Públicas, EDLI y FONAPI).
+- FNDR y gobiernos regionales.
+- SERVIU y MINVU (pavimentos participativos, Quiero Mi Barrio, espacios públicos, conservación de veredas, rutas peatonales accesibles).
+- Transparencia activa municipal y Portal de Transparencia.
+- Contraloría (informes de auditoría sobre accesibilidad; Croma tiene `contraloria_cl_dictamenes_search`), presupuestoabierto.gob.cl, Observatorio del Gasto Fiscal, y GEO-CGR (portal de obras públicas georreferenciadas de la Contraloría): investígalo especialmente porque vincula obras con ubicación.
+
+Busca licitaciones reales relacionadas con rampas, ascensores, mejoramiento de veredas, accesibilidad universal, espacios públicos inclusivos y adaptación de edificios. Palabras clave: "accesibilidad universal", "rebaje de solera", "rebajes peatonales", "rampa", "ruta accesible", "podotáctil", "ascensor", "salvaescaleras", "baño accesible", "plaza inclusiva", "juegos inclusivos", "conservación de veredas", "DS 50".
+
+Investiga cómo identificar automáticamente proyectos mediante clasificación semántica y extracción estructurada (palabras clave + embeddings + LLM con esquema; códigos UNSPSC relevantes; falsos positivos como "accesibilidad" en sentido vial o digital). Propón el esquema de extracción.
+
+Distingue con precisión presupuesto aprobado, monto licitado (estimado), adjudicado, comprometido (orden de compra o contrato), ejecutado (devengado) y efectivamente pagado, y di qué fuente entrega cada concepto.
+
+Determina si se puede vincular cada inversión a una ubicación física (dirección en la licitación, comuna del organismo, coordenadas BIP, GEO-CGR), y con qué precisión.
+
+Propón indicadores con su fórmula y datos de entrada: inversión en accesibilidad por habitante; inversión por población con discapacidad; evolución histórica; brecha entre necesidad e inversión; distribución territorial de proyectos; seguimiento del estado de ejecución.
+
+Investiga costos unitarios referenciales de intervenciones (rebaje de solera, m2 de vereda, rampa, ascensor, baño accesible, semáforo sonoro) a partir de licitaciones reales o precios unitarios SERVIU/MOP, con fuente.
+
+PRUEBA OBLIGATORIA: obtén registros reales (datos abiertos de ChileCompra, OCDS, BIP, GEO-CGR, o lo accesible sin clave) y guarda al menos 20 procesos o proyectos reales relacionados con accesibilidad en `/home/rai_escalona/proyectos/hackathon/research/data/procurement_sample.json` con: id o código, nombre, descripción, organismo comprador, comuna, región, fecha, estado, montos disponibles (indicando qué concepto es cada monto y su moneda), proveedor adjudicado si existe, URL de la ficha, `source_name`, `retrieved_at` y una clasificación tentativa del tipo de intervención. Sin datos inventados; si no logras 20, entrega los que haya y explica por qué. Valida el JSON con python.
+
+ENTREGABLES:
+- `/home/rai_escalona/proyectos/hackathon/research/reports/07-inversion-publica.md` con las 11 secciones obligatorias del briefing.
+- `/home/rai_escalona/proyectos/hackathon/research/data/procurement_sample.json`.
+Scripts auxiliares en `research/scratch/07/` (no dejes descargas de más de ~50 MB).

@@ -1,0 +1,100 @@
+Empiezo leyendo el briefing obligatorio.
+
+Primera prueba: catálogo STAC Earth Search (Element84) para Santiago.
+
+Earth Search responde. Ahora pruebo colecciones, Landsat, Sentinel-1 y Copernicus DEM en el mismo catálogo.
+
+STAC verificado en tres catálogos. Ahora Microsoft Global Building Footprints: cobertura de Chile.
+
+Microsoft confirmado (330 tiles para Chile). Ahora Google Open Buildings: verifico cobertura real.
+
+Hay teselas de Google Open Buildings v3 que intersectan Chile. Descargo dos pequeñas (sur de Chile y Pacífico) para comprobar si contienen edificios chilenos.
+
+Google Open Buildings v3 sí cubre Chile (verificado con datos). Ahora Overture Maps.
+
+While Overture runs, I check Data Cube Chile and CopernicusLAC.
+
+Overture verificado (844 edificios en ~1 km² de Santiago centro, con fuente Google Open Buildings incluida). Pruebo la API STAC del Data Cube Chile y los enlaces de CopernicusLAC.
+
+Data Cube Chile responde HTTP 202 sin cuerpo (parece desafío anti-bot). Pruebo con webfetch y miro la página de CopernicusLAC.
+
+Data Cube Chile tiene un desafío AWS WAF (`x-amzn-waf-action: challenge`) que bloquea curl. Intento con navegador real (Playwright MCP).
+
+Playwright local falla (Chrome no instalado). Pruebo el navegador remoto de Croma.
+
+Registro las pruebas hasta ahora y sigo con Mapillary y KartaView (sin token).
+
+Ambos espejos Overpass devuelven error interno (`open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base`). Uso la API de OSM con un recorte pequeño como alternativa.
+
+While that runs, I research Mapillary coverage and terms.
+
+Global Streetscapes incluye 5 ciudades chilenas (30.224 imágenes, mayoritariamente Mapillary). Intento ver la cobertura de Mapillary en su visor web con el navegador remoto de Croma.
+
+El visor de Mapillary no termina de cargar en el navegador remoto (probablemente le falta WebGL). Cierro la sesión y guardo un primer borrador del informe.
+
+Ahora la revisión de literatura sobre modelos y datasets. Lanzo varias búsquedas en paralelo.
+
+Project Sidewalk menciona despliegue en Chile. Lo verifico con su API pública.
+
+Project Sidewalk tiene despliegues públicos en **Santiago** y **Rancagua**. Consulto sus estadísticas y una muestra de etiquetas.
+
+Datos muy ricos (incluye validaciones humanas e IA). Resumo de forma agregada y elimino los identificadores de usuario del archivo guardado.
+
+Ahora términos de uso de imágenes aéreas, SAF, CONASET y modelos de elevación.
+
+Pruebo el portal ArcGIS Hub de CONASET (capas de atropellos).
+
+Consulto el catálogo CSW del Geoportal de Chile para LiDAR y ortofotos.
+
+Pruebo los metadatos de Esri World Imagery (fecha y resolución reales en Santiago) y la configuración de Wayback (versiones históricas, útil para antes/después).
+
+Pruebo además Panoramax (alternativa abierta a Mapillary, API sin autenticación) en Santiago.
+
+Panoramax: ≥50 imágenes CC-BY-SA en Santiago (la mayoría de 2016). Actualizo el registro, guardo resúmenes agregados y elimino los archivos crudos pesados o que contienen nombres de usuario.
+
+Licencia de Microsoft verificada en el README del repositorio (CDLA Permissive 2.0, distinta de lo que dice Overture). Ahora escribo el informe completo.
+
+Terminé la investigación del agente 08. El informe tiene las 11 secciones del briefing, más supuestos y notas para otros agentes. Todas las pruebas se hicieron el 2026-12-05 sin claves ni registro.
+
+**Archivos escritos**
+- `research/reports/08-vision-satelites.md`: informe con la matriz elemento × fuente, el diseño del sistema multimodal, el esquema de registro de evidencia, el método de verificación antes/después y el MVP.
+- `research/scratch/08/`: `pruebas_log.md` (31 pruebas con comando y resultado), `ov_query.py` y resúmenes JSON agregados de Project Sidewalk, CONASET, Overture y OSM. Pesa 4,5 MB; borré los archivos crudos que pesaban mucho o traían identificadores de usuario.
+
+**Hallazgos clave**
+1. **Project Sidewalk ya opera en Santiago y Rancagua.** Santiago tiene 950 etiquetas abiertas (CC0) sobre rebajes, rebajes faltantes, obstáculos y superficie; Rancagua, 2.018. Incluyen validación humana y de IA. Son la única verdad de terreno local disponible para medir modelos.
+2. **Los satélites no sirven para auditar la accesibilidad peatonal.** Sentinel-2 y Landsat sirven para contexto y priorización: verde y sombra, islas de calor, cambios en obras grandes y pendiente general. Los catálogos Earth Search, Planetary Computer y Copernicus Data Space responden sin clave y tienen escenas reales de diciembre de 2026.
+3. **Las huellas de edificios cubren Chile.**
+   - Microsoft: 330 teselas para Chile; Isla de Pascua no tiene.
+   - Google Open Buildings v3: confirmé edificios en Juan Fernández y Aysén.
+   - Overture: 844 edificios en 1 km² de Santiago centro.
+
+   Sirven para ubicar edificios, no para saber si son accesibles.
+4. **No hay LiDAR aéreo abierto en Chile.** La ortofoto del SAF de 8 cm (Gran Santiago, 2020) es de pago. La imagen satelital de Esri en Chile tiene entre 0,31 y 0,5 m, fechas de 2024 a 2026 y un error de posición de 5 a 8,5 m, así que no alcanza para rebajes.
+5. **OSM casi no registra detalle peatonal.** En 1 km² alrededor de la Plaza de Armas hay 141 cruces, pero solo 10 marcas de solera y ninguna de pavimento podotáctil. Eso es falta de datos, no falta de podotáctil.
+6. **La imagen a nivel de calle es la fuente que detecta barreras.** RampNet logra precisión 0,949 y recall 0,873 en rebajes dentro de su dominio. Sin entrenamiento específico, los modelos de visión-lenguaje llegan a un F1 de 0,57 a 0,68. Los detectores de vocabulario abierto (OWLv2, Grounding DINO) no superan un F1 de 0,07. Ninguna de estas cifras se ha medido en Chile.
+7. **Licencias.** Los términos de Google prohíben extraer datos de Street View o entrenar modelos con sus imágenes. Mapillary y Panoramax (CC BY-SA) y las fotos propias sí se pueden usar.
+8. **CONASET tiene datos abiertos utilizables.** Su servicio público trae 436.521 siniestros de 2020 a 2025, de ellos 30.540 atropellos. Sirve para decidir qué esquinas auditar primero.
+9. **Hay evidencia para verificar obras antes y después.** Esri Wayback guarda 199 versiones de imagen (2014 a 2026) con fecha por punto; junto con Sentinel-2 permite confirmar obras grandes, no una rampa.
+10. **MVP propuesto.** Un modelo de visión-lenguaje con salida JSON estricta audita de 30 a 50 fotos de Santiago centro. Cada observación queda registrada con imagen, hash, modelo, confianza y revisión humana, y se contrasta con Project Sidewalk y con OSM.
+
+**No verificado**
+- Cobertura real de Mapillary en Chile: no hay acceso sin token, así que solo la inferí por vía indirecta.
+- Precisión de cualquier modelo en calles chilenas.
+- Existencia de ortofotos municipales o LiDAR comprado por organismos públicos.
+- Licencia de los datos de CONASET: el portal dice "No License Provided".
+- Precisión por clase de Mask2Former para rebajes.
+- Costo por foto del modelo de visión-lenguaje.
+- Cifras exactas de Liu 2024 sobre podotáctil faltante.
+
+**Fallas de herramientas**
+- **Data Cube Chile:** curl recibe un desafío anti-bot (HTTP 202) y el navegador remoto de Croma, `403 Forbidden`; `extract_markdown` de Croma dio error interno.
+- **CopernicusLAC:** el repositorio exige cuenta y el dominio `copernicuslac.eu` no resuelve.
+- **Mapillary:** la API responde 500 por token inválido, las teselas 403 y el visor web no cargó.
+- **Overpass:** ambos espejos dieron un error interno de base de datos (`open64: 2 No such file or directory`); usé la API de OSM con un recorte pequeño.
+- **Playwright local:** no hay Chrome instalado.
+- **Otros:**
+  - `api.openstreetcam.org` falló por certificado SSL.
+  - La descarga de Microsoft tuvo un fallo de DNS al primer intento.
+  - El buscador CSW del Geoportal rechazó la primera sintaxis de filtro.
+
+Un punto de licencia: el README de Microsoft declara CDLA Permissive 2.0, pero la documentación de Overture la lista como ODbL. Conviene tenerlo en cuenta si se redistribuyen esas huellas.

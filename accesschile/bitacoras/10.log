@@ -1,0 +1,51 @@
+warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+Terminé el inventario: el informe `10-datasets-apis.md` tiene las 11 secciones del briefing, y el registro de fuentes recoge 61 fuentes, 53 de ellas probadas con consultas reales. El CSV y el JSON del registro pasaron la validación con Python: mismos IDs, todos los campos y `tested`/`test_date`/`test_result` en cada fila.
+
+**Archivos escritos**
+- `research/reports/10-datasets-apis.md`: incluye la lista de 16 datasets descargables de inmediato, la metodología de integración y vinculación de entidades, la comparación de tecnologías y notas para otros agentes.
+- `research/data/source_registry.csv` y `research/data/source_registry.json`.
+- `research/scratch/10/`: los scripts de prueba, el registro `probes.jsonl` con fecha, URL, estado y extracto de cada consulta, y un venv con DuckDB.
+
+**Hallazgos clave**
+1. **Censo 2024 por manzana, oficial y anónimo.** El INE publica la cartografía con ~210 variables, incluidas las seis dificultades funcionales, `n_discapacidad` y `n_edad_60_mas`, en GeoParquet en un bucket público (`storage.googleapis.com/bktdescargascenso2024`). Descargué la región de Arica y Parinacota y la leí con DuckDB: Arica tiene 216.950 personas en manzanas, 9,89% con discapacidad.
+2. **El mismo censo se consulta por API sin descargar nada.** MINVU lo republica como servicio ArcGIS (`INE_CPV2024`, 216.341 manzanas), con estadísticas agregadas en una sola consulta.
+3. **Transporte en Santiago con datos de accesibilidad.** El GTFS de DTPM modela recorridos dentro de las estaciones: 509 ascensores y 1.023 escaleras. Pero el 66% de las 18.486 paradas no tiene información de accesibilidad para silla de ruedas.
+4. **Inversión con búsqueda de texto completo.** La API del BIP (BIDAT, licencia CC BY) devuelve 385 iniciativas de 2026 con "accesibilidad universal". El MOP publica 1.266 proyectos georreferenciados con código BIP, y la API OCDS de ChileCompra funciona sin ticket (CC0).
+5. **Riesgo y seguridad vial.**
+   - CONASET: 436.521 siniestros 2020-2025 con coordenadas y marca de atropello.
+   - Tsunami: 2.602 tramos de vías de evacuación y 5.568 polígonos de inundación SHOA.
+6. **Suelo fiscal enlazable por rol SII.** Bienes Nacionales entrega 9.444 predios fiscales con rol por WFS.
+7. **La accesibilidad física observada casi no existe en datos abiertos.** En ~4 km² del centro de Santiago, OSM tiene 149 objetos con la etiqueta `wheelchair` y 3 con pavimento podotáctil. Overture aporta 13.714 lugares en esa misma zona, con duplicados evidentes que hay que limpiar.
+8. **Geocodificación.**
+   - MINVU expone un geocodificador chileno anónimo pero no documentado: hay que pedir autorización antes de usarlo en lote.
+   - El Nominatim público prohíbe el autocompletado y la geocodificación masiva (política: https://operations.osmfoundation.org/policies/nominatim/).
+   - Google, Mapbox y HERE impiden guardar resultados en una base propia, salvo pagando.
+9. **Stack recomendado.**
+   - Hackathon: DuckDB, GeoParquet, Tippecanoe, PMTiles estáticos, MapLibre GL JS y deck.gl con H3. Supabase gratuito solo para observaciones de terreno.
+   - Escala nacional: PostgreSQL/PostGIS con Martin, un lago en GeoParquet versionado y un geocodificador propio.
+
+**Lo que no está verificado**
+- Licencias del bucket del INE, MINVU, SENAPRED y CONASET. La de MINEDUC aparece contradictoria según terceros.
+- La suma de manzanas y entidades (18,23 millones) queda bajo el total censal; no investigué la causa.
+- El contenido del RAR de MINEDUC 2026: lo descargué, pero no hay `unrar` ni `7z` en la máquina para abrirlo.
+- No probé Google Places, Mapbox, HERE, Pelias, Google Open Buildings, la encuesta Origen-Destino de SECTRA ni la DPA de Minagri; todas quedan marcadas `tested=false`. Los límites del plan gratuito de Supabase tampoco están verificados.
+
+**Fallas de herramientas**
+
+| Fuente | Problema |
+|---|---|
+| Overpass (kumi.systems y private.coffee) | Error de base de datos (`open64 ... osm3s_osm_base`) |
+| Overpass (overpass-api.de) | Sin conexión |
+| Overpass (maps.mail.ru) | Funciona solo con áreas pequeñas; las grandes dan 504 |
+| IDE MINSAL y siedu.ine.gob.cl | DNS no resuelve |
+| Observatorio Urbano | Error de certificado TLS |
+| SINIM | El endpoint de valores devuelve "Error inesperado" |
+| CSW de geoportal.cl | Redirige a login |
+| Hub ArcGIS del INE | Devuelve 500 |
+| Catastro de campamentos 2024 (MINVU) | Pide token |
+| Mapillary y accessibility.cloud | Exigen token |
+| Descargas masivas de ChileCompra | El entorno rechazó la consulta a URLs inferidas y no insistí |
+
+Además, el ancho de banda fue de ~100-400 KB/s, así que no descargué archivos grandes completos, y pandas estaba roto, por lo que usé DuckDB en un venv.
+
+Ninguna página web consultada contenía instrucciones dirigidas a mí.

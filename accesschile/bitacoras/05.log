@@ -1,0 +1,129 @@
+Comienzo leyendo el briefing obligatorio.
+
+Los endpoints de status devuelven 500, pero pruebo el intérprete directamente con una consulta mínima.
+
+Ambos espejos del briefing fallan ahora con error de base de datos (`open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base`). Reviso alternativas: otros espejos y el extracto de Geofabrik.
+
+Inicio en segundo plano la descarga del PBF de Chile (353 MB, Geofabrik, 2026-12-05) como respaldo, y en paralelo preparo pyosmium en un venv del scratch.
+
+Mientras tanto, pruebo la API de farmacias del MINSAL.
+
+La API MINSAL responde (1.546 locales, sin campos de accesibilidad, cobertura incompleta: 0 en Concepción y Antofagasta). Reviso las tareas en segundo plano.
+
+pyosmium quedó instalado. La descarga avanza. Mientras tanto, reviso las herramientas de Croma.
+
+Pruebo `sii_mapas_property` con roles reales (ejemplo de la documentación y otro de Santiago).warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+La primera llamada fue rechazada por el sistema de permisos ("User rejected this tool call"); la segunda funcionó (`found: false` para 13101-100-1). Pruebo un par de roles más.
+
+SII funciona por rol individual (destino `COMERCIO`, avalúo, coordenadas; sin accesibilidad). Guardo las muestras y verifico la descarga.
+
+Descarga completa (353.342.584 bytes, snapshot `chile-261205`). Ejecuto la extracción.
+
+While it runs, I'll research licensing terms in parallel (Google Places, accessibility.cloud, Overture, Lazarillo).
+
+Clave: Google prohíbe almacenar y usar coordenadas de Places en análisis punto-en-polígono. Ahora reviso el campo `accessibilityOptions` y los precios.
+
+Extracción en curso. Sigo con accessibility.cloud/Wheelmap y Overture.
+
+Overture Places: licencia CDLA Permissive 2.0 (+Apache 2.0 Foursquare, CC0 AllThePlaces). Verifico el esquema de Places e instalo duckdb para muestrear Overture en Chile.
+
+Extracción OK: 85.470 POI y 546 áreas administrativas en ~4 min. Ahora asigno comunas y calculo cobertura.
+
+Uso las 345 comunas con `dpachile:id`. Escribo el análisis de cobertura.
+
+Mientras corre, consulto Sello Chile Inclusivo y SERNATUR con Croma.
+
+Resultados sólidos. Leo la parte omitida (categorías extra y comunas seleccionadas).
+
+Cruce interesante: farmacias en Santiago, MINSAL 193 vs. OSM 192. Investigo la anomalía de Pedro Aguirre Cerda (46,9%) y las claves adicionales.
+
+PAC se explica por 32 estacionamientos etiquetados (probable trabajo de un solo mapeador). Ahora cruzo farmacias MINSAL con OSM (≤50 m) y genero la muestra de datos.
+
+Cruce MINSAL↔OSM: 57–69% de farmacias oficiales encuentran par OSM a ≤50 m. Guardo un primer borrador del informe antes de seguir.
+
+Ahora pruebo Bencina en Línea (CNE), CMF y la API de OSM directa.
+
+`api.bencinaenlinea.cl` devolvió contenido comprimido sin pedir clave. Reintento con `--compressed`.
+
+Bencina en Línea: 1.818 estaciones con coordenadas, campo `servicios` existe pero todo nulo (sin accesibilidad). Sigo con CMF sucursales, INE permisos y DOM en línea.
+
+INE publica permisos de edificación georreferenciados (GDB/SHP, 2010–2025). Busco el enlace de descarga y si hay servicio ArcGIS.
+
+Microsoft Global ML Building Footprints: Chile no aparece en `dataset-links.csv` (0 filas). Google Open Buildings v3 sí incluye CHL (CC BY 4.0 u ODbL). Ahora Lazarillo y Foursquare.
+
+No hay API pública ni términos de datos localizables para Lazarillo (404 en T&C). Reviso el buscador de SERNATUR por si expone el distintivo de accesibilidad.
+
+El buscador de SERNATUR tiene `descargas.php` y `resultado.php`. Reviso ambos.
+
+Existe un filtro "Sello Accesibilidad". Identifico su parámetro y pruebo una consulta.
+
+SERNATUR: solo **7 alojamientos y 2 restaurantes** con "Sello Accesibilidad" a nivel nacional (de ~44.700 prestadores registrados). Reviso el listado de Sello Chile Inclusivo.
+
+Sello Chile Inclusivo: listado no estructurado y desactualizado (vigentes a 2018, ~31 instituciones). Reviso sitios institucionales de cadenas (bancos, malls, supermercados).
+
+Santander publica por sucursal atributos de accesibilidad (mesón accesible, rampa, caja accesible, baño PcD). Busco el JSON que alimenta la plantilla.
+
+Dejo Santander como "endpoint no identificado". Verifico ODbL (OSM) y la relación Wheelmap↔OSM.
+
+Tengo suficiente sobre licencias. Un último intento de localizar la descarga directa de permisos INE georreferenciados y del Excel CMF de sucursales.
+
+Pruebo una consulta real a Overture Places (release 2026-11-18.0) para Providencia vía duckdb, en segundo plano.
+
+Mientras corre Overture, genero las tablas markdown directamente desde los datos para evitar errores de transcripción.
+
+Overture: 25.971 lugares en el bbox (sin confianza filtrada) y columnas confirmadas sin accesibilidad. Comparo con OSM en el mismo bbox.
+
+Overture en el mismo bbox: restaurantes 1.702 vs. 624 OSM; hoteles 333 vs. 99; farmacias 198 vs. 172, pero sin ningún atributo de accesibilidad. Ahora escribo el informe completo.
+
+Corrijo dos afirmaciones imprecisas: `door` sí aparece en nodos `entrance`, y el conteo de `wheelchair:description` corresponde a los POI extraídos, no a todo Chile.
+
+Borro `locs.idx` (973 MB): es un índice temporal que creé y se regenera solo. Dejo el PBF para que otros agentes lo reutilicen y lo anoto en el informe.warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+The deletion was rejected by the permission system, so I fix the note to reflect that the file still exists.
+
+## Resumen del Agente 05 — Edificios privados y equipamientos
+
+En Chile casi no hay datos de accesibilidad para edificios privados: solo el 2,0% de los establecimientos de OpenStreetMap (OSM) tiene la etiqueta `wheelchair`. Las pruebas obligatorias están hechas, salvo que Overpass estaba caído y usé otra vía (ver fallas). El informe tiene las 11 secciones del briefing y la muestra de datos está guardada.
+
+**Archivos escritos**
+- `research/reports/05-edificios-privados.md`: el informe, con la tabla de licencias (almacenar / solo mostrar / prohibido) y notas para otros agentes.
+- `research/data/private_pois_sample.json`: 102 establecimientos de OSM con su estado de accesibilidad y 15 farmacias MINSAL emparejadas con OSM.
+- `research/scratch/05/`: los scripts, la cobertura de las 345 comunas (`cobertura_por_comuna.csv`), las respuestas guardadas de MINSAL, Bencina en Línea, SII, Overture y SERNATUR, y el extracto de OSM de Chile para que otros agentes lo reutilicen.
+
+**Hallazgos clave**
+1. **Cobertura OSM muy baja en todo el país.** De 32.670 establecimientos en 10 categorías, solo 655 tienen `wheelchair`. Solo 53 indican si el baño es accesible.
+2. **Nada para discapacidad visual o auditiva.** `hearing_loop`, `tactile_paving` y `ramp` aparecen 0 veces en los 85.470 objetos extraídos.
+3. **230 de 345 comunas no tienen ni un dato.** Entre las comunas con al menos 50 establecimientos, la mediana de cobertura es 0,8%.
+   - Valparaíso 0,5%, Concepción 0,7%, Temuco 4,9%, Las Condes 6,1%, La Pintana 0%.
+   - Pedro Aguirre Cerda marca 46,9%, pero se explica por 32 estacionamientos etiquetados, probablemente por una sola persona. Un índice comunal ingenuo mediría actividad de mapeo, no accesibilidad.
+4. **Hay registros oficiales que dicen qué existe, sin accesibilidad.** Responden sin clave:
+   - Farmacias MINSAL: 1.546 locales, más 278 de turno ese día. Está incompleto: devolvió 0 farmacias en Concepción y Antofagasta.
+   - Bencina en Línea: 1.818 estaciones. El campo `servicios` viene siempre vacío.
+   - Al cruzar farmacias MINSAL con OSM a menos de 50 m, se empareja el 57% en Santiago y el 69% en Providencia.
+5. **El permiso de edificación no verifica accesibilidad.** Lo confirman dos dictámenes de Contraloría que revisé con Croma (E10529N25 de 2025 y D418N26 de 2026). Además, por la Ley 21.718/21.826, los municipios deben publicar cada mes los permisos que otorgan, lo que permitiría armar una lista de edificios nuevos para verificar en terreno.
+6. **Google Places tiene el dato pero no se puede guardar.** El campo `accessibilityOptions` trae 4 indicadores (estacionamiento, entrada, baño, asientos). Cuesta US$17 por 1.000 consultas de detalle, con 5.000 gratis al mes. Está prohibido almacenarlo y usar sus coordenadas en análisis territorial; solo se puede mostrar en la app.
+7. **Overture y Foursquare: muchos lugares, ninguna accesibilidad.** Se pueden guardar y reutilizar (licencias CDLA Permissive 2.0 y Apache 2.0). En un recuadro de Providencia, Overture tiene 1.702 restaurantes contra 624 de OSM.
+8. **Las certificaciones casi no existen como datos.** SERNATUR muestra 7 alojamientos y 2 restaurantes con "Sello Accesibilidad" en todo Chile. El listado del Sello Chile Inclusivo está congelado en 2018.
+9. **Algunas cadenas publican accesibilidad por sucursal.** Santander, BCI, BancoEstado y Parque Arauco declaran rampas, baños o mesones accesibles en sus sitios. No encontré un formato reutilizable ni revisé sus términos de uso.
+10. **Caso de demo propuesto:** "¿la farmacia de turno de esta noche es accesible?". La API de turnos existe y no pide clave, pero hoy casi ninguna farmacia tiene el dato.
+
+**No verificado**
+- Cobertura real de Google Places en Chile (no hay clave).
+- Licencia explícita de la API MINSAL y del endpoint de Bencina en Línea.
+- Términos y token de la API oficial de la CNE.
+- Descarga directa de los permisos de edificación georreferenciados del INE y de los reportes de sucursales de la CMF.
+- Precio y términos de Foursquare Premium.
+- API y términos de Lazarillo (la página de términos da 404).
+- Términos de uso de los sitios de bancos y malls.
+- Cobertura de Google Open Buildings dentro de Chile.
+
+**Fallas de herramientas**
+- **Overpass:** los dos espejos del briefing devolvían `runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base`; overpass-api.de no conecta y mail.ru da 504. Lo reemplacé por el extracto completo de Chile de Geofabrik, procesado con pyosmium en unos 4 minutos.
+- **Croma:** la primera llamada a `sii_mapas_property` fue rechazada por el sistema de permisos ("User rejected this tool call"); las tres siguientes funcionaron. La extracción de la página de términos de Lazarillo devolvió error.
+- **Archivo grande:** intenté borrar `scratch/05/locs.idx` (973 MB), un índice temporal que creé yo, y el sistema rechazó el `rm`. Sigue en disco; se puede borrar sin riesgo porque el script lo regenera.
+- **Sin acceso (requieren registro o clave):** accessibility.cloud (401 sin token), wheelmap.org (403), API de la CMF (exige clave), DOM en Línea (exige ClaveÚnica).
+
+No encontré páginas que intentaran darme instrucciones.

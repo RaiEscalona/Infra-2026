@@ -1,0 +1,17 @@
+Eres el AGENTE 03 — TIPOS DE DISCAPACIDAD Y NECESIDADES.
+
+MISIÓN: investigar los distintos tipos de discapacidad y sus implicaciones para el diseño urbano. Incluir discapacidad física y motora, visual, auditiva, intelectual, psicosocial, cognitiva y múltiple.
+
+Considera también adultos mayores, personas con movilidad temporalmente reducida (lesiones, embarazo, coches de bebé), personas neurodivergentes (autismo, sensibilidad sensorial; Ley 21.545 TEA en Chile) y cuidadores.
+
+Para cada grupo identifica necesidades urbanas específicas, barreras frecuentes, adaptaciones relevantes y posibles indicadores medibles.
+
+Investiga metodologías oficiales de clasificación, diseño universal y evaluación de accesibilidad: CIF de la OMS, Grupo de Washington, calificación y certificación de discapacidad en Chile (COMPIN, IVADEC), Convención ONU (CDPD), los 7 principios del diseño universal, ISO 21542, normas NCh chilenas, Manual de Accesibilidad Universal de Corporación Ciudad Accesible, guías de SENADIS y MINVU, Ficha IDA de SENADIS (87 preguntas en 11 módulos), ADA Standards, y herramientas de auditoría como Project Sidewalk, Walk Score, ITDP y auditorías de caminabilidad.
+
+Diseña una matriz que relacione cada necesidad con las características necesarias en edificios, calles, transporte y espacios públicos. Columnas: grupo, necesidad, barrera, característica requerida, ámbito (edificio, calle, cruce, transporte, espacio público, información/digital), indicador medible, fuente de datos posible (etiqueta OSM, dato oficial, imagen, inspección) y criticidad (bloqueante, dificulta, incomoda). Incluye además esta matriz en un bloque JSON o CSV dentro del informe para que sea reutilizable.
+
+Determina cómo evitar que la plataforma se enfoque exclusivamente en usuarios de silla de ruedas: propone perfiles de usuario o "lentes" de accesibilidad, indicadores específicos por perfil, y qué datos existen o no para cada uno (sé honesto sobre los vacíos, por ejemplo accesibilidad cognitiva o sensorial casi sin datos).
+
+Usa Croma MCP (`web_search`, `extract_markdown`, `leychile_articles_search`) y la web. Aporta cifras de prevalencia por tipo en Chile solo si las verificas en la fuente (ENDIDE 2022, ENDISC), con URL.
+
+ENTREGABLE: `/home/rai_escalona/proyectos/hackathon/research/reports/03-discapacidades.md` con las 11 secciones obligatorias del briefing. Auxiliares en `research/scratch/03/`.

@@ -1,0 +1,64 @@
+Empiezo por leer el briefing obligatorio.
+
+Hay microdatos públicos de ENDIDE 2022; los descargo para calcular prevalencias por tipo de condición directamente.
+
+While that downloads, I'll search in parallel for the official frameworks.
+
+Mientras, inspecciono los microdatos ENDIDE.
+
+Now I'll compute weighted aggregates from the microdata (adults 18+), with the value labels.
+
+Validación: mi cálculo reproduce exactamente la cifra oficial (17,6 %, 15.355.960 adultos). Ahora reviso el Censo 2024 por tipo de dificultad.
+
+Project Sidewalk lista despliegues "santiago" y "rancagua". Verifico si son de Chile y si su API responde.
+
+While Overpass runs, I'll write the first version of the report to disk.
+
+Overpass falla en todos los espejos (errores anotados). Uso la API de OSM con un recorte pequeño del centro de Santiago como alternativa.
+
+Ambas validaciones cuadran con las cifras publicadas por SENADIS (14,7 % NNA y distribución por tipo). Ahora extraigo el texto de la síntesis del Censo.
+
+Ahora construyo la matriz necesidad→característica (CSV + JSON) en scratch.
+
+Tengo suficiente evidencia. Escribo la primera versión completa del informe.warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+La escritura del informe vía shell fue rechazada; inserto la matriz con la herramienta de edición.
+
+Terminé el informe 03 con sus 11 secciones obligatorias y una sección de notas para otros agentes. El hallazgo central es que solo el 8,1 % de los adultos con discapacidad en Chile usa silla de ruedas, según mi cálculo sobre los microdatos de ENDIDE 2022.
+
+Ese cálculo reproduce exactamente la cifra oficial (17,6 % de 15.355.960 adultos), así que las demás cifras de ENDIDE que cito salen de la misma base. No incluyen intervalos de confianza: no incorporé el diseño muestral complejo.
+
+**Archivos escritos**
+- `research/reports/03-discapacidades.md`: el informe. Incluye la matriz completa (55 filas) como tabla y como bloque CSV.
+- `research/scratch/03/`: la matriz en CSV y JSON con el script que la genera, los cálculos sobre ENDIDE con sus resultados, los conteos de OpenStreetMap, las respuestas de Project Sidewalk y los textos de las normas. La carpeta pesa 454 MB, casi todo por los microdatos y el entorno de Python; se puede limpiar.
+
+**Hallazgos clave**
+1. **El problema no es solo de silla de ruedas.** De los ≈1,68 millones de adultos que encuentran "difíciles" los espacios públicos, solo el 10 % usa silla de ruedas. El 42 % tiene 60 años o más, y cerca de la mitad no usa ayudas de movilidad ni declara ninguna condición permanente.
+2. **El transporte público es la barrera más extendida.** Le resulta difícil al 50 % de las personas con discapacidad, frente al 10 % sin discapacidad. Por perfil: 90 % de quienes usan silla de ruedas, 64 % de quienes usan bastón blanco, 59 % de las personas con discapacidad intelectual y 50 % de las personas sordas.
+3. **En los niños predomina lo no motor.** Entre los menores de 2 a 17 años con discapacidad, lo psicosocial (14,4 %) e intelectual (12,2 %) superan con creces a lo físico (4,8 %). El 2,9 % declara autismo (≈114 mil).
+4. **El Censo 2024 da 11,1 %** de discapacidad (1.950.388 personas de 5 años o más). Usa otro instrumento que ENDIDE, así que las dos cifras no se comparan como tendencia.
+5. **La norma de accesibilidad (DS 50) está centrada en la movilidad física.** Menciona 43 veces "silla de ruedas" y nunca lo cognitivo, el autismo, la lengua de señas, el bucle magnético ni los pictogramas.
+6. **Los datos abiertos casi no cubren los otros perfiles.** En ≈1 km² del centro de Santiago, ninguno de los 207 cruces tiene pavimento podotáctil registrado en OpenStreetMap, y solo uno tiene semáforo sonoro confirmado. Los datos de transporte de Santiago solo indican acceso en silla de ruedas, y los paraderos de bus quedan sin dato.
+7. **Project Sidewalk ya funciona en Chile.** La herramienta de auditoría colaborativa de veredas de la Universidad de Washington tiene instancias en Santiago (950 etiquetas) y Rancagua (2.018), con API abierta y sin clave.
+8. **La ficha de SENADIS para edificios públicos (Ficha IDA)** confirma 87 preguntas en 11 módulos, 10 de ellos físicos. En 2017‑2018, el 56 % de 814 servicios públicos evaluados quedó bajo 49 % de accesibilidad.
+9. **Propongo siete "lentes" de accesibilidad** en vez de un puntaje único: Ruedas, Marcha y fatiga, Visión, Audición y comunicación, Comprensión, Sensorial y calma, y Cuidados. Cada lente muestra cuántos datos tiene detrás, y un mapa marca dónde no sabemos nada. Así "sin datos" nunca se lee como "accesible".
+
+**No verificado**
+- Las cifras del Censo por tipo de dificultad (caminar 5,2 %, ver 4,8 %, etc.) vienen solo de Ciudad Accesible y Fundación ConTrabajo; no las encontré en los PDF del INE.
+- No sé si el sistema de consulta del Censo (REDATAM) entrega esas cifras por comuna.
+- No obtuve el formulario con las 87 preguntas de la Ficha IDA.
+- Solo leí los resúmenes de las normas de pago ISO 21542, NCh 3269 y NCh 3271.
+- No pude confirmar que la convención de la ONU esté en la base de leyes de Croma.
+- Tampoco verifiqué los tiempos de semáforos, el estado de ascensores del Metro ni los mapas de ruido.
+- La muestra de OpenStreetMap es de 1 km² céntrico y no representa a Chile.
+
+**Fallas de herramientas**
+- Overpass falló en los cuatro servidores (errores de servidor, 504 y conexión rechazada). Usé en su lugar la API directa de OpenStreetMap con un recorte pequeño.
+- El servicio de estadísticas de etiquetas de OpenStreetMap para Chile (taginfo) respondió 429 de forma persistente, así que no hay conteos nacionales.
+- La descarga de la síntesis del Censo se cortó por tiempo y la retomé; además el lector de PDF falló en una página.
+- La base de leyes de Croma no tiene la convención de la ONU; usé el texto oficial de la ONU.
+- La API de Project Sidewalk tuvo un fallo de DNS pasajero que se resolvió al reintentar.
+- No hay herramientas de PDF instaladas en el sistema, así que instalé `pypdf` en un entorno local.
+- Una escritura al informe desde la terminal fue rechazada; la hice con la herramienta de edición.
+- Ninguna página web contenía instrucciones dirigidas a mí.

@@ -1,0 +1,80 @@
+Comienzo leyendo el briefing obligatorio.
+
+Primero, un chequeo rápido de estado HTTP de todos los sitios candidatos.
+
+Ahora visito los principales sitios. Empiezo por Lazarillo, Wheelmap, AccessNow y Project Sidewalk.
+
+Hallazgo clave: Project Sidewalk tiene despliegues en Santiago y Rancagua. Consulto su API y su estado.
+
+While that downloads, I'll check other competitors in parallel.
+
+Analizo las etiquetas de Project Sidewalk Santiago (950 registros descargados).warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+Ahora conteo en OSM de etiquetas `wheelchair=*` en Chile (base de datos de Wheelmap).
+
+Los espejos de Overpass fallan. Alternativa: taginfo regional de Geofabrik para Chile.
+
+Guardo una primera versión del informe antes de seguir investigando.
+
+Mientras descarga, sigo con otros competidores.
+
+Hallazgo crítico: la Hack 2026 CChC (18-20 dic) tiene foco en agentes de IA. Leo la convocatoria completa.
+
+Descargo y leo las bases de la Hack 2026 (criterios de evaluación).
+
+Discrepancia importante: la rúbrica oficial de la Hack 2026 difiere de la ponderación del briefing. Investigo la hackathon CChC + OpenAI anterior.
+
+Reintento el conteo de OSM `wheelchair` en Chile (taginfo Geofabrik y luego Overpass).
+
+Pruebo los endpoints AccessScore de Project Sidewalk en Santiago (solapan con nuestra idea de puntuación).
+
+Tengo suficiente evidencia. Calculo la tabla de diferenciadores con un script reproducible y guardo la tabla de competidores en CSV.
+
+Ahora escribo el informe completo.
+
+Corrijo una cifra: recalculo el porcentaje de etiquetas de Santiago con imágenes de 2023 o anteriores.
+
+Informe terminado. Ninguna plataforma, en Chile ni fuera, cruza demografía de discapacidad, DS 50, red peatonal, edificios e inversión pública para recomendar dónde invertir con un presupuesto dado; ese es nuestro espacio. Pero cada pieza por separado ya tiene competidor, y antes de seguir hay que resolver una alerta sobre la rúbrica de la hackathon (punto 1).
+
+## Archivos escritos
+- `research/reports/09-competidores.md`: las 11 secciones del briefing, más notas para otros agentes. En "Datos efectivamente disponibles" va la tabla comparativa de unos 30 competidores; en la sección 9, 14 diferenciadores con su Score.
+- `research/scratch/09/`:
+  - `log.md` con comandos, fechas y resultados.
+  - Etiquetas de Project Sidewalk de Santiago y Rancagua en CSV, y su AccessScore en JSON.
+  - Conteos de OSM sacados de taginfo.
+  - Bases de la Hack CChC 2026 en PDF y Markdown.
+  - PDF del informe IDS 2026 de la CChC.
+  - `diferenciadores.py`, que calcula la tabla de puntajes.
+
+## Hallazgos clave
+1. **Alerta sobre la rúbrica.** La hackathon CChC vigente es la **Hack CChC 2026**: 18 al 20 de diciembre, postulaciones hasta el **6 de diciembre a las 23:59**. Es de **agentes de IA para empresas socias** y su rúbrica es distinta a la del briefing:
+   - Preselección: Pertinencia 25%, Avance construido 30%, Decisiones técnicas 25%, Valor de uso 20%.
+   - Final: Demo 30%, Pertinencia e impacto 25%, Técnica 25%, Claridad 20%.
+
+   No pude confirmar que sea la hackathon del briefing. Si lo es, conviene presentar el producto como agente, por ejemplo uno de revisión DS 50 de proyectos o uno de inversión en accesibilidad.
+2. **Project Sidewalk, con la Asociación Ciudad Fácil, ya opera en Santiago y Rancagua.** Lo comprobé por su API: 950 etiquetas en Santiago y 2.018 en Rancagua. Los datos son de dominio público (CC0) y ya tienen un puntaje por barrio, calle y cruce que informa la cobertura. Hacer "otro mapa colaborativo de veredas" sería perder; hay que usar sus datos y aliarse.
+3. **BAU Accesibilidad, con su producto AURA, cubre la escala edificio.** Ofrece puntaje de 0 a 100, gemelo digital 3D, plan priorizado y expedientes DS 50 firmados. La Corporación Ciudad Accesible tiene una cartera amplia, que incluye a la Mutual de Seguridad CChC.
+4. **La propia CChC ya midió las veredas con imágenes de calle.** Su informe IDS 2026-2035 evaluó 30.022 tramos: 40% en condición crítica, US$3.915 MM para recuperarlos. Mide calidad *percibida*; el pitch puede ofrecer la capa de accesibilidad y personas beneficiadas que le falta.
+5. **Lazarillo** (origen chileno) está en 13 estaciones del Metro y tiene 5 contratos públicos de CLP 2,4 M a 9,6 M. **Wheel the World** levantó una Serie A de US$11 M, pero solo trabaja turismo.
+6. **En EE. UU. hay un mercado maduro** de inventario de veredas para planes de cumplimiento de la ley ADA: Cyvl, DeepWalk, Ecopia, Citylogix (antes StreetScan), Esri, BlueDAG. Ninguno trabaja con normativa chilena.
+7. **Los índices oficiales chilenos no miden accesibilidad universal.** MBHT, SIEDU, ICVU y BIP Data no tienen esa dimensión; en MBHT "accesibilidad" significa cercanía a equipamientos.
+8. **OpenStreetMap, que es la base de Wheelmap, tiene muy poca información en Chile:** 6.090 objetos con etiqueta de accesibilidad en silla de ruedas, frente a 103.086 lugares de servicio.
+9. **Los diferenciadores mejor puntuados** son el optimizador de cartera con presupuesto (8,20), la traducción de barreras a población afectada (7,95) y el simulador antes/después por perfil de discapacidad (7,45).
+
+## No verificado
+- Registros de AccessNow y accessibility.cloud en Chile: el mapa no respondió y la API exige registro.
+- Si Cyvl, DeepWalk, Ecopia o Esri tienen clientes en Chile.
+- Precio de AURA.
+- Metodología exacta del IDS 2026: el PDF está descargado pero no lo pude leer localmente.
+- Cifras autodeclaradas por las empresas (usuarios, clientes).
+- Si la Hack CChC 2026 es la hackathon objetivo.
+
+## Fallas de herramientas
+- **Overpass:** los dos espejos respondieron con "runtime error: open64 … osm3s_osm_base".
+- **taginfo:** devolvió 429 al primer intento; funcionó al reintentar con pausas.
+- **Bloqueos 403:** Wheelmap, Wheel the World y BAU rechazaron las consultas automáticas. Lo de BAU lo saqué con la búsqueda web de Croma.
+- **Conectividad intermitente:** varios sitios dieron timeout (código 000) en un intento y respondieron en otro, así que "no respondió" no significa "abandonado".
+- **PDF:** la máquina no tiene ninguna librería para leer PDF.
+- **Croma `extract_markdown`:** falló en accessibility.cloud y, al fallar, devuelve la lista completa de herramientas.
+- **Script rechazado:** un análisis en Python con `eval` fue rechazado ("User rejected"); lo rehíce sin `eval` y funcionó.

@@ -1,0 +1,3797 @@
+{
+ "descripcion": "Muestra de procesos de compra y proyectos de inversión pública reales relacionados con accesibilidad universal en Chile. Recolectada por el agente 07 de AccessChile el 2026-12-05. Sin datos inventados: todos los campos provienen de las fuentes indicadas; null = no disponible en la fuente.",
+ "generado_en": "2026-12-05T21:12:44-03:00",
+ "n_registros": 56,
+ "notas": [
+  "Montos en CLP salvo BIP (miles de pesos, M$). No sumar montos de distintos conceptos.",
+  "Proveedores persona natural (RUT < 50.000.000) se omiten por privacidad.",
+  "No se incluyen nombres de funcionarios (inspectores fiscales, responsables de pago).",
+  "La clasificación es tentativa (regex + revisión manual), no un juicio de cumplimiento normativo.",
+  "Un mismo proyecto puede aparecer en varias fuentes (p. ej., BIP 40041269 ↔ GEO-CGR 894863-49-O124; BIP 40068261 ↔ ChileCompra 1133353-49-LP26)."
+ ],
+ "registros": [
+  {
+   "id": "6-4-LR19",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "40006451-0",
+   "nombre": "Conservación aceras accesibilidad universal VIVAR",
+   "descripcion": "LICITACIÓN PÚBLICA N 2-2019 CONSERVACIÓN ACERAS CON ACCESIBILIDAD UNIVERSAL EN VÍAS PRINCIPALES DEL CENTRO DE IQUIQUE - CALLE VIVAR",
+   "organismo_comprador": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE TARAPACA",
+   "organismo_mandante": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE TARAPACA",
+   "comuna": "Iquique",
+   "cut_comuna": "01101",
+   "region": "Tarapacá",
+   "fecha": "2019-04-25",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 351658520.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 351658520,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "Empresa Constructora de Pavimentos Asfálticos BITUMIX S.A.",
+    "rut": "84060600-7",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -20.2122318554642,
+    "lon": -70.148416677793,
+    "geometria": "multigeometria (19 elementos; se informa el primero)",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=6-4-LR19",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/01101/newobras",
+   "url_acta_adjudicacion": "No Existe Registro",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:35:25-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "veredas_accesibles",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "6-10-O122",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "40023660-0",
+   "nombre": "RUTAS PEATONALES, R. TARAPACÁ SECTOR CENTRO SUR",
+   "descripcion": "LICITACIÓN PÚBLICA N 11_2022 OBRAS CIVILES DENOMINADA NORMALIZACION Y MEJORAMIENTO DE RUTAS PEATONALES, REGIÓN DE TARAPACÁ SECTOR CENTRO SUR",
+   "organismo_comprador": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE TARAPACA",
+   "organismo_mandante": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE TARAPACA",
+   "comuna": "Iquique",
+   "cut_comuna": "01101",
+   "region": "Tarapacá",
+   "fecha": "2022-07-26",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 1784125360.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 1784125360,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "CONSTRUCTORA MAGA LIMITADA",
+    "rut": "76031446-3",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -20.2233549756815,
+    "lon": -70.1497106209487,
+    "geometria": "multigeometria (6 elementos; se informa el primero)",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=6-10-O122",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/01101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=b+ZMZaCzIsu19yz8FNytGfKPb1onOQ9Ar8MoVqLDsV0=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:35:25-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "rutas_peatonales_accesibles",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "2405-43-LR18",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "30448672-0",
+   "nombre": "PLAYA INCLUSIVA CAVANCHA SEGUNDO LLAMADO",
+   "descripcion": "“PLAYA INCLUSIVA –CAVANCHA” CODIGO BIP N°30448672-0",
+   "organismo_comprador": "MUNICIPALIDAD DE IQUIQUE",
+   "organismo_mandante": "MUNICIPALIDAD DE IQUIQUE",
+   "comuna": "Iquique",
+   "cut_comuna": "01101",
+   "region": "Tarapacá",
+   "fecha": "2019-06-27",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 240725580.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 240725580,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "Sociedad Proyectos y Servicios de Ingeniería Ltda.",
+    "rut": "78421630-6",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio y otros organismos públicos",
+   "ubicacion": {
+    "lat": -20.235497803382,
+    "lon": -70.148128496359,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2405-43-LR18",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/01101/newobras",
+   "url_acta_adjudicacion": "No Existe Registro",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:35:25-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "playa_inclusiva",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "650-8-LR18",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "30074297-0",
+   "nombre": "LP 06-2018 Circuito Inclusivo Mariano Farandato",
+   "descripcion": "Construcción Circuito Inclusivo Mariano Farandato, correspondiente a la intervención en Barrio Villa México, dentro del Programa de Recuperación de Barrios.",
+   "organismo_comprador": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE ANTOFAGASTA",
+   "organismo_mandante": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE ANTOFAGASTA",
+   "comuna": "Antofagasta",
+   "cut_comuna": "02101",
+   "region": "Antofagasta",
+   "fecha": "2018-05-16",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=69%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 374917292.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 374917292,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 160371834.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "constructora abs s.a.",
+    "rut": "76028421-1",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio y otros organismos públicos",
+   "ubicacion": {
+    "lat": -23.5935156861891,
+    "lon": -70.383004765232,
+    "geometria": "multigeometria (2 elementos; se informa el primero)",
+    "herramienta": "KML",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=650-8-LR18",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/02101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=OQZ3/kEGceTk3ShGpsN/J2Sv6niQC8RQLueNzopwbS8=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:26:11-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "ruta_accesible_espacio_publico",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "1151-8-O119",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "40005436-0",
+   "nombre": "CONSERVACIÓN NORMATIVA VIGENTE DS 50 REGIÓN DE ANT",
+   "descripcion": "Se trata de la ejecución de las obras necesarias y complementarias, para que los edificios institucionales y sus dependencias del Ministerio de Obras Públicas normalicen sus instalaciones y den cumplimiento a las exigencias de accesibilidad Universal indicadas en el D.S. N°50 de 2016.",
+   "organismo_comprador": "DIRECCION REGIONAL DE ARQUITECTURA DE ANTOFAGASTA",
+   "organismo_mandante": "DIRECCION REGIONAL DE ARQUITECTURA DE ANTOFAGASTA",
+   "comuna": "Antofagasta",
+   "cut_comuna": "02101",
+   "region": "Antofagasta",
+   "fecha": "2019-08-09",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=100%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 70111288.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 80811812,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 54265207.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "CONSTRUCTORA KARPENISI LIMITADA",
+    "rut": "76507767-2",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -23.651434433,
+    "lon": -70.401998396,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=1151-8-O119",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/02101/newobras",
+   "url_acta_adjudicacion": "No Existe Registro",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:26:11-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "adaptacion_edificio_publico_DS50",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "2859-62-LQ24",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "HABILITACIÓN DE RUTA ACCESIBLE UDA",
+   "descripcion": "La Universidad de Atacama llama a propuesta pública para la ejecución del proyecto denominado “HABILITACIÓN DE RUTA ACCESIBLE DE LA UNIVERSIDAD DE ATACAMA”, destinado a efectuar las obras civiles y de señalética necesarias para la habilitación de la ruta interior que conecta todas las facultades del Campus Copiapó de la Universidad de Atacama.",
+   "organismo_comprador": "UNIVERSIDAD DE ATACAMA",
+   "organismo_mandante": "UNIVERSIDAD DE ATACAMA",
+   "comuna": "Copiapo",
+   "cut_comuna": "03101",
+   "region": "Atacama",
+   "fecha": "2024-08-14",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 217695520.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 217695520,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "tender.value de la API OCDS de Mercado Público (monto estimado publicado)",
+     "valor": 292049185.0,
+     "moneda": "CLP",
+     "fuente": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/2859-62-LQ24"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "awards[].value de la API OCDS (monto adjudicado; suele ser neto de IVA; puede venir en UF=CLF)",
+     "valor": 217695520.0,
+     "moneda": "CLP",
+     "fuente": "https://api.mercadopublico.cl/APISOCDS/OCDS/award/2859-62-LQ24"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "INGENIERIA NAVARRETE Y TORRES LTDA",
+    "rut": "76287912-3",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -27.3600810117178,
+    "lon": -70.3510272502899,
+    "geometria": "polilinea (4 vertices; se informa el vertice central)",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2859-62-LQ24",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/03101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=r7xy0BGNz7y06HyVD+3Ibu6DNjRzd/emGVpk99BgRdg=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:38:00-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "ruta_accesible",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "894863-49-O124",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "40041269-0",
+   "nombre": "CONSERVACIÓN DE VEREDAS RUTAS ACCESIBLES",
+   "descripcion": "CONSERVACIÓN DE VEREDAS RUTAS ACCESIBLES, REGIÓN DE COQUIMBO, COMUNA DE LA SERENA",
+   "organismo_comprador": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE COQUIMBO",
+   "organismo_mandante": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE COQUIMBO",
+   "comuna": "La Serena",
+   "cut_comuna": "04101",
+   "region": "Coquimbo",
+   "fecha": "2024-10-23",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 301540050.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 301540050,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "CONSTRUCTORA RIO CRISTAL LIMITADA",
+    "rut": "77530630-0",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -29.9122118143438,
+    "lon": -71.2254166603088,
+    "geometria": "multigeometria (8 elementos; se informa el primero)",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=894863-49-O124",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/04101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=VXMWyyHYhgXgP/LOq1WXaDpk3SbKyQv+oo570ufP3FQ=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:30:34-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "veredas_rutas_accesibles",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "894863-54-O125",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "40041269-0",
+   "nombre": "CONSERVACION VEREDAS RUTAS ACCESIBLES ILLAPEL",
+   "descripcion": "CONSERVACION DE VEREDAS RUTAS ACCESIBLES, REGION DE COQUIMBO, COMUNA ILLAPEL",
+   "organismo_comprador": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE COQUIMBO",
+   "organismo_mandante": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE COQUIMBO",
+   "comuna": "Illapel",
+   "cut_comuna": "04201",
+   "region": "Coquimbo",
+   "fecha": "2025-07-18",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 824157553.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 824157553,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "awards[].value de la API OCDS (monto adjudicado; suele ser neto de IVA; puede venir en UF=CLF)",
+     "valor": 20997.65,
+     "moneda": "CLF",
+     "fuente": "https://api.mercadopublico.cl/APISOCDS/OCDS/award/894863-54-O125"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "CONSTRUCTORA RIO CRISTAL LIMITADA",
+    "rut": "77530630-0",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -31.6392610230983,
+    "lon": -71.1763000488281,
+    "geometria": "multigeometria (14 elementos; se informa el primero)",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=894863-54-O125",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/04201/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=jo1uEQWD6B6I155gNtYTM0BSlETsMqldvGr4dNXnxqc=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:44:21-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "veredas_rutas_accesibles",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "5407-199-LP13",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "30129656-0",
+   "nombre": "Parque Ecuador. Mejoramiento para personas con discapacidad.",
+   "descripcion": "Mejoramiento del Parque Ecuador, adaptando mobiliario, ciclovías, juegos, aceras, caminos e implementos para personas con discapacidad, también incluye iluminación y señalización a lo largo del mismo.",
+   "organismo_comprador": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DEL BIOBÍO",
+   "organismo_mandante": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DEL BIOBÍO",
+   "comuna": "Concepcion",
+   "cut_comuna": "08101",
+   "region": "Biobío",
+   "fecha": "2013-12-27",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 2183093335.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 2183093335,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "Constructora Mayor Limitada",
+    "rut": "77108670-5",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -36.8334,
+    "lon": -73.0489,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=5407-199-LP13",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/08101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=by+AZfRnTUBaC4bXUEPAWSQ2ML9XDv5NvXEOr+kM7w0=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:25:52-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "parque_accesible",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "4988-44-LR24",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "MEJORAMIENTO ACCESO UNIVERSAL Y ACERAS CENTRO NORPONIENTE CONCEPCIÓN. Abril 2024",
+   "descripcion": "El Proyecto consiste en la reposición de aceras y sus obras anexas en el polígono que conforma la Avenida Los Carrera, Avenida Prat, Avenida Manuel Rodríguez y Avenida Paicaví, sin contabilizar estas vías por considerar diferente tipología en su diseño. Ver documento adjunto, denominado PLANO DE ETAPAS CONSTRUCTIVAS.PDF",
+   "organismo_comprador": "MUNICIPALIDAD DE CONCEPCION",
+   "organismo_mandante": "MUNICIPALIDAD DE CONCEPCION",
+   "comuna": "Concepcion",
+   "cut_comuna": "08101",
+   "region": "Biobío",
+   "fecha": "2024-08-07",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=57%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 5631076912.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 5631076912,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 3021221376.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "TAPUSA SOCIEDAD ANONIMA AGENCIA EN CHILE",
+    "rut": "76530518-7",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto otro(s) organismo público",
+   "ubicacion": {
+    "lat": -36.8209145080589,
+    "lon": -73.0550479888916,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=4988-44-LR24",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/08101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=x5VD+umc8V7BfHxKg5+q6gmzz4+dwsqGyx3/+GpcODc=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:25:52-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "veredas_acceso_universal",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "2889-11-LE25",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "PROVISIÓN E INSTALACIÓN PLATAFORMA ELEVADORA",
+   "descripcion": "Este proyecto contempla la provisión e instalación de un ascensor tipo plataforma elevadora vertical para mejorar la accesibilidad universal al escenario del Aula Magna de la Universidad del Bío-Bío en la Sede Concepción. \r\nAdemás, considera la intervención de espacios del escenario afectando hormigón armado existente, confeccionando nuevos hormigones y ejecutado obras para confinamiento lateral, reposiciones de recubrimientos intervenidos, y otros como demoliciones y retiros de desechos. La plataforma y sus instalaciones deben dar cumplimiento a la normativa vigente sobre la materia incluyendo la de accesibilidad, sin que el contratista pueda eximirse de tales cumplimientos entregando todo funcionando y con la documentación pertinente tanto de la plataforma elevadora como la relativa a la S.E.C., Minvu, etc. \r\nEl contratista se hará cargo de las mantenciones mensuales de este equipo elevador durante un año a contar de la fecha de aprobación de la Recepción Provisoria Conforme de éste",
+   "organismo_comprador": "UNIVERSIDAD DEL BIOBÍO",
+   "organismo_mandante": "UNIVERSIDAD DEL BIOBÍO",
+   "comuna": "Concepcion",
+   "cut_comuna": "08101",
+   "region": "Biobío",
+   "fecha": "2026-01-21",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 38453530.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 38453530,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "MAVEN Limitada",
+    "rut": "76314799-1",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -36.8222167387645,
+    "lon": -73.0131196975708,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2889-11-LE25",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/08101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=wIbIbrb/tG8IsoFwpuz4hXWvYtPFA5B+cRBnWpHth94=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:25:52-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "plataforma_elevadora",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "825-29-O117",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "30388722-0",
+   "nombre": "NORM. ASCENSOR EDIFICIO GOB. PROVINCIAL CONCEPCION",
+   "descripcion": "Obras necesarias e implem. de ascensor en Ed. Gob., para la circulación peatonal hacia dependencias de Gob. y Bs Ns, que actualmente funcionan entre 2o y 4o piso, permitiendo accesibilidad universal a publico y funcionarios. Ejec. en est. hormigón armado y est. met. consta de 5 niveles mas un foso con sus conexiones cubiertas y cerradas hacia el edificio e inst. y puesta en marcha del ascensor.",
+   "organismo_comprador": "DIRECCION REGIONAL DE ARQUITECTURA DEL BIOBÍO",
+   "organismo_mandante": "GOBIERNO REGIONAL DE LA REGION DEL BIOBÍO",
+   "comuna": "Concepcion",
+   "cut_comuna": "08101",
+   "region": "Biobío",
+   "fecha": "2018-04-02",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 186985500.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 186985500,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "persona natural (nombre omitido por privacidad)",
+    "rut": null,
+    "tipo": "persona_natural"
+   },
+   "tipo_financiamiento": "Presupuesto otro(s) organismo público",
+   "ubicacion": {
+    "lat": -36.826802803,
+    "lon": -73.049427287,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=825-29-O117",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/08101/newobras",
+   "url_acta_adjudicacion": "No Existe Registro",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:25:52-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "ascensor_edificio_publico",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "712307-138-O121",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "20181355-0",
+   "nombre": "NORMALIZ. Y MEJ.RUTAS PEATONALES, COMUNA TEMUCO",
+   "descripcion": "La obra pretende mejorar las condiciones de desplazamiento peatonal en el espacio público, entregando obras de calidad, funcionales al desplazamiento sin barreras en el trayecto, adecuadamente implementadas para la permanencia y la seguridad de los usuarios y propender a constituirse en un aporte urbanístico para la comuna de Temuco.",
+   "organismo_comprador": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE LA ARAUCANIA",
+   "organismo_mandante": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE LA ARAUCANIA",
+   "comuna": "Temuco",
+   "cut_comuna": "09101",
+   "region": "La Araucanía",
+   "fecha": "2021-12-30",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=85%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 531408014.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 613475588,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 573518547.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "CONSTRUCTORA TROMEN SPA",
+    "rut": "76356644-7",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -38.743212334931,
+    "lon": -72.5933303827769,
+    "geometria": "multigeometria (2 elementos; se informa el primero)",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=712307-138-O121",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/09101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=xHoN4e8DAqpxpGqQy4bVwnULv3oPi55muhzd5DQNaA4=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:27:16-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "rutas_peatonales_accesibles",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "1658-317-LE25",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "P. 188-2025 “HABILITACIÓN BAÑOS ACCESIBILIDAD UNIVERSAL ESCUELA EL TRENCITO TEMUCO”",
+   "descripcion": "HABILITACIÓN BAÑOS ACCESIBILIDAD UNIVERSAL, ESCUELA EL TRENCITO, TEMUCO",
+   "organismo_comprador": "MUNICIPALIDAD DE TEMUCO",
+   "organismo_mandante": "MUNICIPALIDAD DE TEMUCO",
+   "comuna": "Temuco",
+   "cut_comuna": "09101",
+   "region": "La Araucanía",
+   "fecha": "2025-10-29",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 19121310.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 19121310,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "tender.value de la API OCDS de Mercado Público (monto estimado publicado)",
+     "valor": 23000000.0,
+     "moneda": "CLP",
+     "fuente": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/1658-317-LE25"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "CONSTRUCCION Y SERVICIOS KVJ SPA",
+    "rut": "77497709-0",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto otro(s) organismo público",
+   "ubicacion": {
+    "lat": -38.7415832667574,
+    "lon": -72.5823596119881,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=1658-317-LE25",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/09101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=VjOcBww5UmKunT6mWYMZs43gvw8SGfknp0hyPgznTRk=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:27:16-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "bano_accesible",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "827-15-O120",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "40020701-0",
+   "nombre": "Conservación Accesibilidad Universal Edificio MOP ",
+   "descripcion": "REGULARIZAR EL EDIFICIO MOP  AL DS 50",
+   "organismo_comprador": "MINISTERIO DE OBRAS PUBLICAS - DIRECCION DE CONTABILIDAD Y FINANZAS",
+   "organismo_mandante": "MINISTERIO DE OBRAS PUBLICAS - DIRECCION DE CONTABILIDAD Y FINANZAS",
+   "comuna": "Puerto Montt",
+   "cut_comuna": "10101",
+   "region": "Los Lagos",
+   "fecha": "2021-04-26",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=39.76%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 329617104.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 355374193,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 355374193.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "MT Ingeniería y Construcción",
+    "rut": "77645940-2",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -41.468402064,
+    "lon": -72.9381876499999,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=827-15-O120",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/10101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=KZJuCZO2F+UUgJ1Qe2vVAdphqHjtmlsgcjvjCbeIbaI=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:32:09-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "adaptacion_edificio_publico_DS50",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "657-43-O125",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "40021022-0",
+   "nombre": "NORMALIZACIÓN Y MEJORAMIENTO RUTAS PEATONALES REGIÓN DE AYSÉN COMUNA DE CO",
+   "descripcion": "L.P. N 20-2025 NORMALIZACIÓN Y MEJORAMIENTO RUTAS PEATONALES REGIÓN DE AYSÉN COMUNA DE COYHAIQUE",
+   "organismo_comprador": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE AYSEN DEL GENERAL CARLOS IBAÑEZ DEL CAMPO",
+   "organismo_mandante": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE AYSEN DEL GENERAL CARLOS IBAÑEZ DEL CAMPO",
+   "comuna": "Coyhaique",
+   "cut_comuna": "11101",
+   "region": "Aysén del General Carlos Ibáñez del Campo",
+   "fecha": "2026-07-22",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 1596721643.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 1596721643,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "awards[].value de la API OCDS (monto adjudicado; suele ser neto de IVA; puede venir en UF=CLF)",
+     "valor": 1596721643.0,
+     "moneda": "CLP",
+     "fuente": "https://api.mercadopublico.cl/APISOCDS/OCDS/award/657-43-O125"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "EMPRESA CONSTRUCTORA ALTO VIAL LIMITADA",
+    "rut": "76196314-7",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -45.5688601742405,
+    "lon": -72.0708820617844,
+    "geometria": "polilinea (2 vertices; se informa el vertice central)",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=657-43-O125",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/11101/newobras",
+   "url_acta_adjudicacion": "No Existe Registro",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:34:43-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "rutas_peatonales_accesibles",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "2494-33-LQ23",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "40048165-0",
+   "nombre": "CONSTRUCCIÓN PLAZA INCLUSIVA TERRAZAS DEL SOL 1 COYHAIQUE",
+   "descripcion": "El objetivo de este proyecto es construir una plaza inclusiva, en terrazas debido a su pendiente natural, la cual se inicia con una ruta accesible desde la parte superior, considerando una primera estación, donde se encontrará el primer juego inclusivo, posteriormente accederá a dos plataformas inferiores a través de rampas, las cuales consideran sitios estancia contemplativos dentro del recorrido. Posterior a ello inicia ruta general de acceso no inclusivo, a través de peldaños donde vincularán distintas terrazas culminando en el último módulo de juego. ",
+   "organismo_comprador": "MUNICIPALIDAD DE COYHAIQUE",
+   "organismo_mandante": "GOBIERNO REGIONAL DE AYSÉN",
+   "comuna": "Coyhaique",
+   "cut_comuna": "11101",
+   "region": "Aysén del General Carlos Ibáñez del Campo",
+   "fecha": "2023-10-18",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 142135620.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 142135620,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "tender.value de la API OCDS de Mercado Público (monto estimado publicado)",
+     "valor": 170706000.0,
+     "moneda": "CLP",
+     "fuente": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/2494-33-LQ23"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "awards[].value de la API OCDS (monto adjudicado; suele ser neto de IVA; puede venir en UF=CLF)",
+     "valor": 142135620.0,
+     "moneda": "CLP",
+     "fuente": "https://api.mercadopublico.cl/APISOCDS/OCDS/award/2494-33-LQ23"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "persona natural (nombre omitido por privacidad)",
+    "rut": null,
+    "tipo": "persona_natural"
+   },
+   "tipo_financiamiento": "Presupuesto otro(s) organismo público",
+   "ubicacion": {
+    "lat": -45.5874715373288,
+    "lon": -72.0396199822426,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2494-33-LQ23",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/11101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=UzBHtHXcJv3rNsIqsWQb+9xkDUgoTcfly0RdGZrtmX4=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:34:43-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "plaza_inclusiva",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "2351-10-LP16",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "30459201-0",
+   "nombre": "Construcción Plaza Inclusiva Pob. Alfredo Lorca",
+   "descripcion": "El proyecto considera la ejecución de una plaza ubicada en calle Rómulo Correa entre los pasajes Isla Nueva e Isla Morton de la ciudad de Punta Arenas, en donde se incluyen juegos para discapacitados, junto con ello se incluirá luminarias, escaños, basureros, etc.",
+   "organismo_comprador": "MUNICIPALIDAD DE PUNTA ARENAS",
+   "organismo_mandante": "MUNICIPALIDAD DE PUNTA ARENAS",
+   "comuna": "Punta Arenas",
+   "cut_comuna": "12101",
+   "region": "Magallanes y de la Antártica Chilena",
+   "fecha": "2016-09-21",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 51296000.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 51296000,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "persona natural (nombre omitido por privacidad)",
+    "rut": null,
+    "tipo": "persona_natural"
+   },
+   "tipo_financiamiento": "Presupuesto otro(s) organismo público",
+   "ubicacion": {
+    "lat": -53.1339631608159,
+    "lon": -70.9304862761019,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2351-10-LP16",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/12101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=fMRf01QAK/aw4jXad/+4wRfOF30M4D7w3a0PEOPA8NQ=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:33:27-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "plaza_inclusiva",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "776-3-LP19",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "PROYECTO DE ACCESIBILIDAD PALACIO DE LA MONEDA",
+   "descripcion": "Adecuar el edificio de gobierno a los nuevos requerimientos normativos concernientes a la accesibilidad y cumplir de esta manera con el artículo 4.1.7. del Decreto N°47 de 1992 del Ministerio de Vivienda y Urbanismo, que fija nuevo texto de la Ordenanza General de Urbanismo y Construcciones Que indica que todo edificio de uso público y todo aquel que, sin importar su carga de ocupación, preste un servicio a la comunidad, así como las edificaciones colectivas, deberán ser accesibles y utilizables en forma auto valente y sin dificultad por personas con discapacidad, especialmente por aquellas con movilidad reducida.",
+   "organismo_comprador": "PRESIDENCIA DE LA REPUBLICA",
+   "organismo_mandante": "PRESIDENCIA DE LA REPUBLICA",
+   "comuna": "Santiago",
+   "cut_comuna": "13101",
+   "region": "Metropolitana de Santiago",
+   "fecha": "2019-02-28",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 78547735.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 78547735,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "persona natural (nombre omitido por privacidad)",
+    "rut": null,
+    "tipo": "persona_natural"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "geometria": "sin ubicacion (punto por defecto descartado)",
+    "herramienta": "NOUBICATION",
+    "precision": "SIN UBICACION REAL: SPATIAL_TOOL=NOUBICATION; GEO-CGR asigna un punto por defecto repetido (-33.4363528342757,-70.6500227287659); se anulan las coordenadas",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=776-3-LP19",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/13101/newobras",
+   "url_acta_adjudicacion": "No Existe Registro",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "adaptacion_edificio_publico",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "2490-55-LE18",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "CONSTRUCCIÓN SERVICIO HIGIÉNICO INCLUSIVO MIGUEL CLARO 543",
+   "descripcion": "La Municipalidad de Providencia, con el fin de mejorar las condiciones del recinto de Miguel Claro 543, llama a licitación pública para la ejecución de estas obras, para lo cual necesita seleccionar una persona natural o jurídica, a fin de encargarle la ejecución de la obras de “CONSTRUCCIÓN SERVICIO HIGIÉNICO INCLUSIVO MIGUEL CLARO 543”. Será alcance de la presente licitación las obras de adecuación de espacios al interior del inmueble ubicado en Miguel Claro 543 para la incorporación de un servicio higiénico inclusivo, donde se encuentra la Oficina de la Mujer, Infancia y Diversidad. Para estos efectos el presupuesto referencial para la contratación de las obras asciende a la suma de M$23.000 (Veintitrés millones de pesos) y el plazo de ejecución estimado es de 45 días corridos.",
+   "organismo_comprador": "MUNICIPALIDAD DE PROVIDENCIA",
+   "organismo_mandante": "MUNICIPALIDAD DE PROVIDENCIA",
+   "comuna": "Providencia",
+   "cut_comuna": "13123",
+   "region": "Metropolitana de Santiago",
+   "fecha": "2018-10-31",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=100%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 18898351.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 18796881,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 18796881.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "INVERSIONES LH SPA",
+    "rut": "76810438-7",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -33.4331032835391,
+    "lon": -70.6201741927292,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2490-55-LE18",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/13123/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=pybgFLHQrPIThPlmwFW78wZjzFFPKYCpUvqGwcgU6PQ=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:38:24-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "bano_accesible",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "2490-149-LE22",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "PROVISIÓN E INSTALACIÓN DE RAMPAS DE ACCESO",
+   "descripcion": "La Municipalidad de Providencia requiere contratar la ejecución de la obra “PROVISIÓN E INSTALACIÓN DE RAMPAS DE ACCESO A PLATAFORMAS FRENTE A PARADAS DE BUSES EN LA CICLOVÍA DE ELIODORO YAÑEZ”, con el objetivo de instalar 22 rampas de acceso frente a 11 paraderos del transporte público.",
+   "organismo_comprador": "MUNICIPALIDAD DE PROVIDENCIA",
+   "organismo_mandante": "MUNICIPALIDAD DE PROVIDENCIA",
+   "comuna": "Providencia",
+   "cut_comuna": "13123",
+   "region": "Metropolitana de Santiago",
+   "fecha": "2022-12-20",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 13973670.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 13973670,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 10535252.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "awards[].value de la API OCDS (monto adjudicado; suele ser neto de IVA; puede venir en UF=CLF)",
+     "valor": 337.5988,
+     "moneda": "CLF",
+     "fuente": "https://api.mercadopublico.cl/APISOCDS/OCDS/award/2490-149-LE22"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "INGENIERIA Y ARQUITECTURA NORTE GRANDE SPA",
+    "rut": "77653518-4",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto otro(s) organismo público",
+   "ubicacion": {
+    "lat": -33.4307765205401,
+    "lon": -70.6062823534012,
+    "geometria": "polilinea (12 vertices; se informa el vertice central)",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2490-149-LE22",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/13123/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=k8BxJs78TAgOrPHWW4vuWKcDO/XfwFsfpZdwzCHdGd0=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:38:24-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "rampas",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "2490-29-LE24",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "SUMINISTRO E INSTALACIÓN DE BARANDAS Y TOPES PODOTACTIL PLAZA PATRICIO AYLWIN",
+   "descripcion": "La presente licitación tiene como objetivo el suministro y la instalación de elementos complementarios a la accesibilidad universal, como barandas y botón podotáctil para la Plaza Patricio Aylwin, de la comuna de Providencia.",
+   "organismo_comprador": "MUNICIPALIDAD DE PROVIDENCIA",
+   "organismo_mandante": "MUNICIPALIDAD DE PROVIDENCIA",
+   "comuna": "Providencia",
+   "cut_comuna": "13123",
+   "region": "Metropolitana de Santiago",
+   "fecha": "2024-04-25",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=100%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 9039240,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 9039240,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 9039240,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "BOUDEGUER ACCESIBILIDAD UNIVERSAL SPA",
+    "rut": "76371626-0",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "geometria": "sin ubicacion (punto por defecto descartado)",
+    "herramienta": "NOUBICATION",
+    "precision": "SIN UBICACION REAL: SPATIAL_TOOL=NOUBICATION; GEO-CGR asigna un punto por defecto repetido (-33.4322625784093,-70.6096097504544); se anulan las coordenadas",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2490-29-LE24",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/13123/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=l+vnnYlPMW435MVUrQa17JxtyHR+Y5Y0o0L4pKJH6zI=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:38:24-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "podotactil_barandas",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "2490-141-LR22",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "MEJORAMIENTO ESPACIO PÚBLICO Y ACCESIBILIDAD UNIVERSAL DE CALLE ORREGO LUCO SUR PROVIDENCIA",
+   "descripcion": "En el marco del Plan de mejoramiento de espacios públicos la Comuna de Providencia y, de acuerdo a los lineamientos de movilidad y accesibilidad universal definidos por el Departamento de Asesoría Urbana de la Municipalidad, la Municipalidad de Providencia, requiere contratar las obras de “MEJORAMIENTO ESPACIO PÚBLICO Y ACCESIBILIDAD UNIVERSAL DE CALLE ORREGO LUCO SUR, PROVIDENCIA” (en adelante la obra), emplazada en pasaje Orrego Luco Sur.",
+   "organismo_comprador": "MUNICIPALIDAD DE PROVIDENCIA",
+   "organismo_mandante": "MUNICIPALIDAD DE PROVIDENCIA",
+   "comuna": "Providencia",
+   "cut_comuna": "13123",
+   "region": "Metropolitana de Santiago",
+   "fecha": "2022-12-30",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=100%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 340084736.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 323229892,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 290086276.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "CONSTRUCTORA CO TERRITORIO LIMITADA",
+    "rut": "76325438-0",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -33.4233938214553,
+    "lon": -70.6113034486771,
+    "geometria": "polilinea (2 vertices; se informa el vertice central)",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2490-141-LR22",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/13123/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=3STIK4xrmcdxyuyU1fVfitFiB/fJb8yVsw0JX7LFVUU=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:38:24-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "espacio_publico_accesibilidad",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "2342-52-LP25",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "40042145-0",
+   "nombre": "REBAJE DE VEREDAS EN EL CENTRO DE SAN BERNARDO",
+   "descripcion": "REBAJE DE VEREDAS EN EL CENTRO DE SAN BERNARDO",
+   "organismo_comprador": "MUNICIPALIDAD DE SAN BERNARDO",
+   "organismo_mandante": "GOBIERNO REGIONAL METROPOLITANO",
+   "comuna": "San Bernardo",
+   "cut_comuna": "13401",
+   "region": "Metropolitana de Santiago",
+   "fecha": "2025-12-16",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=88%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 121853025.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 121853025,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 107991013.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "CONSTRUCTORA CREA S.A.",
+    "rut": "76065557-0",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto otro(s) organismo público",
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "geometria": "sin ubicacion (punto por defecto descartado)",
+    "herramienta": "NOUBICATION",
+    "precision": "SIN UBICACION REAL: SPATIAL_TOOL=NOUBICATION; GEO-CGR asigna un punto por defecto repetido (-33.5920074815876,-70.7054609326369); se anulan las coordenadas",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2342-52-LP25",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/13401/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=WS32GsbQgsPZmmjAE/yZXIe2yRldx6UoJL/b/smGWkI=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:46:43-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "rebajes_vereda",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "2342-101-LQ23",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "REBAJE DE VEREDAS EN EL CENTRO DE SAN BERNARDO",
+   "descripcion": "REBAJE DE VEREDAS EN EL CENTRO DE SAN BERNARDO",
+   "organismo_comprador": "GOBIERNO REGIONAL METROPOLITANO",
+   "organismo_mandante": "MUNICIPALIDAD DE SAN BERNARDO",
+   "comuna": "San Bernardo",
+   "cut_comuna": "13401",
+   "region": "Metropolitana de Santiago",
+   "fecha": "2024-01-16",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 114081500.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 114081500,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "CONSTRUCTORA CREA S.A.",
+    "rut": "76065557-0",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto otro(s) organismo público",
+   "ubicacion": {
+    "lat": -33.5913008823335,
+    "lon": -70.7062590122223,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2342-101-LQ23",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/13401/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=GGkCYryRshiaFnMum/mO6VUOCGCNMcPRfarZFBz2Mds=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:46:43-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "rebajes_vereda",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "5722-14-O120",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "40019452-0",
+   "nombre": "CONSERVACIÓN DS 50 ED. MOP VALDIVIA",
+   "descripcion": "CONSERVACIÓN DS 50 IMPLEMENTACIÓN ACCESIBILIDAD UNIVERSAL EDIFICIO MOP VALDIVIA",
+   "organismo_comprador": "DIRECCION REGIONAL DE ARQUITECTURA DE LOS RIOS",
+   "organismo_mandante": "DIRECCION REGIONAL DE ARQUITECTURA DE LOS RIOS",
+   "comuna": "Valdivia",
+   "cut_comuna": "14101",
+   "region": "Los Ríos",
+   "fecha": "2021-04-30",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=100%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 146711249.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 190711249,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 190711249.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "Constructora Cristian Ricardo Rybertt Arens E.I.R.",
+    "rut": "76209607-2",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -39.8150106049999,
+    "lon": -73.2482773109999,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=5722-14-O120",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/14101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=quUvyxR/xeG15zztR5wJ30MuKMeP3SIyH8oyimlvDII=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:36:46-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "adaptacion_edificio_publico_DS50",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "5751-53-O121",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "40014964-0",
+   "nombre": "CONSERVACION VALDIVIA INCLUSIVA",
+   "descripcion": "El presente proyecto se formula en el marco del Plan Piloto de “Valdivia Ciudad Inclusiva”, que corresponde a un conjunto de iniciativas y obras destinadas a implementar facilidades peatonales en diferentes puntos de interés de la ciudad y privada enfocadas en la atracción de nueva población y la renovación del entorno urbano en deterioro.",
+   "organismo_comprador": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACION DE LOS RIOS",
+   "organismo_mandante": "MINISTERIO DE VIVIENDA Y URBANISMO",
+   "comuna": "Valdivia",
+   "cut_comuna": "14101",
+   "region": "Los Ríos",
+   "fecha": "2021-11-23",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 321834967.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 321834967,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "persona natural (nombre omitido por privacidad)",
+    "rut": null,
+    "tipo": "persona_natural"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -39.8157879142903,
+    "lon": -73.2369918638005,
+    "geometria": "polilinea (2 vertices; se informa el vertice central)",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=5751-53-O121",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/14101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=OTXcD6uG5n9uTWnkyTQA/W/UJ2+xdFF8N1c3iFZOWHY=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:36:46-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "espacio_publico_inclusivo",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "5512-21-LQ23",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "MEJORAMIENTO ACCESO UNIVERSAL DEL COMPLEJO DEPORTIVO PROYECTO UTA2293",
+   "descripcion": "La Universidad de Tarapacá considera la puesta en valor del complejo deportivo integral, acorde a los estándares de accesibilidad universal. En este sentido las presentes especificaciones técnicas, contemplan la provisión de materiales y ejecución de la presente iniciativa denominada “MEJORAMIENTO ACCESO UNIVERSAL DEL COMPLEJO DEPORTIVO PROYECTO UTA2293”. SC 2023050113. cc4109",
+   "organismo_comprador": "MINISTERIO DEL DEPORTE",
+   "organismo_mandante": "MINISTERIO DEL DEPORTE",
+   "comuna": "Arica",
+   "cut_comuna": "15101",
+   "region": "Arica y Parinacota",
+   "fecha": "2023-10-19",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 108275956.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 108275956,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "tender.value de la API OCDS de Mercado Público (monto estimado publicado)",
+     "valor": 135000000.0,
+     "moneda": "CLP",
+     "fuente": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/5512-21-LQ23"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "awards[].value de la API OCDS (monto adjudicado; suele ser neto de IVA; puede venir en UF=CLF)",
+     "valor": 108275956.0,
+     "moneda": "CLP",
+     "fuente": "https://api.mercadopublico.cl/APISOCDS/OCDS/award/5512-21-LQ23"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "CONSTRUCTORA E INMOBILIARIA DJP SPA",
+    "rut": "77795671-K",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -18.4915115739805,
+    "lon": -70.2922224998474,
+    "geometria": "multigeometria (2 elementos; se informa el primero)",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=5512-21-LQ23",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/15101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=kbcm5p1ocR/rB6jucw5f1n3brJB6hhcXx4Z4qkj+Th8=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:43:16-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "acceso_universal_recinto_deportivo",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "1085111-25-O120",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": "40016383-0",
+   "nombre": "CONSERV. ACERAS CENTRAL CHILLAN CIUDAD INCLUSIVA",
+   "descripcion": "CONTRATAR LA OBRA CONSERVACION DE ACERAS CENTRALES DE LA COMUNA DE CHILLAN.",
+   "organismo_comprador": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACIONN DE ÑUBLE",
+   "organismo_mandante": "SERVIU - SERVICIO DE VIVIENDA Y URBANIZACIONN DE ÑUBLE",
+   "comuna": "Chillan",
+   "cut_comuna": "16101",
+   "region": "Ñuble",
+   "fecha": "2020-09-30",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=48%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 1243426181.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 1243426181,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 554351620.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "INGENIERIA Y CONSTRUCCION SANTA SOFIA LIMITADA",
+    "rut": "76057083-4",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto propio",
+   "ubicacion": {
+    "lat": -36.6048376079003,
+    "lon": -72.1028940669342,
+    "geometria": "punto",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=1085111-25-O120",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/16101/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=FWXb9wgFb3QGsIsCW2/A3g8egu3bqHEfTexCrjWYSEc=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:37:07-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "veredas_accesibles",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "2423-81-LQ25",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "REPOSICIÓN Y CALZADA Y ACCESIBILIDAD UNIVERSAL PARA AVDA. MIGUEL ÁNGEL ENTRE CALLE CRETA Y CALLE RODAS",
+   "descripcion": "REPOSICIÓN Y CALZADA Y ACCESIBILIDAD UNIVERSAL PARA AVDA. MIGUEL ÁNGEL ENTRE CALLE CRETA Y CALLE RODAS Y CALLE RODAS",
+   "organismo_comprador": "MUNICIPALIDAD DE PUENTE ALTO",
+   "organismo_mandante": "MUNICIPALIDAD DE PUENTE ALTO",
+   "comuna": "Puente Alto",
+   "cut_comuna": "13201",
+   "region": "Metropolitana de Santiago",
+   "fecha": "2026-01-27",
+   "fecha_tipo": "fecha_adjudicacion (F_ADJUDICACION)",
+   "estado": "avance_fisico_declarado=0%",
+   "estado_fuente": "FLAG_PARALIZADO / AVANCE_FIS (GEO-CGR); avance 0 puede significar no actualizado",
+   "montos": [
+    {
+     "concepto": "monto_contratado",
+     "descripcion": "Monto contratado registrado en GEO-CGR/SISGEOB (campo MONTO_CONTRATADO); tratamiento de IVA no homogéneo entre servicios",
+     "valor": 146536142.0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_vigente_contrato",
+     "descripcion": "Monto vigente del contrato incluyendo modificaciones (MONTO_VIGENTE)",
+     "valor": 146536142,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "avance_financiero_declarado",
+     "descripcion": "Avance financiero acumulado declarado por el servicio en SISGEOB (AVANCE_FINANCIERO); aproxima lo pagado/devengado, no verificado contra SIGFE",
+     "valor": 0,
+     "moneda": "CLP"
+    },
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "tender.value de la API OCDS de Mercado Público (monto estimado publicado)",
+     "valor": 153866471.0,
+     "moneda": "CLP",
+     "fuente": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/2423-81-LQ25"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "awards[].value de la API OCDS (monto adjudicado; suele ser neto de IVA; puede venir en UF=CLF)",
+     "valor": 123139615.0,
+     "moneda": "CLP",
+     "fuente": "https://api.mercadopublico.cl/APISOCDS/OCDS/award/2423-81-LQ25"
+    }
+   ],
+   "proveedor_adjudicado": {
+    "nombre": "MOVIMIENTOS DE TIERRA B J S A",
+    "rut": "96625840-3",
+    "tipo": "persona_juridica"
+   },
+   "tipo_financiamiento": "Presupuesto otro(s) organismo público",
+   "ubicacion": {
+    "lat": -33.5840368861086,
+    "lon": -70.6007730960846,
+    "geometria": "polilinea (2 vertices; se informa el vertice central)",
+    "herramienta": "DRAW",
+    "precision": "georreferencia de la obra dibujada/ingresada por el servicio en SISGEOB",
+    "srid": "4326 (supuesto, coordenadas lon/lat)"
+   },
+   "url_ficha": "https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2423-81-LQ25",
+   "url_api": "https://www.contraloria.cl/opencgrapp/geocgr/api/comunas/13201/newobras",
+   "url_acta_adjudicacion": "http://www.mercadopublico.cl/Procurement/Modules/RFB/StepsProcessAward/PreviewAwardAct.aspx?qs=3Jv/UcwXfsLFoLGIllIVud2ynRI1OsMSqrj1H2oSQvk=",
+   "source_name": "Contraloría General de la República — GEO-CGR / SISGEOB (API opencgrapp)",
+   "retrieved_at": "2026-12-05T20:29:23-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "calzada_y_accesibilidad_universal",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre título + revisión manual del agente 07",
+    "confianza": "media-alta"
+   }
+  },
+  {
+   "id": "1298357-25-LE25",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "ADQUISICIÓN E INSTALACIÓN PLATAFORMA SALVAESCALERA",
+   "descripcion": "La Corporación Cultural Municipal de Chillán, en adelante LA CORPORACIÓN, mediante las presentes bases llama a licitación pública para el ADQUISICIÓN E INSTALACIÓN PLATAFORMA SALVA ESCALERA PARA GRAN SALA DEL TEATRO MUNICIPAL DE CHILLÁN.\r\r\nEl objetivo el presente proceso de licitación es adquirir e instalar un salva escalera en el acceso al escenario de la Gran sala del Teatro Municipal de Chillán, con el fin de garantizar la accesibilidad universal y el desplazamiento seguro de personas con movilidad reducida, cumpliendo con la normativa vigente en materia de inclusión y accesibilidad, y asegurando un funcionamiento eficiente, seguro y de calidad que contribuya a la plena participación del público en las actividades culturales del recinto.",
+   "organismo_comprador": "CORPORACION CULTURAL MUNICIPAL DE LA COMUNA DE CHILLAN",
+   "unidad_compradora": "CORPORACION CULTURAL MUNICIPAL DE LA COMUNA DE CHILLAN",
+   "comuna": "Chillán",
+   "comuna_precision": "comuna de la unidad compradora (no necesariamente la ubicación de la obra)",
+   "region": "Ñuble",
+   "fecha": "2025-12-02",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2025-12-19",
+   "estado": "Adjudicada",
+   "tipo_licitacion": "Licitación Pública Entre 100 y 1000 UTM (LE)",
+   "fuente_financiamiento": "Proyecto MINCAP folio 794017 PAOCC",
+   "numero_oferentes": "1",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra)",
+     "valor": 14710939.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "0"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": 12176384.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": [
+    {
+     "nombre": "TOTAL ACCESS SPA",
+     "rut": "77.262.187-6",
+     "tipo": "persona_juridica"
+    }
+   ],
+   "unspsc": [
+    "22101802 PLATAFORMA ELEVADORA"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=1298357-25-LE25",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/1298357-25-LE25",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2025-12.zip)",
+   "retrieved_at": "2026-12-05T20:39:33-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "salvaescaleras",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media-alta",
+    "senales": [
+     "accesibilidad_universal"
+    ]
+   }
+  },
+  {
+   "id": "2827-107-LE25",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "Adquisicion e Instalacion de Rampas 1 y 2 playa ",
+   "descripcion": "Contar con rampas para accesibilidad universal.-",
+   "organismo_comprador": "I MUNICIPALIDAD DE CONSTITUCION",
+   "unidad_compradora": "MUNICIPAL",
+   "comuna": "Constitución",
+   "comuna_precision": "comuna de la unidad compradora (no necesariamente la ubicación de la obra)",
+   "region": "Maule",
+   "fecha": "2025-12-09",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2025-12-30",
+   "estado": "Adjudicada",
+   "tipo_licitacion": "Licitación Pública Entre 100 y 1000 UTM (LE)",
+   "fuente_financiamiento": "MUNICIPALIDAD DE CONSTITUCION",
+   "numero_oferentes": "3",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra) — exportado en notación científica, redondeado a 2-3 cifras significativas",
+     "valor": 11000000.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "1"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": 7941176.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": [
+    {
+     "nombre": "persona natural (nombre omitido por privacidad)",
+     "rut": null,
+     "tipo": "persona_natural"
+    }
+   ],
+   "unspsc": [
+    "72131702 CONSTRUCCIÓN DE OBRAS CIVILES"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2827-107-LE25",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/2827-107-LE25",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2025-12.zip)",
+   "retrieved_at": "2026-12-05T20:39:33-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "rampas_playa",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media-alta",
+    "senales": [
+     "accesibilidad_universal"
+    ]
+   }
+  },
+  {
+   "id": "1202333-90-LE25",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "CONSTRUCCIÓN TARIMAS Y RAMPAS PARA HABILITACIÓN",
+   "descripcion": "CONSTRUCCION TARIMAS Y RAMPAS PARA HABILITACION DE PLAYA INCLUSIVA EXPLANADA PLAYA  EL MANZANO QUINTERO",
+   "organismo_comprador": "I MUNICIPALIDAD DE QUINTERO",
+   "unidad_compradora": "LICITACIONES",
+   "comuna": "Quintero",
+   "comuna_precision": "comuna de la unidad compradora (no necesariamente la ubicación de la obra)",
+   "region": "Valparaíso",
+   "fecha": "2025-12-19",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2026-01-14",
+   "estado": "Adjudicada",
+   "tipo_licitacion": "Licitación Pública Entre 100 y 1000 UTM (LE)",
+   "fuente_financiamiento": "Presupuesto Municipal",
+   "numero_oferentes": "3",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra) — exportado en notación científica, redondeado a 2-3 cifras significativas",
+     "valor": 10000000.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "0"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": 8393750.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": [
+    {
+     "nombre": "SERVICIO GENERALES DE CONSTRUCCIÓN BERCONS SPA",
+     "rut": "76.970.965-7",
+     "tipo": "persona_juridica"
+    }
+   ],
+   "unspsc": [
+    "72131702 CONSTRUCCIÓN DE OBRAS CIVILES"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=1202333-90-LE25",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/1202333-90-LE25",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2025-12.zip)",
+   "retrieved_at": "2026-12-05T20:39:33-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "rampas",
+    "proposito_accesibilidad": "componente",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media",
+    "senales": [
+     "rampa"
+    ]
+   }
+  },
+  {
+   "id": "5586-242-LE25",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "BR RUTA ACCESIBLE PARA EDIFICIOS EXISTENTES GOBERNAZA Y CLINÍCA ANIMALES MENORES",
+   "descripcion": "RUTA ACCESIBLE PARA\r\r\nEDIFICIOS EXISTENTES GOBERNAZA Y\r\r\nCLINÍCA ANIMALES MENORES, DE ACUERDO A REQUERIMIENTO ADJUNTO",
+   "organismo_comprador": "UNIVERSIDAD DE LA FRONTERA",
+   "unidad_compradora": "Universidad de la Frontera",
+   "comuna": "Temuco",
+   "comuna_precision": "comuna de la unidad compradora (no necesariamente la ubicación de la obra)",
+   "region": "La Araucanía",
+   "fecha": "2025-12-29",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2026-03-06",
+   "estado": "Adjudicada",
+   "tipo_licitacion": "Licitación Pública Entre 100 y 1000 UTM (LE)",
+   "fuente_financiamiento": "PRESUPUESTO DISPONIBLE",
+   "numero_oferentes": "2",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra) — exportado en notación científica, redondeado a 2-3 cifras significativas",
+     "valor": 25000000.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "0"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": 20940080.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": [
+    {
+     "nombre": "SOCIEDAD PACHECO Y LABBE LIMITADA",
+     "rut": "76.368.889-5",
+     "tipo": "persona_juridica"
+    }
+   ],
+   "unspsc": [
+    "78180302 ESTACIONAMIENTOS"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=5586-242-LE25",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/5586-242-LE25",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2025-12.zip)",
+   "retrieved_at": "2026-12-05T20:39:33-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "ruta_accesible",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media-alta",
+    "senales": [
+     "ruta_accesible"
+    ]
+   }
+  },
+  {
+   "id": "2675-127-LE25",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "MEJORAMIENTO SS.HH. LICEO ELVIRA SÁNCHEZ DE GARCÉS",
+   "descripcion": "La presente licitación contempla la remodelación integral de los servicios higiénicos accesibles, personal, párvulos, hombres y mujeres del Liceo Elvira Sánchez de Garcés, ubicado en la Localidad de La Punta, comuna de Mostazal.",
+   "organismo_comprador": "I MUNICIPALIDAD DE MOSTAZAL",
+   "unidad_compradora": "I MUNICIPALIDAD DE MOSTAZAL",
+   "comuna": "Mostazal",
+   "comuna_precision": "comuna de la unidad compradora (no necesariamente la ubicación de la obra)",
+   "region": "Libertador General Bernardo O'Higgins",
+   "fecha": "2025-12-01",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2026-02-11",
+   "estado": "Adjudicada",
+   "tipo_licitacion": "Licitación Pública Entre 100 y 1000 UTM (LE)",
+   "fuente_financiamiento": "215.31.02.004.580",
+   "numero_oferentes": "6",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra)",
+     "valor": 58220378.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "1"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": 41914368.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": [
+    {
+     "nombre": "HGR  DISEÑO ARQUITECTURA Y CONSTRUCCIÓN LIMITADA",
+     "rut": "77.132.059-7",
+     "tipo": "persona_juridica"
+    }
+   ],
+   "unspsc": [
+    "72131702 CONSTRUCCIÓN DE OBRAS CIVILES"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2675-127-LE25",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/2675-127-LE25",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2025-12.zip)",
+   "retrieved_at": "2026-12-05T20:39:33-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "bano_accesible",
+    "proposito_accesibilidad": "componente",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media",
+    "senales": [
+     "bano_accesible"
+    ]
+   }
+  },
+  {
+   "id": "4993-123-LP25",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "CONSTRUCCION SERVICIOS HIGIENICOS Y MOBILIARIO URBANO PLAZA DE ARMAS COMUNA DE CHOLCHOL",
+   "descripcion": "LA CONSTRUCCION DE SERVICIOS HIGIENICOS SE UBICARÁ EN PLAZA DE ARMAS DE LA COMUNA DE CHOLCHOL, EN ESTRUCTURA DE MUROS Y TECHUMBRE SE REALIZÓ EN PERFILES DE ACERO GALVANIZADO, METALCOM (101,25) CON SUS RESPECTIVOS PILARES Y VIGAS DE ACERO. SE PROYECTA 4 PILARES DE MADERA CON SUS ANCLAJES CORRESPONDIENTES, RAMPA DE ACCESO Y BARANDA DE SEGURIDAD. SE PROYECTA UN BAÑO ACCESIBLE CON TODO EL EQUIPAMIENTO PARA PERSONAS CON DISCAPACIDAD  Y DOS BAÑOS DAMAS Y VARONES Y UNA BODEGA PARA EL RESGUARDO DE LOS MATERIALES DE ASEO.",
+   "organismo_comprador": "MUNICIPALIDAD DE CHOLCHOL",
+   "unidad_compradora": "Secplan",
+   "comuna": "Chol Chol",
+   "comuna_precision": "comuna de la unidad compradora (no necesariamente la ubicación de la obra)",
+   "region": "La Araucanía",
+   "fecha": "2025-12-17",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2026-01-14",
+   "estado": "Adjudicada",
+   "tipo_licitacion": "Licitación Pública Mayor 1000 UTM (LP)",
+   "fuente_financiamiento": "APORTE PROVENIENTE DEL GORE INICIATIVA FRIL ",
+   "numero_oferentes": "11",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra) — exportado en notación científica, redondeado a 2-3 cifras significativas",
+     "valor": 100000000.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "0"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": 73815968.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": [
+    {
+     "nombre": "CONSTRUCTORA SAN JAVIER SPA",
+     "rut": "77.003.562-7",
+     "tipo": "persona_juridica"
+    }
+   ],
+   "unspsc": [
+    "72131702 CONSTRUCCIÓN DE OBRAS CIVILES"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=4993-123-LP25",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/4993-123-LP25",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2025-12.zip)",
+   "retrieved_at": "2026-12-05T20:39:33-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "bano_accesible",
+    "proposito_accesibilidad": "componente",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media",
+    "senales": [
+     "bano_accesible"
+    ]
+   }
+  },
+  {
+   "id": "2744-76-LE25",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "AMPLIACIÓN CESFAM HUEQUEN: SALA PARA ATENCIÓN GINECO OBSTÉTRICA Y BAÑO UNIVERSAL",
+   "descripcion": "Req. de Compra N°179\r\r\nLa necesidad de brindar atenciones ginecobstétricas a usuarias con discapacidad y/o movilidad reducida.",
+   "organismo_comprador": "I MUNICIPALIDAD DE ANGOL",
+   "unidad_compradora": "SALUD",
+   "comuna": "Angol",
+   "comuna_precision": "comuna de la unidad compradora (no necesariamente la ubicación de la obra)",
+   "region": "La Araucanía",
+   "fecha": "2025-12-15",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2025-12-31",
+   "estado": "Revocada",
+   "tipo_licitacion": "Licitación Pública Entre 100 y 1000 UTM (LE)",
+   "fuente_financiamiento": "Ppto. DSM 2025",
+   "numero_oferentes": "2",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra) — exportado en notación científica, redondeado a 2-3 cifras significativas",
+     "valor": 51000000.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "0"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": null,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "unspsc": [
+    "72131702 CONSTRUCCIÓN DE OBRAS CIVILES"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2744-76-LE25",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/2744-76-LE25",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2025-12.zip)",
+   "retrieved_at": "2026-12-05T20:39:33-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "bano_accesible",
+    "proposito_accesibilidad": "componente",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media",
+    "senales": [
+     "bano_accesible"
+    ]
+   }
+  },
+  {
+   "id": "2403-114-LE25",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "Reposición de veredas calle Laguna San Pedro",
+   "descripcion": "El proyecto contempla la demolición y reposición total de las veredas, asegurando el cumplimiento de los criterios de accesibilidad universal.",
+   "organismo_comprador": "I MUNICIPALIDAD DE PENALOLEN",
+   "unidad_compradora": "I.MUNICIPALIDAD DE PEÑALOLEN",
+   "comuna": "Peñalolén",
+   "comuna_precision": "comuna de la unidad compradora (no necesariamente la ubicación de la obra)",
+   "region": "Metropolitana de Santiago",
+   "fecha": "2025-12-03",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2026-03-06",
+   "estado": "Desierta (o art. 3 ó 9 Ley 19.886)",
+   "tipo_licitacion": "Licitación Pública Entre 100 y 1000 UTM (LE)",
+   "fuente_financiamiento": "215-31-02-004-104-000",
+   "numero_oferentes": "1",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra)",
+     "valor": 68915626.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "0"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": null,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "unspsc": [
+    "72131702 CONSTRUCCIÓN DE OBRAS CIVILES"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2403-114-LE25",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/2403-114-LE25",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2025-12.zip)",
+   "retrieved_at": "2026-12-05T20:39:33-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "veredas_accesibles",
+    "proposito_accesibilidad": "componente",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media",
+    "senales": [
+     "accesibilidad_universal"
+    ]
+   }
+  },
+  {
+   "id": "1133353-49-LP26",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "REPOSICIÓN VEREDAS Y ACCESIBILIDAD UNIVERSAL AVENIDA BALMACEDA RAUCO",
+   "descripcion": "2.1.\tLa Licitación REPOSICION VEREDAS Y ACCESIBILIDAD UNIVERSAL AVENIDA BALMACEDA, RAUCO busca mejorar las condiciones de uso y acceso de las veredas de la Avenida Balmaceda de Rauco, mediante un contrato de ejecución del proyecto ya diseñado y aprobado por el Gobierno Regional del Maule. En él, el contratista suministrará la mano de obra, sus correspondientes leyes sociales, recepción de las instalaciones, la recepción municipal y la coordinación de las diferentes partidas de la obra. ",
+   "organismo_comprador": "I MUNICIPALIDAD DE RAUCO",
+   "unidad_compradora": "SECPLAC",
+   "comuna": "Rauco",
+   "comuna_precision": "inferida del nombre del municipio comprador (campo ComunaUnidad vacío)",
+   "region": "Maule",
+   "fecha": "2026-10-07",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2026-12-14",
+   "estado": "Cerrada",
+   "tipo_licitacion": "Licitación Pública Mayor 1000 UTM (LP)",
+   "fuente_financiamiento": "GOBIERNO REGIONAL DEL MAULE",
+   "numero_oferentes": "8",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra)",
+     "valor": 193807959.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "0"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": null,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "unspsc": [
+    "72101703 CONSTRUCCIÓN DE ACERAS, VEREDAS, CUNETAS"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=1133353-49-LP26",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/1133353-49-LP26",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2026-10.zip)",
+   "retrieved_at": "2026-12-05T20:55:28-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "veredas_acceso_universal",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media-alta",
+    "senales": [
+     "accesibilidad_universal"
+    ]
+   }
+  },
+  {
+   "id": "1202333-100-LE26",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "CONSTRUCCIÓN DE RUTA ACCESIBLE CENTRO CULTURAL CASA ESTACIÓN QUINTERO",
+   "descripcion": "El objetivo de la presente licitación es contratar la ejecución del proyecto CONSTRUCCIÓN DE RUTA ACCESIBLE CENTRO CULTURAL CASA ESTACIÓN, QUINTERO, mediante la construcción y habilitación de pavimentos y obras complementarias que permitan mejorar las condiciones de accesibilidad y circulación peatonal hacia el Centro Cultural Casa Estación, favoreciendo el desplazamiento seguro y expedito de las personas usuarias.",
+   "organismo_comprador": "I MUNICIPALIDAD DE QUINTERO",
+   "unidad_compradora": "LICITACIONES",
+   "comuna": "Quintero",
+   "comuna_precision": "comuna de la unidad compradora (no necesariamente la ubicación de la obra)",
+   "region": "Valparaíso",
+   "fecha": "2026-10-15",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2026-11-24",
+   "estado": "Adjudicada",
+   "tipo_licitacion": "Licitación Pública Entre 100 y 1000 UTM (LE)",
+   "fuente_financiamiento": "Presupuesto Municipal Vigente",
+   "numero_oferentes": "4",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra)",
+     "valor": 26550000.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "0"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": 21725000.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": [
+    {
+     "nombre": "persona natural (nombre omitido por privacidad)",
+     "rut": null,
+     "tipo": "persona_natural"
+    }
+   ],
+   "unspsc": [
+    "72131702 CONSTRUCCIÓN DE OBRAS CIVILES"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=1202333-100-LE26",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/1202333-100-LE26",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2026-10.zip)",
+   "retrieved_at": "2026-12-05T20:55:28-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "ruta_accesible",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media-alta",
+    "senales": [
+     "ruta_accesible"
+    ]
+   }
+  },
+  {
+   "id": "1202333-97-LP26",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "CONSTRUCCIÓN DE SERVICIOS HIGIÉNICOS PARA PLAYA INCLUSIVA EL MANZANO QUINTERO",
+   "descripcion": "La presente licitación tiene por objeto contratar la ejecución del proyecto denominado CONSTRUCCIÓN DE SERVICIOS HIGIÉNICOS PARA PLAYA INCLUSIVA EL MANZANO, QUINTERO, consistente en la construcción y habilitación de dos servicios higiénicos accesibles destinados a personas con movilidad reducida, además de una bodega para el almacenamiento y resguardo de sillas anfibias y equipamiento asociado a la playa inclusiva.",
+   "organismo_comprador": "I MUNICIPALIDAD DE QUINTERO",
+   "unidad_compradora": "LICITACIONES",
+   "comuna": "Quintero",
+   "comuna_precision": "inferida del nombre del municipio comprador (campo ComunaUnidad vacío)",
+   "region": "Valparaíso",
+   "fecha": "2026-10-09",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2026-11-24",
+   "estado": "Adjudicada",
+   "tipo_licitacion": "Licitación Pública Mayor 1000 UTM (LP)",
+   "fuente_financiamiento": "Presupuesto municipal vigente.",
+   "numero_oferentes": "5",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra)",
+     "valor": 73772479.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "0"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": 54621849.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": [
+    {
+     "nombre": "SERVICIO GENERALES DE CONSTRUCCIÓN BERCONS SPA",
+     "rut": "76.970.965-7",
+     "tipo": "persona_juridica"
+    }
+   ],
+   "unspsc": [
+    "72131702 CONSTRUCCIÓN DE OBRAS CIVILES"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=1202333-97-LP26",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/1202333-97-LP26",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2026-10.zip)",
+   "retrieved_at": "2026-12-05T20:55:28-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "bano_accesible_playa_inclusiva",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media-alta",
+    "senales": [
+     "bano_accesible"
+    ]
+   }
+  },
+  {
+   "id": "691944-29-L126",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "Adquisición baldosas podotactil y otros ",
+   "descripcion": "Adquisición insumos fabricados en hormigón para proyectos PMU, segundo semestre año 2026 según requerimientos emitidos por el Jefe del Depto Técnico de Obras. ",
+   "organismo_comprador": "I MUNICIPALIDAD DE CURANILAHUE",
+   "unidad_compradora": "OBRAS",
+   "comuna": "Curanilahue",
+   "comuna_precision": "inferida del nombre del municipio comprador (campo ComunaUnidad vacío)",
+   "region": "Biobío",
+   "fecha": "2026-10-26",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2026-11-25",
+   "estado": "Adjudicada",
+   "tipo_licitacion": "Licitación Pública Menor a 100 UTM (L1)",
+   "fuente_financiamiento": "Subdere",
+   "numero_oferentes": "7",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra)",
+     "valor": 5612000.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "1"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": 4526500.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": [
+    {
+     "nombre": "persona natural (nombre omitido por privacidad)",
+     "rut": null,
+     "tipo": "persona_natural"
+    }
+   ],
+   "unspsc": [
+    "30131502 BLOQUES DE HORMIGÓN"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=691944-29-L126",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/691944-29-L126",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2026-10.zip)",
+   "retrieved_at": "2026-12-05T20:55:28-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "podotactil_suministro",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media-alta",
+    "senales": [
+     "podotactil"
+    ]
+   }
+  },
+  {
+   "id": "2297-35-LE26",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "PROVISION E INSTALACION BALIZAS SOLARES DISPOSITIVOS SONOROS PEATONALES CRUCE PEATONAL DIAGONAL",
+   "descripcion": "PROVISION E INSTALACION BALIZAS SOLARES, DISPOSITIVOS SONOROS PEATONALES, CRUCE PEATONAL DIAGONAL.P.3036-3547-4197,IDOC 2091217-2089164-2092614,(jmr)",
+   "organismo_comprador": "I MUNICIPALIDAD DE OSORNO",
+   "unidad_compradora": "IMUNI_OSORNO DIRECCION DE ADM Y FINANZAS",
+   "comuna": "Osorno",
+   "comuna_precision": "comuna de la unidad compradora (no necesariamente la ubicación de la obra)",
+   "region": "La Araucanía",
+   "fecha": "2026-10-16",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2026-11-19",
+   "estado": "Adjudicada",
+   "tipo_licitacion": "Licitación Pública Entre 100 y 1000 UTM (LE)",
+   "fuente_financiamiento": "FONDOS MUNICIPALES",
+   "numero_oferentes": "3",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra)",
+     "valor": 17100000.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "1"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": 11336966.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": [
+    {
+     "nombre": "BASVIAL SPA",
+     "rut": "77.813.905-7",
+     "tipo": "persona_juridica"
+    },
+    {
+     "nombre": "SOCIEDAD INGENIERIA Y CONSTRUCCION SPA",
+     "rut": "76.383.799-8",
+     "tipo": "persona_juridica"
+    }
+   ],
+   "unspsc": [
+    "46161504 SEÑALES DE TRÁNSITO"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2297-35-LE26",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/2297-35-LE26",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2026-10.zip)",
+   "retrieved_at": "2026-12-05T20:55:28-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "semaforo_sonoro_dispositivos_acusticos",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media-alta",
+    "senales": [
+     "semaforo_sonoro"
+    ]
+   }
+  },
+  {
+   "id": "2345-207-LP26",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "ASCENSOR PARA EL EDIFICIO CENTRO COMUNITARIO PADRE HURTADO: DISEÑO ESTRUCTURAL OBRAS CIVILES PROVISIÓN E INSTALACIÓN ",
+   "descripcion": "restituir una solución de accesibilidad vertical en el edificio municipal Centro Comunitario Padre Hurtado, ubicado en Avenida Paul Harris N°1000, debido al no funcionamiento del actual equipamiento tipo montacarga, cuya operación permitía el desplazamiento entre niveles de usuarios con movilidad reducida.",
+   "organismo_comprador": "I MUNICIPALIDAD DE LAS CONDES",
+   "unidad_compradora": "I MUNICIPALIDAD DE LAS CONDES",
+   "comuna": "Las Condes",
+   "comuna_precision": "comuna de la unidad compradora (no necesariamente la ubicación de la obra)",
+   "region": "Metropolitana de Santiago",
+   "fecha": "2026-10-28",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2027-01-18",
+   "estado": "Cerrada",
+   "tipo_licitacion": "Licitación Pública Mayor 1000 UTM (LP)",
+   "fuente_financiamiento": "Municipal",
+   "numero_oferentes": "2",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra)",
+     "valor": 3000.0,
+     "moneda": "UTM",
+     "visibilidad_monto": "0"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": null,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "unspsc": [
+    "24101601 ASCENSORES"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=2345-207-LP26",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/2345-207-LP26",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2026-10.zip)",
+   "retrieved_at": "2026-12-05T20:55:28-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "ascensor_edificio_publico",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media-alta",
+    "senales": [
+     "ascensor"
+    ]
+   }
+  },
+  {
+   "id": "4362-21-LP26",
+   "id_tipo": "codigo_mercado_publico",
+   "codigo_bip": null,
+   "nombre": "Construcción Sede Comunidad Autista Nacimiento",
+   "descripcion": "La Municipalidad llama a los proveedores interesados a presentar sus ofertas a la presente Licitación Pública a través del Sistema de Compras y Contratación Pública, ChileCompra, en adelante Portal Mercado Público www.mercadopublico.cl, con el propósito de contratar la ejecución de la obra Construcción Sede Comunidad Autista, Nacimiento, en concordancia con las Bases Administrativas, Anexos, Convenio de Transferencia de Recursos, Resolución Exenta que lo aprueba, Especificaciones Técnicas y Planos.\r\r\nLas obras a ejecutar consisten en la construcción de una sede comunitaria para la comunidad autista de la comuna de Nacimiento, de un solo nivel, emplazada en un terreno municipal ubicado en calle El Palqui 811. La edificación considera una estructura metálica tipo Metalcon, con fundaciones de hormigón corrido y cubierta de zinc-alum tipo PV-4. El programa arquitectónico contempla recepción, salón multiuso, tres oficinas, un baño para el personal, dos baños universales, cocina y bodega, incorporando además accesibilidad universal en todo el recinto.\r\r\nEl contratista deberá tramitar la aprobación y certificación de las instalaciones de Agua Potable, Alcantarillado, Electricidad, para ",
+   "organismo_comprador": "I MUNICIPALIDAD DE NACIMIENTO",
+   "unidad_compradora": "Secplan",
+   "comuna": "Nacimiento",
+   "comuna_precision": "comuna de la unidad compradora (no necesariamente la ubicación de la obra)",
+   "region": "Biobío",
+   "fecha": "2026-10-19",
+   "fecha_tipo": "fecha_publicacion",
+   "fecha_adjudicacion": "2026-12-03",
+   "estado": "Adjudicada",
+   "tipo_licitacion": "Licitación Pública Mayor 1000 UTM (LP)",
+   "fuente_financiamiento": "Gobierno Regional del Biobío",
+   "numero_oferentes": "5",
+   "montos": [
+    {
+     "concepto": "monto_estimado_licitacion",
+     "descripcion": "MontoEstimado publicado por el comprador (datos abiertos ChileCompra)",
+     "valor": 189999000.0,
+     "moneda": "CLP",
+     "visibilidad_monto": "0"
+    },
+    {
+     "concepto": "monto_adjudicado",
+     "descripcion": "Suma de MontoLineaAdjudica de las ofertas con estado \"Seleccionada\" (montos de oferta, normalmente netos de IVA)",
+     "valor": 158886224.0,
+     "moneda": "CLP"
+    }
+   ],
+   "proveedor_adjudicado": [
+    {
+     "nombre": "CONSTRUCTORA HYH LIMITADA",
+     "rut": "77.744.274-0",
+     "tipo": "persona_juridica"
+    }
+   ],
+   "unspsc": [
+    "72131702 CONSTRUCCIÓN DE OBRAS CIVILES"
+   ],
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "precision": "solo comuna de la unidad compradora; dirección de obra solo en bases (PDF)"
+   },
+   "url_ficha": "http://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=4362-21-LP26",
+   "url_api": "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/4362-21-LP26",
+   "source_name": "ChileCompra — Datos abiertos, descarga masiva de licitaciones (lic-da/2026-10.zip)",
+   "retrieved_at": "2026-12-05T20:55:28-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "edificio_comunitario_con_accesibilidad",
+    "proposito_accesibilidad": "componente",
+    "metodo": "regex sobre nombre/descripción/líneas + revisión manual",
+    "confianza": "media",
+    "senales": [
+     "accesibilidad_universal",
+     "bano_accesible"
+    ]
+   }
+  },
+  {
+   "id": "40076899",
+   "id_tipo": "codigo_bip",
+   "codigo_bip": "40076899",
+   "nombre": "NORMALIZACION ACCESIBILIDAD UNIVERSAL ESTACIONES EL SOL-EL BELLOTO-SARG. ALDEA EFE VALPARAÍSO",
+   "descripcion": "EL PROYECTO TIENE COMO FINALIDAD DAR CUMPLIMIENTO A LA LEY N° 20.422 DE ACCESIBILIDAD UNIVERSAL PARA LAS ESTACIONES DE EFE VALPARAÍSO. EN ESPECÍFICO LOS ARTÍCULOS 28 Y 30. SE HARÁN OBRAS EN LAS SIGUIENTES ESTACIONES; EL SOL, EL BELLOTO Y SARGENTO ALDEA. LAS MEJORAS QUE SE PLANEAN EJECUTAR SON DISTINTAS SEGÚN LA CONFIGURACIÓN DE LA ESTACIÓN, SU NIVEL DE ACCESIBILIDAD, ENTRE OTROS FACTORES, EN GENERAL, ESTA ETAPA ABARCARÁ CINCO TRABAJOS PARA DAR CUMPLIMIENTO A LA NORMATIVA; INSTALACIÓN DE ASCENSORES, PERMITIENDO EL FLUJO DE PASAJEROS ENTRE MESANINA Y ANDÉN, Y RAMPAS PARA EL FLUJO DESDE EL EXTERIOR DE LA ESTACIÓN HACIA LA MESANINA; MEJORAS EN LA SEÑALIZACIÓN, IMPLEMENTANDO NUEVA SEÑALIZACIÓN PODOTÁCTIL EN LAS RUTAS DE ACCESO RENOVADAS PARA GUIAR A LAS PERSONAS CON DISCAPACIDAD VISUAL.; REUBICACIÓN DE INFRAESTRUCTURA, TALES COMO BAÑOS, KITCHENETTES Y MAQUINARIA TÉCNICA PARA OPTIMIZAR EL ESPACIO Y LA ACCESIBILIDAD; MODIFICACIONES ESTRUCTURALES, MODIFICANDO MESANINAS EXISTENTES PARA INTEGRAR NUEVOS ESPACIOS Y MEJORAR LA CIRCULACIÓN DE PASAJEROS; Y CONSTRUCCIÓN DE NUEVAS ESCALERAS PARA FACILITAR EL ACCESO DE DIFERENTES PUNTOS HACIA LA MESANINA Y ANDÉN.",
+   "organismo_comprador": "EMPRESA DE FERROCARRILES DEL ESTADO",
+   "organismo_tecnico": "EMPRESA DE FERROCARRILES DEL ESTADO",
+   "organismo_financiero": "EMPRESA DE FERROCARRILES DEL ESTADO",
+   "comuna": null,
+   "comuna_nota": "sin CMN_CLAVE en BIP (iniciativa regional, intercomunal o nacional; ver localizacion_texto)",
+   "cut_comuna": null,
+   "region": "Valparaíso",
+   "region_bip_clave": 173,
+   "fecha": "2026-10-02",
+   "fecha_tipo": "fecha_RATE",
+   "anio_presupuestario": 2026,
+   "estado": "etapa_postula=EJECUCION; RATE=RS; situacion=NUEVO",
+   "montos": [
+    {
+     "concepto": "costo_total_etapa",
+     "campo": "EBI_COSTO_TOTAL",
+     "descripcion": "Costo total de la etapa postulada (presupuesto estimado del proyecto)",
+     "valor": 11799948.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_solicitado_anio",
+     "campo": "EBI_SOLICITADO",
+     "descripcion": "Monto solicitado para el año presupuestario",
+     "valor": 1234662.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "presupuesto_asignado_vigente",
+     "campo": "EBI_ASIGNADO_VIGENTE",
+     "descripcion": "Asignado vigente en el año (presupuesto aprobado/identificado)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "gasto_anio",
+     "campo": "EBI_GASTO_VIGENTE",
+     "descripcion": "Gasto realizado en el año (ejecutado)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_contratado_vigente",
+     "campo": "EBI_COSTO_LICITACION",
+     "descripcion": "Monto contratado vigente (EBI_COSTO_LICITACION)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "devengado_sigfe",
+     "campo": "EBI_DEVENGO_SIGFE",
+     "descripcion": "Devengado informado por SIGFE (en la práctica suele venir en 0)",
+     "valor": 0.0,
+     "moneda": "no documentada"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "fuente_financiamiento": "EMPRESA",
+   "magnitud": {
+    "unidad": "Unidad",
+    "valor": 3.0
+   },
+   "beneficiarios_declarados": 47042.0,
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "tiene_georreferencia_en_BIP": true,
+    "localizacion_texto": "",
+    "precision": "comuna (CMN_CLAVE); coordenadas existen en BIP pero no vienen en el CSV/datastore abierto"
+   },
+   "url_ficha": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/api/3/action/datastore_search?resource_id=6e0a801c-c83b-4335-92c3-12e60f425e88&q=40076899",
+   "url_consulta_humana": "https://bip.ministeriodesarrollosocial.gob.cl/ (BIP Consulta, buscar por código)",
+   "source_name": "Ministerio de Desarrollo Social y Familia — Banco Integrado de Proyectos (BIDAT/CKAN, datastore)",
+   "retrieved_at": "2026-12-05T20:31:00-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "accesibilidad_estaciones_ferroviarias",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre + revisión manual",
+    "confianza": "alta"
+   }
+  },
+  {
+   "id": "40081583",
+   "id_tipo": "codigo_bip",
+   "codigo_bip": "40081583",
+   "nombre": "NORMALIZACION DE LA ACCESIBILIDAD UNIVERSAL EDIFICIO DIRECCION REGIONAL IND AYSEN",
+   "descripcion": "LA ETAPA DE EJECUCIÓN CONTEMPLA LA REMODELACIÓN DEL EDIFICIO DE LA DIRECCIÓN REGIONAL DEL INSTITUTO NACIONAL DE DEPORTES DE LA REGIÓN DE AYSÉN, CON EL PROPÓSITO DE ADECUAR SUS DEPENDENCIAS A LOS ESTÁNDARES DE ACCESIBILIDAD UNIVERSAL ESTABLECIDOS EN LA NORMATIVA VIGENTE. LAS OBRAS CONSIDERAN LA DEMOLICIÓN Y RECONSTRUCCIÓN DEL ACCESO MEDIANTE UNA RAMPA ACCESIBLE, LA AMPLIACIÓN DE VANOS DE PUERTAS CONFORME A LA NORMATIVA, LA EJECUCIÓN DE UNA CUBIERTA DE ACCESO DE ACUERDO CON LA ORDENANZA LOCAL, LA INSTALACIÓN DE PROTECCIONES DE VENTANAS PARA RESGUARDAR LA SEGURIDAD DEL INMUEBLE, ADEMÁS DE OTRAS ADECUACIONES ARQUITECTÓNICAS Y LA INCORPORACIÓN DEL MOBILIARIO NECESARIO PARA ASEGURAR LA CORRECTA FUNCIONALIDAD DE LOS ESPACIOS INTERVENIDOS.",
+   "organismo_comprador": "INSTITUTO NACIONAL DE DEPORTES  REGION DE AISEN DEL GENERAL CARLOS IBAÑEZ DEL CAMPO",
+   "organismo_tecnico": "INSTITUTO NACIONAL DE DEPORTES  REGION DE AISEN DEL GENERAL CARLOS IBAÑEZ DEL CAMPO",
+   "organismo_financiero": "INSTITUTO NACIONAL DE DEPORTES",
+   "comuna": null,
+   "comuna_nota": "sin CMN_CLAVE en BIP (iniciativa regional, intercomunal o nacional; ver localizacion_texto)",
+   "cut_comuna": null,
+   "region": "Aysén del General Carlos Ibáñez del Campo",
+   "region_bip_clave": 179,
+   "fecha": "2026-07-07",
+   "fecha_tipo": "fecha_creacion_solicitud",
+   "anio_presupuestario": 2026,
+   "estado": "etapa_postula=EJECUCION; RATE=sin RATE; situacion=NUEVO",
+   "montos": [
+    {
+     "concepto": "costo_total_etapa",
+     "campo": "EBI_COSTO_TOTAL",
+     "descripcion": "Costo total de la etapa postulada (presupuesto estimado del proyecto)",
+     "valor": 90000.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_solicitado_anio",
+     "campo": "EBI_SOLICITADO",
+     "descripcion": "Monto solicitado para el año presupuestario",
+     "valor": 90000.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "presupuesto_asignado_vigente",
+     "campo": "EBI_ASIGNADO_VIGENTE",
+     "descripcion": "Asignado vigente en el año (presupuesto aprobado/identificado)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "gasto_anio",
+     "campo": "EBI_GASTO_VIGENTE",
+     "descripcion": "Gasto realizado en el año (ejecutado)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_contratado_vigente",
+     "campo": "EBI_COSTO_LICITACION",
+     "descripcion": "Monto contratado vigente (EBI_COSTO_LICITACION)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "devengado_sigfe",
+     "campo": "EBI_DEVENGO_SIGFE",
+     "descripcion": "Devengado informado por SIGFE (en la práctica suele venir en 0)",
+     "valor": 0.0,
+     "moneda": "no documentada"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "fuente_financiamiento": "SECTORIAL",
+   "magnitud": {
+    "unidad": "Metros Cuadrados",
+    "valor": 400.0
+   },
+   "beneficiarios_declarados": 220.0,
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "tiene_georreferencia_en_BIP": true,
+    "localizacion_texto": "PER DUSSEN 398, COYHAIQUE",
+    "precision": "comuna (CMN_CLAVE); coordenadas existen en BIP pero no vienen en el CSV/datastore abierto"
+   },
+   "url_ficha": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/api/3/action/datastore_search?resource_id=6e0a801c-c83b-4335-92c3-12e60f425e88&q=40081583",
+   "url_consulta_humana": "https://bip.ministeriodesarrollosocial.gob.cl/ (BIP Consulta, buscar por código)",
+   "source_name": "Ministerio de Desarrollo Social y Familia — Banco Integrado de Proyectos (BIDAT/CKAN, datastore)",
+   "retrieved_at": "2026-12-05T20:31:00-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "adaptacion_edificio_publico",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre + revisión manual",
+    "confianza": "alta"
+   }
+  },
+  {
+   "id": "40077383",
+   "id_tipo": "codigo_bip",
+   "codigo_bip": "40077383",
+   "nombre": "NORMALIZACION  MEJORAMIENTO RUTAS PEATONALES CASABLANCA",
+   "descripcion": "CORRESPONDE A LA ETAPA DE DISEÑO DEL PROYECTO DE RUTAS PEATONALES CONTEMPLANDO, EN LA CONSULTORÍA, LOS ESTUDIOS Y DISEÑOS NECESARIOS PARA LA IMPLEMENTACIÓN DE 7.717 METROS LINEALES. ESTE ESTUDIO COMPRENDE EL LEVANTAMIENTO TOPOGRÁFICO, DISEÑO DE INGENIERÍA, SEÑALÉTICA, ACCESIBILIDAD UNIVERSAL, PAISAJISMO, PARTICIPACIÓN CIUDADANA Y OTROS ESTUDIOS COMPLEMENTARIOS QUE PERMITAN OBTENER UN DISEÑO INTEGRAL. LAS VEREDAS A INTERVENIR SON: AV. ARTURO PRAT (AMBOS LADOS ENTRE AV. BERNARDO O’HIGGINS Y CONDOMINIO), AV. BERNARDO O’HIGGINS (AMBOS LADOS ENTRE AVENIDAS ARTURO PRAT Y PORTALES), AV. PORTALES (LADO SUR ENTRE ACCESO Y SALIDA VARIANTE A ALGARROBO), AV. PORTALES (LADO NORTE ENTRE AV. BERNARDO O’HIGGINS Y SALIDA VARIANTE A ALGARROBO), CALLE CHACABUCO (AMBOS LADOS ENTRE CALLE PEDRO MAYORGA Y PASAJE LAUTARO), CALLE LOS CLARINES (AMBOS LADOS ENTRE CALLE PEDRO MAYORGA Y AV. ARTURO PRAT), CALLE PEDRO MAYORGA (LADO SUR ENTRE CALLES LOS CLARINES Y CHACABUCO), PASAJE INTERIOR LO OVALLE (LADO ORIENTE FRONTIS CEMENTERIO), CALLE VICENTE HUIDOBRO (LADO ORIENTE ENTRE AV. ARTURO PRAT Y CALLE PAULA PINEDA), CALLE PAULA PINEDA (AMBOS LADOS ENTRE CALLE VICENTE HUIDOBRO Y AV. CONSTITUCIÓN) Y AV. CONSTITUCIÓ",
+   "organismo_comprador": "SEREMI VIVIENDA REGION DE VALPARAISO",
+   "organismo_tecnico": "SEREMI VIVIENDA REGION DE VALPARAISO",
+   "organismo_financiero": "SERVICIO VIVIENDA Y URBANIZACION REGION DE VALPARAISO",
+   "comuna": "Casablanca",
+   "comuna_nota": null,
+   "cut_comuna": "5102",
+   "region": "Valparaíso",
+   "region_bip_clave": 173,
+   "fecha": "2026-08-27",
+   "fecha_tipo": "fecha_RATE",
+   "anio_presupuestario": 2026,
+   "estado": "etapa_postula=DISEÑO; RATE=RS; situacion=NUEVO",
+   "montos": [
+    {
+     "concepto": "costo_total_etapa",
+     "campo": "EBI_COSTO_TOTAL",
+     "descripcion": "Costo total de la etapa postulada (presupuesto estimado del proyecto)",
+     "valor": 353671.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_solicitado_anio",
+     "campo": "EBI_SOLICITADO",
+     "descripcion": "Monto solicitado para el año presupuestario",
+     "valor": 90293.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "presupuesto_asignado_vigente",
+     "campo": "EBI_ASIGNADO_VIGENTE",
+     "descripcion": "Asignado vigente en el año (presupuesto aprobado/identificado)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "gasto_anio",
+     "campo": "EBI_GASTO_VIGENTE",
+     "descripcion": "Gasto realizado en el año (ejecutado)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_contratado_vigente",
+     "campo": "EBI_COSTO_LICITACION",
+     "descripcion": "Monto contratado vigente (EBI_COSTO_LICITACION)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "devengado_sigfe",
+     "campo": "EBI_DEVENGO_SIGFE",
+     "descripcion": "Devengado informado por SIGFE (en la práctica suele venir en 0)",
+     "valor": 0.0,
+     "moneda": "no documentada"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "fuente_financiamiento": "SECTORIAL",
+   "magnitud": {
+    "unidad": "Metros",
+    "valor": 7717.0
+   },
+   "beneficiarios_declarados": 29876.0,
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "tiene_georreferencia_en_BIP": true,
+    "localizacion_texto": "CASABLANCA",
+    "precision": "comuna (CMN_CLAVE); coordenadas existen en BIP pero no vienen en el CSV/datastore abierto"
+   },
+   "url_ficha": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/api/3/action/datastore_search?resource_id=6e0a801c-c83b-4335-92c3-12e60f425e88&q=40077383",
+   "url_consulta_humana": "https://bip.ministeriodesarrollosocial.gob.cl/ (BIP Consulta, buscar por código)",
+   "source_name": "Ministerio de Desarrollo Social y Familia — Banco Integrado de Proyectos (BIDAT/CKAN, datastore)",
+   "retrieved_at": "2026-12-05T20:31:00-03:00",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "rutas_peatonales_accesibles",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre + revisión manual",
+    "confianza": "alta"
+   }
+  },
+  {
+   "id": "40055601",
+   "id_tipo": "codigo_bip",
+   "codigo_bip": "40055601",
+   "nombre": "NORMALIZACION OBRAS MENORES DE ACCESIBILIDAD UNIVERSAL EN RECINTOS DE LA RED DE EFE",
+   "descripcion": "LA ETAPA DESARROLLARÁ A NIVEL DE INGENIERÍA DE DETALLE TODOS LOS ANTECEDENTES NECESARIOS, PARA PODER MATERIALIZAR LAS OBRAS QUE SUBSANEN LAS BRECHAS DE ACCESIBILIDAD CATALOGADAS COMO OBRAS MENORES Y QUE SE DERIVAN DEL “ESTUDIO BASE DIAGNÓSTICO CUMPLIMIENTO ACCESIBILIDAD UNIVERSAL” (40000974-0,). COMO ENTREGABLES SE TENDRÁN MEMORIAS, PLANOS, ESPECIFICACIONES TÉCNICAS, CUBICACIONES, PRESUPUESTO Y TÉRMINOS DE REFERENCIA PARA EJECUTAR LAS SIGUIENTES OBRAS:\r\n-\tINSTALACIÓN DE PUERTAS AUTOMÁTICAS PMR EN LAS FILIALES EFE CENTRAL Y SUR.\r\n-\tNORMALIZACIÓN DE CRUCES A NIVEL EN ESTACIONES EFE CENTRAL Y SUR \r\n-\tINSTALACIÓN DE PAVIMENTO GUÍA EN ESTACIONES.\r\n-\tMESONES DOBLE ALTURA EN BOLETERÍAS.\r\n-\tNORMALIZACIÓN DE PASOS NOCTURNOS EN EFE VALPARAÍSO.\r\n-\tNORMALIZACIÓN DE RAMPAS Y ESCALERAS.",
+   "organismo_comprador": "EMPRESA DE FERROCARRILES DEL ESTADO",
+   "organismo_tecnico": "EMPRESA DE FERROCARRILES DEL ESTADO",
+   "organismo_financiero": "EMPRESA DE FERROCARRILES DEL ESTADO",
+   "comuna": null,
+   "comuna_nota": "sin CMN_CLAVE en BIP (iniciativa regional, intercomunal o nacional; ver localizacion_texto)",
+   "cut_comuna": null,
+   "region": null,
+   "region_bip_clave": "182",
+   "fecha": "31-12-2025",
+   "fecha_tipo": "fecha_RATE",
+   "anio_presupuestario": "2026",
+   "estado": "etapa_postula=DISEÑO; RATE=RS; situacion=ARRASTRE",
+   "montos": [
+    {
+     "concepto": "costo_total_etapa",
+     "campo": "EBI_COSTO_TOTAL",
+     "descripcion": "Costo total de la etapa postulada (presupuesto estimado del proyecto)",
+     "valor": 766452.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_solicitado_anio",
+     "campo": "EBI_SOLICITADO",
+     "descripcion": "Monto solicitado para el año presupuestario",
+     "valor": 729615.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "presupuesto_asignado_vigente",
+     "campo": "EBI_ASIGNADO_VIGENTE",
+     "descripcion": "Asignado vigente en el año (presupuesto aprobado/identificado)",
+     "valor": 192000.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "gasto_anio",
+     "campo": "EBI_GASTO_VIGENTE",
+     "descripcion": "Gasto realizado en el año (ejecutado)",
+     "valor": 94634.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_contratado_vigente",
+     "campo": "EBI_COSTO_LICITACION",
+     "descripcion": "Monto contratado vigente (EBI_COSTO_LICITACION)",
+     "valor": 344134.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "devengado_sigfe",
+     "campo": "EBI_DEVENGO_SIGFE",
+     "descripcion": "Devengado informado por SIGFE (en la práctica suele venir en 0)",
+     "valor": 0.0,
+     "moneda": "no documentada"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "fuente_financiamiento": "EMPRESA",
+   "magnitud": {
+    "unidad": "Unidad",
+    "valor": 85.0
+   },
+   "beneficiarios_declarados": 13296.0,
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "tiene_georreferencia_en_BIP": true,
+    "localizacion_texto": "",
+    "precision": "comuna (CMN_CLAVE); coordenadas existen en BIP pero no vienen en el CSV/datastore abierto"
+   },
+   "url_ficha": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/api/3/action/datastore_search?resource_id=6e0a801c-c83b-4335-92c3-12e60f425e88&q=40055601",
+   "url_consulta_humana": "https://bip.ministeriodesarrollosocial.gob.cl/ (BIP Consulta, buscar por código)",
+   "source_name": "Ministerio de Desarrollo Social y Familia — Banco Integrado de Proyectos (BIDAT/CKAN, CSV 2026)",
+   "retrieved_at": "2026-12-05T20:52:00-0300",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "obras_menores_accesibilidad_red_ferroviaria",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre + revisión manual",
+    "confianza": "alta"
+   }
+  },
+  {
+   "id": "40069730",
+   "id_tipo": "codigo_bip",
+   "codigo_bip": "40069730",
+   "nombre": "MEJORAMIENTO RUTA PEATONAL CALLE EL RObLE, QUILLON",
+   "descripcion": "EL PROYECTO ABARCA UNA SUPERFICIE DE 1.765,0 M2 TOTALES Y CONSIDERA EL MEJORAMIENTO Y NORMALIZACIÓN DE LAS ACERAS DE LAS CALLES: EL ROBLE, SAN MARTÍN Y ARTURO PRAT, INCORPORANDO EL ESTÁNDAR ESTABLECIDO EN EL MANUAL TÉCNICO DE LAS RUTAS PEATONALES DE ALTO ESTÁNDAR DE CIUDADES INCLUSIVAS EN EL PROYECTO. VALE DECIR, LO ESTABLECIDO EN LA LEY Nº20.422, EL D.S. Nº50, D.S. Nº30 Y LA POLÍTICA NACIONAL DE DESARROLLO URBANO. EL PROYECTO CONSIDERA UNA RUTA ACCESIBLE A MODO DE FRANJA DE CAMINATA EN PAVIMENTOS DE BALDOSA CON SUS RESPECTIVOS DISPOSITIVOS DE RODADO, DEMARCACIONES, PAVIMENTOS DE ALERTA Y REBAJES PEATONALES EN CADA ESQUINA Y UNA FRANJA DE SERVICIOS CON EQUIPAMIENTO URBANO TALES COMO BANCAS INCLUSIVAS Y ANTIVANDÁLICAS, BASUREROS, JARDINERAS DE HORMIGÓN, BOLARDOS, E ILUMINACIÓN LED SOLAR.",
+   "organismo_comprador": "MUNICIPALIDAD DE QUILLON",
+   "organismo_tecnico": "MUNICIPALIDAD DE QUILLON",
+   "organismo_financiero": "GOBIERNO REGIONAL - REGION DE ÑUBLE",
+   "comuna": "Quillón",
+   "comuna_nota": null,
+   "cut_comuna": "16107",
+   "region": "Ñuble",
+   "region_bip_clave": "186",
+   "fecha": "2026-07-01",
+   "fecha_tipo": "fecha_creacion_solicitud",
+   "anio_presupuestario": "2026",
+   "estado": "etapa_postula=EJECUCION; RATE=sin RATE; situacion=NUEVO",
+   "montos": [
+    {
+     "concepto": "costo_total_etapa",
+     "campo": "EBI_COSTO_TOTAL",
+     "descripcion": "Costo total de la etapa postulada (presupuesto estimado del proyecto)",
+     "valor": 258144.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_solicitado_anio",
+     "campo": "EBI_SOLICITADO",
+     "descripcion": "Monto solicitado para el año presupuestario",
+     "valor": 258144.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "presupuesto_asignado_vigente",
+     "campo": "EBI_ASIGNADO_VIGENTE",
+     "descripcion": "Asignado vigente en el año (presupuesto aprobado/identificado)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "gasto_anio",
+     "campo": "EBI_GASTO_VIGENTE",
+     "descripcion": "Gasto realizado en el año (ejecutado)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_contratado_vigente",
+     "campo": "EBI_COSTO_LICITACION",
+     "descripcion": "Monto contratado vigente (EBI_COSTO_LICITACION)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "devengado_sigfe",
+     "campo": "EBI_DEVENGO_SIGFE",
+     "descripcion": "Devengado informado por SIGFE (en la práctica suele venir en 0)",
+     "valor": 0.0,
+     "moneda": "no documentada"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "fuente_financiamiento": "F.N.D.R.",
+   "magnitud": {
+    "unidad": "Metros Cuadrados",
+    "valor": 1765.0
+   },
+   "beneficiarios_declarados": 19165.0,
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "tiene_georreferencia_en_BIP": true,
+    "localizacion_texto": "CALLE EL ROBLE ENTRE CALLES ARTURO PRAT Y DIEGO PORTALES",
+    "precision": "comuna (CMN_CLAVE); coordenadas existen en BIP pero no vienen en el CSV/datastore abierto"
+   },
+   "url_ficha": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/api/3/action/datastore_search?resource_id=6e0a801c-c83b-4335-92c3-12e60f425e88&q=40069730",
+   "url_consulta_humana": "https://bip.ministeriodesarrollosocial.gob.cl/ (BIP Consulta, buscar por código)",
+   "source_name": "Ministerio de Desarrollo Social y Familia — Banco Integrado de Proyectos (BIDAT/CKAN, CSV 2026)",
+   "retrieved_at": "2026-12-05T20:52:00-0300",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "ruta_peatonal",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre + revisión manual",
+    "confianza": "alta"
+   }
+  },
+  {
+   "id": "40063838",
+   "id_tipo": "codigo_bip",
+   "codigo_bip": "40063838",
+   "nombre": "MEJORAMIENTO INCLUSIVO PLAZA DE ARMAS, COMUNA DE MOSTAZAL",
+   "descripcion": "EL PROYECTO BUSCA PROPICIAR LA INCORPORACIÓN EFECTIVA DE ACCESIBILIDAD UNIVERSAL EN EL DISEÑO DE LA PLAZA, ACTUALIZANDO Y REFORZANDO LAS NORMAS SOBRE ACCESO UNIVERSAL EN EL ESPACIO PÚBLICO, INCLUYENDO MECANISMOS GRADUALES PARA LA ADAPTACIÓN DE LA INFRAESTRUCTURA PÚBLICA EXISTENTE.\r\n\r\nPOR OTRA PARTE, SE BUSCA UNA MEJORA EN EL USO MÁS INTENSIVO DEL ESPACIO Y LA ACTUALIZACIÓN DEL PAISAJISMO COMO PARTE DE LA EFICIENCIA HÍDRICA Y MEJORA ESTÉTICA DE LA PLAZA. \r\n",
+   "organismo_comprador": "MUNICIPALIDAD DE MOSTAZAL",
+   "organismo_tecnico": "MUNICIPALIDAD DE MOSTAZAL",
+   "organismo_financiero": "GOBIERNO REGIONAL - REGION DEL LIBERTADOR GENERAL BERNARDO O'HIGGINS",
+   "comuna": "Mostazal",
+   "comuna_nota": null,
+   "cut_comuna": "6110",
+   "region": "Libertador General Bernardo O'Higgins",
+   "region_bip_clave": "174",
+   "fecha": "2026-05-08",
+   "fecha_tipo": "fecha_creacion_solicitud",
+   "anio_presupuestario": "2026",
+   "estado": "etapa_postula=EJECUCION; RATE=sin RATE; situacion=NUEVO",
+   "montos": [
+    {
+     "concepto": "costo_total_etapa",
+     "campo": "EBI_COSTO_TOTAL",
+     "descripcion": "Costo total de la etapa postulada (presupuesto estimado del proyecto)",
+     "valor": 193804.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_solicitado_anio",
+     "campo": "EBI_SOLICITADO",
+     "descripcion": "Monto solicitado para el año presupuestario",
+     "valor": 29071.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "presupuesto_asignado_vigente",
+     "campo": "EBI_ASIGNADO_VIGENTE",
+     "descripcion": "Asignado vigente en el año (presupuesto aprobado/identificado)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "gasto_anio",
+     "campo": "EBI_GASTO_VIGENTE",
+     "descripcion": "Gasto realizado en el año (ejecutado)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_contratado_vigente",
+     "campo": "EBI_COSTO_LICITACION",
+     "descripcion": "Monto contratado vigente (EBI_COSTO_LICITACION)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "devengado_sigfe",
+     "campo": "EBI_DEVENGO_SIGFE",
+     "descripcion": "Devengado informado por SIGFE (en la práctica suele venir en 0)",
+     "valor": 0.0,
+     "moneda": "no documentada"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "fuente_financiamiento": "F.N.D.R.",
+   "magnitud": {
+    "unidad": "Metros Cuadrados",
+    "valor": 3400.0
+   },
+   "beneficiarios_declarados": 25343.0,
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "tiene_georreferencia_en_BIP": true,
+    "localizacion_texto": "Avenida Independencia",
+    "precision": "comuna (CMN_CLAVE); coordenadas existen en BIP pero no vienen en el CSV/datastore abierto"
+   },
+   "url_ficha": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/api/3/action/datastore_search?resource_id=6e0a801c-c83b-4335-92c3-12e60f425e88&q=40063838",
+   "url_consulta_humana": "https://bip.ministeriodesarrollosocial.gob.cl/ (BIP Consulta, buscar por código)",
+   "source_name": "Ministerio de Desarrollo Social y Familia — Banco Integrado de Proyectos (BIDAT/CKAN, CSV 2026)",
+   "retrieved_at": "2026-12-05T20:52:00-0300",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "plaza_inclusiva",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre + revisión manual",
+    "confianza": "alta"
+   }
+  },
+  {
+   "id": "40041269",
+   "id_tipo": "codigo_bip",
+   "codigo_bip": "40041269",
+   "nombre": "CONSERVACION VEREDAS RUTAS ACCESIBLES , REGION DE COQUIMBO",
+   "descripcion": "LA INICIATIVA CONTEMPLA LA CONSERVACIÓN DE VEREDAS DE CALLES EN COMINAS DE LA REGION, ESPECIFICAMENTE EN LA PROVINCIA DE ELQUI Y CHOAPA, PARA DAR CUMPLIMIENTO A LA NORMATIVA VIGENTE DE ACCESIBILIDAD UNIVERSAL, CON LA GENERACIÓN DE UNA RUTA ACCESIBLE, ELEMENTOS GUIA, REBAJES PEATONALES CON POCA PENDIENTE, ADAPTACION DE INTERSECCIONES ENTRE CALLES.\r\nLA ETAPA CORRESPONDE A LA EJECUCION DE LA CONSERVACION DE VEREDAS ABRACANDO UNA SUPERFICIE EN LA REGION DE 15.820 M2 TOTAL.\r\nPOR COMUNAS SE TIENEN SUPERFICIES APROXIMADAS DE INTERVENCION EN CUANTO A CONSERVACION DE VEREDAS: COQUIMBO 2.162 M2, LA SERENA: 1.684 M2, VICUÑA: 2.251 M2, ILLAPEL: 6.666 M2, SALAMANCA: 1.241 M2 Y LOS VILOS: 1.817 M2.\r\nLA MATERIALIDAD DE LA VEREDAS ES PAVIMENTO DE H.C. DE 7 Y REFORZADA DE 12 CM DE ESPESOR PARA SALIDA DE VEHÍCULOS, CON REPOSICIÓN DE SOLERAS TIPO “A” PARA CONFINAR VEREDAS Y “C” PARA CONFINAR DISPOSITIVOS DE RODADO, ADEMAS DE GRADAS DE HORMIGÓN Y MURETES DE H.A. SI SE REQUIEREN. \r\nLOS DISPOSITIVOS DE RODADO SE RESOLVERÁN SEGÚN LAS DIMENSIONES DE LAS VEREDAS CONSIDERANDO ADEMÁS DE LAS PARTIDAS BASE, BALDOSA PODOTACTIL DE ALERTA Y SOLERAS TIPO “A” Y TIPO “C” Y TODAS LAS OBRAS NECESARIAS PARA LA BUENA EJ",
+   "organismo_comprador": "SEREMI VIVIENDA REGION DE COQUIMBO",
+   "organismo_tecnico": "SEREMI VIVIENDA REGION DE COQUIMBO",
+   "organismo_financiero": "SERVICIO VIVIENDA Y URBANIZACION REGION DE COQUIMBO",
+   "comuna": null,
+   "comuna_nota": "sin CMN_CLAVE en BIP (iniciativa regional, intercomunal o nacional; ver localizacion_texto)",
+   "cut_comuna": null,
+   "region": "Coquimbo",
+   "region_bip_clave": "172",
+   "fecha": "2024-12-23",
+   "fecha_tipo": "fecha_creacion_solicitud",
+   "anio_presupuestario": "2025",
+   "estado": "etapa_postula=EJECUCION; RATE=sin RATE; situacion=ARRASTRE",
+   "montos": [
+    {
+     "concepto": "costo_total_etapa",
+     "campo": "EBI_COSTO_TOTAL",
+     "descripcion": "Costo total de la etapa postulada (presupuesto estimado del proyecto)",
+     "valor": 3801926.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_solicitado_anio",
+     "campo": "EBI_SOLICITADO",
+     "descripcion": "Monto solicitado para el año presupuestario",
+     "valor": 1769103.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "presupuesto_asignado_vigente",
+     "campo": "EBI_ASIGNADO_VIGENTE",
+     "descripcion": "Asignado vigente en el año (presupuesto aprobado/identificado)",
+     "valor": 1769103.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "gasto_anio",
+     "campo": "EBI_GASTO_VIGENTE",
+     "descripcion": "Gasto realizado en el año (ejecutado)",
+     "valor": 1769103.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_contratado_vigente",
+     "campo": "EBI_COSTO_LICITACION",
+     "descripcion": "Monto contratado vigente (EBI_COSTO_LICITACION)",
+     "valor": 2187102.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "devengado_sigfe",
+     "campo": "EBI_DEVENGO_SIGFE",
+     "descripcion": "Devengado informado por SIGFE (en la práctica suele venir en 0)",
+     "valor": 0.0,
+     "moneda": "no documentada"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "fuente_financiamiento": "SECTORIAL",
+   "magnitud": {
+    "unidad": "Metros Cuadrados",
+    "valor": 15820.0
+   },
+   "beneficiarios_declarados": 6100.0,
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "tiene_georreferencia_en_BIP": true,
+    "localizacion_texto": "",
+    "precision": "comuna (CMN_CLAVE); coordenadas existen en BIP pero no vienen en el CSV/datastore abierto"
+   },
+   "url_ficha": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/api/3/action/datastore_search?resource_id=7ed63022-8f88-4005-ae33-e2b9fd979c6a&q=40041269",
+   "url_consulta_humana": "https://bip.ministeriodesarrollosocial.gob.cl/ (BIP Consulta, buscar por código)",
+   "source_name": "Ministerio de Desarrollo Social y Familia — Banco Integrado de Proyectos (BIDAT/CKAN, CSV 2025)",
+   "retrieved_at": "2026-12-05T20:53:17-0300",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "veredas_rutas_accesibles",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre + revisión manual",
+    "confianza": "alta"
+   }
+  },
+  {
+   "id": "40068195",
+   "id_tipo": "codigo_bip",
+   "codigo_bip": "40068195",
+   "nombre": "ADQUISICION DE SALVAESCALERAS PORTÁTILES EN LA RED METRO S.A.",
+   "descripcion": "EL PROYECTO CONSISTE EN REALIZAR LA ADQUISICIÓN DE EQUIPOS DE SALVAESCALERAS PORTÁTILES QUE FACILITEN LA ASISTENCIA A PERSONAS CON MOVILIDAD REDUCIDA (PMR) A LO LARGO DE LA RED DE METRO S.A. ADEMÁS, CONSIDERA LA CAPACITACIÓN PARA EL CORRECTO USO Y MANTENCIÓN DE ESTOS EQUIPOS.",
+   "organismo_comprador": "METRO S.A.",
+   "organismo_tecnico": "METRO S.A.",
+   "organismo_financiero": "METRO S.A.",
+   "comuna": null,
+   "comuna_nota": "sin CMN_CLAVE en BIP (iniciativa regional, intercomunal o nacional; ver localizacion_texto)",
+   "cut_comuna": null,
+   "region": "Metropolitana de Santiago",
+   "region_bip_clave": "181",
+   "fecha": "16-12-2024",
+   "fecha_tipo": "fecha_RATE",
+   "anio_presupuestario": "2025",
+   "estado": "etapa_postula=EJECUCION; RATE=RS; situacion=NUEVO",
+   "montos": [
+    {
+     "concepto": "costo_total_etapa",
+     "campo": "EBI_COSTO_TOTAL",
+     "descripcion": "Costo total de la etapa postulada (presupuesto estimado del proyecto)",
+     "valor": 751680.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_solicitado_anio",
+     "campo": "EBI_SOLICITADO",
+     "descripcion": "Monto solicitado para el año presupuestario",
+     "valor": 751680.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "presupuesto_asignado_vigente",
+     "campo": "EBI_ASIGNADO_VIGENTE",
+     "descripcion": "Asignado vigente en el año (presupuesto aprobado/identificado)",
+     "valor": 734000.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "gasto_anio",
+     "campo": "EBI_GASTO_VIGENTE",
+     "descripcion": "Gasto realizado en el año (ejecutado)",
+     "valor": 7777.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_contratado_vigente",
+     "campo": "EBI_COSTO_LICITACION",
+     "descripcion": "Monto contratado vigente (EBI_COSTO_LICITACION)",
+     "valor": 18382.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "devengado_sigfe",
+     "campo": "EBI_DEVENGO_SIGFE",
+     "descripcion": "Devengado informado por SIGFE (en la práctica suele venir en 0)",
+     "valor": 0.0,
+     "moneda": "no documentada"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "fuente_financiamiento": "EMPRESA",
+   "magnitud": {
+    "unidad": "Unidad",
+    "valor": 39.0
+   },
+   "beneficiarios_declarados": 5629.0,
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "tiene_georreferencia_en_BIP": true,
+    "localizacion_texto": "",
+    "precision": "comuna (CMN_CLAVE); coordenadas existen en BIP pero no vienen en el CSV/datastore abierto"
+   },
+   "url_ficha": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/api/3/action/datastore_search?resource_id=7ed63022-8f88-4005-ae33-e2b9fd979c6a&q=40068195",
+   "url_consulta_humana": "https://bip.ministeriodesarrollosocial.gob.cl/ (BIP Consulta, buscar por código)",
+   "source_name": "Ministerio de Desarrollo Social y Familia — Banco Integrado de Proyectos (BIDAT/CKAN, CSV 2025)",
+   "retrieved_at": "2026-12-05T20:53:17-0300",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "salvaescaleras_metro",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre + revisión manual",
+    "confianza": "alta"
+   }
+  },
+  {
+   "id": "40068261",
+   "id_tipo": "codigo_bip",
+   "codigo_bip": "40068261",
+   "nombre": "REPOSICION VEREDAS Y ACCESIBILIDAD UNIVERSAL AVENIDA BALMACEDA, RAUCO",
+   "descripcion": "SE PROGRAMA LA REPOSICION DE 2154 METROS CUADRADOS DE VEREDAS EN LA AVENIDA BALMACEDA DE LA COMUNA DE RAUCO. LO CUAL CONSISTE EN RETIRO DE VEREDAS EXISTENTES Y LA INSTALACION DE BALDOSAS, CON DISEÑO Y ALERTA TACTIL DE ACCESIBILIDAD UNIVERSAL, REEMPLAZO DE HORMIGON EN ACCESOS VEHICULARES CON NUEVOS HORMIGONES CON MALLA ACMA,  SE CONSIDERA UN MANEJO DE AGUAS LLUVIAS Y SE CONSIDERA ADEMAS, MOBILIARIO URBANO TALES COMO: ESCAÑOS, JARDINERAS, BICICLETEROS Y HERMOSAMIENTO DEL ENTORNO CON LA DISPOSICION DE DIVERSAS ESPECIES DE PLANTAS Y TODO EL DISEÑO CON UN ENFOQUE ESPECIAL CONSIDERANDO ACCESIBILIDAD UNIVERSAL.",
+   "organismo_comprador": "MUNICIPALIDAD DE RAUCO",
+   "organismo_tecnico": "MUNICIPALIDAD DE RAUCO",
+   "organismo_financiero": "GOBIERNO REGIONAL - REGION DEL MAULE",
+   "comuna": "Rauco",
+   "comuna_nota": null,
+   "cut_comuna": "7305",
+   "region": "Maule",
+   "region_bip_clave": "175",
+   "fecha": "2025-01-02",
+   "fecha_tipo": "fecha_creacion_solicitud",
+   "anio_presupuestario": "2025",
+   "estado": "etapa_postula=EJECUCION; RATE=sin RATE; situacion=NUEVO",
+   "montos": [
+    {
+     "concepto": "costo_total_etapa",
+     "campo": "EBI_COSTO_TOTAL",
+     "descripcion": "Costo total de la etapa postulada (presupuesto estimado del proyecto)",
+     "valor": 193808.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_solicitado_anio",
+     "campo": "EBI_SOLICITADO",
+     "descripcion": "Monto solicitado para el año presupuestario",
+     "valor": 193808.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "presupuesto_asignado_vigente",
+     "campo": "EBI_ASIGNADO_VIGENTE",
+     "descripcion": "Asignado vigente en el año (presupuesto aprobado/identificado)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "gasto_anio",
+     "campo": "EBI_GASTO_VIGENTE",
+     "descripcion": "Gasto realizado en el año (ejecutado)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_contratado_vigente",
+     "campo": "EBI_COSTO_LICITACION",
+     "descripcion": "Monto contratado vigente (EBI_COSTO_LICITACION)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "devengado_sigfe",
+     "campo": "EBI_DEVENGO_SIGFE",
+     "descripcion": "Devengado informado por SIGFE (en la práctica suele venir en 0)",
+     "valor": 0.0,
+     "moneda": "no documentada"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "fuente_financiamiento": "F.N.D.R.",
+   "magnitud": {
+    "unidad": "Metros Cuadrados",
+    "valor": 2154.0
+   },
+   "beneficiarios_declarados": 11521.0,
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "tiene_georreferencia_en_BIP": true,
+    "localizacion_texto": "AVENIDA BALMACEDA",
+    "precision": "comuna (CMN_CLAVE); coordenadas existen en BIP pero no vienen en el CSV/datastore abierto"
+   },
+   "url_ficha": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/api/3/action/datastore_search?resource_id=7ed63022-8f88-4005-ae33-e2b9fd979c6a&q=40068261",
+   "url_consulta_humana": "https://bip.ministeriodesarrollosocial.gob.cl/ (BIP Consulta, buscar por código)",
+   "source_name": "Ministerio de Desarrollo Social y Familia — Banco Integrado de Proyectos (BIDAT/CKAN, CSV 2025)",
+   "retrieved_at": "2026-12-05T20:53:17-0300",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "veredas_acceso_universal",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre + revisión manual",
+    "confianza": "alta"
+   }
+  },
+  {
+   "id": "40061977",
+   "id_tipo": "codigo_bip",
+   "codigo_bip": "40061977",
+   "nombre": "CONSTRUCCION JUEGOS INCLUSIVOS PARQUE QUIRELL, SAN CARLOS",
+   "descripcion": "EL PROYECTO CONSTA DE LA CONSTRUCCIÓN DE UN ESPACIO DE JUEGOS INCLUSIVOS, EL QUE CONTEMPLA SENDEROS DE HORMIGÓN QUE CONECTEN LAS DIFERENTES AREAS Y ESTRUCTURAS EN TODAS LAS ÁREAS DESTINADAS A INSTALACIÓN DE JUEGOS MODULARES Y SOBRE EL HORMIGÓN DE RADIER PROYECTADOS SEGÚN PLANOS DE DETALLES. SE INSTALARÁ PISO DE CAUCHO IN SITU EPDM DE ESPESOR 3 CM, FABRICADO A PARTIR DE NFU (NEUMÁTICOS FUERA DE USO), CON LA FINALIDAD DE ABSORBER Y DISMINUIR EL IMPACTO GENERADO POR CAIDAS",
+   "organismo_comprador": "MUNICIPALIDAD DE SAN CARLOS",
+   "organismo_tecnico": "MUNICIPALIDAD DE SAN CARLOS",
+   "organismo_financiero": "GOBIERNO REGIONAL - REGION DE ÑUBLE",
+   "comuna": "San Carlos",
+   "comuna_nota": null,
+   "cut_comuna": "16301",
+   "region": "Ñuble",
+   "region_bip_clave": "186",
+   "fecha": "2025-05-06",
+   "fecha_tipo": "fecha_creacion_solicitud",
+   "anio_presupuestario": "2025",
+   "estado": "etapa_postula=EJECUCION; RATE=sin RATE; situacion=NUEVO",
+   "montos": [
+    {
+     "concepto": "costo_total_etapa",
+     "campo": "EBI_COSTO_TOTAL",
+     "descripcion": "Costo total de la etapa postulada (presupuesto estimado del proyecto)",
+     "valor": 144464.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_solicitado_anio",
+     "campo": "EBI_SOLICITADO",
+     "descripcion": "Monto solicitado para el año presupuestario",
+     "valor": 144464.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "presupuesto_asignado_vigente",
+     "campo": "EBI_ASIGNADO_VIGENTE",
+     "descripcion": "Asignado vigente en el año (presupuesto aprobado/identificado)",
+     "valor": 1.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "gasto_anio",
+     "campo": "EBI_GASTO_VIGENTE",
+     "descripcion": "Gasto realizado en el año (ejecutado)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_contratado_vigente",
+     "campo": "EBI_COSTO_LICITACION",
+     "descripcion": "Monto contratado vigente (EBI_COSTO_LICITACION)",
+     "valor": null,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "devengado_sigfe",
+     "campo": "EBI_DEVENGO_SIGFE",
+     "descripcion": "Devengado informado por SIGFE (en la práctica suele venir en 0)",
+     "valor": 0.0,
+     "moneda": "no documentada"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "fuente_financiamiento": "F.N.D.R.",
+   "magnitud": {
+    "unidad": "Metros Cuadrados",
+    "valor": 670.0
+   },
+   "beneficiarios_declarados": 1200.0,
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "tiene_georreferencia_en_BIP": true,
+    "localizacion_texto": "PARQUE QUIRELL, SAN CARLOS",
+    "precision": "comuna (CMN_CLAVE); coordenadas existen en BIP pero no vienen en el CSV/datastore abierto"
+   },
+   "url_ficha": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/api/3/action/datastore_search?resource_id=7ed63022-8f88-4005-ae33-e2b9fd979c6a&q=40061977",
+   "url_consulta_humana": "https://bip.ministeriodesarrollosocial.gob.cl/ (BIP Consulta, buscar por código)",
+   "source_name": "Ministerio de Desarrollo Social y Familia — Banco Integrado de Proyectos (BIDAT/CKAN, CSV 2025)",
+   "retrieved_at": "2026-12-05T20:53:17-0300",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "juegos_inclusivos",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre + revisión manual",
+    "confianza": "alta"
+   }
+  },
+  {
+   "id": "40041805",
+   "id_tipo": "codigo_bip",
+   "codigo_bip": "40041805",
+   "nombre": "NORMALIZACION Y MEJORAMIENTO DE RUTAS PEATONALES DE CAÑETE",
+   "descripcion": "COMPRENDE EL DISEÑO DE 5KM DE RECORRIDO PEATONAL Y 1,76KM DE NORMALIZACIÓN DE ESQUINAS PEATONALES. EN TOTAL LA INTERVENCIÓN COMPRENDE 6,76KM DE RUTAS PEATONALES PARA ESTO SE DEBERÁN DESARROLLAR LAS ESPECIALIDADES DE ARQUITECTURA, PAVIMENTACIÓN, PAISAJISMO, AGUA LLUVIAS, ILUMINACIÓN, SEÑALIZACIÓN Y DEMARCACIÓN, ENTRE OTRAS QUE PERMITIRÁN MEJORAR LA FAJA DE ACERA, CONSIDERNADO CRITERIOS DE DISEÑO UNIVERSAL, INCOPORANDO COMPONENTES DE RUTA ACCESIBLE MINVU, CON MOBILIARIO INCLUSIVO . SE BUSCA CREAR EL PRIMER CIRCUITO INCLUSIVO EN LA COMUNA ,SEGURO Y COMODO PARA LOS USUARIOS,  CUYA INFRESTRUCTURA PERMITA AUTONOMIA EN EL DESPLAZAMIENTO EN ESPECIAL PARA LAS PERSONAS QUE VIVEN EN SITUACION DE DISCAPACIDAD YA SEA PERMANENTE O TEMPORAL. LAS RUTAS PEATONALES QUE CONTEMPLA EL PROYECTO CORRESPONDEN A:\r\n- 7 DE LINEA (2280M) TRAMO TUCAPEL - IGNACIO CARRERA PINTO\r\n- SAAVEDRA\t(2.300M) TRAMO TUCAPEL - IGNACIO CARRERA PINTO\r\n- VILLAGRÁN (1.920M) TRAMO TUCAPEL - LAUTARO\r\n- CONDELL (980M) TRAMO 7 DE LINEA - MARIQUEO\r\n- ARTURO PRAT (1.240M) TRAMO 7 DE LINEA - LUIS CRUZ MARTINEZ\r\n-ESMERALDA (1.200M) TRAMO 7 DE LINEA - LUIS CRUZ MARTINEZ\r\n",
+   "organismo_comprador": "SEREMI VIVIENDA REGION DEL BIO BIO",
+   "organismo_tecnico": "SEREMI VIVIENDA REGION DEL BIO BIO",
+   "organismo_financiero": "SERVICIO VIVIENDA Y URBANIZACION REGION DEL BIO BIO",
+   "comuna": "Cañete",
+   "comuna_nota": null,
+   "cut_comuna": "8203",
+   "region": "Biobío",
+   "region_bip_clave": "176",
+   "fecha": "02-12-2024",
+   "fecha_tipo": "fecha_RATE",
+   "anio_presupuestario": "2025",
+   "estado": "etapa_postula=DISEÑO; RATE=RS; situacion=ARRASTRE",
+   "montos": [
+    {
+     "concepto": "costo_total_etapa",
+     "campo": "EBI_COSTO_TOTAL",
+     "descripcion": "Costo total de la etapa postulada (presupuesto estimado del proyecto)",
+     "valor": 106370.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_solicitado_anio",
+     "campo": "EBI_SOLICITADO",
+     "descripcion": "Monto solicitado para el año presupuestario",
+     "valor": 38942.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "presupuesto_asignado_vigente",
+     "campo": "EBI_ASIGNADO_VIGENTE",
+     "descripcion": "Asignado vigente en el año (presupuesto aprobado/identificado)",
+     "valor": 37372.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "gasto_anio",
+     "campo": "EBI_GASTO_VIGENTE",
+     "descripcion": "Gasto realizado en el año (ejecutado)",
+     "valor": 21335.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "monto_contratado_vigente",
+     "campo": "EBI_COSTO_LICITACION",
+     "descripcion": "Monto contratado vigente (EBI_COSTO_LICITACION)",
+     "valor": 106775.0,
+     "moneda": "CLP miles (M$)"
+    },
+    {
+     "concepto": "devengado_sigfe",
+     "campo": "EBI_DEVENGO_SIGFE",
+     "descripcion": "Devengado informado por SIGFE (en la práctica suele venir en 0)",
+     "valor": 0.0,
+     "moneda": "no documentada"
+    }
+   ],
+   "proveedor_adjudicado": null,
+   "fuente_financiamiento": "SECTORIAL",
+   "magnitud": {
+    "unidad": "Metros",
+    "valor": 6760.0
+   },
+   "beneficiarios_declarados": 35465.0,
+   "ubicacion": {
+    "lat": null,
+    "lon": null,
+    "tiene_georreferencia_en_BIP": true,
+    "localizacion_texto": "7 de Linea, Saavedra, Villagrán, esmeralda, Prat, Condell",
+    "precision": "comuna (CMN_CLAVE); coordenadas existen en BIP pero no vienen en el CSV/datastore abierto"
+   },
+   "url_ficha": "https://bid-ckan.ministeriodesarrollosocial.gob.cl/api/3/action/datastore_search?resource_id=7ed63022-8f88-4005-ae33-e2b9fd979c6a&q=40041805",
+   "url_consulta_humana": "https://bip.ministeriodesarrollosocial.gob.cl/ (BIP Consulta, buscar por código)",
+   "source_name": "Ministerio de Desarrollo Social y Familia — Banco Integrado de Proyectos (BIDAT/CKAN, CSV 2025)",
+   "retrieved_at": "2026-12-05T20:53:17-0300",
+   "clasificacion_tentativa": {
+    "tipo_intervencion": "rutas_peatonales_accesibles",
+    "proposito_accesibilidad": "principal",
+    "metodo": "regex sobre nombre + revisión manual",
+    "confianza": "alta"
+   }
+  }
+ ]
+}

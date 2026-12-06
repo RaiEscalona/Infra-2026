@@ -1,0 +1,2551 @@
+[
+ {
+  "source_id": "DEIS:103100",
+  "name": "Hospital Dr. Leonardo Guzmán (Antofagasta)",
+  "type": "salud/Hospital",
+  "institution": "Servicio de Salud Antofagasta",
+  "address": "Avenida Azapa 5935",
+  "comuna": "Antofagasta",
+  "region": "Antofagasta",
+  "lat": -23.616852,
+  "lon": -70.385924,
+  "accessibility": {
+   "acceso_silla_ruedas_osm": {
+    "estado": "presente",
+    "evidencia": "observada",
+    "fuente": "OpenStreetMap vía Nominatim",
+    "osm_ref": "https://www.openstreetmap.org/way/234844823",
+    "valor_original": "wheelchair=yes",
+    "distancia_m": 81,
+    "nota": "Etiqueta colaborativa (clase C); fecha de observación no disponible"
+   }
+  },
+  "accessibility_coverage": "La fuente oficial (DEIS) no contiene atributos de accesibilidad; se agrega cruce con OSM",
+  "source_name": "MINSAL/DEIS - Establecimientos de Salud (datos.gob.cl, corte 2026-12-01)",
+  "source_url": "https://datos.gob.cl/dataset/3bf4cf7c-f638-4735-9a01-f65faae4beca/resource/2c44d782-3365-44e3-aefb-2c8b8363a1bc/download/establecimientos_20261201.csv",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "EstablecimientoCodigo": "103100",
+   "TipoEstablecimientoGlosa": "Hospital",
+   "NivelAtencionEstabglosa": "Tercer Nivel",
+   "NivelComplejidadEstabGlosa": "Alta Complejidad",
+   "DependenciaAdministrativa": "Servicio de Salud",
+   "TieneServicioUrgencia": "SI",
+   "Certificacion": "Autogestionado en Red (EAR)",
+   "EstadoFuncionamiento": "Vigente en Operación Habitual"
+  }
+ },
+ {
+  "source_id": "DEIS:126100",
+  "name": "Hospital Clínico de Magallanes Dr. Lautaro Navarro Avaria",
+  "type": "salud/Hospital",
+  "institution": "Servicio de Salud Magallanes",
+  "address": "Calle Los Flamencos 1364",
+  "comuna": "Punta Arenas",
+  "region": "Magallanes y de la Antártica Chilena",
+  "lat": -53.12215,
+  "lon": -70.896232,
+  "accessibility": {
+   "acceso_silla_ruedas_osm": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "OpenStreetMap vía Nominatim",
+    "osm_ref": "https://www.openstreetmap.org/way/122274744",
+    "valor_original": null,
+    "distancia_m": 8,
+    "nota": "La entidad OSM existe pero no tiene etiqueta wheelchair"
+   }
+  },
+  "accessibility_coverage": "La fuente oficial (DEIS) no contiene atributos de accesibilidad; se agrega cruce con OSM",
+  "source_name": "MINSAL/DEIS - Establecimientos de Salud (datos.gob.cl, corte 2026-12-01)",
+  "source_url": "https://datos.gob.cl/dataset/3bf4cf7c-f638-4735-9a01-f65faae4beca/resource/2c44d782-3365-44e3-aefb-2c8b8363a1bc/download/establecimientos_20261201.csv",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "EstablecimientoCodigo": "126100",
+   "TipoEstablecimientoGlosa": "Hospital",
+   "NivelAtencionEstabglosa": "Tercer Nivel",
+   "NivelComplejidadEstabGlosa": "Alta Complejidad",
+   "DependenciaAdministrativa": "Servicio de Salud",
+   "TieneServicioUrgencia": "SI",
+   "Certificacion": "Autogestionado en Red (EAR)",
+   "EstadoFuncionamiento": "Vigente en Operación Habitual"
+  }
+ },
+ {
+  "source_id": "DEIS:116105",
+  "name": "Hospital Dr. César Garavagno Burotto (Talca)",
+  "type": "salud/Hospital",
+  "institution": "Servicio de Salud Maule",
+  "address": "Calle 1 Norte 1990",
+  "comuna": "Talca",
+  "region": "Maule",
+  "lat": -35.426896,
+  "lon": -71.646373,
+  "accessibility": {
+   "acceso_silla_ruedas_osm": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "OpenStreetMap vía Nominatim",
+    "osm_ref": "https://www.openstreetmap.org/way/618536526",
+    "valor_original": null,
+    "distancia_m": 9,
+    "nota": "La entidad OSM existe pero no tiene etiqueta wheelchair"
+   }
+  },
+  "accessibility_coverage": "La fuente oficial (DEIS) no contiene atributos de accesibilidad; se agrega cruce con OSM",
+  "source_name": "MINSAL/DEIS - Establecimientos de Salud (datos.gob.cl, corte 2026-12-01)",
+  "source_url": "https://datos.gob.cl/dataset/3bf4cf7c-f638-4735-9a01-f65faae4beca/resource/2c44d782-3365-44e3-aefb-2c8b8363a1bc/download/establecimientos_20261201.csv",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "EstablecimientoCodigo": "116105",
+   "TipoEstablecimientoGlosa": "Hospital",
+   "NivelAtencionEstabglosa": "Tercer Nivel",
+   "NivelComplejidadEstabGlosa": "Alta Complejidad",
+   "DependenciaAdministrativa": "Servicio de Salud",
+   "TieneServicioUrgencia": "SI",
+   "Certificacion": "Autogestionado en Red (EAR)",
+   "EstadoFuncionamiento": "Vigente en Operación Habitual"
+  }
+ },
+ {
+  "source_id": "DEIS:122100",
+  "name": "Hospital Base Valdivia",
+  "type": "salud/Hospital",
+  "institution": "Servicio de Salud Los Rios",
+  "address": "Calle Bueras 1003",
+  "comuna": "Valdivia",
+  "region": "Los Ríos",
+  "lat": -39.831807,
+  "lon": -73.240138,
+  "accessibility": {},
+  "accessibility_coverage": "La fuente oficial (DEIS) no contiene atributos de accesibilidad",
+  "source_name": "MINSAL/DEIS - Establecimientos de Salud (datos.gob.cl, corte 2026-12-01)",
+  "source_url": "https://datos.gob.cl/dataset/3bf4cf7c-f638-4735-9a01-f65faae4beca/resource/2c44d782-3365-44e3-aefb-2c8b8363a1bc/download/establecimientos_20261201.csv",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "EstablecimientoCodigo": "122100",
+   "TipoEstablecimientoGlosa": "Hospital",
+   "NivelAtencionEstabglosa": "Tercer Nivel",
+   "NivelComplejidadEstabGlosa": "Alta Complejidad",
+   "DependenciaAdministrativa": "Servicio de Salud",
+   "TieneServicioUrgencia": "SI",
+   "Certificacion": "Autogestionado en Red (EAR)",
+   "EstadoFuncionamiento": "Vigente en Operación Habitual"
+  }
+ },
+ {
+  "source_id": "DEIS:110393",
+  "name": "Centro de Salud Familiar Villa Alhué",
+  "type": "salud/Centro de Salud Familiar (CESFAM)",
+  "institution": "Servicio de Salud Metropolitano Occidente",
+  "address": "Calle 21 de Mayo 440",
+  "comuna": "Alhué",
+  "region": "Metropolitana de Santiago",
+  "lat": -34.03248,
+  "lon": -71.10008,
+  "accessibility": {},
+  "accessibility_coverage": "La fuente oficial (DEIS) no contiene atributos de accesibilidad",
+  "source_name": "MINSAL/DEIS - Establecimientos de Salud (datos.gob.cl, corte 2026-12-01)",
+  "source_url": "https://datos.gob.cl/dataset/3bf4cf7c-f638-4735-9a01-f65faae4beca/resource/2c44d782-3365-44e3-aefb-2c8b8363a1bc/download/establecimientos_20261201.csv",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "EstablecimientoCodigo": "110393",
+   "TipoEstablecimientoGlosa": "Centro de Salud Familiar (CESFAM)",
+   "NivelAtencionEstabglosa": "Primer Nivel",
+   "NivelComplejidadEstabGlosa": "Baja Complejidad",
+   "DependenciaAdministrativa": "Municipal",
+   "TieneServicioUrgencia": "NO",
+   "Certificacion": "Centro de Salud Familiar",
+   "EstadoFuncionamiento": "Vigente en Operación Habitual"
+  }
+ },
+ {
+  "source_id": "DEIS:105455",
+  "name": "Centro de Salud Familiar  Valle Alto",
+  "type": "salud/Centro de Salud Familiar (CESFAM)",
+  "institution": "Servicio de Salud Coquimbo",
+  "address": "Calle BERNARDO OHIGGINS",
+  "comuna": "Salamanca",
+  "region": "Coquimbo",
+  "lat": -31.88142,
+  "lon": -70.72591,
+  "accessibility": {},
+  "accessibility_coverage": "La fuente oficial (DEIS) no contiene atributos de accesibilidad",
+  "source_name": "MINSAL/DEIS - Establecimientos de Salud (datos.gob.cl, corte 2026-12-01)",
+  "source_url": "https://datos.gob.cl/dataset/3bf4cf7c-f638-4735-9a01-f65faae4beca/resource/2c44d782-3365-44e3-aefb-2c8b8363a1bc/download/establecimientos_20261201.csv",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "EstablecimientoCodigo": "105455",
+   "TipoEstablecimientoGlosa": "Centro de Salud Familiar (CESFAM)",
+   "NivelAtencionEstabglosa": "Primer Nivel",
+   "NivelComplejidadEstabGlosa": "Baja Complejidad",
+   "DependenciaAdministrativa": "Municipal",
+   "TieneServicioUrgencia": "NO",
+   "Certificacion": "Centro de Salud Familiar",
+   "EstadoFuncionamiento": "Vigente en Operación Habitual"
+  }
+ },
+ {
+  "source_id": "DEIS:121586",
+  "name": "Posta de Salud Rural Quiñenahuín",
+  "type": "salud/Posta de Salud Rural (PSR)",
+  "institution": "Servicio de Salud Araucanía Sur",
+  "address": "Calle PUCON",
+  "comuna": "Curarrehue",
+  "region": "La Araucanía",
+  "lat": -39.21826,
+  "lon": -71.4353,
+  "accessibility": {},
+  "accessibility_coverage": "La fuente oficial (DEIS) no contiene atributos de accesibilidad",
+  "source_name": "MINSAL/DEIS - Establecimientos de Salud (datos.gob.cl, corte 2026-12-01)",
+  "source_url": "https://datos.gob.cl/dataset/3bf4cf7c-f638-4735-9a01-f65faae4beca/resource/2c44d782-3365-44e3-aefb-2c8b8363a1bc/download/establecimientos_20261201.csv",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "EstablecimientoCodigo": "121586",
+   "TipoEstablecimientoGlosa": "Posta de Salud Rural (PSR)",
+   "NivelAtencionEstabglosa": "Primer Nivel",
+   "NivelComplejidadEstabGlosa": "Baja Complejidad",
+   "DependenciaAdministrativa": "Municipal",
+   "TieneServicioUrgencia": "NO",
+   "Certificacion": "No Aplica",
+   "EstadoFuncionamiento": "Vigente en Operación Habitual"
+  }
+ },
+ {
+  "source_id": "DEIS:106800",
+  "name": "SAPU Placeres",
+  "type": "salud/Servicio de Atención Primaria de Urgencia (SAPU)",
+  "institution": "Servicio de Salud Valparaíso San Antonio",
+  "address": "Calle Manuel Casanova",
+  "comuna": "Valparaíso",
+  "region": "Valparaíso",
+  "lat": -33.045552,
+  "lon": -71.583315,
+  "accessibility": {},
+  "accessibility_coverage": "La fuente oficial (DEIS) no contiene atributos de accesibilidad",
+  "source_name": "MINSAL/DEIS - Establecimientos de Salud (datos.gob.cl, corte 2026-12-01)",
+  "source_url": "https://datos.gob.cl/dataset/3bf4cf7c-f638-4735-9a01-f65faae4beca/resource/2c44d782-3365-44e3-aefb-2c8b8363a1bc/download/establecimientos_20261201.csv",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "EstablecimientoCodigo": "106800",
+   "TipoEstablecimientoGlosa": "Servicio de Atención Primaria de Urgencia (SAPU)",
+   "NivelAtencionEstabglosa": "Primer Nivel",
+   "NivelComplejidadEstabGlosa": "Baja Complejidad",
+   "DependenciaAdministrativa": "Municipal",
+   "TieneServicioUrgencia": "SI",
+   "Certificacion": "No Aplica",
+   "EstadoFuncionamiento": "Vigente en Operación Habitual"
+  }
+ },
+ {
+  "source_id": "DEIS:118600",
+  "name": "COSAM de Coronel",
+  "type": "salud/Centro Comunitario de Salud Mental  (COSAM)",
+  "institution": "Servicio de Salud Concepción",
+  "address": "Calle Galvarino Riveros 953",
+  "comuna": "Coronel",
+  "region": "Biobío",
+  "lat": -37.028009,
+  "lon": -73.146267,
+  "accessibility": {},
+  "accessibility_coverage": "La fuente oficial (DEIS) no contiene atributos de accesibilidad",
+  "source_name": "MINSAL/DEIS - Establecimientos de Salud (datos.gob.cl, corte 2026-12-01)",
+  "source_url": "https://datos.gob.cl/dataset/3bf4cf7c-f638-4735-9a01-f65faae4beca/resource/2c44d782-3365-44e3-aefb-2c8b8363a1bc/download/establecimientos_20261201.csv",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "EstablecimientoCodigo": "118600",
+   "TipoEstablecimientoGlosa": "Centro Comunitario de Salud Mental  (COSAM)",
+   "NivelAtencionEstabglosa": "Segundo Nivel",
+   "NivelComplejidadEstabGlosa": "Mediana Complejidad",
+   "DependenciaAdministrativa": "Servicio de Salud",
+   "TieneServicioUrgencia": "NO",
+   "Certificacion": "No Aplica",
+   "EstadoFuncionamiento": "Vigente en Operación Habitual"
+  }
+ },
+ {
+  "source_id": "DEIS:201454",
+  "name": "Centro de Rehabilitación Integral Cauquenes",
+  "type": "salud/Centro de Rehabilitación",
+  "institution": "Servicio de Salud Maule",
+  "address": "Calle Manso de Velasco 220",
+  "comuna": "Cauquenes",
+  "region": "Maule",
+  "lat": -35.967928,
+  "lon": -72.310176,
+  "accessibility": {},
+  "accessibility_coverage": "La fuente oficial (DEIS) no contiene atributos de accesibilidad",
+  "source_name": "MINSAL/DEIS - Establecimientos de Salud (datos.gob.cl, corte 2026-12-01)",
+  "source_url": "https://datos.gob.cl/dataset/3bf4cf7c-f638-4735-9a01-f65faae4beca/resource/2c44d782-3365-44e3-aefb-2c8b8363a1bc/download/establecimientos_20261201.csv",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "EstablecimientoCodigo": "201454",
+   "TipoEstablecimientoGlosa": "Centro de Rehabilitación",
+   "NivelAtencionEstabglosa": "Segundo Nivel",
+   "NivelComplejidadEstabGlosa": "Mediana Complejidad",
+   "DependenciaAdministrativa": "Municipal",
+   "TieneServicioUrgencia": "NO",
+   "Certificacion": "No Aplica",
+   "EstadoFuncionamiento": "Vigente en Operación Habitual"
+  }
+ },
+ {
+  "source_id": "DEIS:117701",
+  "name": "Centro Comunitario de Salud Familiar Padre Hurtado",
+  "type": "salud/Centro Comunitario de Salud Familiar (CECOSF)",
+  "institution": "Servicio de Salud Ñuble",
+  "address": "Calle Padre Hurtado",
+  "comuna": "Chillán",
+  "region": "Ñuble",
+  "lat": -36.59729,
+  "lon": -72.10102,
+  "accessibility": {},
+  "accessibility_coverage": "La fuente oficial (DEIS) no contiene atributos de accesibilidad",
+  "source_name": "MINSAL/DEIS - Establecimientos de Salud (datos.gob.cl, corte 2026-12-01)",
+  "source_url": "https://datos.gob.cl/dataset/3bf4cf7c-f638-4735-9a01-f65faae4beca/resource/2c44d782-3365-44e3-aefb-2c8b8363a1bc/download/establecimientos_20261201.csv",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "EstablecimientoCodigo": "117701",
+   "TipoEstablecimientoGlosa": "Centro Comunitario de Salud Familiar (CECOSF)",
+   "NivelAtencionEstabglosa": "Primer Nivel",
+   "NivelComplejidadEstabGlosa": "Baja Complejidad",
+   "DependenciaAdministrativa": "Servicio de Salud",
+   "TieneServicioUrgencia": "NO",
+   "Certificacion": "No Aplica",
+   "EstadoFuncionamiento": "Vigente en Operación Habitual"
+  }
+ },
+ {
+  "source_id": "MINEDUC-RBD:3-5",
+  "name": "ESC. PEDRO VICENTE GUTIERREZ TORRES",
+  "type": "educacion/establecimiento escolar",
+  "institution": "CHINCHORRO",
+  "address": null,
+  "comuna": "ARICA",
+  "region": "AYP",
+  "lat": -18.50358009,
+  "lon": -70.26082611,
+  "accessibility": {
+   "programa_integracion_escolar_pie": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (CONVENIO_PIE)",
+    "nota": "Convenio administrativo PIE (apoyos a estudiantes con NEE); no describe infraestructura física"
+   },
+   "imparte_educacion_especial": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (ENS_01..ENS_11, códigos 211-219)",
+    "codigos": [],
+    "nota": "Solo indica oferta de enseñanza especial con matrícula al 30/04"
+   }
+  },
+  "accessibility_coverage": "Sin variables de infraestructura física/accesibilidad; solo variables de inclusión educativa. Dirección no incluida en el Directorio; coordenadas 'solo referenciales' según el esquema de registro",
+  "source_name": "MINEDUC - Directorio Oficial de Establecimientos Educacionales 2026",
+  "source_url": "https://datosabiertos.mineduc.cl/wp-content/uploads/2026/12/Directorio-EE-oficial-2026.rar",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "RBD": "3",
+   "COD_DEPE": "6",
+   "RURAL_RBD": "1",
+   "CONVENIO_PIE": "0",
+   "MAT_TOTAL": "391",
+   "ESTADO_ESTAB": "1"
+  }
+ },
+ {
+  "source_id": "MINEDUC-RBD:102-3",
+  "name": "ESC.EDUC.ESPECIAL FLOR DEL INCA",
+  "type": "educacion/establecimiento escolar (educación especial)",
+  "institution": "IQUIQUE",
+  "address": null,
+  "comuna": "IQUIQUE",
+  "region": "TPCA",
+  "lat": -20.24097252,
+  "lon": -70.13935089,
+  "accessibility": {
+   "programa_integracion_escolar_pie": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (CONVENIO_PIE)",
+    "nota": "Convenio administrativo PIE (apoyos a estudiantes con NEE); no describe infraestructura física"
+   },
+   "imparte_educacion_especial": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (ENS_01..ENS_11, códigos 211-219)",
+    "codigos": [
+     "212",
+     "216"
+    ],
+    "nota": "Solo indica oferta de enseñanza especial con matrícula al 30/04"
+   }
+  },
+  "accessibility_coverage": "Sin variables de infraestructura física/accesibilidad; solo variables de inclusión educativa. Dirección no incluida en el Directorio; coordenadas 'solo referenciales' según el esquema de registro",
+  "source_name": "MINEDUC - Directorio Oficial de Establecimientos Educacionales 2026",
+  "source_url": "https://datosabiertos.mineduc.cl/wp-content/uploads/2026/12/Directorio-EE-oficial-2026.rar",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "RBD": "102",
+   "COD_DEPE": "6",
+   "RURAL_RBD": "0",
+   "CONVENIO_PIE": "0",
+   "MAT_TOTAL": "184",
+   "ESTADO_ESTAB": "1"
+  }
+ },
+ {
+  "source_id": "MINEDUC-RBD:199-6",
+  "name": "LICEO DOMINGO LATRILLE LASTAUNOU",
+  "type": "educacion/establecimiento escolar",
+  "institution": "LICANCABUR",
+  "address": null,
+  "comuna": "TOCOPILLA",
+  "region": "ANTOF",
+  "lat": -22.088579,
+  "lon": -70.194794,
+  "accessibility": {
+   "programa_integracion_escolar_pie": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (CONVENIO_PIE)",
+    "nota": "Convenio administrativo PIE (apoyos a estudiantes con NEE); no describe infraestructura física"
+   },
+   "imparte_educacion_especial": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (ENS_01..ENS_11, códigos 211-219)",
+    "codigos": [],
+    "nota": "Solo indica oferta de enseñanza especial con matrícula al 30/04"
+   }
+  },
+  "accessibility_coverage": "Sin variables de infraestructura física/accesibilidad; solo variables de inclusión educativa. Dirección no incluida en el Directorio; coordenadas 'solo referenciales' según el esquema de registro",
+  "source_name": "MINEDUC - Directorio Oficial de Establecimientos Educacionales 2026",
+  "source_url": "https://datosabiertos.mineduc.cl/wp-content/uploads/2026/12/Directorio-EE-oficial-2026.rar",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "RBD": "199",
+   "COD_DEPE": "6",
+   "RURAL_RBD": "0",
+   "CONVENIO_PIE": "1",
+   "MAT_TOTAL": "651",
+   "ESTADO_ESTAB": "1"
+  }
+ },
+ {
+  "source_id": "MINEDUC-RBD:1120-7",
+  "name": "CENTRO DE EDUCACION DE ADULTOS LA LIGUA",
+  "type": "educacion/establecimiento escolar",
+  "institution": "PETORCA",
+  "address": null,
+  "comuna": "LA LIGUA",
+  "region": "VALPO",
+  "lat": -32.44651794,
+  "lon": -71.2309494,
+  "accessibility": {
+   "programa_integracion_escolar_pie": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (CONVENIO_PIE)",
+    "nota": "Convenio administrativo PIE (apoyos a estudiantes con NEE); no describe infraestructura física"
+   },
+   "imparte_educacion_especial": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (ENS_01..ENS_11, códigos 211-219)",
+    "codigos": [],
+    "nota": "Solo indica oferta de enseñanza especial con matrícula al 30/04"
+   }
+  },
+  "accessibility_coverage": "Sin variables de infraestructura física/accesibilidad; solo variables de inclusión educativa. Dirección no incluida en el Directorio; coordenadas 'solo referenciales' según el esquema de registro",
+  "source_name": "MINEDUC - Directorio Oficial de Establecimientos Educacionales 2026",
+  "source_url": "https://datosabiertos.mineduc.cl/wp-content/uploads/2026/12/Directorio-EE-oficial-2026.rar",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "RBD": "1120",
+   "COD_DEPE": "6",
+   "RURAL_RBD": "0",
+   "CONVENIO_PIE": "0",
+   "MAT_TOTAL": "57",
+   "ESTADO_ESTAB": "1"
+  }
+ },
+ {
+  "source_id": "MINEDUC-RBD:2731-6",
+  "name": "ESC.CAPLLAN JOSE LUIS LOPEZ CARRASCO",
+  "type": "educacion/establecimiento escolar",
+  "institution": "Municipal DAEM",
+  "address": null,
+  "comuna": "CURICÓ",
+  "region": "MAULE",
+  "lat": -34.98008347,
+  "lon": -71.23406982,
+  "accessibility": {
+   "programa_integracion_escolar_pie": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (CONVENIO_PIE)",
+    "nota": "Convenio administrativo PIE (apoyos a estudiantes con NEE); no describe infraestructura física"
+   },
+   "imparte_educacion_especial": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (ENS_01..ENS_11, códigos 211-219)",
+    "codigos": [],
+    "nota": "Solo indica oferta de enseñanza especial con matrícula al 30/04"
+   }
+  },
+  "accessibility_coverage": "Sin variables de infraestructura física/accesibilidad; solo variables de inclusión educativa. Dirección no incluida en el Directorio; coordenadas 'solo referenciales' según el esquema de registro",
+  "source_name": "MINEDUC - Directorio Oficial de Establecimientos Educacionales 2026",
+  "source_url": "https://datosabiertos.mineduc.cl/wp-content/uploads/2026/12/Directorio-EE-oficial-2026.rar",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "RBD": "2731",
+   "COD_DEPE": "2",
+   "RURAL_RBD": "0",
+   "CONVENIO_PIE": "1",
+   "MAT_TOTAL": "174",
+   "ESTADO_ESTAB": "1"
+  }
+ },
+ {
+  "source_id": "MINEDUC-RBD:5215-9",
+  "name": "LICEO INDUSTRIAL B-5 ANGOL",
+  "type": "educacion/establecimiento escolar",
+  "institution": "Corp. Administración Delegada",
+  "address": null,
+  "comuna": "ANGOL",
+  "region": "ARAUC",
+  "lat": -37.80619,
+  "lon": -72.701576,
+  "accessibility": {
+   "programa_integracion_escolar_pie": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (CONVENIO_PIE)",
+    "nota": "Convenio administrativo PIE (apoyos a estudiantes con NEE); no describe infraestructura física"
+   },
+   "imparte_educacion_especial": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (ENS_01..ENS_11, códigos 211-219)",
+    "codigos": [],
+    "nota": "Solo indica oferta de enseñanza especial con matrícula al 30/04"
+   }
+  },
+  "accessibility_coverage": "Sin variables de infraestructura física/accesibilidad; solo variables de inclusión educativa. Dirección no incluida en el Directorio; coordenadas 'solo referenciales' según el esquema de registro",
+  "source_name": "MINEDUC - Directorio Oficial de Establecimientos Educacionales 2026",
+  "source_url": "https://datosabiertos.mineduc.cl/wp-content/uploads/2026/12/Directorio-EE-oficial-2026.rar",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "RBD": "5215",
+   "COD_DEPE": "5",
+   "RURAL_RBD": "0",
+   "CONVENIO_PIE": "0",
+   "MAT_TOTAL": "570",
+   "ESTADO_ESTAB": "1"
+  }
+ },
+ {
+  "source_id": "MINEDUC-RBD:8345-3",
+  "name": "LICEO JOSEFINA AGUIRRE MONTENEGRO",
+  "type": "educacion/establecimiento escolar",
+  "institution": "AYSEN",
+  "address": null,
+  "comuna": "COYHAIQUE",
+  "region": "AYSEN",
+  "lat": -45.568932,
+  "lon": -72.07122,
+  "accessibility": {
+   "programa_integracion_escolar_pie": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (CONVENIO_PIE)",
+    "nota": "Convenio administrativo PIE (apoyos a estudiantes con NEE); no describe infraestructura física"
+   },
+   "imparte_educacion_especial": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (ENS_01..ENS_11, códigos 211-219)",
+    "codigos": [],
+    "nota": "Solo indica oferta de enseñanza especial con matrícula al 30/04"
+   }
+  },
+  "accessibility_coverage": "Sin variables de infraestructura física/accesibilidad; solo variables de inclusión educativa. Dirección no incluida en el Directorio; coordenadas 'solo referenciales' según el esquema de registro",
+  "source_name": "MINEDUC - Directorio Oficial de Establecimientos Educacionales 2026",
+  "source_url": "https://datosabiertos.mineduc.cl/wp-content/uploads/2026/12/Directorio-EE-oficial-2026.rar",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "RBD": "8345",
+   "COD_DEPE": "6",
+   "RURAL_RBD": "0",
+   "CONVENIO_PIE": "1",
+   "MAT_TOTAL": "436",
+   "ESTADO_ESTAB": "1"
+  }
+ },
+ {
+  "source_id": "MINEDUC-RBD:8485-9",
+  "name": "LICEO INSTITUTO NACIONAL",
+  "type": "educacion/establecimiento escolar",
+  "institution": "SANTIAGO CENTRO",
+  "address": null,
+  "comuna": "SANTIAGO",
+  "region": "RM",
+  "lat": -33.4448709,
+  "lon": -70.65030401,
+  "accessibility": {
+   "programa_integracion_escolar_pie": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (CONVENIO_PIE)",
+    "nota": "Convenio administrativo PIE (apoyos a estudiantes con NEE); no describe infraestructura física"
+   },
+   "imparte_educacion_especial": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "MINEDUC Directorio Oficial 2026 (ENS_01..ENS_11, códigos 211-219)",
+    "codigos": [],
+    "nota": "Solo indica oferta de enseñanza especial con matrícula al 30/04"
+   }
+  },
+  "accessibility_coverage": "Sin variables de infraestructura física/accesibilidad; solo variables de inclusión educativa. Dirección no incluida en el Directorio; coordenadas 'solo referenciales' según el esquema de registro",
+  "source_name": "MINEDUC - Directorio Oficial de Establecimientos Educacionales 2026",
+  "source_url": "https://datosabiertos.mineduc.cl/wp-content/uploads/2026/12/Directorio-EE-oficial-2026.rar",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "RBD": "8485",
+   "COD_DEPE": "6",
+   "RURAL_RBD": "0",
+   "CONVENIO_PIE": "1",
+   "MAT_TOTAL": "2824",
+   "ESTADO_ESTAB": "1"
+  }
+ },
+ {
+  "source_id": "RMC:50610",
+  "name": "Museo Histórico Nacional",
+  "type": "cultura/museo",
+  "institution": "Pública / Servicio Nacional del Patrimonio Cultural",
+  "address": "Plaza De Armas 951",
+  "comuna": "Santiago",
+  "region": "Metropolitana de Santiago",
+  "lat": -33.4373595,
+  "lon": -70.651212717,
+  "accessibility": {
+   "bano_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "estacionamiento_pcd": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "ruta_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "guia_podotactil": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "braille": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "informacion_audible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "laminas_tactiles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "lectura_simplificada": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "mudadores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "servicios_otros_idiomas": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "traductores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "videos_accesibles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   }
+  },
+  "accessibility_coverage": "Servicios autodeclarados por el museo; no auditados",
+  "source_name": "Registro de Museos de Chile (Subdirección Nacional de Museos, SERPAT)",
+  "source_url": "https://www.registromuseoschile.cl/663/w3-article-50610.html",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "servicios_accesibilidad_literal": [
+    "Baño para personas con discapacidad",
+    "Rutas accesibles"
+   ],
+   "servicios_no_mapeados": [],
+   "ultima_modificacion_ficha": "18 de noviembre de 2026"
+  }
+ },
+ {
+  "source_id": "RMC:50635",
+  "name": "Museo Histórico - Arqueológico de Quillota",
+  "type": "cultura/museo",
+  "institution": "Pública / Municipalidad",
+  "address": "San Martín 336",
+  "comuna": "Quillota",
+  "region": "Valparaíso",
+  "lat": -32.880608,
+  "lon": -71.248163,
+  "accessibility": {
+   "bano_accesible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "estacionamiento_pcd": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "ruta_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "guia_podotactil": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "braille": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "informacion_audible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "laminas_tactiles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "lectura_simplificada": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "mudadores": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "servicios_otros_idiomas": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "traductores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "videos_accesibles": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   }
+  },
+  "accessibility_coverage": "Servicios autodeclarados por el museo; no auditados",
+  "source_name": "Registro de Museos de Chile (Subdirección Nacional de Museos, SERPAT)",
+  "source_url": "https://www.registromuseoschile.cl/663/w3-article-50635.html",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "servicios_accesibilidad_literal": [
+    "Mudadores",
+    "Rutas accesibles",
+    "Información audible",
+    "Lectura simplificada",
+    "Videos accesibles"
+   ],
+   "servicios_no_mapeados": [],
+   "ultima_modificacion_ficha": "13 de agosto de 2026"
+  }
+ },
+ {
+  "source_id": "RMC:50662",
+  "name": "Museo Municipal de Villa Cerro Castillo",
+  "type": "cultura/museo",
+  "institution": "Pública / Municipalidad",
+  "address": "El Carretero 327, Villa Cerro Castillo",
+  "comuna": "Torres del Paine",
+  "region": "Magallanes y la Antártica Chilena",
+  "lat": -51.255741,
+  "lon": -72.344605,
+  "accessibility": {
+   "bano_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "estacionamiento_pcd": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "ruta_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "guia_podotactil": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "braille": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "informacion_audible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "laminas_tactiles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "lectura_simplificada": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "mudadores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "servicios_otros_idiomas": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "traductores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "videos_accesibles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   }
+  },
+  "accessibility_coverage": "Servicios autodeclarados por el museo; no auditados",
+  "source_name": "Registro de Museos de Chile (Subdirección Nacional de Museos, SERPAT)",
+  "source_url": "https://www.registromuseoschile.cl/663/w3-article-50662.html",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "servicios_accesibilidad_literal": [
+    "Baño para personas con discapacidad",
+    "Rutas accesibles",
+    "Braille"
+   ],
+   "servicios_no_mapeados": [],
+   "ultima_modificacion_ficha": "27 de abril de 2026"
+  }
+ },
+ {
+  "source_id": "RMC:50693",
+  "name": "Museo Arqueológico de la Serena",
+  "type": "cultura/museo",
+  "institution": "Pública / Servicio Nacional del Patrimonio Cultural",
+  "address": "Cordovez Esquina Cienfuegos",
+  "comuna": "La Serena",
+  "region": "Coquimbo",
+  "lat": -29.903339,
+  "lon": -71.246866,
+  "accessibility": {
+   "bano_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "estacionamiento_pcd": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "ruta_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "guia_podotactil": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "braille": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "informacion_audible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "laminas_tactiles": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "lectura_simplificada": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "mudadores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "servicios_otros_idiomas": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "traductores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "videos_accesibles": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   }
+  },
+  "accessibility_coverage": "Servicios autodeclarados por el museo; no auditados",
+  "source_name": "Registro de Museos de Chile (Subdirección Nacional de Museos, SERPAT)",
+  "source_url": "https://www.registromuseoschile.cl/663/w3-article-50693.html",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "servicios_accesibilidad_literal": [
+    "Baño para personas con discapacidad",
+    "Rutas accesibles",
+    "Braille",
+    "Láminas táctil",
+    "Videos accesibles"
+   ],
+   "servicios_no_mapeados": [],
+   "ultima_modificacion_ficha": "17 de agosto de 2026"
+  }
+ },
+ {
+  "source_id": "RMC:50710",
+  "name": "Museo Regional de Iquique",
+  "type": "cultura/museo",
+  "institution": "Pública / Municipalidad",
+  "address": "Baquedano 951",
+  "comuna": "Iquique",
+  "region": "Tarapacá",
+  "lat": -20.216578,
+  "lon": -70.152106,
+  "accessibility": {
+   "bano_accesible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "estacionamiento_pcd": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "ruta_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "guia_podotactil": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "braille": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "informacion_audible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "laminas_tactiles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "lectura_simplificada": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "mudadores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "servicios_otros_idiomas": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "traductores": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "videos_accesibles": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   }
+  },
+  "accessibility_coverage": "Servicios autodeclarados por el museo; no auditados",
+  "source_name": "Registro de Museos de Chile (Subdirección Nacional de Museos, SERPAT)",
+  "source_url": "https://www.registromuseoschile.cl/663/w3-article-50710.html",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "servicios_accesibilidad_literal": [
+    "Rutas accesibles",
+    "Información audible",
+    "Lectura simplificada",
+    "Servicios en otros idiomas",
+    "Traductores",
+    "Videos accesibles"
+   ],
+   "servicios_no_mapeados": [],
+   "ultima_modificacion_ficha": "13 de agosto de 2026"
+  }
+ },
+ {
+  "source_id": "RMC:84135",
+  "name": "Museo de la Colonización",
+  "type": "cultura/museo",
+  "institution": "Pública / Municipalidad",
+  "address": "Avenida Clodomiro Millar S/N",
+  "comuna": "Coihaique",
+  "region": "Aysén del General Carlos Ibáñez del Campo",
+  "lat": -45.714135,
+  "lon": -72.081582,
+  "accessibility": {
+   "bano_accesible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "estacionamiento_pcd": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "ruta_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "guia_podotactil": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "braille": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "informacion_audible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "laminas_tactiles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "lectura_simplificada": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "mudadores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "servicios_otros_idiomas": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "traductores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "videos_accesibles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   }
+  },
+  "accessibility_coverage": "Servicios autodeclarados por el museo; no auditados",
+  "source_name": "Registro de Museos de Chile (Subdirección Nacional de Museos, SERPAT)",
+  "source_url": "https://www.registromuseoschile.cl/663/w3-article-84135.html",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "servicios_accesibilidad_literal": [
+    "Rutas accesibles"
+   ],
+   "servicios_no_mapeados": [],
+   "ultima_modificacion_ficha": "02 de abril de 2026"
+  }
+ },
+ {
+  "source_id": "RMC:54799",
+  "name": "Museo Violeta Parra",
+  "type": "cultura/museo",
+  "institution": "Privada / Fundación",
+  "address": "Vicuña Mackenna 37",
+  "comuna": "Santiago",
+  "region": "Metropolitana de Santiago",
+  "lat": -33.43858855541621,
+  "lon": -70.63526535875832,
+  "accessibility": {
+   "bano_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "estacionamiento_pcd": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "ruta_accesible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "guia_podotactil": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "braille": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "informacion_audible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "laminas_tactiles": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "lectura_simplificada": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "mudadores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "servicios_otros_idiomas": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "traductores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "videos_accesibles": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   }
+  },
+  "accessibility_coverage": "Servicios autodeclarados por el museo; no auditados",
+  "source_name": "Registro de Museos de Chile (Subdirección Nacional de Museos, SERPAT)",
+  "source_url": "https://www.registromuseoschile.cl/663/w3-article-54799.html",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "servicios_accesibilidad_literal": [
+    "Baño para personas con discapacidad",
+    "Información audible",
+    "Láminas táctil",
+    "Videos accesibles"
+   ],
+   "servicios_no_mapeados": [],
+   "ultima_modificacion_ficha": "13 de octubre de 2026"
+  }
+ },
+ {
+  "source_id": "RMC:94750",
+  "name": "Pinacoteca Casa del Arte José Clemente Orozco",
+  "type": "cultura/museo",
+  "institution": "Privada / Universidad privada",
+  "address": "Chacabuco esquina Paicaví sin número",
+  "comuna": "Concepción",
+  "region": "Biobío",
+  "lat": -36.827274,
+  "lon": -73.039284,
+  "accessibility": {
+   "bano_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "estacionamiento_pcd": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "ruta_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "guia_podotactil": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "braille": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "informacion_audible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "laminas_tactiles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "lectura_simplificada": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "mudadores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "servicios_otros_idiomas": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "traductores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "videos_accesibles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   }
+  },
+  "accessibility_coverage": "Servicios autodeclarados por el museo; no auditados",
+  "source_name": "Registro de Museos de Chile (Subdirección Nacional de Museos, SERPAT)",
+  "source_url": "https://www.registromuseoschile.cl/663/w3-article-94750.html",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "servicios_accesibilidad_literal": [
+    "Baño para personas con discapacidad",
+    "Rutas accesibles",
+    "Guía podotáctil"
+   ],
+   "servicios_no_mapeados": [],
+   "ultima_modificacion_ficha": "29 de diciembre de 2025"
+  }
+ },
+ {
+  "source_id": "RMC:96744",
+  "name": "Sala Museo gráfica \"Francisco Reyes y familia\"",
+  "type": "cultura/museo",
+  "institution": "Privada / Particular",
+  "address": "Licancheu, el Guindo, Camino Navidad S/N",
+  "comuna": "Navidad",
+  "region": "Libertador General Bernardo O'Higgins",
+  "lat": -33.944683,
+  "lon": -71.799018,
+  "accessibility": {
+   "bano_accesible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "estacionamiento_pcd": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "ruta_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "guia_podotactil": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "braille": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "informacion_audible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "laminas_tactiles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "lectura_simplificada": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "mudadores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "servicios_otros_idiomas": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "traductores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "videos_accesibles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   }
+  },
+  "accessibility_coverage": "Servicios autodeclarados por el museo; no auditados",
+  "source_name": "Registro de Museos de Chile (Subdirección Nacional de Museos, SERPAT)",
+  "source_url": "https://www.registromuseoschile.cl/663/w3-article-96744.html",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "servicios_accesibilidad_literal": [
+    "Rutas accesibles"
+   ],
+   "servicios_no_mapeados": [],
+   "ultima_modificacion_ficha": "02 de marzo de 2026"
+  }
+ },
+ {
+  "source_id": "RMC:50655",
+  "name": "Museo de Sitio Castillo de Niebla",
+  "type": "cultura/museo",
+  "institution": "Pública / Servicio Nacional del Patrimonio Cultural",
+  "address": "Calle del Castillo s/n, Niebla. Valdivia.",
+  "comuna": "Valdivia",
+  "region": "Los Ríos",
+  "lat": -39.869964,
+  "lon": -73.40272,
+  "accessibility": {
+   "bano_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "estacionamiento_pcd": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "ruta_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "guia_podotactil": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "braille": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "informacion_audible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "laminas_tactiles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "lectura_simplificada": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "mudadores": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "servicios_otros_idiomas": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "traductores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "videos_accesibles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   }
+  },
+  "accessibility_coverage": "Servicios autodeclarados por el museo; no auditados",
+  "source_name": "Registro de Museos de Chile (Subdirección Nacional de Museos, SERPAT)",
+  "source_url": "https://www.registromuseoschile.cl/663/w3-article-50655.html",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "servicios_accesibilidad_literal": [
+    "Baño para personas con discapacidad",
+    "Mudadores",
+    "Rutas accesibles",
+    "Información audible",
+    "Servicios en otros idiomas"
+   ],
+   "servicios_no_mapeados": [],
+   "ultima_modificacion_ficha": "15 de agosto de 2026"
+  }
+ },
+ {
+  "source_id": "RMC:50839",
+  "name": "Museo de los Volcanes",
+  "type": "cultura/museo",
+  "institution": "Privada / Particular",
+  "address": "Kilómetro 60, Ruta Huahum, Sector Bosque De Los Ciervos",
+  "comuna": "Panguipulli",
+  "region": "Los Ríos",
+  "lat": -40.02331,
+  "lon": -71.948008,
+  "accessibility": {
+   "bano_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "estacionamiento_pcd": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "ruta_accesible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "guia_podotactil": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "braille": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "informacion_audible": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "laminas_tactiles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "lectura_simplificada": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "mudadores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "servicios_otros_idiomas": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   },
+   "traductores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "videos_accesibles": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)"
+   }
+  },
+  "accessibility_coverage": "Servicios autodeclarados por el museo; no auditados",
+  "source_name": "Registro de Museos de Chile (Subdirección Nacional de Museos, SERPAT)",
+  "source_url": "https://www.registromuseoschile.cl/663/w3-article-50839.html",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "servicios_accesibilidad_literal": [
+    "Estacionamiento para personas con discapacidad",
+    "Baño para personas con discapacidad",
+    "Rutas accesibles",
+    "Información audible",
+    "Lectura simplificada",
+    "Servicios en otros idiomas",
+    "Videos accesibles"
+   ],
+   "servicios_no_mapeados": [],
+   "ultima_modificacion_ficha": "05 de marzo de 2026"
+  }
+ },
+ {
+  "source_id": "RMC:50759",
+  "name": "Museo de la Catedral de Valdivia",
+  "type": "cultura/museo",
+  "institution": "Privada / Iglesia",
+  "address": "Independencia 514",
+  "comuna": "Valdivia",
+  "region": "Los Ríos",
+  "lat": -39.813734,
+  "lon": -73.246886,
+  "accessibility": {
+   "bano_accesible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "estacionamiento_pcd": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "ruta_accesible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "guia_podotactil": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "braille": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "informacion_audible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "laminas_tactiles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "lectura_simplificada": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "mudadores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "servicios_otros_idiomas": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "traductores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "videos_accesibles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   }
+  },
+  "accessibility_coverage": "Ficha sin bloque 'Servicios de accesibilidad': todo desconocido",
+  "source_name": "Registro de Museos de Chile (Subdirección Nacional de Museos, SERPAT)",
+  "source_url": "https://www.registromuseoschile.cl/663/w3-article-50759.html",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "servicios_accesibilidad_literal": [],
+   "servicios_no_mapeados": [],
+   "ultima_modificacion_ficha": "31 de marzo de 2026"
+  }
+ },
+ {
+  "source_id": "RMC:131352",
+  "name": "Museo Interactivo de la Leche",
+  "type": "cultura/museo",
+  "institution": "Privada / Otro privado",
+  "address": "Avenida Los Lingues S/N Interior Parque Saval",
+  "comuna": "Valdivia",
+  "region": "Los Ríos",
+  "lat": -39.80474934265004,
+  "lon": -73.25466475099027,
+  "accessibility": {
+   "bano_accesible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "estacionamiento_pcd": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "ruta_accesible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "guia_podotactil": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "braille": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "informacion_audible": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "laminas_tactiles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "lectura_simplificada": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "mudadores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "servicios_otros_idiomas": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "traductores": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   },
+   "videos_accesibles": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "Registro de Museos de Chile (ficha, autodeclarado)",
+    "nota": "No marcado en la ficha: no implica ausencia"
+   }
+  },
+  "accessibility_coverage": "Ficha sin bloque 'Servicios de accesibilidad': todo desconocido",
+  "source_name": "Registro de Museos de Chile (Subdirección Nacional de Museos, SERPAT)",
+  "source_url": "https://www.registromuseoschile.cl/663/w3-article-131352.html",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "servicios_accesibilidad_literal": [],
+   "servicios_no_mapeados": [],
+   "ultima_modificacion_ficha": "13 de mayo de 2026"
+  }
+ },
+ {
+  "source_id": "SUBDERE-MUN:02101",
+  "name": "Municipalidad de Antofagasta (edificio consistorial)",
+  "type": "municipal/edificio consistorial",
+  "institution": "Municipalidad de Antofagasta",
+  "address": "Av. Séptimo de Línea Nº3505",
+  "comuna": "Antofagasta",
+  "region": "Antofagasta",
+  "lat": -23.6389192,
+  "lon": -70.39613669,
+  "accessibility": {
+   "acceso_silla_ruedas_osm": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "OpenStreetMap vía Nominatim",
+    "osm_ref": "https://www.openstreetmap.org/way/145486103",
+    "valor_original": null,
+    "distancia_m": 63,
+    "nota": "La entidad OSM existe pero no tiene etiqueta wheelchair"
+   }
+  },
+  "accessibility_coverage": "La capa SUBDERE no contiene atributos de accesibilidad; se agrega cruce con OSM",
+  "source_name": "SUBDERE - Municipios (IDE Chile / geoportal.cl, ficha 35603)",
+  "source_url": "https://geoportal.cl/geoserver/Municipios/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Municipios:municipios&outputFormat=application/json",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "objectid": 3,
+   "direccion": "Av. Séptimo de Línea Nº3505",
+   "cod_reg": "02",
+   "nom_reg": "Antofagasta",
+   "cod_prov": "021",
+   "nom_prov": "Antofagasta",
+   "nom_com": "Antofagasta",
+   "cut_2018": "02101"
+  }
+ },
+ {
+  "source_id": "SUBDERE-MUN:05101",
+  "name": "Municipalidad de Valparaíso (edificio consistorial)",
+  "type": "municipal/edificio consistorial",
+  "institution": "Municipalidad de Valparaíso",
+  "address": "CONDELL Nº 1490",
+  "comuna": "Valparaíso",
+  "region": "Valparaíso",
+  "lat": -33.04619947,
+  "lon": -71.62195109,
+  "accessibility": {
+   "acceso_silla_ruedas_osm": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "OpenStreetMap vía Nominatim",
+    "osm_ref": "https://www.openstreetmap.org/way/332224170",
+    "valor_original": null,
+    "distancia_m": 17,
+    "nota": "La entidad OSM existe pero no tiene etiqueta wheelchair"
+   }
+  },
+  "accessibility_coverage": "La capa SUBDERE no contiene atributos de accesibilidad; se agrega cruce con OSM",
+  "source_name": "SUBDERE - Municipios (IDE Chile / geoportal.cl, ficha 35603)",
+  "source_url": "https://geoportal.cl/geoserver/Municipios/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Municipios:municipios&outputFormat=application/json",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "objectid": 21,
+   "direccion": "CONDELL Nº 1490",
+   "cod_reg": "05",
+   "nom_reg": "Valparaíso",
+   "cod_prov": "051",
+   "nom_prov": "Valparaíso",
+   "nom_com": "Valparaíso",
+   "cut_2018": "05101"
+  }
+ },
+ {
+  "source_id": "SUBDERE-MUN:07101",
+  "name": "Municipalidad de Talca (edificio consistorial)",
+  "type": "municipal/edificio consistorial",
+  "institution": "Municipalidad de Talca",
+  "address": "Uno Norte Nº797",
+  "comuna": "Talca",
+  "region": "Maule",
+  "lat": -35.425897,
+  "lon": -71.6653572,
+  "accessibility": {
+   "acceso_silla_ruedas_osm": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "OpenStreetMap vía Nominatim",
+    "osm_ref": "https://www.openstreetmap.org/way/310186641",
+    "valor_original": null,
+    "distancia_m": 17,
+    "nota": "La entidad OSM existe pero no tiene etiqueta wheelchair"
+   }
+  },
+  "accessibility_coverage": "La capa SUBDERE no contiene atributos de accesibilidad; se agrega cruce con OSM",
+  "source_name": "SUBDERE - Municipios (IDE Chile / geoportal.cl, ficha 35603)",
+  "source_url": "https://geoportal.cl/geoserver/Municipios/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Municipios:municipios&outputFormat=application/json",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "objectid": 54,
+   "direccion": "Uno Norte Nº797",
+   "cod_reg": "07",
+   "nom_reg": "Maule",
+   "cod_prov": "071",
+   "nom_prov": "Talca",
+   "nom_com": "Talca",
+   "cut_2018": "07101"
+  }
+ },
+ {
+  "source_id": "SUBDERE-MUN:09101",
+  "name": "Municipalidad de Temuco (edificio consistorial)",
+  "type": "municipal/edificio consistorial",
+  "institution": "Municipalidad de Temuco",
+  "address": "Arturo Prat Nº 650",
+  "comuna": "Temuco",
+  "region": "La Araucanía",
+  "lat": -38.74492053,
+  "lon": -72.59204653,
+  "accessibility": {},
+  "accessibility_coverage": "La capa SUBDERE no contiene atributos de accesibilidad; sin entidad OSM a <150 m",
+  "source_name": "SUBDERE - Municipios (IDE Chile / geoportal.cl, ficha 35603)",
+  "source_url": "https://geoportal.cl/geoserver/Municipios/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Municipios:municipios&outputFormat=application/json",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "objectid": 99,
+   "direccion": "Arturo Prat Nº 650",
+   "cod_reg": "09",
+   "nom_reg": "La Araucanía",
+   "cod_prov": "091",
+   "nom_prov": "Cautín",
+   "nom_com": "Temuco",
+   "cut_2018": "09101"
+  }
+ },
+ {
+  "source_id": "SUBDERE-MUN:12101",
+  "name": "Municipalidad de Punta Arenas (edificio consistorial)",
+  "type": "municipal/edificio consistorial",
+  "institution": "Municipalidad de Punta Arenas",
+  "address": "Plaza Muñoz Gamero Nº745",
+  "comuna": "Punta Arenas",
+  "region": "Magallanes y de la Antártica Chilena",
+  "lat": -53.1633374,
+  "lon": -70.9089087,
+  "accessibility": {
+   "acceso_silla_ruedas_osm": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "OpenStreetMap vía Nominatim",
+    "osm_ref": "https://www.openstreetmap.org/node/5236980622",
+    "valor_original": null,
+    "distancia_m": 20,
+    "nota": "La entidad OSM existe pero no tiene etiqueta wheelchair"
+   }
+  },
+  "accessibility_coverage": "La capa SUBDERE no contiene atributos de accesibilidad; se agrega cruce con OSM",
+  "source_name": "SUBDERE - Municipios (IDE Chile / geoportal.cl, ficha 35603)",
+  "source_url": "https://geoportal.cl/geoserver/Municipios/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Municipios:municipios&outputFormat=application/json",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "objectid": 134,
+   "direccion": "Plaza Muñoz Gamero Nº745",
+   "cod_reg": "12",
+   "nom_reg": "Magallanes y de la Antártica Chilena",
+   "cod_prov": "121",
+   "nom_prov": "Magallanes",
+   "nom_com": "Punta Arenas",
+   "cut_2018": "12101"
+  }
+ },
+ {
+  "source_id": "MINDEP:infraestructura_deportiva.1772",
+  "name": "Campus Andres Bello",
+  "type": "deporte/recinto deportivo",
+  "institution": "Sector Público (catastro Ministerio del Deporte)",
+  "address": null,
+  "comuna": null,
+  "region": "Coquimbo",
+  "lat": -29.91528267,
+  "lon": -71.24111167,
+  "accessibility": {
+   "acceso_personas_discapacidad": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Mindep - Infraestructura deportiva (campo acceso_dis)",
+    "valor_original": "Posee",
+    "confianza": "baja",
+    "nota": "Campo binario sin categoría 'sin información' ni diccionario verificado; fecha del recurso 2014-03-21. 'No posee' podría incluir recintos no evaluados"
+   }
+  },
+  "accessibility_coverage": "Un único atributo binario; comuna no incluida (requiere cruce espacial)",
+  "source_name": "Ministerio del Deporte - Infraestructura Deportiva (IDE Chile / geoportal.cl, ficha 35034)",
+  "source_url": "https://geoportal.cl/geoserver/Infraestructura_Deportiva/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Infraestructura_Deportiva:infraestructura_deportiva&outputFormat=application/json",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "region": "Coquimbo",
+   "info": "Equipamiento Deportivo",
+   "categoria": "Base",
+   "nombre": "Campus Andres Bello",
+   "instrument": "Sin Instrumento",
+   "condicio": "Recintos para aprendizaje, práctica y competición de deportes. Con instalaciones del tipo: Cancha de Fútbol, Cancha de Tenis, Multicancha, Pabellón o Gimnasio, Sala de uso múltiple y Sala especializada.",
+   "emisor": "Ministerio del Deporte",
+   "admin": "Ministerio del Deporte",
+   "ambito": "Sociedad y cultura",
+   "tematica": "Infraestructura",
+   "fecha": null,
+   "sector": "Público",
+   "acceso_dis": "Posee",
+   "tipo_entra": "Restringido"
+  }
+ },
+ {
+  "source_id": "MINDEP:infraestructura_deportiva.9189",
+  "name": "Escuela  Estacion Nuevo Porvenir",
+  "type": "deporte/recinto deportivo",
+  "institution": "Sector Público (catastro Ministerio del Deporte)",
+  "address": null,
+  "comuna": null,
+  "region": "Los Lagos",
+  "lat": -40.69466133,
+  "lon": -72.60685633,
+  "accessibility": {
+   "acceso_personas_discapacidad": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "Mindep - Infraestructura deportiva (campo acceso_dis)",
+    "valor_original": "No posee",
+    "confianza": "baja",
+    "nota": "Campo binario sin categoría 'sin información' ni diccionario verificado; fecha del recurso 2014-03-21. 'No posee' podría incluir recintos no evaluados"
+   }
+  },
+  "accessibility_coverage": "Un único atributo binario; comuna no incluida (requiere cruce espacial)",
+  "source_name": "Ministerio del Deporte - Infraestructura Deportiva (IDE Chile / geoportal.cl, ficha 35034)",
+  "source_url": "https://geoportal.cl/geoserver/Infraestructura_Deportiva/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Infraestructura_Deportiva:infraestructura_deportiva&outputFormat=application/json",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "region": "Los Lagos",
+   "info": "Equipamiento Deportivo",
+   "categoria": "Base",
+   "nombre": "Escuela  Estacion Nuevo Porvenir",
+   "instrument": "Sin Instrumento",
+   "condicio": "Recintos para aprendizaje, práctica y competición de deportes. Con instalaciones del tipo: Pabellón o Gimnasio y Sala de uso múltiple.",
+   "emisor": "Ministerio del Deporte",
+   "admin": "Ministerio del Deporte",
+   "ambito": "Sociedad y cultura",
+   "tematica": "Infraestructura",
+   "fecha": null,
+   "sector": "Público",
+   "acceso_dis": "No posee",
+   "tipo_entra": "Restringido"
+  }
+ },
+ {
+  "source_id": "MINDEP:infraestructura_deportiva.7855",
+  "name": "Estadio Aquelarre",
+  "type": "deporte/recinto deportivo",
+  "institution": "Sector Público (catastro Ministerio del Deporte)",
+  "address": null,
+  "comuna": null,
+  "region": "Maule",
+  "lat": -34.849893,
+  "lon": -72.03957667,
+  "accessibility": {
+   "acceso_personas_discapacidad": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "Mindep - Infraestructura deportiva (campo acceso_dis)",
+    "valor_original": "Posee",
+    "confianza": "baja",
+    "nota": "Campo binario sin categoría 'sin información' ni diccionario verificado; fecha del recurso 2014-03-21. 'No posee' podría incluir recintos no evaluados"
+   }
+  },
+  "accessibility_coverage": "Un único atributo binario; comuna no incluida (requiere cruce espacial)",
+  "source_name": "Ministerio del Deporte - Infraestructura Deportiva (IDE Chile / geoportal.cl, ficha 35034)",
+  "source_url": "https://geoportal.cl/geoserver/Infraestructura_Deportiva/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Infraestructura_Deportiva:infraestructura_deportiva&outputFormat=application/json",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "region": "Maule",
+   "info": "Equipamiento Deportivo",
+   "categoria": "Base",
+   "nombre": "Estadio Aquelarre",
+   "instrument": "Sin Instrumento",
+   "condicio": "Recintos para aprendizaje, práctica y competición de deportes. Con instalaciones del tipo: Multicancha y Estadio.",
+   "emisor": "Ministerio del Deporte",
+   "admin": "Ministerio del Deporte",
+   "ambito": "Sociedad y cultura",
+   "tematica": "Infraestructura",
+   "fecha": null,
+   "sector": "Público",
+   "acceso_dis": "Posee",
+   "tipo_entra": "Libre"
+  }
+ },
+ {
+  "source_id": "MINDEP:infraestructura_deportiva.2597",
+  "name": "Escuela Jose Antolin Silva Ormeño",
+  "type": "deporte/recinto deportivo",
+  "institution": "Sector Público (catastro Ministerio del Deporte)",
+  "address": null,
+  "comuna": null,
+  "region": "Aysén",
+  "lat": -45.91057534,
+  "lon": -71.69805367,
+  "accessibility": {
+   "acceso_personas_discapacidad": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "Mindep - Infraestructura deportiva (campo acceso_dis)",
+    "valor_original": "No posee",
+    "confianza": "baja",
+    "nota": "Campo binario sin categoría 'sin información' ni diccionario verificado; fecha del recurso 2014-03-21. 'No posee' podría incluir recintos no evaluados"
+   }
+  },
+  "accessibility_coverage": "Un único atributo binario; comuna no incluida (requiere cruce espacial)",
+  "source_name": "Ministerio del Deporte - Infraestructura Deportiva (IDE Chile / geoportal.cl, ficha 35034)",
+  "source_url": "https://geoportal.cl/geoserver/Infraestructura_Deportiva/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Infraestructura_Deportiva:infraestructura_deportiva&outputFormat=application/json",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "region": "Aysén",
+   "info": "Equipamiento Deportivo",
+   "categoria": "Base",
+   "nombre": "Escuela Jose Antolin Silva Ormeño",
+   "instrument": "Sin Instrumento",
+   "condicio": "Recintos para aprendizaje, práctica y competición de deportes. Con instalaciones del tipo: Multicancha.",
+   "emisor": "Ministerio del Deporte",
+   "admin": "Ministerio del Deporte",
+   "ambito": "Sociedad y cultura",
+   "tematica": "Infraestructura",
+   "fecha": null,
+   "sector": "Público",
+   "acceso_dis": "No posee",
+   "tipo_entra": "Restringido"
+  }
+ },
+ {
+  "source_id": "CARAB:03001",
+  "name": "1RA. COM. CHANARAL",
+  "type": "seguridad/comisaría",
+  "institution": "Carabineros de Chile",
+  "address": "CALLE LOS CARRERA S/N",
+  "comuna": "CHANARAL",
+  "region": "REGION ATACAMA",
+  "lat": -26.3473643333,
+  "lon": -70.6214120243,
+  "accessibility": {},
+  "accessibility_coverage": "La fuente no contiene atributos de accesibilidad (datos 2014, publicados 2018)",
+  "source_name": "Carabineros de Chile - Cuarteles (IDE Chile / geoportal.cl, ficha 35003)",
+  "source_url": "https://geoportal.cl/geoserver/Cuarteles_Carabineros/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Cuarteles_Carabineros:cuarteles_de_carabineros&outputFormat=application/json",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "nombre_reg": "REGION ATACAMA",
+   "nombre_pro": "CHANARAL",
+   "nombre_com": "CHANARAL",
+   "nombre_uni": "1RA. COM. CHANARAL",
+   "tipo_de_un": "COMISARIA",
+   "tipo_de_vi": "CALLE",
+   "nombre_de": "LOS CARRERA",
+   "numero": "S/N",
+   "point_x": -70.6214120243,
+   "point_y": -26.3473643333,
+   "hecho": "2014",
+   "rg": 3,
+   "prefectura": "ATACAMA",
+   "tipo": null,
+   "zona": "ATACAMA",
+   "uni_cod": "03001",
+   "unid_encri": "d93638911ad13bc8db974038e82baa05"
+  }
+ },
+ {
+  "source_id": "CARAB:10001",
+  "name": "4TA. COM. CALBUCO",
+  "type": "seguridad/comisaría",
+  "institution": "Carabineros de Chile",
+  "address": "CALLE GALVARINO RIVEROS 70",
+  "comuna": "CALBUCO",
+  "region": "REGION LOS LAGOS",
+  "lat": -41.7720417766,
+  "lon": -73.1276596645,
+  "accessibility": {},
+  "accessibility_coverage": "La fuente no contiene atributos de accesibilidad (datos 2014, publicados 2018)",
+  "source_name": "Carabineros de Chile - Cuarteles (IDE Chile / geoportal.cl, ficha 35003)",
+  "source_url": "https://geoportal.cl/geoserver/Cuarteles_Carabineros/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Cuarteles_Carabineros:cuarteles_de_carabineros&outputFormat=application/json",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "nombre_reg": "REGION LOS LAGOS",
+   "nombre_pro": "LLANQUIHUE",
+   "nombre_com": "CALBUCO",
+   "nombre_uni": "4TA. COM. CALBUCO",
+   "tipo_de_un": "COMISARIA",
+   "tipo_de_vi": "CALLE",
+   "nombre_de": "GALVARINO RIVEROS",
+   "numero": "70",
+   "point_x": -73.1276596645,
+   "point_y": -41.7720417766,
+   "hecho": "2014",
+   "rg": 10,
+   "prefectura": "LLANQUIHUE",
+   "tipo": null,
+   "zona": "LOS LAGOS",
+   "uni_cod": "10001",
+   "unid_encri": "3541ecc55320cf4b515c98b178babada"
+  }
+ },
+ {
+  "source_id": "SNBP:211 BC1",
+  "name": "Luis Cruz Martínez",
+  "type": "cultura/biblioteca pública",
+  "institution": "Sistema Nacional de Bibliotecas Públicas (SERPAT)",
+  "address": "Avenida Pedro Gamboni 2850",
+  "comuna": "Iquique",
+  "region": "Tarapacá",
+  "lat": -20.2419943,
+  "lon": -70.1392817,
+  "accessibility": {},
+  "accessibility_coverage": "La fuente no contiene atributos de accesibilidad",
+  "source_name": "SNBP/SERPAT - Bibliotecas (IDE Patrimonio, ArcGIS REST)",
+  "source_url": "https://idepat.patrimoniocultural.gob.cl/server/rest/services/Geodatabase_corporativa/Bibliotecas/MapServer/0/query?where=1%3D1&outFields=*&f=json",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "codigo": "211 BC1",
+   "tipo_recin": "Biblioteca Pública",
+   "capacit": "Operativo",
+   "cut_com": "01101"
+  }
+ },
+ {
+  "source_id": "SNBP:064 BC1",
+  "name": "Oreste Montero",
+  "type": "cultura/biblioteca pública",
+  "institution": "Sistema Nacional de Bibliotecas Públicas (SERPAT)",
+  "address": "Avenida Arturo Prat 385",
+  "comuna": "Yungay",
+  "region": "Ñuble",
+  "lat": -37.11849,
+  "lon": -72.019391,
+  "accessibility": {},
+  "accessibility_coverage": "La fuente no contiene atributos de accesibilidad",
+  "source_name": "SNBP/SERPAT - Bibliotecas (IDE Patrimonio, ArcGIS REST)",
+  "source_url": "https://idepat.patrimoniocultural.gob.cl/server/rest/services/Geodatabase_corporativa/Bibliotecas/MapServer/0/query?where=1%3D1&outFields=*&f=json",
+  "source_class": "A",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "codigo": "064 BC1",
+   "tipo_recin": "Biblioteca Pública",
+   "capacit": "Operativo",
+   "cut_com": "16109"
+  }
+ },
+ {
+  "source_id": "CHILEATIENDE:6",
+  "name": "ChileAtiende Antofagasta",
+  "type": "servicio público/sucursal ChileAtiende",
+  "institution": "ChileAtiende (IPS)",
+  "address": "Sucre 311.",
+  "comuna": "Antofagasta",
+  "region": "Región de Antofagasta",
+  "lat": -23.645433,
+  "lon": -70.398108,
+  "accessibility": {
+   "atencion_publico_en_primer_piso": {
+    "estado": "ausente",
+    "evidencia": "declarada",
+    "fuente": "ChileAtiende (campo location_observations)",
+    "valor_original": "2º piso.",
+    "nota": "Indicador indirecto (criterio SENADIS: ascensor o atención en primer piso); no informa ascensor, rampa ni baño"
+   }
+  },
+  "accessibility_coverage": "Solo piso de atención en texto libre (12 de 401 oficinas lo informan)",
+  "source_name": "ChileAtiende - Sucursales (JSON embebido en página pública)",
+  "source_url": "https://www.chileatiende.gob.cl/ayuda/sucursales",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "id": 6,
+   "type": "personas",
+   "mobile": false,
+   "is_municipal": false,
+   "updated_at": "2026-12-04T18:43:04.000000Z",
+   "location_observations": "2º piso.",
+   "location_id": "02101"
+  }
+ },
+ {
+  "source_id": "CHILEATIENDE:22",
+  "name": "ChileAtiende Valparaíso",
+  "type": "servicio público/sucursal ChileAtiende",
+  "institution": "ChileAtiende (IPS)",
+  "address": "Avenida Brasil 1265 .",
+  "comuna": "Valparaíso",
+  "region": "Región de Valparaíso",
+  "lat": -33.043576,
+  "lon": -71.623129,
+  "accessibility": {
+   "atencion_publico_en_primer_piso": {
+    "estado": "presente",
+    "evidencia": "declarada",
+    "fuente": "ChileAtiende (campo location_observations)",
+    "valor_original": "Piso 1 y 2.",
+    "nota": "Indicador indirecto (criterio SENADIS: ascensor o atención en primer piso); no informa ascensor, rampa ni baño"
+   }
+  },
+  "accessibility_coverage": "Solo piso de atención en texto libre (12 de 401 oficinas lo informan)",
+  "source_name": "ChileAtiende - Sucursales (JSON embebido en página pública)",
+  "source_url": "https://www.chileatiende.gob.cl/ayuda/sucursales",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "id": 22,
+   "type": "personas",
+   "mobile": false,
+   "is_municipal": false,
+   "updated_at": "2026-12-04T18:43:04.000000Z",
+   "location_observations": "Piso 1 y 2.",
+   "location_id": "05101"
+  }
+ },
+ {
+  "source_id": "CHILEATIENDE:1",
+  "name": "ChileAtiende Arica",
+  "type": "servicio público/sucursal ChileAtiende",
+  "institution": "ChileAtiende (IPS)",
+  "address": "Juan Noé 933",
+  "comuna": "Arica",
+  "region": "Región de Arica y Parinacota",
+  "lat": -18.478989,
+  "lon": -70.310837,
+  "accessibility": {
+   "atencion_publico_en_primer_piso": {
+    "estado": "desconocido",
+    "evidencia": null,
+    "fuente": "ChileAtiende (campo location_observations)",
+    "nota": "Campo vacío en la fuente"
+   }
+  },
+  "accessibility_coverage": "Solo piso de atención en texto libre (12 de 401 oficinas lo informan)",
+  "source_name": "ChileAtiende - Sucursales (JSON embebido en página pública)",
+  "source_url": "https://www.chileatiende.gob.cl/ayuda/sucursales",
+  "source_class": "B",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "id": 1,
+   "type": "personas",
+   "mobile": false,
+   "is_municipal": false,
+   "updated_at": "2026-12-04T18:43:04.000000Z",
+   "location_observations": "",
+   "location_id": "15101"
+  }
+ },
+ {
+  "source_id": "SENADIS-IDA-2017-A7:6",
+  "name": "REGISTRO CIVIL - oficina región TARAPACA",
+  "type": "servicio público/oficina de atención",
+  "institution": "REGISTRO CIVIL",
+  "address": null,
+  "comuna": null,
+  "region": "TARAPACA",
+  "lat": null,
+  "lon": null,
+  "accessibility": {
+   "indice_ida_global": {
+    "estado": "parcial",
+    "evidencia": "observada",
+    "fuente": "SENADIS Bases Programa Accesibilidad 2017, Anexo 7",
+    "valor_pct": 48,
+    "escala": "0-100 (Ficha IDA)",
+    "clasificacion_senadis": "No accesible (<50%)",
+    "nota": "Puntaje agregado de la Ficha IDA; año de aplicación y edificio exacto no publicados; no equivale a cumplimiento DS 50"
+   }
+  },
+  "accessibility_coverage": "Solo puntaje global; sin desglose por módulo ni ubicación",
+  "source_name": "SENADIS - Bases Técnicas Programa de Accesibilidad 2017, Anexo 7 'Instituciones base'",
+  "source_url": "https://www.senadis.gob.cl/descarga/i/4583",
+  "source_class": "E",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "n": 6,
+   "region": "TARAPACA",
+   "institucion": "REGISTRO CIVIL",
+   "pct_ida": 48
+  }
+ },
+ {
+  "source_id": "SENADIS-IDA-2017-A7:18",
+  "name": "REGISTRO CIVIL - oficina región COQUIMBO",
+  "type": "servicio público/oficina de atención",
+  "institution": "REGISTRO CIVIL",
+  "address": null,
+  "comuna": null,
+  "region": "COQUIMBO",
+  "lat": null,
+  "lon": null,
+  "accessibility": {
+   "indice_ida_global": {
+    "estado": "parcial",
+    "evidencia": "observada",
+    "fuente": "SENADIS Bases Programa Accesibilidad 2017, Anexo 7",
+    "valor_pct": 9,
+    "escala": "0-100 (Ficha IDA)",
+    "clasificacion_senadis": "No accesible (<50%)",
+    "nota": "Puntaje agregado de la Ficha IDA; año de aplicación y edificio exacto no publicados; no equivale a cumplimiento DS 50"
+   }
+  },
+  "accessibility_coverage": "Solo puntaje global; sin desglose por módulo ni ubicación",
+  "source_name": "SENADIS - Bases Técnicas Programa de Accesibilidad 2017, Anexo 7 'Instituciones base'",
+  "source_url": "https://www.senadis.gob.cl/descarga/i/4583",
+  "source_class": "E",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "n": 18,
+   "region": "COQUIMBO",
+   "institucion": "REGISTRO CIVIL",
+   "pct_ida": 9
+  }
+ },
+ {
+  "source_id": "SENADIS-IDA-2017-A7:53",
+  "name": "INSTITUTO DE PREVISION SOCIAL - oficina región METROPOLITANA",
+  "type": "servicio público/oficina de atención",
+  "institution": "INSTITUTO DE PREVISION SOCIAL",
+  "address": null,
+  "comuna": null,
+  "region": "METROPOLITANA",
+  "lat": null,
+  "lon": null,
+  "accessibility": {
+   "indice_ida_global": {
+    "estado": "parcial",
+    "evidencia": "observada",
+    "fuente": "SENADIS Bases Programa Accesibilidad 2017, Anexo 7",
+    "valor_pct": 50,
+    "escala": "0-100 (Ficha IDA)",
+    "clasificacion_senadis": "No accesible (<50%)",
+    "nota": "Puntaje agregado de la Ficha IDA; año de aplicación y edificio exacto no publicados; no equivale a cumplimiento DS 50"
+   }
+  },
+  "accessibility_coverage": "Solo puntaje global; sin desglose por módulo ni ubicación",
+  "source_name": "SENADIS - Bases Técnicas Programa de Accesibilidad 2017, Anexo 7 'Instituciones base'",
+  "source_url": "https://www.senadis.gob.cl/descarga/i/4583",
+  "source_class": "E",
+  "retrieved_at": "2026-12-05",
+  "raw": {
+   "n": 53,
+   "region": "METROPOLITANA",
+   "institucion": "INSTITUTO DE PREVISION SOCIAL",
+   "pct_ida": 50
+  }
+ }
+]

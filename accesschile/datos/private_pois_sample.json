@@ -1,0 +1,4424 @@
+{
+ "descripcion": "Muestra de POI privados/equipamientos de Chile con etiquetas de accesibilidad de OSM, y cruce con el registro de farmacias MINSAL. Agente 05, AccessChile.",
+ "generado": "2026-12-05",
+ "fuentes": {
+  "osm": "Geofabrik chile-latest.osm.pbf (snapshot chile-261205, descargado 2026-12-05) https://download.geofabrik.de/south-america/chile-latest.osm.pbf",
+  "minsal": "https://midas.minsal.cl/farmacia_v2/WS/getLocales.php (consultado 2026-12-05 20:18 -03)"
+ },
+ "advertencias": [
+  "Ausencia de etiqueta wheelchair = estado 'desconocido', NO 'ausente'.",
+  "Las etiquetas OSM son declaraciones colaborativas; no son verificación de cumplimiento normativo.",
+  "Muestra sesgada a propósito: por comuna y categoría se toma 1 POI con etiqueta wheelchair y 1 sin ella (si existen)."
+ ],
+ "cobertura_nacional_resumen": {
+  "supermarket": {
+   "total": 2604,
+   "wc_yes": 75,
+   "wc_any": 85,
+   "wc_limited": 7,
+   "has_toilets:wheelchair": 8,
+   "wc_no": 3,
+   "has_wheelchair:description": 1
+  },
+  "pharmacy": {
+   "total": 2861,
+   "wc_yes": 62,
+   "wc_any": 82,
+   "wc_no": 4,
+   "wc_limited": 13,
+   "has_toilets:wheelchair": 5,
+   "wc_designated": 3
+  },
+  "bank": {
+   "total": 1635,
+   "wc_no": 9,
+   "wc_any": 62,
+   "wc_yes": 49,
+   "wc_limited": 4,
+   "has_wheelchair:description": 1
+  },
+  "restaurant": {
+   "total": 8989,
+   "wc_limited": 36,
+   "wc_any": 145,
+   "wc_no": 44,
+   "wc_yes": 65,
+   "has_toilets:wheelchair": 11,
+   "has_operator:type": 2
+  },
+  "mall": {
+   "total": 495,
+   "wc_limited": 1,
+   "wc_any": 20,
+   "wc_yes": 18,
+   "wc_no": 1,
+   "has_toilets:wheelchair": 7
+  },
+  "hotel": {
+   "total": 2061,
+   "wc_no": 14,
+   "wc_any": 59,
+   "wc_limited": 6,
+   "wc_yes": 39,
+   "has_toilets:wheelchair": 1
+  },
+  "fuel": {
+   "total": 1825,
+   "wc_yes": 16,
+   "wc_any": 19,
+   "wc_limited": 3,
+   "has_operator:type": 1
+  },
+  "clinic": {
+   "total": 1538,
+   "wc_yes": 61,
+   "wc_any": 63,
+   "has_operator:type": 67,
+   "wc_limited": 1,
+   "has_toilets:wheelchair": 2,
+   "wc_designated": 1
+  },
+  "hospital": {
+   "total": 369,
+   "wc_yes": 35,
+   "wc_any": 37,
+   "has_operator:type": 48,
+   "has_toilets:wheelchair": 5,
+   "wc_limited": 2
+  },
+  "parking": {
+   "total": 10306,
+   "wc_yes": 64,
+   "wc_any": 84,
+   "wc_limited": 13,
+   "has_toilets:wheelchair": 14,
+   "wc_no": 7,
+   "has_operator:type": 233,
+   "has_capacity:disabled": 188
+  },
+  "_MAIN": {
+   "total": 32670,
+   "wc_yes": 484,
+   "wc_any": 655,
+   "wc_no": 81,
+   "wc_limited": 86,
+   "has_toilets:wheelchair": 53,
+   "has_operator:type": 351,
+   "has_capacity:disabled": 188,
+   "has_wheelchair:description": 2,
+   "wc_designated": 4
+  }
+ },
+ "cruce_minsal_osm_conteos": {
+  "LAS CONDES|match50m": 54,
+  "LAS CONDES|match_con_wheelchair": 7,
+  "LAS CONDES|minsal": 92,
+  "PROVIDENCIA|match50m": 44,
+  "PROVIDENCIA|match_con_wheelchair": 10,
+  "PROVIDENCIA|minsal": 64,
+  "SANTIAGO|match50m": 108,
+  "SANTIAGO|match_con_wheelchair": 2,
+  "SANTIAGO|minsal": 188,
+  "TEMUCO|match50m": 1,
+  "TEMUCO|minsal": 1,
+  "VALPARAISO|match50m": 13,
+  "VALPARAISO|minsal": 19,
+  "VINA DEL MAR|match50m": 16,
+  "VINA DEL MAR|minsal": 38
+ },
+ "muestra_osm": [
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/448224139",
+   "url": "https://www.openstreetmap.org/way/448224139",
+   "categorias": [
+    "supermarket"
+   ],
+   "nombre": "Montserrat",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.437754,
+   "lon": -70.674808,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/448525615",
+   "url": "https://www.openstreetmap.org/way/448525615",
+   "categorias": [
+    "supermarket"
+   ],
+   "nombre": "Lider Express",
+   "marca": "Lider",
+   "comuna": "Santiago",
+   "lat": -33.445525,
+   "lon": -70.645973,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/3901844303",
+   "url": "https://www.openstreetmap.org/node/3901844303",
+   "categorias": [
+    "pharmacy"
+   ],
+   "nombre": "Farmacia Carmen",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.450843,
+   "lon": -70.660933,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/448710732",
+   "url": "https://www.openstreetmap.org/way/448710732",
+   "categorias": [
+    "pharmacy"
+   ],
+   "nombre": "Cruz Verde",
+   "marca": "Cruz Verde",
+   "comuna": "Santiago",
+   "lat": -33.459823,
+   "lon": -70.648932,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/1652791915",
+   "url": "https://www.openstreetmap.org/node/1652791915",
+   "categorias": [
+    "bank"
+   ],
+   "nombre": "Banco Estado",
+   "marca": "Banco Estado",
+   "comuna": "Santiago",
+   "lat": -33.440269,
+   "lon": -70.653807,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": "Por seguridad no intentar el acceso por la rampa instalada"
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/448858037",
+   "url": "https://www.openstreetmap.org/way/448858037",
+   "categorias": [
+    "bank"
+   ],
+   "nombre": "Banco Santander",
+   "marca": "Banco Santander",
+   "comuna": "Santiago",
+   "lat": -33.471786,
+   "lon": -70.648665,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/2390205301",
+   "url": "https://www.openstreetmap.org/node/2390205301",
+   "categorias": [
+    "restaurant"
+   ],
+   "nombre": "Bristol",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.443734,
+   "lon": -70.648559,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/1974437437",
+   "url": "https://www.openstreetmap.org/node/1974437437",
+   "categorias": [
+    "restaurant"
+   ],
+   "nombre": "Restaurant Hong Kong",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.441095,
+   "lon": -70.634245,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/10685547237",
+   "url": "https://www.openstreetmap.org/node/10685547237",
+   "categorias": [
+    "mall"
+   ],
+   "nombre": "Galería Metropolitana",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.442045,
+   "lon": -70.646701,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/4993414271",
+   "url": "https://www.openstreetmap.org/node/4993414271",
+   "categorias": [
+    "mall"
+   ],
+   "nombre": "Galería San Antonio",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.434936,
+   "lon": -70.64913,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/10814470832",
+   "url": "https://www.openstreetmap.org/node/10814470832",
+   "categorias": [
+    "hotel"
+   ],
+   "nombre": "Matildas Hotel Boutique",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.442017,
+   "lon": -70.666162,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/6236001386",
+   "url": "https://www.openstreetmap.org/node/6236001386",
+   "categorias": [
+    "hotel"
+   ],
+   "nombre": "Hotel Barrio Yungay",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.438325,
+   "lon": -70.677578,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/861209565",
+   "url": "https://www.openstreetmap.org/way/861209565",
+   "categorias": [
+    "fuel"
+   ],
+   "nombre": "Shell",
+   "marca": "Shell",
+   "comuna": "Santiago",
+   "lat": -33.457235,
+   "lon": -70.636568,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "relation/15834505",
+   "url": "https://www.openstreetmap.org/relation/15834505",
+   "categorias": [
+    "clinic"
+   ],
+   "nombre": "Hospital Clínico Universidad Católica",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.442048,
+   "lon": -70.640404,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/527635115",
+   "url": "https://www.openstreetmap.org/way/527635115",
+   "categorias": [
+    "clinic"
+   ],
+   "nombre": "CESFAM Erasmo Escala",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.445403,
+   "lon": -70.673331,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/746267440",
+   "url": "https://www.openstreetmap.org/way/746267440",
+   "categorias": [
+    "hospital"
+   ],
+   "nombre": "Hospital de Urgencia Asistencia Pública",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.443818,
+   "lon": -70.638277,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/193600675",
+   "url": "https://www.openstreetmap.org/way/193600675",
+   "categorias": [
+    "hospital"
+   ],
+   "nombre": "Hospital San Borja Arriarán",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.460626,
+   "lon": -70.641437,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/1518741488",
+   "url": "https://www.openstreetmap.org/way/1518741488",
+   "categorias": [
+    "parking"
+   ],
+   "nombre": "Estacionamiento Rodulfo Philippi",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.450265,
+   "lon": -70.673494,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/897353493",
+   "url": "https://www.openstreetmap.org/way/897353493",
+   "categorias": [
+    "parking"
+   ],
+   "nombre": "Privado",
+   "marca": null,
+   "comuna": "Santiago",
+   "lat": -33.452616,
+   "lon": -70.666037,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/1779926218",
+   "url": "https://www.openstreetmap.org/node/1779926218",
+   "categorias": [
+    "supermarket"
+   ],
+   "nombre": "Jumbo",
+   "marca": "Jumbo",
+   "comuna": "Providencia",
+   "lat": -33.418056,
+   "lon": -70.607283,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/171412821",
+   "url": "https://www.openstreetmap.org/way/171412821",
+   "categorias": [
+    "supermarket"
+   ],
+   "nombre": "Lider Express",
+   "marca": "Lider",
+   "comuna": "Providencia",
+   "lat": -33.445338,
+   "lon": -70.619818,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/577449523",
+   "url": "https://www.openstreetmap.org/node/577449523",
+   "categorias": [
+    "pharmacy"
+   ],
+   "nombre": "SalcoBrand",
+   "marca": "SalcoBrand",
+   "comuna": "Providencia",
+   "lat": -33.422461,
+   "lon": -70.611225,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/1296246736",
+   "url": "https://www.openstreetmap.org/node/1296246736",
+   "categorias": [
+    "pharmacy"
+   ],
+   "nombre": "Cruz Verde",
+   "marca": "Cruz Verde",
+   "comuna": "Providencia",
+   "lat": -33.437818,
+   "lon": -70.634821,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/4431931542",
+   "url": "https://www.openstreetmap.org/node/4431931542",
+   "categorias": [
+    "bank"
+   ],
+   "nombre": "Banco Estado",
+   "marca": "Banco Estado",
+   "comuna": "Providencia",
+   "lat": -33.418123,
+   "lon": -70.602022,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/577447498",
+   "url": "https://www.openstreetmap.org/node/577447498",
+   "categorias": [
+    "bank"
+   ],
+   "nombre": "Banco Desarrollo",
+   "marca": null,
+   "comuna": "Providencia",
+   "lat": -33.424053,
+   "lon": -70.613616,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/2425963774",
+   "url": "https://www.openstreetmap.org/node/2425963774",
+   "categorias": [
+    "restaurant"
+   ],
+   "nombre": "Bombo Burger",
+   "marca": null,
+   "comuna": "Providencia",
+   "lat": -33.434096,
+   "lon": -70.634634,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/1371773139",
+   "url": "https://www.openstreetmap.org/node/1371773139",
+   "categorias": [
+    "restaurant"
+   ],
+   "nombre": "De La Ostia",
+   "marca": null,
+   "comuna": "Providencia",
+   "lat": -33.42253,
+   "lon": -70.612431,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/159707319",
+   "url": "https://www.openstreetmap.org/way/159707319",
+   "categorias": [
+    "mall"
+   ],
+   "nombre": "Cenco Costanera",
+   "marca": "Cenco Malls",
+   "comuna": "Providencia",
+   "lat": -33.418027,
+   "lon": -70.606651,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/6389303500",
+   "url": "https://www.openstreetmap.org/node/6389303500",
+   "categorias": [
+    "mall"
+   ],
+   "nombre": "Galería Pedro de Valdivia",
+   "marca": null,
+   "comuna": "Providencia",
+   "lat": -33.424344,
+   "lon": -70.612542,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/4473800156",
+   "url": "https://www.openstreetmap.org/node/4473800156",
+   "categorias": [
+    "hotel"
+   ],
+   "nombre": "Ladera",
+   "marca": null,
+   "comuna": "Providencia",
+   "lat": -33.41906,
+   "lon": -70.61506,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/5790640379",
+   "url": "https://www.openstreetmap.org/node/5790640379",
+   "categorias": [
+    "fuel"
+   ],
+   "nombre": "Copec",
+   "marca": "Copec",
+   "comuna": "Providencia",
+   "lat": -33.431482,
+   "lon": -70.610313,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/544053272",
+   "url": "https://www.openstreetmap.org/way/544053272",
+   "categorias": [
+    "clinic"
+   ],
+   "nombre": "Integramédica Barcelona",
+   "marca": null,
+   "comuna": "Providencia",
+   "lat": -33.424668,
+   "lon": -70.610522,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/45331837",
+   "url": "https://www.openstreetmap.org/way/45331837",
+   "categorias": [
+    "clinic"
+   ],
+   "nombre": "Clínica Plus Médica",
+   "marca": null,
+   "comuna": "Providencia",
+   "lat": -33.427611,
+   "lon": -70.619533,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/307633936",
+   "url": "https://www.openstreetmap.org/way/307633936",
+   "categorias": [
+    "hospital"
+   ],
+   "nombre": "Hospital de Niños Calvo Mackenna",
+   "marca": null,
+   "comuna": "Providencia",
+   "lat": -33.429788,
+   "lon": -70.614459,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/56177886",
+   "url": "https://www.openstreetmap.org/way/56177886",
+   "categorias": [
+    "hospital"
+   ],
+   "nombre": "Hospital Metropolitano",
+   "marca": null,
+   "comuna": "Providencia",
+   "lat": -33.418972,
+   "lon": -70.605188,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/737144231",
+   "url": "https://www.openstreetmap.org/node/737144231",
+   "categorias": [
+    "parking"
+   ],
+   "nombre": "Santa Beatriz",
+   "marca": null,
+   "comuna": "Providencia",
+   "lat": -33.426017,
+   "lon": -70.619079,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/2152481331",
+   "url": "https://www.openstreetmap.org/node/2152481331",
+   "categorias": [
+    "supermarket"
+   ],
+   "nombre": "Lider Express",
+   "marca": "Lider",
+   "comuna": "Valparaíso",
+   "lat": -33.123866,
+   "lon": -71.576897,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/12193079383",
+   "url": "https://www.openstreetmap.org/node/12193079383",
+   "categorias": [
+    "supermarket"
+   ],
+   "nombre": "Supermercado Mayorista 10",
+   "marca": null,
+   "comuna": "Valparaíso",
+   "lat": -33.047195,
+   "lon": -71.609122,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/3393341453",
+   "url": "https://www.openstreetmap.org/node/3393341453",
+   "categorias": [
+    "pharmacy"
+   ],
+   "nombre": "SalcoBrand",
+   "marca": "SalcoBrand",
+   "comuna": "Valparaíso",
+   "lat": -33.046823,
+   "lon": -71.618474,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/332224110",
+   "url": "https://www.openstreetmap.org/way/332224110",
+   "categorias": [
+    "bank"
+   ],
+   "nombre": "Corpbanca",
+   "marca": null,
+   "comuna": "Valparaíso",
+   "lat": -33.046065,
+   "lon": -71.607624,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/9879872103",
+   "url": "https://www.openstreetmap.org/node/9879872103",
+   "categorias": [
+    "restaurant"
+   ],
+   "nombre": "Fat Kid Burgers",
+   "marca": null,
+   "comuna": "Valparaíso",
+   "lat": -33.042887,
+   "lon": -71.629387,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/3744183088",
+   "url": "https://www.openstreetmap.org/node/3744183088",
+   "categorias": [
+    "restaurant"
+   ],
+   "nombre": "Restaurant Hamburg",
+   "marca": null,
+   "comuna": "Valparaíso",
+   "lat": -33.043984,
+   "lon": -71.623425,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/400330742",
+   "url": "https://www.openstreetmap.org/way/400330742",
+   "categorias": [
+    "mall"
+   ],
+   "nombre": "Portal Placilla",
+   "marca": null,
+   "comuna": "Valparaíso",
+   "lat": -33.117122,
+   "lon": -71.569163,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/3746122399",
+   "url": "https://www.openstreetmap.org/node/3746122399",
+   "categorias": [
+    "hotel"
+   ],
+   "nombre": "Casa Kreyenberg",
+   "marca": null,
+   "comuna": "Valparaíso",
+   "lat": -33.045104,
+   "lon": -71.631331,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/1368579597",
+   "url": "https://www.openstreetmap.org/way/1368579597",
+   "categorias": [
+    "fuel"
+   ],
+   "nombre": "Aramco",
+   "marca": "Aramco",
+   "comuna": "Valparaíso",
+   "lat": -33.132631,
+   "lon": -71.565413,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/1233535408",
+   "url": "https://www.openstreetmap.org/way/1233535408",
+   "categorias": [
+    "clinic"
+   ],
+   "nombre": "CESFAM Quebrada Verde",
+   "marca": null,
+   "comuna": "Valparaíso",
+   "lat": -33.042168,
+   "lon": -71.64568,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/486183584",
+   "url": "https://www.openstreetmap.org/way/486183584",
+   "categorias": [
+    "hospital"
+   ],
+   "nombre": "Hospital Psiquiátrico del Salvador",
+   "marca": null,
+   "comuna": "Valparaíso",
+   "lat": -33.021438,
+   "lon": -71.642635,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/4412359462",
+   "url": "https://www.openstreetmap.org/node/4412359462",
+   "categorias": [
+    "parking"
+   ],
+   "nombre": "Tribunales",
+   "marca": null,
+   "comuna": "Valparaíso",
+   "lat": -33.050496,
+   "lon": -71.604125,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/477276320",
+   "url": "https://www.openstreetmap.org/way/477276320",
+   "categorias": [
+    "supermarket"
+   ],
+   "nombre": "Alvi",
+   "marca": null,
+   "comuna": "Concepción",
+   "lat": -36.823311,
+   "lon": -73.053946,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/12726127368",
+   "url": "https://www.openstreetmap.org/node/12726127368",
+   "categorias": [
+    "supermarket"
+   ],
+   "nombre": "Andretta",
+   "marca": null,
+   "comuna": "Concepción",
+   "lat": -36.816959,
+   "lon": -73.04298,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/13189464356",
+   "url": "https://www.openstreetmap.org/node/13189464356",
+   "categorias": [
+    "pharmacy"
+   ],
+   "nombre": "SalcoBrand",
+   "marca": "SalcoBrand",
+   "comuna": "Concepción",
+   "lat": -36.787523,
+   "lon": -73.053827,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/3398764850",
+   "url": "https://www.openstreetmap.org/node/3398764850",
+   "categorias": [
+    "bank"
+   ],
+   "nombre": "BBVA",
+   "marca": null,
+   "comuna": "Concepción",
+   "lat": -36.846625,
+   "lon": -73.051281,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/4263081516",
+   "url": "https://www.openstreetmap.org/node/4263081516",
+   "categorias": [
+    "restaurant"
+   ],
+   "nombre": "Costa Marina",
+   "marca": null,
+   "comuna": "Concepción",
+   "lat": -36.805786,
+   "lon": -73.05378,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/267486746",
+   "url": "https://www.openstreetmap.org/way/267486746",
+   "categorias": [
+    "mall"
+   ],
+   "nombre": "Centro Comercial Veintiuno de Mayo",
+   "marca": null,
+   "comuna": "Concepción",
+   "lat": -36.808932,
+   "lon": -73.078899,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/1492870369",
+   "url": "https://www.openstreetmap.org/node/1492870369",
+   "categorias": [
+    "hotel"
+   ],
+   "nombre": "Hotel Manquehue",
+   "marca": null,
+   "comuna": "Concepción",
+   "lat": -36.825964,
+   "lon": -73.048733,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/116523928",
+   "url": "https://www.openstreetmap.org/way/116523928",
+   "categorias": [
+    "fuel"
+   ],
+   "nombre": "Shell",
+   "marca": "Shell",
+   "comuna": "Concepción",
+   "lat": -36.824899,
+   "lon": -73.055173,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/6992732213",
+   "url": "https://www.openstreetmap.org/node/6992732213",
+   "categorias": [
+    "clinic"
+   ],
+   "nombre": "Indimed",
+   "marca": null,
+   "comuna": "Concepción",
+   "lat": -36.826185,
+   "lon": -73.045419,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/2291750514",
+   "url": "https://www.openstreetmap.org/node/2291750514",
+   "categorias": [
+    "clinic"
+   ],
+   "nombre": "Centro Medico Universidad San Sebastián",
+   "marca": null,
+   "comuna": "Concepción",
+   "lat": -36.814434,
+   "lon": -73.044084,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/223990111",
+   "url": "https://www.openstreetmap.org/way/223990111",
+   "categorias": [
+    "hospital"
+   ],
+   "nombre": "SAMU",
+   "marca": null,
+   "comuna": "Concepción",
+   "lat": -36.82489,
+   "lon": -73.036184,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/105801258",
+   "url": "https://www.openstreetmap.org/way/105801258",
+   "categorias": [
+    "parking"
+   ],
+   "nombre": "Universidad de Concepción",
+   "marca": null,
+   "comuna": "Concepción",
+   "lat": -36.828581,
+   "lon": -73.035405,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/326417921",
+   "url": "https://www.openstreetmap.org/way/326417921",
+   "categorias": [
+    "supermarket"
+   ],
+   "nombre": "Santa Isabel",
+   "marca": null,
+   "comuna": "Temuco",
+   "lat": -38.737493,
+   "lon": -72.585124,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/94237032",
+   "url": "https://www.openstreetmap.org/way/94237032",
+   "categorias": [
+    "supermarket"
+   ],
+   "nombre": "Lider",
+   "marca": "Lider",
+   "comuna": "Temuco",
+   "lat": -38.728991,
+   "lon": -72.600347,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/1095132433",
+   "url": "https://www.openstreetmap.org/node/1095132433",
+   "categorias": [
+    "pharmacy"
+   ],
+   "nombre": "Farmacias Ahumada",
+   "marca": "Farmacias Ahumada",
+   "comuna": "Temuco",
+   "lat": -38.730916,
+   "lon": -72.621555,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/13685605951",
+   "url": "https://www.openstreetmap.org/node/13685605951",
+   "categorias": [
+    "pharmacy"
+   ],
+   "nombre": "Mossa",
+   "marca": null,
+   "comuna": "Temuco",
+   "lat": -38.727315,
+   "lon": -72.626,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/188700975",
+   "url": "https://www.openstreetmap.org/way/188700975",
+   "categorias": [
+    "bank"
+   ],
+   "nombre": "Banco Estado",
+   "marca": "Banco Estado",
+   "comuna": "Temuco",
+   "lat": -38.739393,
+   "lon": -72.588996,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/4289823790",
+   "url": "https://www.openstreetmap.org/node/4289823790",
+   "categorias": [
+    "bank"
+   ],
+   "nombre": "BCI",
+   "marca": "BCI",
+   "comuna": "Temuco",
+   "lat": -38.739786,
+   "lon": -72.589189,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/11489411893",
+   "url": "https://www.openstreetmap.org/node/11489411893",
+   "categorias": [
+    "restaurant"
+   ],
+   "nombre": "Britea",
+   "marca": null,
+   "comuna": "Temuco",
+   "lat": -38.740815,
+   "lon": -72.59903,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/13905064589",
+   "url": "https://www.openstreetmap.org/node/13905064589",
+   "categorias": [
+    "restaurant"
+   ],
+   "nombre": "La Casera",
+   "marca": null,
+   "comuna": "Temuco",
+   "lat": -38.737201,
+   "lon": -72.590543,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/94050110",
+   "url": "https://www.openstreetmap.org/way/94050110",
+   "categorias": [
+    "mall"
+   ],
+   "nombre": "Mall Mirage",
+   "marca": null,
+   "comuna": "Temuco",
+   "lat": -38.732056,
+   "lon": -72.615262,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/888018650",
+   "url": "https://www.openstreetmap.org/node/888018650",
+   "categorias": [
+    "hotel"
+   ],
+   "nombre": "Hotel Don Eduardo",
+   "marca": null,
+   "comuna": "Temuco",
+   "lat": -38.741241,
+   "lon": -72.59177,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "limited",
+     "estado": "parcial"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/5739486164",
+   "url": "https://www.openstreetmap.org/node/5739486164",
+   "categorias": [
+    "restaurant",
+    "hotel"
+   ],
+   "nombre": "Hotel Nicolas",
+   "marca": null,
+   "comuna": "Temuco",
+   "lat": -38.738226,
+   "lon": -72.586406,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/10896607279",
+   "url": "https://www.openstreetmap.org/node/10896607279",
+   "categorias": [
+    "fuel"
+   ],
+   "nombre": "Shell Altos del Maipo",
+   "marca": "Shell",
+   "comuna": "Temuco",
+   "lat": -38.75678,
+   "lon": -72.661969,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/197076009",
+   "url": "https://www.openstreetmap.org/way/197076009",
+   "categorias": [
+    "clinic"
+   ],
+   "nombre": "Mutual de Seguridad Temuco",
+   "marca": null,
+   "comuna": "Temuco",
+   "lat": -38.737489,
+   "lon": -72.610206,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "limited",
+     "estado": "parcial"
+    },
+    "bano_accesible": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/13945985063",
+   "url": "https://www.openstreetmap.org/node/13945985063",
+   "categorias": [
+    "clinic"
+   ],
+   "nombre": "Centro Médico del Trabajador",
+   "marca": null,
+   "comuna": "Temuco",
+   "lat": -38.735349,
+   "lon": -72.587158,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/135537759",
+   "url": "https://www.openstreetmap.org/way/135537759",
+   "categorias": [
+    "hospital"
+   ],
+   "nombre": "Clínica Alemana de Temuco",
+   "marca": null,
+   "comuna": "Temuco",
+   "lat": -38.736736,
+   "lon": -72.610374,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/8546386650",
+   "url": "https://www.openstreetmap.org/node/8546386650",
+   "categorias": [
+    "hospital"
+   ],
+   "nombre": "Clínica OB de Temuco",
+   "marca": null,
+   "comuna": "Temuco",
+   "lat": -38.740262,
+   "lon": -72.59118,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/276781243",
+   "url": "https://www.openstreetmap.org/way/276781243",
+   "categorias": [
+    "parking"
+   ],
+   "nombre": "Universidad de La Frontera",
+   "marca": null,
+   "comuna": "Temuco",
+   "lat": -38.747191,
+   "lon": -72.616918,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "limited",
+     "estado": "parcial"
+    },
+    "bano_accesible": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/683024429",
+   "url": "https://www.openstreetmap.org/way/683024429",
+   "categorias": [
+    "parking"
+   ],
+   "nombre": "Líder",
+   "marca": null,
+   "comuna": "Temuco",
+   "lat": -38.734874,
+   "lon": -72.640757,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/111473531",
+   "url": "https://www.openstreetmap.org/way/111473531",
+   "categorias": [
+    "supermarket"
+   ],
+   "nombre": "Unimarc",
+   "marca": "Unimarc",
+   "comuna": "Antofagasta",
+   "lat": -23.652445,
+   "lon": -70.39687,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/183374108",
+   "url": "https://www.openstreetmap.org/way/183374108",
+   "categorias": [
+    "supermarket"
+   ],
+   "nombre": "Unimarc",
+   "marca": "Unimarc",
+   "comuna": "Antofagasta",
+   "lat": -23.675533,
+   "lon": -70.403923,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/1925695212",
+   "url": "https://www.openstreetmap.org/node/1925695212",
+   "categorias": [
+    "pharmacy"
+   ],
+   "nombre": "Super Farma",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.652154,
+   "lon": -70.399239,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "limited",
+     "estado": "parcial"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/10687179238",
+   "url": "https://www.openstreetmap.org/node/10687179238",
+   "categorias": [
+    "pharmacy"
+   ],
+   "nombre": "Cruz Verde",
+   "marca": "Cruz Verde",
+   "comuna": "Antofagasta",
+   "lat": -23.654197,
+   "lon": -70.401635,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/180999789",
+   "url": "https://www.openstreetmap.org/way/180999789",
+   "categorias": [
+    "bank"
+   ],
+   "nombre": "BCI",
+   "marca": "BCI",
+   "comuna": "Antofagasta",
+   "lat": -23.645598,
+   "lon": -70.39823,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/192662333",
+   "url": "https://www.openstreetmap.org/way/192662333",
+   "categorias": [
+    "bank"
+   ],
+   "nombre": "Scotiabank",
+   "marca": "Scotiabank",
+   "comuna": "Antofagasta",
+   "lat": -23.646712,
+   "lon": -70.397127,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/10117654167",
+   "url": "https://www.openstreetmap.org/node/10117654167",
+   "categorias": [
+    "restaurant"
+   ],
+   "nombre": "Bendito Roll",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.659957,
+   "lon": -70.402632,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/4408645591",
+   "url": "https://www.openstreetmap.org/node/4408645591",
+   "categorias": [
+    "restaurant"
+   ],
+   "nombre": "La Romana",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.792146,
+   "lon": -70.315883,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/145484101",
+   "url": "https://www.openstreetmap.org/way/145484101",
+   "categorias": [
+    "mall"
+   ],
+   "nombre": "Mall Plaza Antofagasta",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.646433,
+   "lon": -70.403009,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/903871099",
+   "url": "https://www.openstreetmap.org/way/903871099",
+   "categorias": [
+    "mall"
+   ],
+   "nombre": "Mall Paseo La Portada",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.565709,
+   "lon": -70.390027,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/10210199487",
+   "url": "https://www.openstreetmap.org/node/10210199487",
+   "categorias": [
+    "hotel"
+   ],
+   "nombre": "Hotel Alterra",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.654221,
+   "lon": -70.399162,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/6509986087",
+   "url": "https://www.openstreetmap.org/node/6509986087",
+   "categorias": [
+    "hotel"
+   ],
+   "nombre": "Hostal Verona",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.649846,
+   "lon": -70.394324,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/4170958063",
+   "url": "https://www.openstreetmap.org/node/4170958063",
+   "categorias": [
+    "fuel"
+   ],
+   "nombre": "Aramco",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.782566,
+   "lon": -70.316794,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/305206593",
+   "url": "https://www.openstreetmap.org/way/305206593",
+   "categorias": [
+    "clinic"
+   ],
+   "nombre": "Centro de Rehabilitación Teletón",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.677293,
+   "lon": -70.409453,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/1102472781",
+   "url": "https://www.openstreetmap.org/way/1102472781",
+   "categorias": [
+    "clinic"
+   ],
+   "nombre": "Clínica San Gabriel",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.660473,
+   "lon": -70.396774,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/234844823",
+   "url": "https://www.openstreetmap.org/way/234844823",
+   "categorias": [
+    "hospital"
+   ],
+   "nombre": "Hospital Regional de Antofagasta",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.616768,
+   "lon": -70.386789,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/1063948769",
+   "url": "https://www.openstreetmap.org/way/1063948769",
+   "categorias": [
+    "hospital"
+   ],
+   "nombre": "Clínica Oftalmologica Mas Vision",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.655481,
+   "lon": -70.401952,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/180399895",
+   "url": "https://www.openstreetmap.org/way/180399895",
+   "categorias": [
+    "parking"
+   ],
+   "nombre": null,
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.511863,
+   "lon": -70.533968,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "way/184313273",
+   "url": "https://www.openstreetmap.org/way/184313273",
+   "categorias": [
+    "parking"
+   ],
+   "nombre": "Terminal de Buses de Antofagasta",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.617858,
+   "lon": -70.388929,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/1892523392",
+   "url": "https://www.openstreetmap.org/node/1892523392",
+   "categorias": [
+    "entrance"
+   ],
+   "nombre": null,
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.682585,
+   "lon": -70.410555,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/3150042371",
+   "url": "https://www.openstreetmap.org/node/3150042371",
+   "categorias": [
+    "entrance"
+   ],
+   "nombre": "Acceso Piso 2",
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.680724,
+   "lon": -70.40982,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "yes",
+     "estado": "presente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/3150629055",
+   "url": "https://www.openstreetmap.org/node/3150629055",
+   "categorias": [
+    "entrance"
+   ],
+   "nombre": null,
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.682404,
+   "lon": -70.410475,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/3150629058",
+   "url": "https://www.openstreetmap.org/node/3150629058",
+   "categorias": [
+    "entrance"
+   ],
+   "nombre": null,
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.682612,
+   "lon": -70.410655,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  },
+  {
+   "fuente": "OpenStreetMap",
+   "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+   "osm_id": "node/3150629059",
+   "url": "https://www.openstreetmap.org/node/3150629059",
+   "categorias": [
+    "entrance"
+   ],
+   "nombre": null,
+   "marca": null,
+   "comuna": "Antofagasta",
+   "lat": -23.682516,
+   "lon": -70.410843,
+   "accesibilidad_declarada_osm": {
+    "acceso_silla_ruedas": {
+     "valor_osm": "no",
+     "estado": "ausente"
+    },
+    "bano_accesible": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "estacionamientos_discapacidad": null,
+    "bucle_magnetico": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "pavimento_tactil": {
+     "valor_osm": null,
+     "estado": "desconocido"
+    },
+    "descripcion": null
+   },
+   "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+  }
+ ],
+ "muestra_cruce_minsal_osm_con_wheelchair": [
+  {
+   "minsal": {
+    "local_id": "1884",
+    "local_nombre": "DEL DR. SIMI ",
+    "comuna_nombre": "SANTIAGO",
+    "local_direccion": "LIBERTADOR BERNARDO O'HIGGINS 1396, LOCAL 1",
+    "local_lat": "-33.445318",
+    "local_lng": "-70.655397",
+    "funcionamiento_hora_apertura": "09:00:00",
+    "funcionamiento_hora_cierre": "16:00:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/999676113",
+    "url": "https://www.openstreetmap.org/node/999676113",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "Farmacias del Dr. Simi",
+    "marca": "Farmacias del Dr. Simi",
+    "comuna": "Santiago",
+    "lat": -33.445421,
+    "lon": -70.655215,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "yes",
+      "estado": "presente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 20.4
+  },
+  {
+   "minsal": {
+    "local_id": "4270",
+    "local_nombre": "FARMAMáS",
+    "comuna_nombre": "SANTIAGO",
+    "local_direccion": "LORD COCHRANE 36, LOCAL 6",
+    "local_lat": "-33.4458217",
+    "local_lng": "-70.65528919999997",
+    "funcionamiento_hora_apertura": "10:00:00",
+    "funcionamiento_hora_cierre": "14:00:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/999676113",
+    "url": "https://www.openstreetmap.org/node/999676113",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "Farmacias del Dr. Simi",
+    "marca": "Farmacias del Dr. Simi",
+    "comuna": "Santiago",
+    "lat": -33.445421,
+    "lon": -70.655215,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "yes",
+      "estado": "presente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 45.1
+  },
+  {
+   "minsal": {
+    "local_id": "1442",
+    "local_nombre": "AHUMADA",
+    "comuna_nombre": "PROVIDENCIA",
+    "local_direccion": "LA CONCEPCION 135",
+    "local_lat": "-33.424529",
+    "local_lng": "-70.615893",
+    "funcionamiento_hora_apertura": "08:30:00",
+    "funcionamiento_hora_cierre": "16:00:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/4447870023",
+    "url": "https://www.openstreetmap.org/node/4447870023",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "Farmacias Ahumada",
+    "marca": "Farmacias Ahumada",
+    "comuna": "Providencia",
+    "lat": -33.424395,
+    "lon": -70.61582,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "yes",
+      "estado": "presente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 16.4
+  },
+  {
+   "minsal": {
+    "local_id": "1467",
+    "local_nombre": "CRUZ VERDE",
+    "comuna_nombre": "PROVIDENCIA",
+    "local_direccion": "SANTA BEATRIZ 22",
+    "local_lat": "-33.427531",
+    "local_lng": "-70.617328",
+    "funcionamiento_hora_apertura": "09:30:00",
+    "funcionamiento_hora_cierre": "20:00:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/572686001",
+    "url": "https://www.openstreetmap.org/node/572686001",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "Cruz Verde",
+    "marca": "Cruz Verde",
+    "comuna": "Providencia",
+    "lat": -33.427466,
+    "lon": -70.617457,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "no",
+      "estado": "ausente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 14.0
+  },
+  {
+   "minsal": {
+    "local_id": "1485",
+    "local_nombre": "LIDO",
+    "comuna_nombre": "PROVIDENCIA",
+    "local_direccion": "ELIODORO YAÑEZ 2865",
+    "local_lat": "-33.42803",
+    "local_lng": "-70.593875",
+    "funcionamiento_hora_apertura": "08:30:00",
+    "funcionamiento_hora_cierre": "21:30:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/394952102",
+    "url": "https://www.openstreetmap.org/node/394952102",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "Farmacia Lido",
+    "marca": null,
+    "comuna": "Providencia",
+    "lat": -33.428151,
+    "lon": -70.593769,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "no",
+      "estado": "ausente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 16.7
+  },
+  {
+   "minsal": {
+    "local_id": "1498",
+    "local_nombre": "SALCOBRAND",
+    "comuna_nombre": "PROVIDENCIA",
+    "local_direccion": "AVENIDA PROVIDENCIA 1364",
+    "local_lat": "-33.428348",
+    "local_lng": "-70.619257",
+    "funcionamiento_hora_apertura": "09:00:00",
+    "funcionamiento_hora_cierre": "16:00:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/867952102",
+    "url": "https://www.openstreetmap.org/node/867952102",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "SalcoBrand",
+    "marca": "SalcoBrand",
+    "comuna": "Providencia",
+    "lat": -33.428256,
+    "lon": -70.619461,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "yes",
+      "estado": "presente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 21.5
+  },
+  {
+   "minsal": {
+    "local_id": "4816",
+    "local_nombre": "CRUZ VERDE",
+    "comuna_nombre": "PROVIDENCIA",
+    "local_direccion": "AVENIDA PROVIDENCIA 2120",
+    "local_lat": "-33.4226275",
+    "local_lng": "-70.6111186",
+    "funcionamiento_hora_apertura": "10:00:00",
+    "funcionamiento_hora_cierre": "20:30:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/577449523",
+    "url": "https://www.openstreetmap.org/node/577449523",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "SalcoBrand",
+    "marca": "SalcoBrand",
+    "comuna": "Providencia",
+    "lat": -33.422461,
+    "lon": -70.611225,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "yes",
+      "estado": "presente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 21.0
+  },
+  {
+   "minsal": {
+    "local_id": "6460",
+    "local_nombre": "LA REBAJA",
+    "comuna_nombre": "PROVIDENCIA",
+    "local_direccion": "AVENIDA PROVIDENCIA N° 2153",
+    "local_lat": "-33.421265",
+    "local_lng": "-70.609068",
+    "funcionamiento_hora_apertura": "09:00:00",
+    "funcionamiento_hora_cierre": "21:00:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/4424358678",
+    "url": "https://www.openstreetmap.org/node/4424358678",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "Farmacias Knop",
+    "marca": null,
+    "comuna": "Providencia",
+    "lat": -33.421118,
+    "lon": -70.609093,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "yes",
+      "estado": "presente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 16.5
+  },
+  {
+   "minsal": {
+    "local_id": "6704",
+    "local_nombre": "SALCOBRAND",
+    "comuna_nombre": "PROVIDENCIA",
+    "local_direccion": "AVENIDA PROVIDENCIA 2128, LOCAL 3 Y 2132, LOCAL 2",
+    "local_lat": "-33.42220",
+    "local_lng": "-70.61111",
+    "funcionamiento_hora_apertura": "10:00:00",
+    "funcionamiento_hora_cierre": "19:00:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/577449523",
+    "url": "https://www.openstreetmap.org/node/577449523",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "SalcoBrand",
+    "marca": "SalcoBrand",
+    "comuna": "Providencia",
+    "lat": -33.422461,
+    "lon": -70.611225,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "yes",
+      "estado": "presente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 30.9
+  },
+  {
+   "minsal": {
+    "local_id": "7099",
+    "local_nombre": "KNOP",
+    "comuna_nombre": "PROVIDENCIA",
+    "local_direccion": "PROVIDENCIA 2031",
+    "local_lat": "-33.42125380361528,",
+    "local_lng": "-70.60902993558224",
+    "funcionamiento_hora_apertura": "00:00:00",
+    "funcionamiento_hora_cierre": "00:00:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/4424358678",
+    "url": "https://www.openstreetmap.org/node/4424358678",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "Farmacias Knop",
+    "marca": null,
+    "comuna": "Providencia",
+    "lat": -33.421118,
+    "lon": -70.609093,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "yes",
+      "estado": "presente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 16.2
+  },
+  {
+   "minsal": {
+    "local_id": "7108",
+    "local_nombre": "KNOP",
+    "comuna_nombre": "PROVIDENCIA",
+    "local_direccion": "PROVIDENCIA 1333",
+    "local_lat": "-33.428383301142055",
+    "local_lng": "-70.61958843558223",
+    "funcionamiento_hora_apertura": "09:30:00",
+    "funcionamiento_hora_cierre": "14:00:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/867952102",
+    "url": "https://www.openstreetmap.org/node/867952102",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "SalcoBrand",
+    "marca": "SalcoBrand",
+    "comuna": "Providencia",
+    "lat": -33.428256,
+    "lon": -70.619461,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "yes",
+      "estado": "presente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 18.4
+  },
+  {
+   "minsal": {
+    "local_id": "7122",
+    "local_nombre": "KNOP",
+    "comuna_nombre": "PROVIDENCIA",
+    "local_direccion": "PROVIDENCIA 2242",
+    "local_lat": "-33.421207496424906",
+    "local_lng": "-70.60904097791041",
+    "funcionamiento_hora_apertura": "10:00:00",
+    "funcionamiento_hora_cierre": "15:00:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/4424358678",
+    "url": "https://www.openstreetmap.org/node/4424358678",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "Farmacias Knop",
+    "marca": null,
+    "comuna": "Providencia",
+    "lat": -33.421118,
+    "lon": -70.609093,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "yes",
+      "estado": "presente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 11.1
+  },
+  {
+   "minsal": {
+    "local_id": "1072",
+    "local_nombre": "SALCOBRAND",
+    "comuna_nombre": "LAS CONDES",
+    "local_direccion": "CRISTOBAL COLON 4317",
+    "local_lat": "-33.423788",
+    "local_lng": "-70.580627",
+    "funcionamiento_hora_apertura": "08:30:00",
+    "funcionamiento_hora_cierre": "22:00:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "way/448525708",
+    "url": "https://www.openstreetmap.org/way/448525708",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "SalcoBrand",
+    "marca": "SalcoBrand",
+    "comuna": "Las Condes",
+    "lat": -33.423932,
+    "lon": -70.580235,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "yes",
+      "estado": "presente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 39.7
+  },
+  {
+   "minsal": {
+    "local_id": "1106",
+    "local_nombre": "CRUZ VERDE",
+    "comuna_nombre": "LAS CONDES",
+    "local_direccion": "AV. APOQUINDO  4343",
+    "local_lat": "-33.414976",
+    "local_lng": "-70.585297",
+    "funcionamiento_hora_apertura": "10:00:00",
+    "funcionamiento_hora_cierre": "20:00:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/273501434",
+    "url": "https://www.openstreetmap.org/node/273501434",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "Cruz Verde",
+    "marca": "Cruz Verde",
+    "comuna": "Las Condes",
+    "lat": -33.415139,
+    "lon": -70.585027,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "yes",
+      "estado": "presente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 30.9
+  },
+  {
+   "minsal": {
+    "local_id": "1152",
+    "local_nombre": "SALCOBRAND",
+    "comuna_nombre": "LAS CONDES",
+    "local_direccion": "PATAGONIA 99",
+    "local_lat": "-33.409332",
+    "local_lng": "-70.544350",
+    "funcionamiento_hora_apertura": "08:30:00",
+    "funcionamiento_hora_cierre": "22:00:00"
+   },
+   "osm": {
+    "fuente": "OpenStreetMap",
+    "licencia": "ODbL 1.0 - (c) OpenStreetMap contributors",
+    "osm_id": "node/3155504500",
+    "url": "https://www.openstreetmap.org/node/3155504500",
+    "categorias": [
+     "pharmacy"
+    ],
+    "nombre": "SalcoBrand",
+    "marca": "SalcoBrand",
+    "comuna": "Las Condes",
+    "lat": -33.409465,
+    "lon": -70.544243,
+    "accesibilidad_declarada_osm": {
+     "acceso_silla_ruedas": {
+      "valor_osm": "yes",
+      "estado": "presente"
+     },
+     "bano_accesible": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "estacionamientos_discapacidad": null,
+     "bucle_magnetico": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "pavimento_tactil": {
+      "valor_osm": null,
+      "estado": "desconocido"
+     },
+     "descripcion": null
+    },
+    "tipo_evidencia": "declarada_colaborativa (no verificada en terreno; no equivale a cumplimiento normativo DS 50)"
+   },
+   "distancia_m": 17.8
+  }
+ ]
+}

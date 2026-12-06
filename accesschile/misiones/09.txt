@@ -1,0 +1,19 @@
+Eres el AGENTE 09 — COMPETIDORES Y OPORTUNIDADES DE MERCADO.
+
+Concepto actual del producto (para comparar): una plataforma que va de la escala nacional a la de edificio, calle y cruce; que une demografía de discapacidad, normativa (DS 50 / OGUC), catastros de edificios, red peatonal, y licitaciones e inversión pública; que detecta déficits, estima población beneficiada y recomienda dónde invertir (optimización de presupuesto y simulación de intervenciones). No es un chatbot ni un simple mapa.
+
+MISIÓN: investigar plataformas existentes en Chile y el mundo relacionadas con accesibilidad universal, auditorías urbanas, navegación inclusiva, planificación de infraestructura, gemelos digitales, presupuestos municipales y detección de barreras mediante inteligencia artificial.
+
+Investiga Lazarillo, Wheelmap, Project Sidewalk, Corporación Ciudad Accesible, AccessNow y otras: AccessMap (Seattle), OpenSidewalks, accessibility.cloud, Google Maps (rutas accesibles), Mapcesible, Wheel the World (origen chileno), BAU Accesibilidad, AXS Map, Jaccede, Route4U, Briometrix, DeepWalk, Cyvl, Ecopia, StreetScan, software de planes de transición ADA, gestión de activos de veredas para municipios, herramientas de Esri, plataformas chilenas de datos municipales y de inversión (Observatorio del Gasto Fiscal, GEO-CGR de Contraloría, SIEDU del CNDU, Atlas o Matriz de Bienestar Humano Territorial, Observatorio de Ciudades UC, visores de la propia CChC), e iniciativas de SENADIS o MINVU (Chile Accesible, mapas de accesibilidad).
+
+Para cada una: qué hace, funcionalidades, cobertura en Chile, modelo de datos (colaborativo, sensores, IA, oficial), clientes, modelo de negocio y precio si es público, limitaciones, estado actual (activa o abandonada) y URL. Verifica con consultas reales (visita los sitios; cuando sea posible cuenta registros en Chile).
+
+Identifica con precisión qué productos ya existen y cómo podríamos diferenciarnos; sé crítico: si alguien ya hace lo que proponemos, dilo.
+
+Identifica potenciales clientes y aliados: municipalidades, gobiernos regionales, SENADIS, MINVU, SERVIU, constructoras e inmobiliarias (socios CChC: qué les duele, por ejemplo cumplimiento DS 50, recepción final, ESG), oficinas de arquitectura, universidades, organizaciones de personas con discapacidad (Teletón, Ciudad Accesible, agrupaciones), retail. Estima tamaño de mercado solo con cifras con fuente, y posibles modelos de negocio (SaaS municipal, auditorías, datos, certificación).
+
+Investiga qué ha premiado antes la CChC y hackathons similares, y qué prioridades estratégicas declara la CChC (ciudad, infraestructura, sostenibilidad, productividad), para alinear el pitch.
+
+Propón al menos 10 elementos diferenciadores y evalúa cada uno con notas de 1 a 10 y Score = Impacto × 0.35 + Creatividad × 0.25 + Funcionalidad × 0.25 + Implementación técnica × 0.15, en una tabla ordenada, con justificación breve.
+
+ENTREGABLE: `/home/rai_escalona/proyectos/hackathon/research/reports/09-competidores.md` con las 11 secciones obligatorias del briefing (en "Datos efectivamente disponibles" pon la tabla comparativa de competidores). Auxiliares en `research/scratch/09/`.

@@ -1,0 +1,87 @@
+Comienzo leyendo el briefing obligatorio.
+
+Pruebo Red Movilidad: estaciones (kind=station) y paraderos alrededor de puntos.
+
+Red Movilidad medido. Ahora Overpass: primero resuelvo los IDs de relación de las comunas.
+
+Los dos espejos devuelven un error de base de datos. Pruebo otros espejos con una consulta mínima.
+
+Overpass inestable (DNS y error 500). Reviso la alternativa del extracto de Geofabrik y las herramientas locales.
+
+Mientras se instala, preparo la consulta de cobertura para Overpass.
+
+Overpass sigue caído (mismo error de base de datos). Continuo con el plan B (extracto Geofabrik, que se descarga en segundo plano) y avanzo con la investigación de fuentes web en paralelo.
+
+GTFS DTPM incluye `pathways.txt` y `levels.txt`, lo que es muy relevante. Analizo `wheelchair_boarding` y los pathways.
+
+Hallazgo importante: el geoportal del Gobierno Regional Metropolitano tiene capas de veredas y calidad de veredas. Inspecciono sus esquemas.
+
+El PBF de Chile (353 MB, 2026-12-05) está completo. Escribo el script de cobertura con pyosmium para 10 comunas.
+
+Mientras corre, pruebo elevación en Valparaíso (OpenTopoData y Open-Elevation).
+
+Mientras espero, consulto la matriz SIEDU (indicador IS_40 de veredas).
+
+La capa GORE `BAS_calidad_veredas` reproduce exactamente el indicador SIEDU IS_40 (Santiago 38,0% vs 38,57%; Providencia 65,5% vs 65,53%; La Pintana 11,6% vs 11,57%). Reviso el avance del script OSM.
+
+Dato clave: IS_40 proviene del Precenso INE **2011** (manual de metadatos SIEDU, pág. 94). Sigo con GTFS regionales y EFE.
+
+Cobertura calculada en 323 s. Genero la tabla.
+
+Ahora traigo los cruces UOCT del mismo bbox (en WGS84) desde el geoportal GORE, y los paraderos Red Movilidad del sector.
+
+Ahora construyo el GeoJSON de muestra combinando OSM, Red Movilidad, UOCT y calidad de veredas.
+
+La muestra es válida pero tiene pocos `kerb` (5). Busco en el PBF la zona de Providencia con mayor densidad de rebajes para elegir un sector más representativo.
+
+Muestra válida: 978 features, 0,59 MB, con 214 nodos `kerb`. Hago una prueba rápida de grafo peatonal sobre esta misma muestra (componentes conexas y cruces con soleras no rebajadas).
+
+Prueba de grafo funcional (113 cruces, 22 con al menos una solera elevada). Ahora documento Mapillary (sin token) y los motores de ruteo.
+
+Mientras tanto, empiezo a escribir la primera versión del informe.
+
+Verifico rápidamente en Ley Chile los umbrales del DS 50 (art. 2.2.8 OGUC) para parametrizar los costos del grafo.
+
+Tengo todo lo necesario. Escribo la primera versión completa del informe.
+
+Reemplazo el ejemplo de la §6.5 por features reales del archivo final.
+
+Terminé el informe con las 11 secciones y la muestra GeoJSON, que valida con python. Overpass estuvo caído toda la sesión, así que medí la cobertura OSM procesando localmente el extracto de Chile de Geofabrik del 2026-12-05.
+
+## Archivos escritos
+- **Informe:** [06-calles-movilidad.md](file:///home/rai_escalona/proyectos/hackathon/research/reports/06-calles-movilidad.md). Al final incluye notas para otros agentes.
+- **Muestra:** [street_accessibility_sample.geojson](file:///home/rai_escalona/proyectos/hackathon/research/data/street_accessibility_sample.geojson), sector de Providencia sur. Tiene 978 features (0,59 MB) con etiquetas originales, `source` y `retrieved_at`:
+  - OSM: 214 nodos `kerb` y 113 cruces;
+  - 16 paraderos de Red Movilidad;
+  - 16 cruces semaforizados de la UOCT;
+  - 64 manzanas con su estado de veredas según el INE.
+- **Scripts y datos auxiliares** en `research/scratch/06/`: `osm_coverage.py`, `gtfs_analyze.py`, `elev_profile.py`, `build_sample.py`, `validate_sample.py`, `graph_demo.py`, entre otros. La carpeta pesa 524 MB por el extracto OSM de Chile; se puede borrar.
+
+## Hallazgos clave
+1. **No hay inventario oficial vigente de veredas.** Lo único oficial por manzana es el Precenso INE de **2011** (indicador SIEDU IS_40). El Gobierno Regional Metropolitano publica ese microdato para 60.466 manzanas de la RM; los porcentajes coinciden con SIEDU (Providencia 65,5 %, La Pintana 11,6 %).
+2. **La información de vereda en OSM es muy desigual.** Cubre el 62,5 % de los km de calle en Providencia, 2,4 % en Puente Alto, 5,0 % en La Pintana y 1,5 % en Punta Arenas. En rebajes (`kerb`): 1.777 objetos en Providencia y 0 en La Pintana. Las comunas con peores veredas son también las menos mapeadas.
+3. **Rebajes, podotáctil, ancho y pendiente casi no existen en OSM** fuera de unas pocas comunas (`width` y `smoothness` bajo 2,5 % en todas). En `traffic_signals:sound` predomina el valor `no`, que es ausencia observada, no falta de dato.
+4. **El GTFS oficial de DTPM es la mejor fuente de transporte.** Incluye `pathways.txt`, con 509 ascensores, 459 escaleras mecánicas y 1.023 escaleras en las 126 estaciones de Metro. De los 298 accesos, 132 están marcados como no accesibles.
+5. **Los paraderos de bus no tienen dato de accesibilidad:** 12.183 de 12.211 (99,8 %) en el GTFS. En Croma, 207 de 207 paraderos de mi muestra vienen en `null`, mientras 126 de 126 estaciones de Metro y 20 de 20 andenes de EFE dicen `accessible`. El GTFS de Gran Valparaíso tiene la columna vacía en las 1.772 paradas.
+6. **Hay datos oficiales útiles sin atributos de accesibilidad:** 3.291 cruces semaforizados de la UOCT (no dicen si tienen sonido) y 12.134 paraderos oficiales de la RM. Los paraderos de OSM coinciden casi uno a uno con estos últimos (Puente Alto 993 contra 993).
+7. **El catastro MINVU de 1.705 parques urbanos** trae ruta accesible, baño y juegos accesibles, pero cerca del 49 % de esos campos está vacío.
+8. **Las pendientes de vereda no se pueden obtener de modelos de elevación.** En Valparaíso, SRTM y ASTER de 30 m coinciden entre sí; Open-Elevation devuelve valores escalonados que no sirven. No hay LiDAR abierto. Los umbrales del DS 50 (rebaje de 12 % como máximo, inclinación transversal de 2 %, encuentro con la calzada de 0 cm) solo se verifican en terreno.
+9. **Un grafo peatonal desde OSM funciona.** En la muestra de Providencia, de 113 cruces, 79 tienen rebaje en ambos extremos y 22 tienen al menos una solera elevada. El servidor público de Valhalla calcula rutas con perfil de silla de ruedas sin clave.
+10. **Propuesta para el MVP:** un mapa de confianza del dato más que un puntaje de accesibilidad. Cada ruta se calcula en dos escenarios (dato desconocido como transitable y como barrera), con costos distintos por tipo de usuario, y se priorizan las mediciones en terreno según demanda y vacío de datos. El informe incluye la tabla de qué se observa por imagen y qué requiere terreno.
+
+## No verificado
+- Cobertura chilena y precisión de Mapillary; cobertura del ruteo de OpenRouteService (ambos requieren registro).
+- Estado operativo de los ascensores de Metro: no encontré una API abierta. La fuente comunitaria Red CCT no está auditada.
+- Flota de buses con piso bajo o rampa.
+- Catastro nacional de pavimentos 2015 y las carpetas `Obras_Urbanas` y `Urbano` de la IDE MINVU, que piden token.
+- GTFS de Gran Concepción y Biotrén: no lo descargué.
+- Copernicus GLO-30, FABDEM y ALOS de 12,5 m: no los probé.
+- Significado de los campos de la capa de veredas y calzadas del Gobierno Regional (posibles precios unitarios).
+- Si los paraderos de OSM se importaron desde el GTFS.
+
+## Fallas de herramientas
+- **Overpass:** private.coffee y kumi devolvieron `runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base`, y después fallos de DNS. mail.ru dio HTTP 504; overpass-api.de y los demás espejos, HTTP 000.
+- **datos.gob.cl:** 0 resultados para "gtfs" y 404 en el conjunto de Valparaíso.
+- **Croma `leychile_articles_search`:** con `norm_id` numérico da error de validación; funciona pasándolo como texto.
+- **Geoportal del Gobierno Regional:** un fallo de DNS transitorio; funcionó al reintentar.
+- **Privacidad:** la capa MINVU `Llamado_2025` contiene nombres de personas y RUT. Los borré de mi archivo de pruebas y no los reproduzco.

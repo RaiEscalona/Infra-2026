@@ -1,0 +1,148 @@
+Comienzo leyendo el briefing obligatorio.
+
+networkx 3.4.2 ya está disponible. Instalo OR-Tools y creo mi directorio de trabajo.
+
+Mientras se instala, verifico la literatura y la documentación de librerías.
+
+OR-Tools 9.15 instalado (nota: pip actualizó pandas 2.2.1→2.3.3 en `~/.local`; lo documentaré). Sigo verificando literatura y librerías.
+
+Hallazgo importante: Project Sidewalk tiene una instancia en Santiago. Pruebo su API pública.
+
+Hay dos despliegues chilenos (Santiago y Rancagua). Consulto sus estadísticas y endpoints.
+
+Datos reales chilenos: Rancagua 2.018 etiquetas (110 `NoCurbRamp`), Santiago 950. Pruebo los endpoints de clusters de etiquetas y AccessScore.
+
+Mientras responde, escribo la primera versión del informe en disco.
+
+Datos reales muy útiles: Rancagua tiene 6 regiones con `score` y `coverage` separados (p. ej., UV 3 con puntaje 0,5 pero cobertura 1%). Analizo los clusters (sin redistribuir IDs de usuario).
+
+Error del espejo private.coffee (`open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base`). Espero unos segundos y pruebo el espejo kumi.systems.
+
+kumi.systems falló (`curl exit 6`, no resuelve DNS). Uso la alternativa del briefing: API de OSM `map?bbox=` para un recorte pequeño.
+
+Otra vez `exit 6` (DNS). Compruebo si es un problema general de resolución.
+
+DNS responde ahora (fallo transitorio). Reintento la API de OSM.
+
+Recorte OSM real descargado (7,7 MB, 4.899 vías, 27.636 nodos). Mientras, busco referencias de costos unitarios chilenos para el catálogo de intervenciones.
+
+Datos OSM reales en el recorte de Rancagua: solo 8 nodos con `kerb` frente a 1.094 cruces. Verifico directamente el listado de precios unitarios SERVIU Valparaíso 2025.
+
+Sin `pdftotext` ni `pypdf`; uso `webfetch` para leer el PDF.
+
+La API de calles incluye `audit_count` y pendientes derivadas de DEM (`gedtm30`). Resumo.
+
+Escribo el núcleo del prototipo (`core.py`): evaluación de cobertura sin doble conteo, generación de "paquetes" de reparación por ruta, greedy, CP-SAT y líneas base.
+
+Ahora el experimento sintético (grilla), con óptimo exacto por flujo en CP-SAT para validar la aproximación por paquetes.
+
+Primer resultado funciona (8×8, B=10%): exacto 639,6; greedy por paquetes 604; azar 224. Mejoro la diversidad de rutas candidatas (por destino individual) antes de lanzar la serie completa.
+
+Mientras corre la serie sintética (10 semillas × 4 presupuestos), escribo el experimento semirreal de Rancagua.
+
+Simplifico una expresión enrevesada en el bloque de robustez.
+
+El `pkill` cortó también ese comando; hago las correcciones con el editor.
+
+Ambas corregidas. Relanzo la serie sintética 8×8 y, en paralelo, pruebo un primer paso del experimento de Rancagua.
+
+Detecto un sobreconteo de costo: varias etiquetas `NoSidewalk` en la misma arista cobraban la vereda completa varias veces. Lo corrijo (una vez por arista).
+
+Mientras corren ambos experimentos, investigo las fuentes para la proyección por envejecimiento.
+
+Verifico las cifras de prevalencia por edad en el documento de SENADIS y descargo las proyecciones comunales del INE.
+
+SENADIS verificado: 17,6% de adultos con discapacidad; por edad 9,9% (18-29), 11,7% (30-44), 17,5% (45-59), 32,6% (60+). Espero la descarga del INE.
+
+Descarga incompleta (6,1 de 11 MB, tiempo agotado). Reanudo con `-C -`.
+
+Ambos experimentos terminaron. Calculo el resumen agregado del sintético (razón respecto del óptimo exacto).
+
+"Recomendado" supera al "exacto" en promedio a B=5%, lo que no debería ocurrir. Investigo qué instancia lo provoca.
+
+Mientras corre, escribo el script de equidad (precio de la equidad y Gini entre unidades vecinales) y de explicación por intervención (contribución marginal "dejar-uno-fuera").
+
+Rancagua estable tras el cambio. Ejecuto el script de equidad y explicación.
+
+Resultados de equidad y explicación obtenidos. Reviso el avance de las series sintéticas.
+
+Mientras termina la descarga del INE, verifico las referencias restantes que citaré.
+
+La descarga avanza lentamente. Comienzo a redactar el informe completo con los resultados ya obtenidos; completaré las cifras pendientes al final.
+
+La serie 8×8 terminó. Por prudencia elimino los identificadores seudónimos de usuarios (`users`) del archivo de clusters guardado (no se usan) y resumo.
+
+Verifico las dos referencias que faltan (TOPSIS e igraph) y reviso los procesos en segundo plano.
+
+Corrijo tres imprecisiones que detecté al releer (escala de comparación de tiempos, conteo de `sidewalk*` y tamaño del recorte) y reviso los procesos pendientes.
+
+La descarga del INE terminó con 11.057.485 B, el mismo tamaño que registra Observatorio Público. Verifico la huella y extraigo la proyección de Rancagua.
+
+La huella SHA-256 coincide con la publicada por Observatorio Público (`de4ed952…`). Calculo la proyección de Rancagua y de todas las comunas (prevalencia ENDIDE por edad, constante).
+
+Validación cruzada: la prevalencia adulta implícita nacional para 2024 (17,9%) es coherente con el 17,6% de ENDIDE 2022. Reviso las series 10×10 y 20×20.
+
+Mientras terminan, incorporo al informe la proyección INE/ENDIDE y los resultados del greedy ingenuo en Rancagua.
+
+Suavizo una afirmación demasiado fuerte sobre la causa de la diferencia 17,9% frente a 17,6%.
+
+La serie 10×10 terminó. La resumo mientras corre la de 20×20.
+
+En 10×10, el exacto alcanzó el límite de 60 s en 7 de 24 instancias (solo FEASIBLE). En esos casos la comparación válida es contra la **cota superior** de CP-SAT. La calculo.
+
+Ahora reemplazo el marcador con los resultados 10×10 y 20×20, agrego el dato de $50 M del greedy ingenuo y dejo un README en scratch.
+
+Agrego las corridas 10×10 y 20×20 a §5 y al resumen ejecutivo, y reviso el informe completo.
+
+Detecto un error en §6.5: usé los `region_id` como si fueran nombres de UV. Corrijo con la correspondencia real de la API (2 = La Leonera, 3 = UV 3, 7 = UV 42, 8 = UV 2, 10 = UV 8, 27 = UV 37).
+
+Elimino un número ilustrativo inventado del ejemplo de la tabla de etiquetas y agrego la advertencia de demanda sintética al discurso para el jurado.
+
+Terminé el informe con las 11 secciones y el prototipo, que corrí en grillas sintéticas y en un caso semirreal de Rancagua. En Rancagua la red, las barreras y los costos son reales, pero **la población es sintética**: ninguna cifra de "personas beneficiadas" describe a la población real.
+
+**Archivos escritos**
+- `research/reports/11-optimizacion.md`
+- `research/scratch/11/` con `README.md`, el núcleo `core.py`, los scripts de cada experimento, los resultados (CSV y logs) y las muestras descargadas (OSM, Project Sidewalk, SERVIU, INE).
+
+**Hallazgos clave**
+1. **Hay barreras peatonales observadas en Chile con API abierta.** Project Sidewalk, de la Universidad de Washington, tiene despliegues en Santiago y en Rancagua. Rancagua tiene 1.440 puntos etiquetados (80 sin rebaje, 62 sin vereda) en 16,75 km auditados. Santiago tiene 950 etiquetas en 11,5 km.
+2. **OpenStreetMap casi no trae datos de accesibilidad.** En el centro de Rancagua hay 8 nodos con etiqueta de rebaje frente a 1.094 cruces.
+3. **El greedy clásico pierde su garantía en una red real.** Su garantía supone que cada ruta se desbloquea con una sola obra. En Rancagua una ruta llegó a necesitar 12 obras a la vez.
+4. **Diseñé un algoritmo mínimo para resolverlo.** Cada ruta candidata se convierte en un "paquete" de obras necesarias. Sobre esos paquetes se corre un greedy y luego OR-Tools CP-SAT, y el mejor plan se reevalúa en el grafo real. Cada persona cuenta una sola vez por servicio.
+5. **El algoritmo queda muy cerca del óptimo en las grillas sintéticas.** Lo comparé con un óptimo exacto calculado aparte:
+
+   | Grilla | Recomendado | Más barato primero | Al azar |
+   |---|---|---|---|
+   | 8×8 (40 instancias) | 98,9% | 68,8% | 43,0% |
+   | 10×10 (17 con óptimo probado) | 99,2% | 66,9% | 33,2% |
+   | 20×20 (sin exacto; frente al mejor plan) | — | 58,9% | 28,9% |
+
+   La ventaja de optimizar crece con el tamaño de la red.
+6. **En Rancagua, con $10 M, el plan optimizado conecta mucha más demanda que las reglas simples.**
+   - 332,7 unidades de demanda, frente a 71,0 de "más barato primero", 42,4 de media al azar y 0 de "peor severidad primero".
+   - El greedy toma 0,02 s y CP-SAT 0,06 s.
+7. **La incertidumbre pesa más que el algoritmo.** El 90,5% de los tramos no está auditado. Si se bloquean con la tasa observada (25,6%), la ganancia del plan de $25 M baja de 523 a 360 de media (P5-P95 entre 266 y 505). Por eso propongo dos listas separadas: "invertir aquí" y "auditar aquí".
+8. **La equidad sale barata en este caso.** Exigir a cada unidad vecinal el 70% de su ganancia potencial cuesta 2,2% de eficiencia y baja el Gini entre zonas a 0,25 (la línea base es 0,34). Los mínimos altos resultan infactibles, así que deben ser restricciones blandas.
+9. **El índice de déficit no castiga la falta de datos.** Se publica como tres cifras: puntaje en intervalo, cobertura de información y confianza. Project Sidewalk ya separa puntaje y cobertura, y Rancagua muestra por qué: la UV 3 tiene puntaje 0,50 con cobertura de 1%.
+10. **Costos y envejecimiento tienen fuente oficial.**
+    - El SERVIU Valparaíso 2025 fija $349.202 por rebaje con baldosa táctil y $38.993/m² por rehacer acera.
+    - Cruzando INE con la prevalencia de ENDIDE por edad, los adultos con discapacidad esperados en Rancagua suben 20,7% entre 2024 y 2035; en Chile, 17,2%.
+
+**Lo no verificado**
+- La población real por manzana: corresponde al agente 02.
+- La prevalencia de ENDIDE regional por edad: solo verifiqué la nacional.
+- Todas las reglas de bloqueo y los umbrales de distancia (400, 800 y 1.500 m).
+- El costo de retirar obstáculos ($500.000, sin fuente) y las cantidades por obra.
+- Que los precios de Valparaíso sirvan para Rancagua.
+- Dos fuentes de costos que solo vi en el buscador: el listado de Obras Nuevas del SERVIU y el itemizado de Cerrillos.
+- La rampa de $500.000 de Marchigüe, que viene de un sitio no oficial.
+- El preprint de 2026 con la garantía exacta de 0,429 del greedy, que aún no tiene revisión de pares.
+
+**Fallas de herramientas**
+- **Espejos de Overpass:** el de private.coffee devolvió un error de base de datos y el de kumi.systems no resolvió el nombre. Usé la API de OSM, que también tuvo un fallo de DNS pasajero antes de responder.
+- **PDF del SERVIU:** la descarga directa dio HTTP 403 y no había `pdftotext` ni `pypdf`; lo leí con Croma `extract_markdown`.
+- **Proyecciones del INE:** la descarga se cortó a la mitad y la reanudé. La huella SHA-256 coincide con la publicada.
+- **Errores míos corregidos durante la prueba:**
+  - El óptimo exacto redondeaba largos y costos, y salía por debajo de un heurístico.
+  - Varias etiquetas de vereda faltante en un mismo tramo cobraban la obra varias veces.
+- **Efecto colateral en tu entorno:** al instalar OR-Tools, pip actualizó pandas de 2.2.1 a 2.3.3 en `~/.local`. Conviene usar un entorno virtual al construir.

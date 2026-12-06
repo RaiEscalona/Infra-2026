@@ -1,0 +1,103 @@
+Comienzo leyendo el briefing obligatorio.
+
+Comienzo con el DS 50 (norm_id 1088117) en Croma y, en paralelo, intento la Ley 20.422 en BCN directo.
+
+Guardo el texto completo del DS 50 en scratch y lo extraigo a texto plano.
+
+El endpoint XML de BCN funciona con User-Agent de navegador. Descargo los textos vigentes de Ley 20.422, LGUC y OGUC, y resumo las búsquedas de Croma.
+
+Hallazgos relevantes en Croma: Decreto 29 (2026), Decreto 22 (2024), Ley 21.763 (2025), Ley 21.702, Ley 21.768. Primero convierto los XML a texto y reintento la OGUC.
+
+OGUC vigente descargada (versión 2026-10-02). La convierto y busco los artículos clave.
+
+El art. 2.2.8 vigente fue reemplazado el 2023-05-15 y contiene tablas que mi parser no captura. Reviso el XML crudo.
+
+Las tablas del art. 2.2.8 vienen como imágenes JPEG embebidas en el XML. Escribo un extractor que guarde texto e imágenes de los artículos clave.
+
+Ahora 2.4.2 (estacionamientos), 4.1.11 (ascensores), y los artículos transitorios de la OGUC.
+
+Identifico qué decretos modificaron la OGUC en materia de accesibilidad (2023-2026).
+
+Decreto 30/2023 MINVU (norm_id 1192183) es la actualización de accesibilidad en espacios públicos. Lo leo en Croma, junto con la Ley 21.763.
+
+Lanzo en paralelo consultas sobre: la ley que modificó el art. 28 en enero de 2025, el reglamento de transporte (DS 142), accesibilidad web, y dictámenes de Contraloría.
+
+Dictamen E10529N25 (2025) es clave: dice que el cumplimiento de accesibilidad no es requisito del permiso ni de la recepción. Leo ese y el 036415N16.
+
+Guardo una primera versión del informe con lo verificado hasta ahora, y luego sigo ampliando.
+
+Ahora jurisprudencia: Corte Suprema y Cortes de Apelaciones sobre art. 57 Ley 20.422 y accesibilidad.
+
+Ahora transporte (DS 142?), accesibilidad digital y normas técnicas NCh vía búsqueda web.
+
+El endpoint XML de BCN empezó a devolver 401 "Not Allowed" (posible límite de tasa); uso el endpoint JSON alternativo que sí responde.
+
+Detecto que mi primer parser cortaba el texto en la primera imagen embebida; corrijo el conversor y regenero el texto completo de la OGUC.
+
+Verifico dos textos vigentes más antes de redactar (tabla de 4.7.3 y art. 4.9.14 sobre hoteles).
+
+Tengo el material necesario. Escribo primero el archivo auxiliar de reglas en JSON (legible por máquina) en scratch.
+
+Escribo ahora el cuerpo completo del informe (con marcadores donde se insertarán la tabla y el JSON generados desde el archivo de reglas).
+
+Relleno las fechas de versión que dejé como "—" (las tengo de la extracción) y ajusto dos citas antes de ensamblar.
+
+Ensamblo el informe final insertando la tabla y el JSON desde los archivos fuente, y valido que el JSON embebido sea parseable.
+
+Elimino tres archivos vacíos o de error que generé yo mismo en los primeros intentos fallidos de curl.
+
+El informe de normativa está terminado, con las 11 secciones del briefing en orden. La matriz tiene 54 reglas, cada una con su artículo exacto y la fecha de vigencia del texto que cité. 11 se pueden evaluar automáticamente, 27 en parte y 16 solo con inspección profesional.
+
+**Archivos escritos**
+- `research/reports/01-normativa.md` (informe; el JSON de las 54 reglas va en el Anexo A y se valida al parsearlo).
+- En `research/scratch/01/`:
+  - `reglas_accesibilidad.json` y `tabla_reglas.md`: la matriz de reglas.
+  - `registro_pruebas.md`: cada consulta con su fecha y resultado.
+  - Textos vigentes descargados de BCN: Ley 20.422, OGUC, LGUC, DS 142, DS 1/2015 y Ley de Tránsito.
+  - `arts/`: artículos de la OGUC, incluida la tabla del art. 2.2.8, que venía como imagen.
+  - `dictamenes/` y `juris/`: dictámenes y fallos leídos.
+  - Scripts para descargar y convertir textos de BCN.
+
+**Hallazgos clave**
+1. **No hay leyes regionales de accesibilidad.** Las exigencias técnicas están en la OGUC, que desarrolla la Ley 20.422 y rige igual en las 16 regiones. Las ordenanzas comunales solo complementan: la de Maipú es más exigente en estacionamientos y la de La Reina está desactualizada. Si chocan, manda la OGUC.
+2. **Las reglas de veredas y espacio público vigentes no son las del DS 50.** El art. 2.2.8 lo reemplazó el DS 30/2023 (Diario Oficial del 15-05-2023):
+   - la ruta accesible dentro de plazas y parques sube a 2,00 m;
+   - el pavimento podotáctil solo es obligatorio en veredas de 6 m o más y en circulaciones interiores de 4 m o más;
+   - los parques urbanos de 2 ha o más deben tener baños accesibles desde el 15-05-2025.
+
+   La copia del DS 50 en Croma es el texto de 2016; no sirve para estos umbrales.
+3. **Los plazos de adecuación vencieron y no encontré prórroga.**
+   - Edificios existentes de uso público o que atienden público: 04-03-2019.
+   - Transporte, vías, plazas y parques administrados por el Estado o los municipios: 10-02-2018.
+4. **La fiscalización depende de la denuncia, no del permiso.**
+   - La Ley 21.718 (vigente desde enero de 2025) quitó la revisión de accesibilidad al otorgar el permiso y en la recepción.
+   - La Contraloría (dictámenes E10529N25 de 2025 y D418N26 de septiembre de 2026) dice que la accesibilidad no es requisito ni del permiso ni de la recepción: la Dirección de Obras solo puede denunciar al Juzgado de Policía Local.
+   - Cualquier persona puede denunciar; la multa va de 10 a 120 UTM, se duplica si hay reincidencia y puede llegar a la clausura.
+   - SENADIS puede denunciar, pero no fiscaliza.
+5. **Los juzgados sí ordenan obras.** La Corte de Apelaciones de Copiapó (rol 55-2023) confirmó una multa de 15 UTM y daño moral contra una municipalidad. Además le ordenó ejecutar obras de accesibilidad con calendario e informes de avance.
+6. **La aplicabilidad a edificios se puede calcular.**
+   - "Edificio de uso público" es el de equipamiento con capacidad para más de 100 personas, estimable con la tabla de m² por persona de la OGUC.
+   - "Presta servicio a la comunidad" equivale a "atiende público", según la circular DDU 351 de MINVU.
+   - El régimen aplicable cambia según la fecha de construcción y permiso: antes de 1994, entre 1994 y 2016, o desde 2016.
+7. **Transporte y web.**
+   - El reglamento de transporte (DS 142) exige 10% de asientos preferentes y espacios de 900 × 1.400 mm para silla de ruedas.
+   - El DS 1/2015 obliga a los sitios del Estado a seguir estándares W3C, pero no fija versión ni nivel de WCAG.
+8. **La norma técnica es casi solo física y visual.** En la OGUC vigente no aparecen "lengua de señas", "cognitivo" ni "bucle magnético". Lo auditivo y cognitivo existe como derecho, sin estándares medibles.
+
+**Lo que no verifiqué**
+- Normas técnicas y manuales: NCh 3180, NCh 440 y UNE EN 81 (las primeras son de pago en el INN); el Manual de Señalización de Tránsito; la resolución del MTT con el calendario de buses accesibles; las circulares DDU 395 y 402; el art. 21 de la Ley 19.284.
+- Trámite legislativo: en qué estado están los más de 30 proyectos de ley que modifican la Ley 20.422, entre ellos el boletín 12283-31 sobre plazos.
+- Lecturas incompletas:
+  - el monto de la multa en el fallo de Coyhaique (rol 29-2020);
+  - el texto completo de los PDF de ordenanzas de Maipú y San Bernardo, que conozco solo por extractos;
+  - si existe una circular DDU que instruya el DS 30/2023 (no aparece en el índice de accesibilidad de MINVU).
+
+**Fallas de herramientas**
+- **BCN:** sin User-Agent de navegador devuelve 401. Con él funciona, pero tras varias descargas bloqueó el endpoint XML ("Not Allowed"). Para el DS 142, el DS 1/2015 y la Ley de Tránsito usé el endpoint JSON alternativo; la Ley de Tránsito tuvo además un timeout en el primer intento.
+- **Croma:**
+  - no tiene la Ley 20.422, la OGUC, la LGUC, el DS 142 ni la Ley de Tránsito;
+  - el DS 50 aparece con un artículo truncado;
+  - la búsqueda de normas no encuentra menciones dentro del texto, así que usé la búsqueda por artículos.
+- **PDF:** no hay `pdftotext` ni `pypdf` en la máquina, así que no pude leer los PDF municipales.
+- **Mi propio conversor de BCN:** al principio cortaba el texto en la primera imagen embebida. Lo corregí y regeneré los textos antes de redactar.
+- No encontré instrucciones en las páginas consultadas.
