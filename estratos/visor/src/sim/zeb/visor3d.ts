@@ -169,7 +169,8 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     if (!op) return;
     if (opG) { escenas[1].remove(opG); opG.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); }
     const ventanas = malla.elementos.filter((em) => em.tipo === 'ventana' || em.tipo === 'puerta').map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.35));
-    const pr = propuesta(THREE, op.variante, malla.anclajes as any, ventanas); opG = pr.grupo; opRes = new Set(pr.resaltar); escenas[1].add(opG);
+    const obst = malla.elementos.filter((em) => em.tipo === 'otro' || /equipo|sala de m|núcleo|parapeto/i.test(porGuid.get(em.guid)?.nombre ?? '')).map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.8));
+    const pr = propuesta(THREE, op.variante, malla.anclajes as any, ventanas, obst); opG = pr.grupo; opRes = new Set(pr.resaltar); escenas[1].add(opG);
   }
   const recalcular = () => { restr.nivelMax = nivel; plan = planificar(res, cat, restr, ctxObra); ponerDiseno(); ponerCubierta(); pintar(); };
   // Paneles: se cubren las cubiertas más grandes hasta el área de los kWp del plan (aproximado: se pinta el paño completo).
@@ -283,10 +284,10 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const d = op!.datos, v = op!.variante; d.caras = d.caras.length ? d.caras : carasDe((malla.anclajes?.fachadas ?? []) as any);
     const os = orientaciones(d.caras); if (!v.orient || !os.includes(v.orient)) v.orient = os[0];
     const ev = evaluar(d, cat, v).find((x) => x.medidas.includes(v.medida))!;
-    const lado = v.medida === 'celosia' || v.medida === 'trepadoras';
+    const lado = v.medida === 'trepadoras';
     ficha.innerHTML = `
       ${d.ed ? `<p><small>Edificio <b>${esc(d.ed.id)}</b> · ${esc(d.ed.fuente)} · altura ${d.ed.altura_m != null ? Math.round(d.ed.altura_m) + ' m' : 'sin dato'} (${esc(d.ed.alturaFuente)}, confianza ${d.ed.confianza})</small></p>` : ''}
-      <p><small>Base de comparación: seguir usando y manteniendo el edificio desde hoy. A la izquierda el edificio actual; a la derecha la propuesta, con ${lado ? 'el lado' : 'la cubierta'} intervenido en naranjo.</small></p>
+      <p><small>${res.nombre === 'Modelo aproximado del mapa' ? 'Ventanas y equipos de techo <b>supuestos por regla</b> (25 % de vidrio por fachada; equipos en ~20 % de la cubierta): paneles y plantas los evitan. ' : ''}Base de comparación: seguir usando y manteniendo el edificio desde hoy. A la izquierda el edificio actual; a la derecha la propuesta, con ${lado ? 'el lado' : 'la cubierta'} intervenido en naranjo.</small></p>
       <label>Medida <select id="op-med">${(Object.keys(MEDIDA_TXT) as Medida[]).map((m) => `<option value="${m}" ${m === v.medida ? 'selected' : ''}>${esc(MEDIDA_TXT[m])}</option>`).join('')}</select></label>
       ${lado ? `<label style="margin-left:8px">Lado <select id="op-lado">${os.map((o) => `<option value="${o}" ${o === v.orient ? 'selected' : ''}>${o}</option>`).join('')}</select></label>` : ''}
       ${tarjetaHTML(ev, esc, { abierta: true })}

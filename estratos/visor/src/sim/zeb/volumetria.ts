@@ -49,6 +49,35 @@ export async function volumetria(ed: EdificioSel): Promise<{ malla: MallaIfc; re
     lados.push({ i: i + 1, guid, orient: o, azimut: Math.round(az), largo: L, alto: h, area: L * h });
     els.push({ guid, clase: 'IFCWALL', nombre: `Fachada ${ORIENT_TXT[o]} (lado ${i + 1}, ${L.toFixed(1)} m)`, piso: null, volumen_m3: L * h * 0.2, fuente_volumen: 'huella × altura del mapa (estimado)', partidas: [] });
   });
+  // (1) Ventanas SUPUESTAS por regla: un piso cada 2,8 m y ~25 % de vidrio por fachada (rango típico de vivienda 20-35 %), vanos de 1,4 × 1,3 m.
+  const PISO = 2.8, WWR = 0.25, VW = 1.4, VH = 1.3, pisos = Math.max(1, Math.round(h / PISO));
+  let nv = 0;
+  pts.forEach((a, i) => {
+    const b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 2.5) return;
+    const tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L, nx = -tz, nz = tx, porPiso = Math.max(1, Math.floor((L * PISO * WWR) / (VW * VH)));
+    const paso = L / porPiso, o = orientDe(azimut(nx, nz));
+    for (let k = 0; k < pisos; k++) for (let j = 0; j < porPiso; j++) {
+      const s = paso * (j + 0.5), y0 = k * PISO + 0.9; if (y0 + VH > h - 0.3) continue;
+      const cx = a[0] + tx * s + nx * 0.03, cz = a[1] + tz * s + nz * 0.03, dx = tx * VW / 2, dz = tz * VW / 2;
+      const tri = [cx - dx, y0, cz - dz, cx + dx, y0, cz + dz, cx + dx, y0 + VH, cz + dz, cx - dx, y0, cz - dz, cx + dx, y0 + VH, cz + dz, cx - dx, y0 + VH, cz - dz];
+      const guid = `${ed.id}#v${++nv}`, li = lote(guid, 'ventana', [0.55, 0.7, 0.82, 0.5], tri);
+      elementos.push({ expressId: 2000 + nv, guid, ifcTipo: 'IFCWINDOW', tipo: 'ventana', partes: [{ lote: li, inicio: 0, cuenta: 6 }] });
+      els.push({ guid, clase: 'IFCWINDOW', nombre: `Ventana supuesta ${ORIENT_TXT[o]} piso ${k + 1}`, piso: `Piso ${k + 1}`, volumen_m3: 0, fuente_volumen: 'regla: 25 % de vidrio, un piso cada 2,8 m (supuesto)', partidas: [] });
+    }
+  });
+  // (2) Equipos de techo SUPUESTOS: en edificios de 9 m o más, 1 a 3 bloques (clima, estanques, salas de máquinas) que ocupan ~20 % de la cubierta.
+  if (h >= 9) {
+    const n = ed.area_m2 > 400 ? 3 : ed.area_m2 > 150 ? 2 : 1, lado = Math.max(1.5, Math.min(6, Math.sqrt((ed.area_m2 * 0.2) / n)));
+    for (let k = 0; k < n; k++) {
+      const v = pts[Math.floor((k * pts.length) / n)], cx = v[0] * 0.35, cz = v[1] * 0.35, e = lado / 2, y0 = h, y1 = h + 1.4;
+      const c = [[cx - e, cz - e], [cx + e, cz - e], [cx + e, cz + e], [cx - e, cz + e]], tri: number[] = [];
+      for (let q = 0; q < 4; q++) { const p0 = c[q], p1 = c[(q + 1) % 4]; tri.push(p0[0], y0, p0[1], p1[0], y0, p1[1], p1[0], y1, p1[1], p0[0], y0, p0[1], p1[0], y1, p1[1], p0[0], y1, p0[1]); }
+      tri.push(c[0][0], y1, c[0][1], c[1][0], y1, c[1][1], c[2][0], y1, c[2][1], c[0][0], y1, c[0][1], c[2][0], y1, c[2][1], c[3][0], y1, c[3][1]);
+      const guid = `${ed.id}#equipo${k + 1}`, li = lote(guid, 'otro', [0.55, 0.56, 0.6, 1], tri);
+      elementos.push({ expressId: 3000 + k, guid, ifcTipo: 'IFCBUILDINGELEMENTPROXY', tipo: 'otro', partes: [{ lote: li, inicio: 0, cuenta: tri.length / 3 }] });
+      els.push({ guid, clase: 'IFCBUILDINGELEMENTPROXY', nombre: 'Equipos de clima y salas de máquinas (supuesto)', piso: 'Cubierta', volumen_m3: lado * lado * 1.4, fuente_volumen: 'regla: ~20 % de la cubierta en edificios de 9 m o más (supuesto)', partidas: [] });
+    }
+  }
   const tris = THREE.ShapeUtils.triangulateShape(pts.map(([x, z]: [number, number]) => new THREE.Vector2(x, z)), []) as number[][];
   const techo: number[] = [], sup: number[] = [];
   for (const t of tris) for (const k of t) { techo.push(pts[k][0], h, pts[k][1]); sup.push(pts[k][0], h + 0.05, pts[k][1]); }

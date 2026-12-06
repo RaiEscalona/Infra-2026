@@ -113,7 +113,7 @@ export async function abrirOportunidades(data: Data, ed: EdificioSel, map: MLMap
   const cat = await catalogo(data), datos = datosEdificio(ed, map);
   const { malla: _m, lados } = await volumetria(ed);
   datos.caras = carasDe(lados.map((l) => ({ guid: l.guid, normal: [Math.sin((l.azimut * Math.PI) / 180), 0, -Math.cos((l.azimut * Math.PI) / 180)], ancho: l.largo, alto: l.alto })));
-  const os = orientaciones(datos.caras); const v: Variante = { medida: 'celosia', orient: os[0] };
+  const os = orientaciones(datos.caras); const v: Variante = { medida: 'trepadoras', orient: os[0] };
   if (!document.getElementById('zeb-op-css')) { const s = document.createElement('style'); s.id = 'zeb-op-css'; s.textContent = CSS_OP +
     `#zeb-op{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:1900;background:#0d1117;color:#e6edf3;font:13px/1.45 system-ui,sans-serif;overflow:auto;padding:12px 14px;border-left:1px solid #30363d;box-shadow:-8px 0 24px #0008}
      #zeb-op h2{font-size:15px;margin:0 0 4px}#zeb-op small{color:#8b949e}#zeb-op select{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:4px}`; document.head.appendChild(s); }
