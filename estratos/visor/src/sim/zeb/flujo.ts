@@ -69,8 +69,8 @@ export async function montarSelector(el: HTMLElement, data: Data) {
   const lista = await edificios(data);
   el.innerHTML = `
     <p style="margin:0 0 8px">Mismo proyecto, mismo presupuesto, menos carbono: abre un edificio en BIM y compáralo antes y después.</p>
-    <div class="zeb-lista">${lista.map((e) => `<button class="zeb-abrir" data-id="${e.id}" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px">
-      <b>${e.nombre}</b><br><small>${e.elementos} elementos${e.ubicacion ? ' · ' + e.ubicacion : ''}${e.licencia ? ' · ' + e.licencia : ''}</small></button>`).join('') || '<small>No hay edificios procesados (scripts/zeb/procesar.py).</small>'}</div>
+    <div class="zeb-lista">${lista.map((e) => `<button class="zeb-abrir" data-id="${e.id}" style="display:block;width:100%;text-align:left;margin:4px 0;padding:10px 12px;background:#15121f;color:#ece9f5;border:1px solid #2a2540;border-radius:10px;cursor:pointer;font:inherit">
+      <b>${e.nombre}</b><br><small>${e.elementos} elementos${e.ubicacion ? ' · ' + e.ubicacion : ''}${e.licencia ? ' · ' + e.licencia.replace(/\s*\(uso como gu[ií]a, citar\)/i, '') : ''}</small></button>`).join('') || '<small>No hay edificios procesados (scripts/zeb/procesar.py).</small>'}</div>
     <label style="display:block;margin-top:10px">Subir un IFC propio (se calcula en el navegador):<br><input type="file" accept=".ifc" class="zeb-archivo"></label>
     <p class="zeb-estado" role="status" aria-live="polite" style="min-height:1.4em;color:#8b949e"></p>`;
   const estado = el.querySelector<HTMLElement>('.zeb-estado')!;
@@ -87,6 +87,7 @@ import type { EdificioSel } from '../../edificio_sel';
 import { borrarIfcLocal, guardarIfcLocal, leerIfcLocal } from './ifc_local';
 import { volumetria } from './volumetria';
 import { mostrarCarga } from './carga';
+import { TEMA } from './tema';
 import { CSS_OP, carasDe, evaluar, orientaciones, tarjetaHTML, type DatosEdificio, type Variante } from './oportunidades';
 
 export interface Vinculo { edificio_id: string; zeb: string; tipo: 'especifico' | 'bloque_tipo'; nota: string }
@@ -164,6 +165,7 @@ export async function abrirOportunidades(data: Data, ed: EdificioSel, map: MLMap
   if (!document.getElementById('zeb-op-css')) { const s = document.createElement('style'); s.id = 'zeb-op-css'; s.textContent = CSS_OP +
     `#zeb-op{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:1900;background:#0d1117;color:#e6edf3;font:13px/1.45 system-ui,sans-serif;overflow:auto;padding:12px 14px;border-left:1px solid #30363d;box-shadow:-8px 0 24px #0008}
      #zeb-op h2{font-size:15px;margin:0 0 4px}#zeb-op small{color:#8b949e}#zeb-op select{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:4px}`; document.head.appendChild(s); }
+  if (!document.getElementById('zeb-tema-op')) { const s = document.createElement('style'); s.id = 'zeb-tema-op'; s.textContent = TEMA; document.head.appendChild(s); }
   document.getElementById('zeb-op')?.remove();
   const el = document.createElement('aside'); el.id = 'zeb-op'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Probar oportunidades'); document.body.appendChild(el);
   let entorno = '<small>Contexto de calor y verde del entorno: cargando (Landsat LST, Sentinel NDVI)…</small>';

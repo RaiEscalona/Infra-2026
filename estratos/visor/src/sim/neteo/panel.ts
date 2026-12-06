@@ -290,7 +290,10 @@ function alternativasHTML(s: EstadoNeteo): string {
     ${detallesBusqueda(s)}
     ${accionesH(s)}`;
 }
-const accionesH = (_s: EstadoNeteo) => `<div class="nx-pie ne-acc"><button class="nx-btn" data-a="comparar">Comparar →</button><button class="nx-btn sec ne-mirar" data-a="mirar" title="Entrar a la calle y mirar la propuesta en 3D">Mirar desde aquí</button></div>`;
+const accionesH = (_s: EstadoNeteo) => `<div class="nx-pie ne-acc"><button class="nx-btn" data-a="comparar">Comparar →</button><button class="nx-btn sec ne-mirar" data-a="mirar" title="Entrar a la calle y mirar la propuesta en 3D">Mirar desde aquí</button>${_s.modo === 'optimizar' && _s.escenaRes ? '<button class="nx-btn sec" data-a="bim" title="El edificio con esta propuesta en BIM 3D realista, con materiales y carbono incorporado (zeb)">Ver en BIM 3D</button>' : ''}</div>`;
+/** BIM 06-12: Optimizar → Ver en BIM 3D, con la alternativa elegida (zeb/neteo_bim.ts). */
+const verEnBim = (s: EstadoNeteo) => { const f: any = s.fins[s.elegida]; if (!s.escenaRes || !f) return;
+  import('../zeb/neteo_bim').then((z) => z.abrirResultadoNeteo((r: string) => '/data/' + r.replace(/^\/+/, ''), { escena: s.escenaRes as any, fin: f, alternativa: f.etiqueta, map: (window as any).__visor?.map })).catch((e) => console.error('[bim]', e)); };
 
 /** Mapa de élites: una celda por nicho; se llena con los mensajes `avance` del Worker. */
 export function elitesSVG(s: EstadoNeteo): string {
@@ -365,7 +368,7 @@ function enlazar(root: HTMLElement, s: EstadoNeteo, a: Acciones) {
   const sh = () => (window as any).__visor?.shell;
   const comparar = () => { if (sh()?.irPaso) sh().irPaso('comparar'); else a.mirar(); };
   const ajustar = () => { if (sh()?.irPaso && sh().estado?.().modo) sh().irPaso('encargo'); else a.vista('encargo'); };
-  $$('[data-a]').forEach((b) => (b.onclick = () => ({ ir: a.irEscena, netear: a.netear, mirar: a.mirar, anim: a.reproducir, comparar, ajustar } as Record<string, () => void>)[b.dataset.a!]?.()));
+  $$('[data-a]').forEach((b) => (b.onclick = () => ({ ir: a.irEscena, netear: a.netear, mirar: a.mirar, anim: a.reproducir, comparar, ajustar, bim: () => verEnBim(s) } as Record<string, () => void>)[b.dataset.a!]?.()));
   $$('[data-elegir]').forEach((b) => (b.onclick = () => { a.elegir(Number(b.dataset.elegir)); a.vista('detalle'); }));
   $$('[data-elegir-d]').forEach((b) => (b.onclick = () => a.elegir(Number(b.dataset.elegirD))));
   const ta = root.querySelector<HTMLTextAreaElement>('.ne-frase');

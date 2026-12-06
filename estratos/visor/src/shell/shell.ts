@@ -665,9 +665,12 @@ function renderComparar() {
     ${soportaCorte() ? '' : `<div class="nc-ab" id="nc-ab" role="group" aria-label="Antes o después"><button data-v="A" class="${va === 'A' ? 'on' : ''}" aria-pressed="${va === 'A'}">Antes</button><button data-v="B" class="${va === 'B' ? 'on' : ''}" aria-pressed="${va === 'B'}">Después</button></div>`}
     <div class="nx-card nc-card"><table class="nc-tabla"><tr><th>Métrica</th><th>Hoy</th><th>Propuesta</th><th>Cambio</th></tr>${filas}</table></div>
     <div class="nc-nota">${f.ev ? 'Cifras centrales del evaluador completo; la ficha trae el rango p10–p90.' : 'Cifras del sustituto rápido.'}</div>
-    <div class="nx-pie nc-acc"><button class="nx-btn" id="nc-val">Validar →</button><button class="nx-btn sec" id="nc-mirar" title="Entrar a la calle y mirar la propuesta en 3D">Mirar desde aquí</button></div>`;
+    <div class="nx-pie nc-acc"><button class="nx-btn" id="nc-val">Validar →</button><button class="nx-btn sec" id="nc-mirar" title="Entrar a la calle y mirar la propuesta en 3D">Mirar desde aquí</button>${(S()?.escenaRes ?? (f as any).escena)?.edificios?.some((e: any) => e.foco || e.intervenciones?.length) && modo !== 'armar' ? '<button class="nx-btn sec" id="nc-bim" title="El edificio con esta propuesta en BIM 3D realista, con materiales y carbono incorporado (zeb)">Ver en BIM 3D</button>' : ''}</div>`;
   el.querySelectorAll<HTMLButtonElement>('#nc-ab button').forEach((b) => (b.onclick = () => { fijarVariante(b.dataset.v as 'A' | 'B'); setTimeout(renderComparar, 50); }));
   $('nc-mirar').onclick = () => N()?.acciones?.mirar?.();
+  // BIM 06-12: Optimizar → Ver en BIM 3D (mismo resultado, visor BIM realista con el cálculo de materiales de zeb)
+  document.getElementById('nc-bim')?.addEventListener('click', () => import('../sim/zeb/neteo_bim').then((z) => z.abrirResultadoNeteo((r: string) => '/data/' + r.replace(/^\/+/, ''),
+    { escena: S()?.escenaRes ?? (f as any).escena, fin: f, alternativa: f.etiqueta, map: V()?.map, alCerrar: () => document.getElementById('nc-bim')?.focus() })).catch((e) => console.error('[bim]', e)));
   $('nc-val').onclick = () => irPaso('validar');
   if (soportaCorte()) corte(xSplit);
 }

@@ -6,10 +6,12 @@ import type { MallaIfc } from '../neteo/ifc/malla';
 import { triangulosElemento } from './malla_util';
 import { NIVELES, NIVEL_COLOR, NIVEL_TXT, cuentaElemento, fmtCLP, fmtKg, opcionElegida, type Catalogo, type Elemento, type Nivel, type Resultado } from './calculo';
 import { type Kpi, CSS_OP, FRACCION_DEFECTO, MEDIDA_CORTO, MEDIDA_TXT, activas, kpis, carasDe, evaluar, orientaciones, propuesta, tarjetaHTML, type DatosEdificio, type Medida, type Variante } from './oportunidades';
+import { TEMA } from './tema';
+import { CLASES, ambiente, materiales, uvCaja, type ClaseMat } from './realismo';
 import { CONTEXTO_DEFECTO, ETAPA_TXT, exportar, planificar, redAnual, type Candidato, type ContextoObra, type Etapa, type Plan, type Restricciones } from './plan';
 
 type Modo = 'carbono' | 'cambios' | 'materiales';
-interface Rango { elem: Elemento | null; guid: string; malla: 0 | 1; ini: number; n: number; color: [number, number, number, number] }
+interface Rango { elem: Elemento | null; guid: string; malla: number; ini: number; n: number; color: [number, number, number, number] }
 
 const CSS = `
 #zeb-visor{position:fixed;inset:0;z-index:2000;display:grid;grid-template-columns:1fr 400px;grid-template-rows:auto 1fr;background:#0d1117;color:#e6edf3;font:13px/1.4 system-ui,sans-serif}
@@ -80,21 +82,21 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 
 export interface VisorZeb { cerrar(): void; ponerNivel(n: Nivel): void }
 
-export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void } } = {}): Promise<VisorZeb> {
+export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
   const THREE = await cargarThree();
-  if (!document.getElementById('zeb-css')) { const s = document.createElement('style'); s.id = 'zeb-css'; s.textContent = CSS + CSS_OP; document.head.appendChild(s); }
+  if (!document.getElementById('zeb-css')) { const s = document.createElement('style'); s.id = 'zeb-css'; s.textContent = CSS + CSS_OP + TEMA; document.head.appendChild(s); }
   document.getElementById('zeb-visor')?.remove();
   const raiz = document.createElement('div'); raiz.id = 'zeb-visor'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', `Antes y después: ${res.nombre}`);
   raiz.innerHTML = `
     <header>${opc.oportunidad ? `
       <div style="flex:1;display:flex;align-items:center;gap:10px;min-width:0"><h2>${esc(opc.oportunidad.datos.ed ? 'Edificio seleccionado' : res.nombre)}</h2></div>
       <div class="seg" role="group" aria-label="Medida">${(Object.keys(MEDIDA_CORTO) as Medida[]).map((m) => `<button data-med="${m}">${MEDIDA_CORTO[m]}</button>`).join('')}</div>
-      <div style="flex:1;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0">${opc.etiqueta ? `<small style="color:#8b949e;text-align:right">${esc(opc.etiqueta)}</small>` : ''}<button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button></div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0">${opc.etiqueta ? `<small style="color:#8b949e;text-align:right">${esc(opc.etiqueta)}</small>` : ''}<label class="hora" title="Hora del día en Santiago: mueve el sol y las sombras">☀ <input type="range" id="zeb-hora" min="7" max="20" step="0.25" aria-label="Hora del sol en Santiago"><span id="zeb-hora-t"></span></label><button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button></div>
     </header>` : `
       <h2>${esc(res.nombre)}</h2>${opc.etiqueta ? `<span class="tag" style="background:#f0b429;color:#0d1117;padding:3px 8px;border-radius:8px;font-weight:600">${esc(opc.etiqueta)}</span>` : ''}
       <div class="seg" role="group" aria-label="Hasta dónde se permite cambiar">${NIVELES.map((n) => `<button data-n="${n}">${NIVEL_TXT[n]}</button>`).join('')}</div>
-      <div class="seg" role="group" aria-label="Color de los elementos"><button data-m="carbono">Carbono</button><button data-m="cambios">Cambios</button><button data-m="materiales">Materiales IFC</button></div>
-      <span style="flex:1"></span><button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button>
+      <div class="seg" role="group" aria-label="Color de los elementos"><button data-m="carbono">Carbono</button><button data-m="cambios">Cambios</button><button data-m="materiales">Realista</button></div>
+      <span style="flex:1"></span><label class="hora" title="Hora del día en Santiago: mueve el sol y las sombras">☀ <input type="range" id="zeb-hora" min="7" max="20" step="0.25" aria-label="Hora del sol en Santiago"><span id="zeb-hora-t"></span></label><button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button>
     </header>`}
     <div id="zeb-lienzo" tabindex="0" aria-label="Modelo 3D. Flechas para girar, + y − para acercar, [ y ] para mover el divisor. La ficha lateral resume los mismos datos en texto.">
       <span class="et" style="left:10px">${opc.oportunidad ? 'Antes · edificio actual' : 'Antes · proyecto original'}</span><span class="et" style="right:10px">${opc.oportunidad ? 'Después · con la medida' : 'Después · mismo presupuesto'}</span>
@@ -106,45 +108,54 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   const lienzo = raiz.querySelector<HTMLElement>('#zeb-lienzo')!, divEl = raiz.querySelector<HTMLElement>('#zeb-div')!;
   const ficha = raiz.querySelector<HTMLElement>('#zeb-ficha')!, leyenda = raiz.querySelector<HTMLElement>('#zeb-leyenda')!, info = raiz.querySelector<HTMLElement>('#zeb-info')!;
 
-  // ---------- geometría: todos los elementos en dos mallas (opaca y vidrio), con rango de vértices por elemento ----------
+  // ---------- geometría: una malla por material (BIM 06-12: hormigón, revoque, vidrio, madera, metal, cubierta), con rango de vértices por elemento ----------
   const porGuid = new Map(res.elementos.map((e) => [e.guid, e]));
-  const rangos: Rango[] = []; const pos: number[][] = [[], []];
+  const K = CLASES.length;
+  const claseDe = (em: MallaIfc['elementos'][number], c: [number, number, number, number]): number => {
+    const e = porGuid.get(em.guid), txt = `${e?.nombre ?? ''} ${(e?.partidas ?? []).map((p) => p.partida).join(' ')}`.toLowerCase();
+    const k: ClaseMat = em.tipo === 'ventana' || c[3] < 0.99 ? 'vidrio' : em.tipo === 'puerta' || /madera|pino|osb|terciado/.test(txt) ? 'madera'
+      : em.tipo === 'cubierta' || /cubierta|techo|roof|zinc|azotea/.test(txt) ? 'cubierta' : em.tipo === 'otro' || /acero|metal|baranda|perfil|aluminio/.test(txt) ? 'metal'
+      : /muro|wall/.test(em.tipo) && !/hormig|h\.a\.|concrete/.test(txt) ? 'revoque' : 'hormigon';
+    return CLASES.indexOf(k);
+  };
+  const rangos: Rango[] = []; const pos: number[][] = CLASES.map(() => []);
   for (const em of malla.elementos) {
     const t = triangulosElemento(malla, em); if (!t.pos.length) continue;
-    const m: 0 | 1 = t.color[3] < 0.99 || em.tipo === 'ventana' ? 1 : 0;
+    const m = claseDe(em, t.color);
     rangos.push({ elem: porGuid.get(em.guid) ?? null, guid: em.guid, malla: m, ini: pos[m].length / 3, n: t.pos.length / 3, color: t.color });
     for (let i = 0; i < t.pos.length; i++) pos[m].push(t.pos[i]);
   }
-  const geos = [0, 1].map((m) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos[m], 3)); g.computeVertexNormals(); return g; });
-  const colores = [0, 1].map(() => [0, 1].map((m) => new THREE.Float32BufferAttribute(new Float32Array(pos[m].length), 3))); // [lado][malla]
+  const geos = CLASES.map((_, m) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos[m], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvCaja(pos[m], CLASES[m] === 'madera' ? 1.2 : 3), 2)); g.computeVertexNormals(); return g; });
+  const colores = [0, 1].map(() => CLASES.map((_, m) => new THREE.Float32BufferAttribute(new Float32Array(pos[m].length), 3))); // [lado][clase]
+  const matsReal = materiales(THREE, null);
+  const matAnalitico = (m: number) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.5,
+    transparent: CLASES[m] === 'vidrio', opacity: CLASES[m] === 'vidrio' ? 0.55 : 1, depthWrite: CLASES[m] !== 'vidrio' });
+  const mallasM: any[] = [], aristas: any[] = [];
   const escenas = [0, 1].map((lado) => {
-    const s = new THREE.Scene(); s.background = new THREE.Color(0x0d1117);
-    s.add(new THREE.HemisphereLight(0xf2f5ff, 0x3a3326, 1.6));
-    const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(30, 50, 20); s.add(d);
-    [0, 1].forEach((m) => {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', geos[m].getAttribute('position')); g.setAttribute('normal', geos[m].getAttribute('normal'));
+    const s = new THREE.Scene(); s.background = new THREE.Color(0x0c0a14);
+    CLASES.forEach((_, m) => {
+      if (!pos[m].length) return;
+      const g = new THREE.BufferGeometry(); for (const a of ['position', 'normal', 'uv']) g.setAttribute(a, geos[m].getAttribute(a));
       g.setAttribute('color', colores[lado][m]); g.computeBoundingSphere();
-      const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide,
-        transparent: m === 1, opacity: m === 1 ? 0.55 : 1, depthWrite: m === 0 });
-      const me = new THREE.Mesh(g, mat); me.userData.malla = m; if (m === 1) me.renderOrder = 2; s.add(me);
-      // aristas finas: dan nitidez a muros, vanos y losas sin texturas
-      const ar = new THREE.LineSegments(new THREE.EdgesGeometry(geos[m], 28), new THREE.LineBasicMaterial({ color: 0x0d1117, transparent: true, opacity: m ? 0.25 : 0.45 }));
-      s.add(ar);
+      const me = new THREE.Mesh(g, matsReal[CLASES[m]]); me.userData.malla = m; me.userData.real = matsReal[CLASES[m]]; me.userData.analitico = matAnalitico(m);
+      me.castShadow = CLASES[m] !== 'vidrio'; me.receiveShadow = true; if (CLASES[m] === 'vidrio') me.renderOrder = 2; s.add(me); mallasM.push(me);
+      // aristas finas: solo en las vistas de datos (carbono, cambios), donde ayudan a leer muros, vanos y losas
+      const ar = new THREE.LineSegments(new THREE.EdgesGeometry(geos[m], 28), new THREE.LineBasicMaterial({ color: 0x0c0a14, transparent: true, opacity: CLASES[m] === 'vidrio' ? 0.25 : 0.45 }));
+      ar.visible = false; aristas.push(ar); s.add(ar);
     });
-    const relleno = new THREE.DirectionalLight(0xdfe8ff, 0.55); relleno.position.set(-40, 25, -30); s.add(relleno);
-    const caja = new THREE.Box3().setFromObject(s);
-    const suelo = new THREE.Mesh(new THREE.CircleGeometry(Math.max(20, caja.getSize(new THREE.Vector3()).length()), 48), new THREE.MeshStandardMaterial({ color: 0x1c2128, roughness: 1 }));
-    suelo.rotation.x = -Math.PI / 2; suelo.position.y = caja.min.y - 0.02; s.add(suelo);
     return s;
   });
-  const caja = new THREE.Box3(); for (const g of geos) { g.computeBoundingBox(); if (g.boundingBox) caja.union(g.boundingBox); }
+  const caja = new THREE.Box3(); for (const g of geos) { if (!g.getAttribute('position').count) continue; g.computeBoundingBox(); if (g.boundingBox) caja.union(g.boundingBox); }
   const centro = caja.getCenter(new THREE.Vector3()), radio = Math.max(5, caja.getSize(new THREE.Vector3()).length() / 2);
 
   // ---------- render y cámara orbital propia ----------
   // Calidad: al menos 1,5× la resolución de la pantalla (supermuestreo en monitores 1×), tope 2,5×; antialias y tono ACES.
-  const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2.5, Math.max(1.5, devicePixelRatio)));
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; lienzo.prepend(renderer.domElement);
-  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, radio * 50);
+  // BIM 06-12: tope 2× (con sombras suaves y vidrio físico, 2,5× bajaba de 60 fps en 1920); en pantallas 1× se supermuestrea a 1,5×
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95; lienzo.prepend(renderer.domElement);
+  const amb = ambiente(THREE, renderer, escenas, caja, (malla.anclajes as any)?.huella ?? null);
+  opc.alAmbiente?.(amb, escenas);
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, radio * 80);
   const orb = { az: -0.75, el: 0.45, dist: radio * 2.6, objetivo: centro.clone() };
   let split = 0.5, pend = false, vivo = true;
   const pedir = () => { if (!pend) { pend = true; requestAnimationFrame(dibujar); } };
@@ -162,10 +173,10 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     renderer.setScissorTest(false);
     divEl.style.left = `${xs}px`; divEl.setAttribute('aria-valuenow', String(Math.round(split * 100)));
   }
-  new ResizeObserver(pedir).observe(lienzo);
+  new ResizeObserver(pedir).observe(lienzo); (window as any).__zebPedir = pedir; (window as any).__zebDbg = { renderer, escenas, amb };
 
   // ---------- estado y colores ----------
-  let nivel: Nivel = opc.nivel ?? 'revision', modo: Modo = opc.oportunidad ? 'materiales' : 'carbono';
+  let nivel: Nivel = opc.nivel ?? 'revision', modo: Modo = 'materiales';   // BIM 06-12: se entra en la vista realista; carbono y cambios quedan a un clic
   const op = opc.oportunidad; let opRes = new Set<string>(), opG: any = null;
   const ctxObra: ContextoObra = { ...CONTEXTO_DEFECTO, ...(opc.ctx ?? {}) };
   const restr: Restricciones = { nivelMax: nivel, etapa: ctxObra.etapa, diasMax: 5, costoPlazo: true, robusto: false, excluidas: [], forzadas: [], cubierta: opc.oportunidad ? 'nada' : 'paneles' };
@@ -177,7 +188,9 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const techosG = new Set((malla.anclajes?.techos ?? []).map((x) => x.guid));
     const obst = malla.elementos.filter((em) => !techosG.has(em.guid) && em.tipo !== 'cubierta' && ((em.tipo === 'otro' && /equipo|sala de m|clima|estanque/i.test(porGuid.get(em.guid)?.nombre ?? '')) || /equipo|sala de m|núcleo|parapeto/i.test(porGuid.get(em.guid)?.nombre ?? ''))).map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.8));
     const pr = propuesta(THREE, op.variante, malla.anclajes as any, ventanas, obst); opG = pr.grupo;
-    op.datos.geo = op.variante.techo ? { medida: op.variante.techo, n: pr.n, total: pr.total } : undefined; opRes = new Set(pr.resaltar); escenas[1].add(opG);
+    op.datos.geo = op.variante.techo ? { medida: op.variante.techo, n: pr.n, total: pr.total } : undefined;
+    if (op.sinGeometria) { opRes = new Set(); return; }   // BIM 06-12: desde NETEO el después lo dibujan sus propios constructores
+    opRes = new Set(pr.resaltar); escenas[1].add(opG);
   }
   const recalcular = () => { restr.nivelMax = nivel; plan = planificar(res, cat, restr, ctxObra); ponerDiseno(); ponerCubierta(); pintar(); };
   // Paneles: se cubren las cubiertas más grandes hasta el área de los kWp del plan (aproximado: se pinta el paño completo).
@@ -263,7 +276,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     for (const r of rangos) for (const lado of [0, 1]) {
       let c: [number, number, number];
       if (op && lado === 1 && opRes.has(r.guid)) c = hex('#f0a73a');
-      else if (modo === 'materiales') c = [r.color[0], r.color[1], r.color[2]];
+      else if (modo === 'materiales') c = lado === 1 && r.elem?.partidas.length && cuentaElemento(r.elem, cat, escAct()).cambia ? [0.86, 0.8, 1] : [1, 1, 1];   // lo que cambia, en lila tenue
       else if (!r.elem || !r.elem.partidas.length) c = SIN_DATO;
       else {
         const k = cuentaElemento(r.elem, cat, lado ? e : null);
@@ -273,7 +286,9 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
       const a = colores[lado][r.malla].array as Float32Array;
       for (let v = r.ini; v < r.ini + r.n; v++) { a[v * 3] = c[0]; a[v * 3 + 1] = c[1]; a[v * 3 + 2] = c[2]; }
     }
-    for (const lado of [0, 1]) for (const m of [0, 1]) colores[lado][m].needsUpdate = true;
+    for (const lado of [0, 1]) for (let m = 0; m < K; m++) colores[lado][m].needsUpdate = true;
+    // vista realista (PBR, color blanco = textura tal cual) o de datos (color plano por elemento, con aristas)
+    const real = modo === 'materiales'; for (const me of mallasM) me.material = real ? me.userData.real : me.userData.analitico; for (const ar of aristas) ar.visible = !real;
     raiz.querySelectorAll<HTMLButtonElement>('[data-n]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.n === nivel)));
     raiz.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === modo)));
     if (op) { const act = activas(op.variante); raiz.querySelectorAll<HTMLButtonElement>('[data-med]').forEach((b) => b.setAttribute('aria-pressed', String(act.includes(b.dataset.med as Medida)))); }
@@ -282,9 +297,10 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
          <div style="display:flex;justify-content:space-between"><small>${INT_MIN} kg/m³</small><small>escala log.</small><small>${INT_MAX}+ kg/m³</small></div><span class="sw" style="background:#6e7681;margin-left:0"></span><small>sin partida en el catálogo</small>`
       : modo === 'cambios'
         ? `<b>Qué cambia y quién lo aprueba</b><br>${NIVELES.map((n) => `<span class="sw" style="background:${NIVEL_COLOR[n]}"></span>${NIVEL_TXT[n]}`).join('<br>')}<br><span class="sw" style="background:#8d96a0"></span>cambia (vista antes) <span class="sw" style="background:#c9ced6"></span>sin cambio`
-        : `<b>Colores originales del IFC</b>`;
+        : `<b>Vista realista</b> <small>· ${esc(amb.info())}</small>`;
     if (plan.pv?.kwp) leyenda.innerHTML += `<br><span class="sw" style="background:#1b3a7a;margin-left:0"></span><small>paneles fotovoltaicos (${plan.pv.kwp} kWp)</small>`;
     if (plan.verde?.area) leyenda.innerHTML += `<br><span class="sw" style="background:#7ba34a;margin-left:0"></span><small>techo verde (${plan.verde.area} m²)</small>`;
+    for (const e of escenas) e.traverse((o: any) => { if ((o.isMesh || o.isInstancedMesh) && !o.userData.sombra) { o.userData.sombra = 1; if (!o.material?.transparent) o.castShadow = true; o.receiveShadow = true; } });
     renderFicha(); pedir();
   }
 
@@ -297,7 +313,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const tot = (i: number) => K.reduce((s, x) => s + (x.k[i]?.n ?? 0), 0), totC = tot(1);
     const tiles = (L: Kpi[]) => `<div class="kpis">${L.map((x) => `<div class="kpi"><small>${esc(x.k)}</small><b class="${x.clase ?? ''}">${esc(x.v)}</b>${x.nota ? `<small>${esc(x.nota)}</small>` : ''}</div>`).join('')}</div>`;
     const sg = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmtKg(Math.abs(x))}`;
-    ficha.innerHTML = `
+    ficha.innerHTML = `${opc.neteo ?? ''}
       <h3 style="margin-top:0">Impacto · ${act.length ? act.map((m) => esc(MEDIDA_CORTO[m])).join(' + ') : 'sin medidas'}</h3>
       ${!act.length ? '<p><small>Elige paneles o plantas para el techo y suma enredaderas en la fachada con los botones de arriba.</small></p>' : ''}
       ${act.length > 1 ? tiles([{ k: 'Inversión total', v: fmtCLP(tot(0)) }, { k: 'Carbono a 30 años total', v: sg(totC), clase: totC < 0 ? 'neg' : 'pos' }]) : ''}
@@ -367,7 +383,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
         .sort((x, y) => ordenP.indexOf(x.partida) - ordenP.indexOf(y.partida) || cat.partidas[x.partida].opciones.indexOf(x.op) - cat.partidas[y.partida].opciones.indexOf(y.op));
       if (!cs.length) return '';
       const sel = cs.filter((c) => enPlan.has(c.clave));
-      return `<h3>${esc(nombre)} <small>${sel.length}/${cs.length}${sel.length ? ` · ${sg(sel.reduce((s, c) => s + c.de30, 0), fmtKg)}` : ''}</small></h3>${cs.map(tarjeta).join('')}`;
+      return `<details class="grupo" data-grupo="${cid}" ${abiertas.has('g:' + cid) ? 'open' : ''}><summary><h3>${esc(nombre)}</h3><small>${sel.length}/${cs.length}${sel.length ? ` · ${sg(sel.reduce((s, c) => s + c.de30, 0), fmtKg)}` : ''}</small></summary>${cs.map(tarjeta).join('')}</details>`;
     };
     const pv = plan.pv, vd = plan.verde, fv = cat.fotovoltaica, tv = cat.techo_verde;
     const opcionCub = (id: Restricciones['cubierta'], txt: string) => `<button data-cub="${id}" aria-pressed="${restr.cubierta === id}">${txt}</button>`;
@@ -382,15 +398,16 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
         <li><b>Carbono</b> <span class="pos">+${fmtKg(vd.co2)}</span> al construir; no se compensa con captura</li>
         <li><b>Estructura</b> ${esc(tv.estructura.texto)}</li></ul>`) : ''}`;
     const cats = (cat.categorias ?? []).filter((c) => c.id !== 'energia');
-    ficha.innerHTML = `
-      <div class="tot">
-        <span></span><small>Antes</small><small>Después</small>
-        <span>Costo</span><b>${fmtCLP(e.costo_base)}</b><b>${fmtCLP(e.costo)}</b>
-        <span>Carbono de materiales</span><b>${fmtKg(e.co2_base_kg)}</b><b>${fmtKg(e.co2_kg)}</b>
-        ${plan.kwh || pv?.kwp ? `<span>Balance a 30 años</span><b>—</b><b class="${cl(total30(plan))}">${sg(total30(plan), fmtKg)}</b>` : ''}
-        <span>Plazo</span><b>—</b><b>${plan.dias ? `+${plan.dias} días` : 'igual'}</b>
+    // BIM 06-12: impacto primero (carbono, costo, balance a 30 años, plazo); el detalle por partida va plegado debajo
+    const b30 = total30(plan);
+    ficha.innerHTML = `${opc.neteo ?? ''}
+      <h3 style="margin-top:0">Impacto · materiales con el mismo presupuesto</h3>
+      <div class="kpis">
+        <div class="kpi hero"><small>Carbono de materiales (A1-A3)</small><b class="${cl(e.delta_co2_kg)}">${sg(e.delta_co2_kg, fmtKg)} · ${e.delta_co2_pct.toLocaleString('es-CL')} %</b><small>de ${fmtKg(e.co2_base_kg)} a ${fmtKg(e.co2_kg)}</small></div>
+        <div class="kpi"><small>Inversión</small><b class="${cl(e.delta_costo)}">${e.delta_costo === 0 ? 'igual' : sg(e.delta_costo, fmtCLP)}</b><small>base ${fmtCLP(e.costo_base)}</small></div>
+        <div class="kpi"><small>${plan.kwh || pv?.kwp ? 'Carbono a 30 años' : 'Plazo de obra'}</small><b class="${plan.kwh || pv?.kwp ? cl(b30) : plan.dias ? 'pos' : ''}">${plan.kwh || pv?.kwp ? sg(b30, fmtKg) : plan.dias ? `+${plan.dias} días` : 'igual'}</b>${plan.kwh || pv?.kwp ? `<small>${pv?.kwp ? `${Math.round(pv.kwh1).toLocaleString('es-CL')} kWh/año de paneles` : 'con energía de operación'}${plan.dias ? ` · +${plan.dias} días` : ''}</small>` : ''}</div>
       </div>
-      <p class="resumen"><b class="${cl(e.delta_co2_kg)}">${sg(e.delta_co2_kg, fmtKg)} (${e.delta_co2_pct.toLocaleString('es-CL')} %)</b> con <b class="${cl(e.delta_costo)}">${e.delta_costo === 0 ? 'el mismo costo' : sg(e.delta_costo, fmtCLP)}</b>${pv?.kwp ? ` y ${pv.kwp} kWp de paneles` : vd?.area ? ` y ${vd.area} m² de techo verde` : ''}.</p>
+      <p class="resumen" style="color:var(--tx2)">${plan.cambios.length} cambio${plan.cambios.length === 1 ? '' : 's'} de especificación${pv?.kwp ? ` y ${pv.kwp} kWp de paneles` : vd?.area ? ` y ${vd.area} m² de techo verde` : ''}. Cada uno dice quién lo aprueba.</p>
       ${cats.map((c) => grupo(c.id, c.nombre)).join('')}
       ${cub}
       <details class="pie"><summary><small>Supuestos, descartes y fuentes</small></summary><small>
@@ -404,6 +421,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     ficha.querySelectorAll<HTMLButtonElement>('[data-forzar]').forEach((b) => (b.onclick = () => mantener(() => { restr.forzadas = [...restr.forzadas, b.dataset.forzar!]; recalcular(); })));
     ficha.querySelectorAll<HTMLButtonElement>('[data-quitar]').forEach((b) => (b.onclick = () => mantener(() => { restr.forzadas = restr.forzadas.filter((x) => x !== b.dataset.quitar); recalcular(); })));
     ficha.querySelectorAll<HTMLButtonElement>('[data-cub]').forEach((b) => (b.onclick = () => mantener(() => { restr.cubierta = b.dataset.cub as Restricciones['cubierta']; recalcular(); })));
+    ficha.querySelectorAll<HTMLDetailsElement>('details[data-grupo]').forEach((d) => (d.ontoggle = () => { d.open ? abiertas.add('g:' + d.dataset.grupo) : abiertas.delete('g:' + d.dataset.grupo); }));
     ficha.querySelectorAll<HTMLDetailsElement>('details[data-clave]').forEach((d) => (d.ontoggle = () => { d.open ? abiertas.add(d.dataset.clave!) : abiertas.delete(d.dataset.clave!); }));
     ficha.querySelector<HTMLButtonElement>('#zeb-exportar')!.onclick = () => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(exportar(plan, res, cat), null, 1)], { type: 'application/json' }));
@@ -418,7 +436,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
     const hit = ray.intersectObjects(escenas[lado].children.filter((o: any) => o.userData.malla !== undefined), false)[0];
     if (!hit) { info.style.display = 'none'; return; }
-    const m = hit.object.userData.malla as 0 | 1, v = hit.faceIndex * 3;
+    const m = hit.object.userData.malla as number, v = hit.faceIndex * 3;
     const rg = rangos.find((g) => g.malla === m && v >= g.ini && v < g.ini + g.n);
     if (!rg) return;
     const el = rg.elem;
@@ -466,6 +484,10 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   raiz.querySelectorAll<HTMLButtonElement>('[data-n]').forEach((b) => (b.onclick = () => { nivel = b.dataset.n as Nivel; recalcular(); }));
   raiz.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => (b.onclick = () => { modo = b.dataset.m as Modo; pintar(); }));
   raiz.querySelector<HTMLButtonElement>('#zeb-cerrar')!.onclick = () => cerrar();
+  const hEl = raiz.querySelector<HTMLInputElement>('#zeb-hora')!, hT = raiz.querySelector<HTMLElement>('#zeb-hora-t')!;
+  const fmtH = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+  hEl.value = String(amb.hora); hT.textContent = fmtH(amb.hora);
+  hEl.oninput = () => { amb.ponerHora(+hEl.value); hT.textContent = fmtH(+hEl.value); if (modo === 'materiales') leyenda.innerHTML = `<b>Vista realista</b> <small>· ${esc(amb.info())}</small>`; pedir(); };
   raiz.querySelectorAll<HTMLButtonElement>('[data-med]').forEach((b) => (b.onclick = () => { if (!op) return; const v = op.variante, m = b.dataset.med as Medida; activas(v);
     // techo: paneles o plantas (uno a la vez, se puede apagar); enredaderas se suman o se quitan
     if (m === 'trepadoras') v.fachada = !v.fachada; else v.techo = v.techo === m ? null : m;
@@ -476,7 +498,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     if (!vivo) return; vivo = false;
     document.removeEventListener('keydown', teclaGlobal);
     for (const s of escenas) s.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
-    renderer.dispose(); raiz.remove(); if (!reemplazo) opc.alCerrar?.();
+    amb.liberar(); renderer.dispose(); raiz.remove(); if (!reemplazo) opc.alCerrar?.();
   }
 
   ponerDiseno(); ponerCubierta(); ponerOportunidad(); pintar();
@@ -486,6 +508,6 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const anim = (t: number) => { const f = Math.min(1, (t - t0) / 1800); split = lerp(0.98, 0.5, 1 - Math.pow(1 - f, 3)); pedir(); if (f < 1 && vivo) requestAnimationFrame(anim); };
     requestAnimationFrame(anim);
   }
-  lienzo.focus();
+  lienzo.focus(); raiz.dataset.listo = '1'; (window as any).__zebListo = true;
   return { cerrar, ponerNivel: (n) => { nivel = n; recalcular(); } };
 }
