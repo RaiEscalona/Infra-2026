@@ -534,7 +534,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       const contar = () => {
         let v = 0, n = 0;
         for (const alt of [-45, 0, 45]) for (let k = 0; k < 6; k++) {
-          cam.rotation.y = -(rumbo + k * 60) * Math.PI / 180; cam.rotation.x = alt * Math.PI / 180; cam.updateMatrixWorld();
+          cam.rotation.y = -(k * 60) * Math.PI / 180; cam.rotation.x = alt * Math.PI / 180; cam.updateMatrixWorld();
           renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, W, H, buf);
           let sr = 0, sg = 0, sb = 0;
           for (let i = 0; i < buf.length; i += 4) { const r = buf[i], g = buf[i + 1], b = buf[i + 2]; sr += r; sg += g; sb += b; n++; if (g > r * 1.04 + 2 && g > b * 1.04 + 2) v++; }
@@ -550,21 +550,66 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     };
 
     // ---------------- recorrido guionado por un riel (Catmull-Rom) a lo largo de la vereda
-    const largo = Math.max(14, Math.min(30, obs.largo - 4));
+    // ---------------- punto de vista por VISIBILIDAD REAL (render de ids a baja resolución)
+    // Candidatos en el eje de las calzadas (cada 6 m) y en el punto de la vereda; 8 rumbos a 8° de altura. Rojo = fachadas,
+    // FV y suelos intervenidos; azul = techos intervenidos; verde = árboles (ocluyen y restan si dominan el cuadro); negro = resto.
+    const elegirVista = () => {
+      const W = 80, H = 50; const rt = new THREE.WebGLRenderTarget(W, H); const buf = new Uint8Array(W * H * 4);
+      const cam = new THREE.PerspectiveCamera(70, W / H, 0.3, 2000); cam.rotation.order = 'YXZ';
+      const mR = new THREE.MeshBasicMaterial({ color: 0xff0000, fog: false, side: THREE.DoubleSide }), mB = new THREE.MeshBasicMaterial({ color: 0x0000ff, fog: false, side: THREE.DoubleSide });
+      const mG = new THREE.MeshBasicMaterial({ color: 0x00ff00, fog: false }), mK = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false, side: THREE.DoubleSide });
+      const guardado: [any, any][] = [];
+      scene.traverse((o: any) => {
+        if (!o.material || !(o.isMesh)) return; guardado.push([o, o.material]); const nom = String(o.name ?? '');
+        o.material = /neteo-techos|neteo-fv/.test(nom) ? mB : (o.isInstancedMesh && o.geometry?.attributes?.aParte) ? mG : propuesta.includes(o) && /fachada|muro|cajas|lama|jardinera/.test(nom) ? mR : mK;
+      });
+      const fog0 = scene.fog; scene.fog = null; const rt0 = renderer.getRenderTarget(); const tm0 = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
+      const cc0 = new THREE.Color(); renderer.getClearColor(cc0); const ca0 = renderer.getClearAlpha(); renderer.setClearColor(0x000000, 1);
+      // candidatos
+      const anillos = hEsc.map((h) => h.ring);
+      const distMuro = (x: number, y: number) => { let d = 1e9; for (const r of anillos) for (let i = 0; i < r.length; i++) { const [x1, y1] = r[i], [x2, y2] = r[(i + 1) % r.length]; const dx = x2 - x1, dy = y2 - y1; const L2 = dx * dx + dy * dy || 1; const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / L2)); d = Math.min(d, Math.hypot(x - x1 - t * dx, y - y1 - t * dy)); } return d; };
+      const plantas = (E.vegetacion ?? []).filter((q) => (q.altura_m ?? 0) > 0.6).map((q) => { const w = aXY(q.pos); return [w[0], w[1], Math.max(2.2, (q.radio_copa_m ?? 1.5) + 0.6)]; });
+      const cand: { x: number; y: number; dir: P }[] = [{ x: 0, y: 0, dir: obs.dir }];
+      for (const c of E.calles) for (let i = 0; i < c.eje.length - 1; i++) {
+        if (/foot|path|ped|cycle|steps|service/.test(c.clase)) continue;
+        const A = aXY(c.eje[i]), B = aXY(c.eje[i + 1]); const L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 1) continue;
+        const dir: P = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];
+        for (let t = 3; t < L - 2; t += 8) { const x = A[0] + dir[0] * t, y = A[1] + dir[1] * t; if (Math.hypot(x, y) < 110) cand.push({ x, y, dir }); }
+      }
+      let mejor = { sc: -1e9, x: 0, y: 0, az: azMirada, dir: obs.dir as P }, mejorT = { sc: 0, x: 0, y: 0, az: 0 };
+      for (const c of cand) {
+        const dm = distMuro(c.x, c.y); if (dm < 4.5) continue;
+        if (plantas.some((q) => Math.hypot(q[0] - c.x, q[1] - c.y) < q[2])) continue;
+        cam.position.set(c.x, OJO, -c.y);
+        for (let k = 0; k < 8; k++) {
+          const az = k * 45; cam.rotation.y = -az * Math.PI / 180; cam.rotation.x = 8 * Math.PI / 180; cam.updateMatrixWorld();
+          renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, W, H, buf);
+          let r = 0, g = 0, bl = 0; for (let i = 0; i < buf.length; i += 4) { if (buf[i] > 127) r++; else if (buf[i + 2] > 127) bl++; else if (buf[i + 1] > 127) g++; }
+          const n = W * H; const fg = g / n;
+          // más cambio estructural visible, pocos árboles tapando (si dominan, penaliza) y lejos del muro (hasta 12 m)
+          const sc = (r + 1.5 * bl) / n - 0.8 * Math.max(0, fg - 0.12) + 0.02 * Math.min(12, dm) / 12;
+          if (sc > mejor.sc) mejor = { sc, x: c.x, y: c.y, az, dir: c.dir };
+          if (bl / n > mejorT.sc) mejorT = { sc: bl / n, x: c.x, y: c.y, az };
+        }
+      }
+      for (const [o, m] of guardado) o.material = m;
+      scene.fog = fog0; renderer.toneMapping = tm0; renderer.setClearColor(cc0, ca0); renderer.setRenderTarget(rt0); rt.dispose(); [mR, mB, mG, mK].forEach((m) => m.dispose());
+      return { mejor, mejorT, n: cand.length };
+    };
+    const vista = elegirVista();
+    const P0 = { x: vista.mejor.x, y: vista.mejor.y };
+    // el riel sigue la calle en el sentido más parecido a la mirada elegida
+    let D0: P = vista.mejor.dir; { const dz = dirAltAz(0, vista.mejor.az); if (D0[0] * dz[0] + D0[1] * -dz[2] < 0) D0 = [-D0[0], -D0[1]]; }
+    const azVista = vista.mejor.az;
+    e.ojoEn(P0.x, -P0.y, azVista);
+    const largo = 24;
     const pts = [0, 0.25, 0.5, 0.75, 1].map((f, i) => {
-      const s = f * largo, lat0 = [0, 0.25, -0.15, 0.2, 0][i];
-      const x = obs.dir[0] * s - obs.n[0] * lat0, y = obs.dir[1] * s - obs.n[1] * lat0;
-      return new THREE.Vector3(x, OJO, -y);
+      const s2 = f * largo, lat0 = [0, 0.25, -0.15, 0.2, 0][i];
+      return new THREE.Vector3(P0.x + D0[0] * s2 - D0[1] * lat0, OJO, -(P0.y + D0[1] * s2 + D0[0] * lat0));
     });
     const riel = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
-    // techo verde para mirar hacia arriba: la casa intervenida más cercana al final del riel
-    const fin = pts[pts.length - 1];
-    let techo: { desde: number[]; az: number; alt: number; x: number; z: number } | null = null; let dMin = 55;
-    for (const b of E.edificios) {
-      if (!b.intervenciones?.some((i) => /techo_verde|biosolar|techo_parque|sedum|pradera|habitat/.test(i.tipo))) continue;
-      const c = aXY(centroide(limpio(b.huella[0]))); const dx = c[0] - fin.x, dy = c[1] + fin.z; const d = Math.hypot(dx, dy);
-      if (d < dMin && d > 18) { dMin = d; const dE = Math.max(4, d - 4); techo = { desde: [fin.x, fin.z], az: azDe(dx, dy), alt: Math.min(35, (Math.atan2(b.altura_m + 0.8 - OJO, dE) * 180) / Math.PI + 4), x: c[0], z: -c[1] }; }
-    }
+    // techo verde con línea de vista libre: el (punto, rumbo) donde más techo intervenido se ve, mirando 14° hacia arriba
+    const techo = vista.mejorT.sc > 0.0002 ? { desde: [vista.mejorT.x, -vista.mejorT.y], az: vista.mejorT.az, alt: 11, x: 0, z: 0, frac: vista.mejorT.sc } : null;
     const recorrido = () => { estado.riel = estado.riel ? null : { t0: performance.now() }; pintar(); };
 
     // ---------------- interfaz
@@ -688,7 +733,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         const p = riel.getPointAt(s), tg = riel.getTangentAt(Math.min(0.999, s + 0.001));
         camera.position.set(p.x, OJO + 0.025 * Math.sin(u * DUR_RIEL * 2 * Math.PI * 0.9), p.z);
         const azT = azDe(tg.x, -tg.z);
-        let az = azT + Math.sign(lado) * (12 + 22 * Math.sin(Math.PI * u) ** 2), alt = 2 + 4 * Math.sin(Math.PI * u);
+        let az = azT + angDif(azT, azVista) * 0.6 + 10 * Math.sin(Math.PI * u * 2), alt = 5 + 3 * Math.sin(Math.PI * u); void lado;
         if (techo) { const k = easeInOut(Math.max(0, (u - 0.7) / 0.3)); az += angDif(az, techo.az) * k; alt += (techo.alt - alt) * k; }
         e.mirada.az = (az + 360) % 360; e.mirada.alt = alt;
         if (u >= 1) { estado.riel = null; pintar(); }
@@ -705,7 +750,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     });
 
     (window as any).__neteoInm = {
-      estado, ir, recorrido, medirGVI, riel, techo,
+      estado, ir, recorrido, medirGVI, riel, techo, vista,
       mirarTecho: () => { if (!techo) return false; estado.riel = null; camera.position.set(techo.desde[0], OJO, techo.desde[1]); Object.assign(e.mirada, { alt: techo.alt, az: techo.az }); e.sucio(); return true; }, obs: { ...obs, lon, lat, rumbo, azMirada, sol }, radio,
       stats: { edificiosEscena: hEsc.length, edificiosMapa: nMapa, propuesta: propuesta.length, veg: veg.stats, fach: fach.stats },
       pose: (x: number, z: number, alt: number, az: number) => { camera.position.set(x, OJO, z); Object.assign(e.mirada, { alt, az }); e.sucio(); },
@@ -714,7 +759,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
 
   return entrarInmersion({
     map: ctx.map, lon, lat, ojo: OJO, rumbo,
-    miradaFinal: { alt: 7, az: azMirada }, duracionMirada: 1.6,
+    miradaFinal: { alt: 7 }, duracionMirada: 1.6,
     rapido: args.rapido ?? true,   // criterio V3: del clic a la primera persona en ≤ 4 s
     fondo: 0xb9c3c9,
     construir,

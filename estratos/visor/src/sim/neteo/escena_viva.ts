@@ -45,7 +45,8 @@ const VEREDA_DEF = 1.5;
 
 // ============================== geometría ==============================
 type Anillo = P[];
-const areaFirmada = (r: Anillo) => { let s = 0; for (let i = 0; i < r.length - 1; i++) s += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; return s / 2; };
+// relativo al primer vértice: en lon/lat (|x·y| ≈ 2.400 frente a áreas de 1e-8) el cálculo directo pierde precisión y mueve el centro decenas de metros
+const areaFirmada = (r: Anillo) => { if (!r.length) return 0; const [ox, oy] = r[0]; let s = 0; for (let i = 0; i < r.length - 1; i++) s += (r[i][0] - ox) * (r[i + 1][1] - oy) - (r[i + 1][0] - ox) * (r[i][1] - oy); return s / 2; };
 function dentro(p: P, r: Anillo) {
   let c = false;
   for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
@@ -55,10 +56,13 @@ function dentro(p: P, r: Anillo) {
   return c;
 }
 function centroide(r: Anillo): P {
-  let a = 0, cx = 0, cy = 0;
-  for (let i = 0; i < r.length - 1; i++) { const f = r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; a += f; cx += (r[i][0] + r[i + 1][0]) * f; cy += (r[i][1] + r[i + 1][1]) * f; }
-  if (Math.abs(a) < 1e-12) { const n = r.length; return [r.reduce((s, q) => s + q[0], 0) / n, r.reduce((s, q) => s + q[1], 0) / n]; }
-  return [cx / (3 * a), cy / (3 * a)];
+  const [ox, oy] = r[0]; let a = 0, cx = 0, cy = 0;
+  for (let i = 0; i < r.length - 1; i++) {
+    const x0 = r[i][0] - ox, y0 = r[i][1] - oy, x1 = r[i + 1][0] - ox, y1 = r[i + 1][1] - oy;
+    const f = x0 * y1 - x1 * y0; a += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f;
+  }
+  if (Math.abs(a) < 1e-20) { const n = r.length; return [r.reduce((s, q) => s + q[0], 0) / n, r.reduce((s, q) => s + q[1], 0) / n]; }
+  return [ox + cx / (3 * a), oy + cy / (3 * a)];
 }
 function distSeg(p: P, a: P, b: P) {
   const dx = b[0] - a[0], dy = b[1] - a[1]; const L = dx * dx + dy * dy;
@@ -562,12 +566,17 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
     R.edificios_excluidos = edificios.filter(e => e.patrimonio).map(e => e.id);
     R.texto_original = 'optimizar edificios, fachadas, techos y suelo sin superar el presupuesto';
   } else {
-    const libre = parcelas[0].area_m2 - edificios.filter(e => e.manzent === mzs[0].manzent).reduce((s, e) => s + e.area_m2, 0);
+    // el sitio del programa es parcelas[0]: se pone primero la manzana con más suelo libre (en una manzana llena no cabe nada)
+    const libreDe = (k: number) => parcelas[k].area_m2 - edificios.filter(e => e.manzent === mzs[k].manzent).reduce((s, e) => s + e.area_m2, 0);
+    let kMejor = 0; parcelas.forEach((_, k) => { if (libreDe(k) > libreDe(kMejor)) kMejor = k; });
+    const libre = libreDe(kMejor);
+    if (kMejor) { const [p0] = parcelas.splice(kMejor, 1); parcelas.unshift(p0); }
     R.programa = [{ pieza: 'parque', cantidad: 1, caracteristicas: { m2_min: Math.round(Math.max(200, Math.min(2000, 0.3 * Math.max(0, libre)))) } }];
     R.restricciones.unshift({ metrica: 'costo.capex_uf', op: '<=', valor: 60000 });
     R.objetivos = [{ id: 'calor', dir: 'min', peso: 2 }, { id: 'agua', dir: 'min', peso: 1 }, { id: 'biodiversidad', dir: 'max', peso: 1 }];
-    R.texto_original = 'un parque en el 30 % del suelo libre de la primera manzana';
-    R.notas!.push('modo armar: el sitio es parcelas[0] (la primera manzana); presupuesto supuesto para la demo, editable');
+    R.texto_original = 'un parque en el 30 % del suelo libre de la manzana con más suelo libre';
+    R.notas!.push(`modo armar: el sitio es parcelas[0] = ${parcelas[0].id} (${Math.round(libre)} m² libres); presupuesto supuesto para la demo, editable`);
+    cob.push({ dato: 'sitio del programa', estado: 'estimado', detalle: `modo armar usa una sola manzana (${parcelas[0].id}, ${Math.round(libre)} m² libres según huellas Overture); en manzanas llenas el programa puede no caber` });
   }
   marca('total');
   return { escena, lineaBase, restriccionesPorDefecto: R, cobertura: cob, ms: Math.round(performance.now() - t0), tiempos: T };

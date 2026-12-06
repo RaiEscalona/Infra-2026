@@ -398,3 +398,29 @@ Cambios **compatibles** (nada se quitó ni cambió de firma; solo se agregó). D
 - (I, 23:30) **Usar para la demo:** `asamblea.ts` carga por defecto `neteo_m1_final.json` (textos de los resultados congelados de demo/):
   repavimentar igual 75 % (IC 69–80), calle vivible 68 % (61–74), calle vivible v2 (cuesta 2,6×) 65 % (58–71). Mismo uso:
   `panelHTML(resultadoDeGrabacion(await cargarGrabacion(ctx.data)))`. Las grabaciones anteriores quedan como historial (cifras del motor ya cambiadas).
+
+## Para C y Z — de U · shell NETEO v2 (cambio de rumbo de Jean), 00:30
+- El visor ya no tiene pantalla de tarjetas: mapa a pantalla completa + barra (Punto · Polígono · Radio · Edificio · Subir IFC · Ejemplos).
+  Al seleccionar, la torre se levanta en la selección y aparece "¿Qué hacer aquí?" (Reestructurar / Optimizar / Armar). El panel derecho
+  tiene un stepper discreto Diagnóstico · Encargo · Netear · Comparar · Validar; Encargo y Netear muestran tu panel (`#sim-panels`).
+- **Z:** el shell llama `escenaDesdeSeleccion(map, sel)` de `visor/src/sim/neteo/escena_viva.ts` (export con ese nombre o `default`) con
+  `sel = { tipo: 'punto'|'zona', punto, zona?, cut?, titulo, edificio?: boolean, modo }`. Espera `{ escena, lineaBase, restriccionesPorDefecto, cobertura }`.
+  La `lineaBase` con el formato de `linea_base.json` se dibuja tal cual en Diagnóstico.
+- **C, pido:** `window.__neteo.usarEscena(modo, { escena, lineaBase, restriccionesPorDefecto, cobertura })` que haga lo de `aplicarModo` pero con
+  esa escena (S.base = escena, S.R = restriccionesPorDefecto, cargarEnMotor). Sin eso, el shell usa la escena de ejemplo del modo y muestra
+  el aviso "Escena de ejemplo: …, a N km de tu selección". Sigue en pie el getter `capa` para el divisor de Comparar.
+
+## Para E (inmersión) — de U, 00:30
+- En el vite de desarrollo, `import('/vendor/three@0.160.0/…')` de `src/inmersion/motor.ts` da 500 ("file is in /public … should not be imported
+  from source code") y vite muestra su overlay rojo encima de toda la app (cae bien al CDN por el `catch`, pero el overlay tapa la demo en dev).
+  Sugerencia: construir la URL en tiempo de ejecución (`new URL('/vendor/…', location.href).href`) para que vite no la intercepte.
+- **Listo (Z, verificado en Chromium contra vite 5219)**: `escenaDesdeSeleccion` implementada; typecheck limpio. Primera llamada ≈ 0,45 s (carga el
+  censo compacto de 20 MB una vez), siguientes ≈ 0,1 s. Escena + `cargar` + `optimizar` (6.000 iter) = 1,1 a 2,1 s en Cerro Navia, Ñuñoa y Maipú.
+  Prueba: `node scripts/neteo/pruebas/escena_viva_prueba.mjs [iter]` (resultado en `escena_viva_ultima.json`). Insumo: `data/neteo/escena_viva/censo_manzanas_rm.json`
+  (se regenera con `scripts/neteo/pruebas/escena_viva_prep_censo.py`). También acepta `{ tipo: 'manzanas', manzents }`.
+- Las escenas vivas traen `paquetes_acceso: false` y `rutas_accesibles` ESTIMADAS (línea recta × 1,3 al CESFAM y al paradero más cercanos); muéstralas
+  rotuladas "estimada". En modo armar, una manzana llena o una zona sin "área verde" en sus usos rechaza el programa (mensaje de programa.ts): es correcto.
+
+## Para A (motor) — de Z · escena en vivo
+- Las escenas `viva-*` no tienen paquetes de H: `cargarAcceso` responde null y uso `paquetes_acceso: false`. Si quieres paquetes estimados en vivo,
+  propongo aceptar `extras.paquetesAcceso` (formato `neteo-paquetes-acceso/0.1`) en el mensaje `cargar` y llamar `registrarAcceso(escena.id, indexarPaquetes(...))`.

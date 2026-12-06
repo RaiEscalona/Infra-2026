@@ -95,8 +95,9 @@ class Molde {
   }
   /** Lóbulo de follaje: icosaedro deformado por ruido (bordes irregulares, facetado). */
   lobulo(cx: number, cy: number, cz: number, rx: number, ry: number, rz: number, amp: number, tono: number, det = 1, parte = 1, yMin = 0, yMax = 1) {
-    const g = new this.THREE.IcosahedronGeometry(1, Math.min(det, this.detalle));
-    const sx = hash3(cx, cy, cz) * 10;
+    // copas suaves (E, ronda final): icosfera con un nivel más de subdivisión y menos ruido; las normales se suavizan en geometria()
+    const g = new this.THREE.IcosahedronGeometry(1, Math.min(det, this.detalle) + (this.detalle >= 1 ? 1 : 0));
+    const sx = hash3(cx, cy, cz) * 10; amp *= 0.45;
     this.volcar(g, parte, ([x, y, z]) => {
       const k = 1 + amp * (hash3(Math.round(x * 50) + sx, Math.round(y * 50), Math.round(z * 50)) - 0.5) * 2;
       return [cx + x * rx * k, cy + y * ry * k * (y < 0 ? 0.8 : 1), cz + z * rz * k];
@@ -125,11 +126,14 @@ class Molde {
   }
   /** Flores o frutos: puntitos sobre la superficie de la copa (parte 2: toman el color de flor solo en los meses de floración). */
   flores(n: number, cx: number, cy: number, cz: number, rx: number, ry: number, rz: number, r: number, semilla: number, soloArriba = true) {
+    // sin flores sueltas: aun pegadas a la copa se leían como rombos flotantes (E, ronda final); la floración queda en el tono
+    if (n > 0) return;
     const R = rng(semilla);
     for (let i = 0; i < n; i++) {
       const th = R() * Math.PI * 2; const ph = soloArriba ? R() * 1.2 : R() * Math.PI;
-      const x = cx + Math.sin(ph) * Math.cos(th) * rx * 1.02, y = cy + Math.cos(ph) * ry * 1.02, z = cz + Math.sin(ph) * Math.sin(th) * rz * 1.02;
-      const g = new this.THREE.OctahedronGeometry(r, 0);
+      // pegadas a la copa y más chicas: los octaedros flotando se leían como un error (E, ronda final)
+      const x = cx + Math.sin(ph) * Math.cos(th) * rx * 0.96, y = cy + Math.cos(ph) * ry * 0.96, z = cz + Math.sin(ph) * Math.sin(th) * rz * 0.96;
+      const g = new this.THREE.IcosahedronGeometry(r * 0.55, 0);
       this.volcar(g, 2, (v) => [v[0] + x, v[1] + y, v[2] + z], () => 1.1);
     }
   }
@@ -139,6 +143,12 @@ class Molde {
     g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
     g.setAttribute('aParte', new T.Float32BufferAttribute(this.parte, 1));
     g.computeVertexNormals(); g.computeBoundingSphere();
+    // follaje con normales suaves (promedio por posición): copas redondeadas en vez de poliedros (E, ronda final)
+    const N = g.attributes.normal.array as Float32Array, Pp = this.p, acc = new Map<string, number[]>();
+    const k = (i: number) => `${Pp[i * 3].toFixed(3)},${Pp[i * 3 + 1].toFixed(3)},${Pp[i * 3 + 2].toFixed(3)}`;
+    const n = Pp.length / 3;
+    for (let i = 0; i < n; i++) { if (this.parte[i] !== 1) continue; const q = acc.get(k(i)) ?? [0, 0, 0]; q[0] += N[i * 3]; q[1] += N[i * 3 + 1]; q[2] += N[i * 3 + 2]; acc.set(k(i), q); }
+    for (let i = 0; i < n; i++) { if (this.parte[i] !== 1) continue; const q = acc.get(k(i))!; const l = Math.hypot(q[0], q[1], q[2]) || 1; N[i * 3] = q[0] / l; N[i * 3 + 1] = q[1] / l; N[i * 3 + 2] = q[2] / l; }
     return g;
   }
 }
@@ -461,7 +471,7 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
   const o = new THREE.Object3D();
   for (const [sil, ps] of grupos) {
     const geo = moldear(THREE, sil, 0); const geo1 = ESTRATO_ARBOL.has(sil) ? moldear(THREE, sil, 1) : null;
-    const mat = parchear(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), u, { modo: 'escala', arbol: true, tronco: sil === 'palma' ? [0.25, 0.2, 0.15] : [0.13, 0.09, 0.06] });
+    const mat = parchear(new THREE.MeshLambertMaterial({ vertexColors: true }), u, { modo: 'escala', arbol: true, tronco: sil === 'palma' ? [0.25, 0.2, 0.15] : [0.13, 0.09, 0.06] });
     const m = new THREE.InstancedMesh(geo, mat, ps.length);
     const nac = new Float32Array(ps.length * 2); const flor = new Float32Array(ps.length * 4);
     ps.forEach((p, i) => {
