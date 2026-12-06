@@ -164,7 +164,7 @@ export interface ResultadoEvaluacion {
   veredicto?: { netea: boolean; razones: string[] };
   /** Eje Acceso (M4): paquetes de ruta completos y la comparación "NETEO ×N frente a la regla simple" (V6). */
   acceso?: { modo_evidencia: string; nota: string; obras_uf: number; paquetes_completos: string[]; paquetes_a_medias: number;
-    regla_simple: { presupuesto_uf: number; demanda_neteo: number; demanda_regla_simple: number; paquetes_neteo: number; paquetes_regla_simple: number; veces: number | null; texto: string } };
+    regla_simple: { curva: { presupuesto_uf: number; neteo: number; regla_simple: number }[]; presupuesto_uf: number; demanda_neteo: number; demanda_regla_simple: number; paquetes_neteo: number; paquetes_regla_simple: number; veces: number | null; texto: string } };
   /** Costo frente a la referencia (p. ej. X = repavimentar): capex / X. */
   frente_a_referencia?: { referencia: string; capex_uf: number; referencia_uf: number; veces: number; texto: string };   // "manzana neta": carbono < 0 en p90 y sin empeorar el agua
   ms: number;

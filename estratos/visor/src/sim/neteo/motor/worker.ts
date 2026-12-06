@@ -2,9 +2,9 @@
 // Uso: new Worker(new URL('./motor/worker.ts', import.meta.url), { type: 'module' })
 // La corrida avanza en tramos de ~40 ms; entre tramos cede el hilo (para atender `cancelar`) y cada 250 ms emite `avance`.
 import type { AlWorker, DelWorker, DisponerPrograma, EscenaNeteo, Finalista, RestriccionesNeteo } from './tipos';
-import { COEF_PROTOTIPO, buffers, crearCorrida, elegirFinalistas, materializar, preparar, registrarPrograma, resumen, TECHOS, FACHADAS, SUELOS, genomaVacio, type Coef, type Elite, type Prep } from './motor';
+import { COEF_PROTOTIPO, registrarEspecies, buffers, crearCorrida, elegirFinalistas, materializar, preparar, registrarPrograma, resumen, TECHOS, FACHADAS, SUELOS, genomaVacio, type Coef, type Elite, type Prep } from './motor';
 import { parsearRestricciones, violaciones } from './restricciones';
-import { evaluarCompleto, cargarCoeficientes, type CoefCompletos } from './evaluador';
+import { evaluarCompleto, frenteAReferencia, cargarCoeficientes, type CoefCompletos } from './evaluador';
 import { aplicarSombra } from './sombra';
 import { cargarReglasAcceso } from './accesibilidad';
 import { cargarAcceso } from './acceso';
@@ -17,6 +17,7 @@ let C: Coef = COEF_PROTOTIPO;
 let K: CoefCompletos | null = null;
 let corridaActual = '';
 let reglasAcceso: unknown = null;
+let especiesCargadas = false;
 const corridas = new Map<string, { prep: Prep; R: RestriccionesNeteo; archivo: Map<string, Elite> }>();
 
 // programa.ts (agente A2) es opcional: si existe, se registra; si no, el modo 3 lo avisa.
@@ -34,6 +35,7 @@ ctx.onmessage = async (ev) => {
       K = K ?? (await cargarCoeficientes().catch(() => null));
       if (!reglasAcceso) reglasAcceso = await cargarReglasAcceso().catch(() => null);
       if (escena.id) await cargarAcceso(escena.id).catch(() => null);
+      if (!especiesCargadas) { especiesCargadas = true; await fetch('/data/neteo/especies.json').then(r => r.json()).then(registrarEspecies).catch(() => null); }
       const p = preparar(escena);
       enviar({ tipo: 'preparada', resumen: { edificios: p.edificios.length, aristas: p.edificios.reduce((s, e) => s + e.aristas.length, 0), medianeras: p.edificios.reduce((s, e) => s + e.aristas.filter(a => a.medianera).length, 0), areaLibre: Math.round(p.areaLibre), calles: p.calles.length } });
     } else if (msg.tipo === 'parsear') {
@@ -91,6 +93,7 @@ async function optimizar(R: RestriccionesNeteo, iter: number, semilla: number, i
   const lista: Finalista[] = fin.map(f => {
     const esc = materializar(escena!, prep, f.e.g, f.e.m, C);
     const metricas = evaluarCompleto(esc, escena!, prep, f.e, K, C, { muestras: 200, semilla });
+    metricas.frente_a_referencia = frenteAReferencia(f.e.mp['costo.capex_uf'], res.refs);
     return { nombre: f.nombre, etiqueta: f.etiqueta, celda: f.e.celda, aptitud: f.e.fit, sustituto: f.e.mp, metricas, cumple: violaciones(f.e.mp, R, res.refs, 1e-3).length === 0, avisos: metricas.avisos };
   });
   enviar({ tipo: 'finalistas', idCorrida: id, lista, pareto: res.pareto.map(e => e.celda), evals: res.evals, ms: Math.round(performance.now() - t0), referencias: res.refs, descartadas: res.descartadas, avisos });

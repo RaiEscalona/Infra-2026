@@ -63,6 +63,21 @@ export function accesoDe(esc: EscenaNeteo): Acceso | null {
   registro.set(id, a); return a;
 }
 
+/** Restringe los paquetes a lo que el encargo permite: sin calles mutables no hay cruce elevado (toca la calzada), así que esas
+ *  rutas no se pueden completar y salen (también de la regla simple, para comparar con las mismas obras). */
+export function accesoPara(A: Acceso | null, callesMutables: boolean): Acceso | null {
+  if (!A || callesMutables) return A;
+  const prohib = new Set(A.obras.map((o, i) => (o.tipologia === 'calle_cruce_elevado' ? i : -1)).filter(i => i >= 0));
+  if (!prohib.size) return A;
+  const paquetes = A.paquetes.filter(k => !k.obras.some(o => prohib.has(o)));
+  const usadas = new Set(paquetes.flatMap(k => k.obras));
+  const viejoANuevo = new Map<number, number>(); const obras: Acceso['obras'] = [];
+  A.obras.forEach((o, i) => { if (usadas.has(i)) { viejoANuevo.set(i, obras.length); obras.push(o); } });
+  const pk = paquetes.map(k => ({ ...k, obras: k.obras.map(o => viejoANuevo.get(o)!) }));
+  const porObra = obras.map(() => [] as number[]); pk.forEach((k, i) => k.obras.forEach(o => porObra[o].push(i)));
+  return { ...A, obras, paquetes: pk, porObra, permiteCruceElevado: false, nota: `${A.nota} Sin tocar calles: ${A.paquetes.length - pk.length} rutas que necesitan cruce elevado quedan fuera.`.trim() };
+}
+
 // ---------- evaluación del bitset ----------
 export interface EvalAcceso { costoUF: number; demanda: number; completos: number[]; aMedias: number; personasOrigen: number; largoRuta: number; cruces: { resueltos: number; total: number }; veredaMala: { antes: number; despues: number } }
 export function evaluarBits(A: Acceso, bits: Uint8Array): EvalAcceso {
@@ -83,6 +98,11 @@ export function evaluarBits(A: Acceso, bits: Uint8Array): EvalAcceso {
 }
 
 /** Completar o soltar (PLAN §4): ≥ 70 % comprado → completa; lo que no termina ningún paquete se devuelve. Devuelve bits nuevos. */
+/** Paquetes obligatorios de una regla `ruta_accesible` ({ paquetes: [ids] } o { origen: 'escena', destinos?: [...] }). */
+export function paquetesObligatorios(A: Acceso, params: any): Set<number> {
+  const ids = new Set<string>(params?.paquetes ?? []); const org = params?.origen; const dest = params?.destinos ? new Set<string>(params.destinos) : null;
+  return new Set(A.paquetes.map((k, i) => (ids.has(k.id) || (org && k.origen === org && k.dentro && (!dest || dest.has(k.destino))) ? i : -1)).filter(i => i >= 0));
+}
 export function completarOSoltar(A: Acceso, bits: Uint8Array): Uint8Array {  // eslint-disable-line
   const b = bits.slice();
   A.paquetes.forEach(k => { let n = 0; for (const o of k.obras) if (b[o]) n++; if (n > 0 && n < k.obras.length && n / k.obras.length >= UMBRAL_COMPLETAR) for (const o of k.obras) b[o] = 1; });
@@ -93,10 +113,10 @@ export function completarOSoltar(A: Acceso, bits: Uint8Array): Uint8Array {  // 
 }
 
 /** Suelta paquetes completos (el de menor demanda por UF primero) hasta que el costo quepa en `tope` UF. */
-export function ajustarAPresupuesto(A: Acceso, bits: Uint8Array, tope: number): Uint8Array {
+export function ajustarAPresupuesto(A: Acceso, bits: Uint8Array, tope: number, obligatorios: Set<number> = new Set()): Uint8Array {
   let b: Uint8Array = bits.slice(); let e = evaluarBits(A, b);
-  while (e.costoUF > tope + 1e-9 && e.completos.length) {
-    const peor = [...e.completos].sort((x, y) => A.paquetes[x].demanda / Math.max(1e-6, A.paquetes[x].costoUF) - A.paquetes[y].demanda / Math.max(1e-6, A.paquetes[y].costoUF))[0];
+  while (e.costoUF > tope + 1e-9 && e.completos.some(i => !obligatorios.has(i))) {
+    const peor = [...e.completos].filter(i => !obligatorios.has(i)).sort((x, y) => A.paquetes[x].demanda / Math.max(1e-6, A.paquetes[x].costoUF) - A.paquetes[y].demanda / Math.max(1e-6, A.paquetes[y].costoUF))[0];
     for (const o of A.paquetes[peor].obras) b[o] = 0;
     b = completarOSoltar(A, b); e = evaluarBits(A, b);
   }
@@ -131,7 +151,9 @@ export function reglaSimple(A: Acceso, tope: number): EvalAcceso {
 /** "NETEO ×N frente a la regla simple" con el mismo presupuesto en calle (V6). N = null si la regla simple no conecta a nadie. */
 export function comparacionReglaSimple(A: Acceso, bits: Uint8Array) {
   const e = evaluarBits(A, bits); const s = reglaSimple(A, e.costoUF);
-  return { presupuesto_uf: e.costoUF, demanda_neteo: e.demanda, demanda_regla_simple: s.demanda, paquetes_neteo: e.completos.length, paquetes_regla_simple: s.completos.length,
+  // curva: la ventaja depende del presupuesto (con mucha plata la regla simple alcanza); se muestra entera, no solo el mejor punto
+  const curva = [0.25, 0.5, 1, 2].map(f => { const B = e.costoUF * f; const n = evaluarBits(A, greedyPaquetes(A, B)), r = reglaSimple(A, B); return { presupuesto_uf: Math.round(B), neteo: n.demanda, regla_simple: r.demanda }; });
+  return { curva, presupuesto_uf: e.costoUF, demanda_neteo: e.demanda, demanda_regla_simple: s.demanda, paquetes_neteo: e.completos.length, paquetes_regla_simple: s.completos.length,
     veces: s.demanda > 0 ? e.demanda / s.demanda : null,
     texto: s.demanda > 0 ? `NETEO ×${(e.demanda / s.demanda).toFixed(1)} frente a la regla simple (lo más barato primero) con el mismo presupuesto en calle` : (e.demanda > 0 ? 'con el mismo presupuesto, la regla simple (lo más barato primero) no completa ninguna ruta; NETEO sí' : 'ninguna de las dos completa una ruta con este presupuesto') };
 }

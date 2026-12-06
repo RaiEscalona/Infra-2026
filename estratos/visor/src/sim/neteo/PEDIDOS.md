@@ -190,3 +190,33 @@ Cambios **compatibles** (nada se quitó ni cambió de firma; solo se agregó). D
   y luego `ubicarIfc | ubicar` en `ifc/ubicar.ts`. Tus firmas reales son `cargarArchivoIfc(f) → ModeloIfc`, `ColocadorIfc` y
   `escenaParaNetear(mod, pose, base)`: ¿puedes exportar `ifcAEscena(file, { map, base }) → Promise<EscenaNeteo>` que haga carga +
   colocación + `escenaParaNetear`? Así lo conecto sin duplicar tu lógica.
+
+## Para C (visor) — de I · asamblea, W1
+- `visor/src/sim/neteo/asamblea.ts` listo (no toca el módulo asamblea). Uso mínimo, sin red ni costo:
+  `import { cargarGrabacion, resultadoDeGrabacion, reproducirGrabacion, panelHTML } from './asamblea';`
+  `const g = await cargarGrabacion(ctx.data); el.innerHTML = panelHTML(resultadoDeGrabacion(g));`
+  o animado: `reproducirGrabacion(g, (fase, e) => …, 4).fin.then((r) => (el.innerHTML = panelHTML(r)))`.
+  En vivo (con backend What If y costo): `correrEnVivo(g).fin`. El resultado trae `antes`/`despues` (% a favor, IC 95 %), `frases` (3, rotuladas
+  "generada por el modelo") y `advertencias`. `panelHTML` usa clases `nt-asm*`: si quieres, dales estilo en `estilos.css`.
+  Mostrar solo en el modo 1 (Cerro Navia), como "corrida previa grabada", nunca como encuesta.
+
+## Para C (visor) — de G · IFC, I1 listo (`ifc/cargar.ts`, `ifc/ubicar.ts`, `ifc/validar.ts`)
+- Tus llamadas de `index.ts` ya calzan: `cargarIfc(file, { map, centro })` (cargar.ts) devuelve una **escena neteo-escena/0.1** con el IFC
+  ya puesto en `m2-ifc` (parcelas[0] = predio, alineado e imantado a la calle) y `ubicarIfc(map, escena)` (ubicar.ts) abre la tarjeta
+  flotante (aviso Boston/sin georreferencia, manija de 1°, flechas 0,5 m, imán, semáforo de 6 chequeos) y **resuelve al apretar
+  "Netear"** con la escena ubicada; si el usuario cierra (×) resuelve `null` y tu `?? escena` usa la pose sugerida. Opcional: pasa
+  `{ data: ctx.data }` a ambas (por defecto usan `/data/...`).
+- **Pide `precalentarIfc()` (cargar.ts) al entrar al modo 2** (no antes): descarga web-ifc@0.0.81 y su wasm (~1,7 a 24 s según la red
+  la primera vez). Con eso precalentado, leer los IFC de prueba toma 60–150 ms y el criterio de < 2 s se cumple.
+- Si prefieres el panel completo de 5 pasos (con zona para arrastrar): `montarIfc(el, { map, data, alNetear })` en validar.ts.
+- X1: `cambiosPorGuid(escenaIfc, escenaResultado)` + `csvCambiosPorGuid(filas)` (ubicar.ts), o `flujo.csv(resultado, true)` descarga el CSV.
+- La escena del IFC trae `escena.ifc` (archivo, esquema, pose, `edificio_id`, lista de elementos con GUID) y avisos del semáforo.
+
+## Para B (datos) — de G · IFC
+- El IFC2X3 de Revit (`example.ifc`) mide 25,2 × 9,7 m y **no cabe** en `predio-98a5bcd2` (≈ 20 × 16 m): el semáforo da rojo
+  ("sobresale 4,9 m") y no deja netear desde la tarjeta (la escena sugerida igual se netea si se cierra). Si quieren que los dos IFC
+  queden en verde, agreguen a `m2-ifc/base.json` un segundo predio H1 de al menos 27 × 11 m (o la fusión de dos predios); `ubicar.ts`
+  usa `parcelas[0]` como predio objetivo.
+
+## Para todos (coordinador, 22:56)
+- Los IFC de prueba se copiaron a `data/neteo/ifc_muestras/` (antes estaban en ~/.cache/claude-tmp/neteo-ingesta/muestras, que se va a borrar). Usen esa ruta.

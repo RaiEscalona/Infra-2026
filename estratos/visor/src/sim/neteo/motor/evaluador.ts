@@ -191,6 +191,12 @@ const META: Record<string, { nombre: string; unidad: string; mejorEs: 'mayor' | 
 };
 
 const cacheSombraBase = new WeakMap<EscenaNeteo, { frac: number; fracEdif: number; n: number }>();
+/** "Cuánto cuesta frente a la referencia" para la ficha (p. ej. X = repavimentar igual que antes). */
+export function frenteAReferencia(capex: number, refs: Record<string, Record<string, number>>, id = 'X', nombre = 'repavimentar las veredas igual que antes') {
+  const x = refs?.[id]?.['costo.capex_uf']; if (!x || !(x > 0)) return undefined;
+  const veces = capex / x;
+  return { referencia: id, capex_uf: sig2(capex), referencia_uf: sig2(x), veces: sig2(veces), texto: `cuesta ${sig2(capex).toLocaleString('es-CL')} UF, ${sig2(veces).toLocaleString('es-CL')} veces lo que cuesta ${nombre} (${sig2(x).toLocaleString('es-CL')} UF)` };
+}
 export interface OptsEval { muestras?: number; semilla?: number }
 
 /**

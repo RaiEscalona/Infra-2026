@@ -4,13 +4,13 @@
 // → MAP-Elites 8×8 + Pareto sobre los objetivos elegidos (máx. 4) → materializar (escena + buffers para Three.js).
 // Puro y sin DOM: corre en el Web Worker (worker.ts) y en Node para las pruebas (scripts/neteo/pruebas/).
 import type {
-  CalleNeteo, DisponerPrograma, EscenaNeteo, GenomaPrograma, IdObjetivo, MetricasResumen, MetricasSustituto, Objetivo, P,
+  VegetacionNeteo, CalleNeteo, DisponerPrograma, EscenaNeteo, GenomaPrograma, IdObjetivo, MetricasResumen, MetricasSustituto, Objetivo, P,
   PiezaColocada, ResultadoPrograma, RestriccionesNeteo,
 } from './tipos';
 import { STRIDE } from './tipos';
 import { cota, violaciones, type Refs } from './restricciones';
 import { aplicarAccesibilidad, ubicarArbol } from './accesibilidad';
-import { accesoDe, completarOSoltar, ajustarAPresupuesto, evaluarBits, greedyPaquetes, type Acceso } from './acceso';
+import { accesoDe, accesoPara, paquetesObligatorios, completarOSoltar, ajustarAPresupuesto, evaluarBits, greedyPaquetes, type Acceso } from './acceso';
 
 export interface Coef { [k: string]: any }
 
@@ -43,13 +43,16 @@ export interface Prep {
   edificios: EdificioPrep[]; areaManzana: number; areaLibre: number; anilloManzana: P[];
   anillosParcelas: P[][];   // todas las parcelas de la escena (m1 tiene 6 manzanas)
   callesPeatonales: { id: string; nombre: string; eje: P[]; largo: number; ancho: number }[];   // solo las que admiten árboles nuevos (M3)
-  callesSinArbol: { nombre: string; motivo: string }[];          // peatonales donde un árbol dejaría < 1,20 m libres
+  callesSinArbol: { nombre: string; motivo: string }[];
+  callesLocales: { id: string; nombre: string; eje: P[]; largo: number; ancho: number; calzada: number }[];   // veredas de calles locales (solo con calles mutables)          // peatonales donde un árbol dejaría < 1,20 m libres
   calles: CallePrep[]; m2Vereda: number; nSlots: number; nExistentes: number;
   acceso: Acceso | null;   // paquetes de ruta (M4) de la escena, si H los publicó
 }
 
 /** Ancho de vereda supuesto por clase de calle cuando no hay dato (marcado `estimado`). */
 export const ANCHO_PASEO_SUPUESTO = 6;
+/** Ancho de calzada supuesto por clase (m), el mismo de sombra.ts; para ubicar árboles en vereda u oreja. */
+export const CALZADA_SUPUESTA: Record<string, number> = { tertiary: 8, residential: 7, living_street: 5, unclassified: 7 };
 export const ANCHO_VEREDA_SUPUESTO: Record<string, number> = { primary: 3, secondary: 2.5, tertiary: 2, residential: 1.8, living_street: 1.5, unclassified: 1.8, service: 1.2 };
 
 function prepEdificio(id: string, huella: P[], altura: number, areaM2: number, pisos: number | undefined, otros: P[][], k: number): EdificioPrep {
@@ -99,7 +102,7 @@ export function preparar(escena: EscenaNeteo, R?: RestriccionesNeteo): Prep {
   const nSlots = R?.mutable.includes('programa') ? (R.programa ?? []).filter(x => x.pieza !== 'parque').reduce((s, x) => s + x.cantidad, 0) : 0;
   const nExistentes = edificios.length;
   for (let i = 0; i < nSlots; i++) edificios.push({ id: `slot-${i}`, altura: 0, areaTecho: 0, aristas: [], fachadaUtil: { N: 0, O: 0, E: 0, S: 0 }, anillo: [], areaHuella: 0, m2Util: 0, factorSombra: 1, aptoPV: true, aptoVerde: true, slot: true });
-  return { edificios, areaManzana, areaLibre: Math.max(0, areaManzana - ocupada), anilloManzana, anillosParcelas, callesPeatonales, callesSinArbol, acceso: accesoDe(escena), calles, m2Vereda, nSlots, nExistentes };
+  return { edificios, areaManzana, areaLibre: Math.max(0, areaManzana - ocupada), anilloManzana, anillosParcelas, callesPeatonales, callesSinArbol, callesLocales: R?.mutable.includes('calles') ? escena.calles.filter(c => CALZADA_SUPUESTA[c.clase] != null && largoEje(c.eje) > 5).map(c => ({ id: c.id, nombre: c.nombre || c.id, eje: c.eje, largo: largoEje(c.eje), ancho: c.ancho_vereda_m ?? ANCHO_VEREDA_SUPUESTO[c.clase] ?? 1.8, calzada: CALZADA_SUPUESTA[c.clase] })) : [], acceso: accesoPara(accesoDe(escena), !R || R.mutable.includes('calles')), calles, m2Vereda, nSlots, nExistentes };
 }
 
 // ---------- genoma ----------
@@ -241,6 +244,16 @@ export function evaluar(g: Genoma, p0: Prep, C: Coef): Metricas {
     const ap = L * C.calle.pavimento_permeable_calle.ancho_m * g.calle.permeable;
     costo += ap * C.calle.pavimento_permeable_calle.uf_m2; inc += ap * C.suelo.pavimento_permeable.co2_incorp_kg_m2; ret += ap * Pp * 0.7; fresco += ap * 0.3; add('pavimento_permeable_calle', ap);
   }
+  // veredas de calles locales (modo "ambiciosa", calles mutables): árboles a ambos lados (en vereda si quedan 1,20 m libres,
+  // si no en oreja) y vereda drenante continua (ACC-06); mismos coeficientes del árbol de calle y del pavimento permeable
+  const LL = (p.callesLocales ?? []).reduce((s, c) => s + c.largo * 2, 0);
+  if (LL > 0) {
+    const ac = C.calle.arbol_calle; const n = Math.floor((LL / ac.espaciado_m) * g.calle.arboles); nArb += n;
+    costo += n * ac.uf_unidad; inc += n * ac.co2_incorp_kg; sec += n * ac.co2_secuestro_kg_anio; riego += n * ac.riego_m3_anio; fresco += n * ac.copa_m2 * 1.5;
+    add('arbol_calle', n * ac.copa_m2);
+    const ap = p.callesLocales.reduce((s, c) => s + c.largo * c.ancho * 2, 0) * g.calle.permeable;
+    costo += ap * C.calle.pavimento_permeable_calle.uf_m2; inc += ap * C.suelo.pavimento_permeable.co2_incorp_kg_m2; ret += ap * Pp * 0.7; fresco += ap * 0.3; add('pavimento_permeable_calle', ap);
+  }
   const co2Neto = ((kwhPV + kwhAh) * fe + sec - inc / vida) / 1000;
   const fraccion = fresco / (p.areaManzana + L * 10);
   const hab: Record<string, number> = {};
@@ -347,7 +360,7 @@ export function reparar(g: Genoma, p: Prep, R: RestriccionesNeteo, C: Coef, refs
   });
   if (!M.has('suelo')) h.suelo = h.suelo.map(() => 0);
   const s = h.suelo.reduce((a, b) => a + b, 0); if (s > 1) h.suelo = h.suelo.map(x => x / s);
-  if (!M.has('calles') || p.callesPeatonales.length === 0) h.calle = { arboles: 0, permeable: 0 };
+  if (!M.has('calles') || (p.callesPeatonales.length === 0 && !(p.callesLocales ?? []).length)) h.calle = { arboles: 0, permeable: 0 };
   // obras de accesibilidad (M4): son de vereda; se permiten si calles o suelo son mutables. El cruce elevado toca la calzada:
   // solo con calles mutables. Luego "completar o soltar" y, si las obras solas exceden el presupuesto, se sueltan paquetes.
   const A = p.acceso;
@@ -355,11 +368,15 @@ export function reparar(g: Genoma, p: Prep, R: RestriccionesNeteo, C: Coef, refs
     if (!M.has('calles') && !M.has('suelo')) h.acceso.fill(0);
     else {
       if (!M.has('calles')) A.obras.forEach((o, i) => { if (o.tipologia === 'calle_cruce_elevado') h.acceso![i] = 0; });
+      // regla "ruta_accesible": paquetes obligatorios (p. ej. la ruta de la escena al CESFAM), siempre completos
+      const obl = new Set<number>(); for (const x of R.restricciones) if ('regla' in x && x.regla === 'ruta_accesible') for (const i of paquetesObligatorios(A, x.params)) obl.add(i);
+      for (const i of obl) for (const o of A.paquetes[i].obras) h.acceso[o] = 1;
       let b = completarOSoltar(A, h.acceso);
       if (!M.has('calles')) { const prohibido = (i: number) => A.obras[i].tipologia === 'calle_cruce_elevado'; A.paquetes.forEach(k => { if (k.obras.some(prohibido)) for (const o of k.obras) if (!A.porObra[o].some(j => A.paquetes[j].obras.every(x => b[x] && !prohibido(x)))) b[o] = 0; }); b = completarOSoltar(A, b); }
       const capHi = Math.min(...R.restricciones.map(x => ('metrica' in x && x.metrica === 'costo.capex_uf' ? cota(x, refs)?.hi ?? Infinity : Infinity)));
-      if (Number.isFinite(capHi)) b = ajustarAPresupuesto(A, b, capHi * 0.999);
+      if (Number.isFinite(capHi)) b = ajustarAPresupuesto(A, b, capHi * 0.999, obl);
       h.acceso = b;
+      if ([...obl].some(i => !A.paquetes[i].obras.every(o => b[o]))) { const m0 = evaluar(h, p, C); return { g: h, m: m0, mp: plano(m0), ok: false, motivo: 'la ruta accesible obligatoria no se puede completar (requiere obras no permitidas)' }; }
     }
   }
   // cotas superiores sobre métricas lineales en las fracciones: factor común cerrado k = min(límite / valor)
@@ -464,6 +481,16 @@ export function crearCorrida(p: Prep, R: RestriccionesNeteo, C: Coef, opts: Opts
       return iterHechas >= opts.iter;
     },
     resultado() {
+      // pulido de las rutas (búsqueda local, solo al final): con el mismo gasto en calle, el greedy por paquetes conecta igual
+      // o más demanda que la combinación que dejó MAP-Elites; si mejora (o cuesta menos con la misma demanda), se reemplaza.
+      if (A && descCalle) for (const [k, e] of archivo) {
+        if (!e.g.acceso) continue;
+        const ea = evaluarBits(A, e.g.acceso); const gb = greedyPaquetes(A, ea.costoUF); const eg = evaluarBits(A, gb);
+        if (eg.demanda > ea.demanda + 1e-9 || (eg.demanda >= ea.demanda - 1e-9 && eg.costoUF < ea.costoUF - 1e-6)) {
+          const g2 = clon(e.g); g2.acceso = gb; const rep = reparar(g2, p, R, C, refs, opts.escena);
+          if (rep.ok) { const fit = aptitud(rep.mp, objs, N); if (fit >= e.fit - 1e-9) archivo.set(k, { g: rep.g, m: rep.m, mp: rep.mp, fit, celda: e.celda }); }
+        }
+      }
       const elites = [...archivo.values()].sort((a, b) => b.fit - a.fit);
       const ejes = objs.slice(0, 4);
       const sc = new Map(elites.map(e => [e, puntajes(e.mp, ejes, N)]));
@@ -559,8 +586,30 @@ export function materializar(escena: EscenaNeteo, p0: Prep, g: Genoma, m: Metric
     }
     if (g.calle.permeable > 0.02) out.superficies!.push({ tipo: 'pavimento_permeable_calle', calle: c.nombre, area_m2: +(c.largo * C.calle.pavimento_permeable_calle.ancho_m * g.calle.permeable).toFixed(1) });
   }
+  for (const c of p.callesLocales ?? []) {
+    const n = Math.floor(((c.largo * 2) / ac.espaciado_m) * g.calle.arboles); if (n === 0) continue;
+    const u0 = ubicarArbol(c.ancho, true); const off = u0.ubicacion === 'vereda' ? c.calzada / 2 + c.ancho / 2 : c.calzada / 2 - 0.8;
+    for (let j = 0; j < n; j++) {
+      const lado = j % 2 ? 1 : -1; const s = ((Math.floor(j / 2) + 0.5) / Math.ceil(n / 2)) * c.largo; let acu = 0;
+      for (let i = 0; i < c.eje.length - 1; i++) {
+        const a = c.eje[i], b = c.eje[i + 1]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (acu + l >= s && l > 0) { const u = (s - acu) / l; const nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l;
+          const q: P = [a[0] + u * (b[0] - a[0]) + nx * off * lado, a[1] + u * (b[1] - a[1]) + ny * off * lado];
+          if (!p.edificios.some(e => e.anillo.length > 2 && puntoEnPoligono(q, e.anillo)))
+            out.vegetacion!.push({ pos: [+q[0].toFixed(1), +q[1].toFixed(1)], tipo: 'arbol_calle', calle: c.nombre, especie: C.especies_nativas.arbolado_nativo[j % 4], altura_m: 7, ubicacion: u0.ubicacion ?? 'oreja', regla: `calle:arbol_calle; ${u0.regla}: ${u0.motivo}` });
+          break; }
+        acu += l;
+      }
+    }
+    if (g.calle.permeable > 0.02) out.superficies!.push({ tipo: 'pavimento_permeable_calle', calle: c.nombre, area_m2: +(c.largo * c.ancho * 2 * g.calle.permeable).toFixed(1), en_ruta_accesible: true });
+  }
+  if ((p.callesLocales ?? []).length && g.calle.arboles > 0.02) {
+    const ore = out.vegetacion!.filter(v => v.ubicacion === 'oreja').length;
+    if (ore) out.avisos = [...(out.avisos ?? []), `${ore} árboles van en orejas en la calzada: las veredas de ${(p.callesLocales[0]?.ancho ?? 1.8).toFixed(1)} m no dejan 1,20 m libres con alcorque (OGUC 2.2.8, DS 30/2023)`];
+  }
+  balancearEspecies(out.vegetacion!);
   // accesibilidad universal (M3): reglas duras sobre lo materializado; el panel muestra los avisos
-  const anchos = new Map(p.callesPeatonales.map(c => [c.nombre, c.ancho]));
+  const anchos = new Map<string, number>([...p.callesPeatonales.map(c => [c.nombre, c.ancho] as [string, number]), ...(p.callesLocales ?? []).map(c => [c.nombre, c.ancho] as [string, number])]);
   const acc = aplicarAccesibilidad(out, n => anchos.get(n) ?? ANCHO_PASEO_SUPUESTO, false);
   out.avisos = [...(out.avisos ?? []), ...acc.avisos, ...(g.calle.arboles > 0.02 ? p.callesSinArbol.map(c => `${c.nombre}: ${c.motivo}`) : [])];
   out.vegetacion!.forEach(v => (v.t_aparicion = v.existente ? 0 : +(9 + Math.min(6, Math.hypot(v.pos[0], v.pos[1]) / 25) + r() * 0.6).toFixed(2)));
@@ -574,6 +623,37 @@ export function materializar(escena: EscenaNeteo, p0: Prep, g: Genoma, m: Metric
   ] };
   out.metricas = m;
   return out;
+}
+
+// ---------- especies: catálogo de data/neteo/especies.json y reparto que respeta la regla 10-20-30 ----------
+interface Esp { nombre: string; genero: string; familia: string }
+let POOLS: Record<string, Esp[]> | null = null;
+export function registrarEspecies(j: any) {
+  const L: any[] = (j?.especies ?? []).filter((e: any) => String(e.origen).startsWith('nativ') && e.recomendada !== false);
+  const de = (f: (e: any) => boolean): Esp[] => L.filter(f).map(e => ({ nombre: `${e.nombre_cientifico} (${String(e.nombre_comun).toLowerCase()})`, genero: String(e.nombre_cientifico).split(' ')[0], familia: e.familia }));
+  const usa = (e: any, u: string) => (e.uso_neteo ?? []).includes(u);
+  POOLS = {
+    arbol_calle: de(e => e.tipo === 'arbol' && (usa(e, 'calle') || usa(e, 'parque'))),
+    miyawaki: de(e => usa(e, 'bosque_miyawaki')),
+    jardin_lluvia: de(e => usa(e, 'jardin_lluvia') || usa(e, 'humedal')),
+    pradera_nativa: de(e => usa(e, 'techo_extensivo') || ['herbacea', 'cubresuelo', 'suculenta', 'arbusto'].includes(e.tipo) && usa(e, 'parque')),
+  };
+}
+function poolsNode() {
+  const proc = (globalThis as any).process; if (POOLS || !proc?.getBuiltinModule) return;
+  try { const fs = proc.getBuiltinModule('fs'); registrarEspecies(JSON.parse(fs.readFileSync(`${proc.env?.NETEO_RAIZ ?? proc.cwd()}/data/neteo/especies.json`, 'utf8'))); } catch { /* sin catálogo: listas del prototipo */ }
+}
+/** Reasigna especies a la vegetación nueva eligiendo siempre la de menor uso (y luego la de género y familia menos usados) dentro
+ *  del grupo apto para su tipo: así ninguna especie pasa del 10 %, ningún género del 20 % ni familia del 30 % si el catálogo alcanza. */
+export function balancearEspecies(veg: VegetacionNeteo[]) {
+  poolsNode(); if (!POOLS) return;
+  const cE = new Map<string, number>(), cG = new Map<string, number>(), cF = new Map<string, number>();
+  for (const v of veg) {
+    if (v.existente) continue; const pool = POOLS[v.tipo]; if (!pool?.length) continue;
+    let mejor = pool[0], pm = Infinity;
+    for (const e of pool) { const k = (cE.get(e.nombre) ?? 0) * 100 + (cG.get(e.genero) ?? 0) * 10 + (cF.get(e.familia) ?? 0); if (k < pm) { pm = k; mejor = e; } }
+    v.especie = mejor.nombre; cE.set(mejor.nombre, (cE.get(mejor.nombre) ?? 0) + 1); cG.set(mejor.genero, (cG.get(mejor.genero) ?? 0) + 1); cF.set(mejor.familia, (cF.get(mejor.familia) ?? 0) + 1);
+  }
 }
 
 const UBIC = { vereda: 0, oreja: 1, bandejon: 2, predio: 3 } as const;
