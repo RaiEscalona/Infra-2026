@@ -116,6 +116,12 @@ PARTIDAS = {
                    "revision", "Ingeniero calculista (luces, cargas de techo y viento) y arquitecto (fuego)", "Cambia el material de la estructura de techo",
                    nota="Z01 marcó el −78 % de precio de este par como posiblemente anómalo: validar con cotización"),
         ]},
+    "ventana_pvc": {
+        "nombre": "Ventanas de PVC con termopanel", "unidad": "m2", "estructural": False,
+        "costo": de_z01("Z01-029", "alt", "precio"), "co2": de_z01("Z01-029", "alt", "ef"), "opciones": []},
+    "aislacion_eps": {
+        "nombre": "Aislación exterior EIFS (poliestireno expandido 50 mm con estuco)", "unidad": "m2", "estructural": False,
+        "costo": de_z01("Z01-026", "alt", "precio"), "co2": de_z01("Z01-026", "alt", "ef"), "opciones": []},
     "ventana_madera": {
         "nombre": "Ventanas de marco de pino con vidrio simple", "unidad": "m2", "estructural": False,
         "costo": dato(60000, "CLP/m2", "Supuesto (sin precio chileno verificado de ventana de pino)", "supuesto", "baja"),
@@ -166,6 +172,9 @@ PARTIDAS = {
 # sin banderas en línea (se evalúan sin distinguir mayúsculas). base: volumen | area | area_ventana | masa_acero.
 REGLAS = [
     {"campo": "material", "patron": "air|aire|cavity|c[aá]mara", "partida": None, "motivo": "capa de aire"},
+    {"campo": "material", "patron": "pvc", "partida": "ventana_pvc", "base": "area_ventana", "solo_clases": "IFCWINDOW"},
+    {"campo": "material", "patron": "membrana|impermeab|asfalt", "partida": None, "motivo": "impermeabilización: fuera del catálogo"},
+    {"campo": "material", "patron": "eifs|poliestireno|aislapol", "partida": "aislacion_eps", "base": "area"},
     {"campo": "material", "patron": "pino|madera|wood", "partida": "ventana_madera", "base": "area_ventana", "solo_clases": "IFCWINDOW"},
     {"campo": "material", "patron": "puerta|door|madera|wood", "partida": "puerta", "base": "area_ventana", "solo_clases": "IFCDOOR"},
     {"campo": "material", "patron": "zinc|plancha met|calamina", "partida": "cubierta_zinc", "base": "area"},
@@ -188,6 +197,59 @@ REGLAS = [
     {"campo": "clase", "patron": "IFCWALL|IFCSLAB|IFCCOLUMN|IFCBEAM", "partida": "hormigon_estructural", "base": "volumen", "inferido": True,
      "nota": "sin material en el IFC: se supone hormigón (tipología chilena dominante); confianza baja"},
 ]
+
+# Medidas de diseño (Z06, simulación propia en la zona térmica D, Santiago). Son partidas "delta": base 0 y la cantidad se toma de otra
+# partida del modelo (m² de ventana, de fachada o de azotea). 'operacion' es el ahorro de demanda de calefacción + enfriamiento en kWh por m²
+# de superficie útil al año; el visor lo convierte a carbono con la red eléctrica que se descarboniza (no paga nada del presupuesto).
+Z06 = "https://climate.onebuilding.org/WMO_Region_3_South_America/CHL_Chile/index.html"
+CERO = lambda u: dato(0, u, "Partida delta: el costo y el carbono están en cada medida", "supuesto", "alta")
+UFv = lambda uf: round(uf * UF, 1)
+def op_z06(kwh, rid, escala, conf="media"):
+    return {"kwh_m2_anio": kwh, "escala": escala, "fuente": f"Z06, simulación de bloque de 4 pisos en zona D (registro {rid}); supuesto: demanda atendida con electricidad", "tipo": "estimado", "confianza": conf, "url": Z06}
+PARTIDAS.update({
+    "diseno_vidrio": {
+        "nombre": "Vidrio de fachada (proporción y orientación)", "unidad": "m2", "estructural": False, "diseno": True,
+        "costo": CERO("CLP/m2"), "co2": CERO("kgCO2e/m2"), "cantidad_desde": {"partida": "ventana_pvc", "factor": 1, "fuente": "m² de ventana del modelo"},
+        "opciones": [
+            opcion("vidrio_norte", "Redistribuir el vidrio hacia el norte (−13 % de vidrio total)", dato(UFv(-0.13 * 1.33), "CLP/m2", "Z06: cada m² de vidrio cambiado por muro con EIFS ahorra 0,78-1,88 UF (DS 27 RM 2025); 13 % × 1,33 UF por m² de ventana", "oficial", "media"),
+                   dato(round(0.13 * 22, 2), "kgCO2e/m2", "Derivado: muro H.A. 20 cm con EIFS (~102 kgCO2e/m²) frente a ventana PVC (80, EPD) en el 13 % que cambia", "estimado", "baja"),
+                   "tramite", "Arquitecto (cambia fachadas) y modificación de proyecto si hay permiso", "Cambia la composición de las fachadas: intención de diseño y luz natural"),
+            opcion("vidrio_menos10", "Reducir 10 puntos de vidrio en todas las fachadas (~30 % menos)", dato(UFv(-0.30 * 1.33), "CLP/m2", "Z06: 0,78-1,88 UF por m² de vidrio eliminado; supuesto: el 30 % del vidrio actual", "oficial", "baja"),
+                   dato(round(0.30 * 22, 2), "kgCO2e/m2", "Derivado igual que la redistribución, sobre el 30 % del vidrio", "estimado", "baja"),
+                   "tramite", "Arquitecto (cambia fachadas) y modificación de proyecto si hay permiso", "Menos luz natural: verificar iluminación mínima de recintos (OGUC 4.1.2)"),
+        ]},
+    "diseno_alero": {
+        "nombre": "Protección solar de ventanas norte", "unidad": "m2", "estructural": False, "diseno": True,
+        "costo": CERO("CLP/m2"), "co2": CERO("kgCO2e/m2"), "cantidad_desde": {"partida": "ventana_pvc", "factor": 1, "nombre": "norte", "fuente": "m² de ventana orientada al norte"},
+        "opciones": [
+            opcion("alero_norte", "Alero de 0,6 m sobre las ventanas norte", dato(UFv(0.46 * 1.5), "CLP/m2", "Z06: alero adicional ≤1,5 UF/m² (losa 10 cm, DS 27) × 0,46 m² de alero por m² de ventana (supuesto)", "oficial", "media"),
+                   dato(23.4, "kgCO2e/m2", "Derivado: losa H.A. 10 cm × 0,46 m² (320 kgCO2e/m³ + 80 kg/m³ de acero) por m² de ventana", "estimado", "baja"),
+                   "tramite", "Arquitecto y calculista (voladizo); modificación de proyecto si hay permiso", "Elemento nuevo en fachada: voladizo de hormigón"),
+        ]},
+    "diseno_techo": {
+        "nombre": "Terminación de la azotea", "unidad": "m2", "estructural": False, "diseno": True,
+        "costo": CERO("CLP/m2"), "co2": CERO("kgCO2e/m2"), "cantidad_desde": {"partida": "aislacion_eps", "factor": 1, "nombre": "azotea|cubierta", "fuente": "m² de azotea"},
+        "opciones": [
+            opcion("techo_frio", "Azotea de color claro (techo frío)", dato(0, "CLP/m2", "Z06: costo cero si la terminación se especifica de partida (hasta 0,175 UF/m² si hay que pintar)", "literatura", "media"),
+                   dato(0, "kgCO2e/m2", "Sin material adicional si se especifica de partida", "supuesto", "media"),
+                   "automatico", "Arquitecto en la especificación técnica", "Solo cambia el color de la terminación"),
+        ]},
+    "diseno_eifs": {
+        "nombre": "Espesor de la aislación exterior de fachadas", "unidad": "m2", "estructural": False, "diseno": True,
+        "costo": CERO("CLP/m2"), "co2": CERO("kgCO2e/m2"), "cantidad_desde": {"partida": "aislacion_eps", "factor": 1, "nombre": "fachada", "fuente": "m² de fachada con EIFS"},
+        "opciones": [
+            opcion("eifs_100", "EIFS de 100 mm en vez de 50 mm", dato(UFv(0.16), "CLP/m2", "Z06: +0,16 UF/m² (EIFS 50→100 mm, DS 27 RM 2025)", "oficial", "media"),
+                   dato(1.5, "kgCO2e/m2", "EPS 50 mm adicional (Z01-026, supuesto)", "supuesto", "baja"),
+                   "revision", "Arquitecto (espesor de fachada, remates y fuego del EIFS)", "Fachada 5 cm más gruesa; mismo sistema"),
+        ]},
+})
+OPERACION = {
+    "vidrio_norte": op_z06(3.06, "vidrio_N40_S20|D", {"tipo": "total"}),
+    "vidrio_menos10": op_z06(9.43, "wwr_menos10|D", {"tipo": "total"}, "baja"),
+    "alero_norte": op_z06(6.21, "alero_N|D", {"tipo": "fraccion", "base_fraccion": 0.35, "texto": "escalado por la parte del vidrio que mira al norte (en el modelo Z06, 35 %)"}),
+    "techo_frio": op_z06(2.11, "techo_frio|D", {"tipo": "factor", "valor": 0.44, "texto": "× 4/9: el efecto es del último piso y Z06 simuló 4 pisos (supuesto)"}),
+    "eifs_100": op_z06(6.39, "muro_5cm|D", {"tipo": "total"}),
+}
 
 # Descripción, efectos y banderas de cada cambio (agentes Z01, Z03, Z13, Z14 y Z15). 'plazo.dias' es en la ruta crítica de la obra;
 # 'por' multiplica los días por cada elemento que cumple (p. ej. cada losa con moldaje). Todos los días son supuestos salvo que se diga.
@@ -238,22 +300,43 @@ EFECTOS = {
         "estructura": {"tipo": "condicion", "texto": "Cambia el material de la estructura de techo (cerchas o vigas): el calculista verifica luces, uniones y anclajes a la cadena."},
         "plazo": {"dias": 0, "texto": "Supuesto: rendimiento similar."}, "fuego": True},
 }
+EFECTOS.update({
+    "vidrio_norte": {"descripcion": "Mover vidrio de las fachadas oriente, poniente y sur hacia el norte y cambiar el 13 % del vidrio por muro con EIFS: entra sol en invierno y menos en verano.",
+                     "estructura": {"tipo": "ninguno", "texto": "Los vanos cambian de tamaño en muros de hormigón: el calculista revisa vanos nuevos o mayores."},
+                     "plazo": {"dias": 0, "texto": "Sin efecto en obra si se decide antes de hormigonar."}, "luz": True},
+    "vidrio_menos10": {"descripcion": "Achicar las ventanas en todas las fachadas: menos pérdida en invierno y menos calor en verano, pero menos luz natural.",
+                       "estructura": {"tipo": "ninguno", "texto": "Vanos menores en muros de hormigón: no debilita la estructura."},
+                       "plazo": {"dias": 0, "texto": "Sin efecto en obra."}, "luz": True},
+    "alero_norte": {"descripcion": "Un voladizo de 60 cm sobre cada ventana norte da sombra en verano (sol alto) y deja entrar el sol de invierno (bajo).",
+                    "estructura": {"tipo": "condicion", "texto": "Voladizo de hormigón anclado a la losa: el calculista lo dimensiona; agrega ~110 kg por metro de alero."},
+                    "plazo": {"dias": 1, "por": {"clase": "IFCSLAB", "partida": "hormigon_estructural", "excluir_nombre": "fundaci|subterr|azotea"}, "texto": "Supuesto: +1 día de moldaje por losa con aleros."}},
+    "techo_frio": {"descripcion": "Terminar la azotea en un color claro que refleja el sol: baja el calor del último piso y la isla de calor.",
+                   "estructura": {"tipo": "ninguno", "texto": "No estructural."}, "plazo": {"dias": 0, "texto": "Sin efecto."}},
+    "eifs_100": {"descripcion": "Duplicar el espesor del poliestireno del sistema EIFS de las fachadas: menos pérdida de calor por los muros.",
+                 "estructura": {"tipo": "ninguno", "texto": "No estructural (+0,8 kg/m²)."}, "plazo": {"dias": 0, "texto": "Sin efecto."}, "fuego": False},
+})
 for _p in PARTIDAS.values():
     for _o in _p["opciones"]:
         _o.update(EFECTOS.get(_o["id"], {}))
+        if _o["id"] in OPERACION:
+            _o["operacion"] = OPERACION[_o["id"]]
+        if _p.get("diseno"):
+            _o["diseno"] = True
 
 # Categorías: ordenan las tarjetas del visor y dicen qué parte del edificio toca cada cambio.
 CATEGORIAS = [
     {"id": "estructura", "nombre": "Estructura y obra gruesa", "descripcion": "Hormigón, acero y albañilería: lo que sostiene el edificio. Casi todo pide al calculista."},
     {"id": "envolvente", "nombre": "Envolvente", "descripcion": "Aislación, ventanas y cubierta: lo que separa el interior del clima."},
     {"id": "techumbre", "nombre": "Estructura de techumbre", "descripcion": "Lo que soporta la cubierta."},
+    {"id": "diseno", "nombre": "Diseño: forma y fachadas", "descripcion": "Cambios de cómo se ve y se comporta el edificio: vidrio, sombras, color de la azotea y espesor de la aislación. Bajan la energía de operación; casi todos piden al arquitecto."},
     {"id": "interiores", "nombre": "Interiores y terminaciones", "descripcion": "Tabiques no portantes, revestimientos, puertas."},
     {"id": "energia", "nombre": "Energía: adiciones pagadas con el ahorro", "descripcion": "Lo que se agrega al proyecto con el dinero que liberan los demás cambios."},
 ]
 CAT_DE = {"hormigon_estructural": "estructura", "acero_armadura": "estructura", "albanileria_ladrillo": "estructura", "albanileria_bloque": "estructura",
           "albanileria_bloque_14": "estructura", "acero_estructural": "estructura", "aislacion": "envolvente", "ventana": "envolvente",
           "ventana_madera": "envolvente", "cubierta_zinc": "envolvente", "techumbre_acero": "techumbre", "madera": "techumbre",
-          "tabique_estructura": "interiores", "yeso_carton": "interiores", "puerta": "interiores"}
+          "tabique_estructura": "interiores", "yeso_carton": "interiores", "puerta": "interiores",
+          "ventana_pvc": "envolvente", "aislacion_eps": "envolvente", "diseno_vidrio": "diseno", "diseno_alero": "diseno", "diseno_techo": "diseno", "diseno_eifs": "diseno"}
 for _k, _p in PARTIDAS.items():
     _p["categoria"] = CAT_DE.get(_k, "interiores")
 
@@ -286,6 +369,8 @@ GUARDRAILS = [
     {"id": "G5", "nombre": "Estructura", "regla": "Un cambio de resistencia exige recálculo y modificación de proyecto; cualquier efecto estructural exige la firma del calculista"},
     {"id": "G6", "nombre": "Fuego", "regla": "Materiales combustibles no van en muros divisorios entre viviendas ni en elementos con resistencia al fuego exigida (OGUC 4.3)"},
     {"id": "G7", "nombre": "Humedad", "regla": "Madera en recintos húmedos (baño, cocina) solo con placa resistente a la humedad y ventilación"},
+    {"id": "G9", "nombre": "Luz natural e intención de diseño", "regla": "Achicar o mover vidrio exige verificar la iluminación mínima de recintos (OGUC 4.1.2) y la intención del arquitecto"},
+    {"id": "G10", "nombre": "Cambios de diseño según la etapa", "regla": "Los cambios de forma o fachada solo caben en diseño o con modificación de proyecto; en obra se excluyen"},
     {"id": "G8", "nombre": "Confianza de los datos", "regla": "Se avisa cuando un cambio depende de un precio o factor 'supuesto'"},
 ]
 

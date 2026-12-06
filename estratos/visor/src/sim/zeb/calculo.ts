@@ -7,9 +7,10 @@ export const NIVELES: Nivel[] = ['automatico', 'revision', 'tramite'];
 export interface Dato { valor: number; unidad: string; fuente: string; tipo: string; confianza: string; url?: string | null; nota?: string | null; registro?: string | null }
 export interface Opcion { id: string; nombre: string; costo: Dato; co2: Dato; qty_mult: number; viabilidad: { nivel: Nivel; aprueba: string; motivo: string }; nota?: string | null;
   descripcion?: string; estructura?: { tipo: 'ninguno' | 'condicion' | 'resistencia'; texto: string };
-  plazo?: { dias: number; texto: string; por?: { clase: string; partida: string; excluir_nombre?: string } }; fuego?: boolean; humedad?: boolean }
+  plazo?: { dias: number; texto: string; por?: { clase: string; partida: string; excluir_nombre?: string } }; fuego?: boolean; humedad?: boolean; luz?: boolean; diseno?: boolean;
+  operacion?: { kwh_m2_anio: number; escala: { tipo: 'total' | 'fraccion' | 'factor'; base_fraccion?: number; valor?: number; texto?: string }; fuente: string; tipo: string; confianza: string; url?: string } }
 export interface Partida { nombre: string; unidad: string; estructural: boolean; categoria?: string; costo: Dato; co2: Dato; opciones: Opcion[];
-  cantidad_desde?: { partida: string; kg_por_m3: number; fuente: string } }
+  cantidad_desde?: { partida: string; kg_por_m3?: number; factor?: number; nombre?: string; fuente: string }; diseno?: boolean }
 export interface Regla { campo: 'material' | 'clase'; patron: string; partida: string | null; base?: 'volumen' | 'area' | 'area_ventana' | 'masa_acero';
   fraccion?: number; solo_clases?: string; inferido?: boolean; nota?: string; motivo?: string }
 export interface Catalogo { version: string; moneda: string; alcance_carbono: string; advertencias: string[]; viabilidad_niveles: Record<Nivel, string>;
@@ -28,13 +29,21 @@ export interface Resultado { version: string; id: string; nombre: string; archiv
   calidad: { elementos: number; sin_partida: number; partidas_inferidas: number; fuente_volumen: Record<string, number>; avisos: Record<string, number> };
   cantidades: Record<string, number>; escenarios: Record<Nivel, Escenario>; elementos: Elemento[]; origen_calculo?: 'python' | 'navegador' }
 
+/** Cantidad de una partida derivada (acero por m³ de hormigón, medidas de diseño por m² de ventana o fachada) que aporta un elemento. */
+export function derivada(p: Partida, e: Elemento): number {
+  const cd = p.cantidad_desde; if (!cd) return 0;
+  if (cd.nombre && !new RegExp(cd.nombre, 'i').test(e.nombre ?? '')) return 0;
+  return e.partidas.reduce((s, x) => s + (x.partida === cd.partida ? x.cantidad : 0), 0) * (cd.kg_por_m3 ?? cd.factor ?? 1);
+}
+
 /** Cantidad total por partida; las partidas con `cantidad_desde` (acero de refuerzo) se derivan del hormigón. */
 export function cantidades(elementos: Elemento[], cat: Catalogo): Record<string, number> {
   const q: Record<string, number> = {};
   for (const e of elementos) for (const p of e.partidas) q[p.partida] = (q[p.partida] ?? 0) + p.cantidad;
   for (const [k, p] of Object.entries(cat.partidas)) {
-    const cd = p.cantidad_desde;
-    if (cd && q[cd.partida]) q[k] = q[cd.partida] * cd.kg_por_m3;
+    if (!p.cantidad_desde) continue;
+    const v = elementos.reduce((s, e) => s + derivada(p, e), 0);
+    if (v > 0) q[k] = v;
   }
   return q;
 }
@@ -102,10 +111,8 @@ export function cuentaElemento(e: Elemento, cat: Catalogo, esc: Escenario | null
     const o = opcionElegida(cat, partida, esc); const m = cant * o.qty_mult;
     costo += m * o.costo; co2 += m * o.co2; if (o.op) cambios.push({ partida, op: o.op });
   };
-  for (const p of e.partidas) {
-    sumar(p.partida, p.cantidad);
-    for (const [k, d] of Object.entries(cat.partidas)) if (d.cantidad_desde?.partida === p.partida) sumar(k, p.cantidad * d.cantidad_desde.kg_por_m3);
-  }
+  for (const p of e.partidas) sumar(p.partida, p.cantidad);
+  for (const [k, d] of Object.entries(cat.partidas)) { const v = derivada(d, e); if (v > 0) sumar(k, v); }
   const nivel = cambios.reduce<Nivel | null>((n, c) => (!n || NIVELES.indexOf(c.op.viabilidad.nivel) > NIVELES.indexOf(n) ? c.op.viabilidad.nivel : n), null);
   return { costo, co2, cambia: cambios.length > 0, nivel, cambios };
 }

@@ -47,7 +47,9 @@ const CSS = `
 #zeb-ficha .cambio{display:grid;grid-template-columns:22px 1fr;gap:4px 8px}
 #zeb-ficha .cambio input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;accent-color:#2f81f7}
 #zeb-ficha .cambio.off{opacity:.6;border-left-color:#6e7681}
-#zeb-ficha .cambio h4{margin:0;font-size:13.5px}
+#zeb-ficha .cambio h4{margin:0;font-size:13.5px;display:inline}
+#zeb-ficha .cambio summary{cursor:pointer;list-style-position:outside}
+#zeb-ficha .cambio details[open]>summary{margin-bottom:4px}
 #zeb-ficha .cambio p{margin:3px 0;color:#c9d1d9}
 #zeb-ficha .ef{margin:4px 0 0;padding:0 0 0 2px;list-style:none}#zeb-ficha .ef li{margin:2px 0}
 #zeb-ficha .ef b{color:#8b949e;font-weight:600}
@@ -154,12 +156,41 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   // ---------- estado y colores ----------
   let nivel: Nivel = opc.nivel ?? 'revision', modo: Modo = 'carbono';
   const ctxObra: ContextoObra = { ...CONTEXTO_DEFECTO, ...(opc.ctx ?? {}) };
-  const restr: Restricciones = { nivelMax: nivel, etapa: ctxObra.etapa, diasMax: 5, costoPlazo: true, robusto: true, excluidas: [], pv: true };
+  const restr: Restricciones = { nivelMax: nivel, etapa: ctxObra.etapa, diasMax: 5, costoPlazo: true, robusto: false, excluidas: [], pv: true };
   let plan: Plan = planificar(res, cat, restr, ctxObra);
   const recalcular = () => { restr.nivelMax = nivel; plan = planificar(res, cat, restr, ctxObra); ponerPaneles(); pintar(); };
   // Paneles: se cubren las cubiertas más grandes hasta el área de los kWp del plan (aproximado: se pinta el paño completo).
   let paneles: any = null;
+  // Diseño en el «después»: ventanas que pasan a muro (gris opaco) y aleros de 0,6 m sobre las ventanas norte.
+  let disenoG: any = null;
+  const centroPlanta = new THREE.Vector3();
+  function ponerDiseno() {
+    if (disenoG) { escenas[1].remove(disenoG); disenoG.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); disenoG = null; }
+    const ids = new Set(plan.cambios.map((c) => c.op.id)); if (![...ids].some((x) => /vidrio|alero/.test(x))) return;
+    disenoG = new THREE.Group(); caja.getCenter(centroPlanta);
+    const vent = malla.elementos.filter((em) => porGuid.get(em.guid)?.partidas.some((p) => /^ventana/.test(p.partida)));
+    const frac = ids.has('vidrio_menos10') ? 0.3 : ids.has('vidrio_norte') ? 0.13 : 0;
+    const muroMat = new THREE.MeshStandardMaterial({ color: 0xb9c0ca, roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const aleroMat = new THREE.MeshStandardMaterial({ color: 0xd8dce2, roughness: 0.85 });
+    // a tapiar: con «redistribuir», las que no miran al norte; con «reducir», de todas las fachadas, repartidas
+    const cand = ids.has('vidrio_norte') && !ids.has('vidrio_menos10') ? vent.filter((em) => !/norte/i.test(porGuid.get(em.guid)?.nombre ?? '')) : vent;
+    const nTap = Math.round(frac * vent.length), paso = nTap ? cand.length / nTap : 0;
+    for (let i = 0; i < nTap; i++) {
+      const em = cand[Math.floor(i * paso)]; if (!em) continue;
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)); g.computeVertexNormals();
+      disenoG.add(new THREE.Mesh(g, muroMat));
+    }
+    if (ids.has('alero_norte')) for (const em of vent.filter((em) => /norte/i.test(porGuid.get(em.guid)?.nombre ?? ''))) {
+      const b = new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3));
+      const s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+      const ejeX = s.x > s.z, sig = ejeX ? Math.sign(c.z - centroPlanta.z) : Math.sign(c.x - centroPlanta.x);
+      const al = new THREE.Mesh(new THREE.BoxGeometry(ejeX ? s.x + 0.3 : 0.6, 0.1, ejeX ? 0.6 : s.z + 0.3), aleroMat);
+      al.position.set(ejeX ? c.x : c.x + sig * 0.3, b.max.y + 0.15, ejeX ? c.z + sig * 0.3 : c.z); disenoG.add(al);
+    }
+    escenas[1].add(disenoG);
+  }
   function ponerPaneles() {
+    ponerDiseno();
     if (paneles) { escenas[1].remove(paneles); paneles.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); paneles = null; }
     const pv = plan.pv; if (!pv || pv.kwp <= 0 || !malla.anclajes?.techos?.length) return;
     let falta = pv.kwp * (cat.fotovoltaica?.m2_por_kwp.valor ?? 5.5); paneles = new THREE.Group();
@@ -173,6 +204,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     escenas[1].add(paneles);
   }
   const escAct = () => plan.esc;
+  const abiertas = new Set<string>();
   function pintar() {
     const e = escAct();
     for (const r of rangos) for (const lado of [0, 1]) {
@@ -182,7 +214,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
       else {
         const k = cuentaElemento(r.elem, cat, lado ? e : null);
         if (modo === 'carbono') c = rampa(k.co2 / Math.max(r.elem.volumen_m3, 1e-6));
-        else c = lado && k.cambia && k.nivel ? hex(NIVEL_COLOR[k.nivel]) : cuentaElemento(r.elem, cat, e).cambia ? hex('#8d96a0') : NEUTRO;
+        else c = lado && k.cambia && k.nivel ? hex(NIVEL_COLOR[restr.etapa === 'diseno' && k.nivel === 'tramite' ? 'revision' : k.nivel]) : cuentaElemento(r.elem, cat, e).cambia ? hex('#8d96a0') : NEUTRO;
       }
       const a = colores[lado][r.malla].array as Float32Array;
       for (let v = r.ini; v < r.ini + r.n; v++) { a[v * 3] = c[0]; a[v * 3 + 1] = c[1]; a[v * 3 + 2] = c[2]; }
@@ -220,15 +252,16 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const ICON: Record<string, string> = { ok: '✓', condicion: '◐', aviso: '!', falla: '✗' };
     const COL: Record<string, string> = { ok: '#3fb950', condicion: '#e0a526', aviso: '#d29922', falla: '#ff7b72' };
     const tarjeta = (c: Candidato) => {
-      const v = c.op.viabilidad, et = c.op.estructura, marcado = !restr.excluidas.includes(c.clave), en = plan.cambios.some((x) => x.clave === c.clave);
-      const pq = !en && marcado ? plan.porQueNo.find((d) => d.partida === c.partida && d.op.id === c.op.id) : null;
+      const v = { ...c.op.viabilidad, nivel: (restr.etapa === 'diseno' && c.op.viabilidad.nivel === 'tramite' ? 'revision' : c.op.viabilidad.nivel) as Nivel }, et = c.op.estructura, marcado = !restr.excluidas.includes(c.clave), en = plan.cambios.some((x) => x.clave === c.clave);
+      const pq = !en && marcado ? plan.porQueNo.find((d) => d.partida === c.partida && d.op?.id === c.op.id) : null;
       return `<div class="cambio${en ? '' : ' off'}" style="--c:${en ? NIVEL_COLOR[v.nivel] : '#6e7681'}">
         <input type="checkbox" data-clave="${c.clave}" ${marcado ? 'checked' : ''} aria-label="Considerar «${esc(c.op.nombre)}» en el plan">
-        <div><h4>${esc(c.op.nombre)}${en ? '' : marcado ? ' <span class="tag">no elegido</span>' : ' <span class="tag">desmarcado</span>'}</h4>
+        <details data-clave="${c.clave}" ${abiertas.has(c.clave) ? 'open' : ''}><summary><h4>${esc(c.op.nombre)}${en ? '' : marcado ? ' <span class="tag">no elegido</span>' : ' <span class="tag">desmarcado</span>'}</h4></summary>
           ${pq ? `<p><small><b>Por qué no entra:</b> ${esc(pq.regla)}. ${esc(pq.motivo)}</small></p>` : ''}
           <p>${esc(c.op.descripcion ?? '')}</p>
           <ul class="ef">
-            <li><b>Carbono</b> <span class="${cl(c.de)}">${sg(c.de, fmtKg)}</span> · <b>Costo</b> <span class="${cl(c.dc)}">${sg(c.dc, fmtCLP)}</span> <small>(${Math.round(c.cantidad).toLocaleString('es-CL')} ${esc(cat.partidas[c.partida].unidad)}, ${c.elementos.length} elementos)</small></li>
+            <li><b>Carbono de materiales</b> <span class="${cl(c.de)}">${sg(c.de, fmtKg)}</span> · <b>Costo</b> <span class="${cl(c.dc)}">${sg(c.dc, fmtCLP)}</span> <small>(${Math.round(c.cantidad).toLocaleString('es-CL')} ${esc(cat.partidas[c.partida].unidad)}, ${c.elementos.length} elementos)</small></li>
+            ${c.kwh ? `<li><b>Energía de operación</b> <span class="neg">−${Math.round(c.kwh).toLocaleString('es-CL')} kWh/año</span> → <span class="neg">${sg(c.op30, fmtKg)} en 30 años</span> <small>(${esc(c.opTexto)}; red de 0,25 a 0,03 kgCO₂e/kWh). No paga nada del presupuesto.</small></li>` : ''}
             <li><b>Estructura</b> ${et ? `<span class="tag">${et.tipo === 'ninguno' ? 'sin efecto' : et.tipo === 'condicion' ? 'con condición' : 'cambia resistencia'}</span> ${esc(et.texto)}` : 'sin dato'}</li>
             <li><b>Plazo</b> ${c.dias ? `<span class="pos">+${c.dias} días</span> <small>(${esc(c.diasDetalle)})</small>` : 'sin días extra'}. ${esc(c.op.plazo?.texto ?? '')}</li>
             <li><b>Aprueba</b> <span class="nv" style="--c:${NIVEL_COLOR[v.nivel]}">${esc(NIVEL_TXT[v.nivel])}</span> ${esc(v.aprueba)}</li>
@@ -236,7 +269,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
             <li><b>Datos</b> ${c.verificado ? 'verificados (EPD, tabla oficial o cotización)' : 'estimados: confirmar antes de decidir'}</li>
           </ul>
           <details><summary><small>Fuentes</small></summary><small>Carbono: ${esc(c.op.co2.fuente)} (${esc(c.op.co2.tipo)}, confianza ${esc(c.op.co2.confianza)})<br>
-            Precio: ${esc(c.op.costo.fuente)} (${esc(c.op.costo.tipo)}, confianza ${esc(c.op.costo.confianza)})${c.op.nota ? `<br>${esc(c.op.nota)}` : ''}</small></details></div></div>`;
+            Precio: ${esc(c.op.costo.fuente)} (${esc(c.op.costo.tipo)}, confianza ${esc(c.op.costo.confianza)})${c.op.nota ? `<br>${esc(c.op.nota)}` : ''}${c.op.operacion ? `<br>Energía: ${esc(c.op.operacion.fuente)} (${esc(c.op.operacion.tipo)}, confianza ${esc(c.op.operacion.confianza)})` : ''}</small></details></details></div>`;
     };
     // Orden fijo: categoría → partida → medida, como en el catálogo. Una tarjeta por medida que pasó el filtro ③ (o que desmarcaste).
     const enPlan = new Set(plan.cambios.map((c) => c.clave));
@@ -259,7 +292,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const seccionPv = fv ? `<h3>${esc(cats.find((x) => x.id === 'energia')?.nombre ?? 'Energía')}</h3><small>${esc(cats.find((x) => x.id === 'energia')?.descripcion ?? '')}</small>
       <div class="cambio${restr.pv && pv?.kwp ? '' : ' off'}" style="--c:${NIVEL_COLOR[fv.viabilidad.nivel]}">
         <input type="checkbox" id="zeb-pv" ${restr.pv ? 'checked' : ''} aria-label="Agregar paneles fotovoltaicos con el ahorro">
-        <div><h4>Paneles fotovoltaicos en la cubierta${pv?.kwp ? ` · ${pv.kwp} kWp` : ''}</h4>
+        <details data-clave="pv" ${abiertas.has('pv') ? 'open' : ''}><summary><h4>Paneles fotovoltaicos en la cubierta${pv?.kwp ? ` · ${pv.kwp} kWp` : ''}</h4></summary>
           <p>Con el dinero que liberan los cambios marcados se compran paneles para la cubierta, sin subir el presupuesto. Los paneles agregan carbono al construir
             (${fmtKg(fv.co2_kwp.valor)} por kWp) y lo devuelven al reemplazar electricidad de la red, que se va limpiando hacia 2050.</p>
           ${!pv ? '<p><small>El modelo no tiene cubierta identificada.</small></p>' : `<ul class="ef">
@@ -271,7 +304,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
             <li><b>Plazo</b> ${esc(fv.plazo.texto)}</li>
             <li><b>Aprueba</b> ${esc(fv.viabilidad.aprueba)}</li></ul>${pv.kwp ? svgPv(pv.serie) + '<br><small>Balance acumulado: sube al instalar y baja cada año que reemplaza a la red (línea verde: año de neteo). El ahorro en la cuenta de luz no se usa para pagar nada.</small>' : ''}
           <details><summary><small>Fuentes</small></summary><small>${[fv.costo_kwp, fv.co2_kwp, fv.rendimiento, fv.factor_orientacion, fv.m2_por_kwp, fv.fraccion_techo_util, fv.red.fe0, fv.red.fe2050].map((d) => `${esc(d.fuente)} (${esc(d.tipo)})`).join('<br>')}</small></details>`}
-        </div></div>` : '';
+        </details></div>` : '';
     const conDias = plan.candidatos.filter((c) => c.dias > 0);
     const seccionPlazo = `<h3>Plazo de la obra</h3>
       <small>Días que cada medida agrega a la ruta crítica, y por qué. El plan acepta hasta ${restr.diasMax} día(s)${restr.costoPlazo ? ` y cobra ${fmtCLP(plan.costoDia)} de gastos generales por día` : ''}.</small>
@@ -294,6 +327,8 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
         <span>Carbono A1-A3</span><b>${fmtKg(e.co2_base_kg)}</b><b>${fmtKg(e.co2_kg)}</b>
         <span>Plazo</span><b>base</b><b>${plan.dias ? `+${plan.dias} días` : 'igual'}</b>
         ${plan.pv?.kwp ? `<span>Paneles</span><b>—</b><b>${plan.pv.kwp} kWp</b>` : ''}
+        ${plan.kwh || plan.pv?.kwp ? `<span>Operación evitada (30 años)</span><b>—</b><b class="neg">${sg(plan.op30 + (plan.pv ? plan.pv.neto30 - plan.pv.co2 : 0), fmtKg)}</b>
+        <span>Balance a 30 años</span><b>—</b><b class="${cl(e.delta_co2_kg + plan.op30 + (plan.pv?.neto30 ?? 0))}">${sg(e.delta_co2_kg + plan.op30 + (plan.pv?.neto30 ?? 0), fmtKg)}</b>` : ''}
       </div>
       <p class="resumen" style="font-size:15px;margin:10px 0"><b class="${cl(e.delta_co2_kg)}">${sg(e.delta_co2_kg, fmtKg)} (${e.delta_co2_pct.toLocaleString('es-CL')} %)</b> de carbono con
         <b class="${cl(e.delta_costo)}">${e.delta_costo === 0 ? 'el mismo costo' : sg(e.delta_costo, fmtCLP) + ' de costo'}</b>${plan.costoPlazo ? ` <small>(incluye ${fmtCLP(plan.costoPlazo)} de plazo)</small>` : ''}${plan.pv?.kwp ? `, más ${plan.pv.kwp} kWp de paneles pagados con el ahorro (se netean en el año ${plan.pv.anioNeteo ?? '>30'})` : ''}.</p>
@@ -306,7 +341,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
       <small>Se recalcula el plan completo elemento por elemento; si algo falla, se saca el cambio responsable y se vuelve a optimizar${plan.iteraciones > 1 ? ` (${plan.iteraciones - 1} ajuste(s) en esta corrida)` : ''}.</small>
       ${plan.revision.map((c) => `<div class="g"><span style="color:${COL[c.estado]}" aria-label="${c.estado}">${ICON[c.estado]}</span><span><b>${c.id} · ${esc(c.nombre)}</b> <small>${esc(c.detalle)}</small></span></div>`).join('')}
       <h3>¿Por qué no? (${plan.porQueNo.filter((d) => d.paso !== 'usuario').length})</h3>
-      ${plan.porQueNo.filter((d) => d.paso !== 'usuario').map((d) => `<div class="g"><span>✗</span><span><b>${esc(d.op.nombre)}</b><br><small>${esc(d.paso)} · ${esc(d.regla)}. ${esc(d.motivo)}</small></span></div>`).join('') || '<small>Ninguna medida descartada.</small>'}
+      ${plan.porQueNo.filter((d) => d.paso !== 'usuario').map((d) => `<div class="g"><span>✗</span><span><b>${esc(d.nombre)}</b><br><small>${esc(d.paso)} · ${esc(d.regla)}. ${esc(d.motivo)}</small></span></div>`).join('') || '<small>Ninguna medida descartada.</small>'}
       <h3>Si un cambio alarga la obra</h3>
       <small>Por defecto se descarta y el plan se re-optimiza sin él (G3). Si el mandante acepta más días, súbelos arriba: cada día extra cuesta gastos generales y ese costo entra al presupuesto (G1). La otra salida es sacarlo de la ruta crítica: comprar o prefabricar antes, o usarlo solo en elementos que no esperan descimbre.</small>
       <h3>Calidad del modelo</h3>
@@ -320,6 +355,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
       restr.excluidas = cb.checked ? restr.excluidas.filter((x) => x !== k) : [...restr.excluidas, k]; recalcular();
       ficha.scrollTop = y; ficha.querySelector<HTMLInputElement>(`input[data-clave="${k}"]`)?.focus({ preventScroll: true });
     }));
+    ficha.querySelectorAll<HTMLDetailsElement>('details[data-clave]').forEach((d) => (d.ontoggle = () => { d.open ? abiertas.add(d.dataset.clave!) : abiertas.delete(d.dataset.clave!); }));
     const pvCb = ficha.querySelector<HTMLInputElement>('#zeb-pv');
     if (pvCb) pvCb.onchange = () => { const y = ficha.scrollTop; restr.pv = pvCb.checked; recalcular(); ficha.scrollTop = y; };
     ficha.querySelector<HTMLSelectElement>('#zeb-etapa')!.onchange = (ev) => { restr.etapa = (ev.target as HTMLSelectElement).value as Etapa; recalcular(); };

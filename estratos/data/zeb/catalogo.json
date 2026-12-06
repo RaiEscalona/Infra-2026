@@ -504,6 +504,60 @@
    ],
    "categoria": "techumbre"
   },
+  "ventana_pvc": {
+   "nombre": "Ventanas de PVC con termopanel",
+   "unidad": "m2",
+   "estructural": false,
+   "costo": {
+    "valor": 104160.0,
+    "unidad": "CLP/m2",
+    "fuente": "Energia Futura citando Sodimac 25-11-2026: PVC termopanel 120x120 $149.990",
+    "tipo": "cotizacion",
+    "confianza": "media",
+    "url": "https://energiafutura.cl/noticias/termopanel-que-es-cuanto-ahorra-en-calefaccion-precio-por-m2-en-chile-y-si-conviene",
+    "nota": "",
+    "registro": "Z01-029"
+   },
+   "co2": {
+    "valor": 80.0,
+    "unidad": "kgCO2e/m2",
+    "fuente": "EPD EPD-QKE-20220002-IBG1-DE (QKE/GKFP/EPPA, via Deceuninck): ventana PVC-U 1,23x1,48 m con vidrio aislante doble, GWP-total A1-A3 = 80,0 por m2",
+    "tipo": "medido",
+    "confianza": "media",
+    "url": "https://www.deceuninck.com/content/dam/deceuninck/certificates/epd/epa-double/Deceuninck_EPD-EPPA-PVC-U-window-123-x-148-m-with-insulated-double-glazing-EPD-QKE-20220002-IBG1-EN-03-05-2022.pdf",
+    "nota": "EPD asociacion europea (IBU); PVC chileno puede diferir",
+    "registro": "Z01-029"
+   },
+   "opciones": [],
+   "categoria": "envolvente"
+  },
+  "aislacion_eps": {
+   "nombre": "Aislación exterior EIFS (poliestireno expandido 50 mm con estuco)",
+   "unidad": "m2",
+   "estructural": false,
+   "costo": {
+    "valor": 2168.0,
+    "unidad": "CLP/m2",
+    "fuente": "Sodimac: plancha poliestireno 50 mm 1x0,5 m, 12 un. $13.006 (6 m2); Easy $14.990",
+    "tipo": "cotizacion",
+    "confianza": "alta",
+    "url": "https://www.sodimac.cl/sodimac-cl/b/aislapol-50mm",
+    "nota": "MINVU DS27 instalado: EPS 50 mm muros 0,1156 UF/m2 vs lana mineral 0,1015 (+14%): el precio instalado no confirma el ahorro.",
+    "registro": "Z01-026"
+   },
+   "co2": {
+    "valor": 1.5,
+    "unidad": "kgCO2e/m2",
+    "fuente": "Derivado: EPD IVH/EUMEPS EPS blanco 15 kg/m3 = 45 kgCO2e/m3 -> 3,0 kgCO2e/kg x 10 kg/m3 x 0,05 m",
+    "tipo": "supuesto",
+    "confianza": "baja",
+    "url": "https://atlas.emidat.com/epd/451f72fb-3f95-5c6c-912e-a34bcdf90d75",
+    "nota": "EF por kg de EPS europeo; no hay EPD chilena de Aislapol; el EPS de 10 kg/m3 tiene lambda ligeramente peor que lana",
+    "registro": "Z01-026"
+   },
+   "opciones": [],
+   "categoria": "envolvente"
+  },
   "ventana_madera": {
    "nombre": "Ventanas de marco de pino con vidrio simple",
    "unidad": "m2",
@@ -885,6 +939,412 @@
    },
    "opciones": [],
    "categoria": "estructura"
+  },
+  "diseno_vidrio": {
+   "nombre": "Vidrio de fachada (proporción y orientación)",
+   "unidad": "m2",
+   "estructural": false,
+   "diseno": true,
+   "costo": {
+    "valor": 0,
+    "unidad": "CLP/m2",
+    "fuente": "Partida delta: el costo y el carbono están en cada medida",
+    "tipo": "supuesto",
+    "confianza": "alta",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "co2": {
+    "valor": 0,
+    "unidad": "kgCO2e/m2",
+    "fuente": "Partida delta: el costo y el carbono están en cada medida",
+    "tipo": "supuesto",
+    "confianza": "alta",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "cantidad_desde": {
+    "partida": "ventana_pvc",
+    "factor": 1,
+    "fuente": "m² de ventana del modelo"
+   },
+   "opciones": [
+    {
+     "id": "vidrio_norte",
+     "nombre": "Redistribuir el vidrio hacia el norte (−13 % de vidrio total)",
+     "costo": {
+      "valor": -7054.1,
+      "unidad": "CLP/m2",
+      "fuente": "Z06: cada m² de vidrio cambiado por muro con EIFS ahorra 0,78-1,88 UF (DS 27 RM 2025); 13 % × 1,33 UF por m² de ventana",
+      "tipo": "oficial",
+      "confianza": "media",
+      "url": null,
+      "nota": null,
+      "registro": null
+     },
+     "co2": {
+      "valor": 2.86,
+      "unidad": "kgCO2e/m2",
+      "fuente": "Derivado: muro H.A. 20 cm con EIFS (~102 kgCO2e/m²) frente a ventana PVC (80, EPD) en el 13 % que cambia",
+      "tipo": "estimado",
+      "confianza": "baja",
+      "url": null,
+      "nota": null,
+      "registro": null
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "tramite",
+      "aprueba": "Arquitecto (cambia fachadas) y modificación de proyecto si hay permiso",
+      "motivo": "Cambia la composición de las fachadas: intención de diseño y luz natural"
+     },
+     "nota": null,
+     "descripcion": "Mover vidrio de las fachadas oriente, poniente y sur hacia el norte y cambiar el 13 % del vidrio por muro con EIFS: entra sol en invierno y menos en verano.",
+     "estructura": {
+      "tipo": "ninguno",
+      "texto": "Los vanos cambian de tamaño en muros de hormigón: el calculista revisa vanos nuevos o mayores."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "Sin efecto en obra si se decide antes de hormigonar."
+     },
+     "luz": true,
+     "operacion": {
+      "kwh_m2_anio": 3.06,
+      "escala": {
+       "tipo": "total"
+      },
+      "fuente": "Z06, simulación de bloque de 4 pisos en zona D (registro vidrio_N40_S20|D); supuesto: demanda atendida con electricidad",
+      "tipo": "estimado",
+      "confianza": "media",
+      "url": "https://climate.onebuilding.org/WMO_Region_3_South_America/CHL_Chile/index.html"
+     },
+     "diseno": true
+    },
+    {
+     "id": "vidrio_menos10",
+     "nombre": "Reducir 10 puntos de vidrio en todas las fachadas (~30 % menos)",
+     "costo": {
+      "valor": -16278.6,
+      "unidad": "CLP/m2",
+      "fuente": "Z06: 0,78-1,88 UF por m² de vidrio eliminado; supuesto: el 30 % del vidrio actual",
+      "tipo": "oficial",
+      "confianza": "baja",
+      "url": null,
+      "nota": null,
+      "registro": null
+     },
+     "co2": {
+      "valor": 6.6,
+      "unidad": "kgCO2e/m2",
+      "fuente": "Derivado igual que la redistribución, sobre el 30 % del vidrio",
+      "tipo": "estimado",
+      "confianza": "baja",
+      "url": null,
+      "nota": null,
+      "registro": null
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "tramite",
+      "aprueba": "Arquitecto (cambia fachadas) y modificación de proyecto si hay permiso",
+      "motivo": "Menos luz natural: verificar iluminación mínima de recintos (OGUC 4.1.2)"
+     },
+     "nota": null,
+     "descripcion": "Achicar las ventanas en todas las fachadas: menos pérdida en invierno y menos calor en verano, pero menos luz natural.",
+     "estructura": {
+      "tipo": "ninguno",
+      "texto": "Vanos menores en muros de hormigón: no debilita la estructura."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "Sin efecto en obra."
+     },
+     "luz": true,
+     "operacion": {
+      "kwh_m2_anio": 9.43,
+      "escala": {
+       "tipo": "total"
+      },
+      "fuente": "Z06, simulación de bloque de 4 pisos en zona D (registro wwr_menos10|D); supuesto: demanda atendida con electricidad",
+      "tipo": "estimado",
+      "confianza": "baja",
+      "url": "https://climate.onebuilding.org/WMO_Region_3_South_America/CHL_Chile/index.html"
+     },
+     "diseno": true
+    }
+   ],
+   "categoria": "diseno"
+  },
+  "diseno_alero": {
+   "nombre": "Protección solar de ventanas norte",
+   "unidad": "m2",
+   "estructural": false,
+   "diseno": true,
+   "costo": {
+    "valor": 0,
+    "unidad": "CLP/m2",
+    "fuente": "Partida delta: el costo y el carbono están en cada medida",
+    "tipo": "supuesto",
+    "confianza": "alta",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "co2": {
+    "valor": 0,
+    "unidad": "kgCO2e/m2",
+    "fuente": "Partida delta: el costo y el carbono están en cada medida",
+    "tipo": "supuesto",
+    "confianza": "alta",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "cantidad_desde": {
+    "partida": "ventana_pvc",
+    "factor": 1,
+    "nombre": "norte",
+    "fuente": "m² de ventana orientada al norte"
+   },
+   "opciones": [
+    {
+     "id": "alero_norte",
+     "nombre": "Alero de 0,6 m sobre las ventanas norte",
+     "costo": {
+      "valor": 28151.0,
+      "unidad": "CLP/m2",
+      "fuente": "Z06: alero adicional ≤1,5 UF/m² (losa 10 cm, DS 27) × 0,46 m² de alero por m² de ventana (supuesto)",
+      "tipo": "oficial",
+      "confianza": "media",
+      "url": null,
+      "nota": null,
+      "registro": null
+     },
+     "co2": {
+      "valor": 23.4,
+      "unidad": "kgCO2e/m2",
+      "fuente": "Derivado: losa H.A. 10 cm × 0,46 m² (320 kgCO2e/m³ + 80 kg/m³ de acero) por m² de ventana",
+      "tipo": "estimado",
+      "confianza": "baja",
+      "url": null,
+      "nota": null,
+      "registro": null
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "tramite",
+      "aprueba": "Arquitecto y calculista (voladizo); modificación de proyecto si hay permiso",
+      "motivo": "Elemento nuevo en fachada: voladizo de hormigón"
+     },
+     "nota": null,
+     "descripcion": "Un voladizo de 60 cm sobre cada ventana norte da sombra en verano (sol alto) y deja entrar el sol de invierno (bajo).",
+     "estructura": {
+      "tipo": "condicion",
+      "texto": "Voladizo de hormigón anclado a la losa: el calculista lo dimensiona; agrega ~110 kg por metro de alero."
+     },
+     "plazo": {
+      "dias": 1,
+      "por": {
+       "clase": "IFCSLAB",
+       "partida": "hormigon_estructural",
+       "excluir_nombre": "fundaci|subterr|azotea"
+      },
+      "texto": "Supuesto: +1 día de moldaje por losa con aleros."
+     },
+     "operacion": {
+      "kwh_m2_anio": 6.21,
+      "escala": {
+       "tipo": "fraccion",
+       "base_fraccion": 0.35,
+       "texto": "escalado por la parte del vidrio que mira al norte (en el modelo Z06, 35 %)"
+      },
+      "fuente": "Z06, simulación de bloque de 4 pisos en zona D (registro alero_N|D); supuesto: demanda atendida con electricidad",
+      "tipo": "estimado",
+      "confianza": "media",
+      "url": "https://climate.onebuilding.org/WMO_Region_3_South_America/CHL_Chile/index.html"
+     },
+     "diseno": true
+    }
+   ],
+   "categoria": "diseno"
+  },
+  "diseno_techo": {
+   "nombre": "Terminación de la azotea",
+   "unidad": "m2",
+   "estructural": false,
+   "diseno": true,
+   "costo": {
+    "valor": 0,
+    "unidad": "CLP/m2",
+    "fuente": "Partida delta: el costo y el carbono están en cada medida",
+    "tipo": "supuesto",
+    "confianza": "alta",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "co2": {
+    "valor": 0,
+    "unidad": "kgCO2e/m2",
+    "fuente": "Partida delta: el costo y el carbono están en cada medida",
+    "tipo": "supuesto",
+    "confianza": "alta",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "cantidad_desde": {
+    "partida": "aislacion_eps",
+    "factor": 1,
+    "nombre": "azotea|cubierta",
+    "fuente": "m² de azotea"
+   },
+   "opciones": [
+    {
+     "id": "techo_frio",
+     "nombre": "Azotea de color claro (techo frío)",
+     "costo": {
+      "valor": 0,
+      "unidad": "CLP/m2",
+      "fuente": "Z06: costo cero si la terminación se especifica de partida (hasta 0,175 UF/m² si hay que pintar)",
+      "tipo": "literatura",
+      "confianza": "media",
+      "url": null,
+      "nota": null,
+      "registro": null
+     },
+     "co2": {
+      "valor": 0,
+      "unidad": "kgCO2e/m2",
+      "fuente": "Sin material adicional si se especifica de partida",
+      "tipo": "supuesto",
+      "confianza": "media",
+      "url": null,
+      "nota": null,
+      "registro": null
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "automatico",
+      "aprueba": "Arquitecto en la especificación técnica",
+      "motivo": "Solo cambia el color de la terminación"
+     },
+     "nota": null,
+     "descripcion": "Terminar la azotea en un color claro que refleja el sol: baja el calor del último piso y la isla de calor.",
+     "estructura": {
+      "tipo": "ninguno",
+      "texto": "No estructural."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "Sin efecto."
+     },
+     "operacion": {
+      "kwh_m2_anio": 2.11,
+      "escala": {
+       "tipo": "factor",
+       "valor": 0.44,
+       "texto": "× 4/9: el efecto es del último piso y Z06 simuló 4 pisos (supuesto)"
+      },
+      "fuente": "Z06, simulación de bloque de 4 pisos en zona D (registro techo_frio|D); supuesto: demanda atendida con electricidad",
+      "tipo": "estimado",
+      "confianza": "media",
+      "url": "https://climate.onebuilding.org/WMO_Region_3_South_America/CHL_Chile/index.html"
+     },
+     "diseno": true
+    }
+   ],
+   "categoria": "diseno"
+  },
+  "diseno_eifs": {
+   "nombre": "Espesor de la aislación exterior de fachadas",
+   "unidad": "m2",
+   "estructural": false,
+   "diseno": true,
+   "costo": {
+    "valor": 0,
+    "unidad": "CLP/m2",
+    "fuente": "Partida delta: el costo y el carbono están en cada medida",
+    "tipo": "supuesto",
+    "confianza": "alta",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "co2": {
+    "valor": 0,
+    "unidad": "kgCO2e/m2",
+    "fuente": "Partida delta: el costo y el carbono están en cada medida",
+    "tipo": "supuesto",
+    "confianza": "alta",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "cantidad_desde": {
+    "partida": "aislacion_eps",
+    "factor": 1,
+    "nombre": "fachada",
+    "fuente": "m² de fachada con EIFS"
+   },
+   "opciones": [
+    {
+     "id": "eifs_100",
+     "nombre": "EIFS de 100 mm en vez de 50 mm",
+     "costo": {
+      "valor": 6527.8,
+      "unidad": "CLP/m2",
+      "fuente": "Z06: +0,16 UF/m² (EIFS 50→100 mm, DS 27 RM 2025)",
+      "tipo": "oficial",
+      "confianza": "media",
+      "url": null,
+      "nota": null,
+      "registro": null
+     },
+     "co2": {
+      "valor": 1.5,
+      "unidad": "kgCO2e/m2",
+      "fuente": "EPS 50 mm adicional (Z01-026, supuesto)",
+      "tipo": "supuesto",
+      "confianza": "baja",
+      "url": null,
+      "nota": null,
+      "registro": null
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "revision",
+      "aprueba": "Arquitecto (espesor de fachada, remates y fuego del EIFS)",
+      "motivo": "Fachada 5 cm más gruesa; mismo sistema"
+     },
+     "nota": null,
+     "descripcion": "Duplicar el espesor del poliestireno del sistema EIFS de las fachadas: menos pérdida de calor por los muros.",
+     "estructura": {
+      "tipo": "ninguno",
+      "texto": "No estructural (+0,8 kg/m²)."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "Sin efecto."
+     },
+     "fuego": false,
+     "operacion": {
+      "kwh_m2_anio": 6.39,
+      "escala": {
+       "tipo": "total"
+      },
+      "fuente": "Z06, simulación de bloque de 4 pisos en zona D (registro muro_5cm|D); supuesto: demanda atendida con electricidad",
+      "tipo": "estimado",
+      "confianza": "media",
+      "url": "https://climate.onebuilding.org/WMO_Region_3_South_America/CHL_Chile/index.html"
+     },
+     "diseno": true
+    }
+   ],
+   "categoria": "diseno"
   }
  },
  "reglas": [
@@ -893,6 +1353,25 @@
    "patron": "air|aire|cavity|c[aá]mara",
    "partida": null,
    "motivo": "capa de aire"
+  },
+  {
+   "campo": "material",
+   "patron": "pvc",
+   "partida": "ventana_pvc",
+   "base": "area_ventana",
+   "solo_clases": "IFCWINDOW"
+  },
+  {
+   "campo": "material",
+   "patron": "membrana|impermeab|asfalt",
+   "partida": null,
+   "motivo": "impermeabilización: fuera del catálogo"
+  },
+  {
+   "campo": "material",
+   "patron": "eifs|poliestireno|aislapol",
+   "partida": "aislacion_eps",
+   "base": "area"
   },
   {
    "campo": "material",
@@ -1054,6 +1533,16 @@
    "regla": "Madera en recintos húmedos (baño, cocina) solo con placa resistente a la humedad y ventilación"
   },
   {
+   "id": "G9",
+   "nombre": "Luz natural e intención de diseño",
+   "regla": "Achicar o mover vidrio exige verificar la iluminación mínima de recintos (OGUC 4.1.2) y la intención del arquitecto"
+  },
+  {
+   "id": "G10",
+   "nombre": "Cambios de diseño según la etapa",
+   "regla": "Los cambios de forma o fachada solo caben en diseño o con modificación de proyecto; en obra se excluyen"
+  },
+  {
    "id": "G8",
    "nombre": "Confianza de los datos",
    "regla": "Se avisa cuando un cambio depende de un precio o factor 'supuesto'"
@@ -1074,6 +1563,11 @@
    "id": "techumbre",
    "nombre": "Estructura de techumbre",
    "descripcion": "Lo que soporta la cubierta."
+  },
+  {
+   "id": "diseno",
+   "nombre": "Diseño: forma y fachadas",
+   "descripcion": "Cambios de cómo se ve y se comporta el edificio: vidrio, sombras, color de la azotea y espesor de la aislación. Bajan la energía de operación; casi todos piden al arquitecto."
   },
   {
    "id": "interiores",

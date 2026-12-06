@@ -29,6 +29,15 @@ Par de casas pareadas de 4,50 × 6,00 m en tres niveles con techo a dos aguas, r
 (`scripts/zeb/modelos/lo_barnechea.py`, utilidades en `modelos/_base.py`): ladrillo Santiago Te, pilares, cadenas y losa H.A., techumbre
 Metalcon con aislación de 80 mm, OSB y zincalum 0,4 mm, tabiques de pino con volcanita (RH en baño) y ventanas de aluminio.
 
+## Edificio Prat-Lira (Santiago, DIA 2018): cambios de diseño
+Edificio en "L" de 9 pisos y 2 subterráneos con 409 departamentos, reconstruido desde el expediente público del SEIA
+(`scripts/zeb/modelos/prat_lira.py`): muros H.A. con EIFS, ventanas PVC con termopanel, losas de 15 cm, piso a piso 2,50 m, azotea plana.
+`data/zeb/prat-lira/contexto.json` lo trata como anteproyecto (para mostrar cambios de diseño) y trae el candado de estacionamientos
+(PRC de Santiago art. 39; llave DS 68 en el TC). Medidas de diseño (Z06, zona D): redistribuir o reducir vidrio, alero en ventanas norte,
+techo frío y EIFS de 100 mm. Cada una trae su ahorro de energía de operación (kWh/año), que se convierte a carbono a 30 años con la red que
+se descarboniza y entra al objetivo del optimizador, pero nunca paga el presupuesto. En el «después» se dibujan las ventanas que pasan a muro,
+los aleros y los paneles.
+
 ## Flujo del plan (plan.ts), según el esquema del equipo
 ① modelo con GUID → ② candidatos (partida × medida, con costo, carbono, plazo y efecto estructural) → ③ filtro (permitida, condicionada o
 excluida con su regla) → ④ optimizador (mínimo carbono con costo + costo del plazo ≤ base y días ≤ máximo) → ⑤ plan por GUID →

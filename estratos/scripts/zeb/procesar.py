@@ -152,8 +152,12 @@ def cantidades(filas, cat):
             q[p["partida"]] += p["cantidad"]
     for k, p in cat["partidas"].items():
         cd = p.get("cantidad_desde")
-        if cd and q.get(cd["partida"]):
-            q[k] = q[cd["partida"]] * cd["kg_por_m3"]
+        if not cd:
+            continue
+        mult, rx = cd.get("kg_por_m3", cd.get("factor", 1)), cd.get("nombre")
+        v = sum(pp["cantidad"] for f in filas if not rx or re.search(rx, f["nombre"] or "", re.I) for pp in f["partidas"] if pp["partida"] == cd["partida"]) * mult
+        if v > 0:
+            q[k] = v
     return dict(q)
 
 

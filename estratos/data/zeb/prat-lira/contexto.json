@@ -1,0 +1,7 @@
+{"plazo_base_dias": 600, "gg_pct": 0.15, "etapa": "diseno", "zona_termica": "D", "superficie_util_m2": 16304.5, "rendimiento_pv": 1733,
+ "fuente": "Supuestos: obra de 600 días y gastos generales de 15 % del costo directo (Z02 midió 7,3-22,8 %); superficie útil 16.304,50 m² (lámina A-10). En la demo se trata como anteproyecto para mostrar cambios de diseño; el expediente real ya estaba ingresado a la DOM (2018).",
+ "fuente_pv": "PVGIS Santiago (Z03)",
+ "candados": [
+  {"nombre": "Un nivel de subterráneo menos (102 estacionamientos)", "regla": "Candado · PRC de Santiago art. 39: 1 estacionamiento cada 2 viviendas + 15 % de visitas (Z16)",
+   "motivo": "El proyecto tiene 204 estacionamientos para 409 departamentos: no puede bajar del mínimo. Llave posible: el DS 68/2026 permite rebajar hasta 50 % cerca de estaciones, pero está ante el Tribunal Constitucional (Z02, Z16). Efecto si se abriera: ~5,7-7,6 % del costo directo y 4,5-6,8 tCO2e por cupo (Z02, con supuestos)."}
+ ]}

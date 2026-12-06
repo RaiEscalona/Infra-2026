@@ -40,6 +40,16 @@
    "ifc": "zeb/lo-barnechea/modelo.ifc",
    "resultado": "zeb/lo-barnechea/resultado.json",
    "elementos": 67
+  },
+  {
+   "id": "prat-lira",
+   "nombre": "Edificio Prat-Lira, Santiago (DIA 2018) · 9 pisos, 409 departamentos",
+   "ubicacion": "Santiago, RM",
+   "licencia": "Reconstrucción LOD 200 desde el expediente público del SEIA (DIA 2141091964)",
+   "origen": "http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=2141091964",
+   "ifc": "zeb/prat-lira/modelo.ifc",
+   "resultado": "zeb/prat-lira/resultado.json",
+   "elementos": 1257
   }
  ]
 }
