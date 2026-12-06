@@ -1,6 +1,7 @@
 // Zero Extra Budget · carga de un edificio precalculado (data/zeb/<id>/) o de un IFC subido, y apertura del visor antes/después.
 import type { MallaIfc } from '../neteo/ifc/malla';
 import { mallaIfc } from '../neteo/ifc/malla';
+import { alertasNormativas, listaComunas, ubicacionDe } from './normativa';
 import { cantidades, escenarios, type Catalogo, type Resultado } from './calculo';
 import { cubicarEnNavegador } from './cubicar';
 import { abrirVisor, type VisorZeb } from './visor3d';
@@ -26,8 +27,9 @@ export async function abrirEdificio(data: Data, e: EdificioIdx, aviso: Aviso = (
   aviso('Armando la geometría del IFC…');
   const malla = await mallaIfc(buf, e.id + '.ifc');
   res.origen_calculo = 'python';
+  const ubicacion = await ubicacionDe({ texto: e.ubicacion ?? null, buf });
   aviso('');
-  return abrirVisor(malla, res, cat, { ctx });
+  return abrirVisor(malla, res, cat, { ctx, ubicacion, alertas: alertasNormativas(res, ubicacion, malla) });
 }
 
 /** IFC subido en vivo: geometría, cubicación y escenarios en el navegador (versión simple). */
@@ -46,10 +48,11 @@ async function resultadoNavegador(cat: Catalogo, buf: ArrayBuffer, nombre: strin
   aviso(''); return { malla, res };
 }
 
-export async function abrirArchivo(data: Data, f: File, aviso: Aviso = () => {}): Promise<VisorZeb> {
+export async function abrirArchivo(data: Data, f: File, aviso: Aviso = () => {}, comuna: string | null = null): Promise<VisorZeb> {
   const cat = await catalogo(data);
   aviso(`Leyendo ${f.name}…`);
   const buf = await f.arrayBuffer();
+  const ubicacion = await ubicacionDe({ comuna, buf: buf.slice(0, Math.min(buf.byteLength, 4e6)) });   // antes de que el worker tome el búfer
   const malla = await mallaIfc(buf.slice(0), f.name);
   aviso('Cubicando materiales…');
   const { elementos, avisos } = await cubicarEnNavegador(buf, malla, cat);
@@ -61,23 +64,26 @@ export async function abrirArchivo(data: Data, f: File, aviso: Aviso = () => {})
     cantidades: cantidades(elementos, cat), escenarios: escenarios(elementos, cat), elementos,
   };
   aviso('');
-  return abrirVisor(malla, res, cat);
+  return abrirVisor(malla, res, cat, { ubicacion, alertas: alertasNormativas(res, ubicacion, malla) });
 }
 
 /** Lista de edificios y selector de archivo, en cualquier contenedor (panel del visor o página de demo). */
 export async function montarSelector(el: HTMLElement, data: Data) {
   const lista = await edificios(data);
   el.innerHTML = `
-    <p style="margin:0 0 8px">Mismo proyecto, mismo presupuesto, menos carbono: abre un edificio en BIM y compáralo antes y después.</p>
+    <p style="margin:0 0 8px"><b>Edificios nuevos (proyecto).</b> Mismo proyecto, mismo presupuesto, menos carbono: abre el BIM de un proyecto y compáralo antes y después, con las alertas normativas de su ubicación. Para edificios existentes usa el clic derecho en el mapa.</p>
     <div class="zeb-lista">${lista.map((e) => `<button class="zeb-abrir" data-id="${e.id}" style="display:block;width:100%;text-align:left;margin:4px 0;padding:10px 12px;background:#15121f;color:#ece9f5;border:1px solid #2a2540;border-radius:10px;cursor:pointer;font:inherit">
       <b>${e.nombre}</b><br><small>${e.elementos} elementos${e.ubicacion ? ' · ' + e.ubicacion : ''}${e.licencia ? ' · ' + e.licencia.replace(/\s*\(uso como gu[ií]a, citar\)/i, '') : ''}</small></button>`).join('') || '<small>No hay edificios procesados (scripts/zeb/procesar.py).</small>'}</div>
-    <label style="display:block;margin-top:10px">Subir un IFC propio (se calcula en el navegador):<br><input type="file" accept=".ifc" class="zeb-archivo"></label>
+    <label style="display:block;margin-top:10px">Comuna del proyecto (si el IFC no trae coordenadas):<br><input list="zeb-comunas" class="zeb-comuna" placeholder="p. ej. Ñuñoa" style="background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:5px;width:260px"></label>
+    <datalist id="zeb-comunas"></datalist>
+    <label style="display:block;margin-top:8px">Subir el IFC del proyecto (se calcula en el navegador):<br><input type="file" accept=".ifc" class="zeb-archivo"></label>
     <p class="zeb-estado" role="status" aria-live="polite" style="min-height:1.4em;color:#8b949e"></p>`;
   const estado = el.querySelector<HTMLElement>('.zeb-estado')!;
   const aviso = (t: string) => (estado.textContent = t);
   const fallo = (e: unknown) => { console.error('[zeb]', e); aviso(`No se pudo abrir: ${(e as any)?.message ?? e}`); };
   el.querySelectorAll<HTMLButtonElement>('.zeb-abrir').forEach((b) => (b.onclick = () => abrirEdificio(data, lista.find((x) => x.id === b.dataset.id)!, aviso).catch(fallo)));
-  el.querySelector<HTMLInputElement>('.zeb-archivo')!.onchange = (ev) => { const f = (ev.target as HTMLInputElement).files?.[0]; if (f) abrirArchivo(data, f, aviso).catch(fallo); };
+  listaComunas().then((cs) => { el.querySelector('#zeb-comunas')!.innerHTML = cs.map((c) => `<option value="${c.nombre}">${c.region}</option>`).join(''); });
+  el.querySelector<HTMLInputElement>('.zeb-archivo')!.onchange = (ev) => { const f = (ev.target as HTMLInputElement).files?.[0]; if (f) abrirArchivo(data, f, aviso, el.querySelector<HTMLInputElement>('.zeb-comuna')!.value || null).catch(fallo); };
   return { lista, aviso, fallo };
 }
 

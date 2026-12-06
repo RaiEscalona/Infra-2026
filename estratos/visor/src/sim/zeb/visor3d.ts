@@ -8,6 +8,7 @@ import { NIVELES, NIVEL_COLOR, NIVEL_TXT, cuentaElemento, fmtCLP, fmtKg, opcionE
 import { type Kpi, verdeM2, CSS_OP, FRACCION_DEFECTO, MEDIDA_CORTO, MEDIDA_TXT, activas, kpis, carasDe, evaluar, orientaciones, propuesta, tarjetaHTML, type DatosEdificio, type Medida, type Variante } from './oportunidades';
 import { TEMA } from './tema';
 import { CLASES, ambiente, materiales, uvCaja, type ClaseMat } from './realismo';
+import type { Alerta, Ubicacion } from './normativa';
 import { CONTEXTO_DEFECTO, ETAPA_TXT, exportar, planificar, redAnual, type Candidato, type ContextoObra, type Etapa, type Plan, type Restricciones } from './plan';
 
 type Modo = 'carbono' | 'cambios' | 'materiales';
@@ -32,6 +33,7 @@ const CSS = `
 #zeb-leyenda{position:absolute;left:10px;bottom:10px;background:#000b;padding:8px 10px;border-radius:8px;max-width:360px;pointer-events:none}
 #zeb-leyenda .ramp{height:10px;border-radius:4px;margin:4px 0}
 #zeb-leyenda .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+#zeb-ficha .alerta{border:1px solid #30363d;border-left:4px solid #e0a526;border-radius:8px;padding:8px 10px;margin:6px 0;background:#161b22}#zeb-ficha .alerta.incumple{border-left-color:#ff7b72}#zeb-ficha .alerta p{margin:4px 0}#zeb-ficha .alerta a{color:#79c0ff}
 #zeb-info .neg{color:#3fb950}#zeb-info .pos{color:#ff7b72}
 #zeb-info{position:absolute;right:10px;bottom:10px;width:340px;background:#161b22ee;border:1px solid #30363d;border-radius:8px;padding:10px;display:none}
 #zeb-ficha{overflow:auto;padding:12px 14px;border-left:1px solid #30363d;background:#0d1117}
@@ -83,7 +85,7 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 
 export interface VisorZeb { cerrar(): void; ponerNivel(n: Nivel): void }
 
-export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
+export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; ubicacion?: Ubicacion; alertas?: Alerta[]; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
   const THREE = await cargarThree();
   if (!document.getElementById('zeb-css')) { const s = document.createElement('style'); s.id = 'zeb-css'; s.textContent = CSS + CSS_OP + TEMA; document.head.appendChild(s); }
   document.getElementById('zeb-visor')?.remove();
@@ -412,7 +414,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const visibles = plan.candidatos.filter((c) => c.estado !== 'excluida' || restr.excluidas.includes(c.clave));
     const ordenP = Object.keys(cat.partidas);
     const grupo = (cid: string, nombre: string) => {
-      const cs = visibles.filter((c) => (cat.partidas[c.partida].categoria ?? 'interiores') === cid)
+      const cs = visibles.filter((c) => (enPlan.has(c.clave) || restr.excluidas.includes(c.clave)) && (cat.partidas[c.partida].categoria ?? 'interiores') === cid)
         .sort((x, y) => ordenP.indexOf(x.partida) - ordenP.indexOf(y.partida) || cat.partidas[x.partida].opciones.indexOf(x.op) - cat.partidas[y.partida].opciones.indexOf(y.op));
       if (!cs.length) return '';
       const sel = cs.filter((c) => enPlan.has(c.clave));
@@ -441,7 +443,14 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
         <div class="kpi"><small>${plan.kwh || pv?.kwp ? 'Carbono a 30 años' : 'Plazo de obra'}</small><b class="${plan.kwh || pv?.kwp ? cl(b30) : plan.dias ? 'pos' : ''}">${plan.kwh || pv?.kwp ? sg(b30, fmtKg) : plan.dias ? `+${plan.dias} días` : 'igual'}</b>${plan.kwh || pv?.kwp ? `<small>${pv?.kwp ? `${Math.round(pv.kwh1).toLocaleString('es-CL')} kWh/año de paneles` : 'con energía de operación'}${plan.dias ? ` · +${plan.dias} días` : ''}</small>` : ''}</div>
       </div>
       <p class="resumen" style="color:var(--tx2)">${plan.cambios.length} cambio${plan.cambios.length === 1 ? '' : 's'} de especificación${pv?.kwp ? ` y ${pv.kwp} kWp de paneles` : vd?.area ? ` y ${vd.area} m² de techo verde` : ''}. Cada uno dice quién lo aprueba.</p>
+      ${(opc.alertas?.length || opc.ubicacion) ? `<h3>Normativa según la ubicación</h3>
+        <p style="margin:2px 0 6px"><small>${opc.ubicacion?.comuna ? `${esc(opc.ubicacion.comuna)}, ${esc(opc.ubicacion.region ?? '')}` : 'Sin comuna'} · ${esc(opc.ubicacion?.fuente ?? '')}</small></p>
+        ${(opc.alertas ?? []).map((a) => `<div class="alerta ${a.nivel}"><b>${a.nivel === 'incumple' ? '⚠ Incumple' : '⚠ Revisar'}: ${esc(a.titulo)}</b>
+          <p>${esc(a.detalle)}</p>${a.justificar ? `<p><b>Cómo justificar:</b> ${esc(a.justificar)}</p>` : ''}
+          <p><small>${a.elementos.length} elemento(s): ${a.elementos.slice(0, 3).map(esc).join('; ')}${a.elementos.length > 3 ? '…' : ''} · <a href="${a.url}" target="_blank" rel="noopener">${esc(a.norma)}</a></small></p></div>`).join('') || '<p><small>Sin alertas con las reglas cargadas (por ahora: chimeneas y artefactos a leña según el plan de descontaminación).</small></p>'}` : ''}
       ${cats.map((c) => grupo(c.id, c.nombre)).join('')}
+      ${(() => { const otras = visibles.filter((c) => !enPlan.has(c.clave) && !restr.excluidas.includes(c.clave)); return otras.length ? `<details class="grupo" data-grupo="otras" ${abiertas.has('g:otras') ? 'open' : ''}><summary><h3>Otras opciones evaluadas</h3><small>${otras.length} no entran al plan</small></summary>
+        <p style="margin:4px 0"><small>No suman al antes/después. Cada una dice por qué no entra y qué pasaría si la agregas.</small></p>${otras.map(tarjeta).join('')}</details>` : ''; })()}
       ${cub}
       <details class="pie"><summary><small>Supuestos, descartes y fuentes</small></summary><small>
         ${plan.porQueNo.filter((d) => d.paso !== 'usuario' && (!d.op || !visibles.some((c) => c.op.id === d.op!.id))).map((d) => `✗ ${esc(d.nombre)}: ${esc(d.motivo)}`).join('<br>')}<br><br>
