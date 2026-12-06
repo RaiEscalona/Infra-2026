@@ -291,7 +291,7 @@ function panelProtagonista() {
   r.mod.panel(r.ctx, ultimaSel, r.el).catch((e) => console.error(`[sim:${r.mod.id}] panel`, e));
 }
 /** Lee todos los módulos para la selección y dibuja columna(s) + sondaje. En zona: un pilar por comuna (máx. 12). */
-export async function sondear(sel: Seleccion, comunas?: { cut: string; feature: any }[]) {
+export async function sondear(sel: Seleccion, comunas?: { cut: string; feature?: any; punto?: [number, number] }[]) {
   const my = ++token;
   const sd = document.getElementById('sondaje')!;
   sd.classList.remove('hidden'); sd.innerHTML = '<div class="note">Leyendo estratos…</div>';
@@ -302,8 +302,10 @@ export async function sondear(sel: Seleccion, comunas?: { cut: string; feature: 
   pilares = [{ punto: sel.punto, lecturas: principal }];
   if (sel.tipo === 'zona' && comunas && comunas.length > 1) {
     const sub = await Promise.all(comunas.slice(0, 12).map(async (c) => {
-      const pt = turf.centroid(c.feature).geometry.coordinates as [number, number];
-      return { punto: pt, lecturas: await leerTodos({ tipo: 'zona', punto: pt, zona: c.feature, cut: c.cut }) };
+      // con `punto` (pilaresPorPedazo de sector2050) el pilar va dentro de corte ∩ comuna y la zona sigue siendo el corte;
+      // sin él, el respaldo de siempre: centroide y zona de la comuna entera
+      const pt = c.punto ?? (turf.centroid(c.feature).geometry.coordinates as [number, number]);
+      return { punto: pt, lecturas: await leerTodos({ tipo: 'zona', punto: pt, zona: c.punto ? sel.zona : c.feature, cut: c.cut }) };
     }));
     if (my !== token) return;
     pilares = sub;

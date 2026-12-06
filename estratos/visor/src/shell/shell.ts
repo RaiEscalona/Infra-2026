@@ -7,6 +7,7 @@
 import './shell.css';
 import { METR, fmtM, type FinVista } from '../sim/neteo/ficha';
 import { esc } from '../datalayers';
+import { GOOGLE_KEY as FOTO_FUENTE, COMO_ACTIVAR } from '../photoreal';
 
 type Paso = '' | 'diagnostico' | 'encargo' | 'netear' | 'comparar' | 'validar';
 type Modo = 'reestructurar' | 'optimizar' | 'armar';
@@ -33,7 +34,8 @@ let lineaBase: any = null;
 let aviso = '';            // "escena de ejemplo" mientras escena_viva.ts no exista
 let ifcPendiente: File | null = null;
 let cobertura: { dato: string; estado: string; detalle: string }[] = [];
-let vivaDiag: Promise<any> | null = null;   // escena en vivo de la selección (para el Diagnóstico, antes de elegir acción)
+let vivaDiag: Promise<any> | null = null;
+let diag2050 = false;   // escena en vivo de la selección (para el Diagnóstico, antes de elegir acción)
 /** Selección del shell → SeleccionViva de escena_viva.ts (Z). */
 function aViva(s: Sel): any {
   if (s.edificio) return { tipo: 'edificio', lonlat: s.punto };
@@ -60,6 +62,8 @@ export function initShell() {
       <span class="nt-lbl">Selecciona</span>
       <div class="nt-herr" id="nt-herr">${herr.map(([t, i, n]) => `<button data-tool="${t}" title="${n}"><i>${i}</i>${n}</button>`).join('')}</div>
       <label class="nt-ifc" title="Sube un IFC para optimizarlo"><input type="file" id="nt-ifc" accept=".ifc" hidden>↑ Subir IFC</label>
+      <div class="nt-foto"><button id="nt-foto" title="${FOTO_FUENTE ? 'Fotorrealista (3D Tiles)' : 'Fotorrealista: cómo activarlo'}">◈ Fotorrealista</button>
+        <div class="nt-foto-m" id="nt-foto-m"><p>${esc(COMO_ACTIVAR)}</p><a href="?fotorreal=muestra" id="nt-foto-muestra">Ver muestra sin key →</a></div></div>
       <div class="nt-ej"><button id="nt-ej-b" aria-expanded="false">Ejemplos ▾</button><div class="nt-ej-m" id="nt-ej-m">${(Object.keys(MODOS) as Modo[]).map((m) => `<button data-ej="${m}"><b>${MODOS[m].ej}</b><small>${MODOS[m].ejSub}</small></button>`).join('')}</div></div>
       <span class="nt-ayuda" id="nt-ayuda">Elige una herramienta y marca un lugar en el mapa</span>
       <button class="nt-explorar" id="nt-explorar" title="Abre el explorador de 9 simulaciones y todas las capas">Explorar datos ⇢</button>
@@ -83,6 +87,7 @@ export function initShell() {
   $('nt-ej-b').onclick = () => { const m = $('nt-ej-m'); m.classList.toggle('on'); $('nt-ej-b').setAttribute('aria-expanded', String(m.classList.contains('on'))); };
   $('nt-ej-m').querySelectorAll<HTMLButtonElement>('[data-ej]').forEach((b) => (b.onclick = () => { $('nt-ej-m').classList.remove('on'); ejemplo(b.dataset.ej as Modo); }));
   ($('nt-ifc') as HTMLInputElement).onchange = (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) subirIfc(f); };
+  $('nt-foto').onclick = fotorrealista;
   initSplit();
   setInterval(sincronizar, 400);
   // los avisos del núcleo (#hint, oculto en NETEO) se leen en la barra
@@ -95,6 +100,14 @@ export function initShell() {
   map?.on('move', posicionarMenu);
 }
 
+/** Botón Fotorrealista: con fuente (Google, ion o ?fotorreal=muestra) hace lo mismo que la rama 'foto' del fondo en main.ts; sin fuente explica cómo activarlo. */
+function fotorrealista() {
+  if (!FOTO_FUENTE) { $('nt-foto-m').classList.toggle('on'); return; }
+  const on = !$('nt-foto').classList.contains('on');
+  document.querySelector<HTMLButtonElement>(`#basemap-seg button[data-base="${on ? 'foto' : 'satelite'}"]`)?.click();
+  $('nt-foto').classList.toggle('on', on);
+  if (on && paso === 'comparar') setTimeout(() => corte(xSplit), 1500);
+}
 function modoExplorar(on: boolean) {
   document.body.classList.toggle('modo-explorar', on);
   document.body.classList.toggle('modo-neteo', !on);
@@ -116,6 +129,7 @@ function limpiar() {
 // ---------------------------------------------------------------- selección → menú "¿Qué hacer aquí?"
 function alSeleccionar(s: Sel) {
   if (!document.body.classList.contains('modo-neteo')) return;
+  if (diag2050) { import('../sim/sector2050/diagnostico').then((d) => d.quitarDiagnostico(V().map)); diag2050 = false; }
   sel = s; modo = null; aviso = ''; lineaBase = null; cobertura = []; normaLect = null; asambleaHTML = null;
   if (!s.ejemplo) {
     const yo = s;
@@ -331,7 +345,8 @@ function renderDiagnostico() {
   const ICO: Record<string, string> = { ok: '●', estimado: '○', falta: '✕' };
   const cob = cobertura.length ? `<details class="nz-metodo nz-cob"><summary>Cobertura de datos · ${cobertura.filter((c) => c.estado === 'ok').length} medidos, ${cobertura.filter((c) => c.estado === 'estimado').length} estimados, ${cobertura.filter((c) => c.estado === 'falta').length} faltan</summary><ul>${cobertura.map((c) => `<li class="${esc(c.estado)}">${ICO[c.estado] ?? ''} <b>${esc(c.dato)}</b> — ${esc(c.detalle)}</li>`).join('')}</ul></details>` : '';
   const ej = lb && aviso ? `<div class="nz-nota" style="margin-bottom:10px">Línea base de la escena de ejemplo (${esc(modo ? MODOS[modo].ej : '')}).</div>` : '';
-  $('nt-diag').innerHTML = `${ej}${cob}${cuerpo}${fuentes ? `<details class="nz-metodo"><summary>ⓘ Método y fuentes</summary><ul>${fuentes}</ul></details>` : ''}
+  const s2050 = sel?.zona ? `<div class="nz-chips" style="margin:0 0 12px"><button class="nz-chip ${diag2050 ? 'on' : ''}" data-s2050="1" title="Escena base sector 2050: objetos con ID estable, tipo, fuente y confianza (clic en un objeto para su ficha)">Objetos (diagnóstico)</button></div>` : '';
+  $('nt-diag').innerHTML = `${ej}${cob}${s2050}${cuerpo}${fuentes ? `<details class="nz-metodo"><summary>ⓘ Método y fuentes</summary><ul>${fuentes}</ul></details>` : ''}
     ${modo ? '' : '<button class="nz-btn" id="nd-q" style="width:100%;margin-top:12px">¿Qué hacer aquí? ▸</button>'}`;
   const el = $('nt-diag');
   el.querySelectorAll<HTMLButtonElement>('[data-capa]').forEach((b) => (b.onclick = async () => {
@@ -341,6 +356,21 @@ function renderDiagnostico() {
   }));
   el.querySelector<HTMLButtonElement>('[data-sidewalk]')?.addEventListener('click', (ev) => { sidewalkOn = !sidewalkOn; (ev.currentTarget as HTMLElement).classList.toggle('on', sidewalkOn); capaSidewalk(sidewalkOn); });
   const q = document.getElementById('nd-q'); if (q) q.onclick = menu;
+  el.querySelector<HTMLButtonElement>('[data-s2050]')?.addEventListener('click', (ev) => objetosDiagnostico(ev.currentTarget as HTMLElement));
+}
+/** Chip "Objetos (diagnóstico)": capa de sim/sector2050/diagnostico.ts (S) sobre el corte de la selección. */
+async function objetosDiagnostico(b: HTMLElement) {
+  const map = V()?.map; if (!map || !sel?.zona) return;
+  const d = await import('../sim/sector2050/diagnostico');
+  if (diag2050) { d.quitarDiagnostico(map); diag2050 = false; b.classList.remove('on'); return; }
+  b.classList.add('cargando');
+  try {
+    const viva = await vivaDiag?.catch(() => null);
+    const corte = viva?.corte ?? await (await import('../sim/sector2050/corte')).cortar(sel.zona.geometry);
+    if (corte) { d.mostrarDiagnostico(map, corte); diag2050 = true; b.classList.add('on'); }
+    else $('nt-ayuda').textContent = 'Sin escena base sector 2050 para esta selección';
+  } catch (e) { console.warn('[shell] diagnóstico 2050', e); }
+  b.classList.remove('cargando');
 }
 function capaSidewalk(on: boolean) {
   const map = V()?.map; if (!map) return;
@@ -365,7 +395,10 @@ function fijarVariante(vv: 'A' | 'B') {
 const soportaCorte = () => typeof capa()?.ponerDivisor === 'function';
 function corte(x: number | null) {
   const c = capa();
-  if (typeof c?.ponerDivisor === 'function') { try { c.ponerDivisor(x); } catch (e) { console.warn('[shell] divisor', e); } }
+  // el divisor corta las tres capas: NETEO (D), la malla fotorrealista (R2) y el BIM real del IFC (R2)
+  for (const k of [c, (window as any).__fotorreal, N()?.capaBim]) {
+    if (typeof k?.ponerDivisor === 'function') { try { k.ponerDivisor(x); } catch (e) { console.warn('[shell] divisor', e); } }
+  }
 }
 let xSplit = 0.4;
 function initSplit() {

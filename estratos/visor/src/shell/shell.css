@@ -187,3 +187,14 @@ body.modo-explorar #topbar { right: 150px; }
 .nz-cifras { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .nz-cifra { min-width: 0; }
 .nz-cifra .f { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nt-foto { position: relative; }
+.nt-foto > button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 1px solid var(--line); color: var(--tx-2); font: 500 12px var(--sans); padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.nt-foto > button:hover { color: #fff; background: rgba(255, 255, 255, .05); }
+.nt-foto > button.on { background: var(--acc); color: #120b24; border-color: var(--acc); }
+.nt-foto-m { display: none; position: absolute; top: 38px; left: 0; width: 340px; background: var(--panel-solid); border: 1px solid var(--line-2); border-radius: 10px; padding: 12px 14px; z-index: 8; }
+.nt-foto-m.on { display: block; }
+.nt-foto-m p { margin: 0 0 10px; color: var(--tx-2); font-size: 12px; line-height: 1.45; }
+.nt-foto-m a { color: var(--acc); font: 600 11.5px var(--mono); letter-spacing: .06em; text-decoration: none; }
+/* tarjeta del ubicador de IFC (ifc/validar.ts, estilo en línea): en NETEO va a la izquierda para no quedar bajo el panel lateral */
+body.modo-neteo #map > div[style*="width: 320px"][style*="right: 12px"],
+body.modo-neteo #map > div[style*="width:320px"][style*="right:12px"] { right: auto !important; left: 12px !important; top: 66px !important; z-index: 7 !important; }

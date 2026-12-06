@@ -264,7 +264,10 @@ export function evaluarRegla(r: ReglaDef, c: Candidato, o: Objeto, ctx: CtxRegla
   if (!k.valor) return { ...base, resultado: 'pasa' };
   switch (r.efecto) {
     case 'excluye': case 'tope': return { ...base, resultado: 'falla' };
-    case 'condiciona': return { ...base, resultado: 'condiciona', llaves: r.llave === 'POR_RELACION' ? llavesRelacion(c, o) : [r.llave!] };
+    case 'condiciona':
+      // R20 con dominio desconocido: además de la llave de la relación, "verificar dominio con SII o DOM" (doc 13 §3.5).
+      if (r.llave === 'POR_RELACION') return { ...base, resultado: 'condiciona', llaves: llavesRelacion(c, o), faltan: faltante(o.attrs.dominio) ? ['dominio'] : [] };
+      return { ...base, resultado: 'condiciona', llaves: [r.llave!] };
     case 'penaliza': return { ...base, resultado: 'pasa', nota: `ajuste: ${JSON.stringify(r.ajuste)}` };
     default: return { ...base, resultado: 'pasa' };
   }
@@ -274,7 +277,7 @@ interface EvalAnio { estado: EstadoRegla; evals: EvalRegla[]; llaves: Llave[]; f
 function evaluarEnAnio(c: Candidato, o: Objeto, ctx: CtxReglas, anio: number, N: Normativa): EvalAnio {
   const evals = reglasQueAplican(c, ctx, N).map((r) => evaluarRegla(r, c, o, ctx, anio, N));
   const falla = evals.some((e) => e.resultado === 'falla');
-  const faltan = [...new Set(evals.filter((e) => e.resultado === 'sin_dato').flatMap((e) => e.faltan))].sort();
+  const faltan = [...new Set(evals.filter((e) => e.resultado === 'sin_dato' || e.resultado === 'condiciona').flatMap((e) => e.faltan))].sort();
   const ids = [...new Set(evals.filter((e) => e.resultado === 'condiciona').flatMap((e) => e.llaves))];
   const llaves = falla ? [] : [...ids.map((id) => llaveDe(id, N, c, o, ctx)), ...faltan.map((d) => llaveVerificar(d, N))];
   const estado: EstadoRegla = falla ? 'excluida' : (faltan.length || ids.length) ? 'condicionada' : 'permitida';

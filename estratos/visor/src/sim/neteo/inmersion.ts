@@ -4,7 +4,7 @@
 // del paquete de accesibilidad de H y, el GVI, de esta misma vista (método de Li et al. 2015 sobre el render).
 import type { Contexto, Seleccion } from '../contrato';
 import type { EscenaNeteo, Metrica, P } from './motor/tipos';
-import { entrarInmersion, dirAltAz, easeInOut, type EscenaInmersion } from '../../inmersion/motor';
+import { entrarInmersion, dirAltAz, easeInOut, cargarThree, type EscenaInmersion } from '../../inmersion/motor';
 import { edificiosDelMapa, calles as callesMapa, FRENTE_GLSL } from '../../inmersion/entorno';
 import { sunPosition } from '../../geo';
 import { utmALonLat } from './capa3d';
@@ -12,6 +12,7 @@ import { instancias as instVeg, especie, type AMundo } from './vegetacion';
 import { instancias as instFach } from './fachadas';
 import { resumenPaquetes } from './motor/accesibilidad';
 import { leerPixelesAsync } from '../../render/lectura_async';
+import { edificiosCeldas } from '../../render/entorno_celdas';
 import { sueloSatelital, mallaEdificiosPro } from '../../render/fotorreal_procedural';
 
 // ---------------------------------------------------------------- parámetros
@@ -214,7 +215,7 @@ interface Huella { ring: P[]; holes: P[][]; h: number; base: number }
  *  `window.__neteoEdifCajas = true` vuelve a las cajas de antes (mallaDia). */
 function edificiosDia(THREE: any, eds: Huella[], semilla: number) {
   if ((window as any).__neteoEdifCajas) return mallaDia(THREE, eds, semilla);
-  const m = mallaEdificiosPro(THREE, eds.map((e) => ({ ring: e.ring as [number, number][], holes: e.holes as [number, number][][], h: Math.max(e.h, e.base + 2.4), base: e.base, uso: 3 })));
+  const m = mallaEdificiosPro(THREE, eds.map((e) => ({ ring: e.ring as [number, number][], holes: e.holes as [number, number][][], h: Math.max(e.h, e.base + 2.4), base: e.base, uso: (e as any).uso ?? 3 })));
   const u = m.material.uniforms;
   u.uDia.value = 1; u.uNiebla.value.set(0xcdd3d6); u.uNieblaD.value = 0.0011; u.uCielo.value.set(0x9fb3c8); u.uCieloDia.value.set(0xb9c9dc);
   m.frustumCulled = false; m.name = 'neteo-inm-edificios';
@@ -440,6 +441,10 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
   const sol = sunPosition(FECHA_SOL, lat, lon);
   const solDir = dirAltAz(sol.alt, sol.az);
 
+  // R1: el suelo satelital se pide apenas se conoce el lugar (antes de crear la escena), así llega durante la preparación
+  const celdasP = edificiosCeldas(lon, lat, 700, dataUrl('')).catch(() => []);
+  const satPre: Promise<any> = (window as any).__neteoInmSin?.sat ? Promise.resolve(null)
+    : cargarThree().then((T) => sueloSatelital(T, lon, lat, 900)).catch(() => null);
   const estado = { v: 'antes' as Estado, animando: false, gvi: { antes: NaN, despues: NaN }, riel: null as null | { t0: number }, teclas: new Set<string>() };
   let limpiar: () => void = () => {};
 
@@ -480,8 +485,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     const suelo = new THREE.Mesh(new THREE.CircleGeometry(1500, 64).rotateX(-Math.PI / 2), materialSuelo(THREE, 'campo', '#cfc9be'));
     suelo.receiveShadow = true; suelo.position.y = -0.01; scene.add(suelo);
     // R1 + R2: suelo satelital (ESRI z17–18, ≤ 16 teselas) bajo la escena; se pide ya y se espera antes del fundido (precarga)
-    const satP: Promise<any> = (window as any).__neteoInmSin?.sat ? Promise.resolve(null)
-      : Promise.race([sueloSatelital(THREE, lon, lat, 320).catch(() => null), new Promise((r) => setTimeout(() => r(null), 2500))]);
+    const satP: Promise<any> = Promise.race([satPre, new Promise((r) => setTimeout(() => r(null), 1500))]);
     const parcelas = E.parcelas.map((p) => p.poligono.map((r) => r.map(aXY)));
     scene.add(losas(THREE, parcelas, 0.05, '#d2bf9c', { tipo: 'tierra' }));
     const veredas: any[] = (E as any).veredas ?? [];
@@ -497,13 +501,24 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     await e.teselas();
     let nMapa = 0;
     try {
-      const { edificios } = edificiosDelMapa(ctx.map, lon, lat, 420);
+      // R1: entorno COMPLETO hasta 700 m desde las celdas de sector2050 (Worker), no desde lo que el mapa tenga en pantalla.
+      // Con la cámara lejos, las teselas del mapa traían 3 o 4 edificios alrededor del observador (queja de Jean).
       const anillos = parcelas.map((p) => p[0]);
-      const fuera = edificios.filter((b) => { const c = centroide(b.ring as P[]); return !anillos.some((a) => dentro(c, a)) && !hEsc.some((h) => dentro(c, h.ring)); });
-      nMapa = fuera.length;
-      // R1: por trozos de 300 edificios cediendo entre ellos (un solo bloque eran ~90 ms de hilo bloqueado)
-      for (let i0 = 0; i0 < fuera.length; i0 += 120) {
-        scene.add(edificiosDia(THREE, fuera.slice(i0, i0 + 120).map((b) => ({ ring: b.ring as P[], holes: (b.holes ?? []) as P[][], h: b.h, base: b.base })), 5 + i0));
+      const libre = (b: { ring: any }) => { const c = centroide(b.ring as P[]); return !anillos.some((a) => dentro(c, a)) && !hEsc.some((h) => dentro(c, h.ring)); };
+      let cerca = (await celdasP).filter(libre);
+      const delMapa = edificiosDelMapa(ctx.map, lon, lat, 1800).edificios;
+      if (!cerca.length) cerca = delMapa.filter((b) => libre(b) && Math.hypot(...(centroide(b.ring as P[]) as [number, number])) < 700);
+      nMapa = cerca.length;
+      // relleno hasta el horizonte (700–1800 m): cajas simples desde las teselas que haya; la niebla hace el resto
+      const lejos = delMapa.filter((b) => Math.hypot(...(centroide(b.ring as P[]) as [number, number])) >= 700);
+      (window as any).__neteoInmEntorno = { cerca: cerca.length, lejos: lejos.length, fuente: cerca.length && cerca !== delMapa ? 'celdas sector2050' : 'teselas del mapa' };
+      // por trozos de 120 edificios cediendo entre ellos (≤ ~16 ms cada uno)
+      for (let i0 = 0; i0 < cerca.length; i0 += 120) {
+        scene.add(edificiosDia(THREE, cerca.slice(i0, i0 + 120).map((b) => ({ ring: b.ring as P[], holes: (b.holes ?? []) as P[][], h: b.h, base: b.base, uso: (b as any).uso })), 5 + i0));
+        await e.ceder();
+      }
+      for (let i0 = 0; i0 < lejos.length; i0 += 400) {
+        scene.add(mallaDia(THREE, lejos.slice(i0, i0 + 400).map((b) => ({ ring: b.ring as P[], holes: (b.holes ?? []) as P[][], h: b.h, base: b.base })), 900 + i0));
         await e.ceder();
       }
       const cm = callesMapa(THREE, ctx.map, lon, lat, 420);
@@ -511,7 +526,19 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       cm.grupo.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
     } catch (err) { console.warn('[neteo-inm] entorno del mapa', err); }
     scene.add(asfalto(THREE, ejes));
-    { const sat = await satP; if (sat?.userData?.ok) { sat.position.y = -0.005; scene.add(sat); } }
+    {
+      // R1: satélite solo de lejos (> 220 m, con transición): a la altura de los ojos se veía estirado y borroso; cerca mandan
+      // calzada, vereda y solera con material limpio
+      const sat = await satP;
+      if (sat?.userData?.ok) {
+        sat.position.y = -0.005; const mt = sat.material;
+        mt.onBeforeCompile = (sh: any) => {
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWxz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWxz = (modelMatrix * vec4(transformed, 1.0)).xz;');
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vWxz;').replace('void main() {', 'void main() {\n  if (length(vWxz) < 220.0) discard;');
+        };
+        mt.customProgramCacheKey = () => 'neteo-sat-lejos'; scene.add(sat);
+      }
+    }
     await e.ceder();
 
     // la propuesta: instancias compartidas de D (vegetación, suelos, techos, FV, jardineras, muros vivos)
@@ -629,6 +656,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       // la entrada recorre el camino más corto y nunca cruza la zona.
       const cm = ctx.map.getCenter(); const [cmx, cmy] = e.pj.xy(cm.lng, cm.lat);
       const cerca = (x: number, y: number) => 0.12 * Math.min(1, Math.hypot(x - cmx, y - cmy) / 300);
+      const evals: { sc: number; est: number; x: number; y: number; az: number; dir: P; dc: number }[] = [];
       const K = 4; const atlas = new THREE.WebGLRenderTarget(W * 8, H * K); atlas.scissorTest = true; const abuf = new Uint8Array(W * 8 * H * K * 4);
       const validos = cand.map((c) => ({ c, dm: distMuro(c.x, c.y) })).filter(({ c, dm }) => dm >= 6 && !plantas.some((q) => Math.hypot(q[0] - c.x, q[1] - c.y) < q[2]));
       for (let l = 0; l < validos.length; l += K) {
@@ -650,18 +678,40 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
             for (let y = 0; y < H; y++) { const fila = ((jc * H + y) * W * 8 + k * W) * 4; for (let x = 0; x < W; x++) { const i = fila + x * 4; if (abuf[i] > 127) r++; else if (abuf[i + 2] > 127) bl++; else if (abuf[i + 1] > 127) g++; } }
             const n = W * H; const fg = g / n;
             // más cambio estructural visible, pocos árboles tapando (si dominan, penaliza) y lejos del muro (hasta 12 m)
-            const sc = (r + 1.5 * bl) / n - 0.8 * Math.max(0, fg - 0.12) + 0.06 * Math.min(12, dm) / 12 - cerca(c.x, c.y);
-            if (sc > mejor.sc) mejor = { sc, x: c.x, y: c.y, az, dir: c.dir };
+            const sc = (r + 1.5 * bl) / n - 0.8 * Math.max(0, fg - 0.12) + 0.06 * Math.min(12, dm) / 12;
+            evals.push({ sc, est: (r + 1.5 * bl) / n, x: c.x, y: c.y, az, dir: c.dir, dc: cerca(c.x, c.y) });
             if (bl / n > mejorT.sc) mejorT = { sc: bl / n, x: c.x, y: c.y, az };
           }
         });
       }
       atlas.dispose(); void buf; void rt;
+      // R1: primero que se VEA el cambio (puntaje de visibilidad); entre las vistas casi tan buenas (≥ 85 % de la mejor),
+      // la más cercana a donde mira el usuario. Antes la cercanía restaba al puntaje y podía ganar una vista sin cambios.
+      if (evals.length) {
+        const max = Math.max(...evals.map((v) => v.sc));
+        const buenas = evals.filter((v) => v.sc >= (max > 0 ? max * 0.85 : max - 0.01)).sort((a, b) => a.dc - b.dc);
+        const b0 = buenas[0]; mejor = { sc: b0.sc, x: b0.x, y: b0.y, az: b0.az, dir: b0.dir };
+        (mejor as any).est = Math.max(...evals.map((v) => v.est));
+      }
       for (const [o, m] of guardado) o.material = m;
       scene.fog = fog0; renderer.toneMapping = tm0; renderer.setClearColor(cc0, ca0); renderer.setRenderTarget(rt0); rt.dispose(); [mR, mB, mG, mK].forEach((m) => m.dispose());
       return { mejor, mejorT, n: cand.length };
     };
     const vista = await elegirVista();
+    // R1: si la alternativa no cambia nada a la vista, decirlo en pantalla en vez de mostrar un antes y un después idénticos
+    {
+      const nInterv = E.edificios.reduce((k, b) => k + (b.intervenciones?.length ?? 0) + (b.fachadas?.length ?? 0), 0)
+        + (E.vegetacion ?? []).filter((v) => !v.existente && v.tipo !== 'arbol_existente' && v.tipo !== 'existente').length + (((E as any).suelos ?? []).length);
+      const est = (vista.mejor as any).est ?? 1;
+      const txt = !nInterv ? 'Esta alternativa no tiene intervenciones visibles en la calle: el antes y el después se ven iguales. Elige otra alternativa o revisa el encargo.'
+        : est < 0.004 ? 'Desde las veredas de la selección casi no se ven las intervenciones de esta alternativa (están en techos o lejos). Usa «Recorrido» o mira hacia arriba.' : '';
+      if (txt) {
+        const av = document.createElement('div');
+        av.style.cssText = 'position:absolute;left:50%;top:84px;transform:translateX(-50%);max-width:min(620px,80vw);padding:10px 16px;border-radius:10px;background:rgba(20,18,30,.72);color:#f1eefb;font:12px/1.5 ui-monospace,monospace;letter-spacing:.04em;text-align:center;pointer-events:none';
+        av.textContent = txt; e.ui.appendChild(av);
+      }
+      (window as any).__neteoInmVisible = { intervenciones: nInterv, visibilidad: +est.toFixed(4), aviso: txt };
+    }
     const P0 = { x: vista.mejor.x, y: vista.mejor.y };
     // el riel sigue la calle en el sentido más parecido a la mirada elegida
     let D0: P = vista.mejor.dir; { const dz = dirAltAz(0, vista.mejor.az); if (D0[0] * dz[0] + D0[1] * -dz[2] < 0) D0 = [-D0[0], -D0[1]]; }

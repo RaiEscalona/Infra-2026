@@ -98,8 +98,19 @@ export interface Modelo {
   efectoPorCand: Map<string, Partial<Record<Indicador, Rango>>>;
 }
 
-const fmt = (x: number) => { const r = +x.toPrecision(10); return Object.is(r, -0) ? '0' : String(r); };
-function expr(terms: [string, number][]): string {
+/** Número para el LP sin notación exponencial (el lector LP de HiGHS la confunde con nombres que empiezan con 'e'). */
+const fmt = (x: number) => {
+  const r = +x.toPrecision(10);
+  if (r === 0 || Object.is(r, -0)) return '0';
+  const s = String(r);
+  if (!/e/i.test(s)) return s;
+  return Math.abs(r) < 1 ? r.toFixed(20).replace(/0+$/, '').replace(/\.$/, '') : r.toFixed(0);
+};
+function expr(terms0: [string, number][]): string {
+  // El lector LP de HiGHS NO suma una variable repetida en una fila (se queda con la última): se agregan aquí, en orden de aparición.
+  const acc = new Map<string, number>();
+  for (const [n, c] of terms0) acc.set(n, (acc.get(n) ?? 0) + c);
+  const terms = [...acc];
   const out: string[] = []; let line = '';
   for (const [n, c] of terms) {
     if (c === 0 || !Number.isFinite(c)) continue;
@@ -113,7 +124,7 @@ function expr(terms: [string, number][]): string {
 }
 /** Igual que expr, pero siempre con signo inicial (para anteponer otra variable). */
 function exprS(terms: [string, number][]): string { const e = expr(terms); return e.startsWith('-') ? e : '+ ' + e; }
-const hayTerm = (t: [string, number][]) => t.some(([, c]) => c !== 0 && Number.isFinite(c));
+const hayTerm = (t: [string, number][]) => { const acc = new Map<string, number>(); for (const [n, c] of t) acc.set(n, (acc.get(n) ?? 0) + c); return [...acc.values()].some(c => c !== 0 && Number.isFinite(c)); };
 
 /** Factor EAE de un efecto que parte d años después de t0 (§5.1), relativo a un efecto pleno sin demora. */
 export function factorEAE(r: number, n: number, d: number, g?: number[]): number {
@@ -374,7 +385,7 @@ export function construir(e: EntradaMilp): Modelo {
     for (const x of vars) { const c = cands[x.k]; if (familiaDe(e, c) !== fam || esIncentivo(c)) continue; const fr = c.paga.find(pg => pg.cut === cut)?.frac ?? 0; if (fr) { terms.push([x.n, fr * x.capex]); vs.push(x.n); } }
     if (!terms.length) continue;
     const M = Math.max(0, (capexProy.get(key) ?? 0) - U);
-    const n = `e${i++}`;
+    const n = `up${i++}`;
     proyectos.push({ n, cut, familia: fam, M, vars: vs });
     bin.push(n);
     add(`u${n}`, [...terms, [n, -M]], '<=', U);
@@ -544,6 +555,8 @@ export async function frente(m: Modelo, res: Resolver, onPlan?: (s: Solucion, i:
   if (buenoS(m2.s)) pushU(m2.sol);
   if (buenoS(a1.s)) pushU(a1.sol);
   planes.sort((p, q) => q.adapt - p.adapt || p.mitig - q.mitig);
+  // Con el límite de 10 s una resolución puede devolver una incumbente subóptima: el ideal es el mejor valor visto en cualquier plan.
+  for (const p of planes) { ideal.adapt = Math.max(ideal.adapt, p.adapt); ideal.mitig = Math.max(ideal.mitig, p.mitig); }
   const hol = planes[0]?.holguras ?? {};
   return { ideal, nadir, holgura_min: hmin, holguras: hol, planes, ms_total: Date.now() - t0, resoluciones: n, ms_max: msMax };
 }

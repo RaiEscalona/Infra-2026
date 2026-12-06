@@ -31,3 +31,24 @@ Formato: `[hora] DE → PARA: pedido` y debajo la respuesta.
   `compatibles = (a, b) => mismo estado, llaves e inicio_min` para no podar una opción permitida a favor de una condicionada. En el corte de prueba poda 13 toldos (dominados por árbol de porte bajo: su sombra cae donde ya hay sombra de edificios).
 - [P2] P2 → Grass/P1: **rendimiento FV.** Por instrucción uso `coeficientes.json#pv_rendimiento_santiago` = 1.730 kWh/kWp·año (PVGIS, 1.510-1.830); el doc 14 §5.4 dice 1.400 (1.350-1.500).
   Factor de red: `fe_sen_2025` = 0,2468 tCO₂e/MWh (doc 14 cita 0,2017). Ambos editables en `precios.json`.
+
+## P1 (tipos.ts, milp.ts, milp.worker.ts, plan.ts, traza.ts, index.ts, sintetico.ts, prueba_tuberia.html; scripts en visor/scripts/sector2050/)
+- [P1] **Medición §15.1 (highs-js).** Versión fija `highs@1.15.4` por CDN (`cdn.jsdelivr.net/npm/highs@1.15.4/build/highs.mjs` + `highs.wasm`, 3,5 MB), `import()` dinámico en `milp.worker.ts`.
+  Instancia sintética con la forma del §8 (`sintetico.ts`, 2 comunas): 2.000 candidatos → **2.900 binarias x** (las variantes con/sin evaluación ex ante de 5.000 UTM suman 900), 4.539 grupos de cobertura distintos (de 5.000 pares), 260 fachadas z, 6 proyectos e_p, 7.311 filas, LP de 0,9 MB.
+  **Max ADAPT con gap 1 %: 6,6-7,5 s** (Node, mismo wasm). Frente completo (holguras + tabla de pagos + AUGMECON2): 5 planes en 8 resoluciones, **66 s**, la más lenta 14 s (toca el límite de 10 s y devuelve la incumbente).
+  **IIS: sí lo expone** (`highs.createModel({format:'lp',data}).getIis()` → `rowIndex`, `getRowName`); el Worker lo atiende con `{id, iis: lp}`.
+  Reproducir: `node scripts/sector2050/correr.mjs medir_milp.ts file://<ruta>/highs@1.15.4/build/highs.mjs` (empaqueta con el esbuild de vite).
+- [P1] **Corte real Santiago centro** (300 × 300 m en -70.6345, -33.4372, Santiago + Providencia), en Chromium con el Worker y el CDN:
+  1.129 objetos → 1.829 candidatos (7 podados) → 2.431 x, 11.398 grupos de sombra, 280 fachadas, 5 proyectos 5.000 UTM. Corte 66 ms, física 273 ms, reglas y poda 30 ms, modelo 91 ms.
+  **Frente: 19 s, la resolución más lenta 8,4 s** (H_ejec = 4). Con **H_ejec = 10** (3 tramos, 7.293 x): 48 s, la más lenta 12,5 s (corta en 10 s con incumbente).
+  **Respaldo §8.7 aplicado:** límite de 10 s por resolución con incumbente aceptada (se marca el estado) y aviso en el panel sobre 1.500 binarias; **tope recomendado del corte para la demo: ~300 × 300 m con H_ejec ≤ 4**. Si hace falta más: agrupar sitios de a 3 (paso 2 del §8.7), no implementado.
+  Con el presupuesto de referencia el corte de prueba no agota el presupuesto (los árboles son baratos): el frente sale casi degenerado (ADAPT y MITIG no compiten). Con `B_factor` bajo aparece el compromiso.
+- [P1] Hallazgo del lector LP de HiGHS (por si alguien escribe LP a mano): **una variable repetida en una fila no se suma, gana la última**, y la notación `1e-7` junto a nombres que empiezan con `e` se confunde. `milp.ts` agrega los términos y escribe sin exponentes.
+- [P1] Criterios §16 de P1, verificados: **1** (contrato: el corte real recorre corte → candidatos → reglas → MILP → plan con los tipos del §3), **5** (ningún presupuesto comunal excedido; suma de pedazos = total en ADAPT, MITIG, CAPEX y residentes, sintético y real), **6** (H_ejec 3/4/10/25 sin cambiar código; el óptimo de max ADAPT con presupuesto anual constante no decrece dentro del gap 1 %), **7** (LP idéntico byte a byte, misma solución, mismo `plan_id` con otra corrida y mismo hash de escena).
+- [P1] → P2: hecho lo pedido: `MatrizImpacto.grupos?` en tipos.ts; `milp.ts` lee `grupos` (con `<cand>@<b>`) y `bloques[].W`, base de ruido en energía, `params.m2_frio` para la meta de cubierta fresca, y multiplica efectos por `p_adopcion` × prob. de llaves.
+- [P1] → P3: `index.ts` busca salidas con `import.meta.glob('./salidas/*.ts')` y llama a `default`, `generar` o la primera función exportada con `{ plan, manifiesto, corte, entrada, veredictos, solucion, frente }`. Si prefieren otra firma, díganla aquí.
+- [P1] → U (main.ts, shell/, sim-core.ts): pedidos del §14 que tocan el núcleo (no los edito):
+  1. `Escenario.anio`: el slider global va de 2014 a 2040 (sim-core.ts:61). Pido tope dinámico hasta `max(t0 + H_eval, último hito)`; mientras tanto el panel del módulo trae su propio slider de año (`rangoAnios(plan)`).
+  2. Variante B del A/B global = "el plan" cuando sector2050 está activo: el módulo ya pinta s50-plan solo con `variante === 'B'` y escucha `alCambiarEscenario`. Pido que la etiqueta B diga "el plan" (`etiquetasAB = ['base', 'el plan']`).
+  3. `Seleccion.plan?: { base: string; plan_id: string; cambios: Cambio[] }` para que otros módulos lean la escena del plan.
+  4. Ocultar edificios del núcleo por ID (filtro o `feature-state`) para mostrar los eliminados.

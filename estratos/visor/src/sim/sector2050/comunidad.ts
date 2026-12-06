@@ -174,9 +174,9 @@ export interface FuentesRespuesta {
   umbral_pertinencia?: number;
 }
 
-const fmt = (n: number) => (Math.abs(n) >= 100 ? Math.round(n).toLocaleString('es-CL') : (Math.round(n * 100) / 100).toLocaleString('es-CL'));
+export const fmtNumero = (n: number) => (Math.abs(n) >= 100 ? Math.round(n).toLocaleString('es-CL') : (Math.round(n * 100) / 100).toLocaleString('es-CL'));
 function rellenar(pl: string, ns: Numero[]): string {
-  return pl.replace(/\{(\w+)\}/g, (_, k) => { const n = ns.find((x) => x.clave === k); if (!n) throw new Error(`número {${k}} sin origen`); return `${fmt(n.valor)} ${n.unidad}`.trim(); });
+  return pl.replace(/\{(\w+)\}/g, (_, k) => { const n = ns.find((x) => x.clave === k); if (!n) throw new Error(`número {${k}} sin origen`); return `${fmtNumero(n.valor)} ${n.unidad}`.trim(); });
 }
 /** Efecto físico de un candidato según la matriz: sombra = pasos·receptor cubiertos; resto = suma del valor central. */
 function efectoMatriz(m: MatrizImpacto | undefined, cand: string, ind: Indicador): number | null {

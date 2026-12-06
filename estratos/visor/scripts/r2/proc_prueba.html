@@ -90,7 +90,16 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 window.__info = { n: eds.length, verts: mEd.geometry.attributes.position.count, tGeo: +tGeo.toFixed(1), sat: sat?.userData ?? null };
-window.__medir = (ms = 4000) => new Promise((r) => { girar = true; ft.length = 0; setTimeout(() => { girar = false; const s = ft.slice(5).sort((a, b) => a - b); const med = s[Math.floor(s.length / 2)]; r({ fps: +(1000 / med).toFixed(1), fpsMedio: +(1000 * s.length / s.reduce((a, b) => a + b, 0)).toFixed(1), p95ms: +s[Math.floor(s.length * 0.95)].toFixed(1), n: s.length }); }, ms); });
+window.__medirRaf = (ms = 4000) => new Promise((r) => { girar = true; ft.length = 0; setTimeout(() => { girar = false; const s = ft.slice(5).sort((a, b) => a - b); const med = s[Math.floor(s.length / 2)]; r({ fps: +(1000 / med).toFixed(1), fpsMedio: +(1000 * s.length / s.reduce((a, b) => a + b, 0)).toFixed(1), p95ms: +s[Math.floor(s.length * 0.95)].toFixed(1), n: s.length }); }, ms); });
+// tiempo de GPU por cuadro (sincrónico con readPixels): fps sin el tope de vsync, recorriendo un paneo de 120 cuadros
+window.__medir = async () => {
+  const gl = renderer.getContext(), px = new Uint8Array(4), t = [];
+  for (let i = 0; i < 130; i++) { const a = Math.sin(i / 20) * 0.9; camera.lookAt(P.x + Math.cos(base + a) * 80, 6, P.z + Math.sin(base + a) * 80);
+    const t0 = performance.now(); renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i >= 10) t.push(performance.now() - t0); }
+  const s = t.sort((a, b) => a - b); const med = s[Math.floor(s.length / 2)], p95 = s[Math.floor(s.length * 0.95)];
+  const raf = await window.__medirRaf(2500);
+  return { msGPU_p50: +med.toFixed(2), msGPU_p95: +p95.toFixed(2), fpsSinVsync: +(1000 / med).toFixed(0), fpsRaf: raf.fpsMedio, rafP95ms: raf.p95ms };
+};
 setTimeout(() => { window.__listo = true; }, 600);
 </script>
 </body></html>

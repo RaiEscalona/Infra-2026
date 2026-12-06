@@ -331,9 +331,9 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   window.addEventListener('keydown', onKey); window.addEventListener('resize', onResize);
 
   // 5) primera persona: una sola curva — la posición baja a los ojos (s1) y, solapada, la mirada sube al cielo (s2)
-  // duración de la curva según la distancia a recorrer: 1,5 s (cerca) a 2,5 s (lejos)
+  // duración de la curva según la distancia a recorrer: 1,4 s (cerca) a 1,9 s (lejos)
   const dist0 = Math.hypot(ojoPos.x - pose0.x, ojo - pose0.y, ojoPos.z - pose0.z);
-  const TP = Math.min(2500, 1500 + dist0 * 2.5);
+  const TP = Math.min(1900, 1400 + dist0 * 0.6);   // ~1,8 s para una entrada típica (~700 m de recorrido)
   g().curva = { ms: Math.round(TP), dist_m: Math.round(dist0) };
   const tIni = performance.now();
   let tPrev = tIni, tUltRender = 0, claveUlt = '';

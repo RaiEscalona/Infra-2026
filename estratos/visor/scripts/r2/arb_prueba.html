@@ -1,0 +1,64 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Prueba árboles realistas</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body>
+<script type="module">
+// Prueba R2: copas de vegetacion.ts (antes) vs arbolesRealistas (después) en una calle de Cerro Navia. ?ver=antes|despues &vista=calle|aerea|cerca
+import { mallaEdificiosPro, sueloSatelital } from '/src/render/fotorreal_procedural.ts';
+import { pEncendidas } from '/src/inmersion/entorno.ts';
+import { arbolesRealistas } from '/src/render/fotorreal_arboles.ts';
+import { instancias, especie } from '/src/sim/neteo/vegetacion.ts';
+const { cargarThree } = await import('/src/inmersion/motor.ts'); const THREE = await cargarThree();
+const Q = new URLSearchParams(location.search); const ver = Q.get('ver') ?? 'despues', vista = Q.get('vista') ?? 'calle';
+let sd = 11; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); const cielo = new THREE.Color(0.62, 0.74, 0.88); scene.background = cielo;
+scene.fog = new THREE.FogExp2(cielo, 0.0016);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, 4000);
+scene.add(new THREE.HemisphereLight(0xdfe8f2, 0xb8ae9e, 2.0));
+const sol = new THREE.DirectionalLight(0xfff0d8, 3.0); sol.position.set(-120, 160, 90); scene.add(sol);
+// calle este-oeste en z=0 (ancho 12 m), casas de 1–2 pisos a ambos lados; veredas con árboles
+const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+const eds = [];
+for (let x = -300; x < 300; x += 9 + rnd() * 2) for (const lado of [-1, 1]) {
+  const w = 7 + rnd() * 1.8, d = 9 + rnd() * 4, y0 = lado > 0 ? 10 : -10 - d; // edificios usan (x, y=norte); z = -y
+  eds.push({ ring: rect(x, y0, x + w, y0 + d), h: rnd() < 0.7 ? 2.8 + rnd() * 0.8 : 5.4 + rnd(), base: 0, uso: 0 });
+}
+const mEd = mallaEdificiosPro(THREE, eds); const u = mEd.material.uniforms;
+const pe = pEncendidas(13); u.uP.value.set(pe.res, pe.ofi, pe.otr); u.uNoche.value = 0; u.uNiebla.value.copy(cielo); u.uNieblaD.value = 0.0011;
+u.uCielo.value.copy(new THREE.Color(0.06, 0.07, 0.09)); if (u.uDia) u.uDia.value = 1; scene.add(mEd);
+try { const sat = await Promise.race([sueloSatelital(THREE, -70.7456, -33.4225, 320), new Promise((_, r) => setTimeout(() => r('timeout'), 15000))]); scene.add(sat); }
+catch (e) { const g = new THREE.Mesh(new THREE.PlaneGeometry(800, 800).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x7a7468 })); scene.add(g); }
+// ~150 árboles de 6 especies en las veredas (±7.5 m) y algunos en antejardines
+const ESP = ['quillay', 'peumo', 'pimiento', 'jacaranda', 'patagua', 'palma_chilena'];
+const arboles = [];
+for (let x = -290; x < 290; x += 7.5 + rnd() * 2) for (const lado of [-1, 1]) {
+  if (arboles.length >= 150) break;
+  const e = especie(ESP[Math.floor(rnd() * ESP.length)]);
+  const alt = e.altura * (0.55 + rnd() * 0.35), copa = e.copa * (0.5 + rnd() * 0.35);
+  arboles.push({ x: x + rnd(), y: 0.05, z: lado * (7.2 + rnd() * 0.6), especie: e.id, altura: alt, copa, semilla: arboles.length * 31 + 7 });
+}
+const t0 = performance.now(); let res;
+if (ver === 'despues') { res = arbolesRealistas(THREE, arboles, { mes: 11 }); }
+else {
+  const escena = { vegetacion: arboles.map((a) => ({ especie: a.especie, tipo: 'arbol_existente', pos: [a.x, -a.z], altura_m: a.altura })), edificios: [], superficies: [] };
+  res = instancias(THREE, escena, (x, y) => [x, 0.05, -y], { mes: 11 });
+}
+const tArm = performance.now() - t0; scene.add(...res.objetos);
+const P = vista === 'aerea' ? { pos: [-60, 75, 70], mira: [10, 0, -5] } : vista === 'cerca' ? { pos: [-12, 1.7, 3.5], mira: [0, 5, 7.5] } : { pos: [-40, 1.7, 3], mira: [40, 4, -1] };
+camera.position.set(...P.pos); camera.lookAt(...P.mira);
+const base = new THREE.Vector3(...P.mira).sub(camera.position); const yaw0 = Math.atan2(base.z, base.x), L = Math.hypot(base.x, base.z), dy = base.y;
+const ft = []; let prev = performance.now(), girar = false, ang = 0;
+function frame(now) { ft.push(now - prev); prev = now;
+  if (girar) { ang += 0.01; const a = yaw0 + Math.sin(ang) * 0.6; camera.lookAt(camera.position.x + Math.cos(a) * L, camera.position.y + dy, camera.position.z + Math.sin(a) * L); }
+  renderer.render(scene, camera); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+window.__info = { arboles: arboles.length, msArmar: +tArm.toFixed(1), stats: res.stats };
+window.__medir = (ms = 4000) => new Promise((r) => { girar = true; ft.length = 0; setTimeout(() => { girar = false; const s = ft.slice(5).sort((a, b) => a - b);
+  r({ fpsMedio: +(1000 * s.length / s.reduce((a, b) => a + b, 0)).toFixed(1), p95ms: +s[Math.floor(s.length * 0.95)].toFixed(1), n: s.length, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }); }, ms); });
+setTimeout(() => { window.__listo = true; }, 800);
+</script>
+</body></html>

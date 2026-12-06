@@ -1,0 +1,79 @@
+// R1 · entrada a «Mirar desde aquí» (pedido de Jean): desde el clic, frametimes de todos los cuadros hasta primera persona
+// libre, tiempo total y si la cámara se alejó de la selección. Casos: m1 (Cerro Navia, escena precalculada) y una selección
+// EN VIVO en Ñuñoa (escena_viva + motor). GPU real, 1440×900, con vsync.
+// Uso: node scripts/medir_entrada.mjs [base_url] [salida.json]
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+
+const BASE = process.argv[2] ?? 'http://127.0.0.1:5220';
+const OUT = process.argv[3];
+const CASOS = (process.env.CASOS ?? 'm1,nunoa').split(',');
+const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu', `--use-angle=${process.env.GL ?? 'vulkan'}`] });
+const res = { fecha: new Date().toISOString(), casos: {} };
+for (const caso of CASOS) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errores = []; page.on('pageerror', (e) => errores.push(String(e).slice(0, 200)));
+  const idle = () => page.evaluate(() => new Promise((r) => { const m = window.__visor.map; const t = setTimeout(r, 20000); m.once('idle', () => { clearTimeout(t); r(); }); }));
+  await page.goto(`${BASE}/?sinvuelo&t=${Date.now()}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__visor?.ready && window.__visor?.sims?.regs?.length > 0, null, { timeout: 120000 });
+  await page.evaluate(async (caso) => {
+    const s = window.__visor.sims; if (s.protagonista?.() !== 'neteo') s.activar('neteo');
+    await new Promise((r) => setTimeout(r, 800));
+    const espera = async (f, ms) => { const t0 = performance.now(); while (!f() && performance.now() - t0 < ms) await new Promise((r) => setTimeout(r, 150)); };
+    if (caso === 'm1') {
+      await window.__neteo.aplicarModo('reestructurar'); await espera(() => window.__neteo.S.base, 20000);
+      window.__visor.map.jumpTo({ center: [-70.738, -33.4204], zoom: 16.6, pitch: 58, bearing: -25 });
+    } else {
+      const c = [-70.6008, -33.4553], d = 0.0009;   // una manzana cerca de Plaza Ñuñoa
+      const anillo = [[c[0] - d, c[1] - d * 0.8], [c[0] + d, c[1] - d * 0.8], [c[0] + d, c[1] + d * 0.8], [c[0] - d, c[1] + d * 0.8], [c[0] - d, c[1] - d * 0.8]];
+      window.__visor.map.jumpTo({ center: c, zoom: 16.6, pitch: 55, bearing: -20 });
+      await new Promise((r) => setTimeout(r, 3000));
+      const m = await import('/src/sim/neteo/escena_viva.ts');
+      const r = await m.escenaDesdeSeleccion(window.__visor.map, { tipo: 'poligono', anillo }, 'reestructurar');
+      await window.__neteo.usarEscena('reestructurar', r);
+    }
+    window.__neteo.netear();
+    await espera(() => window.__neteo.capa?.estado?.().enMapa, 30000);
+    window.__neteo.capa?.saltar?.();
+  }, caso);
+  await page.waitForTimeout(3500); await idle(); await page.waitForTimeout(1000);
+  let cdp = null;
+  if (process.env.PERFIL) { cdp = await page.context().newCDPSession(page); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 }); await cdp.send('Profiler.start'); }
+  const r = await page.evaluate(async () => {
+    const map = window.__visor.map; const c0 = map.getCenter(); const z0 = map.getZoom();
+    const ft = []; let prev = performance.now(); let maxDist = 0, minZoom = z0; let vivo = true;
+    const f = (now) => { ft.push([+(now - prev).toFixed(1), window.__inmersion?.fase ?? '-']); prev = now;
+      const c = map.getCenter(); maxDist = Math.max(maxDist, Math.hypot((c.lng - c0.lng) * 93300, (c.lat - c0.lat) * 111100)); minZoom = Math.min(minZoom, map.getZoom());
+      if (vivo) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+    const loaf = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.duration > 50) loaf.push({ dur: Math.round(e.duration), bloqueo: Math.round(e.blockingDuration), render: Math.round((e.renderStart ? e.startTime + e.duration - e.renderStart : 0)), scripts: (e.scripts ?? []).map((x) => `${Math.round(x.duration)}ms ${x.invoker} ${x.sourceFunctionName}@${(x.sourceURL ?? '').split('/').pop()}:${x.sourceCharPosition}`).slice(0, 4) }); }).observe({ type: 'long-animation-frame', buffered: false }); } catch { /* */ }
+    window.__loaf = loaf;
+    const t0 = performance.now();
+    const reg = window.__visor.sims.regs.find((x) => x.mod.id === 'neteo'); reg.mod.entrar(reg.ctx, null);
+    while (window.__inmersion?.fase !== 'libre' && performance.now() - t0 < 30000) await new Promise((r) => setTimeout(r, 30));
+    const tLibre = performance.now() - t0;
+    await new Promise((r) => setTimeout(r, 1500)); vivo = false;
+    const inm = window.__neteoInm; let sat = null; window.__inmersion?.escena?.scene?.traverse((o) => { if (o.userData?.fuente === 'Esri World Imagery') sat = o.userData; });
+    const dts = ft.map((x) => x[0]).sort((a, b) => a - b);
+    const por = {}; for (const [dt, fa] of ft) { const p = (por[fa] ??= { n: 0, max: 0, sobre33: 0 }); p.n++; p.max = Math.max(p.max, dt); if (dt > 33.4) p.sobre33++; }
+    return { ms_hasta_libre: Math.round(tLibre), cuadros: ft.length, p50: dts[Math.floor(dts.length / 2)], p95: dts[Math.floor(dts.length * 0.95)], max: dts[dts.length - 1],
+      sobre33: dts.filter((x) => x > 33.4).length, por_fase: por, mapa_se_movio_m: Math.round(maxDist), zoom_min: +minZoom.toFixed(2), calce: window.__inmersion?.calce, entorno: window.__neteoInmEntorno, visible: window.__neteoInmVisible, gvi: inm?.estado?.gvi, gviDbg: inm?.estado?.gviDbg, sat, loaf: window.__loaf, curva: window.__inmersion?.curva,
+      largos: ft.map((x, i) => [i, ...x]).filter((x) => x[1] > 33.4), ft };
+  });
+  if (cdp) {
+    const { profile } = await cdp.send('Profiler.stop');
+    const by = new Map(profile.nodes.map((n) => [n.id, n])); const par = new Map(); for (const n of profile.nodes) for (const c of n.children ?? []) par.set(c, n.id);
+    const tot = new Map(); profile.samples.forEach((id, i) => tot.set(id, (tot.get(id) ?? 0) + (profile.timeDeltas[i] ?? 0) / 1000));
+    const filas = profile.nodes.map((n) => [tot.get(n.id) ?? 0, n]).filter(([t, n]) => t > 12 && !/^\((idle|program|garbage)/.test(n.callFrame.functionName)).sort((a, b) => b[0] - a[0]).slice(0, 14);
+    for (const [t, n] of filas) { const st = []; let c = n.id; for (let k = 0; k < 6 && c; k++) { const x = by.get(c); st.push(`${x.callFrame.functionName || '(anon)'}:${x.callFrame.url.split('/').pop().split('?')[0]}:${x.callFrame.lineNumber}`); c = par.get(c); } console.log(t.toFixed(0).padStart(5), st.join(' < ')); }
+  }
+  await page.screenshot({ path: `${process.env.CAPS ?? 'capturas/render'}/entrada-${caso}-libre.png` });
+  await page.evaluate(() => window.__neteoInm?.ir?.('despues')); await page.waitForTimeout(5500);
+  await page.screenshot({ path: `${process.env.CAPS ?? 'capturas/render'}/entrada-${caso}-despues.png` });
+  res.casos[caso + '_despues_fps'] = await page.evaluate(() => new Promise((r) => { let n = 0, mx = 0, p = performance.now(); const t0 = p; const f = (t) => { n++; mx = Math.max(mx, t - p); p = t; if (t - t0 < 3000) requestAnimationFrame(f); else r({ fps: +(n / 3).toFixed(1), max: +mx.toFixed(1) }); }; requestAnimationFrame(f); }));
+  res.casos[caso] = { ...r, errores: [...new Set(errores)] };
+  const { ft, ...corto } = r; console.log(caso, JSON.stringify(corto));
+  await page.close();
+}
+if (OUT) fs.writeFileSync(OUT, JSON.stringify(res, null, 1));
+await browser.close();

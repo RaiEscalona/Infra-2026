@@ -124,6 +124,18 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
   // Calidad a nivel calle sin ahogar la GPU: el plugin de Google pone errorTarget 40 (aéreo); el mapa usa 16 y la inmersión 6.
   tiles.errorTarget = 16;
   (tiles as any).__errorDeseado = 16;
+  // Saltar niveles: sin esto (errorThreshold = ∞) se descarga CADA ancestro desde el globo hasta la calle (≈ 18 niveles en
+  // cadena, 45–60 s en Santiago). Con 20, solo se piden teselas cuyo error en pantalla esté a ≤ (errorTarget+1)·20 px.
+  tiles.errorThreshold = 40;
+  // Lejos no se refina: más allá de `lejos` m el error en pantalla se divide por (d/lejos)². Con pitch alto el mapa ve hasta el
+  // horizonte y sin esto se piden miles de teselas lejanas antes que las de la calle (la carga no terminaba en 60 s).
+  (tiles as any).__lejos = 2500;
+  const calcOrig = tiles.calculateError.bind(tiles);
+  tiles.calculateError = (tile: any) => {
+    calcOrig(tile);
+    const L = (tiles as any).__lejos, d = tile.__distanceFromCamera;
+    if (d > L) tile.__error /= (d / L) * (d / L);
+  };
   tiles.lruCache.minBytesSize = 0.35 * 2 ** 30; tiles.lruCache.maxBytesSize = 0.6 * 2 ** 30;
   tiles.lruCache.maxSize = 4000;
   tiles.downloadQueue.maxJobs = 24; tiles.parseQueue.maxJobs = 4; // parseo en el hilo principal: pocos a la vez para no trabar
@@ -416,8 +428,11 @@ export async function fotorrealEnInmersion(esc: { THREE: any; scene: any; camera
   if (fr.THREE !== esc.THREE) console.warn('fotorreal: la inmersión usa otra instancia de Three');
   await fr.anclar([esc.lon, esc.lat]);
   const tiles = fr.tiles;
-  const errPrevio = (tiles as any).__errorDeseado;
-  (tiles as any).__errorDeseado = op.errorTarget ?? 6;
+  const errPrevio = (tiles as any).__errorDeseado, lejosPrevio = (tiles as any).__lejos;
+  (tiles as any).__errorDeseado = op.errorTarget ?? 6; (tiles as any).__lejos = 900;
+  // la cámara del mapa deja de pedir teselas mientras se está en primera persona
+  const camsMapa = tiles.cameras.filter((c: any) => c !== esc.camera);
+  for (const c of camsMapa) tiles.deleteCamera(c);
   esc.scene.add(fr.raiz);
   tiles.setCamera(esc.camera);
   const v = new esc.THREE.Vector2();
@@ -435,7 +450,7 @@ export async function fotorrealEnInmersion(esc: { THREE: any; scene: any; camera
   esc.sucio();
   return {
     fr,
-    quitar() { vivo = false; off(); esc.scene.remove(fr.raiz); try { tiles.deleteCamera(esc.camera); } catch { /* */ } (tiles as any).__errorDeseado = errPrevio; },
+    quitar() { vivo = false; off(); esc.scene.remove(fr.raiz); try { tiles.deleteCamera(esc.camera); } catch { /* */ } (tiles as any).__errorDeseado = errPrevio; (tiles as any).__lejos = lejosPrevio; for (const c of camsMapa) tiles.setCamera(c); },
   };
 }
 
