@@ -1,0 +1,93 @@
+{
+ "version": "neteo-restricciones/0.2",
+ "modo": "optimizar",
+ "escena": "m2-ifc-predio2",
+ "mutable": [
+  "fachadas",
+  "techos",
+  "suelo",
+  "edificios"
+ ],
+ "referencias": {
+  "base": {
+   "tipo": "linea_base"
+  },
+  "P": {
+   "tipo": "proyecto_ifc",
+   "archivo": "data/neteo/ingesta_ejemplo_ifc.json"
+  }
+ },
+ "restricciones": [
+  {
+   "metrica": "superficie.util_m2",
+   "op": ">=",
+   "relativo_a": "P",
+   "factor": 1.0
+  },
+  {
+   "metrica": "costo.capex_uf",
+   "op": "<=",
+   "valor": 1500,
+   "nota": "presupuesto adicional al proyecto IFC"
+  },
+  {
+   "regla": "normativa"
+  },
+  {
+   "regla": "accesibilidad_oguc_2_2_8"
+  },
+  {
+   "regla": "solo_nativas"
+  },
+  {
+   "metrica": "acceso.tramos_empeorados",
+   "op": "==",
+   "valor": 0
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "carbono_neto_30a",
+   "dir": "min",
+   "peso": 2
+  },
+  {
+   "id": "calor",
+   "dir": "min",
+   "peso": 2
+  }
+ ],
+ "texto_original": "m² útiles ≥ los del proyecto, presupuesto adicional ≤ 1.500 UF, normativa y accesibilidad",
+ "notas": [
+  "el IFC reemplaza la casa existente del predio (en_parcela=true); vecinos fijos"
+ ],
+ "edificios_excluidos": [
+  "96f53287-81bf-44e8-bf2d-2bfeb0cbeaf7",
+  "926f133f-16d5-4530-aefc-f1b3a8017487",
+  "813e5206-12d0-457c-8067-224c634f1664",
+  "f6294f85-1fc3-4560-b22a-a835e249fb61",
+  "5ba06a5d-8403-4238-b27b-94368d4ccdae",
+  "462427f9-9720-49b6-8585-a2aa54ec774d",
+  "d0b423f9-907d-437c-bbc2-0b1272bb97cf",
+  "b3029f55-6ffc-4b7e-bd38-98a94600b983",
+  "27049267-e53f-447b-8986-be05bf060112",
+  "42799692-caaa-42bf-97c4-0ac7bb699ad9",
+  "02dde4d2-c13c-4eed-9ece-098f94807c08",
+  "02c00718-7136-439f-9c67-96444e0b0d1c",
+  "142619e3-2739-43d6-9992-3f4dd597e1f0",
+  "3cb9079c-a8fe-429f-ab53-dc964c342179",
+  "7113e683-0aa1-4ab7-9eab-fe83314adcef",
+  "480f52ca-dd1d-40ca-aa55-3466cd073c98",
+  "50589626-e1b6-4fd5-8a4f-51ff028a6fa0",
+  "cbd5bbb2-6e09-4e37-9ac0-0087e22fe64a",
+  "c20c8ebb-0a3f-4f0b-a776-29e3ed32e9ab",
+  "6dc7b88b-ffd9-4af2-a51a-e78200232469",
+  "8c5f4c97-43c7-4f0e-8520-5db77dfad0bc",
+  "182c2645-b0b7-41c6-bd7f-c0183a3f6e4e",
+  "e4919698-e869-4b74-991a-b23af3463028",
+  "59c9de3a-aaae-4962-b2d9-0afe50f3ad0e",
+  "6aac97dc-0af4-42fb-af63-0452f8f22466",
+  "b2ced946-2730-4610-951c-44c21c69ecfb",
+  "99be80d0-8b89-4b41-87fb-8a5321b77f86"
+ ]
+}

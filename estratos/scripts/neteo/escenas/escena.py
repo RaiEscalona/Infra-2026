@@ -34,6 +34,34 @@ def predio_m2(c):
     return lote, 'predio', f'predio-{r.id[:8]}', f'predio aproximado alrededor de la casa {r.id} (sin catastro SII); la casa existente se reemplaza por el IFC'
 
 
+def predio_m2b(c, min_largo=27.0, min_ancho=11.0):
+    """Segundo predio H1 de Cerro Navia para un IFC grande (Revit 25,2 × 9,7 m): el rectángulo de una construcción existente de
+    ~25 × 10 m ampliado 2 m y recortado a su manzana, que mida al menos 27 × 11 m. Se elige el más cercano a m1. Sin catastro SII."""
+    t = pd.read_parquet(D('neteo', 'techos', 'techos_santiago.parquet'), columns=['id', 'cut', 'manzent', 'lado_mayor_m', 'lado_menor_m'])
+    t = t[(t.cut == '13103') & t.lado_mayor_m.between(min_largo - 4, 40) & t.lado_menor_m.between(min_ancho - 3, 18)]
+    ids = ",".join(f"'{i}'" for i in t.id)
+    ed = gdf(c, f"select id, manzent, st_aswkb(geometry) wkb from read_parquet('{D('base','edificios_santiago.parquet')}') where id in ({ids})").to_crs(UTM)
+    ref = gpd.GeoSeries.from_xy([-70.737996], [-33.420449], crs=4326).to_crs(UTM).iloc[0]
+    ed['d'] = ed.geometry.distance(ref); ed = ed.sort_values('d')
+    zon = gdf(c, f"select zona, st_aswkb(geometry) wkb from read_parquet('{D('urbano','zonificacion_rm_altura.parquet')}') where cut='13103'").to_crs(UTM)
+    for r in ed.itertuples():
+        z = zon[zon.contains(r.geometry.representative_point())]
+        if z.empty or z.zona.iloc[0] != 'H1':
+            continue
+        mz = gdf(c, f"select st_aswkb(geometry) wkb from read_parquet('{D('base','manzanas_censo2024.parquet')}') where manzent_str='{r.manzent}'").to_crs(UTM)
+        if mz.empty:
+            continue
+        lote = r.geometry.minimum_rotated_rectangle.buffer(2, join_style=2).intersection(mz.geometry.iloc[0])
+        env = lote.minimum_rotated_rectangle
+        co = list(env.exterior.coords); l1 = LineString(co[:2]).length; l2 = LineString(co[1:3]).length
+        # el rectángulo de 27 × 11 debe caber dentro del lote, no solo en su envolvente: se exige área ≥ 95 % de la envolvente
+        if max(l1, l2) >= min_largo and min(l1, l2) >= min_ancho and lote.area >= 0.95 * env.area:
+            return (lote, 'predio', f'predio-{r.id[:8]}',
+                    f'predio aproximado de {max(l1, l2):.1f} × {min(l1, l2):.1f} m alrededor de la construcción {r.id} (manzana {r.manzent}, zona H1; sin catastro SII); '
+                    'la construcción existente se reemplaza por el IFC')
+    raise RuntimeError('no hay predio H1 que cumpla')
+
+
 def eriazo_m3(c):
     e = gpd.read_parquet(D('neteo', 'pilotos', 'raw', 'eriazos_candidatos.parquet')).to_crs(UTM)
     g = e[e.id == 61].geometry.iloc[0].simplify(2.0)
@@ -52,6 +80,12 @@ ESCENAS = {
     'm2-ifc': dict(
         modo='optimizar', entrada='proyecto', nombre='Cerro Navia: predio residencial para ubicar el IFC', parcela_fn=predio_m2,
         censo_buffer_m=100, vecinos_m=30, cut='13103', comuna='CERRO NAVIA',
+        texto='m² útiles ≥ los del proyecto, presupuesto adicional ≤ 1.500 UF, normativa y accesibilidad',
+        objetivos=[{'id': 'carbono_neto_30a', 'dir': 'min', 'peso': 2}, {'id': 'calor', 'dir': 'min', 'peso': 2}],
+    ),
+    'm2-ifc-predio2': dict(
+        modo='optimizar', entrada='proyecto', nombre='Cerro Navia: segundo predio residencial H1 (≥ 27 × 11 m) para el IFC de Revit',
+        parcela_fn=predio_m2b, censo_buffer_m=100, vecinos_m=30, cut='13103', comuna='CERRO NAVIA', carpeta='m2-ifc', sufijo='_predio2',
         texto='m² útiles ≥ los del proyecto, presupuesto adicional ≤ 1.500 UF, normativa y accesibilidad',
         objetivos=[{'id': 'carbono_neto_30a', 'dir': 'min', 'peso': 2}, {'id': 'calor', 'dir': 'min', 'peso': 2}],
     ),
@@ -139,7 +173,8 @@ def raster_stats(path, geom_utm, nodata_zero=False):
 
 def construir(eid, cfg):
     c = con()
-    out = D('neteo', 'escenas', eid); os.makedirs(out, exist_ok=True)
+    out = D('neteo', 'escenas', cfg.get('carpeta', eid)); os.makedirs(out, exist_ok=True)
+    suf = cfg.get('sufijo', '')
     parcela = cfg['parcela_fn'](c) if cfg.get('parcela_fn') else None  # (poligono UTM, tipo, id, nota)
     if parcela is not None:
         pw = gpd.GeoSeries([parcela[0].buffer(cfg.get('censo_buffer_m', 150))], crs=UTM).to_crs(4326).iloc[0].wkt
@@ -295,13 +330,13 @@ def construir(eid, cfg):
                     'vegetacion': 'Meta/WRI High Resolution Canopy Height 1 m (copas detectadas) y OSM natural=tree'},
         'generado': HOY,
     }
-    json.dump(limpio(escena), open(os.path.join(out, 'base.json'), 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    json.dump(limpio(escena), open(os.path.join(out, f'base{suf}.json'), 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
 
     lb = linea_base(c, eid, mz, mzu, zona, edificios, veredas, area_veredas, cx, cy)
     lb['verde']['arboles_existentes']['valor'] = len(escena['vegetacion'])
-    json.dump(limpio(lb), open(os.path.join(out, 'linea_base.json'), 'w'), ensure_ascii=False, indent=1, allow_nan=False)
+    json.dump(limpio(lb), open(os.path.join(out, f'linea_base{suf}.json'), 'w'), ensure_ascii=False, indent=1, allow_nan=False)
     rs = restricciones(eid, cfg, lb, edificios)
-    json.dump(limpio(rs), open(os.path.join(out, 'restricciones.json'), 'w'), ensure_ascii=False, indent=1, allow_nan=False)
+    json.dump(limpio(rs), open(os.path.join(out, f'restricciones{suf}.json'), 'w'), ensure_ascii=False, indent=1, allow_nan=False)
     print(eid, len(parcelas), 'manzanas,', len(edificios), 'edificios,', len(calles), 'calles,', len(veredas), 'veredas',
           round(area_veredas), 'm2 ->', lb['referencia_X']['capex_uf']['valor'], 'UF')
     return escena

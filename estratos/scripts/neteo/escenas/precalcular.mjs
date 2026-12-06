@@ -1,5 +1,5 @@
 // Precalcula data/neteo/escenas/<id>/resultado.json con el motor del visor (mismo flujo que motor/worker.ts), para el modo demo sin red.
-// Uso: node scripts/neteo/escenas/precalcular.mjs <id> [iter=20000] [semilla=7]
+// Uso: node scripts/neteo/escenas/precalcular.mjs <id> [iter=20000] [semilla=7] [sufijo]   (sufijo: _predio2 → base_predio2.json …)
 // Node >= 23 ejecuta los .ts del motor quitando los tipos; el gancho de abajo resuelve los imports sin extensión ('./tipos' → './tipos.ts').
 import { registerHooks, createRequire } from 'node:module';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -31,10 +31,10 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const MOTOR = resolve(RAIZ, 'visor/src/sim/neteo/motor');
 const id = process.argv[2];
 if (!id) { console.error('uso: node scripts/neteo/escenas/precalcular.mjs <id> [iter] [semilla]'); process.exit(1); }
-const iter = Number(process.argv[3] ?? 20000), semilla = Number(process.argv[4] ?? 7);
+const iter = Number(process.argv[3] ?? 20000), semilla = Number(process.argv[4] ?? 7), suf = process.argv[5] ?? '';
 const dir = resolve(RAIZ, 'data/neteo/escenas', id);
-const escena = JSON.parse(readFileSync(resolve(dir, 'base.json'), 'utf8'));
-const R = JSON.parse(readFileSync(resolve(dir, 'restricciones.json'), 'utf8'));
+const escena = JSON.parse(readFileSync(resolve(dir, `base${suf}.json`), 'utf8'));
+const R = JSON.parse(readFileSync(resolve(dir, `restricciones${suf}.json`), 'utf8'));
 
 const imp = async (f) => existsSync(resolve(MOTOR, f)) ? import(pathToFileURL(resolve(MOTOR, f)).href) : null;
 const M = await imp('motor.ts');
@@ -66,7 +66,7 @@ while (!c.hecha()) c.paso(2000);
 const res = c.resultado();
 if (!res.elites.length) {
   const mot = c.motivos().slice(0, 5);
-  writeFileSync(resolve(dir, 'resultado.json'), JSON.stringify({ version: 'neteo-resultado/0.1', escena: id, ok: false, motivos: mot, evals: c.evals }, null, 1));
+  writeFileSync(resolve(dir, `resultado${suf}.json`), JSON.stringify({ version: 'neteo-resultado/0.1', escena: id, ok: false, motivos: mot, evals: c.evals }, null, 1));
   console.error('ninguna propuesta cumple:', mot); process.exit(2);
 }
 if (c.descartadas) avisos.push(`${c.descartadas} de ${c.evals} propuestas descartadas por restricciones duras (${c.motivos().slice(0, 2).map(([m]) => m).join('; ')})`);
@@ -84,6 +84,6 @@ const out = {
   mapa: [...c.archivo.values()].map(e => ({ celda: e.celda, aptitud: e.fit, m: M.resumen(e.mp) })),
   evaluador_completo: !!EV?.evaluarCompleto, finalistas,
 };
-writeFileSync(resolve(dir, 'resultado.json'), JSON.stringify(out));
+writeFileSync(resolve(dir, `resultado${suf}.json`), JSON.stringify(out));
 console.log(`${id}: ${res.evals} evaluaciones, ${finalistas.length} finalistas, ${out.ms} ms, evaluador completo: ${out.evaluador_completo}`);
 for (const f of finalistas) console.log(' ', f.nombre, 'cumple', f.cumple, 'capex_uf', Math.round(f.sustituto.capex_uf ?? f.sustituto['costo.capex_uf'] ?? NaN));
