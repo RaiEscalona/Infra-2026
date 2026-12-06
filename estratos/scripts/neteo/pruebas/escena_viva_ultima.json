@@ -2,20 +2,20 @@
  {
   "caso": "m1-cerro-navia (6 manzanas, en vivo)",
   "ms": {
-   "importar": 26,
-   "escena": 481,
-   "cargarWorker": 38,
-   "motor": 1379,
-   "total_sin_importar": 1898
+   "importar": 48,
+   "escena": 492,
+   "cargarWorker": 42,
+   "motor": 1294,
+   "total_sin_importar": 1827
   },
   "tiempos": {
-   "censo": 361,
-   "teselas": 400,
-   "geometria": 452,
-   "raster": 477,
-   "total": 481
+   "censo": 370,
+   "teselas": 411,
+   "geometria": 461,
+   "raster": 485,
+   "total": 491
   },
-  "id": "viva-1a0h9le",
+  "id": "viva-1a0h9le-148sn",
   "nombre": "CERRO NAVIA: 6 manzanas (escena en vivo)",
   "manzanas": 6,
   "edificios": 97,
@@ -93,8 +93,8 @@
    },
    {
     "dato": "acceso (paquetes de ruta)",
-    "estado": "falta",
-    "detalle": "sin paquetes de obras: el grafo peatonal de H solo existe para Cerro Navia y Santiago centro. Rutas ESTIMADAS (línea recta × 1.3) a cesfam: Centro de Salud Familiar Dr. Adalberto Steeger (576 m) y paradero: PJ266-Salvador Gutiérrez / esq. Resbalon (296 m). El eje acceso corre como escenario sin paquetes (paquetes_acceso: false)."
+    "estado": "estimado",
+    "detalle": "3 paquetes ESTIMADOS (línea recta × 1.3, sin grafo peatonal; obras supuestas): cesfam (estimada): Centro de Salud Familiar Dr. Adalberto Steeger 574 m; paradero (estimada): PJ266-Salvador Gutiérrez / esq. Resbalon 295 m; plaza (estimada): área verde 146 m. Pásalos en extras.paquetesAcceso al cargar."
    }
   ],
   "prep": {
@@ -109,43 +109,68 @@
    {
     "nombre": "recomendada",
     "cumple": true,
-    "capex": 2406
+    "capex": 2406,
+    "acceso_personas": 35,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [
+     "p_escena_cesfam",
+     "p_escena_paradero",
+     "p_escena_plaza"
+    ],
+    "conf_acceso": "estimado"
    },
    {
     "nombre": "mas_vertical",
     "cumple": true,
-    "capex": 2406
-   },
-   {
-    "nombre": "mas_diversa",
-    "cumple": true,
-    "capex": 2406
+    "capex": 2406,
+    "acceso_personas": 35,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [
+     "p_escena_cesfam",
+     "p_escena_paradero",
+     "p_escena_plaza"
+    ],
+    "conf_acceso": "estimado"
    },
    {
     "nombre": "mas_horizontal",
     "cumple": true,
-    "capex": 2406
+    "capex": 2406,
+    "acceso_personas": 35,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [
+     "p_escena_paradero",
+     "p_escena_plaza"
+    ],
+    "conf_acceso": "estimado"
    }
   ],
-  "evals": 6201
+  "paquetes": [
+   "cesfam 574 m",
+   "paradero 295 m",
+   "plaza 146 m"
+  ],
+  "idEscena": "viva-1a0h9le-148sn",
+  "pasosAcceso": true,
+  "evals": 6203
  },
  {
   "caso": "m1-cerro-navia por radio 110 m",
   "ms": {
    "importar": 0,
-   "escena": 89,
-   "cargarWorker": 31,
-   "motor": 2058,
-   "total_sin_importar": 2178
+   "escena": 90,
+   "cargarWorker": 35,
+   "motor": 2566,
+   "total_sin_importar": 2691
   },
   "tiempos": {
    "censo": 0,
    "teselas": 3,
    "geometria": 62,
    "raster": 85,
-   "total": 89
+   "total": 90
   },
-  "id": "viva-5vcmvi",
+  "id": "viva-5vcmvi-249wg",
   "nombre": "CERRO NAVIA: 9 manzanas (escena en vivo)",
   "manzanas": 9,
   "edificios": 169,
@@ -223,8 +248,8 @@
    },
    {
     "dato": "acceso (paquetes de ruta)",
-    "estado": "falta",
-    "detalle": "sin paquetes de obras: el grafo peatonal de H solo existe para Cerro Navia y Santiago centro. Rutas ESTIMADAS (línea recta × 1.3) a cesfam: Centro de Salud Familiar Dr. Adalberto Steeger (588 m) y paradero: PJ266-Salvador Gutiérrez / esq. Resbalon (298 m). El eje acceso corre como escenario sin paquetes (paquetes_acceso: false)."
+    "estado": "estimado",
+    "detalle": "3 paquetes ESTIMADOS (línea recta × 1.3, sin grafo peatonal; obras supuestas): cesfam (estimada): Centro de Salud Familiar Dr. Adalberto Steeger 586 m; paradero (estimada): PJ266-Salvador Gutiérrez / esq. Resbalon 297 m; plaza (estimada): área verde 159 m. Pásalos en extras.paquetesAcceso al cargar."
    }
   ],
   "prep": {
@@ -239,38 +264,81 @@
    {
     "nombre": "recomendada",
     "cumple": true,
-    "capex": 3888
+    "capex": 3888,
+    "acceso_personas": 53,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [
+     "p_escena_cesfam",
+     "p_escena_paradero",
+     "p_escena_plaza"
+    ],
+    "conf_acceso": "estimado"
    },
    {
     "nombre": "mas_vertical",
     "cumple": true,
-    "capex": 3888
+    "capex": 3815,
+    "acceso_personas": 53,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [
+     "p_escena_cesfam",
+     "p_escena_paradero",
+     "p_escena_plaza"
+    ],
+    "conf_acceso": "estimado"
    },
    {
-    "nombre": "mas_diversa",
+    "nombre": "mas_horizontal",
     "cumple": true,
-    "capex": 3891
+    "capex": 3888,
+    "acceso_personas": 53,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [
+     "p_escena_cesfam",
+     "p_escena_paradero",
+     "p_escena_plaza"
+    ],
+    "conf_acceso": "estimado"
+   },
+   {
+    "nombre": "pareto_calor",
+    "cumple": true,
+    "capex": 3888,
+    "acceso_personas": 53,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [
+     "p_escena_paradero",
+     "p_escena_plaza"
+    ],
+    "conf_acceso": "estimado"
    }
   ],
-  "evals": 6201
+  "paquetes": [
+   "cesfam 586 m",
+   "paradero 297 m",
+   "plaza 159 m"
+  ],
+  "idEscena": "viva-5vcmvi-249wg",
+  "pasosAcceso": true,
+  "evals": 6203
  },
  {
   "caso": "Ñuñoa: una manzana (punto, Plaza Ñuñoa)",
   "ms": {
    "importar": 0,
-   "escena": 76,
-   "cargarWorker": 34,
-   "motor": 1013,
-   "total_sin_importar": 1123
+   "escena": 78,
+   "cargarWorker": 28,
+   "motor": 827,
+   "total_sin_importar": 932
   },
   "tiempos": {
    "censo": 0,
-   "teselas": 8,
+   "teselas": 7,
    "geometria": 59,
-   "raster": 74,
-   "total": 76
+   "raster": 75,
+   "total": 78
   },
-  "id": "viva-10o098r",
+  "id": "viva-10o098r-34bz0",
   "nombre": "ÑUÑOA: 1 manzana (escena en vivo)",
   "manzanas": 1,
   "edificios": 57,
@@ -348,8 +416,8 @@
    },
    {
     "dato": "acceso (paquetes de ruta)",
-    "estado": "falta",
-    "detalle": "sin paquetes de obras: el grafo peatonal de H solo existe para Cerro Navia y Santiago centro. Rutas ESTIMADAS (línea recta × 1.3) a paradero: PD235-Parada 6 / (M) Chile España (109 m). El eje acceso corre como escenario sin paquetes (paquetes_acceso: false)."
+    "estado": "estimado",
+    "detalle": "2 paquetes ESTIMADOS (línea recta × 1.3, sin grafo peatonal; obras supuestas): paradero (estimada): PD235-Parada 6 / (M) Chile España 109 m; plaza (estimada): Plazoleta Cuerpo de Bomberos de Ñuñoa 167 m. Pásalos en extras.paquetesAcceso al cargar."
    }
   ],
   "prep": {
@@ -364,38 +432,53 @@
    {
     "nombre": "recomendada",
     "cumple": true,
-    "capex": 2280
+    "capex": 2280,
+    "acceso_personas": 14,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [
+     "p_escena_paradero",
+     "p_escena_plaza"
+    ],
+    "conf_acceso": "estimado"
    },
    {
     "nombre": "mas_vertical",
     "cumple": true,
-    "capex": 2280
-   },
-   {
-    "nombre": "mas_diversa",
-    "cumple": true,
-    "capex": 2280
+    "capex": 2280,
+    "acceso_personas": 14,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [
+     "p_escena_paradero",
+     "p_escena_plaza"
+    ],
+    "conf_acceso": "estimado"
    }
   ],
-  "evals": 6201
+  "paquetes": [
+   "paradero 109 m",
+   "plaza 167 m"
+  ],
+  "idEscena": "viva-10o098r-34bz0",
+  "pasosAcceso": true,
+  "evals": 6203
  },
  {
   "caso": "Maipú: zona por radio 150 m (centro)",
   "ms": {
    "importar": 0,
-   "escena": 153,
-   "cargarWorker": 32,
-   "motor": 1311,
-   "total_sin_importar": 1496
+   "escena": 147,
+   "cargarWorker": 29,
+   "motor": 1223,
+   "total_sin_importar": 1399
   },
   "tiempos": {
    "censo": 0,
-   "teselas": 7,
-   "geometria": 95,
-   "raster": 149,
-   "total": 153
+   "teselas": 9,
+   "geometria": 91,
+   "raster": 143,
+   "total": 147
   },
-  "id": "viva-j72hit",
+  "id": "viva-j72hit-44cr1",
   "nombre": "MAIPÚ: 9 manzanas (escena en vivo)",
   "manzanas": 9,
   "edificios": 88,
@@ -473,8 +556,8 @@
    },
    {
     "dato": "acceso (paquetes de ruta)",
-    "estado": "falta",
-    "detalle": "sin paquetes de obras: el grafo peatonal de H solo existe para Cerro Navia y Santiago centro. Rutas ESTIMADAS (línea recta × 1.3) a cesfam: Centro de Salud Familiar Maipú (1092 m) y paradero: PI1335-Avenida Los Pajaritos / esq. La Colonia (62 m). El eje acceso corre como escenario sin paquetes (paquetes_acceso: false)."
+    "estado": "estimado",
+    "detalle": "3 paquetes ESTIMADOS (línea recta × 1.3, sin grafo peatonal; obras supuestas): cesfam (estimada): Centro de Salud Familiar Maipú 1088 m; paradero (estimada): PI1335-Avenida Los Pajaritos / esq. La Colonia 62 m; plaza (estimada): área verde 202 m. Pásalos en extras.paquetesAcceso al cargar."
    }
   ],
   "prep": {
@@ -489,38 +572,66 @@
    {
     "nombre": "recomendada",
     "cumple": true,
-    "capex": 8290
+    "capex": 8290,
+    "acceso_personas": 5,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [
+     "p_escena_paradero",
+     "p_escena_plaza"
+    ],
+    "conf_acceso": "estimado"
    },
    {
     "nombre": "mas_vertical",
     "cumple": true,
-    "capex": 8290
+    "capex": 8290,
+    "acceso_personas": 5,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [
+     "p_escena_paradero",
+     "p_escena_plaza"
+    ],
+    "conf_acceso": "estimado"
    },
    {
-    "nombre": "mas_diversa",
+    "nombre": "mas_horizontal",
     "cumple": true,
-    "capex": 8290
+    "capex": 8290,
+    "acceso_personas": 5,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [
+     "p_escena_paradero",
+     "p_escena_plaza"
+    ],
+    "conf_acceso": "estimado"
    }
   ],
-  "evals": 6201
+  "paquetes": [
+   "cesfam 1088 m (fuera de umbral)",
+   "paradero 62 m",
+   "plaza 202 m"
+  ],
+  "idEscena": "viva-j72hit-44cr1",
+  "pasosAcceso": true,
+  "evals": 6203
  },
  {
   "caso": "Ñuñoa: modo optimizar (edificio)",
   "ms": {
    "importar": 0,
-   "escena": 71,
-   "cargarWorker": 29,
-   "motor": 1520,
-   "total_sin_importar": 1620
+   "escena": 70,
+   "cargarWorker": 28,
+   "motor": 1222,
+   "total_sin_importar": 1320
   },
   "tiempos": {
    "censo": 0,
-   "teselas": 4,
-   "geometria": 54,
-   "raster": 69,
-   "total": 71
+   "teselas": 2,
+   "geometria": 53,
+   "raster": 67,
+   "total": 70
   },
-  "id": "viva-10o098r",
+  "id": "viva-10o098r-54drx",
   "nombre": "ÑUÑOA: 1 manzana (escena en vivo)",
   "manzanas": 1,
   "edificios": 57,
@@ -598,8 +709,8 @@
    },
    {
     "dato": "acceso (paquetes de ruta)",
-    "estado": "falta",
-    "detalle": "sin paquetes de obras: el grafo peatonal de H solo existe para Cerro Navia y Santiago centro. Rutas ESTIMADAS (línea recta × 1.3) a paradero: PD235-Parada 6 / (M) Chile España (109 m). El eje acceso corre como escenario sin paquetes (paquetes_acceso: false)."
+    "estado": "estimado",
+    "detalle": "2 paquetes ESTIMADOS (línea recta × 1.3, sin grafo peatonal; obras supuestas): paradero (estimada): PD235-Parada 6 / (M) Chile España 109 m; plaza (estimada): Plazoleta Cuerpo de Bomberos de Ñuñoa 167 m. Pásalos en extras.paquetesAcceso al cargar."
    }
   ],
   "prep": {
@@ -614,48 +725,65 @@
    {
     "nombre": "recomendada",
     "cumple": true,
-    "capex": 2236
+    "capex": 2235,
+    "acceso_personas": 0,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [],
+    "conf_acceso": "estimado"
    },
    {
     "nombre": "mas_vertical",
     "cumple": true,
-    "capex": 2235
+    "capex": 2235,
+    "acceso_personas": 0,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [],
+    "conf_acceso": "estimado"
    },
    {
     "nombre": "mas_diversa",
     "cumple": true,
-    "capex": 2235
-   },
-   {
-    "nombre": "mas_horizontal",
-    "cumple": true,
-    "capex": 2235
+    "capex": 2235,
+    "acceso_personas": 0,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [],
+    "conf_acceso": "estimado"
    },
    {
     "nombre": "pareto_carbono_neto_30a",
     "cumple": true,
-    "capex": 2235
+    "capex": 2235,
+    "acceso_personas": 0,
+    "evidencia": "estimado_linea_recta",
+    "paquetes": [],
+    "conf_acceso": "estimado"
    }
   ],
+  "paquetes": [
+   "paradero 109 m",
+   "plaza 167 m"
+  ],
+  "idEscena": "viva-10o098r-54drx",
+  "pasosAcceso": true,
   "evals": 6201
  },
  {
   "caso": "Maipú: modo armar (polígono)",
   "ms": {
    "importar": 0,
-   "escena": 103,
-   "cargarWorker": 30,
-   "motor": 233,
-   "total_sin_importar": 366
+   "escena": 112,
+   "cargarWorker": 35,
+   "motor": 217,
+   "total_sin_importar": 364
   },
   "tiempos": {
    "censo": 0,
-   "teselas": 3,
-   "geometria": 67,
-   "raster": 99,
-   "total": 103
+   "teselas": 5,
+   "geometria": 73,
+   "raster": 107,
+   "total": 112
   },
-  "id": "viva-1ye2vu3",
+  "id": "viva-1ye2vu3-64etu",
   "nombre": "MAIPÚ: 6 manzanas (escena en vivo)",
   "manzanas": 6,
   "edificios": 88,
@@ -733,8 +861,8 @@
    },
    {
     "dato": "acceso (paquetes de ruta)",
-    "estado": "falta",
-    "detalle": "sin paquetes de obras: el grafo peatonal de H solo existe para Cerro Navia y Santiago centro. Rutas ESTIMADAS (línea recta × 1.3) a cesfam: Centro de Salud Familiar Maipú (1094 m) y paradero: PI1335-Avenida Los Pajaritos / esq. La Colonia (60 m). El eje acceso corre como escenario sin paquetes (paquetes_acceso: false)."
+    "estado": "estimado",
+    "detalle": "3 paquetes ESTIMADOS (línea recta × 1.3, sin grafo peatonal; obras supuestas): cesfam (estimada): Centro de Salud Familiar Maipú 1090 m; paradero (estimada): PI1335-Avenida Los Pajaritos / esq. La Colonia 60 m; plaza (estimada): área verde 202 m. Pásalos en extras.paquetesAcceso al cargar."
    },
    {
     "dato": "sitio del programa",
@@ -751,6 +879,13 @@
   },
   "motorError": "ninguna propuesta cumple las restricciones duras: La zona ZC-3 del PRC no lo incluye entre sus usos permitidos («Residencial; equipamiento de comercio, culto, deporte,  educación, esparcimiento, salud, seguridad, servicio, social, of»). No se pueden armar 1 parque (área verde) en este sitio. (6201)",
   "finalistas": [],
+  "paquetes": [
+   "cesfam 1090 m (fuera de umbral)",
+   "paradero 60 m",
+   "plaza 202 m"
+  ],
+  "idEscena": "viva-1ye2vu3-64etu",
+  "pasosAcceso": true,
   "evals": 0
  }
 ]

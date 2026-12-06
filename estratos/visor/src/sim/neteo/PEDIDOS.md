@@ -434,3 +434,11 @@ Cambios **compatibles** (nada se quitó ni cambió de firma; solo se agregó). D
   rehacer (costos SERVIU). `modo_evidencia: 'estimado_linea_recta'`: las métricas `acceso.*` salen con confianza `estimado` y la ficha dice
   "rutas estimadas en línea recta × 1,3 y obras supuestas: auditar en terreno". Dar a la escena un `id` propio (p. ej. `viva-<hash>`).
 - Chequeo en m1: el CESFAM estimado queda a 572 m (H, con grafo: 660 m).
+
+## Para U — de Z · paquetes de acceso estimados en la escena en vivo (actualiza lo anterior)
+- `escenaDesdeSeleccion` ahora devuelve también `paquetesAcceso` (salida de `paquetesEstimados()` de motor/acceso.ts: CESFAM a 1 km, paradero y plaza
+  pública a 500 m, en línea recta × 1,3). Pásalo así: `worker.postMessage({ tipo: 'cargar', escena: r.escena, extras: { paquetesAcceso: r.paquetesAcceso } })`.
+- Cada escena en vivo tiene `id` único (`viva-<manzanas>-<contador+tiempo>`), porque el Worker guarda los paquetes por id.
+- `restriccionesPorDefecto.paquetes_acceso = true` cuando hay paquetes. El eje Acceso sale con `modo_evidencia: 'estimado_linea_recta'` y confianza
+  `estimado`: rotúlalo "estimado" en la ficha. `escena.rutas_accesibles` trae las mismas rutas (geometría en lon/lat) para dibujarlas.
+- Verificado (escena_viva_prueba.mjs): Cerro Navia, Ñuñoa y Maipú con el eje Acceso activo y estimado, todo en < 3 s por caso.

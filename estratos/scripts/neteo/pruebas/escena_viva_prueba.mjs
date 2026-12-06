@@ -41,7 +41,7 @@ for (const c of CASOS) {
     const w = new Worker('/src/sim/neteo/motor/worker.ts', { type: 'module' });
     const espera = (tipo) => new Promise((ok, mal) => { const h = (ev) => { if (ev.data.tipo === tipo) { w.removeEventListener('message', h); ok(ev.data); } else if (ev.data.tipo === 'error') { w.removeEventListener('message', h); mal(new Error(ev.data.mensaje)); } }; w.addEventListener('message', h); });
     const t2 = performance.now();
-    w.postMessage({ tipo: 'cargar', escena: v.escena });
+    w.postMessage({ tipo: 'cargar', escena: v.escena, extras: { paquetesAcceso: v.paquetesAcceso } });
     const prep = await espera('preparada');
     const tCargar = performance.now() - t2;
     const t3 = performance.now();
@@ -58,7 +58,8 @@ for (const c of CASOS) {
       lst: v.lineaBase.calor.lst_verano_c.valor, ndvi: v.lineaBase.verde.ndvi.valor, zona: e.parcelas[0].normativa?.zona ?? null,
       huella: v.lineaBase.edificios.huella_m2.valor, salud: v.lineaBase.servicios.salud_1km.valor.length, paraderos: v.lineaBase.servicios.paraderos_500m.valor.length,
       cobertura: v.cobertura, prep: prep.resumen, motorError: err,
-      finalistas: fin ? fin.lista.map(f => ({ nombre: f.nombre, cumple: f.cumple, capex: Math.round(f.sustituto['costo.capex_uf']), utci: f.sustituto['calor.utci_vereda_c'] })) : [],
+      finalistas: fin ? fin.lista.map(f => ({ nombre: f.nombre, cumple: f.cumple, capex: Math.round(f.sustituto['costo.capex_uf']), acceso_personas: f.sustituto['acceso.personas'], evidencia: f.metricas.acceso?.modo_evidencia ?? null, paquetes: f.metricas.acceso?.paquetes_completos ?? null, conf_acceso: f.metricas.metricas?.['acceso.personas']?.confianza ?? null })) : [],
+      paquetes: (v.paquetesAcceso?.paquetes ?? []).map(k => `${k.destino_tipo} ${k.largo_m} m${k.dentro_de_umbral ? '' : ' (fuera de umbral)'}`), idEscena: e.id, pasosAcceso: v.restriccionesPorDefecto.paquetes_acceso,
       evals: fin?.evals ?? 0,
     };
   }, { sel: c.sel, modo: c.modo, iter: ITER });
@@ -67,6 +68,8 @@ for (const c of CASOS) {
   console.log(`  ${r.nombre} · ${r.manzanas} manzanas, ${r.edificios} edificios, ${r.calles} calles, ${r.veredas} veredas, ${r.m2_vereda} m² → X ${r.X} UF, ${r.personas} personas (${r.n60} 60+, ${r.dif} dificultad), zona ${r.zona}, LST ${JSON.stringify(r.lst)}, NDVI ${JSON.stringify(r.ndvi)}`);
   console.log(`  ms: ${JSON.stringify(r.ms)} pasos ${JSON.stringify(r.tiempos)}`);
   console.log(`  motor: ${r.evals} evals, ${r.finalistas.length} finalistas ${JSON.stringify(r.finalistas)} ${r.motorError ? 'ERROR ' + r.motorError : ''}`);
+  console.log(`  acceso: id ${r.idEscena}, paquetes_acceso=${r.pasosAcceso}, paquetes estimados: ${r.paquetes.join('; ')}`);
+  const fa = r.finalistas[0]; if (fa) console.log(`  eje Acceso en la recomendada: evidencia=${fa.evidencia}, paquetes completos=${JSON.stringify(fa.paquetes)}, acceso.personas=${fa.acceso_personas}, confianza=${fa.conf_acceso} → ${fa.evidencia && /estimado/.test(fa.evidencia) ? 'ACTIVO, ESTIMADO' : 'REVISAR'}`);
   console.log(`  cobertura: ${r.cobertura.map(x => `${x.dato}=${x.estado}`).join(', ')}`);
   if (c.comparar) {
     const pyVals = { edificios: py.edificios.length, m2_vereda: pyLb.veredas.area_m2.valor, X: pyLb.referencia_X.capex_uf.valor, personas: py.censo.n_per, huella: pyLb.edificios.huella_m2.valor,

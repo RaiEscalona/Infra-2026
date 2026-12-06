@@ -576,6 +576,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         const dir: P = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];
         for (let t = 3; t < L - 2; t += 8) { const x = A[0] + dir[0] * t, y = A[1] + dir[1] * t; if (Math.hypot(x, y) < 110) cand.push({ x, y, dir }); }
       }
+      cand.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y)); cand.splice(48);   // presupuesto: ≤ 48 × 8 renders (criterio de 4 s)
       let mejor = { sc: -1e9, x: 0, y: 0, az: azMirada, dir: obs.dir as P }, mejorT = { sc: 0, x: 0, y: 0, az: 0 };
       let ic = 0;
       for (const c of cand) {

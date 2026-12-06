@@ -18,6 +18,7 @@ import type { CalleNeteo, Confianza, EdificioNeteo, EscenaNeteo, ModoNeteo, P, P
 import { MUTABLE_POR_MODO } from './motor/tipos';
 import { ANCHO_VEREDA_SUPUESTO } from './motor/motor';
 import { lonlatAUtm } from './ifc/ubicar';
+import { paquetesEstimados, FACTOR_DESVIO, type DestinoEstimado } from './motor/acceso';
 
 // ============================== contrato ==============================
 export type LonLat = [number, number];
@@ -33,6 +34,8 @@ export interface EscenaViva {
   lineaBase: any;                               // neteo-linea-base/0.1 (misma forma que data/neteo/escenas/<id>/linea_base.json)
   restriccionesPorDefecto: RestriccionesNeteo;
   cobertura: ItemCobertura[];
+  /** Paquetes de acceso ESTIMADOS (`paquetesEstimados` de motor/acceso.ts): pásalos en `extras.paquetesAcceso` del mensaje `cargar`. */
+  paquetesAcceso: any;
   ms: number;
   tiempos: Record<string, number>;
 }
@@ -291,6 +294,7 @@ const CENSO_TOT = ['n_per', 'n_hog', 'n_vp', 'n_edad_0_5', 'n_edad_60_mas', 'n_d
 const conf = (c: 'alta' | 'media' | 'baja'): Confianza => (c === 'alta' ? 'medido' : c === 'media' ? 'modelado' : 'estimado');
 const dato = (valor: unknown, unidad: string, fuente: string, c: 'alta' | 'media' | 'baja', extra: Record<string, unknown> = {}) => ({ valor, unidad, fuente, confianza: conf(c), ...extra });
 const listaUsos = (t: unknown) => (t ? String(t).replace(/:/g, ';').split(';').map(x => x.trim()).filter(Boolean) : []);
+let contadorViva = 0;
 const hashId = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 
 /**
@@ -308,6 +312,7 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
   const pSalud = json(base + 'social/web/deis_establecimientos_salud.geojson').catch(() => null);
   const pCole = json(base + 'social/web/mineduc_establecimientos.geojson').catch(() => null);
   const pPara = json(base + 'movilidad/web/tp_paradas.geojson').catch(() => null);
+  const pVerde = json(base + 'ambiente/web/areas_verdes_gran_santiago.geojson').catch(() => null);
   const I = await cargarCenso(base); marca('censo');
   let mzs = elegirManzanas(I, S);
   if (!mzs.length) throw new Error('La selección no cae sobre manzanas del Censo 2024 de la RM: no hay base para armar la escena (fuera de la RM o en un área sin manzanas).');
@@ -438,10 +443,10 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
 
   // ---------- LST y NDVI (teselas raster), servicios ----------
   const cercaZona = (ll: LonLat) => { if (enZona(ll)) return true; return distZona(loc(ll), mzL) <= 3; };   // manzanas + su franja de vereda
-  const [lst, ndvi, salud, cole, para] = await Promise.all([
+  const [lst, ndvi, salud, cole, para, verde] = await Promise.all([
     muestrearRaster(base + 'ambiente/web/sat_lst_verano.pmtiles', 'inferno', 25, 55, 13, pad(5), cercaZona).catch(() => null),
     muestrearRaster(base + 'ambiente/web/sat_ndvi_s2.pmtiles', 'RdYlGn', -0.1, 0.8, 14, pad(5), cercaZona).catch(() => null),
-    pSalud, pCole, pPara,
+    pSalud, pCole, pPara, pVerde,
   ]);
   marca('raster');
   cob.push(lst?.length ? { dato: 'LST verano', estado: 'ok', detalle: `${lst.length} píxeles de la tesela z13 (Landsat 30 m), valor reconstruido de la paleta inferno 25-55 °C (±0,5 °C por cuantización)` }
@@ -481,20 +486,34 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
   const copaPct = copaPond.length ? redondo(copaPond.reduce((s, m) => s + (m.copa as number) * Math.abs(areaFirmada(mzL[mzs.indexOf(m)])), 0) / aCopa, 1) : null;
   cob.push({ dato: 'árboles existentes', estado: 'falta', detalle: `ninguno en vegetacion: el CHM de Meta 1 m solo existe para los pilotos (data/neteo/arbolado/raw, no servido)${copaPct != null ? `; copa NDVI por manzana ${copaPct} % (data/neteo/arbolado)` : ''}. La sombra base de árboles no se cuenta.` });
 
-  // ---------- rutas de acceso estimadas (línea recta × 1,3 de rodeo hacia el CESFAM y el paradero más cercanos) ----------
-  const RODEO = 1.3;
-  const per = { n_dificultad_mover: censo.n_dificultad_mover ?? 0, n_edad_60_mas: censo.n_edad_60_mas ?? 0, n_per: censo.n_per ?? 0 };
-  const rutas: NonNullable<EscenaNeteo['rutas_accesibles']> = [];
-  const cesfam = lSalud.find(s => /CESFAM/i.test(`${s.tipo} ${s.nombre}`)) ?? lSalud[0];
-  for (const [d, tipo] of [[cesfam, 'cesfam'], [lPara[0], 'paradero']] as [any, string][]) {
-    if (!d) continue;
-    const largo = Math.round(Math.hypot(d.pos[0], d.pos[1]) * RODEO);
-    rutas.push({ id: `estimada-${tipo}`, destino: `${tipo}: ${d.nombre}`, largo_m: largo, personas: per, geometria: [zc, d.lonlat] });
+  // ---------- plazas públicas a 500 m (OSM áreas verdes; centro del polígono) ----------
+  const lPlaza: any[] = [];
+  if (verde) for (const f of verde.features) {
+    if (f.properties?.publico === false) continue;
+    const r = anilloMayor(f.geometry); if (!r) continue; const c = centroide(r as P[]) as LonLat;
+    if (Math.abs(c[0] - zc[0]) > 0.01 || Math.abs(c[1] - zc[1]) > 0.008) continue;
+    const p = loc(c); const d = distZona(p, mzL); if (d > 500) continue;
+    lPlaza.push({ nombre: f.properties?.nombre ?? 'área verde', dist_m: Math.round(d), lonlat: c, id: f.properties?.osm_id });
   }
-  cob.push({ dato: 'acceso (paquetes de ruta)', estado: 'falta', detalle: `sin paquetes de obras: el grafo peatonal de H solo existe para Cerro Navia y Santiago centro. ${rutas.length ? `Rutas ESTIMADAS (línea recta × ${RODEO}) a ${rutas.map(r => `${r.destino} (${r.largo_m} m)`).join(' y ')}.` : ''} El eje acceso corre como escenario sin paquetes (paquetes_acceso: false).` });
+  lPlaza.sort((a, b) => a.dist_m - b.dist_m);
+
+  // ---------- paquetes de acceso ESTIMADOS (motor/acceso.ts: línea recta × FACTOR_DESVIO, obras supuestas) ----------
+  const per = { n_dificultad_mover: censo.n_dificultad_mover ?? 0, n_edad_60_mas: censo.n_edad_60_mas ?? 0, n_per: censo.n_per ?? 0 };
+  const destinos: DestinoEstimado[] = [
+    ...lSalud.filter(s => /CESFAM/i.test(`${s.tipo} ${s.nombre}`)).map(s => ({ tipo: 'cesfam' as const, lonlat: s.lonlat, nombre: s.nombre, id: String(s.codigo ?? '') })),
+    ...lPara.map(s => ({ tipo: 'paradero' as const, lonlat: s.lonlat, nombre: s.nombre, id: String(s.stop_id ?? '') })),
+    ...lPlaza.map(s => ({ tipo: 'plaza' as const, lonlat: s.lonlat, nombre: s.nombre, id: String(s.id ?? '') })),
+  ];
+  if (!destinos.some(d => d.tipo === 'cesfam') && lSalud[0]) destinos.push({ tipo: 'cesfam', lonlat: lSalud[0].lonlat, nombre: lSalud[0].nombre });
+  const id = `viva-${hashId(mzs.map(m => m.manzent).join(','))}-${(++contadorViva).toString(36)}${Date.now().toString(36).slice(-4)}`;
+  const paquetesAcceso = destinos.length ? paquetesEstimados(zc, per, destinos, id) : null;
+  const rutas: NonNullable<EscenaNeteo['rutas_accesibles']> = (paquetesAcceso?.paquetes ?? []).map((k: any) => ({
+    id: k.id, destino: `${k.destino_tipo} (estimada): ${k.destino?.nombre ?? ''}`, largo_m: k.largo_m, personas: k.personas, geometria: k.geometria?.coordinates }));
+  cob.push(rutas.length
+    ? { dato: 'acceso (paquetes de ruta)', estado: 'estimado', detalle: `${rutas.length} paquetes ESTIMADOS (línea recta × ${FACTOR_DESVIO}, sin grafo peatonal; obras supuestas): ${rutas.map(r => `${r.destino} ${r.largo_m} m`).join('; ')}. Pásalos en extras.paquetesAcceso al cargar.` }
+    : { dato: 'acceso (paquetes de ruta)', estado: 'falta', detalle: 'sin CESFAM a 1 km, paraderos ni plazas a 500 m: el eje acceso queda sin paquetes' });
 
   // ---------- escena ----------
-  const id = `viva-${hashId(mzs.map(m => m.manzent).join(','))}`;
   const escena: EscenaNeteo & Record<string, unknown> = {
     version: 'neteo-escena/0.1', id, entrada: modo === 'armar' ? 'terreno' : modo === 'optimizar' ? 'proyecto' : 'zona',
     nombre: `${mzs[0].comuna || 'RM'}: ${mzs.length} manzana${mzs.length > 1 ? 's' : ''} (escena en vivo)`,
@@ -545,6 +564,7 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
       salud_1km: dato(lSalud, 'establecimientos', 'DEIS MINSAL (CESFAM, CECOSF, SAPU, SAR) a 1 km del borde', 'alta'),
       colegios_1km: dato(lCole, 'establecimientos', 'MINEDUC a 1 km del borde', 'alta'),
       paraderos_500m: dato(lPara, 'paraderos', 'GTFS DTPM a 500 m', 'alta'),
+      plazas_500m: dato(lPlaza, 'áreas verdes públicas', 'OSM áreas verdes (data/ambiente/web/areas_verdes_gran_santiago.geojson) a 500 m', 'media'),
     },
   };
 
@@ -553,7 +573,8 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
     version: 'neteo-restricciones/0.2', modo, mutable: [...MUTABLE_POR_MODO[modo]], referencias: { base: { tipo: 'linea_base' } },
     restricciones: [{ regla: 'normativa' }, { regla: 'accesibilidad_oguc_2_2_8' }, { regla: 'solo_nativas' }, { metrica: 'acceso.tramos_empeorados', op: '==', valor: 0 }],
     objetivos: [{ id: 'calor', dir: 'min', peso: 3 }, { id: 'acceso', dir: 'max', peso: 2 }],
-    paquetes_acceso: false, notas: ['escena en vivo: sin paquetes de ruta de H (acceso como escenario)'],
+    paquetes_acceso: paquetesAcceso ? true : false,
+    notas: [paquetesAcceso ? 'escena en vivo: eje acceso con paquetes ESTIMADOS (línea recta, sin grafo peatonal)' : 'escena en vivo: sin paquetes de acceso'],
   };
   if (modo === 'reestructurar') {
     R.referencias!.X = { tipo: 'repavimentar', id: 'repavimentacion_convencional', uf_m2: UF_ACERA, m2_vereda: Math.round(areaVeredas), valores: { 'costo.capex_uf': X } };
@@ -579,7 +600,7 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
     cob.push({ dato: 'sitio del programa', estado: 'estimado', detalle: `modo armar usa una sola manzana (${parcelas[0].id}, ${Math.round(libre)} m² libres según huellas Overture); en manzanas llenas el programa puede no caber` });
   }
   marca('total');
-  return { escena, lineaBase, restriccionesPorDefecto: R, cobertura: cob, ms: Math.round(performance.now() - t0), tiempos: T };
+  return { escena, lineaBase, restriccionesPorDefecto: R, cobertura: cob, paquetesAcceso, ms: Math.round(performance.now() - t0), tiempos: T };
 }
 
 /** Lon/lat del centro (promedio de los centros de manzana, ponderado por área; basta para servicios y rutas). */
