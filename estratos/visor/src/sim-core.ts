@@ -49,10 +49,9 @@ const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(
 // ---------------------------------------------------------------- UI
 function buildUi() {
   const sims = document.createElement('section');
-  sims.className = 'group'; sims.id = 'sims';
-  sims.innerHTML = `<div class="group-h mono"><span>◆ Simulaciones · Estratos</span><span class="n" id="sims-n">0</span></div><div id="sims-list"><div class="empty">Cargando módulos…</div></div>`;
-  const lp = document.getElementById('layers-panel')!;
-  lp.insertBefore(sims, lp.children[1]);
+  sims.id = 'sims';
+  sims.innerHTML = `<div class="acc-h mono"><span>Simulaciones</span><span class="n" id="sims-n">0</span></div><div id="sims-list"><div class="empty">Cargando módulos…</div></div>`;
+  document.getElementById('sims-slot')!.appendChild(sims);
 
   const bar = document.createElement('div');
   bar.id = 'globalbar'; bar.className = 'mono';
@@ -75,25 +74,70 @@ function buildUi() {
   // contenedor persistente: sondaje + paneles de módulos (fuera de #info-body, que el núcleo re-renderiza)
   const ip = document.getElementById('info-panel')!;
   const host = document.createElement('div'); host.id = 'sim-host';
-  host.innerHTML = `<div id="sondaje" class="hidden"></div><div id="sim-panels"></div>`;
-  ip.insertBefore(host, document.getElementById('info-body'));
+  host.innerHTML = `<div id="entrar-slot"></div><div id="sondaje" class="hidden"></div><div id="sim-panels"></div>`;
+  ip.appendChild(host);
 }
 
 function renderList() {
   const list = document.getElementById('sims-list')!;
   document.getElementById('sims-n')!.textContent = String(regs.filter((r) => r.ok).length);
-  if (!regs.length) { list.innerHTML = '<div class="empty">Sin módulos en src/sim/*/index.ts todavía.</div>'; return; }
-  list.innerHTML = regs.map((r) => {
-    const dots = r.mod.estratos.map((e) => `<i style="background:${EST.get(e)?.color}" title="${EST.get(e)?.nombre}"></i>`).join('');
-    return `<div class="sim ${protagonista === r.mod.id ? 'on' : ''} ${r.ok ? '' : 'err'}" data-id="${esc(r.mod.id)}" title="${esc(r.mod.ciencia?.metodo ?? '')}">
-      <div class="sim-h"><span class="dots">${dots}</span><b>${esc(r.mod.nombre)}</b></div>
-      <div class="sim-q">${esc(r.error ? 'error: ' + r.error : r.mod.pregunta)}</div></div>`;
-  }).join('');
-  list.querySelectorAll<HTMLElement>('.sim').forEach((el) => (el.onclick = () => activar(el.dataset.id!)));
+  if (!regs.length) { list.innerHTML = '<div class="empty">Sin módulos de simulación.</div>'; return; }
+  // se construye una vez; después solo se actualizan clases (no se pierde scroll ni foco)
+  if (list.dataset.n !== String(regs.length)) {
+    list.dataset.n = String(regs.length);
+    list.innerHTML = regs.map((r) => {
+      const dots = r.mod.estratos.map((e) => `<i style="background:${EST.get(e)?.color}" title="${EST.get(e)?.nombre}"></i>`).join('');
+      return `<button class="sim ${r.ok ? '' : 'err'}" data-id="${esc(r.mod.id)}">
+        <span class="sim-h"><span class="dots">${dots}</span><b>${esc(r.mod.nombre)}</b></span>
+        <span class="sim-q">${esc(r.error ? 'No cargó: ' + r.error : r.mod.pregunta)}</span></button>`;
+    }).join('') + '<div class="empty" id="sims-vacio">Elige una simulación para verla en el mapa.</div>';
+    list.querySelectorAll<HTMLElement>('.sim').forEach((el) => (el.onclick = () => activar(el.dataset.id!)));
+  }
+  list.querySelectorAll<HTMLElement>('.sim').forEach((el) => el.classList.toggle('on', el.dataset.id === protagonista));
+  document.getElementById('sims-vacio')!.classList.toggle('hidden', !!protagonista);
 }
 
+// ---------------------------------------------------------------- cámara por escala de módulo
+const ESCALAS: Record<string, { zoomMin: number; zoomMax: number }> = {
+  boveda: { zoomMin: 6, zoomMax: 10 }, 'fuego-aire': { zoomMin: 11, zoomMax: 15 }, materia: { zoomMin: 12, zoomMax: 17 },
+  subsuelo: { zoomMin: 12, zoomMax: 17 }, barrio: { zoomMin: 14, zoomMax: 17 }, 'cielo-comun': { zoomMin: 15, zoomMax: 18 },
+  normativa: { zoomMin: 13, zoomMax: 17 }, asamblea: { zoomMin: 11, zoomMax: 15 },
+};
+type Vista = { center: [number, number]; zoom: number; pitch: number; bearing: number };
+const memoria = new Map<string, Vista>(); // vista que el usuario dejó en cada módulo para el ancla actual
+let anclaClave = '';
+const vistaActual = (): Vista => { const c = map.getCenter(); return { center: [c.lng, c.lat], zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() }; };
+function ancla(): [number, number] { if (ultimaSel) return ultimaSel.punto; const c = map.getCenter(); return [c.lng, c.lat]; }
+function revisarAncla() {
+  const k = ultimaSel ? ultimaSel.punto.map((x) => x.toFixed(5)).join(',') : '';
+  if (k !== anclaClave) { anclaClave = k; memoria.clear(); }
+}
+/** Al cambiar de módulo: guarda la vista del que sale; restaura la del que entra o ajusta al borde de su escala, sobre el ancla. */
+function camaraAlCambiar(sale: string | null, entra: string | null) {
+  revisarAncla();
+  memoria.set(sale ?? '_ninguno', vistaActual());
+  const m = memoria.get(entra ?? '_ninguno');
+  if (m) { map.easeTo({ ...m, duration: 1000 }); return; }
+  const r = regs.find((x) => x.mod.id === entra);
+  const esc = r?.mod.escala ?? (entra ? ESCALAS[entra] : undefined);
+  if (!esc) return;
+  const z = map.getZoom();
+  if (z >= esc.zoomMin && z <= esc.zoomMax) return;
+  map.easeTo({ center: ancla(), zoom: z < esc.zoomMin ? esc.zoomMin : esc.zoomMax, duration: 1000 });
+}
+
+const nocheOn = () => !!document.querySelector('#basemap-seg button[data-base=noche].on');
+let nocheAntesDe: boolean | null = null; // estado del modo noche antes de activar el protagonista (bóveda lo enciende)
 function activar(id: string) {
   const nuevo = protagonista === id ? null : id;
+  camaraAlCambiar(protagonista, nuevo);
+  if (protagonista && nocheAntesDe === false) {
+    // el módulo que sale encendió el modo noche (bóveda lo hace al cargar, a veces después de apagarse): se apaga ahora y en 3 s
+    const sale = protagonista;
+    const apagar = () => { if (protagonista !== sale && nocheOn() && !(protagonista && nocheAntesDe === true)) (window as any).__visor?.toggleNight?.(false); };
+    apagar(); setTimeout(apagar, 3000);
+  }
+  nocheAntesDe = nuevo ? nocheOn() : null;
   for (const r of regs) {
     if (!r.ok) continue;
     const on = r.mod.id === nuevo;
@@ -109,8 +153,13 @@ function activar(id: string) {
   }
   // el resto baja de protagonismo: capas temáticas del núcleo se atenúan mientras un módulo manda
   document.body.classList.toggle('sim-activo', !!nuevo);
-  if (nuevo) document.getElementById('info-panel')!.classList.remove('hidden');
   renderList();
+  renderEntrar();
+  const ip = document.getElementById('info-panel')!;
+  if (nuevo) {
+    ip.classList.remove('hidden');
+    if (!ultimaSel) mostrarVacio(`Haz clic en el mapa para sondear con «${regs.find((r) => r.mod.id === nuevo)?.mod.nombre}».`);
+  }
 }
 
 // ---------------------------------------------------------------- registro
@@ -142,7 +191,7 @@ export async function initSims(m: MLMap, onEsc: (e: typeof escenario) => void) {
   }));
   regs.sort((a, b) => (a.mod.orden ?? 50) - (b.mod.orden ?? 50));
   renderList();
-  (window as any).__visor.sims = { regs, activar, sondear, escenario };
+  (window as any).__visor.sims = { regs, activar, memoria, ESCALAS, sondear, escenario, pausarMapa, salirInmersion };
 }
 
 // ---------------------------------------------------------------- columna
@@ -256,8 +305,53 @@ export async function sondear(sel: Seleccion, comunas?: { cut: string; feature: 
   }
   animarCrecimiento();
   renderSondaje(principal);
-  ultimaSel = sel; panelProtagonista();
+  ultimaSel = sel; panelProtagonista(); renderEntrar();
 }
+
+/** Estado vacío del panel de resultados (solo si no hay otra cosa mostrada). */
+function mostrarVacio(txt: string) {
+  const body = document.getElementById('info-body')!;
+  if (body.querySelector('.kpis, #onboarding:not(.hidden)')) return;
+  document.getElementById('info-title')!.textContent = 'RESULTADO';
+  body.innerHTML = `<div class="vacio">${esc(txt)}</div>`;
+}
+
+// ---------------------------------------------------------------- inmersión (ModuloSim.entrar)
+const ETIQ_ENTRAR: Record<string, string> = { 'cielo-comun': 'Mirar el cielo desde aquí ↓' };
+let saliendo: (() => void) | null = null;
+function renderEntrar() {
+  const slot = document.getElementById('entrar-slot'); if (!slot) return;
+  const r = regs.find((x) => x.ok && x.mod.id === protagonista);
+  if (!r?.mod.entrar || !ultimaSel) { slot.innerHTML = ''; return; }
+  slot.innerHTML = `<button class="btn btn-entrar" id="btn-entrar">${esc(ETIQ_ENTRAR[r.mod.id] ?? 'Entrar ↓')}</button>`;
+  document.getElementById('btn-entrar')!.onclick = () => entrar(r);
+}
+async function entrar(r: Reg) {
+  if (saliendo || !ultimaSel || !r.mod.entrar) return;
+  document.body.classList.add('inmersion'); // oculta paneles; el motor de inmersión pausa el mapa tras su fundido
+  entradaT = performance.now();
+  const restaurar = () => { saliendo = null; document.body.classList.remove('inmersion'); renderEntrar(); };
+  try {
+    const salir = await r.mod.entrar(r.ctx, ultimaSel);
+    if (!document.body.classList.contains('inmersion')) return; // ya salió (Esc) antes de que resolviera
+    saliendo = () => { try { salir(); } finally { if (repaintOriginal) pausarMapa(false); restaurar(); } };
+  } catch (e) {
+    console.error(`[sim:${r.mod.id}] entrar`, e); pausarMapa(false); restaurar();
+  }
+}
+/** Pausa: el mapa deja de repintarse (los setData/setPaintProperty de los módulos no generan cuadros).
+ *  Si el módulo sale por su cuenta (Esc o su botón) llama pausarMapa(false): ahí se restauran los paneles. */
+let repaintOriginal: (() => void) | null = null;
+let entradaT = 0;
+export function pausarMapa(on: boolean) {
+  const m = map as any;
+  if (on && !repaintOriginal) { repaintOriginal = m.triggerRepaint.bind(m); m.triggerRepaint = () => {}; cancelAnimationFrame(anim); }
+  if (!on && repaintOriginal) { m.triggerRepaint = repaintOriginal; repaintOriginal = null; m.triggerRepaint(); }
+  (window as any).__visor.mapaPausado = on;
+  // salida iniciada por el módulo (Esc o su botón): el motor llama pausarMapa(false); la llamada inicial (<1,2 s) no cuenta
+  if (!on && document.body.classList.contains('inmersion') && performance.now() - entradaT > 1200) { saliendo = null; document.body.classList.remove('inmersion'); renderEntrar(); }
+}
+export const salirInmersion = () => saliendo?.();
 
 const corta = (t: string, n: number) => (t.length > n ? t.slice(0, Math.max(4, n - 1)) + '…' : t);
 const val = (l: Lectura) => `${l.valor}${l.unidad ? ' ' + l.unidad : ''}`;
@@ -291,20 +385,30 @@ function renderSondaje(ls: (Lectura & { _mod?: string })[]) {
     if (mine.length > 2) svg += `<text x="${W - 4}" y="${y + bandH - 2}" fill="#6b6878" font-size="8" text-anchor="end">+${mine.length - 2} más</text>`;
   });
   svg += '</svg>';
-  const conf = { medido: '●', modelado: '◐', estimado: '○' } as const;
-  const rows = ls.map((l) => `<li class="lec" data-k="${l.estrato}"><span><i class="sw" style="background:${EST.get(l.estrato)?.color}"></i>${esc(l.etiqueta)}
-      <small>${conf[l.confianza] ?? ''} ${esc(l.confianza)} · ${esc(l.fuente)}${l._mod ? ' · ' + esc(l._mod) : ''}${l.detalle ? '<br>' + esc(l.detalle) : ''}</small></span>
-      <b>${esc(String(l.valor))}${l.unidad ? ' ' + esc(l.unidad) : ''}</b></li>`).join('');
-  sd.innerHTML = `<div class="sec">▮ Sondaje · de la roca a las estrellas</div>${svg}
-    <div class="note">● medido · ◐ modelado · ○ estimado</div><ul class="lst sond">${rows}</ul>`;
+  // 1) 3–4 cifras grandes: del módulo protagonista si hay; si no, la lectura de mayor nivel de estratos distintos
+  const prot = regs.find((r) => r.mod.id === protagonista)?.mod.nombre;
+  const cand = (prot ? ls.filter((l) => l._mod === prot) : []).concat([...ls].sort((a, b) => b.nivel - a.nivel));
+  const destac: typeof ls = []; const vistos = new Set<string>();
+  for (const l of cand) { if (destac.length >= 4) break; const k = prot && l._mod === prot ? l.etiqueta : l.estrato; if (vistos.has(k) || typeof l.valor === 'string' && l.valor.length > 14) continue; vistos.add(k); destac.push(l); }
+  const chip = (c: string) => `<span class="chip ${c}">${c}</span>`;
+  const enZona = !!document.querySelector('#info-body .kpis');
+  const kpis = enZona ? '' : `<div class="kpis">${destac.map((l) => `<div class="kpi lec" data-k="${l.estrato}"><div class="v${typeof l.valor === 'string' ? ' txt' : ''}" style="color:${EST.get(l.estrato)?.color}">${esc(corta(String(l.valor), 12))}${l.unidad ? `<small> ${esc(l.unidad)}</small>` : ''}</div><div class="l">${esc(corta(l.etiqueta, 42))} ${chip(l.confianza)}</div></div>`).join('')}</div>`;
+  // 2) lista compacta (una línea por lectura) y 3) método y fuentes colapsado
+  const rows = ls.map((l) => `<li class="lec" data-k="${l.estrato}" title="${esc(l.detalle ?? '')}"><span><i class="sw" style="background:${EST.get(l.estrato)?.color}"></i>${esc(corta(l.etiqueta, 38))}</span>
+      <b>${esc(corta(val(l), 22))}</b></li>`).join('');
+  const fuentes = ls.map((l) => `<li><b style="color:${EST.get(l.estrato)?.color}">${esc(l.etiqueta)}</b> — ${esc(l.confianza)} · ${esc(l.fuente)}${l._mod ? ' · ' + esc(l._mod) : ''}${l.detalle ? '. ' + esc(l.detalle) : ''}</li>`).join('');
+  sd.innerHTML = `${kpis}<div class="sec">Sondaje · de la roca a las estrellas</div>${svg}
+    <details class="metodo" open><summary>Todas las lecturas (${ls.length})</summary><ul class="lst sond">${rows}</ul></details>
+    <details class="metodo"><summary>ⓘ Método y fuentes</summary><ul class="lst">${fuentes}</ul></details>`;
   sd.querySelectorAll<HTMLElement>('.lec').forEach((el) => {
     el.onmouseenter = () => resaltar(el.dataset.k!); el.onmouseleave = () => resaltar('');
   });
 }
 
+let kActual = '';
 function resaltar(k: string) {
+  if (k === kActual) return; kActual = k;
   if (map.getLayer('col-hl')) map.setFilter('col-hl', ['==', ['get', 'k'], k]);
   const est = k.replace(/^\d+-/, '');
   document.querySelectorAll('#sondaje .lec').forEach((el) => el.classList.toggle('hl', !!k && (el as HTMLElement).dataset.k === est));
-  if (k) document.querySelector('#sondaje li.lec.hl')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }

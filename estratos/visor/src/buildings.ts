@@ -94,7 +94,7 @@ export function addBuildings(map: MLMap, src: BuildingSource, mode: ColorMode) {
     filter: src.sourceId === 'omt' ? ['!=', ['get', 'hide_3d'], true] : ['all'],
     paint: {
       'fill-extrusion-color': colorExpr(src, mode),
-      'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13, 0, 14.5, src.heightExpr],
+      'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13, 0, 13.3, src.heightExpr],
       'fill-extrusion-base': src.baseExpr,
       'fill-extrusion-opacity': 0.94,
       'fill-extrusion-vertical-gradient': true,

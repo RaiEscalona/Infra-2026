@@ -91,10 +91,12 @@ function pintarHora(map: MLMap) {
 function latido(map: MLMap) {
   cancelAnimationFrame(st.raf);
   if (!st.on) return;
-  let last = 0;
+  let last = 0; const t0 = performance.now();
   const loop = (t: number) => {
+    // rendimiento: el latido dura 8 s tras activar/seleccionar y se pausa mientras la cámara se mueve
+    if (t - t0 > 8000) { st.raf = 0; return; }
     st.raf = requestAnimationFrame(loop);
-    if (t - last < 50) return; last = t;
+    if (t - last < 50 || map.isMoving()) return; last = t;
     // pulso cardíaco suave (~0,8 Hz): sube rápido y decae; amplitud fija, el brillo base lo da la carga (k)
     const ph = (t / 1250) % 1; const beat = Math.exp(-6 * ph) * (1 - Math.exp(-40 * ph));
     if (map.getLayer('ba-vena-glow')) map.setPaintProperty('ba-vena-glow', 'line-opacity', ['*', 0.22 + 0.3 * beat, ['+', 0.4, ['get', 'k']]]);

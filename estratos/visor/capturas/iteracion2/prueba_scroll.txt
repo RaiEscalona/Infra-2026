@@ -1,0 +1,10 @@
+scroll fijado {"capas":400,"resultado":500,"altoCapas":7664,"altoRes":2380}
+ok    cambio de hora {"capas":400,"resultado":500}
+ok    cambio de año {"capas":400,"resultado":500}
+ok    A/B {"capas":400,"resultado":500}
+ok    hover en el sondaje {"capas":400,"resultado":500}
+ok    hover en el mapa {"capas":400,"resultado":500}
+ok    recarga manual de manifests {"capas":400,"resultado":500}
+esperando 65 s (recarga automática de manifests)…
+ok    después de 65 s {"capas":400,"resultado":500}
+exit 0

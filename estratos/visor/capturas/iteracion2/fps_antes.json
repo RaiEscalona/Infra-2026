@@ -1,0 +1,182 @@
+{
+  "fecha": "2026-12-05T23:54:14.631Z",
+  "base": "http://127.0.0.1:5181",
+  "gpu": "ANGLE (NVIDIA, Vulkan 1.4.351 (NVIDIA NVIDIA RTX 1000 Ada Generation Laptop GPU (0x000028B9)), NVIDIA)",
+  "casos": {
+    "sin_modulo": {
+      "reposo": {
+        "fps_raf": 58.4,
+        "renders_s": 0,
+        "p95_ms": 17.8,
+        "longtask_ms": 0
+      },
+      "moviendo": {
+        "fps_raf": 35.5,
+        "renders_s": 35.3,
+        "p95_ms": 43.7,
+        "longtask_ms": 403
+      }
+    },
+    "cielo-comun": {
+      "reposo": {
+        "fps_raf": 58.7,
+        "renders_s": 0,
+        "p95_ms": 17.6,
+        "longtask_ms": 0
+      },
+      "moviendo": {
+        "fps_raf": 39.4,
+        "renders_s": 39.2,
+        "p95_ms": 34,
+        "longtask_ms": 336
+      },
+      "reposo_tras_apagar": {
+        "fps_raf": 61.7,
+        "renders_s": 8.3,
+        "p95_ms": 17.7,
+        "longtask_ms": 0
+      }
+    },
+    "subsuelo": {
+      "reposo": {
+        "fps_raf": 60.3,
+        "renders_s": 60.3,
+        "p95_ms": 33.3,
+        "longtask_ms": 0
+      },
+      "moviendo": {
+        "fps_raf": 33.5,
+        "renders_s": 33.5,
+        "p95_ms": 46.6,
+        "longtask_ms": 0
+      },
+      "reposo_tras_apagar": {
+        "fps_raf": 58.8,
+        "renders_s": 0,
+        "p95_ms": 17.5,
+        "longtask_ms": 0
+      }
+    },
+    "boveda": {
+      "reposo": {
+        "fps_raf": 58.4,
+        "renders_s": 0,
+        "p95_ms": 17.7,
+        "longtask_ms": 0
+      },
+      "moviendo": {
+        "fps_raf": 30.5,
+        "renders_s": 30.3,
+        "p95_ms": 63,
+        "longtask_ms": 1153
+      },
+      "reposo_tras_apagar": {
+        "fps_raf": 90.4,
+        "renders_s": 73.8,
+        "p95_ms": 17.4,
+        "longtask_ms": 0
+      }
+    },
+    "fuego-aire": {
+      "reposo": {
+        "fps_raf": 12.8,
+        "renders_s": 12.8,
+        "p95_ms": 97.7,
+        "longtask_ms": 5040
+      },
+      "moviendo": {
+        "fps_raf": 8.9,
+        "renders_s": 8.9,
+        "p95_ms": 142,
+        "longtask_ms": 4986
+      },
+      "reposo_tras_apagar": {
+        "fps_raf": 62.2,
+        "renders_s": 12.3,
+        "p95_ms": 17.5,
+        "longtask_ms": 0
+      }
+    },
+    "barrio": {
+      "reposo": {
+        "fps_raf": 57.6,
+        "renders_s": 57.6,
+        "p95_ms": 34.1,
+        "longtask_ms": 0
+      },
+      "moviendo": {
+        "fps_raf": 33.5,
+        "renders_s": 33.5,
+        "p95_ms": 49.1,
+        "longtask_ms": 0
+      },
+      "reposo_tras_apagar": {
+        "fps_raf": 58.7,
+        "renders_s": 0,
+        "p95_ms": 17.6,
+        "longtask_ms": 0
+      }
+    },
+    "materia": {
+      "reposo": {
+        "fps_raf": 67,
+        "renders_s": 67,
+        "p95_ms": 31.7,
+        "longtask_ms": 68
+      },
+      "moviendo": {
+        "fps_raf": 38.8,
+        "renders_s": 38.8,
+        "p95_ms": 35.1,
+        "longtask_ms": 0
+      },
+      "reposo_tras_apagar": {
+        "fps_raf": 61.8,
+        "renders_s": 7,
+        "p95_ms": 17.6,
+        "longtask_ms": 0
+      }
+    },
+    "normativa": {
+      "reposo": {
+        "fps_raf": 58.2,
+        "renders_s": 0,
+        "p95_ms": 17.6,
+        "longtask_ms": 0
+      },
+      "moviendo": {
+        "fps_raf": 43.8,
+        "renders_s": 43.6,
+        "p95_ms": 34.1,
+        "longtask_ms": 0
+      },
+      "reposo_tras_apagar": {
+        "fps_raf": 58.6,
+        "renders_s": 0,
+        "p95_ms": 17.7,
+        "longtask_ms": 0
+      }
+    },
+    "asamblea": {
+      "reposo": {
+        "fps_raf": 58.5,
+        "renders_s": 0,
+        "p95_ms": 17.6,
+        "longtask_ms": 0
+      },
+      "moviendo": {
+        "fps_raf": 43.2,
+        "renders_s": 43,
+        "p95_ms": 33.4,
+        "longtask_ms": 0
+      },
+      "reposo_tras_apagar": {
+        "fps_raf": 58.4,
+        "renders_s": 0,
+        "p95_ms": 17.7,
+        "longtask_ms": 0
+      }
+    }
+  },
+  "errores": []
+}

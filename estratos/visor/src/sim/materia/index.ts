@@ -204,10 +204,13 @@ function dibujarFlujos(map: MLMap, destino: Pos, tAridos: number, extra: Flujo[]
 function anim(map: MLMap) {
   cancelAnimationFrame(st.raf);
   const BASE = '#84cc16', BRILLO = '#ffffff'; const LINEA = '#a3e635';
+  const t0 = performance.now();
   const loop = (t: number) => {
     if (!st.activo) return;
+    // rendimiento: el pulso recorre los arcos durante 3 ciclos (~7 s) y se pausa mientras la cámara se mueve
+    if (t - t0 > 7200) { st.raf = 0; return; }
     st.raf = requestAnimationFrame(loop);
-    if (t - st.ultimo < 33) return; // ~30 fps de actualización de estilo; el render sigue a 60
+    if (t - st.ultimo < 40 || map.isMoving()) return; // ~25 Hz de actualización de estilo; el render sigue a 60
     st.fase = (t / 2400) % 1; st.ultimo = t;
     if (!map.getLayer(S + 'arcos')) return;
     const f = st.fase;
@@ -254,7 +257,46 @@ const modulo: ModuloSim = {
     ],
   },
 
-  async init(ctx: Contexto) {
+  async init(_ctx: Contexto) {
+    // Lo pesado (JSON, GeoJSON y capas) se carga en el primer activar(true) o leer(): ver cargar().
+  },
+
+  activar(ctx: Contexto, on: boolean) {
+    const map = ctx.map; st.activo = on;
+    // Una capa protagonista: los edificios del núcleo ceden su lugar a los coloreados por masa.
+    if (map.getLayer('edificios')) {
+      if (on) { st.prevEdif = (map.getLayoutProperty('edificios', 'visibility') as string) ?? 'visible'; map.setLayoutProperty('edificios', 'visibility', 'none'); }
+      else if (st.prevEdif) map.setLayoutProperty('edificios', 'visibility', st.prevEdif as any);
+    }
+    if (on && !st.mi) { cargar(ctx).then(() => mostrar(map)).catch(console.error); return; }
+    mostrar(map);
+  },
+
+  async leer(ctx: Contexto, sel: Seleccion): Promise<Lectura[]> {
+    await cargar(ctx);
+    return leerCargado(ctx, sel);
+  },
+
+  async panel(ctx: Contexto, sel: Seleccion, el: HTMLElement) {
+    if (!st.mi) { el.innerHTML = '<div class="note">Cargando datos de materiales…</div>'; await cargar(ctx); }
+    pintarPanel(sel, el);
+  },
+};
+
+function mostrar(map: MLMap) {
+  const on = st.activo;
+  for (const id of CAPAS) if (map.getLayer(S + id)) map.setLayoutProperty(S + id, 'visibility', on && !(id === 'arcos' && st.cinta === false) ? 'visible' : 'none');
+  if (on) anim(map); else cancelAnimationFrame(st.raf);
+}
+
+let carga: Promise<void> | null = null;
+/** Carga datos y capas una sola vez (promesa cacheada); se reintenta si falló. */
+function cargar(ctx: Contexto): Promise<void> {
+  carga ??= cargarDatos(ctx).catch((e) => { carga = null; throw e; });
+  return carga;
+}
+
+async function cargarDatos(ctx: Contexto) {
     const map = ctx.map;
     const [mi, com, grilla, fuentes] = await Promise.all([
       fetch(ctx.data('sim/materia/web/mi.json')).then((r) => r.json()),
@@ -320,20 +362,9 @@ const modulo: ModuloSim = {
     map.addLayer({ id: S + 'montana-txt', type: 'symbol', source: S + 'montana', filter: ['==', ['geometry-type'], 'Point'], layout: { ...hid,
       'text-field': ['get', 'etiqueta'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, -2.2], 'text-max-width': 14, 'text-allow-overlap': true },
       paint: { 'text-color': '#fefce8', 'text-halo-color': '#1a2e05', 'text-halo-width': 1.8 } } as any, before('anchor-overlay'));
-  },
+  }
 
-  activar(ctx: Contexto, on: boolean) {
-    const map = ctx.map; st.activo = on;
-    for (const id of CAPAS) if (map.getLayer(S + id)) map.setLayoutProperty(S + id, 'visibility', on && !(id === 'arcos' && st.cinta === false) ? 'visible' : 'none');
-    // Una capa protagonista: los edificios del núcleo ceden su lugar a los coloreados por masa.
-    if (map.getLayer('edificios')) {
-      if (on) { st.prevEdif = (map.getLayoutProperty('edificios', 'visibility') as string) ?? 'visible'; map.setLayoutProperty('edificios', 'visibility', 'none'); }
-      else if (st.prevEdif) map.setLayoutProperty('edificios', 'visibility', st.prevEdif as any);
-    }
-    if (on) anim(map); else cancelAnimationFrame(st.raf);
-  },
-
-  async leer(ctx: Contexto, sel: Seleccion): Promise<Lectura[]> {
+function leerCargado(ctx: Contexto, sel: Seleccion): Lectura[] {
     if (!st.mi) return [];
     const map = ctx.map; const out: Lectura[] = [];
     const RAS = 'RASMI (Fishman et al. 2024) × Overture';
@@ -385,10 +416,10 @@ const modulo: ModuloSim = {
     if (f) out.push({ estrato: 'suelo', etiqueta: 'Pozo de áridos más cercano', valor: Number(f.dist.toFixed(1)), unidad: 'km', nivel: Math.min(1, f.dist / 40),
       confianza: 'medido', fuente: 'OpenStreetMap landuse=quarry', detalle: f.nombre || 'Pozo sin nombre' });
     return out;
-  },
+}
 
-  async panel(_ctx: Contexto, sel: Seleccion, el: HTMLElement) {
-    if (!st.mi) { el.innerHTML = '<div class="note">Cargando datos de materiales…</div>'; return; }
+function pintarPanel(sel: Seleccion, el: HTMLElement) {
+    if (!st.mi) return;
     const ley = `<div class="cats" style="margin:6px 0">${['aridos', 'caliza', 'hormigon', 'relleno', 'relave'].map((k) => `<span style="--c:${TIPO_FUENTE[k].color}">${TIPO_FUENTE[k].nombre}</span>`).join('')}</div>
       <div class="ramp" style="background:linear-gradient(90deg,${RAMPA.map((r) => r[1]).join(',')})"></div><div class="ramp-l"><span>0 t/m² de suelo</span><span>12</span><span>45+</span></div>`;
     let html = '';
@@ -407,13 +438,22 @@ const modulo: ModuloSim = {
           const row = (n: string, a: number, b: number, u = 't') => `<tr><td>${n}</td><td>${fmt(a)} ${u}</td><td>${fmt(b)} ${u}</td><td style="color:${b > a ? '#fca5a5' : '#bef264'}">${b > a ? '+' : ''}${fmt(((b - a) / a) * 100, 0)} %</td></tr>`;
           html += `<table style="width:100%;font-size:12px;margin-top:8px"><tr><th></th><th>A</th><th>B</th><th>B vs A</th></tr>
             ${row('Materiales', A.masa[1], B.masa[1])}${row('Áridos', A.aridos[1], B.aridos[1])}${row('Camiones', A.camiones, B.camiones, '')}${row('CO₂e', A.co2[1], B.co2[1])}</table>`;
-        } else html += '<div class="note">Cambia a la otra variante (A/B) para compararlas.</div>';
+        } else html += '<div class="note">Cambia de variante (A/B) para comparar.</div>';
       }
     } else {
-      html += '<div class="note">Elige una comuna, dibuja una zona o ubica un proyecto: los arcos muestran de qué pozos de áridos podría venir su material (reparto ilustrativo ∝ 1/d²).</div>';
+      html += '<div class="note">Elige una comuna, zona o proyecto para ver de dónde vendría su material.</div>';
     }
-    el.innerHTML = `${html}${ley}<div class="note" style="margin-top:6px">Método: huella × pisos × intensidad material RASMI (Latinoamérica, p25–p75); áridos 70–85 % del hormigón (PCA); CO₂e 167–600 kg/m² (Santiago, Felmer et al. 2022 – Europa, Le Den et al. 2022). El origen real de los áridos no es dato abierto.</div>`;
-  },
-};
+    ponerHtml(el, `${html}${ley}<details class="metodo"><summary>ⓘ Método y fuentes</summary><div class="note">Huella × pisos × intensidad material RASMI (Latinoamérica, p25–p75); áridos 70–85 % del hormigón (PCA); CO₂e 167–600 kg/m² (Santiago, Felmer et al. 2022 – Europa, Le Den et al. 2022). El origen real de los áridos no es dato abierto.</div></details>`);
+}
+
+/** Reemplaza el HTML solo si cambió, conservando el scroll del panel y el estado de <details>. */
+function ponerHtml(el: HTMLElement, html: string) {
+  if ((el as any).__html === html) return;
+  const sc = el.closest('.panel') as HTMLElement | null; const top = sc?.scrollTop ?? 0;
+  const abiertos = [...el.querySelectorAll('details')].map((d) => d.open);
+  el.innerHTML = html; (el as any).__html = html;
+  el.querySelectorAll('details').forEach((d, i) => { if (abiertos[i]) d.open = true; });
+  if (sc) sc.scrollTop = top;
+}
 
 export default modulo;

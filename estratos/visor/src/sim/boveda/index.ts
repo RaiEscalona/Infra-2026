@@ -166,7 +166,10 @@ function render() {
   }
   const corr = meta.correlaciones;
   const lp = meta.luz_vs_poblacion;
+  const scr = el.closest('.panel') as HTMLElement | null; const scrTop = scr?.scrollTop ?? 0;
+  const abiertos = [...el.querySelectorAll('details')].map((d) => d.open);
   el.innerHTML = `
+    <div class="ctlrow"><button type="button" id="bov-ir">Ir a los observatorios</button></div>
     <div class="kpis">
       <div class="kpi"><div class="v">${a}<small> ${a <= ANIO_MEDIDO ? 'medido' : 'proyección'}</small></div><div class="l">año del escenario (${a <= ANIO_MEDIDO ? 'satélite' : 'tendencia 2014–2024 por comuna'})</div></div>
       <div class="kpi ${a > 2014 ? 'warn' : ''}"><div class="v">${luzA >= luz14 ? '+' : ''}${nf((luzA / luz14 - 1) * 100, 0)} %</div><div class="l">luz nocturna de Chile vs. 2014 ${a <= ANIO_MEDIDO ? '● medido' : '◐ modelado'}</div></div>
@@ -175,22 +178,27 @@ function render() {
     </div>
     <div class="sec">Brillo artificial sobre los observatorios · % del cielo natural</div>
     <div class="bov-filas">${filas}</div>
-    <div class="note">◐ modelado: ley de Walker (1977) sumada sobre la luz satelital de cada km², calibrada con Globe at Night (×${nf(cm, 2)}); la franja tenue es el rango intercuartil de esa calibración. Sin calibrar (45° hacia la ciudad) las cifras serían ×${nf(1 / cm, 1)}. Línea blanca: umbral IAU 10 % (Smith 1979). La IAU dijo en 2025 que el 10 % ya no basta para sitios profesionales: hay que mantenerse muy por debajo.</div>
+    <div class="note">Línea blanca: umbral IAU 10 %.</div>
+    <details class="metodo"><summary>ⓘ Método y fuentes</summary><div class="note">◐ modelado: ley de Walker (1977) sumada sobre la luz satelital de cada km², calibrada con Globe at Night (×${nf(cm, 2)}); la franja tenue es el rango intercuartil de esa calibración. Sin calibrar (45° hacia la ciudad) las cifras serían ×${nf(1 / cm, 1)}. Línea blanca: umbral IAU 10 % (Smith 1979). La IAU dijo en 2025 que el 10 % ya no basta para sitios profesionales: hay que mantenerse muy por debajo.</div></details>
     <div class="sec">${esc(sel.nombre)} · 2014 → 2040</div>
     ${svgSerie(sel)}
-    <div class="note">Quién le aporta (2024): ${top}. Ámbar: medido 2014–2024 y tendencia; lila: con recambio.</div>
+    <div class="note">Quién le aporta (2024): ${top}.</div>
     <div class="sec">Escenario recambio DS 1</div>
-    <div class="ctlrow"><label><input type="checkbox" id="bov-rec" ${S.rec.on ? 'checked' : ''}> recambiar</label><span class="note">prioriza zonas por aporte al brillo de los observatorios por unidad de luz</span></div>
+    <div class="ctlrow"><label><input type="checkbox" id="bov-rec" ${S.rec.on ? 'checked' : ''}> recambiar</label></div>
     <div class="ctlrow"><label>luz recambiada</label><input type="range" id="bov-frac" min="0.05" max="0.6" step="0.05" value="${S.rec.fraccion}"><output>${nf(S.rec.fraccion * 100, 0)} %</output></div>
     <div class="ctlrow"><label>reducción (supuesto)</label><input type="range" id="bov-red" min="0.1" max="0.9" step="0.05" value="${S.rec.reduccion}"><output>${nf(S.rec.reduccion * 100, 0)} %</output></div>
     ${recTxt}
     <div class="sec">Luz que delata · luz por habitante vs. indicadores</div>
     <div class="seg bov-vars">${corr.map((c) => `<button data-v="${c.var}" class="${c.var === S.varSel ? 'on' : ''}" title="${esc(c.nombre)}">${esc(c.nombre.split(' (')[0].replace('Ingresos municipales propios por hab.', 'Ingresos propios').replace('Pobreza multidimensional', 'Pobreza multi.').replace('Hogares con internet', 'Internet').replace('Escolaridad promedio 18+', 'Escolaridad'))}</button>`).join('')}</div>
     ${svgScatter()}
-    <div class="note">Luz ∝ población<sup>${nf(lp.pendiente_log_log, 2)}</sup> (R² ${nf(lp.r2, 2)}, n ${lp.n}): las comunas chicas y rurales tienen más luz por habitante (rutas, faenas, puertos). La luz por habitante <b>no</b> delata pobreza por ingresos (ρ ${nf(corr[0].spearman_rho, 2)}, p ${nf(corr[0].p_spearman, 2)}; en las ${lp.n_urbanas} comunas urbanas ρ ${nf(lp.spearman_luzhab_pobreza_urbanas, 2)}, p ${nf(lp.p_urbanas, 2)}); sí acompaña a los ingresos propios municipales (patentes, contribuciones: actividad que no vive ahí). El exceso de luz para su población se asocia débilmente a menos pobreza (ρ ${nf(lp.spearman_residuo_vs_pobreza, 2)}, p ${nf(lp.p_residuo_pobreza, 3)}).</div>
-    <div class="sec">Contraste con mediciones</div>
-    <div class="note">Globe at Night (${meta.calibracion_gan.n_mediciones_sqm} mediciones SQM con cielo despejado, ${meta.calibracion_gan.anios.join('–')}): el modelo ordena bien el brillo medido (Spearman ρ = ${nf(meta.calibracion_gan.spearman_modelo_vs_sqm, 2)}); medido/modelado = ${nf(cm, 2)} en la mediana (rango intercuartil ${cl0}–${ch0}); ese factor se aplica a todas las cifras (el SQM mide el cenit, Walker 45° hacia la ciudad).
-      En sitios oscuros (n ${meta.calibracion_gan.n_cielo_oscuro_Imod_lt_1}) no distingue (ρ ${nf(meta.calibracion_gan.spearman_cielo_oscuro ?? NaN, 2)}). Falchi et al. (2023, MNRAS) con Garstang–Cinzano: Paranal es el gran observatorio más oscuro del mundo (&lt; 1 % en el cenit); a más de ~50 km Walker tiende a sobrestimar (Garstang 1986) y no considera la altura del sitio sobre la inversión: léase como cota alta. La serie satelital tiene saltos de calibración país en 2017 y 2022–2024 y casi no ve el azul de los LED: la tendencia 2025–2040 es una extrapolación, no un pronóstico.</div>`;
+    <div class="note">La luz por habitante no delata pobreza; sí acompaña a los ingresos municipales.</div>
+    <details class="metodo"><summary>ⓘ Método y fuentes</summary><div class="note">Ámbar: medido 2014–2024 y tendencia; lila: con recambio. Luz ∝ población<sup>${nf(lp.pendiente_log_log, 2)}</sup> (R² ${nf(lp.r2, 2)}, n ${lp.n}): las comunas chicas y rurales tienen más luz por habitante (rutas, faenas, puertos). La luz por habitante <b>no</b> delata pobreza por ingresos (ρ ${nf(corr[0].spearman_rho, 2)}, p ${nf(corr[0].p_spearman, 2)}; en las ${lp.n_urbanas} comunas urbanas ρ ${nf(lp.spearman_luzhab_pobreza_urbanas, 2)}, p ${nf(lp.p_urbanas, 2)}); sí acompaña a los ingresos propios municipales (patentes, contribuciones: actividad que no vive ahí). El exceso de luz para su población se asocia débilmente a menos pobreza (ρ ${nf(lp.spearman_residuo_vs_pobreza, 2)}, p ${nf(lp.p_residuo_pobreza, 3)}).</div>
+    <div class="note">Contraste con mediciones. Globe at Night (${meta.calibracion_gan.n_mediciones_sqm} mediciones SQM con cielo despejado, ${meta.calibracion_gan.anios.join('–')}): el modelo ordena bien el brillo medido (Spearman ρ = ${nf(meta.calibracion_gan.spearman_modelo_vs_sqm, 2)}); medido/modelado = ${nf(cm, 2)} en la mediana (rango intercuartil ${cl0}–${ch0}); ese factor se aplica a todas las cifras (el SQM mide el cenit, Walker 45° hacia la ciudad).
+      En sitios oscuros (n ${meta.calibracion_gan.n_cielo_oscuro_Imod_lt_1}) no distingue (ρ ${nf(meta.calibracion_gan.spearman_cielo_oscuro ?? NaN, 2)}). Falchi et al. (2023, MNRAS) con Garstang–Cinzano: Paranal es el gran observatorio más oscuro del mundo (&lt; 1 % en el cenit); a más de ~50 km Walker tiende a sobrestimar (Garstang 1986) y no considera la altura del sitio sobre la inversión: léase como cota alta. La serie satelital tiene saltos de calibración país en 2017 y 2022–2024 y casi no ve el azul de los LED: la tendencia 2025–2040 es una extrapolación, no un pronóstico.</div></details>`;
+  el.querySelectorAll('details').forEach((d, i) => { if (abiertos[i]) d.open = true; });
+  if (scr) scr.scrollTop = scrTop;
+  const ir = el.querySelector<HTMLButtonElement>('#bov-ir');
+  if (ir) ir.onclick = () => S.ctx?.map.flyTo({ center: [-70.1, -29.6], zoom: 5.6, pitch: 58, bearing: 18, duration: 2200 });
   el.querySelectorAll<HTMLElement>('.bov-fila').forEach((f) => (f.onclick = () => {
     S.sitioSel = f.dataset.id!; render();
     const s = m.sitios.find((x) => x.id === S.sitioSel); if (s && S.ctx) S.ctx.map.flyTo({ center: [s.lon, s.lat - 0.35], zoom: 8.2, pitch: 62, bearing: 10, duration: 1800 });
@@ -243,7 +251,71 @@ const boveda: ModuloSim = {
   },
 
   async init(ctx) {
-    const map = ctx.map; S.ctx = ctx; estilos();
+    // Lo pesado (celdas, sitios y capas) se carga en el primer activar(true) o leer(): ver cargar().
+    S.ctx = ctx; estilos();
+    S.el = ctx.panel('Bóveda · cielo de los observatorios y luz que delata');
+    ctx.alCambiarEscenario((e) => {
+      const a = Math.max(2014, Math.min(2040, e.anio)); if (a === S.anio) return;
+      S.anio = a; if (!S.m) return; pintarAnio(ctx.map); if (S.activo) render();
+    });
+  },
+
+  activar(ctx, on) {
+    const map = ctx.map; S.activo = on;
+    if (on && !S.m) { cargar(ctx).then(() => { if (S.activo) boveda.activar(ctx, true); }).catch(console.error); return; }
+    for (const id of CAPAS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+    for (const id of NUCLEO_OBS) if (map.getLayer(id)) {
+      if (on) { S.nucleoObs[id] = String(map.getLayoutProperty(id, 'visibility') ?? 'visible'); map.setLayoutProperty(id, 'visibility', 'none'); }
+      else if (S.nucleoObs[id]) map.setLayoutProperty(id, 'visibility', S.nucleoObs[id] as any);
+    }
+    if (on) {
+      try { (window as any).__visor?.toggleNight?.(true); } catch { /* el modo noche es del núcleo */ }
+      for (const id of NUCLEO_OBS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
+      S.el = ctx.panel('Bóveda · cielo de los observatorios y luz que delata'); render();
+    }
+  },
+
+  async leer(ctx, sel: Seleccion): Promise<Lectura[]> {
+    await cargar(ctx);
+    if (!S.m) return [];
+    const a = Math.max(2014, Math.min(2040, ctx.escenario().anio));
+    const [lon, lat] = sel.punto;
+    let c = sel.cut ? S.comunas.find((x) => x.cut === sel.cut) : undefined;
+    if (!c) { let best = Infinity; for (const x of S.comunas) { const d = (x.lon - lon) ** 2 + (x.lat - lat) ** 2; if (d < best) { best = d; c = x; } } }
+    const out: Lectura[] = [];
+    const conf = a <= ANIO_MEDIDO ? 'medido' : 'modelado';
+    if (c) {
+      const he = habEqComuna(c, a);
+      out.push({ estrato: 'luz', etiqueta: `Luz nocturna de ${c.comuna}`, valor: Math.round(he).toLocaleString('es-CL'), unidad: 'hab-eq', nivel: Math.min(1, Math.log10(1 + he) / 6),
+        confianza: conf, fuente: 'DMSP–VIIRS armonizada (Li et al. 2020)', detalle: `${a <= ANIO_MEDIDO ? 'Medido' : 'Proyección por tendencia'} ${a}; 1 hab-eq = la luz media de un habitante de Chile en 2024.` });
+      if (c.crec_pct != null) out.push({ estrato: 'luz', etiqueta: 'Crecimiento de la luz 2014→2024', valor: `${c.crec_pct > 0 ? '+' : ''}${nf(c.crec_pct, 0)}`, unidad: '%',
+        nivel: Math.min(1, Math.max(0.05, c.crec_pct / 300)), confianza: 'medido', fuente: 'DMSP–VIIRS armonizada', detalle: `Cuota en la luz del país ${c.crec_rel_pct != null ? (c.crec_rel_pct > 0 ? '+' : '') + nf(c.crec_rel_pct, 0) + ' %' : '–'} (robusto a los saltos del sensor en 2017 y 2022–24). Chile: +${nf(S.meta!.crec_nacional_pct_2014_2024, 0)} %; los centros saturados (DN 63) no muestran crecimiento.` });
+      if (c.luz_hab) out.push({ estrato: 'luz', etiqueta: 'Luz por habitante', valor: nf(c.luz_hab, 0), unidad: 'DN/1000 hab', nivel: Math.min(1, Math.log10(c.luz_hab) / 4),
+        confianza: 'medido', fuente: 'VIIRS + Censo 2024', detalle: c.resid != null ? `${c.resid > 0 ? 'Más' : 'Menos'} luz de la esperada para su población (×${nf(10 ** c.resid, 1)}).` : undefined });
+    }
+    const I = S.m.brilloPunto(lon, lat, a);
+    out.push({ estrato: 'cielo', etiqueta: 'Brillo artificial del cielo aquí', valor: I > 100 ? '> 100' : nf(I, I < 10 ? 1 : 0), unidad: '% del natural', nivel: Math.min(1, Math.log10(1 + I) / 3),
+      confianza: 'modelado', fuente: 'Walker 1977 sobre VIIRS', detalle: I > 100 ? 'Dentro o junto a la ciudad: Walker (ciudades vistas a distancia) no da una cifra confiable aquí.' : I > IAU ? 'Sobre el 10 % IAU.' : 'Bajo el 10 % IAU.' });
+    let near: Sitio | undefined, dn = Infinity;
+    for (const s of S.m.sitios.filter((x) => x.profesional)) { const d = (s.lon - lon) ** 2 + (s.lat - lat) ** 2; if (d < dn) { dn = d; near = s; } }
+    if (near) {
+      const v = S.m.brilloSitio(near.id, a, S.rec);
+      const ap = c ? near.aporte_comunas_2024.find((x) => x.cut === c!.cut) : undefined;
+      out.push({ estrato: 'cielo', etiqueta: `Cielo de ${near.nombre}`, valor: nf(v), unidad: '% (IAU 10 %)', nivel: Math.min(1, v / (2 * IAU)), confianza: 'modelado',
+        fuente: 'Walker 1977; contraste Globe at Night', detalle: ap ? `${c!.comuna} aporta ${nf(ap.pct_del_total, 0)} % de ese brillo (2024).` : 'Observatorio profesional más cercano.' });
+    }
+    return out;
+  },
+};
+let carga: Promise<void> | null = null;
+/** Carga datos y capas una sola vez (promesa cacheada); se reintenta si falló. */
+function cargar(ctx: Contexto): Promise<void> {
+  carga ??= cargarDatos(ctx).catch((e) => { carga = null; throw e; });
+  return carga;
+}
+
+async function cargarDatos(ctx: Contexto) {
+    const map = ctx.map;
     const [fc, sitios, comunas, meta] = await Promise.all([
       fetch(ctx.data('sim/boveda/web/celdas_luz.geojson')).then((r) => r.json()),
       fetch(ctx.data('sim/boveda/web/sitios.json')).then((r) => r.json()),
@@ -286,58 +358,6 @@ const boveda: ModuloSim = {
       'text-size': ['interpolate', ['linear'], ['zoom'], 4, 10, 9, 13], 'text-radial-offset': 1.1, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-allow-overlap': false },
       paint: { 'text-color': ['case', ['>', ['get', 'pct'], IAU], '#fdba74', '#ddd6fe'], 'text-halo-color': '#000', 'text-halo-width': 1.6 } }, 'anchor-overlay');
     pintarAnio(map);
+}
 
-    S.el = ctx.panel('Bóveda · cielo de los observatorios y luz que delata');
-    ctx.alCambiarEscenario((e) => {
-      const a = Math.max(2014, Math.min(2040, e.anio)); if (a === S.anio) return;
-      S.anio = a; pintarAnio(map); if (S.activo) render();
-    });
-  },
-
-  activar(ctx, on) {
-    const map = ctx.map; S.activo = on;
-    for (const id of CAPAS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
-    for (const id of NUCLEO_OBS) if (map.getLayer(id)) {
-      if (on) { S.nucleoObs[id] = String(map.getLayoutProperty(id, 'visibility') ?? 'visible'); map.setLayoutProperty(id, 'visibility', 'none'); }
-      else if (S.nucleoObs[id]) map.setLayoutProperty(id, 'visibility', S.nucleoObs[id] as any);
-    }
-    if (on) {
-      try { (window as any).__visor?.toggleNight?.(true); } catch { /* el modo noche es del núcleo */ }
-      for (const id of NUCLEO_OBS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
-      S.el = ctx.panel('Bóveda · cielo de los observatorios y luz que delata'); render();
-      if (map.getZoom() < 4.5 || map.getZoom() > 10) map.flyTo({ center: [-70.1, -29.6], zoom: 5.6, pitch: 58, bearing: 18, duration: 2200 });
-    }
-  },
-
-  async leer(ctx, sel: Seleccion): Promise<Lectura[]> {
-    if (!S.m) return [];
-    const a = Math.max(2014, Math.min(2040, ctx.escenario().anio));
-    const [lon, lat] = sel.punto;
-    let c = sel.cut ? S.comunas.find((x) => x.cut === sel.cut) : undefined;
-    if (!c) { let best = Infinity; for (const x of S.comunas) { const d = (x.lon - lon) ** 2 + (x.lat - lat) ** 2; if (d < best) { best = d; c = x; } } }
-    const out: Lectura[] = [];
-    const conf = a <= ANIO_MEDIDO ? 'medido' : 'modelado';
-    if (c) {
-      const he = habEqComuna(c, a);
-      out.push({ estrato: 'luz', etiqueta: `Luz nocturna de ${c.comuna}`, valor: Math.round(he).toLocaleString('es-CL'), unidad: 'hab-eq', nivel: Math.min(1, Math.log10(1 + he) / 6),
-        confianza: conf, fuente: 'DMSP–VIIRS armonizada (Li et al. 2020)', detalle: `${a <= ANIO_MEDIDO ? 'Medido' : 'Proyección por tendencia'} ${a}; 1 hab-eq = la luz media de un habitante de Chile en 2024.` });
-      if (c.crec_pct != null) out.push({ estrato: 'luz', etiqueta: 'Crecimiento de la luz 2014→2024', valor: `${c.crec_pct > 0 ? '+' : ''}${nf(c.crec_pct, 0)}`, unidad: '%',
-        nivel: Math.min(1, Math.max(0.05, c.crec_pct / 300)), confianza: 'medido', fuente: 'DMSP–VIIRS armonizada', detalle: `Cuota en la luz del país ${c.crec_rel_pct != null ? (c.crec_rel_pct > 0 ? '+' : '') + nf(c.crec_rel_pct, 0) + ' %' : '–'} (robusto a los saltos del sensor en 2017 y 2022–24). Chile: +${nf(S.meta!.crec_nacional_pct_2014_2024, 0)} %; los centros saturados (DN 63) no muestran crecimiento.` });
-      if (c.luz_hab) out.push({ estrato: 'luz', etiqueta: 'Luz por habitante', valor: nf(c.luz_hab, 0), unidad: 'DN/1000 hab', nivel: Math.min(1, Math.log10(c.luz_hab) / 4),
-        confianza: 'medido', fuente: 'VIIRS + Censo 2024', detalle: c.resid != null ? `${c.resid > 0 ? 'Más' : 'Menos'} luz de la esperada para su población (×${nf(10 ** c.resid, 1)}).` : undefined });
-    }
-    const I = S.m.brilloPunto(lon, lat, a);
-    out.push({ estrato: 'cielo', etiqueta: 'Brillo artificial del cielo aquí', valor: I > 100 ? '> 100' : nf(I, I < 10 ? 1 : 0), unidad: '% del natural', nivel: Math.min(1, Math.log10(1 + I) / 3),
-      confianza: 'modelado', fuente: 'Walker 1977 sobre VIIRS', detalle: I > 100 ? 'Dentro o junto a la ciudad: Walker (ciudades vistas a distancia) no da una cifra confiable aquí.' : I > IAU ? 'Sobre el 10 % IAU.' : 'Bajo el 10 % IAU.' });
-    let near: Sitio | undefined, dn = Infinity;
-    for (const s of S.m.sitios.filter((x) => x.profesional)) { const d = (s.lon - lon) ** 2 + (s.lat - lat) ** 2; if (d < dn) { dn = d; near = s; } }
-    if (near) {
-      const v = S.m.brilloSitio(near.id, a, S.rec);
-      const ap = c ? near.aporte_comunas_2024.find((x) => x.cut === c!.cut) : undefined;
-      out.push({ estrato: 'cielo', etiqueta: `Cielo de ${near.nombre}`, valor: nf(v), unidad: '% (IAU 10 %)', nivel: Math.min(1, v / (2 * IAU)), confianza: 'modelado',
-        fuente: 'Walker 1977; contraste Globe at Night', detalle: ap ? `${c!.comuna} aporta ${nf(ap.pct_del_total, 0)} % de ese brillo (2024).` : 'Observatorio profesional más cercano.' });
-    }
-    return out;
-  },
-};
 export default boveda;

@@ -25,7 +25,7 @@ const idle = (ms = 45000) => page.evaluate((ms) => new Promise((r) => {
   chk();
 }), ms);
 const go = async (hash, q = 'sinvuelo') => {
-  await page.goto(`${BASE}/?${q}&t=${Date.now()}#${hash}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/?${q}&vista=hash&t=${Date.now()}#${hash}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__visor?.ready, null, { timeout: 120000 });
 };
 const shot = async (name) => { await page.waitForTimeout(800); await page.screenshot({ path: `${OUT}/${name}.png` }); console.log('captura', name); };
@@ -111,7 +111,7 @@ const scenes = {
     await page.waitForTimeout(20000); await idle(20000); await shot('11-zona-pilares');
   },
   async '06-intro'() {
-    await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${BASE}/?intro=1`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(2500); await shot('06-intro-espacio');
   },
 };

@@ -32,7 +32,8 @@ export function baseStyle(tiles: string[] = OFM_FALLBACK): StyleSpecification {
     sources: {
       sat: { type: 'raster', tiles: [ESRI], tileSize: 256, maxzoom: 19, attribution: 'Esri World Imagery' },
       omt: { type: 'vector', tiles, minzoom: 0, maxzoom: 14, attribution: '© OpenStreetMap · OpenFreeMap' },
-      dem: { type: 'raster-dem', tiles: [TERRARIUM], encoding: 'terrarium', tileSize: 256, maxzoom: 14 },
+      // tileSize 512 con teselas de 256 px: pide un nivel menos → 4× menos teselas de terreno (el terreno era el 75 % del costo al mover)
+      dem: { type: 'raster-dem', tiles: [TERRARIUM], encoding: 'terrarium', tileSize: 512, maxzoom: 13 },
       demhs: { type: 'raster-dem', tiles: [TERRARIUM], encoding: 'terrarium', tileSize: 256, maxzoom: 14 },
     },
     terrain: { source: 'dem', exaggeration: 1.3 },

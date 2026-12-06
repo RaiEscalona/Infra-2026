@@ -160,12 +160,16 @@ function dibujarCorte(map: MLMap) {
   src.setData(turf.featureCollection(feats) as any);
 }
 
+const PULSO_MS = 7000;
 function loop(map: MLMap) {
   cancelAnimationFrame(raf);
   let last = 0;
+  const t0 = performance.now();
   const step = (now: number) => {
     if (!activo) return;
-    if (now - last > 50) { // ~20 Hz de actualización de propiedades: suave y barato
+    // el pulso dura unos segundos tras activar o sondear; luego se detiene para que el mapa quede en reposo (0 renders)
+    if (now - Math.max(t0, corteT0) > PULSO_MS) { raf = 0; return; }
+    if (now - last >= 40) { // ≤25 Hz de actualización de propiedades: suave y barato
       last = now;
       const s = Math.sin(now / 1000 * Math.PI * 2 / 1.6); // oscilación de 1,6 s
       if (map.getLayer('ss-edif-res')) {
@@ -279,7 +283,47 @@ const subsuelo: ModuloSim = {
       + '(criterio del módulo). Agua: intersección con napas PRMS, sectores DGA (SHAC), decretos de escasez 2008–2022 y pozos de control de nivel DGA. Suelo: capacidad de uso CIREN.',
     refs: REFS,
   },
-  async init(ctx) {
+  async init(_ctx) {
+    // Lo pesado (10 GeoJSON y capas) se carga en el primer activar(true) o leer(): ver cargar().
+  },
+  activar(ctx, on) {
+    activo = on; const map = ctx.map;
+    // los edificios del núcleo bajan de protagonismo (se restauran al salir)
+    if (map.getLayer('edificios')) {
+      if (on) { opEdifNucleo = map.getPaintProperty('edificios', 'fill-extrusion-opacity'); map.setPaintProperty('edificios', 'fill-extrusion-opacity', 0.35); }
+      else if (opEdifNucleo != null) map.setPaintProperty('edificios', 'fill-extrusion-opacity', opEdifNucleo);
+    }
+    const el = ctx.panel('Subsuelo · roca, agua y suelo');
+    el.innerHTML = on ? leyendaHtml() : '';
+    if (on && !cargado) { cargar(ctx).then(() => mostrar(map)).catch(console.error); return; }
+    mostrar(map);
+  },
+  async leer(ctx, sel) {
+    await cargar(ctx);
+    const { ls, capas } = lecturas(sel);
+    if (activo) { corteSel = { punto: sel.punto, capas }; corteT0 = performance.now(); dibujarCorte(ctx.map); if (!raf) loop(ctx.map); }
+    return ls;
+  },
+  async panel(ctx, sel, el) {
+    await cargar(ctx);
+    const { ls } = lecturas(sel);
+    el.innerHTML = `<ul class="lst">${ls.map((l) => `<li><span>${esc(l.etiqueta)}<small>${esc(l.confianza)} · ${esc(l.fuente)}</small></span><b>${esc(String(l.valor))} ${esc(l.unidad ?? '')}</b></li>`).join('')}</ul>`;
+  },
+};
+
+function mostrar(map: MLMap) {
+  for (const id of CAPAS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', activo ? 'visible' : 'none');
+  if (activo) loop(map); else { cancelAnimationFrame(raf); corteSel = null; dibujarCorte(map); }
+}
+
+let cargado = false, carga: Promise<void> | null = null;
+/** Carga datos y capas una sola vez (promesa cacheada); se reintenta si falló. */
+function cargar(ctx: Contexto): Promise<void> {
+  carga ??= cargarDatos(ctx).then(() => { cargado = true; }).catch((e) => { carga = null; throw e; });
+  return carga;
+}
+
+async function cargarDatos(ctx: Contexto) {
     const d = (r: string) => getJ(ctx.data(r));
     const [zonas, napas, shac, escasez, pozos, cus, fallas, amenaza, resumen, derechos] = await Promise.all([
       d('sim/subsuelo/web/zonas_suelo.geojson'), d('ambiente/web/riesgos_prms_napas.geojson'), d('sim/subsuelo/web/agua_shac_dga.geojson'),
@@ -294,27 +338,5 @@ const subsuelo: ModuloSim = {
     // initSims corre tras 'load'; isStyleLoaded() puede dar false mientras cargan teselas, así que se intenta directo
     const intentar = () => { try { add(); return true; } catch (e) { console.warn('[subsuelo] capas, reintento', e); return false; } };
     if (!intentar()) map.once('idle', intentar);
-  },
-  activar(ctx, on) {
-    activo = on; const map = ctx.map;
-    for (const id of CAPAS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
-    // los edificios del núcleo bajan de protagonismo (se restauran al salir)
-    if (map.getLayer('edificios')) {
-      if (on) { opEdifNucleo = map.getPaintProperty('edificios', 'fill-extrusion-opacity'); map.setPaintProperty('edificios', 'fill-extrusion-opacity', 0.35); }
-      else if (opEdifNucleo != null) map.setPaintProperty('edificios', 'fill-extrusion-opacity', opEdifNucleo);
-    }
-    const el = ctx.panel('Subsuelo · roca, agua y suelo');
-    el.innerHTML = on ? leyendaHtml() : '';
-    if (on) loop(map); else { cancelAnimationFrame(raf); corteSel = null; dibujarCorte(map); }
-  },
-  async leer(ctx, sel) {
-    const { ls, capas } = lecturas(sel);
-    if (activo) { corteSel = { punto: sel.punto, capas }; corteT0 = performance.now(); dibujarCorte(ctx.map); }
-    return ls;
-  },
-  async panel(_ctx, sel, el) {
-    const { ls } = lecturas(sel);
-    el.innerHTML = `<ul class="lst">${ls.map((l) => `<li><span>${esc(l.etiqueta)}<small>${esc(l.confianza)} · ${esc(l.fuente)}</small></span><b>${esc(String(l.valor))} ${esc(l.unidad ?? '')}</b></li>`).join('')}</ul>`;
-  },
-};
+}
 export default subsuelo;

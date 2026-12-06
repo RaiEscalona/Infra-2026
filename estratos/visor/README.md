@@ -106,3 +106,22 @@ advertencias y citas (INE Censo 2024, Casen 2024, CEP N° 96).
 - Estadísticas de edificios y de capas PMTiles usan las teselas cargadas en pantalla (acercar a z13+ para edificios).
 - El volumen del proyecto no oculta el edificio existente bajo su planta.
 - En swiftshader (capturas) el fps es 1–2; en GPU real el mapa corre a 60 fps.
+
+## Iteración 2 (orden, cámara y rendimiento)
+
+- **Vista inicial**: siempre Santiago centro (z13,5, pitch 55). El hash de la URL solo se respeta con `?vista=hash`;
+  `?intro=1` o el botón "✦ Ver Chile desde el espacio" hacen el vuelo desde el espacio.
+- **Cámara del usuario**: nada la mueve solo. Cada módulo tiene escala natural (`ModuloSim.escala`, o la tabla `ESCALAS`
+  de `sim-core.ts`); al cambiar de módulo, si el zoom está fuera de su escala se ajusta al borde más cercano sobre el
+  ancla (selección actual o centro de la vista), y se recuerda la vista de cada módulo por ancla (ida y vuelta A→B→A
+  restaura). Sondear acerca solo hasta z15 (nunca aleja); seleccionar comuna solo encuadra si hace falta y aleja como
+  máximo 1,5 niveles; dibujar y proyectos no mueven la cámara. "↶ volver a mi vista" guarda las últimas 3 vistas
+  previas a cualquier movimiento automático. Prueba: `node scripts/prueba_camara.mjs`.
+- **Interfaz**: izquierda Simulaciones (nombre, estratos y pregunta en una línea) + "Capas de datos" en acordeón
+  cerrado; derecha el resultado (3–4 cifras con chip de confianza, sondaje, lecturas y "ⓘ Método y fuentes"
+  colapsado); abajo la línea de tiempo. Onboarding de 3 pasos que se cierra. Botón "Entrar ↓" cuando el módulo
+  activo implementa `entrar` (durante la inmersión se ocultan los paneles y el mapa deja de repintar).
+- **Scroll**: los paneles ya no se reconstruyen al recargar manifests, cambiar escenario ni al pasar el mouse.
+  Prueba: `node scripts/prueba_scroll.mjs` (espera 65 s).
+- **Rendimiento**: `node scripts/medir_fps.mjs [url] [salida.json] [módulo…]` (GPU real). Ver
+  `capturas/iteracion2/fps_*.json` y `capturas/iteracion2/RESUMEN.md`.

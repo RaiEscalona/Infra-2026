@@ -22,21 +22,27 @@ const protocol = new Protocol();
 maplibregl.addProtocol('pmtiles', protocol.tile);
 
 const params = new URLSearchParams(location.search);
+// Siempre parte en Santiago centro. El hash solo se respeta con ?vista=hash (enlaces compartidos); ?intro=1 vuela desde el espacio.
+const SANTIAGO = { center: [-70.6506, -33.4378] as [number, number], zoom: 13.5, pitch: 55, bearing: -20 };
+const INTRO = params.get('intro') === '1';
+if (params.get('vista') !== 'hash' && location.hash) history.replaceState(null, '', location.pathname + location.search);
 const hasHash = location.hash.length > 3;
 const map = new maplibregl.Map({
   container: 'map',
   style: baseStyle(await ofmTiles()),
-  center: hasHash ? [-70.65, -33.44] : [-72, -30],
-  zoom: hasHash ? 12 : 0.9,
-  pitch: 0,
+  center: INTRO ? [-72, -30] : SANTIAGO.center,
+  zoom: INTRO ? 0.9 : SANTIAGO.zoom,
+  pitch: INTRO ? 0 : SANTIAGO.pitch,
+  bearing: INTRO ? 0 : SANTIAGO.bearing,
   maxPitch: 85,
   hash: true,
   attributionControl: false,
-  canvasContextAttributes: { antialias: true },
+  canvasContextAttributes: { antialias: !params.has('sinaa') },
 } as any);
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
 map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
 (window as any).__visor = { map };
+(window as any).__intro = () => { (map as any)._userMoved = false; introFlight(); };
 
 // ---------------------------------------------------------------- estado
 let bsrc: BuildingSource = OSM_BUILDINGS;
@@ -62,6 +68,8 @@ map.on('load', async () => {
   map.addLayer({ id: 'draw-line', type: 'line', source: 'draw', paint: { 'line-color': '#fff', 'line-width': 1.5, 'line-dasharray': [2, 1.5] } }, 'anchor-overlay');
   map.addLayer({ id: 'draw-pt', type: 'circle', source: 'draw', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 4, 'circle-color': '#a78bfa', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } }, 'anchor-overlay');
   initProjectLayers(map);
+  if (params.has('sinterreno')) { map.setTerrain(null); ($('#chk-terrain') as HTMLInputElement).checked = false; }
+  if (params.has('sinhill')) map.setLayoutProperty('hillshade', 'visibility', 'none');
   initNight(map);
   addBuildings(map, bsrc, colorMode);
   refreshBldUi();
@@ -76,7 +84,8 @@ map.on('load', async () => {
   setInterval(reloadManifests, 60_000); // otros agentes siguen publicando capas
 
   const vista = params.get('vista');
-  if (!hasHash && !params.has('sinvuelo')) introFlight();
+  if (INTRO && !hasHash) introFlight();
+  void hasHash;
   if (vista === 'santiago') jumpSantiago();
   if (params.get('noche') === '1') toggleNight(true);
 });
@@ -84,20 +93,65 @@ map.on('load', async () => {
 function introFlight() {
   // espacio → Chile → ciudad, interrumpible con cualquier interacción
   setTimeout(() => {
+    if (map.getZoom() > 3) map.jumpTo({ center: [-72, -30], zoom: 0.9, pitch: 0, bearing: 0 });
     map.flyTo({ center: [-71.2, -36.5], zoom: 3.6, pitch: 0, bearing: 0, duration: 4200, curve: 1.2, essential: true });
     map.once('moveend', () => {
       if ((map as any)._userMoved) return;
-      setTimeout(() => map.flyTo({ center: [-70.6065, -33.4175], zoom: 15.3, pitch: 64, bearing: -32, duration: 9000, curve: 1.6, essential: true }), 700);
+      setTimeout(() => map.flyTo({ ...SANTIAGO, duration: 9000, curve: 1.6, essential: true }), 700);
     });
   }, 900);
 }
 function jumpSantiago() { map.jumpTo({ center: [-70.6065, -33.4175], zoom: 15.3, pitch: 64, bearing: -32 }); }
 for (const ev of ['mousedown', 'wheel', 'touchstart'] as const) map.getCanvas().addEventListener(ev, () => ((map as any)._userMoved = true), { passive: true });
 
+$('#btn-intro').addEventListener('click', () => (window as any).__intro());
+
+// ---------------------------------------------------------------- onboarding (3 pasos, se puede cerrar)
+const ONB = 'visor.onboarding.ok';
+let onbVisto = false; try { onbVisto = localStorage.getItem(ONB) === '1'; } catch { /* sin storage */ }
+if (onbVisto || params.has('sinvuelo')) $('#info-panel').classList.add('hidden');
+$('#onb-ok').addEventListener('click', () => {
+  try { localStorage.setItem(ONB, '1'); } catch { /* */ }
+  $('#info-panel').classList.add('hidden');
+});
+
+// ---------------------------------------------------------------- cámara: es del usuario
+const PAD = { top: 70, bottom: 90, left: 330, right: 390 };
+/** Si la zona ya se ve completa no se mueve; si no, encuadre suave que nunca acerca y aleja como máximo 1,5 niveles. */
+function encuadrarSiHaceFalta(b: [number, number, number, number]) {
+  const vb = map.getBounds();
+  if (vb.contains([b[0], b[1]]) && vb.contains([b[2], b[3]])) return;
+  const cam = map.cameraForBounds(b, { padding: PAD, bearing: map.getBearing() });
+  if (!cam || cam.zoom == null) return;
+  const z = map.getZoom();
+  if (cam.zoom < z - 1.5) return; // zona muy grande: no se dispara un zoom out automático
+  map.easeTo({ center: cam.center, zoom: Math.min(z, cam.zoom), duration: 900 });
+}
+// Historial de vistas: toda vez que algo que no es el usuario mueve la cámara, se guarda la vista previa (máx. 3).
+const vistas: { center: maplibregl.LngLat; zoom: number; pitch: number; bearing: number }[] = [];
+let restaurando = false;
+map.on('movestart', (e: any) => {
+  if (e.originalEvent || restaurando || !(window as any).__visor?.ready) return;
+  const v = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+  const u = vistas[vistas.length - 1];
+  if (u && Math.abs(u.zoom - v.zoom) < 0.01 && u.center.distanceTo(v.center) < 1) return;
+  vistas.push(v); if (vistas.length > 3) vistas.shift();
+  $('#btn-volver').classList.remove('hidden');
+});
+document.body.insertAdjacentHTML('beforeend', '<button id="btn-volver" class="hidden mono" title="Vuelve a la vista anterior">↶ volver a mi vista</button>');
+$('#btn-volver').addEventListener('click', () => {
+  const v = vistas.pop(); if (!v) return;
+  restaurando = true; map.easeTo({ ...v, duration: 900 }); map.once('moveend', () => (restaurando = false));
+  $('#btn-volver').classList.toggle('hidden', !vistas.length);
+});
+
 // ---------------------------------------------------------------- edificios / terreno
 let overture: BuildingSource | null = null;
 function pickBuildings() {
   if (!overture?.bounds) return;
+  // Bajo z13 los edificios no se ven: no se cambia de fuente (quitar y volver a poner la capa al alejarse y volver
+  // dejaba 0 edificios consultables justo al llegar, p. ej. en la inmersión).
+  if (map.getZoom() < 13) return;
   const c = map.getCenter(), b = overture.bounds;
   const want = c.lng >= b[0] && c.lng <= b[2] && c.lat >= b[1] && c.lat <= b[3] ? overture : OSM_BUILDINGS;
   if (want === bsrc) return;
@@ -159,28 +213,31 @@ async function reloadManifests() {
     changed = true;
     states.set(def.key, { def, added: false, visible: false, opacity: 0.8, sourceId: `d-${def.key.replace(/[^\w]/g, '_')}`, layerIds: [], geom: def.geom });
   }
-  $('#manifest-status').innerHTML = CATS.map((c) => `${c}: ${status[c]}`).join(' · ');
+  const txt = CATS.map((c) => `${c}: ${status[c]}`).join(' · ');
+  if ($('#manifest-status').textContent !== txt) $('#manifest-status').textContent = txt;
   if (changed || !$('#groups').children.length) renderLayerPanel();
   updateObservatorios(map, [...states.values()]);
 }
-$('#reload-manifests').addEventListener('click', reloadManifests);
+$('#reload-manifests').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); reloadManifests(); });
 
 function renderLayerPanel() {
+  // Se reconstruye solo si cambian las capas; conserva grupos abiertos y el scroll del panel.
+  const panel = $('#layers-panel'); const y = panel.scrollTop;
+  const abiertos = new Set([...document.querySelectorAll<HTMLDetailsElement>('#groups details[open]')].map((d) => d.dataset.g));
   const html = DISCIPLINAS.map((d) => {
     const ls = [...states.values()].filter((s) => s.def.disciplina === d.id);
+    if (!ls.length) return '';
+    const activas = ls.filter((s) => s.visible).length;
     const items = ls.map((s) => `
-      <div class="layer" data-key="${esc(s.def.key)}">
-        <label class="row"><input type="checkbox" ${s.visible ? 'checked' : ''}/> <span>${esc(s.def.nombre)}</span><span class="tag">${s.def.cat}</span></label>
-        <div class="meta">${esc(s.def.descripcion ?? s.def.fuente ?? s.def.url.split('/').pop())}</div>
-        <div class="ctl ${s.visible ? '' : 'hidden'}">opacidad <input type="range" min="0" max="1" step="0.05" value="${s.opacity}"/></div>
+      <div class="layer" data-key="${esc(s.def.key)}" title="${esc([s.def.descripcion, s.def.fuente].filter(Boolean).join(' · ') || s.def.url.split('/').pop())}">
+        <label class="row"><input type="checkbox" ${s.visible ? 'checked' : ''}/> <span class="nm">${esc(s.def.nombre)}</span></label>
+        <div class="ctl ${s.visible ? '' : 'hidden'}"><input type="range" min="0" max="1" step="0.05" value="${s.opacity}" aria-label="opacidad"/></div>
         <div class="legend">${s.added && s.visible ? legendHtml(s) : ''}</div>
       </div>`).join('');
-    const empty = d.id === 'participacion'
-      ? '<div class="empty">Simulación de opinión con What If Chile en el modo Proyecto.</div>'
-      : '<div class="empty">Sin capas aún: se leen de data/*/manifest.json.</div>';
-    return `<section class="group"><div class="group-h mono"><span>${d.icon} ${d.nombre}</span><span class="n">${ls.length}</span></div>${items || empty}</section>`;
+    return `<details class="grp" data-g="${d.id}" ${abiertos.has(d.id) ? 'open' : ''}><summary><span>${d.icon} ${d.nombre}</span><span class="n">${activas ? activas + '/' : ''}${ls.length}</span></summary>${items}</details>`;
   }).join('');
-  $('#groups').innerHTML = html;
+  $('#groups').innerHTML = html || '<div class="empty">Sin capas publicadas todavía.</div>';
+  panel.scrollTop = y;
 }
 
 $('#groups').addEventListener('change', async (e) => {
@@ -235,7 +292,8 @@ async function selectComuna(cut: string) {
   const c = comunasIndex.find((x) => x.cut === cut); if (!c) return;
   const data: any = await (await fetch('/fallback/comunas.geojson')).json();
   const f = data.features.find((x: any) => x.properties.cut === cut);
-  map.fitBounds(c.bbox, { padding: { top: 80, bottom: 60, left: 330, right: 390 }, pitch: 45, duration: 3000, maxZoom: 14 });
+  // pedido explícito (buscador): se encuadra la comuna conservando inclinación y rumbo
+  map.fitBounds(c.bbox, { padding: PAD, pitch: map.getPitch(), bearing: map.getBearing(), duration: 1800, maxZoom: 15 });
   map.once('moveend', () => setZone(f, c.nombre, `Comuna · CUT ${cut} · ${c.region}`, cut));
 }
 
@@ -336,18 +394,18 @@ map.on('click', (e: MapMouseEvent) => {
     const cut = c.properties!.cut as string;
     fetch('/fallback/comunas.geojson').then((r) => r.json()).then((d: any) => {
       const f = d.features.find((x: any) => x.properties.cut === cut);
-      setZone(f, c.properties!.nombre, `Comuna · CUT ${cut} · ${c.properties!.region}`, cut);
+      setZone(f, c.properties!.nombre, `Comuna · CUT ${cut} · ${c.properties!.region}`, cut, { encuadrar: true });
     });
   }
 });
 map.on('dblclick', (e) => { if (tool === 'poligono' || drawingFootprint) { e.preventDefault(); finishPolygon(); } });
 
 async function sondearPunto(p: [number, number]) {
-  // los módulos que usan edificios necesitan teselas cargadas: acercar a z15 si el clic fue de lejos
-  if (map.getZoom() < 15) {
-    map.flyTo({ center: p, zoom: 15.2, pitch: Math.max(55, map.getPitch()), duration: 1800 });
+  // la cámara es del usuario: solo se acerca (nunca aleja) a z15 si está cerca; desde lejos se lee lo que haya
+  if (map.getZoom() >= 12 && map.getZoom() < 15) {
+    map.easeTo({ center: p, zoom: 15, duration: 900 });
     await new Promise<void>((r) => map.once('idle', () => r()));
-  }
+  } else if (map.getZoom() < 12) hint('Acércate para más detalle: algunos estratos usan los edificios cercanos', 3500);
   const cut = await cutAt(p);
   const com = comunasIndex.find((c) => c.cut === cut);
   openInfo('SONDAJE', `<div class="note">${p[1].toFixed(5)}, ${p[0].toFixed(5)}${com ? ' · ' + esc(com.nombre) : ''}</div>`);
@@ -356,12 +414,22 @@ async function sondearPunto(p: [number, number]) {
 }
 
 // ---------------------------------------------------------------- zona e indicadores
-async function setZone(f: Zone, titulo: string, sub?: string, cut?: string) {
+const pesos = new Map<string, Promise<number>>();
+function pesoArchivo(url: string): Promise<number> {
+  let p = pesos.get(url);
+  if (!p) { p = fetch(url, { method: 'HEAD' }).then((r) => Number(r.headers.get('content-length') ?? 1e9)).catch(() => 1e9); pesos.set(url, p); }
+  return p;
+}
+async function setZone(f: Zone, titulo: string, sub?: string, cut?: string, opts: { encuadrar?: boolean } = {}) {
   zone = { feature: f, titulo, sub, cut };
   (map.getSource('zone') as GeoJSONSource).setData(f as any);
+  if (opts.encuadrar) encuadrarSiHaceFalta(turf.bbox(f as any));
   openInfo(titulo.toUpperCase(), `<div class="note">${esc(sub ?? '')}</div><div class="note">Calculando indicadores…</div>`);
   // Carga perezosa: capas vectoriales no activas se agregan invisibles para poder agregarlas a la zona.
-  const pend = [...states.values()].filter((s) => !s.added && s.geom !== 'raster').slice(0, 30);
+  // Solo capas livianas (< 3 MB; PMTiles siempre): cargar 290 MB de GeoJSON a la vez hacía caer la pestaña.
+  const cand = [...states.values()].filter((s) => !s.added && s.geom !== 'raster');
+  const livianas = await Promise.all(cand.map(async (s) => (s.def.formato !== 'geojson' || (await pesoArchivo(s.def.url)) < 3e6 ? s : null)));
+  const pend = livianas.filter(Boolean).slice(0, 20) as LayerState[];
   await Promise.allSettled(pend.map((s) => addLayer(map, s, { analysisOnly: true })));
   await new Promise<void>((res) => { if (map.loaded()) setTimeout(res, 50); else map.once('idle', () => res()); setTimeout(res, 6000); });
   if (zone?.feature !== f) return;
@@ -408,16 +476,15 @@ function renderZone() {
   if (b.n) kpis.push(`<div class="kpi"><div class="v">${fmt(b.floorM2 / Math.max(1, area * 1e6), 2)}</div><div class="l">Constructibilidad aprox. (m² const./m² suelo)</div></div>`,
     `<div class="kpi"><div class="v">${fmt((b.footprintM2 / Math.max(1, area * 1e6)) * 100, 0)}<small> %</small></div><div class="l">Ocupación de suelo</div></div>`);
   let html = `<div class="note">${esc(zone.sub ?? '')}</div><div class="kpis">${kpis.join('')}</div>`;
-  if (b.n) html += `<div class="sec">Edificios por altura</div>${columns(b.hist, H_BINS.map((h, i) => (i === H_BINS.length - 1 ? `${h}+` : `${h}`)), ['#2e1065', '#4c1d95', '#7c3aed', '#a78bfa', '#f0abfc', '#fef3c7'])}<div class="note">Fuente: ${esc(bsrc.nombre)} · solo teselas cargadas en pantalla.</div>`;
+  if (b.n) html += `<div class="sec">Edificios por altura</div>${columns(b.hist, H_BINS.map((h, i) => (i === H_BINS.length - 1 ? `${h}+` : `${h}`)), ['#2e1065', '#4c1d95', '#7c3aed', '#a78bfa', '#f0abfc', '#fef3c7'])}`;
+  let capasHtml = '';
   for (const d of DISCIPLINAS) {
-    const g = ls.filter((s) => s.st.def.disciplina === d.id);
+    const g = ls.filter((s) => s.st.def.disciplina === d.id && s.n !== 0);
     if (!g.length) continue;
-    html += `<div class="sec">${d.icon} ${d.nombre}</div><ul class="lst">${layerRows(g)}</ul>`;
-    const counts = g.filter((s) => s.n > 0 && s.valor == null && !s.top);
-    if (counts.length > 1) html += hbars(counts.map((s) => ({ label: s.st.def.nombre, value: s.n })));
+    capasHtml += `<div class="sub-h mono">${d.icon} ${d.nombre}</div><ul class="lst">${layerRows(g)}</ul>`;
   }
-  if (!ls.length) html += `<div class="sec">Capas temáticas</div><div class="note">Aún no hay capas en data/*/manifest.json. Apenas los agentes de datos publiquen, la zona se cruza con todas automáticamente (normativa, movilidad, servicios, riesgos, satélite).</div>`;
-  html += `<div class="sec">Acciones</div><div class="ctlrow"><button class="btn" id="z-proj">Simular un proyecto aquí</button><button class="btn sec2" id="z-geo">Descargar GeoJSON</button></div>`;
+  if (capasHtml) html += `<details class="metodo"><summary>Capas de datos en la zona</summary>${capasHtml}</details>`;
+  html += `<div class="ctlrow" style="margin-top:12px"><button class="btn" id="z-proj">Simular un proyecto aquí</button><button class="btn sec2" id="z-geo">Descargar GeoJSON</button></div>`;
   openInfo(zone.titulo.toUpperCase(), html);
   $('#z-proj').onclick = () => { setTool('proyecto'); placeProject(turf.centroid(f as any).geometry.coordinates as [number, number]); };
   $('#z-geo').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: 'application/geo+json' })); a.download = 'zona.geojson'; a.click(); };
@@ -440,7 +507,6 @@ function placeProject(c: [number, number]) {
   const g = getEscenario(); void fecha;
   proyecto = { footprint: rectAt(c) as any, altura: proyecto?.altura ?? 60, fecha: g.fechaTxt, hora: g.hora };
   (map as any).__projCenter = c;
-  if (map.getZoom() < 15.5) map.flyTo({ center: c, zoom: 16.4, pitch: 60, duration: 2000 });
   map.once('idle', renderProject);
   renderProject();
 }
@@ -498,9 +564,8 @@ function renderProject() {
       <div class="kpi"><div class="v">${b500.n ? fmt(b500.n, 0) : '—'}</div><div class="l">Edificios en 500 m · altura media ${fmt(b500.hMean, 0)} m</div></div>
       <div class="kpi"><div class="v">${b500.hMean ? fmt(proyecto.altura / b500.hMean, 1) + '×' : '—'}</div><div class="l">Contraste de altura vs entorno</div></div>
     </div>
-    ${norma ? `<ul class="lst">${norma}</ul>` : '<div class="note">Normativa en el punto: aparecerá al existir capas de data/urbano (PRC, alturas máximas).</div>'}
-    ${ls500.length ? `<div class="note">Elementos de cada capa en 500 m / 1 km:</div><ul class="lst">${ls500.map((s, i) => `<li><span>${esc(s.st.def.nombre)}</span><b>${s.n < 0 ? 'ráster' : `${fmt(s.n, 0)} / ${fmt(ls1k[i].n, 0)}`}</b></li>`).join('')}</ul>`
-      : '<div class="note">Servicios, transporte, riesgos y población del radio se calculan con las capas de data/* apenas estén publicadas.</div>'}`;
+    ${norma ? `<ul class="lst">${norma}</ul>` : ''}
+    ${ls500.some((s) => s.n > 0) ? `<details class="metodo"><summary>Capas de datos en 500 m / 1 km</summary><ul class="lst">${ls500.map((s, i) => s.n > 0 ? `<li><span>${esc(s.st.def.nombre)}</span><b>${fmt(s.n, 0)} / ${fmt(ls1k[i].n, 0)}</b></li>` : '').join('')}</ul></details>` : ''}`;
   const tail = `</div>
     <div class="sec">❝ Opinión vecinal · What If Chile</div>
     <div class="note">${esc(whatIf.nombre)}${whatIf.disponible ? '' : ' — levanta What If Chile y usa VITE_WHATIF=1 para consultar a los ~1,5M agentes del Censo 2024.'}</div>

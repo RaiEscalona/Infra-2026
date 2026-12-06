@@ -167,10 +167,9 @@ async function cargarVecinos() {
     muestraClave = ''; muestraId = '';
   }
   V.ponerAgentes(agentes, radioKm, sel?.punto);
-  if (encuadrada !== clave(sel)) { encuadrada = clave(sel); V.encuadrar(sel.punto, radioKm); }
+  // la cámara es del usuario: encuadrar solo con el botón «Encuadrar la zona» del panel
   render();
 }
-let encuadrada = '';
 
 // ---------------------------------------------------------------- corridas
 function onEvento(e: Evento) {
@@ -307,7 +306,17 @@ const ESTILO = `<style>
 .asm .err{color:var(--bad);font-size:11.5px}.asm .lst2 div{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;padding:2px 0}
 </style>`;
 
-function render() {
+/** Guarda el scroll del panel y el estado de <details>, ejecuta f y los restaura. */
+function conScroll(box: HTMLElement, f: () => void) {
+  const sc = box.closest('.panel') as HTMLElement | null; const top = sc?.scrollTop ?? 0;
+  const abiertos = [...box.querySelectorAll('details')].map((d) => d.open);
+  f();
+  box.querySelectorAll('details').forEach((d, i) => { if (abiertos[i]) d.open = true; });
+  if (sc) sc.scrollTop = top;
+}
+
+function render() { if (el) conScroll(el, renderCrudo); }
+function renderCrudo() {
   if (!el) return;
   if (!sel) {
     el.innerHTML = `${ESTILO}<div class="note">${esc(asamblea.pregunta)}</div>${estadoHtml()}
@@ -326,9 +335,10 @@ function render() {
       <div><b>${fmt(pp.pct_vivienda_propia, 0)} %</b><small>vivienda propia</small></div><div><b>${fmt(pp.pct_confia_municipalidad, 0)} %</b><small>confía en municipio*</small></div>
       <div><b>${fmt(pp.pct_participa_organizacion, 0)} %</b><small>participa en org.*</small></div></div>
       <div class="ab"><span>pol*</span><div class="bar3"><i style="width:${pp.pct_izquierda}%;background:#f9a8d4"></i><i style="width:${pp.pct_centro}%;background:#c9a9bd"></i><i style="width:${pp.pct_derecha}%;background:#9d174d"></i><i style="width:${pp.pct_no_se_ubica}%;background:#3b2a35"></i></div><span>${fmt(pp.pct_izquierda, 0)}/${fmt(pp.pct_centro, 0)}/${fmt(pp.pct_derecha, 0)}</span></div>
-      <div class="note">izq/centro/der/no se ubica. * imputado de Casen 2024 y CEP 96: no es medición comunal (en Las Condes los agentes votan Kast 48 % vs 78 % real).</div>
+      <div class="note">* imputado de Casen 2024 y CEP 96, no medido por comuna.</div>
       <div class="lst2">${coms.slice(0, 6).map(([c, w]) => `<div><span>${esc(nombreComuna(c))}</span><span class="mono">${fmt((w / tot) * 100, 0)} %</span></div>`).join('')}</div>
       <div class="note">Peso por ${esc(com!.fuente)}.</div>` : ''}
+    <div class="ctl"><button type="button" class="chip" id="asm-encuadrar">Encuadrar la zona</button></div>
     ${sel.tipo !== 'zona' ? `<div class="ctl">Radio <span class="seg2" id="asm-radio">${[1, 1.5, 2].map((r) => `<button data-r="${r}" class="${r === radioKm ? 'on' : ''}">${String(r).replace('.', ',')} km</button>`).join('')}</span></div>` : ''}
     <div class="ctl">Vecinos <input type="range" id="asm-n" min="50" max="${MAX_AGENTES}" step="10" value="${nAgentes}"><b class="mono">${nAgentes}</b></div>
     <div class="sec2">Propuesta A</div>
@@ -337,7 +347,8 @@ function render() {
     ${error ? `<div class="err">${esc(error)}</div>` : ''}
     <div id="asm-vivo"></div>
     ${grabacionesHtml()}
-    <div class="note">Cómo leerlo: es lo que se esperaría de la <b>composición</b> de la población del área (edad, NSE, hogar), una exploración de escenarios, no la opinión local medida. La política de los agentes es imputada y no sigue el patrón comunal real (correlación 0,49 con SERVEL entre comunas); la pobreza sí (0,84). Respuestas simuladas por un modelo de lenguaje (What If Chile), validadas a nivel nacional y por grupos, no por comuna. Los puntos no son domicilios. Las frases son generadas, no citas. Fuentes: INE Censo 2024 · Casen 2024 · CEP N° 96 (abr-may 2026).</div>`;
+    <div class="note">Escenario según la composición de la población, no opinión medida.</div>
+    <details class="metodo"><summary>ⓘ Método y fuentes</summary><div class="note">Barra política: izq/centro/der/no se ubica (en Las Condes los agentes votan Kast 48 % vs 78 % real). Es lo que se esperaría de la <b>composición</b> de la población del área (edad, NSE, hogar), una exploración de escenarios, no la opinión local medida. La política de los agentes es imputada y no sigue el patrón comunal real (correlación 0,49 con SERVEL entre comunas); la pobreza sí (0,84). Respuestas simuladas por un modelo de lenguaje (What If Chile), validadas a nivel nacional y por grupos, no por comuna. Los puntos no son domicilios. Las frases son generadas, no citas. Fuentes: INE Censo 2024 · Casen 2024 · CEP N° 96 (abr-may 2026).</div></details>`;
   renderVivo(); enlazar();
 }
 
@@ -353,7 +364,7 @@ function grabacionesHtml() {
 function renderVivo() {
   const box = el?.querySelector('#asm-vivo') as HTMLElement | null; if (!box) return;
   const hayA = resp[0].size > 0, hayB = resp[1].size > 0;
-  if (!hayA && !corriendo) { box.innerHTML = ''; return; }
+  if (!hayA && !corriendo) { box.innerHTML = ''; (box as any).__html = ''; return; }
   const A = resumir(agentes, resp[0]), B = resumir(agentes, resp[1]);
   const barra = (g: typeof A) => `<div class="bar3"><i style="width:${g.favor * 100}%;background:${V.COLOR.favor}"></i><i style="width:${g.indeciso * 100}%;background:${V.COLOR.indeciso}"></i><i style="width:${g.contra * 100}%;background:${V.COLOR.contra}"></i></div>`;
   let h = `<div class="sec2">${corriendo ? `<span class="pulse">● en vivo</span>` : 'Resultado'} · ${resp[vistaK].size}/${agentes.length} respondieron</div>
@@ -402,7 +413,7 @@ function renderVivo() {
     }
     if (grab && !deGrabacion) h += `<button class="chip" id="asm-save">⤓ Guardar grabación de esta corrida</button>`;
   }
-  box.innerHTML = h;
+  if ((box as any).__html !== h) conScroll(box, () => { box.innerHTML = h; (box as any).__html = h; });
   enlazarVivo();
 }
 
@@ -416,6 +427,7 @@ function enlazar() {
     radioKm = Number(b.dataset.r); area = areaDe(sel, radioKm); com = await comunasDe(sel, area, ctx.data); muestraClave = '';
     limpiarResultados(); prepararSeleccion();
   });
+  const enc = q<HTMLButtonElement>('#asm-encuadrar'); if (enc) enc.onclick = () => { if (sel) V.encuadrar(sel.punto, radioKm); };
   el.querySelectorAll<HTMLElement>('[data-g]').forEach((b) => (b.onclick = () => reproducirGrabacion(b.dataset.g!, Number(b.dataset.v))));
   enlazarVivo();
 }

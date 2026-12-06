@@ -31,34 +31,46 @@
   </header>
 
   <aside id="layers-panel" class="panel">
-    <div class="panel-h mono">CAPAS <button id="reload-manifests" class="ghost" title="Releer manifest.json">↻</button></div>
-    <section class="group">
-      <div class="group-h mono">Edificios 3D</div>
-      <label class="row"><input type="checkbox" id="chk-buildings" checked /> Edificios <span id="bld-source" class="tag"></span></label>
-      <label class="row">Color
-        <select id="bld-color">
-          <option value="real">Realista</option>
-          <option value="altura">Altura</option>
-          <option value="uso">Uso</option>
-          <option value="normativa">Altura real vs permitida</option>
-        </select>
-      </label>
-      <div id="bld-legend" class="legend"></div>
-      <label class="row"><input type="checkbox" id="chk-terrain" checked /> Terreno 3D <input type="range" id="exag" min="1" max="3" step="0.1" value="1.3" /></label>
-      <label class="row"><input type="checkbox" id="chk-comunas" checked /> Límites comunales</label>
-    </section>
-    <div id="groups"></div>
-    <div class="foot mono" id="manifest-status"></div>
+    <div id="sims-slot"></div>
+    <details id="capas-acc" class="acc">
+      <summary class="acc-h mono"><span>Capas de datos</span><button id="reload-manifests" class="ghost" title="Releer manifest.json">↻</button></summary>
+      <div class="acc-body">
+        <div class="sub-h mono">Base</div>
+        <label class="row"><input type="checkbox" id="chk-buildings" checked /> Edificios 3D <span id="bld-source" class="tag"></span></label>
+        <label class="row">Color
+          <select id="bld-color">
+            <option value="real">Realista</option>
+            <option value="altura">Altura</option>
+            <option value="uso">Uso</option>
+            <option value="normativa">Real vs permitida</option>
+          </select>
+        </label>
+        <div id="bld-legend" class="legend"></div>
+        <label class="row"><input type="checkbox" id="chk-terrain" checked /> Terreno 3D <input type="range" id="exag" min="1" max="3" step="0.1" value="1.3" aria-label="exageración" /></label>
+        <label class="row"><input type="checkbox" id="chk-comunas" checked /> Límites comunales</label>
+        <div id="groups"></div>
+        <div class="foot mono" id="manifest-status"></div>
+      </div>
+    </details>
   </aside>
 
-  <aside id="info-panel" class="panel hidden">
-    <div class="panel-h mono"><span id="info-title">ZONA</span><button id="info-close" class="ghost">✕</button></div>
-    <div id="info-body"></div>
+  <aside id="info-panel" class="panel">
+    <div class="panel-h mono"><span id="info-title">EMPEZAR</span><button id="info-close" class="ghost" title="Cerrar">✕</button></div>
+    <div id="info-body">
+      <div id="onboarding">
+        <ol class="steps">
+          <li><b>Elige una simulación</b><span>a la izquierda: cielo, subsuelo, aire, materia, norma…</span></li>
+          <li><b>Haz clic en el mapa</b><span>con Sondear, o en una comuna con Explorar</span></li>
+          <li><b>Lee la columna</b><span>de la roca a las estrellas, y prueba fecha, año y A/B abajo</span></li>
+        </ol>
+        <button class="btn" id="onb-ok">Entendido</button>
+      </div>
+    </div>
   </aside>
 
   <div id="hint" class="mono"></div>
   <footer id="status" class="mono">
-    <span id="coords">—</span><span id="fps">— fps</span><span id="attrib">Imágenes © Esri · Mapa © OpenStreetMap, OpenFreeMap · Terreno AWS Terrain Tiles</span>
+    <span id="coords">—</span><span id="fps">— fps</span><button id="btn-intro" class="linkbtn">✦ Ver Chile desde el espacio</button><span id="attrib">Imágenes © Esri · Mapa © OpenStreetMap, OpenFreeMap · Terreno AWS Terrain Tiles</span>
   </footer>
   <script type="module" src="/src/main.ts"></script>
 </body>

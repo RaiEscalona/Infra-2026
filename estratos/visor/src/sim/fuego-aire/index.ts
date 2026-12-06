@@ -132,19 +132,9 @@ function mostrar(map: MLMap) {
   for (const id of CAPAS_FUEGO) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', f ? 'visible' : 'none');
   for (const id of CAPAS_AIRE) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', a ? 'visible' : 'none');
   st.anim?.set(f, a);
-  // respiración suave del borde (opacidad del halo, ~0.25 Hz; nada parpadea)
-  cancelAnimationFrame(st.raf);
-  if (f) {
-    let last = 0;
-    const loop = (t: number) => {
-      st.raf = requestAnimationFrame(loop);
-      if (t - last < 80) return; last = t;
-      const k = 0.5 + 0.5 * Math.sin(t / 1600);
-      map.setPaintProperty('fa-borde-glow', 'line-opacity', 0.4 + 0.25 * k);
-      map.setPaintProperty('fa-borde-glow', 'line-color', k > 0.5 ? '#f97316' : '#ea580c');
-    };
-    st.raf = requestAnimationFrame(loop);
-  }
+  // Halo del borde estático: la "respiración" repintaba el mapa a 12 Hz y con terreno costaba ~80 ms por cuadro (5 fps).
+  cancelAnimationFrame(st.raf); st.raf = 0;
+  if (f && map.getLayer('fa-borde-glow')) { map.setPaintProperty('fa-borde-glow', 'line-opacity', 0.55); map.setPaintProperty('fa-borde-glow', 'line-color', '#f97316'); }
 }
 
 function rosaSvg(v: Grid['viento'][string]) {

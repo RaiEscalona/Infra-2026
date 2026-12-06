@@ -1,0 +1,29 @@
+ok    activar subsuelo (escala 12–17) dz 0.00 → z16.00, desplazamiento 0 m
+ok    activar cielo-comun (escala 15–18) dz 0.00 → z16.00, desplazamiento 0 m
+ok    activar boveda (escala 6–10) dz -6.00 → z10.00, desplazamiento 0 m
+ok    activar fuego-aire (escala 11–15) dz -1.00 → z15.00, desplazamiento 0 m
+ok    activar barrio (escala 14–17) dz 0.00 → z16.00, desplazamiento 0 m
+ok    activar materia (escala 12–17) dz 0.00 → z16.00, desplazamiento 0 m
+ok    activar normativa (escala 13–17) dz 0.00 → z16.00, desplazamiento 0 m
+ok    activar asamblea (escala 11–15) dz -1.00 → z15.00, desplazamiento 0 m
+ok    ida y vuelta cielo-comun → boveda → cielo-comun restaura la vista 
+ok    año 2040 
+ok    hora 21:00 
+ok    A/B 
+ok    sondear (z16) 
+ok    nunca cambia de ciudad (todos los módulos en secuencia) 0 m del ancla
+ok    seleccionar comuna (clic en Explorar) 
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Execution context was destroyed, most likely because of a navigation.
+    at reset (/home/jeanfb/proyectos/infra-futuro/visor/scripts/prueba_camara.mjs:22:14)
+    at async caso (/home/jeanfb/proyectos/infra-futuro/visor/scripts/prueba_camara.mjs:27:3)
+    at async file:///home/jeanfb/proyectos/infra-futuro/visor/scripts/prueba_camara.mjs:80:1 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v26.12.0
+exit 1
