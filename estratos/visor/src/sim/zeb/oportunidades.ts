@@ -73,7 +73,7 @@ export function evaluar(d: DatosEdificio, cat: Catalogo, v: Variante): Evaluacio
         ['Costo instalado', `${fmtCLP(kwp * fv.costo_kwp.valor)} (programa Casa Solar; mercado 1,0-4,0 M CLP/kWp)`]] });
   }
   const tv = cat.techo_verde;
-  if (tv) {
+  if (tv && (d.ed?.altura_m ?? 99) / 2.6 >= 3.5) {   // plantas en la cubierta: solo edificios de 4 pisos o más
     const fr = v.fraccion ?? FRACCION_DEFECTO, geo = d.geo?.medida === 'verde' ? d.geo : null, plano = d.pendienteTecho <= tv.pendiente_max_grados;
     const area = geo ? Math.round(geo.n * JARDINERA_M2) : Math.floor(fr * d.areaTecho * 0.8 * (JARDINERA_M2 / (2.1 * 1.8))), m = verdeM2(cat);
     out.push({ id: 'verde', titulo: 'Plantas en la cubierta', estado: plano && area > 0 ? 'Estimado' : 'Requiere datos', medidas: ['verde'],

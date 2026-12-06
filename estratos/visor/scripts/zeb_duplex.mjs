@@ -6,5 +6,8 @@ await p.goto(`http://127.0.0.1:5219/src/sim/zeb/demo.html?id=${id}`); await p.wa
 console.log('resumen:', (await p.textContent('#zeb-ficha p.resumen').catch(() => '')).replace(/\s+/g, ' ').trim());
 console.log('no elegidas:', (await p.$$eval('#zeb-ficha .cambio.off h4', (n) => n.map((x) => x.textContent.replace(/\s+/g, ' ').trim()))).join(' | ') || 'ninguna');
 await p.screenshot({ path: `capturas/sim-zeb-${id}-techo.png` });
+console.log('botones cubierta:', (await p.$$eval('[data-cub]', (n) => n.map((x) => x.textContent))).join('/'));
+const box = await p.locator('#zeb-lienzo').boundingBox(); await p.mouse.click(box.x + box.width * 0.62, box.y + box.height * 0.58); await p.waitForTimeout(800);
+console.log('ficha elemento:', (await p.textContent('#zeb-info')).replace(/\s+/g, ' ').trim().slice(0, 400)); await p.screenshot({ path: `capturas/sim-zeb-${id}-elemento.png` });
 await p.click('[data-cub=verde]').catch(() => {}); await p.waitForTimeout(1200); await p.screenshot({ path: `capturas/sim-zeb-${id}-techo-verde.png` });
 console.log('errores:', err); await b.close();

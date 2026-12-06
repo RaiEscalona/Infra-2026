@@ -32,7 +32,8 @@ const CSS = `
 #zeb-leyenda{position:absolute;left:10px;bottom:10px;background:#000b;padding:8px 10px;border-radius:8px;max-width:360px;pointer-events:none}
 #zeb-leyenda .ramp{height:10px;border-radius:4px;margin:4px 0}
 #zeb-leyenda .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
-#zeb-info{position:absolute;right:10px;bottom:10px;width:330px;background:#161b22ee;border:1px solid #30363d;border-radius:8px;padding:10px;display:none}
+#zeb-info .neg{color:#3fb950}#zeb-info .pos{color:#ff7b72}
+#zeb-info{position:absolute;right:10px;bottom:10px;width:340px;background:#161b22ee;border:1px solid #30363d;border-radius:8px;padding:10px;display:none}
 #zeb-ficha{overflow:auto;padding:12px 14px;border-left:1px solid #30363d;background:#0d1117}
 #zeb-ficha h3{font-size:13px;margin:14px 0 6px;color:#8b949e;text-transform:uppercase;letter-spacing:.04em}
 #zeb-ficha .tot{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 10px;align-items:baseline}
@@ -90,7 +91,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   raiz.innerHTML = `
     <header>${opc.oportunidad ? `
       <div style="flex:1;display:flex;align-items:center;gap:10px;min-width:0"><h2>${esc(opc.neteo ? 'Resultado de Optimizar' : opc.oportunidad.datos.ed ? 'Edificio seleccionado' : res.nombre)}</h2></div>
-      <div class="seg" role="group" aria-label="Medida" ${opc.oportunidad.sinGeometria ? 'style="display:none"' : ''}>${(Object.keys(MEDIDA_CORTO) as Medida[]).map((m) => `<button data-med="${m}">${MEDIDA_CORTO[m]}</button>`).join('')}</div>
+      <div class="seg" role="group" aria-label="Medida" ${opc.oportunidad.sinGeometria ? 'style="display:none"' : ''}>${(Object.keys(MEDIDA_CORTO) as Medida[]).filter((m) => m !== 'verde' || (opc.oportunidad!.datos.ed?.altura_m ?? 99) / 2.6 >= 3.5).map((m) => `<button data-med="${m}">${MEDIDA_CORTO[m]}</button>`).join('')}</div>
       <div style="flex:1;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0">${opc.etiqueta ? `<small style="color:#8b949e;text-align:right">${esc(opc.etiqueta)}</small>` : ''}<label class="hora" title="Hora del día en Santiago: mueve el sol y las sombras">☀ <input type="range" id="zeb-hora" min="7" max="20" step="0.25" aria-label="Hora del sol en Santiago"><span id="zeb-hora-t"></span></label><button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button></div>
     </header>` : `
       <h2>${esc(res.nombre)}</h2>${opc.etiqueta ? `<span class="tag" style="background:#f0b429;color:#0d1117;padding:3px 8px;border-radius:8px;font-weight:600">${esc(opc.etiqueta)}</span>` : ''}
@@ -185,9 +186,12 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   let plan: Plan = planificar(res, cat, restr, ctxObra);
   /** Equipos, salas de máquinas, núcleos y parapetos que paneles y plantas deben evitar (no la cubierta misma). */
   function obstaculosTecho() {
-    const techosG = new Set((malla.anclajes?.techos ?? []).map((x) => x.guid));
-    return malla.elementos.filter((em) => !techosG.has(em.guid) && em.tipo !== 'cubierta' && ((em.tipo === 'otro' && /equipo|sala de m|clima|estanque/i.test(porGuid.get(em.guid)?.nombre ?? '')) || /equipo|sala de m|núcleo|parapeto/i.test(porGuid.get(em.guid)?.nombre ?? '')))
-      .map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.8));
+    const T = malla.anclajes?.techos ?? [], techosG = new Set(T.map((x) => x.guid)), cmin = T.length ? Math.min(...T.map((x) => x.cota)) : Infinity;
+    const caja3 = (em: any) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3));
+    // lucarnas y vanos en la cubierta: ventanas, puertas o equipos cuya parte alta llega al nivel del techo
+    const enTecho = malla.elementos.filter((em) => !techosG.has(em.guid) && ['ventana', 'puerta', 'otro'].includes(em.tipo)).map(caja3).filter((b) => b.max.y >= cmin - 0.3).map((b) => b.expandByScalar(0.5));
+    return [...enTecho, ...malla.elementos.filter((em) => !techosG.has(em.guid) && em.tipo !== 'cubierta' && ((em.tipo === 'otro' && /equipo|sala de m|clima|estanque/i.test(porGuid.get(em.guid)?.nombre ?? '')) || /equipo|sala de m|núcleo|parapeto/i.test(porGuid.get(em.guid)?.nombre ?? '')))
+      .map((em) => caja3(em).expandByScalar(0.8))];
   }
   function ponerOportunidad() {
     if (!op) return;
@@ -292,6 +296,14 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   }
   const escAct = () => plan.esc;
   const abiertas = new Set<string>();
+  // pisos sobre el terreno: del mapa (altura / piso a piso) o del IFC (niveles distintos sin fundación ni cubierta, o la altura de la caja / 2,8 m)
+  const pisosEdificio = (() => {
+    const ed = opc.oportunidad?.datos.ed; if (ed?.altura_m) return Math.max(1, Math.round(ed.altura_m / 2.6));
+    const nv = new Set(res.elementos.map((e) => e.piso).filter((x): x is string => !!x && !/fdn|fund|cimient|subterr|s[oó]tano|roof|cubierta|azotea|techo|top/i.test(x))).size;
+    return Math.max(nv, Math.round((malla.caja.max[1] - Math.max(0, malla.caja.min[1])) / 2.8));
+  })();
+  const conPlantas = pisosEdificio >= 4;
+  if (!conPlantas) { if (restr.cubierta === 'verde') restr.cubierta = 'paneles'; if (opc.oportunidad?.variante.techo === 'verde') opc.oportunidad.variante.techo = 'paneles'; }
   function pintar() {
     const e = escAct();
     for (const r of rangos) for (const lado of [0, 1]) {
@@ -409,7 +421,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const pv = plan.pv, vd = plan.verde, fv = cat.fotovoltaica, tv = cat.techo_verde;
     const opcionCub = (id: Restricciones['cubierta'], txt: string) => `<button data-cub="${id}" aria-pressed="${restr.cubierta === id}">${txt}</button>`;
     const cub = `<h3>Cubierta: qué agregar con el ahorro</h3>
-      <div class="seg" role="group" aria-label="Qué agregar en la cubierta">${opcionCub('nada', 'Nada')}${opcionCub('paneles', 'Paneles')}${opcionCub('verde', 'Plantas')}</div>
+      <div class="seg" role="group" aria-label="Qué agregar en la cubierta">${opcionCub('nada', 'Nada')}${opcionCub('paneles', 'Paneles')}${conPlantas ? opcionCub('verde', 'Plantas') : ''}</div>${conPlantas ? '' : `<p class="si"><small>Plantas en la cubierta: solo en edificios de 4 pisos o más (este tiene ${pisosEdificio}).</small></p>`}
       ${restr.cubierta === 'paneles' && pv ? `<ul class="ef"><li><b>${pv.kwp} kWp</b> en ${(pv.kwp * (fv?.m2_por_kwp.valor ?? 5.5)).toFixed(0)} m² · ${fmtCLP(pv.costo)} <small>(${pv.limite === 'presupuesto' ? 'lo limita el ahorro' : pv.limite === 'techo' ? 'lo limita el techo' : 'sin ahorro para pagarlos'})</small></li>
         <li><b>Carbono</b> <span class="pos">+${fmtKg(pv.co2)}</span> al instalar · se netea ${pv.anioNeteo ? `en el año ${pv.anioNeteo}` : 'después de 30 años'} · <span class="${cl(pv.neto30)}">${sg(pv.neto30, fmtKg)} a 30 años</span></li>
         <li><b>Energía</b> ${Math.round(pv.kwh1).toLocaleString('es-CL')} kWh el primer año</li></ul>` : ''}
@@ -463,9 +475,21 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const el = rg.elem;
     if (!el) { info.innerHTML = `<b>Elemento sin cubicar</b><br><small>${esc(rg.guid)}</small>`; info.style.display = 'block'; return; }
     const a = cuentaElemento(el, cat, null), d = cuentaElemento(el, cat, escAct());
-    info.innerHTML = `<b>${esc(el.nombre ?? el.clase)}</b><br><small>${esc(el.clase)} · ${esc(el.piso ?? 'sin piso')} · ${el.volumen_m3.toLocaleString('es-CL')} m³ (${esc(el.fuente_volumen)})</small>
-      <div style="margin:6px 0">${el.partidas.map((p) => { const o = opcionElegida(cat, p.partida, escAct()); return `${esc(cat.partidas[p.partida].nombre)}: ${p.cantidad.toLocaleString('es-CL')} ${esc(cat.partidas[p.partida].unidad)}${p.inferido ? ' <small>(inferido)</small>' : ''}${o.op ? ` → <b>${esc(o.op.nombre)}</b>` : ''}`; }).join('<br>') || '<small>sin partida en el catálogo</small>'}</div>
-      Antes ${fmtKg(a.co2)} · ${fmtCLP(a.costo)}<br>Después ${fmtKg(d.co2)} · ${fmtCLP(d.costo)}${d.nivel ? `<br><span style="color:${NIVEL_COLOR[d.nivel]}">${esc(NIVEL_TXT[d.nivel])}</span>` : ''}`;
+    // partidas del elemento (incluye el acero que lleva dentro el hormigón) con su material antes → después
+    const filas = [...el.partidas.map((p) => ({ k: p.partida, cant: p.cantidad })),
+      ...Object.entries(cat.partidas).filter(([, P]) => P.cantidad_desde && !P.diseno && el.partidas.some((x) => x.partida === P.cantidad_desde!.partida))
+        .map(([k, P]) => ({ k, cant: el.partidas.filter((x) => x.partida === P.cantidad_desde!.partida).reduce((s, x) => s + x.cantidad, 0) * (P.cantidad_desde!.kg_por_m3 ?? P.cantidad_desde!.factor ?? 1) }))];
+    const items = filas.map(({ k, cant }) => { const P = cat.partidas[k], o = opcionElegida(cat, k, escAct())?.op ?? null; return { P, o, cant }; });
+    const cambian = items.filter((x) => x.o), dC = d.co2 - a.co2, dP = d.costo - a.costo;
+    const sgn = (v: number, f: (x: number) => string) => (v ? `${v > 0 ? '+' : '−'}${f(Math.abs(v))}` : 'igual');
+    info.innerHTML = `<b>${esc(el.nombre ?? el.clase)}</b><br><small>${esc(el.piso ?? 'sin piso')} · ${el.volumen_m3.toLocaleString('es-CL', { maximumFractionDigits: 1 })} m³</small>
+      <p style="margin:6px 0">${cambian.length ? `<b>Cambia ${cambian.length === 1 ? 'un material' : `${cambian.length} materiales`}</b>; la forma del elemento no cambia.` : '<b>Sin cambios</b> en este elemento.'}</p>
+      ${cambian.length ? `<ul style="margin:0 0 6px 16px;padding:0">${cambian.map(({ P, o, cant }) => `<li><b>${esc(P.nombre.split(' (')[0].replace(/^(Hormigón premezclado) en .*/, '$1'))}</b> <small>(${cant.toLocaleString('es-CL', { maximumFractionDigits: 1 })} ${esc(P.unidad)})</small><br>→ ${esc(o!.nombre.split(' (')[0])}</li>`).join('')}</ul>` : ''}
+      ${items.length > cambian.length ? `<p style="margin:0 0 6px"><small>Se mantiene: ${items.filter((x) => !x.o).map((x) => esc(x.P.nombre.split(' (')[0].replace(/^(Hormigón premezclado) en .*/, '$1').toLowerCase())).join(', ')}.</small></p>` : ''}
+      <table style="width:100%;border-collapse:collapse;font-size:12px"><tr><td></td><th style="text-align:right">Antes</th><th style="text-align:right">Después</th><th style="text-align:right">Cambio</th></tr>
+        <tr><td>Carbono</td><td style="text-align:right">${fmtKg(a.co2)}</td><td style="text-align:right">${fmtKg(d.co2)}</td><td style="text-align:right" class="${dC < 0 ? 'neg' : dC > 0 ? 'pos' : ''}">${sgn(dC, fmtKg)}</td></tr>
+        <tr><td>Costo</td><td style="text-align:right">${fmtCLP(a.costo)}</td><td style="text-align:right">${fmtCLP(d.costo)}</td><td style="text-align:right" class="${dP < 0 ? 'neg' : dP > 0 ? 'pos' : ''}">${sgn(dP, fmtCLP)}</td></tr></table>
+      ${d.nivel ? `<p style="margin:6px 0 0"><small>Aprueba:</small> <span style="color:${NIVEL_COLOR[d.nivel]}">${esc(NIVEL_TXT[d.nivel])}</span></p>` : ''}`;
     info.style.display = 'block';
   }
 
