@@ -80,7 +80,7 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 
 export interface VisorZeb { cerrar(): void; ponerNivel(n: Nivel): void }
 
-export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void } } = {}): Promise<VisorZeb> {
+export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void } } = {}): Promise<VisorZeb> {
   const THREE = await cargarThree();
   if (!document.getElementById('zeb-css')) { const s = document.createElement('style'); s.id = 'zeb-css'; s.textContent = CSS + CSS_OP; document.head.appendChild(s); }
   document.getElementById('zeb-visor')?.remove();
@@ -174,7 +174,8 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     if (!op) return;
     if (opG) { escenas[1].remove(opG); opG.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); }
     const ventanas = malla.elementos.filter((em) => em.tipo === 'ventana' || em.tipo === 'puerta').map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.35));
-    const obst = malla.elementos.filter((em) => em.tipo === 'otro' || /equipo|sala de m|núcleo|parapeto/i.test(porGuid.get(em.guid)?.nombre ?? '')).map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.8));
+    const techosG = new Set((malla.anclajes?.techos ?? []).map((x) => x.guid));
+    const obst = malla.elementos.filter((em) => !techosG.has(em.guid) && em.tipo !== 'cubierta' && ((em.tipo === 'otro' && /equipo|sala de m|clima|estanque/i.test(porGuid.get(em.guid)?.nombre ?? '')) || /equipo|sala de m|núcleo|parapeto/i.test(porGuid.get(em.guid)?.nombre ?? ''))).map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.8));
     const pr = propuesta(THREE, op.variante, malla.anclajes as any, ventanas, obst); opG = pr.grupo;
     op.datos.geo = op.variante.techo ? { medida: op.variante.techo, n: pr.n, total: pr.total } : undefined; opRes = new Set(pr.resaltar); escenas[1].add(opG);
   }
@@ -309,7 +310,9 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
         ${d.ed ? `<p><small>Edificio <b>${esc(d.ed.id)}</b> · ${esc(d.ed.fuente)} · altura ${d.ed.altura_m != null ? Math.round(d.ed.altura_m) + ' m' : 'sin dato'} (${esc(d.ed.alturaFuente)}, confianza ${d.ed.confianza})</small></p>` : ''}
         ${opc.etiqueta ? `<p><small>${esc(opc.etiqueta)}</small></p>` : ''}
         <p><small>${res.nombre === 'Modelo aproximado del mapa' ? 'Ventanas y equipos de techo <b>supuestos por regla</b> (25 % de vidrio por fachada, un piso cada 2,6 m en vivienda o 3,5 m en oficinas; equipos en ~20 % de la cubierta): paneles y plantas los evitan. ' : ''}Base de comparación: seguir usando y manteniendo el edificio desde hoy. A la izquierda el edificio actual; a la derecha la propuesta, con ${lado ? 'el lado' : 'la cubierta'} intervenido en naranjo.</small></p>
-        ${op!.alCargarIfc ? `<p><label class="zb">Cargar un IFC para este edificio <input id="op-ifc" type="file" accept=".ifc" style="display:none"></label></p>` : ''}
+        ${op!.alCargarIfc ? `<p><label class="zb">${op!.alQuitarIfc ? 'Reemplazar el IFC' : 'Cargar un IFC para este edificio'} <input id="op-ifc" type="file" accept=".ifc" style="display:none"></label>
+          ${op!.alQuitarIfc ? '<button class="zb" id="op-quitar">Quitar IFC (volver al modelo aproximado)</button>' : ''}</p>
+          <p><small>Se guarda solo en este navegador, asociado a este edificio. Para que lo vea el equipo hay que subirlo al repositorio y declararlo en data/zeb/vinculos.json.</small></p>` : ''}
       </details>`;
     const re = () => { ponerOportunidad(); pintar(); };
     const fr = ficha.querySelector<HTMLInputElement>('#op-fr');
@@ -318,7 +321,8 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const sl = ficha.querySelector<HTMLSelectElement>('#op-lado'); if (sl) sl.onchange = () => { v.orient = sl.value; re(); };
     const num = (id: string) => { const x = parseFloat(ficha.querySelector<HTMLInputElement>(id)?.value ?? ''); return Number.isFinite(x) ? x : undefined; };
     for (const id of ['#op-u1', '#op-u2', '#op-sis']) { const el = ficha.querySelector<HTMLInputElement>(id); if (el) el.onchange = () => { d.insumos = { uActual: num('#op-u1'), uPropuesta: num('#op-u2'), sistema: ficha.querySelector<HTMLSelectElement>('#op-sis')!.value as any }; renderFicha(); }; }
-    const fi = ficha.querySelector<HTMLInputElement>('#op-ifc'); if (fi) fi.onchange = () => { const f = fi.files?.[0]; if (f) { cerrar(); op!.alCargarIfc!(f); } };
+    const fi = ficha.querySelector<HTMLInputElement>('#op-ifc'); if (fi) fi.onchange = () => { const f = fi.files?.[0]; if (f) { cerrar(true); op!.alCargarIfc!(f); } };
+    const qi = ficha.querySelector<HTMLButtonElement>('#op-quitar'); if (qi) qi.onclick = () => { cerrar(true); op!.alQuitarIfc!(); };
   }
   const previas = new Map<string, Plan>();
   /** Plan con la medida agregada a la fuerza (aunque alargue la obra o cueste), para mostrar «si la agregas». */
@@ -467,11 +471,12 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     if (m === 'trepadoras') v.fachada = !v.fachada; else v.techo = v.techo === m ? null : m;
     v.medida = v.techo ?? (v.fachada ? 'trepadoras' : m); ponerOportunidad(); pintar(); }));
 
-  function cerrar() {
+  /** reemplazo = true cuando el visor se cierra para reabrirse con otro modelo (no avisa al mapa). */
+  function cerrar(reemplazo = false) {
     if (!vivo) return; vivo = false;
     document.removeEventListener('keydown', teclaGlobal);
     for (const s of escenas) s.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
-    renderer.dispose(); raiz.remove(); opc.alCerrar?.();
+    renderer.dispose(); raiz.remove(); if (!reemplazo) opc.alCerrar?.();
   }
 
   ponerDiseno(); ponerCubierta(); ponerOportunidad(); pintar();

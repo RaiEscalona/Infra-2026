@@ -1,0 +1,22 @@
+import { chromium } from 'playwright-core';
+const IFC = new URL('../../data/zeb/fzk-haus/modelo.ifc', import.meta.url).pathname, P = [-70.645270, -33.450335];
+const b = await chromium.launch({ executablePath: '/usr/bin/chromium-browser', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: 1500, height: 900 } }); const p = await ctx.newPage(); const err = []; p.on('pageerror', (e) => err.push(String(e)));
+const abrir = async () => {
+  await p.goto('http://127.0.0.1:5219/?explorar=1', { waitUntil: 'domcontentloaded' });
+  await p.waitForFunction(() => window.__visor?.map && window.__visor?.elegirEdificio, null, { timeout: 120000 });
+  await p.evaluate((P) => window.__visor.map.jumpTo({ center: P, zoom: 17.2, pitch: 0 }), P); await p.waitForTimeout(9000);
+  await p.evaluate((P) => window.__visor.elegirEdificio(P, null), P); await p.waitForTimeout(1500);
+};
+const etiqueta = async () => (await p.textContent('#zeb-visor header')).replace(/\s+/g, ' ').trim().slice(0, 170);
+const bim = async () => { await p.evaluate(() => window.__visor.abrirBim(null)); await p.waitForSelector('#zeb-visor canvas', { timeout: 120000 }); await p.waitForTimeout(2500); };
+await abrir(); await bim(); console.log('1 inicial:', await etiqueta());
+await p.locator('#zeb-ficha details.op:last-of-type summary').click();
+await p.setInputFiles('#op-ifc', IFC); await p.waitForFunction(() => /IFC cargado por ti/.test(document.querySelector('#zeb-visor header')?.textContent ?? ''), null, { timeout: 120000 }); await p.waitForTimeout(2500);
+console.log('2 tras cargar:', await etiqueta()); console.log('  impacto:', (await p.textContent('#zeb-ficha .kpis')).replace(/\s+/g, ' ').slice(0, 120));
+await p.screenshot({ path: 'capturas/sim-zeb-mapa-ifc-local.png' });
+await p.click('#zeb-cerrar'); await p.waitForTimeout(500); await bim(); console.log('3 reabierto:', await etiqueta());
+await p.click('#zeb-cerrar'); await abrir(); await bim(); console.log('4 tras recargar la página:', await etiqueta());
+await p.locator('#zeb-ficha details.op:last-of-type summary').click(); await p.click('#op-quitar');
+await p.waitForFunction(() => /Modelo aproximado/.test(document.querySelector('#zeb-visor header')?.textContent ?? ''), null, { timeout: 60000 }); console.log('5 tras quitar:', await etiqueta());
+console.log('errores:', err); await b.close();

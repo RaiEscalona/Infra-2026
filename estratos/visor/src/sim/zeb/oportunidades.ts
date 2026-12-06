@@ -193,7 +193,12 @@ function propuestaUna(THREE: any, v: Variante, anclajes: { fachadas: any[]; tech
     else {
       // paneles y plantas alineados al eje del edificio, a ≥ 0,5 m de cada borde y fuera de equipos, núcleos y parapetos
       const b = new THREE.Box3().setFromBufferAttribute(geo.getAttribute('position')), P = tc.poligono as [number, number][], ang = ejePrincipal(P), M = new THREE.Matrix4(), Q = new THREE.Quaternion();
-      const y = tc.pendiente_grados > 5 ? b.max.y : tc.cota, libre = (x: number, z: number) => !ocupado(x, y + 0.3, z);
+      // plano de la cubierta (inclinada o plana) desde su primer triángulo: altura y(x, z) e inclinación de los paneles
+      const S = tc.superficie as number[], A = new THREE.Vector3(S[0], S[1], S[2]), Bv = new THREE.Vector3(S[3], S[4], S[5]), C = new THREE.Vector3(S[6], S[7], S[8]);
+      const nrm = new THREE.Vector3().subVectors(Bv, A).cross(new THREE.Vector3().subVectors(C, A)).normalize(); if (nrm.y < 0) nrm.negate();
+      const inclinado = tc.pendiente_grados > 5 && nrm.y > 0.2, yEn = (x: number, z: number) => (inclinado ? A.y - (nrm.x * (x - A.x) + nrm.z * (z - A.z)) / nrm.y - 0.05 : tc.cota);
+      const y = tc.cota, libre = (x: number, z: number) => !ocupado(x, yEn(x, z) + 0.3, z);
+      const Qplano = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), nrm);
       if (v.medida === 'verde') {
         // jardineras de 0,6 × 2,0 m a lo largo del eje, en hileras cada 1,8 m (pasillo de 1,2 m), con 3 plantas cada una
         const jar = tomar(grillaAlineada(P, ang, 2.1, 1.8, 2.0, 0.6, 0.5, libre), ang);
@@ -209,10 +214,11 @@ function propuestaUna(THREE: any, v: Variante, anclajes: { fachadas: any[]; tech
         continue;
       }
       // módulos de 1,0 × 1,7 m en hileras a lo largo del eje (1,05 m entre módulos, 2,2 m entre hileras para que no se sombreen), inclinados 10°
-      const pos = tomar(grillaAlineada(P, ang, 1.05, 2.2, 1.0, 1.7, 0.5, libre), ang);
+      const pos = tomar(grillaAlineada(P, ang, 1.05, inclinado ? 1.75 : 2.2, 1.0, 1.7, 0.5, libre), ang);
       const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1.0, 0.04, 1.7), mat(0x1b3a7a, { roughness: 0.2, metalness: 0.7 }), Math.max(1, pos.length));
-      Q.setFromEuler(new THREE.Euler(-0.17, -ang, 0, 'YXZ'));
-      pos.forEach(([x, z], i) => { M.compose(new THREE.Vector3(x, y + 0.35, z), Q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, M); });
+      // plana: inclinados 10° al norte en hileras; inclinada: apoyados sobre el agua del techo (siguen su pendiente)
+      if (inclinado) Q.copy(Qplano).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -ang)); else Q.setFromEuler(new THREE.Euler(-0.17, -ang, 0, 'YXZ'));
+      pos.forEach(([x, z], i) => { M.compose(new THREE.Vector3(x, yEn(x, z) + (inclinado ? 0.12 : 0.35), z), Q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, M); });
       im.count = pos.length; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.frustumCulled = false; if (pos.length) g.add(im);
     }
   }

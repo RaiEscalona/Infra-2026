@@ -1,4 +1,5 @@
 // Zero Extra Budget · carga de un edificio precalculado (data/zeb/<id>/) o de un IFC subido, y apertura del visor antes/después.
+import type { MallaIfc } from '../neteo/ifc/malla';
 import { mallaIfc } from '../neteo/ifc/malla';
 import { cantidades, escenarios, type Catalogo, type Resultado } from './calculo';
 import { cubicarEnNavegador } from './cubicar';
@@ -28,6 +29,21 @@ export async function abrirEdificio(data: Data, e: EdificioIdx, aviso: Aviso = (
 }
 
 /** IFC subido en vivo: geometría, cubicación y escenarios en el navegador (versión simple). */
+async function resultadoNavegador(cat: Catalogo, buf: ArrayBuffer, nombre: string, aviso: Aviso): Promise<{ malla: MallaIfc; res: Resultado }> {
+  aviso(`Leyendo ${nombre}…`);
+  const malla = await mallaIfc(buf.slice(0), nombre);
+  aviso('Cubicando materiales…');
+  const { elementos, avisos } = await cubicarEnNavegador(buf.slice(0), malla, cat);
+  const fuentes: Record<string, number> = {}; for (const e of elementos) fuentes[e.fuente_volumen] = (fuentes[e.fuente_volumen] ?? 0) + 1;
+  const res: Resultado = {
+    version: 'zeb-resultado/0.1', id: 'subido', nombre, archivo: nombre, esquema: malla.esquema, catalogo: cat.version, origen_calculo: 'navegador',
+    calidad: { elementos: elementos.length, sin_partida: elementos.filter((e) => !e.partidas.length).length,
+      partidas_inferidas: elementos.reduce((s, e) => s + e.partidas.filter((p) => p.inferido).length, 0), fuente_volumen: fuentes, avisos },
+    cantidades: cantidades(elementos, cat), escenarios: escenarios(elementos, cat), elementos,
+  };
+  aviso(''); return { malla, res };
+}
+
 export async function abrirArchivo(data: Data, f: File, aviso: Aviso = () => {}): Promise<VisorZeb> {
   const cat = await catalogo(data);
   aviso(`Leyendo ${f.name}…`);
@@ -66,6 +82,7 @@ export async function montarSelector(el: HTMLElement, data: Data) {
 // ---------------- Desde el mapa principal: edificio seleccionado → oportunidades → BIM 3D ----------------
 import type { Map as MLMap } from 'maplibre-gl';
 import type { EdificioSel } from '../../edificio_sel';
+import { borrarIfcLocal, guardarIfcLocal, leerIfcLocal } from './ifc_local';
 import { volumetria } from './volumetria';
 import { CSS_OP, carasDe, evaluar, orientaciones, tarjetaHTML, type DatosEdificio, type Variante } from './oportunidades';
 
@@ -91,21 +108,40 @@ export function datosEdificio(ed: EdificioSel, map: MLMap | null): DatosEdificio
 
 /** Abre el visor antes/después del edificio: con IFC vinculado al inmueble, ese modelo; si no, la volumetría «Modelo aproximado del mapa». */
 export async function abrirEnBim(data: Data, ed: EdificioSel, variante: Variante | null, map: MLMap | null, aviso: Aviso = () => {}, alCerrar?: () => void): Promise<VisorZeb> {
-  const cat = await catalogo(data), vin = await vinculoDe(data, ed.id), datos = datosEdificio(ed, map);
+  const cat = await catalogo(data), datos = datosEdificio(ed, map);
+  const v: Variante = variante ?? { medida: 'paneles' };
+  const reabrir = (nv: Variante) => abrirEnBim(data, ed, nv, map, aviso, alCerrar).catch((e) => aviso(`No se pudo abrir el visor: ${e?.message ?? e}`));
+  // cargar un IFC para este edificio: se guarda en este navegador con el ID del edificio y se reabre el mismo visor sobre él
+  const alCargarIfc = async (f: File) => {
+    try { aviso(`Guardando ${f.name} para el edificio ${ed.id}…`); await guardarIfcLocal(ed.id, f); }
+    catch (e: any) { aviso(`No se pudo guardar en el navegador (${e?.message ?? e}); se abre solo en esta sesión`); }
+    reabrir(v);
+  };
+  const conTecho = (malla: MallaIfc, fuente: string) => {
+    const techos = malla.anclajes?.techos ?? []; datos.areaTecho = techos.reduce((s, t) => s + t.area_m2, 0) || datos.areaTecho;
+    datos.areaTechoFuente = techos.length ? fuente : datos.areaTechoFuente; datos.pendienteTecho = Math.max(0, ...techos.map((t) => t.pendiente_grados));
+  };
+  const local = await leerIfcLocal(ed.id);
+  if (local) {
+    const { malla, res } = await resultadoNavegador(cat, local.buf, local.nombre, aviso); conTecho(malla, 'caras superiores de la cubierta del IFC cargado');
+    res.nombre = local.nombre;
+    const etiqueta = `IFC cargado por ti · ${local.nombre} · guardado en este navegador el ${new Date(local.fecha).toLocaleDateString('es-CL')}`;
+    return abrirVisor(malla, res, cat, { etiqueta, alCerrar, oportunidad: { variante: v, datos, alCargarIfc,
+      alQuitarIfc: async () => { await borrarIfcLocal(ed.id); reabrir(v); } } });
+  }
+  const vin = await vinculoDe(data, ed.id);
   if (vin) {
     aviso(`Cargando el IFC vinculado (${vin.e.nombre})…`);
     const [res, buf] = await Promise.all([fetch(data(vin.e.resultado)).then((r) => r.json() as Promise<Resultado>), fetch(data(vin.e.ifc)).then((r) => r.arrayBuffer())]);
     const malla = await mallaIfc(buf, vin.e.id + '.ifc'); res.origen_calculo = 'python'; aviso('');
-    const techos = malla.anclajes?.techos ?? []; datos.areaTecho = techos.reduce((s, t) => s + t.area_m2, 0) || datos.areaTecho;
-    datos.areaTechoFuente = techos.length ? 'caras superiores de la cubierta del IFC' : datos.areaTechoFuente; datos.pendienteTecho = Math.max(0, ...techos.map((t) => t.pendiente_grados));
+    conTecho(malla, 'caras superiores de la cubierta del IFC');
     const etiqueta = `IFC vinculado al edificio ${ed.id}${vin.v.tipo === 'bloque_tipo' ? ' (bloque tipo, correspondencia declarada)' : ''}`;
-    return abrirVisor(malla, res, cat, { etiqueta, alCerrar, ...(variante ? { oportunidad: { variante, datos } } : {}) });
+    return abrirVisor(malla, res, cat, { etiqueta, alCerrar, ...(variante ? { oportunidad: { variante: v, datos, alCargarIfc } } : {}) });
   }
   aviso('Armando el modelo aproximado del mapa…');
   const { malla, res } = await volumetria(ed); aviso('');
   const etiqueta = `Modelo aproximado del mapa · altura ${ed.altura_m == null ? 'supuesta (9 m)' : ed.alturaEstimada ? 'estimada' : 'medida'} · cubierta plana estimada`;
-  return abrirVisor(malla, res, cat, { etiqueta, alCerrar, oportunidad: { variante: variante ?? { medida: 'paneles' }, datos,
-    alCargarIfc: (f) => abrirArchivo(data, f, aviso).catch((e) => aviso(`No se pudo abrir el IFC: ${e?.message ?? e}`)) } });
+  return abrirVisor(malla, res, cat, { etiqueta, alCerrar, oportunidad: { variante: v, datos, alCargarIfc } });
 }
 
 /** Panel «Probar oportunidades»: las cuatro oportunidades del edificio, con su estado y el paso a «Ver en BIM 3D». */
