@@ -187,11 +187,11 @@ async function correr(el: HTMLElement, ctx: Pick<Contexto, 'data'>, sel: Selecci
       if (sf !== elegido && C?.sol === elegido) { elegirPlan(sf); resumen(el); log(`plan final con z_f binaria: ${sf.estado}${gapTxt(sf.gap)}`); }
       else log('plan final con z_f binaria: sin cambios');
     }).catch(err => log('plan final: ' + esc(String(err))));
-    // §A2: 5.000 UTM como contrafactual con evaluación ex ante, en segundo plano.
+    // §A2: umbral sin evaluación ex ante (umbral_rs_utm, 2.500 UTM por defecto) como contrafactual con evaluación ex ante, en segundo plano.
     if (elegido && m.proyectos.length) enCola(() => contrafactualRS(C!.entrada, motorWorker, fr, elegido)).then(rs => {
       const o = el.querySelector<HTMLElement>('#s50-rs'); if (!o) return;
-      o.innerHTML = !rs.resultados.length ? '' : `<b>5.000 UTM</b>: ${rs.mejor ? `si ${rs.mejor.proyectos.map(esc).join(' + ')} pasa${rs.mejor.proyectos.length > 1 ? 'n' : ''} por evaluación ex ante, el plan gana sombra ${fmt(rs.mejor.delta_adapt, 0)} y energía $${fmt(rs.mejor.delta_mitig)} M/año, con ~${rs.mejor.demora_meses} meses de atraso` : 'pasar por evaluación ex ante no mejora el plan'}${rs.aviso ? ' · ' + esc(rs.aviso) : ''}`;
-    }).catch(err => log('5.000 UTM: ' + esc(String(err))));
+      o.innerHTML = !rs.resultados.length ? '' : `<b>${m.p.umbral_rs_utm.toLocaleString('es-CL')} UTM</b>: ${rs.mejor ? `si ${rs.mejor.proyectos.map(esc).join(' + ')} pasa${rs.mejor.proyectos.length > 1 ? 'n' : ''} por evaluación ex ante, el plan gana sombra ${fmt(rs.mejor.delta_adapt, 0)} y energía $${fmt(rs.mejor.delta_mitig)} M/año, con ~${rs.mejor.demora_meses} meses de atraso` : 'pasar por evaluación ex ante no mejora el plan'}${rs.aviso ? ' · ' + esc(rs.aviso) : ''}`;
+    }).catch(err => log(`${m.p.umbral_rs_utm.toLocaleString('es-CL')} UTM: ` + esc(String(err))));
   } catch (err) {
     log(`<b style="color:#ff6b6b">error</b>: ${esc(String((err as Error).message ?? err))}`);
   }
@@ -209,7 +209,7 @@ function resumen(el: HTMLElement) {
     <div><b>${esc(p.plan_id)}</b> · ${esc(p.run_id)}</div>
     <div>${p.acciones.length} cambios: ${Object.entries(porMed).map(([k, n]) => `${n} ${esc(k)}`).join(', ')}</div>
     <table class="s50-t"><tr><th>pedazo</th><th>ADAPT</th><th>MITIG M$/año</th><th>CAPEX M$</th><th>res. ruido</th></tr>${filas}</table>
-    ${s.utm.length ? `<div>5.000 UTM: ${s.utm.map(u => `${u.cut}/${esc(u.familia)} $${fmt(u.capex_mclp, 0)} M${u.tope_mclp ? ` de $${fmt(u.tope_mclp, 0)} M (tope sin RS)` : ' con evaluación ex ante'}`).join('; ')}</div>` : ''}
+    ${s.utm.length ? `<div>${(C.modelo?.p.umbral_rs_utm ?? 2500).toLocaleString('es-CL')} UTM: ${s.utm.map(u => `${u.cut}/${esc(u.familia)} $${fmt(u.capex_mclp, 0)} M${u.tope_mclp ? ` de $${fmt(u.tope_mclp, 0)} M (tope sin RS)` : ' con evaluación ex ante'}`).join('; ')}</div>` : ''}
     ${s.activas.length ? `<div>restricciones activas: ${s.activas.map(esc).join('; ')}</div>` : ''}
     <label>año <input type="range" id="s50-anio" min="${r.min}" max="${r.max}" step="1" value="${C.anio}"><output id="s50-anio-o">${C.anio}</output></label>
     <div style="font-size:11px;opacity:.7">marcas: ${r.marcas.join(', ')} · A/B global: A = base, B = el plan</div>
@@ -255,7 +255,8 @@ function resumen(el: HTMLElement) {
       const fj = await (await fetch(dataG('sim/sector2050/web/fondos.json'))).json();
       const r = await enCola(() => valorFondos(C!.entrada, motorWorker, C!.frente!, { adapt: s.adapt, mitig: s.mitig }, fj.fondos as FondoDef[], undefined, s));
       const o2 = el.querySelector<HTMLElement>('#s50-fondos-o') ?? o;   // el panel pudo redibujarse mientras resolvía
-      o2.innerHTML = r.fondos.map(f => `<div><b>${esc(f.id)}</b> (p = ${f.p}, S): si gana, sombra ${f.delta_adapt >= 0 ? '+' : ''}${fmt(f.delta_adapt, 0)} y energía ${f.delta_mitig >= 0 ? '+' : ''}$${fmt(f.delta_mitig)} M/año con ${f.si_gana.acciones_fondo} acciones financiadas; <b>postular vale ${fmt(f.esperado_adapt, 0)} h·m de sombra esperadas</b></div>`).join('') + `<div style="opacity:.7">Respaldo del §8.5: cada fondo como llave determinista con monto (tope) y demora; el plan propio no depende de ningún fondo. Probabilidades sin datos (S).</div>`;
+      o2.innerHTML = r.no_disponibles.map(f => `<div><b>${esc(f.id)}</b>: no disponible. ${esc(f.motivo)}</div>`).join('') + r.fondos.map(f => `<div><b>${esc(f.id)}</b> (p = ${f.p}): si gana, sombra ${f.delta_adapt >= 0 ? '+' : ''}${fmt(f.delta_adapt, 0)} y energía ${f.delta_mitig >= 0 ? '+' : ''}$${fmt(f.delta_mitig)} M/año con ${f.si_gana.acciones_fondo} acciones financiadas; <b>postular vale ${fmt(f.esperado_adapt, 0)} h·m de sombra esperadas</b></div>`).join('') + `<div style="opacity:.7">Respaldo del §8.5: cada fondo como llave determinista con monto (tope) y demora; el plan propio no depende de ningún fondo. Probabilidades S salvo Espacios Públicos (B, dato nacional).</div>`;
+      for (const f of r.no_disponibles) log(`fondo ${esc(f.id)} no disponible: ${esc(f.motivo)}`);
     } catch (err) { o.textContent = 'error: ' + String((err as Error).message ?? err); }
   };
   $('s50-obs-b').onclick = async () => {
@@ -284,8 +285,8 @@ const modulo: ModuloSim = {
   pregunta: '¿Qué conviene hacer en este pedazo de ciudad con la plata de cada comuna, qué lo impide y cómo se ve el plan año a año?',
   estratos: ['ciudad', 'luz', 'gente', 'norma'],
   ciencia: {
-    metodo: 'MILP exacto (cobertura máxima de sombra, ruido en energía, presupuesto y mantención por comuna y tramo, regla de 5.000 UTM, metas elásticas lexicográficas) y frente ε AUGMECON2; highs-js en Worker.',
-    refs: ['Church y ReVelle 1974 (cobertura máxima)', 'Mavrotas y Florios 2013 (AUGMECON2)', 'Wierzbicki 1980 (punto de referencia)', 'MDSF, Precios Sociales 2026', 'NIP 2026 (exención 5.000 UTM)'],
+    metodo: 'MILP exacto (cobertura máxima de sombra, ruido en energía, presupuesto y mantención por comuna y tramo, tope sin evaluación ex ante de 2.500 UTM (PMU), metas elásticas lexicográficas) y frente ε AUGMECON2; highs-js en Worker.',
+    refs: ['Church y ReVelle 1974 (cobertura máxima)', 'Mavrotas y Florios 2013 (AUGMECON2)', 'Wierzbicki 1980 (punto de referencia)', 'MDSF, Precios Sociales 2026', 'NIP 2026 (exención 5.000 UTM)', 'Ley de Presupuestos 2026, glosa 05 PMU (2.500 UTM)', 'GORE RM Res. 694/2026 (FRIL solo rural)', 'SINIM 2023-2025 (IADM22, ITER008)'],
   },
   orden: 50,
   escala: { zoomMin: 15, zoomMax: 19 },
