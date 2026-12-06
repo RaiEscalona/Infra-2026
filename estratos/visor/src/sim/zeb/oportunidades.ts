@@ -5,7 +5,7 @@
 import type { Catalogo } from './calculo';
 import { fmtCLP, fmtKg } from './calculo';
 import type { EdificioSel } from '../../edificio_sel';
-import { ORIENT_TXT, azimut, orientDe } from './volumetria';
+import { ORIENT_TXT, azimut, orientDe, ejePrincipal, grillaAlineada } from './volumetria';
 
 export type Medida = 'trepadoras' | 'paneles' | 'verde';
 export const MEDIDA_TXT: Record<Medida, string> = { trepadoras: 'Fachada con trepadoras', paneles: 'Paneles solares', verde: 'Plantas en la cubierta' };
@@ -114,23 +114,25 @@ export function propuesta(THREE: any, v: Variante, anclajes: { fachadas: any[]; 
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(tc.superficie, 3)); geo.computeVertexNormals();
     if ((v.medida as string) === 'aislacion') { const me = new THREE.Mesh(geo, mat(0xe8d27a, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); me.position.y += 0.12; g.add(me); }
     else {
-      const b = new THREE.Box3().setFromBufferAttribute(geo.getAttribute('position')), ejeX = b.max.x - b.min.x >= b.max.z - b.min.z, M = new THREE.Matrix4(), Q = new THREE.Quaternion();
-      const pos: [number, number][] = []; const dentro = (x: number, z: number) => { let ins = false; const P = tc.poligono as [number, number][];
-        for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < ((P[j][0] - P[i][0]) * (z - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) ins = !ins; return ins; };
-      for (let a = (ejeX ? b.min.x : b.min.z) + 1; a < (ejeX ? b.max.x : b.max.z) - 1; a += 1.1) for (let c = (ejeX ? b.min.z : b.min.x) + 1; c < (ejeX ? b.max.z : b.max.x) - 1; c += 2.2) {
-        const [x, z] = ejeX ? [a, c] : [c, a]; if ((tc.pendiente_grados > 5 || dentro(x, z)) && !ocupado(x, b.max.y + 0.3, z)) pos.push([x, z]); }
+      // paneles y plantas alineados al eje del edificio, a ≥ 0,5 m de cada borde y fuera de equipos, núcleos y parapetos
+      const b = new THREE.Box3().setFromBufferAttribute(geo.getAttribute('position')), P = tc.poligono as [number, number][], ang = ejePrincipal(P), M = new THREE.Matrix4(), Q = new THREE.Quaternion();
+      const y = tc.pendiente_grados > 5 ? b.max.y : tc.cota, libre = (x: number, z: number) => !ocupado(x, y + 0.3, z);
       if (v.medida === 'verde') {
-        const cel: [number, number][] = []; for (let x = b.min.x + 0.6; x < b.max.x - 0.6; x += 0.9) for (let z = b.min.z + 0.6; z < b.max.z - 0.6; z += 0.9) if ((tc.pendiente_grados > 5 || dentro(x, z)) && !ocupado(x, b.max.y + 0.3, z)) cel.push([x, z]);
-        const pl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.34, 0), mat(0xffffff, { flatShading: true }), Math.max(1, cel.length)), suelo = new THREE.Mesh(geo, mat(0x5a4632, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
-        const tonos = [0x5f8f3e, 0x7ba34a, 0x3f6e3a, 0x9bb55a, 0xb9a24a].map((x) => new THREE.Color(x));
-        cel.forEach(([x, z], i) => { const r = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1; M.compose(new THREE.Vector3(x + (r - 0.5) * 0.3, b.max.y + 0.2, z), Q.identity(), new THREE.Vector3(1.1, 0.6 + r, 1.1)); pl.setMatrixAt(i, M); pl.setColorAt(i, tonos[Math.floor(r * 5)]); });
-        pl.count = cel.length; pl.instanceMatrix.needsUpdate = true; if (pl.instanceColor) pl.instanceColor.needsUpdate = true; pl.computeBoundingSphere(); pl.frustumCulled = false; suelo.position.y += 0.06; g.add(suelo); if (cel.length) g.add(pl);
+        const cel = grillaAlineada(P, ang, 0.9, 0.9, 0.8, 0.8, 0.5, libre);
+        const pl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.34, 0), mat(0xffffff, { flatShading: true }), Math.max(1, cel.length)), suelo = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.08, 0.9), mat(0x5a4632), Math.max(1, cel.length));
+        const tonos = [0x5f8f3e, 0x7ba34a, 0x3f6e3a, 0x9bb55a, 0xb9a24a].map((x) => new THREE.Color(x)); Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -ang);
+        cel.forEach(([x, z], i) => { const r = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1;
+          M.compose(new THREE.Vector3(x, y + 0.05, z), Q, new THREE.Vector3(1, 1, 1)); suelo.setMatrixAt(i, M);
+          M.compose(new THREE.Vector3(x, y + 0.22, z), Q, new THREE.Vector3(1.1, 0.6 + r, 1.1)); pl.setMatrixAt(i, M); pl.setColorAt(i, tonos[Math.floor(r * 5)]); });
+        for (const im of [pl, suelo]) { im.count = cel.length; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.computeBoundingSphere(); im.frustumCulled = false; if (cel.length) g.add(im); }
         continue;
       }
-      const usa = pos.filter((_, i) => i % 2 === 0), im = new THREE.InstancedMesh(new THREE.BoxGeometry(1.0, 0.04, 1.7), mat(0x1b3a7a, { roughness: 0.2, metalness: 0.7 }), Math.max(1, usa.length));
-      Q.setFromEuler(new THREE.Euler(ejeX ? -0.17 : 0, ejeX ? 0 : Math.PI / 2, ejeX ? 0 : 0.17));
-      usa.forEach(([x, z], i) => { M.compose(new THREE.Vector3(x, b.max.y + 0.35, z), Q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, M); });
-      im.count = usa.length; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.frustumCulled = false; if (usa.length) g.add(im);
+      // módulos de 1,0 × 1,7 m en hileras a lo largo del eje (1,05 m entre módulos, 2,2 m entre hileras para que no se sombreen), inclinados 10°
+      const pos = grillaAlineada(P, ang, 1.05, 2.2, 1.0, 1.7, 0.5, libre);
+      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1.0, 0.04, 1.7), mat(0x1b3a7a, { roughness: 0.2, metalness: 0.7 }), Math.max(1, pos.length));
+      Q.setFromEuler(new THREE.Euler(-0.17, -ang, 0, 'YXZ'));
+      pos.forEach(([x, z], i) => { M.compose(new THREE.Vector3(x, y + 0.35, z), Q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, M); });
+      im.count = pos.length; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.frustumCulled = false; if (pos.length) g.add(im);
     }
   }
   return { grupo: g, resaltar: res };

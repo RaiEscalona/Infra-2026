@@ -12,6 +12,41 @@ export const ORIENT_TXT: Record<string, string> = { N: 'norte', NE: 'nororiente'
 export const azimut = (nx: number, nz: number) => ((Math.atan2(nx, -nz) * 180) / Math.PI + 360) % 360;
 export const orientDe = (az: number) => ORIENT[Math.round(az / 45) % 8];
 
+/** Ángulo (rad) del lado más largo del polígono en el plano x-z: el eje con que se alinean equipos, paneles y plantas. */
+export function ejePrincipal(P: [number, number][]): number {
+  let best = 0, ang = 0;
+  for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > best) { best = L; ang = Math.atan2(b[1] - a[1], b[0] - a[0]); } }
+  return ang;
+}
+export function dentroPoli(P: [number, number][], x: number, z: number): boolean {
+  let ins = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < ((P[j][0] - P[i][0]) * (z - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) ins = !ins;
+  return ins;
+}
+export function distBorde(P: [number, number][], x: number, z: number): number {
+  let m = Infinity;
+  for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(a[0] + t * dx - x, a[1] + t * dz - z)); }
+  return m;
+}
+/** Un rectángulo (centro, ancho a lo largo del eje, fondo perpendicular, ángulo) cabe en el polígono con un margen libre a cada borde. */
+export function rectCabe(P: [number, number][], cx: number, cz: number, ancho: number, fondo: number, ang: number, margen: number): boolean {
+  const c = Math.cos(ang), s = Math.sin(ang);
+  for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) {
+    const x = cx + (u * ancho / 2) * c - (v * fondo / 2) * s, z = cz + (u * ancho / 2) * s + (v * fondo / 2) * c;
+    if (!dentroPoli(P, x, z) || distBorde(P, x, z) < margen) return false;
+  }
+  return true;
+}
+/** Centros de una grilla alineada al eje, con paso (du, dv), cuyos rectángulos caben con margen; opcionalmente fuera de zonas ocupadas. */
+export function grillaAlineada(P: [number, number][], ang: number, du: number, dv: number, ancho: number, fondo: number, margen: number, libre: (x: number, z: number) => boolean = () => true): [number, number][] {
+  const c = Math.cos(ang), s = Math.sin(ang), U = P.map(([x, z]) => x * c + z * s), V = P.map(([x, z]) => -x * s + z * c), out: [number, number][] = [];
+  for (let u = Math.min(...U) + du / 2; u < Math.max(...U); u += du) for (let v = Math.min(...V) + dv / 2; v < Math.max(...V); v += dv) {
+    const x = u * c - v * s, z = u * s + v * c; if (rectCabe(P, x, z, ancho, fondo, ang, margen) && libre(x, z)) out.push([x, z]);
+  }
+  return out;
+}
+
 export interface Lado { i: number; guid: string; orient: string; azimut: number; largo: number; alto: number; area: number }
 
 /** Huella (lon/lat) → anillo en metros, marco del visor (x este, z −norte), centrado en la caja y en sentido antihorario visto desde arriba. */
@@ -68,16 +103,24 @@ export async function volumetria(ed: EdificioSel): Promise<{ malla: MallaIfc; re
   });
   // (2) Equipos de techo SUPUESTOS: en edificios de 9 m o más, 1 a 3 bloques (clima, estanques, salas de máquinas) que ocupan ~20 % de la cubierta.
   if (h >= 9) {
-    const n = ed.area_m2 > 400 ? 3 : ed.area_m2 > 150 ? 2 : 1, lado = Math.max(1.5, Math.min(6, Math.sqrt((ed.area_m2 * 0.2) / n)));
-    for (let k = 0; k < n; k++) {
-      const v = pts[Math.floor((k * pts.length) / n)], cx = v[0] * 0.35, cz = v[1] * 0.35, e = lado / 2, y0 = h, y1 = h + 1.4;
-      const c = [[cx - e, cz - e], [cx + e, cz - e], [cx + e, cz + e], [cx - e, cz + e]], tri: number[] = [];
-      for (let q = 0; q < 4; q++) { const p0 = c[q], p1 = c[(q + 1) % 4]; tri.push(p0[0], y0, p0[1], p1[0], y0, p1[1], p1[0], y1, p1[1], p0[0], y0, p0[1], p1[0], y1, p1[1], p0[0], y1, p0[1]); }
-      tri.push(c[0][0], y1, c[0][1], c[1][0], y1, c[1][1], c[2][0], y1, c[2][1], c[0][0], y1, c[0][1], c[2][0], y1, c[2][1], c[3][0], y1, c[3][1]);
+    // centros candidatos de una grilla alineada al edificio, ordenados por lejanía al borde; cada bloque cabe con 0,5 m de margen y no se topa con otro
+    const ang = ejePrincipal(pts), c = Math.cos(ang), s = Math.sin(ang), n = ed.area_m2 > 400 ? 3 : ed.area_m2 > 150 ? 2 : 1;
+    let lado = Math.max(1.5, Math.min(6, Math.sqrt((ed.area_m2 * 0.2) / n)));
+    let puestos: [number, number][] = [];
+    for (let intento = 0; intento < 4 && !puestos.length; intento++, lado *= 0.75) {
+      const cand = grillaAlineada(pts, ang, 1, 1, lado, lado, 0.5).sort((p, q) => distBorde(pts, q[0], q[1]) - distBorde(pts, p[0], p[1]));
+      for (const p of cand) { if (puestos.length >= n) break; if (puestos.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > lado * 1.5 + 1)) puestos.push(p); }
+    }
+    lado /= 0.75;
+    puestos.forEach(([cx, cz], k) => {
+      const e = lado / 2, y0 = h, y1 = h + 1.4;
+      const cc = [[-e, -e], [e, -e], [e, e], [-e, e]].map(([u, v]) => [cx + u * c - v * s, cz + u * s + v * c]), tri: number[] = [];
+      for (let q = 0; q < 4; q++) { const p0 = cc[q], p1 = cc[(q + 1) % 4]; tri.push(p0[0], y0, p0[1], p1[0], y0, p1[1], p1[0], y1, p1[1], p0[0], y0, p0[1], p1[0], y1, p1[1], p0[0], y1, p0[1]); }
+      tri.push(cc[0][0], y1, cc[0][1], cc[1][0], y1, cc[1][1], cc[2][0], y1, cc[2][1], cc[0][0], y1, cc[0][1], cc[2][0], y1, cc[2][1], cc[3][0], y1, cc[3][1]);
       const guid = `${ed.id}#equipo${k + 1}`, li = lote(guid, 'otro', [0.55, 0.56, 0.6, 1], tri);
       elementos.push({ expressId: 3000 + k, guid, ifcTipo: 'IFCBUILDINGELEMENTPROXY', tipo: 'otro', partes: [{ lote: li, inicio: 0, cuenta: tri.length / 3 }] });
       els.push({ guid, clase: 'IFCBUILDINGELEMENTPROXY', nombre: 'Equipos de clima y salas de máquinas (supuesto)', piso: 'Cubierta', volumen_m3: lado * lado * 1.4, fuente_volumen: 'regla: ~20 % de la cubierta en edificios de 9 m o más (supuesto)', partidas: [] });
-    }
+    });
   }
   const tris = THREE.ShapeUtils.triangulateShape(pts.map(([x, z]: [number, number]) => new THREE.Vector2(x, z)), []) as number[][];
   const techo: number[] = [], sup: number[] = [];
