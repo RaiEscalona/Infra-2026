@@ -1,0 +1,3596 @@
+{
+"version": "zeb-normativa-local/0.1",
+"generado": "2026-12-06",
+"fuentes": "Ley Chile vía Croma; datasets Z08 (env_regulations_cl), Z06 (thermal_zones_cl) e incentivos_edificios_cl del equipo",
+"zonas_termicas": {
+"arica": [
+{
+"zona": "A",
+"altitud": "< 1.100",
+"meridiano": "-"
+},
+{
+"zona": "B",
+"altitud": "1.100 ≤ altitud < 3.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"camarones": [
+{
+"zona": "A",
+"altitud": "< 1.100",
+"meridiano": "-"
+},
+{
+"zona": "B",
+"altitud": "1.100 ≤ altitud < 3.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"putre": [
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"general lagos": [
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"iquique": [
+{
+"zona": "A",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"camina": [
+{
+"zona": "B",
+"altitud": "1.100 ≤ altitud < 3.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"colchane": [
+{
+"zona": "H",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"huara": [
+{
+"zona": "A",
+"altitud": "< 1.100",
+"meridiano": "-"
+},
+{
+"zona": "B",
+"altitud": "1.100 ≤ altitud < 3.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"pica": [
+{
+"zona": "B",
+"altitud": "< 3.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"pozo almonte": [
+{
+"zona": "B",
+"altitud": "< 3.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"alto hospicio": [
+{
+"zona": "A",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"antofagasta": [
+{
+"zona": "A",
+"altitud": "-",
+"meridiano": "≥ 70°"
+},
+{
+"zona": "B",
+"altitud": "< 3.000",
+"meridiano": "< 70°"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"mejillones": [
+{
+"zona": "A",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"sierra gorda": [
+{
+"zona": "B",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"taltal": [
+{
+"zona": "A",
+"altitud": "-",
+"meridiano": "≥ 70°"
+},
+{
+"zona": "B",
+"altitud": "< 3.000",
+"meridiano": "< 70°"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"calama": [
+{
+"zona": "B",
+"altitud": "< 3.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"ollague": [
+{
+"zona": "H",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san pedro de atacama": [
+{
+"zona": "B",
+"altitud": "< 3.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"tocopilla": [
+{
+"zona": "A",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"maria elena": [
+{
+"zona": "B",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"copiapo": [
+{
+"zona": "A",
+"altitud": "-",
+"meridiano": "> 70° 44'"
+},
+{
+"zona": "B",
+"altitud": "< 3.000",
+"meridiano": "≤ 70° 44'"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"caldera": [
+{
+"zona": "A",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"tierra amarilla": [
+{
+"zona": "B",
+"altitud": "< 3.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"chanaral": [
+{
+"zona": "A",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"diego de almagro": [
+{
+"zona": "B",
+"altitud": "< 3.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"vallenar": [
+{
+"zona": "B",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"alto del carmen": [
+{
+"zona": "B",
+"altitud": "< 3.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"freirina": [
+{
+"zona": "A",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"huasco": [
+{
+"zona": "A",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"la serena": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "> 71°"
+},
+{
+"zona": "B",
+"altitud": "-",
+"meridiano": "≤ 71°"
+}
+],
+"coquimbo": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"andacollo": [
+{
+"zona": "B",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"la higuera": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "> 71°"
+},
+{
+"zona": "B",
+"altitud": "-",
+"meridiano": "≤ 71°"
+}
+],
+"vicuna": [
+{
+"zona": "B",
+"altitud": "< 3.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"illapel": [
+{
+"zona": "B",
+"altitud": "< 2.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 2.000",
+"meridiano": "-"
+}
+],
+"canela": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"los vilos": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"salamanca": [
+{
+"zona": "B",
+"altitud": "< 2.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 2.000",
+"meridiano": "-"
+}
+],
+"ovalle": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "> 71° 15'"
+},
+{
+"zona": "B",
+"altitud": "-",
+"meridiano": "≤ 71° 15'"
+}
+],
+"combarbala": [
+{
+"zona": "B",
+"altitud": "< 2.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 2.000",
+"meridiano": "-"
+}
+],
+"monte patria": [
+{
+"zona": "B",
+"altitud": "< 2.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 2.000",
+"meridiano": "-"
+}
+],
+"punitaqui": [
+{
+"zona": "B",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"rio hurtado": [
+{
+"zona": "B",
+"altitud": "< 3.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 3.000",
+"meridiano": "-"
+}
+],
+"valparaiso": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"casablanca": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"concon": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"juan fernandez": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"puchuncavi": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"quilpue": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"quintero": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"villa alemana": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"vina del mar": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"isla de pascua": [
+{
+"zona": "A",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"los andes": [
+{
+"zona": "D",
+"altitud": "< 2.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 2.000",
+"meridiano": "-"
+}
+],
+"calle larga": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"rinconada": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san esteban": [
+{
+"zona": "D",
+"altitud": "< 2.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 2.000",
+"meridiano": "-"
+}
+],
+"la ligua": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "> 71° 15'"
+},
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "≤ 71° 15'"
+}
+],
+"cabildo": [
+{
+"zona": "D",
+"altitud": "< 2.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 2.000",
+"meridiano": "-"
+}
+],
+"papudo": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"petorca": [
+{
+"zona": "D",
+"altitud": "< 2.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 2.000",
+"meridiano": "-"
+}
+],
+"zapallar": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"quillota": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"calera": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"hijuelas": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"la cruz": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"limache": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"nogales": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"olmue": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san antonio": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"algarrobo": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"cartagena": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"el quisco": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"el tabo": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"santo domingo": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san felipe": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"catemu": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"llaillay": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"panquehue": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"putaendo": [
+{
+"zona": "D",
+"altitud": "< 2.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 2.000",
+"meridiano": "-"
+}
+],
+"santa maria": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"santiago": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"cerrillos": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"cerro navia": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"conchali": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"el bosque": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"estacion central": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"huechuraba": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"independencia": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"la cisterna": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"la florida": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"la granja": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"la pintana": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"la reina": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"las condes": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"lo barnechea": [
+{
+"zona": "D",
+"altitud": "< 2.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 2.000",
+"meridiano": "-"
+}
+],
+"lo espejo": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"lo prado": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"macul": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"maipu": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"nunoa": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"pedro aguirre cerda": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"penalolen": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"providencia": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"pudahuel": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"quilicura": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"quinta normal": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"recoleta": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"renca": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san joaquin": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san miguel": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san ramon": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"vitacura": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"puente alto": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"pirque": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san jose de maipo": [
+{
+"zona": "D",
+"altitud": "< 2.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 2.000",
+"meridiano": "-"
+}
+],
+"colina": [
+{
+"zona": "D",
+"altitud": "< 2.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 2.000",
+"meridiano": "-"
+}
+],
+"lampa": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"tiltil": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san bernardo": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"buin": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"calera de tango": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"paine": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"melipilla": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"alhue": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"curacavi": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"maria pinto": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san pedro": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"talagante": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"el monte": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"isla de maipo": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"padre hurtado": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"penaflor": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"rancagua": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"codegua": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"coinco": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"coltauco": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"donihue": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"graneros": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"las cabras": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"machali": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"malloa": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"mostazal": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"olivar": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"peumo": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"pichidegua": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"quinta de tilcoco": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"rengo": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"requinoa": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"san vicente": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"pichilemu": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"la estrella": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"litueche": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"navidad": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"paredones": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san fernando": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"chepica": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"chimbarongo": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"lolol": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"nancagua": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"palmilla": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"peralillo": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"placilla": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"pumanque": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"santa cruz": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"talca": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"constitucion": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"curepto": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"empedrado": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"maule": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"pelarco": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"pencahue": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"rio claro": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san clemente": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"san rafael": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"cauquenes": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"chanco": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"pelluhue": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"curico": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"hualane": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"licanten": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"molina": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"rauco": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"romeral": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"sagrada familia": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"teno": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"vichuquen": [
+{
+"zona": "C",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"linares": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"colbun": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"longavi": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"parral": [
+{
+"zona": "D",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"retiro": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san javier": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"villa alegre": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"yerbas buenas": [
+{
+"zona": "D",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"concepcion": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"coronel": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"chiguayante": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"florida": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"hualqui": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"lota": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"penco": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san pedro de la paz": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"santa juana": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"talcahuano": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"tome": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"hualpen": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"lebu": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"arauco": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"canete": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"contulmo": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"curanilahue": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"los alamos": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"tirua": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"los angeles": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"antuco": [
+{
+"zona": "F",
+"altitud": "< 1.000 MSNM",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "> 1.000 MSNM",
+"meridiano": "-"
+}
+],
+"cabrero": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"laja": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"mulchen": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"nacimiento": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"negrete": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"quilaco": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"quilleco": [
+{
+"zona": "F",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"san rosendo": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"santa barbara": [
+{
+"zona": "F",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"tucapel": [
+{
+"zona": "F",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"yumbel": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"alto biobio": [
+{
+"zona": "F",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"chillan": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"bulnes": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"chillan viejo": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"el carmen": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"pemuco": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"pinto": [
+{
+"zona": "F",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"quillon": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san ignacio": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"yungay": [
+{
+"zona": "F",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"san carlos": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"coihueco": [
+{
+"zona": "F",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"niquen": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san fabian": [
+{
+"zona": "F",
+"altitud": "< 1.000",
+"meridiano": "-"
+},
+{
+"zona": "H",
+"altitud": "≥ 1.000",
+"meridiano": "-"
+}
+],
+"san nicolas": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"quirihue": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"cobquecura": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"coelemu": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"ninhue": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"portezuelo": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"ranquil": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"treguaco": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"temuco": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"carahue": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"cunco": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"curarrehue": [
+{
+"zona": "H",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"freire": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"galvarino": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"gorbea": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"lautaro": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"loncoche": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"melipeuco": [
+{
+"zona": "H",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"nueva imperial": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"padre las casas": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"perquenco": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"pitrufquen": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"pucon": [
+{
+"zona": "H",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"saavedra": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"teodoro schmidt": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"tolten": [
+{
+"zona": "E",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"vilcun": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"villarrica": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"cholchol": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"angol": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"collipulli": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"curacautin": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"ercilla": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"lonquimay": [
+{
+"zona": "H",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"los sauces": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"lumaco": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"puren": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"renaico": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"traiguen": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"victoria": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"valdivia": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"corral": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"futrono": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"la union": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "> 73° 15'"
+},
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "≤ 73° 15'"
+}
+],
+"lago ranco": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"lanco": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"los lagos": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"mafil": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"mariquina": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"paillaco": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"panguipulli": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"rio bueno": [
+{
+"zona": "F",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"puerto montt": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"calbuco": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"cochamo": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"fresia": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"frutillar": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"los muermos": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"llanquihue": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"maullin": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"puerto varas": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"castro": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"ancud": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"chonchi": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"curaco de velez": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"dalcahue": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"puqueldon": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"queilen": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"quellon": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"quemchi": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"quinchao": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"osorno": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"puerto octay": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"purranque": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"puyehue": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"rio negro": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san juan de la costa": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san pablo": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"chaiten": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"futaleufu": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"hualaihue": [
+{
+"zona": "G",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"palena": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"lago verde": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"cisnes": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"guaitecas": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"cochrane": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"o'higgins": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"tortel": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"chile chico": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"rio ibanez": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"punta arenas": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"laguna blanca": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"rio verde": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"san gregorio": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"cabo de hornos": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"porvenir": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"primavera": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"timaukel": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"natales": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+],
+"torres del paine": [
+{
+"zona": "I",
+"altitud": "-",
+"meridiano": "-"
+}
+]
+},
+"u_max": {
+"A": {
+"techo": 0.84,
+"muro": 2.1,
+"piso_ventilado": 3.6,
+"puerta": null,
+"Rt_techo": 1.19,
+"Rt_muro": 0.48
+},
+"B": {
+"techo": 0.47,
+"muro": 0.8,
+"piso_ventilado": 0.7,
+"puerta": 1.7
+},
+"C": {
+"techo": 0.47,
+"muro": 0.8,
+"piso_ventilado": 0.87,
+"puerta": 1.7
+},
+"D": {
+"techo": 0.38,
+"muro": 0.8,
+"piso_ventilado": 0.6,
+"puerta": 1.7
+},
+"E": {
+"techo": 0.33,
+"muro": 0.6,
+"piso_ventilado": 0.6,
+"puerta": 1.7
+},
+"F": {
+"techo": 0.28,
+"muro": 0.45,
+"piso_ventilado": 0.5,
+"puerta": 1.7
+},
+"G": {
+"techo": 0.28,
+"muro": 0.4,
+"piso_ventilado": 0.39,
+"puerta": 1.7
+},
+"H": {
+"techo": 0.25,
+"muro": 0.3,
+"piso_ventilado": 0.32,
+"puerta": 1.7
+},
+"I": {
+"techo": 0.25,
+"muro": 0.35,
+"piso_ventilado": 0.32,
+"puerta": 1.7
+}
+},
+"pda": [
+{
+"id": "ppda_rm",
+"nombre": "PPDA de la Región Metropolitana",
+"norma": "DS 31/2016 MMA",
+"url": "https://www.bcn.cl/leychile/navegar?idNorma=1111283",
+"region": "Metropolitana",
+"comunas": "*",
+"vivienda_nueva": "Se prohíbe en toda la región el uso de chimeneas de hogar abierto, salamandras y braseros a leña (art. 77). En la Zona A (provincia de Santiago, San Bernardo y Puente Alto) se prohíben calefactores y cocinas a leña; solo pellet certificado (art. 74).",
+"verificado": "Ley Chile vía Croma, arts. 73, 74 y 77"
+},
+{
+"id": "pda_temuco",
+"nombre": "PDA de Temuco y Padre Las Casas",
+"norma": "DS 8 MMA (versión 2025)",
+"url": "https://www.bcn.cl/leychile/navegar?idNorma=1211593",
+"comunas": [
+"temuco",
+"padre las casas"
+],
+"vivienda_nueva": "Se prohíbe el uso de calefactores y cocinas a leña en viviendas con permiso o anteproyecto ingresado tras la vigencia del plan; los proyectos nuevos deben incorporar otra calefacción y acreditarlo para el permiso (art. 15).",
+"verificado": "Ley Chile vía Croma, art. 15"
+},
+{
+"id": "pda_osorno",
+"nombre": "PDA de Osorno",
+"norma": "DS 47/2015 MMA",
+"url": "https://www.bcn.cl/leychile/navegar?idNorma=1088771",
+"comunas": [
+"osorno"
+],
+"vivienda_nueva": "Se prohíben chimeneas de hogar abierto y los artefactos unitarios a leña en edificios de departamentos y condominios de viviendas sociales nuevos (art. 20).",
+"verificado": "Ley Chile vía Croma, art. 20"
+},
+{
+"id": "pda_talca",
+"nombre": "PDA de Talca y Maule",
+"norma": "DS 49/2015 MMA",
+"url": "https://www.bcn.cl/leychile/navegar?idNorma=1088772",
+"comunas": [
+"talca",
+"maule"
+],
+"vivienda_nueva": "Se prohíben las chimeneas de hogar abierto para calefacción de viviendas y establecimientos (art. 16).",
+"verificado": "Ley Chile vía Croma, art. 16"
+},
+{
+"id": "pda_quillota",
+"nombre": "PDA de Quillota, Catemu, Panquehue y Concón",
+"norma": "PDA Quillota (arts. 55 y 56)",
+"url": "https://ppda.mma.gob.cl/",
+"comunas": [
+"quillota",
+"la calera",
+"hijuelas",
+"la cruz",
+"nogales",
+"catemu",
+"panquehue"
+],
+"vivienda_nueva": "Vivienda nueva con estándar térmico del plan: U techo 0,38; muro 0,80; piso ventilado 0,60; puerta 1,70; ventana 4,00 W/m²K y % máximo de ventanas por orientación (Tablas 29 y 31).",
+"verificado": "Z08 con Croma (ENV-078)"
+},
+{
+"id": "pda_otros",
+"nombre": "Otros planes de descontaminación del sur y centro",
+"norma": "PDA vigente de la zona",
+"url": "https://ppda.mma.gob.cl/",
+"comunas": [
+"valdivia",
+"coyhaique",
+"chillan",
+"chillan viejo",
+"los angeles",
+"concepcion",
+"talcahuano",
+"hualpen",
+"san pedro de la paz",
+"chiguayante",
+"penco",
+"tome",
+"coronel",
+"lota",
+"hualqui",
+"curico",
+"rancagua",
+"machali",
+"andacollo",
+"huasco",
+"tocopilla",
+"calama",
+"concon",
+"quintero",
+"puchuncavi"
+],
+"vivienda_nueva": "Hay un plan de descontaminación vigente: en vivienda nueva las exigencias térmicas son las del plan y no las de la tabla de la OGUC (OGUC 4.1.10 inc. 1), y suele haber restricciones a la leña. Revisa el plan antes del permiso.",
+"verificado": "Regla general verificada (Z08, ENV-018); detalle por plan sin verificar"
+}
+],
+"nacionales": [
+{
+"id": "cev",
+"titulo": "Calificación energética obligatoria",
+"detalle": "Toda vivienda nueva de constructoras e inmobiliarias necesita calificación energética para la recepción definitiva, si su permiso o anteproyecto se ingresó desde el 5-10-2025; la etiqueta va en la publicidad de venta.",
+"norma": "Ley 21.305 art. 3 y DS 5/2024 MINVU",
+"url": "https://www.bcn.cl/leychile/navegar?idNorma=1155887"
+},
+{
+"id": "ds15",
+"titulo": "Reglamentación térmica (DS 15/2024)",
+"detalle": "Vigente desde el 28-11-2025: transmitancia máxima por zona térmica, % de ventanas por orientación, condensación e infiltración de aire.",
+"norma": "OGUC art. 4.1.10 (DS 15/2024 MINVU)",
+"url": "https://www.minvu.gob.cl/wp-content/uploads/2026/01/Art-4-1-10-OGUC_RES-EDU-SAL_DITEC.pdf"
+},
+{
+"id": "seia",
+"titulo": "Evaluación ambiental (SEIA)",
+"detalle": "Un conjunto de 80 viviendas o más (160 si es vivienda social) en una zona sin plan regulador evaluado estratégicamente ingresa al SEIA; en zonas saturadas, desde 7 ha o con sistema propio de agua y alcantarillado.",
+"norma": "Ley 19.300 art. 10 g) y h); DS 40/2012 art. 3",
+"url": "https://www.bcn.cl/leychile/navegar?idNorma=30667"
+},
+{
+"id": "clima",
+"titulo": "Contexto: carbono de la edificación",
+"detalle": "La Ley 21.455 fija neutralidad de emisiones al 2050. Aún no hay exigencia de carbono incorporado para viviendas; la estrategia de largo plazo apunta a reportar la huella de toda vivienda nueva desde 2030.",
+"norma": "Ley 21.455; ECLP 2021 (metas 1.1-1.6)",
+"url": "https://www.bcn.cl/leychile/navegar?idNorma=1177286"
+}
+],
+"incentivos": [
+{
+"id": "lguc_184",
+"nombre": "Marco habilitante de incentivos urbanísticos",
+"categoria": "marco_normativo",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "DFL 458, art. 184 y 184 bis; leyes 20.958, 21.078, 21.450 y 21.807",
+"monto": "La magnitud proviene de la ordenanza y la zona aplicables.",
+"beneficiarios": "Titulares de proyectos sujetos a un IPT aplicable.",
+"nota": "Incluye desde 2026 equipamiento y obras de cuidado ambiental o eficiencia energética. No crea un bono uniforme."
+},
+{
+"id": "lguc_63_fusion",
+"nombre": "Aumento de constructibilidad por fusión predial",
+"categoria": "urbanistico_general",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "LGUC art. 63, condicionado por art. 184",
+"monto": "",
+"beneficiarios": "Titular de predios fusionados.",
+"nota": ""
+},
+{
+"id": "aguilucho_cvs",
+"nombre": "El Aguilucho – certificación CVS",
+"categoria": "bonificacion_urbanistica",
+"estado": "vigente",
+"ambito": "Providencia, polígono Plano de Detalle 03, barrio El Aguilucho",
+"cut": [
+"13123"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Decreto Ex. 701/2025, Ordenanza Local art. 4.2.28 a)",
+"monto": "",
+"beneficiarios": "Titulares de proyectos residenciales dentro del polígono. El propietario mantiene las condiciones a perpetuidad.",
+"nota": "En diseño, si falta certificado final, la oportunidad queda pendiente. Se presenta precertificación al permiso y CVS nivel Certificado o superior, o declaración jurada de obtención efectiva, a recepción."
+},
+{
+"id": "aguilucho_vegetal",
+"nombre": "El Aguilucho – superficie vegetal",
+"categoria": "bonificacion_urbanistica",
+"estado": "vigente",
+"ambito": "Providencia, polígono Plano de Detalle 03, barrio El Aguilucho",
+"cut": [
+"13123"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Decreto Ex. 701/2025, Ordenanza Local art. 4.2.28 b)",
+"monto": "",
+"beneficiarios": "Titulares de proyectos en el polígono; mantenimiento a perpetuidad a cargo del propietario.",
+"nota": "E5 tiene alternativa de antejardín en la tabla con asterisco y una norma de zona sin antejardín; requiere confirmación predial."
+},
+{
+"id": "aguilucho_integracion",
+"nombre": "El Aguilucho – integración social",
+"categoria": "bonificacion_urbanistica",
+"estado": "vigente",
+"ambito": "Providencia, polígono Plano de Detalle 03, barrio El Aguilucho",
+"cut": [
+"13123"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Decreto Ex. 701/2025, Ordenanza Local art. 4.2.28 c)",
+"monto": "",
+"beneficiarios": "Titular que destina al menos 20% de viviendas a programas MINVU de interés público.",
+"nota": "Aumentos exclusivos para vivienda de interés público; no monetizar como superficie vendible libre."
+},
+{
+"id": "aguilucho_borrador",
+"nombre": "Anteproyecto El Aguilucho",
+"categoria": "antecedente",
+"estado": "anteproyecto",
+"ambito": "Providencia, barrio El Aguilucho",
+"cut": [
+"13123"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Texto previo a publicación del Decreto Ex. 701/2025",
+"monto": "Documento de tramitación.",
+"beneficiarios": "Consulta histórica.",
+"nota": ""
+},
+{
+"id": "lobarnechea_cvs",
+"nombre": "Lo Barnechea – Incentivo 8 CVS",
+"categoria": "bonificacion_urbanistica",
+"estado": "vigente",
+"ambito": "Lo Barnechea, cinco zonas tabuladas",
+"cut": [
+"13115"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Decreto Alcaldicio 970/2025, Incentivo 8 de Ordenanza Local",
+"monto": "",
+"beneficiarios": "Titular de proyecto de vivienda nueva en zona con Incentivo 8.",
+"nota": "Cobertura parcial del Incentivo 8. La ausencia de otra zona en esta regla no determina su situación en el PRC."
+},
+{
+"id": "papudo_z2b",
+"nombre": "Papudo – mitigación y sustentabilidad Z2b",
+"categoria": "bonificacion_urbanistica",
+"estado": "vigente",
+"ambito": "Papudo, zona Z2b",
+"cut": [
+"05403"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Decreto Alcaldicio 405/2023, zona Z2b",
+"monto": "",
+"beneficiarios": "Titular de proyecto en zona Z2b.",
+"nota": "Verificar restricciones AR1, permisos sanitarios y cesión con DOM."
+},
+{
+"id": "papudo_modificacion",
+"nombre": "Papudo – modificación en evaluación ambiental",
+"categoria": "antecedente",
+"estado": "futuro",
+"ambito": "Comuna de Papudo",
+"cut": [
+"05403"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Inicio de EAE, Decreto Alcaldicio 591",
+"monto": "Proceso de planificación.",
+"beneficiarios": "Consulta de planificación.",
+"nota": ""
+},
+{
+"id": "cvs_nueva",
+"nombre": "Certificación de Vivienda Sustentable",
+"categoria": "certificacion",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Manual CVS MINVU, Res. Ex. 1827/2025 y 796/2026",
+"monto": "Costos de asesoría y certificación por cotizar.",
+"beneficiarios": "Titular de vivienda nueva individual o colectiva.",
+"nota": ""
+},
+{
+"id": "cev_privada_nueva",
+"nombre": "CEV – vivienda nueva privada",
+"categoria": "requisito_regulatorio",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Ley 21.305 art. 3 y DS 5/2022 MINVU; Res. Ex. 1339/2025",
+"monto": "Requisito de información y recepción. El costo del evaluador se incorpora al presupuesto.",
+"beneficiarios": "Empresas constructoras e inmobiliarias; consultar régimen SERVIU en reglamento habitacional respectivo.",
+"nota": "Para nuevos ingresos, el transitorio dice con posterioridad a la entrada en vigencia. La regla usa el 6 de octubre, día siguiente al 5; confirmar deslindes en DOM y casos de cambio de destino."
+},
+{
+"id": "cev_existente",
+"nombre": "CEV – evaluación voluntaria de vivienda existente",
+"categoria": "certificacion",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "DS 5/2022 MINVU y Res. Ex. 1339/2025",
+"monto": "Sin transferencia directa.",
+"beneficiarios": "Propietario de vivienda existente, evaluador del registro.",
+"nota": ""
+},
+{
+"id": "ces_nuevo_retrofit",
+"nombre": "CES Uso Público – nueva y remodelación mayor",
+"categoria": "certificacion",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Manual CES Uso Público v1.1",
+"monto": "Costos de inscripción, evaluación y asesoría por cotizar.",
+"beneficiarios": "Mandantes de edificios de uso público compatibles con la versión.",
+"nota": ""
+},
+{
+"id": "ces_existente_operacion",
+"nombre": "CES Edificios Existentes",
+"categoria": "certificacion",
+"estado": "por_verificar",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Versión CES Edificios Existentes, confirmar manual habilitado con operador",
+"monto": "Sin transferencia; aranceles y protocolo aplicable por confirmar.",
+"beneficiarios": "Mandantes de edificios existentes interesados en certificar mejoras.",
+"nota": "La evidencia pública de pilotos no permite fijar un umbral universal de ahorro para admisión."
+},
+{
+"id": "ecovivienda_bancoestado",
+"nombre": "BancoEstado EcoVivienda – línea propia",
+"categoria": "financiamiento",
+"estado": "comercial",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Condiciones de producto BancoEstado",
+"monto": "Cotizar tasa, CAE, LTV, seguros y vigencia. Ficha propia sin tope de valor; campañas y tramos subsidiados tienen otros límites.",
+"beneficiarios": "Comprador persona natural de vivienda nueva.",
+"nota": ""
+},
+{
+"id": "ecovivienda_bei",
+"nombre": "BancoEstado EcoVivienda – línea BEI",
+"categoria": "financiamiento",
+"estado": "comercial",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Condiciones de producto BancoEstado y BEI",
+"monto": "Valor de vivienda hasta 4.000 UF; tasa y monto de crédito sujetos a cotización.",
+"beneficiarios": "Comprador de primera vivienda en proyecto elegible.",
+"nota": ""
+},
+{
+"id": "bci_verde",
+"nombre": "Bci Hipotecario Verde",
+"categoria": "financiamiento",
+"estado": "comercial",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Condiciones de producto Bci",
+"monto": "Descuento de tasa y condiciones según aprobación y cotización.",
+"beneficiarios": "Comprador de vivienda en proyecto aprobado por Bci.",
+"nota": ""
+},
+{
+"id": "scotia_verde",
+"nombre": "Scotiabank – proyectos sustentables",
+"categoria": "financiamiento",
+"estado": "comercial",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Condiciones de convenio Scotiabank",
+"monto": "Tasa, gastos o gracia según proyecto y campaña.",
+"beneficiarios": "Comprador en proyecto seleccionado.",
+"nota": ""
+},
+{
+"id": "bancoestado_retrofit",
+"nombre": "BancoEstado – energías limpias y eficiencia energética",
+"categoria": "financiamiento",
+"estado": "comercial",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Condiciones publicadas en plataforma de financiamiento de Energía",
+"monto": "Hasta 100% según ficha, hasta 60 meses; verificar disponibilidad y cotización.",
+"beneficiarios": "Titular elegible de proyecto de mejoramiento, sujeto a evaluación comercial.",
+"nota": ""
+},
+{
+"id": "corfo_credito_verde",
+"nombre": "CORFO Crédito Verde",
+"categoria": "financiamiento",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Programa Crédito Verde y normas del intermediario",
+"monto": "",
+"beneficiarios": "Empresas privadas productoras de bienes o prestadoras de servicios, incluidas emergentes según ficha.",
+"nota": "La ficha actual dice sin tope de ventas; la FAQ de 2025 menciona 600.000 UF. Se exige confirmación del intermediario."
+},
+{
+"id": "corfo_proinversion",
+"nombre": "CORFO Garantía Pro-Inversión",
+"categoria": "garantia",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Reglamento CORFO y reglas de intermediación",
+"monto": "Garantía parcial del crédito. Registrar costo/comisión y términos en la financiación subyacente.",
+"beneficiarios": "Empresa elegible por ventas y política del intermediario.",
+"nota": ""
+},
+{
+"id": "corfo_fogain",
+"nombre": "CORFO FOGAIN",
+"categoria": "garantia",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Reglamento CORFO y reglas de intermediación",
+"monto": "Garantía parcial del crédito. Registrar costo/comisión y términos en la financiación subyacente.",
+"beneficiarios": "Empresa elegible por ventas y política del intermediario.",
+"nota": ""
+},
+{
+"id": "ds27_iv_2026_termico",
+"nombre": "DS27 IV 2026 – acondicionamiento térmico",
+"categoria": "subsidio",
+"estado": "cerrado",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "DS 27/2016 capítulo IV; Res. Ex. 1048/2026",
+"monto": "SERVIU 2026, montos en UF. Constitución y Cauquenes figuran en Zona E. El máximo requiere incrementos admisibles.",
+"beneficiarios": "Propietarios o asignatarios de vivienda elegible, con Entidad Patrocinante.",
+"nota": "Postulación cerrada. Habilitación y calificación de carpetas son etapas distintas de una adjudicación."
+},
+{
+"id": "ds27_iv_2026_fv",
+"nombre": "DS27 IV 2026 – solar fotovoltaico",
+"categoria": "subsidio",
+"estado": "cerrado",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "DS 27/2016 capítulo IV; Res. Ex. 1048/2026",
+"monto": "Base referencial del llamado 2026; confirmar resolución y adjudicación.",
+"beneficiarios": "Propietarios o asignatarios de vivienda elegible, con Entidad Patrocinante.",
+"nota": "Postulación cerrada. Habilitación y calificación de carpetas son etapas distintas de una adjudicación."
+},
+{
+"id": "ds27_iv_2026_sst",
+"nombre": "DS27 IV 2026 – solar térmico",
+"categoria": "subsidio",
+"estado": "cerrado",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "DS 27/2016 capítulo IV; Res. Ex. 1048/2026",
+"monto": "Base referencial del llamado 2026; confirmar resolución y adjudicación.",
+"beneficiarios": "Propietarios o asignatarios de vivienda elegible, con Entidad Patrocinante.",
+"nota": "Postulación cerrada. Habilitación y calificación de carpetas son etapas distintas de una adjudicación."
+},
+{
+"id": "ds27_iv_pagos_adjudicados",
+"nombre": "DS27 IV – desembolso de subsidio adjudicado",
+"categoria": "subsidio",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "DS 27/2016 Capítulo IV, resolución de adjudicación y condiciones de pago",
+"monto": "Usar monto y fecha de pago acreditados por SERVIU; varían por adjudicación.",
+"beneficiarios": "Beneficiario con subsidio adjudicado y derecho de pago verificado.",
+"nota": "Ruta de cobro de una adjudicación; no representa un llamado abierto."
+},
+{
+"id": "ds27_ii_2026",
+"nombre": "DS27 II 2026 – proyectos para la vivienda",
+"categoria": "subsidio",
+"estado": "cerrado",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "DS 27/2016 capítulo II; Res. Ex. 1001/2026",
+"monto": "Tope base por tipología y partida según cuadro del llamado.",
+"beneficiarios": "Propietarios de vivienda elegible mediante Entidad Patrocinante.",
+"nota": ""
+},
+{
+"id": "ds27_iii_2026",
+"nombre": "DS27 III 2026 – condominios sociales",
+"categoria": "subsidio",
+"estado": "cerrado",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "DS 27/2016 capítulo III art. 98; Res. Ex. 1000/2026",
+"monto": "Monto por tipología de obra. Ahorro adicional de 0,5 UF por postulante y tipo cuando corresponde al incremento art. 98.",
+"beneficiarios": "Comunidades de condominios sociales mediante Entidad Patrocinante.",
+"nota": "Postulación 2026 cerrada. Ver calendario para futuros llamados."
+},
+{
+"id": "ds27_futuro",
+"nombre": "DS27 – futuros llamados de eficiencia",
+"categoria": "subsidio",
+"estado": "por_verificar",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "DS 27/2016. Fecha y requisitos definidos por resolución de cada llamado.",
+"monto": "Pendiente de bases y región.",
+"beneficiarios": "Propietarios, asignatarios o condominios según línea.",
+"nota": "Programa vigente; un próximo llamado específico requiere publicación."
+},
+{
+"id": "casa_solar",
+"nombre": "Casa Solar – compras agregadas",
+"categoria": "subsidio",
+"estado": "cerrado",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Bases territoriales Ministerio de Energía y AgenciaSE",
+"monto": "Copago, ahorro por agregación y eventual cofinanciamiento según edición.",
+"beneficiarios": "Propietarios participantes de las ediciones territoriales.",
+"nota": ""
+},
+{
+"id": "fomento_2024",
+"nombre": "Fomento al Ahorro Energético – edición 2024",
+"categoria": "subsidio",
+"estado": "cerrado",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Bases AgenciaSE del concurso 2024",
+"monto": "Topes históricos de 4.000.000 CLP para micro y 7.500.000 CLP para pequeñas; porcentaje según retorno, sujeto a bases.",
+"beneficiarios": "Micro y pequeñas empresas elegibles.",
+"nota": ""
+},
+{
+"id": "esco_desempeno",
+"nombre": "ESCO – contrato de desempeño energético",
+"categoria": "financiamiento",
+"estado": "contractual",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Contrato de desempeño; exigencias de compras y presupuesto para mandantes públicos",
+"monto": "Capital de tercero, leasing o PPA y pagos según contrato. Ahorro residual = ahorro verificado – O&M incremental – pagos atribuibles.",
+"beneficiarios": "Propietarios, operadores públicos y privados, o comunidad con atribuciones y contraparte solvente.",
+"nota": ""
+},
+{
+"id": "techos_solares_publicos_2",
+"nombre": "Techos Solares Públicos 2.0",
+"categoria": "financiamiento",
+"estado": "cerrado",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Ministerio de Energía, bases de convocatoria y contrato de venta de energía",
+"monto": "PPA sin desembolso inicial del mandante conforme al contrato de cada sitio.",
+"beneficiarios": "Titulares de edificios del sector público seleccionados.",
+"nota": ""
+},
+{
+"id": "net_billing",
+"nombre": "Net Billing – autogeneración y excedentes",
+"categoria": "ingreso_y_ahorro_operacional",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Ley 20.571 y Ley 21.118, LGSE arts. 149 bis y siguientes, DS 57 y reglas SEC",
+"monto": "Autoconsumo kWh × costo marginal evitado. Inyección kWh × precio regulado publicado por distribuidora. Restar O&M; reglas de saldo o pago según modalidad.",
+"beneficiarios": "Cliente regulado con proyecto individual o de propiedad conjunta admisible.",
+"nota": ""
+},
+{
+"id": "aguas_grises",
+"nombre": "Reutilización de aguas grises",
+"categoria": "ahorro_operacional",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Ley 21.075 consolidada, DS 40/2022 MINSAL, OGUC 4.1.17 y RIDAA",
+"monto": "m³ efectivamente sustituidos × costo variable evitable de agua/saneamiento – energía, insumos, monitoreo y mantención.",
+"beneficiarios": "Propietario, comunidad o titular del sistema, según uso y escala.",
+"nota": ""
+},
+{
+"id": "aguas_grises_oguc_exigencia",
+"nombre": "Aguas grises exigidas por OGUC 4.1.17",
+"categoria": "requisito_regulatorio",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "OGUC art. 4.1.17 y régimen transitorio del DS 10; Ley 21.075",
+"monto": "El costo normativo se incorpora a ambas variantes.",
+"beneficiarios": "Titular de un proyecto que entra en el ámbito obligatorio de OGUC 4.1.17.",
+"nota": "Para usos mixtos y fecha de exigibilidad usar revisión predial del expediente. Los umbrales de carga son estrictos."
+},
+{
+"id": "solar_termico_20365",
+"nombre": "Franquicia solar térmica Ley 20.365",
+"categoria": "tributario",
+"estado": "vencido",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Ley 20.365 y Ley 20.897; régimen transitorio de recepción",
+"monto": "Crédito histórico parcial o total sobre sistema e instalación según tabla y periodo.",
+"beneficiarios": "Constructoras de viviendas nuevas con sistema solar térmico y recepción admisible.",
+"nota": "Consultar transición de solicitudes históricas en la ley. No usar en obras 2026."
+},
+{
+"id": "ceec_transicion",
+"nombre": "CEEC – transición tributaria de constructoras",
+"categoria": "tributario_general",
+"estado": "transitorio",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "DL 910 art. 21 y disposiciones transitorias de Ley 21.420, modificadas",
+"monto": "Monto por tramo y régimen. Registrar únicamente el crédito efectivo atribuible al titular y a la variante.",
+"beneficiarios": "Constructora sujeta al régimen transitorio aplicable al hito y tipo de operación.",
+"nota": "Calendario general. Validar derechos transitorios por operación y cambios legales posteriores."
+},
+{
+"id": "activo_fijo_33bis",
+"nombre": "Crédito por activo fijo, art. 33 bis LIR",
+"categoria": "tributario_general",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "DL 824 art. 33 bis y resoluciones SII",
+"monto": "Aplicar tasa y tope SII del contribuyente sobre activos admisibles y crédito efectivamente utilizable.",
+"beneficiarios": "Contribuyente de primera categoría bajo régimen aplicable, titular de activo elegible.",
+"nota": "Vía general de inversión sin requisito ambiental. No imputar por defecto a vivienda."
+},
+{
+"id": "sce_reducciones",
+"nombre": "Sistema de Compensación de Emisiones",
+"categoria": "ingreso_adicional",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Ley 20.780 art. 8, Ley 21.210, DS 4/2023 MMA",
+"monto": "Unidades certificadas y comercializables × precio de contrato menos verificación y transacción.",
+"beneficiarios": "Titular de proyecto nacional de reducción con metodología y verificación; contraparte compradora elegible.",
+"nota": ""
+},
+{
+"id": "subsidio_tasa_21748",
+"nombre": "Subsidio hipotecario a la tasa y garantía FOGAES",
+"categoria": "subsidio_financiero_general",
+"estado": "transitorio",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Ley 21.748 actualizada por Ley 21.836; DS y bases operativas Hacienda",
+"monto": "Máximo legal. Beneficio del comprador, condicionado al crédito y los cupos.",
+"beneficiarios": "Comprador persona natural de vivienda nueva, sujeto a cupos y aprobación.",
+"nota": ""
+},
+{
+"id": "iva_vivienda_21850",
+"nombre": "Exención transitoria IVA – primera venta vivienda nueva",
+"categoria": "tributario_general",
+"estado": "transitorio",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Ley 21.850 art. cuarto transitorio",
+"monto": "Exención en la operación bajo condiciones; cuantificar incidencia tributaria y contractual.",
+"beneficiarios": "Vendedor contribuyente de IVA que opta y cumple requisitos de la norma.",
+"nota": "Vía general ajena a la certificación ambiental. Promesas protocolizadas, escrituraciones posteriores y devolución histórica requieren evaluación tributaria específica."
+},
+{
+"id": "maipu_espacio_publico",
+"nombre": "Maipú – puntaje por integración, espacio público y áreas verdes",
+"categoria": "bonificacion_urbanistica",
+"estado": "vigente",
+"ambito": "Maipú, ZC2, ZC3, ZC4 y ZH8",
+"cut": [
+"13119"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Modificación 4 PRC Maipú, art. 51, Decreto 5.664/2024",
+"monto": "",
+"beneficiarios": "Titular de un proyecto en ZC2, ZC3, ZC4 o ZH8.",
+"nota": "La Tabla 2 expresa solamente 0, 4 y 8 puntos. Campos de aportes deben consignar 0 si no se usan. Para sumas no tabuladas o combinación entre subletras c), pedir pronunciamiento DOM."
+},
+{
+"id": "pac_incentivos",
+"nombre": "Pedro Aguirre Cerda – inventario de incentivos art. 1.10",
+"categoria": "bonificacion_urbanistica",
+"estado": "por_verificar",
+"ambito": "Pedro Aguirre Cerda",
+"cut": [
+"13121"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Decreto Alcaldicio 4.751/2025, art. 1.10; revisar reclamación Rol 83-2025",
+"monto": "Pendiente de lectura de tablas y alcance judicial.",
+"beneficiarios": "Titular en área aplicable según texto y estado judicial verificado.",
+"nota": ""
+},
+{
+"id": "antofagasta_estudio_2021",
+"nombre": "Antofagasta – antecedente de incentivo objetado",
+"categoria": "antecedente",
+"estado": "historico",
+"ambito": "Antofagasta",
+"cut": [
+"02101"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Dictamen E123808/2021",
+"monto": "Antecedente jurídico sin monto disponible.",
+"beneficiarios": "Referencia jurídica del incentivo objetado.",
+"nota": ""
+},
+{
+"id": "papudo_z3c",
+"nombre": "Papudo – recuperación vegetal Z3c",
+"categoria": "bonificacion_urbanistica",
+"estado": "vigente",
+"ambito": "Papudo, zona Z3c",
+"cut": [
+"05403"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Decreto Alcaldicio 405/2023, Ordenanza PRC, zona Z3c",
+"monto": "",
+"beneficiarios": "Titular de proyecto de construcción o urbanización en la zona.",
+"nota": "El cálculo de área intervenida incluye vialidad interna y estacionamientos superficiales según el artículo."
+},
+{
+"id": "papudo_z3d_1",
+"nombre": "Papudo – recuperación vegetal Z3d-1",
+"categoria": "bonificacion_urbanistica",
+"estado": "vigente",
+"ambito": "Papudo, zona Z3d-1",
+"cut": [
+"05403"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Decreto Alcaldicio 405/2023, Ordenanza PRC, zona Z3d-1",
+"monto": "",
+"beneficiarios": "Titular de proyecto de construcción o urbanización en la zona.",
+"nota": "El cálculo de área intervenida incluye vialidad interna y estacionamientos superficiales según el artículo."
+},
+{
+"id": "papudo_z3b_integracion",
+"nombre": "Papudo – integración residencial Z3b",
+"categoria": "bonificacion_urbanistica",
+"estado": "vigente",
+"ambito": "Papudo, zona Z3b",
+"cut": [
+"05403"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Decreto Alcaldicio 405/2023, Ordenanza PRC, zona Z3b",
+"monto": "",
+"beneficiarios": "Titular de proyecto habitacional de integración social.",
+"nota": ""
+},
+{
+"id": "lobarnechea_laderas",
+"nombre": "Lo Barnechea – Incentivo 5 manejo de laderas",
+"categoria": "bonificacion_urbanistica",
+"estado": "vigente",
+"ambito": "Lo Barnechea, ZHE-2-DC1/DC2/DC3",
+"cut": [
+"13115"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Decreto Alcaldicio 970/2025, art. 1.5.1 e) y cuadros, pp. 18, 22, 25, 27",
+"monto": "",
+"beneficiarios": "Titular en zona con tabla aplicable.",
+"nota": ""
+},
+{
+"id": "lobarnechea_laderas_cvs",
+"nombre": "Lo Barnechea – sumatoria publicada de incentivos 5+8",
+"categoria": "bonificacion_urbanistica",
+"estado": "vigente",
+"ambito": "Lo Barnechea, ZHE-2-DC1/DC2/DC3",
+"cut": [
+"13115"
+],
+"aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+"normativa": "Decreto Alcaldicio 970/2025, arts. 1.5.1 e) y h) y cuadros de sumatoria",
+"monto": "",
+"beneficiarios": "Titular de proyectos residenciales que cumplen ambos requisitos en tres zonas publicadas.",
+"nota": "Usar los valores del cuadro conjunto. La columna de ocupación combinada no elimina por sí misma la condición del Incentivo 5; confirmar la lectura con DOM."
+},
+{
+"id": "tmas",
+"nombre": "Taxonomía verde T-MAS (Hacienda)",
+"categoria": "financiero",
+"estado": "vigente",
+"ambito": "Chile",
+"cut": [],
+"aplicabilidad": "Vivienda nueva",
+"normativa": "Taxonomía de Actividades Medioambientalmente Sostenibles de Chile, 2025",
+"monto": "Califica como contribución sustancial a mitigación si la vivienda tiene calificación energética B o mejor, LEED Silver, EDGE Advanced o CVS certificada; abre la puerta a bonos y créditos verdes de la inmobiliaria.",
+"beneficiarios": "Inmobiliarias y financistas",
+"nota": "Z08, ENV-025 (sin verificar en Croma)"
+}
+]
+}

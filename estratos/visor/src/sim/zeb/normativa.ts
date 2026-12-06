@@ -2,7 +2,11 @@
 // No reemplazan la revisión de la DOM ni del revisor independiente: levantan la alerta y dicen qué justificar.
 import type { Resultado } from './calculo';
 
-export interface Ubicacion { comuna: string | null; region: string | null; fuente: string; lat?: number; lon?: number }
+export interface Pda { id: string; nombre: string; norma: string; url: string; comunas: string[] | '*'; region?: string; vivienda_nueva: string; verificado: string }
+export interface Incentivo { id: string; nombre: string; categoria: string; estado: string; ambito: string; cut: string[]; aplicabilidad: string; normativa: string; monto: string; beneficiarios: string; nota: string }
+export interface NormasLocales { zonas: { zona: string; altitud: string; meridiano: string }[]; u: Record<string, Record<string, number | null>>; pda: Pda[];
+  nacionales: { id: string; titulo: string; detalle: string; norma: string; url: string }[]; incentivos: Incentivo[] }
+export interface Ubicacion { comuna: string | null; region: string | null; fuente: string; lat?: number; lon?: number; cut?: string | null; normas?: NormasLocales }
 export interface Alerta { nivel: 'incumple' | 'revisar'; titulo: string; detalle: string; justificar?: string; norma: string; url: string; elementos: string[] }
 
 const sinTilde = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -12,7 +16,16 @@ const ZONA_A = ['cerrillos', 'cerro navia', 'conchali', 'el bosque', 'estacion c
   'renca', 'san miguel', 'san joaquin', 'san ramon', 'santiago', 'vitacura', 'san bernardo', 'puente alto'];
 const PPDA = 'https://www.bcn.cl/leychile/navegar?idNorma=1111283';
 
-let comunasP: Promise<any> | null = null;
+let comunasP: Promise<any> | null = null, localP: Promise<any> | null = null;
+const local = () => (localP ??= fetch('/data/zeb/normativa_local.json').then((r) => r.json()).catch(() => null));
+/** Zona térmica, plan de descontaminación, requisitos nacionales e incentivos que aplican a la comuna (data/zeb/normativa_local.json). */
+async function normasDe(comuna: string | null, region: string | null, cut: string | null): Promise<NormasLocales | undefined> {
+  const L = await local(); if (!L) return undefined;
+  const c = comuna ? sinTilde(comuna) : '';
+  const pda = (L.pda as Pda[]).filter((p) => (p.comunas === '*' ? !!region && new RegExp(p.region ?? '^$', 'i').test(region) : p.comunas.includes(c)));
+  const inc = (L.incentivos as Incentivo[]).filter((i) => !i.cut.length || (!!cut && i.cut.includes(cut)));
+  return { zonas: L.zonas_termicas[c] ?? [], u: L.u_max, pda, nacionales: L.nacionales, incentivos: inc };
+}
 const comunas = () => (comunasP ??= fetch('/fallback/comunas.geojson').then((r) => r.json()).catch(() => ({ features: [] })));
 export async function listaComunas(): Promise<{ nombre: string; region: string }[]> {
   return (await comunas()).features.map((f: any) => ({ nombre: f.properties.nombre, region: f.properties.region })).sort((a: any, b: any) => a.nombre.localeCompare(b.nombre, 'es'));
@@ -33,13 +46,14 @@ function dentro(anillo: number[][], x: number, y: number) { let r = false; for (
 export async function ubicacionDe(opc: { comuna?: string | null; texto?: string | null; buf?: ArrayBuffer | null }): Promise<Ubicacion> {
   const fs = (await comunas()).features as any[];
   const porNombre = (n: string) => fs.find((f) => sinTilde(f.properties.nombre) === sinTilde(n));
-  if (opc.comuna) { const f = porNombre(opc.comuna); if (f) return { comuna: f.properties.nombre, region: f.properties.region, fuente: 'comuna indicada por el usuario' }; }
+  const con = async (u: Ubicacion, f?: any): Promise<Ubicacion> => { u.cut = f?.properties?.cut ?? null; u.normas = await normasDe(u.comuna, u.region, u.cut ?? null); return u; };
+  if (opc.comuna) { const f = porNombre(opc.comuna); if (f) return con({ comuna: f.properties.nombre, region: f.properties.region, fuente: 'comuna indicada por el usuario' }, f); }
   const s = opc.buf ? sitioIfc(opc.buf) : null;
   if (s) {
     const f = fs.find((f) => { const g = f.geometry; const polis = g.type === 'Polygon' ? [g.coordinates] : g.coordinates; return polis.some((p: number[][][]) => dentro(p[0], s.lon, s.lat)); });
-    if (f) return { comuna: f.properties.nombre, region: f.properties.region, fuente: `coordenadas del IfcSite (${s.lat.toFixed(4)}, ${s.lon.toFixed(4)})`, ...s };
+    if (f) return con({ comuna: f.properties.nombre, region: f.properties.region, fuente: `coordenadas del IfcSite (${s.lat.toFixed(4)}, ${s.lon.toFixed(4)})`, ...s }, f);
   }
-  if (opc.texto) { const f = porNombre(opc.texto.split(',')[0]); if (f) return { comuna: f.properties.nombre, region: f.properties.region, fuente: 'ubicación declarada del modelo' }; }
+  if (opc.texto) { const f = porNombre(opc.texto.split(',')[0]); if (f) return con({ comuna: f.properties.nombre, region: f.properties.region, fuente: 'ubicación declarada del modelo' }, f); }
   return { comuna: null, region: null, fuente: s ? 'el IfcSite tiene coordenadas fuera de Chile' : 'sin ubicación: indica la comuna para revisar normas locales', ...(s ?? {}) };
 }
 
@@ -59,6 +73,10 @@ export function alertasNormativas(res: Resultado, ub: Ubicacion, malla?: { eleme
           + (zA ? ` ${ub.comuna} está en la Zona A: además se prohíben calefactores y cocinas a leña; solo se permiten artefactos a pellet que cumplan el límite de emisión (art. 74).` : ''),
         justificar: 'Si es decorativa, déjalo explícito en el proyecto: sin conexión a leña ni carbón (por ejemplo, a gas o bioetanol) y sin ducto que permita quemar leña.',
         norma: 'DS 31/2016 del Ministerio del Medio Ambiente (PPDA de la Región Metropolitana), arts. 74 y 77', url: PPDA });
+    } else if (ub.normas?.pda.some((p) => p.id !== 'pda_otros' && p.id !== 'pda_quillota')) {
+      const p = ub.normas.pda.find((p) => p.id !== 'pda_otros' && p.id !== 'pda_quillota')!;
+      out.push({ nivel: 'incumple', titulo: `Chimenea o artefacto a leña en zona con plan de descontaminación (${ub.comuna})`, elementos: els, detalle: `${p.nombre}: ${p.vivienda_nueva}`,
+        justificar: 'Si es decorativa, déjalo explícito en el proyecto (sin leña ni carbón y sin ducto para quemarla) y acredita el sistema de calefacción que la reemplaza.', norma: p.norma, url: p.url });
     } else {
       out.push({ nivel: 'revisar', titulo: 'Chimenea o artefacto a leña', elementos: els,
         detalle: ub.region ? `En ${ub.region} puede regir un plan de descontaminación (PDA) con restricciones a la leña: verifica el plan vigente de la comuna.` : 'Sin ubicación no se puede revisar el plan de descontaminación que aplica: indica la comuna.',
