@@ -13,7 +13,7 @@ export interface ContextoObra { plazo_base_dias: number; gg_pct: number; etapa: 
 export const CONTEXTO_DEFECTO: ContextoObra = { plazo_base_dias: 150, gg_pct: 0.15, etapa: 'permiso', zona_termica: null,
   fuente: 'Supuesto: obra de 150 días y gastos generales de 15 % del costo directo (Z02 midió 7,3-22,8 % en itemizados chilenos)' };
 
-export interface Restricciones { nivelMax: Nivel; etapa: Etapa; diasMax: number; costoPlazo: boolean; robusto: boolean; excluidas: string[] /* 'partida|medida' */; pv: boolean }
+export interface Restricciones { nivelMax: Nivel; etapa: Etapa; diasMax: number; costoPlazo: boolean; robusto: boolean; excluidas: string[] /* 'partida|medida' */; forzadas: string[]; cubierta: 'nada' | 'paneles' | 'verde'; pendienteTecho?: number }
 
 export type EstadoCand = 'permitida' | 'condicionada' | 'excluida';
 export interface Candidato { kwh: number; op30: number; de30: number; opTexto: string; clave: string; partida: string; op: Opcion; cantidad: number; dc: number; de: number; dias: number; diasDetalle: string; elementos: string[];
@@ -23,8 +23,9 @@ export interface Chequeo { id: string; nombre: string; estado: EstadoG; detalle:
 export interface Descarte { partida: string; op: Opcion | null; nombre: string; motivo: string; regla: string; paso: '③ filtro' | '⑤b revisión' | 'usuario' }
 export interface Plan {
   id: string; esc: Escenario; cambios: Candidato[]; candidatos: Candidato[]; porQueNo: Descarte[];
-  revision: Chequeo[]; iteraciones: number; dias: number; op30: number; kwh: number; candados: { nombre: string; regla: string; motivo: string }[]; costoPlazo: number; costoDia: number; restr: Restricciones; ctx: ContextoObra; pv: PV | null;
+  revision: Chequeo[]; iteraciones: number; dias: number; op30: number; kwh: number; candados: { nombre: string; regla: string; motivo: string }[]; costoPlazo: number; costoDia: number; restr: Restricciones; ctx: ContextoObra; pv: PV | null; verde: Verde | null;
 }
+export interface Verde { area: number; areaTecho: number; costo: number; co2: number; riego_m3: number; carga: number; limite: 'presupuesto' | 'techo' | 'pendiente' | 'sin ahorro'; pendiente: number }
 export interface PV { kwp: number; kwpTecho: number; area: number; techo: number; costo: number; co2: number; kwh1: number; limite: 'presupuesto' | 'techo' | 'sin ahorro';
   serie: number[] /* balance acumulado kgCO2e por año (0..30): + es deuda de carbono incorporado */; anioNeteo: number | null; neto30: number; rendimiento: number; fuenteRend: string }
 
@@ -107,14 +108,16 @@ export function filtrar(cs: Candidato[], res: Resultado, cat: Catalogo, r: Restr
 /** ④ Optimizador exacto: por partida, base o una medida no excluida; mínimo carbono con costo + costo del plazo ≤ base y días ≤ máximo. */
 function optimizar(res: Resultado, cat: Catalogo, cs: Candidato[], r: Restricciones, costoDia: number, prohibidas: Set<Candidato>): { eleccion: Map<string, Candidato | null>; dc: number; de: number; dias: number } {
   const partidas = [...new Set(cs.map((c) => c.partida))];
-  const slots = partidas.map((k) => [null, ...cs.filter((c) => c.partida === k && c.estado !== 'excluida' && !prohibidas.has(c))] as (Candidato | null)[]);
+  const slots = partidas.map((k) => { const f = cs.find((c) => c.partida === k && r.forzadas.includes(c.clave));
+    return (f ? [f] : [null, ...cs.filter((c) => c.partida === k && c.estado !== 'excluida' && !prohibidas.has(c))]) as (Candidato | null)[]; });
+  const diasF = cs.filter((c) => r.forzadas.includes(c.clave)).reduce((s, c) => s + c.dias, 0);
   const comb = slots.reduce((n, s) => n * s.length, 1);
   let mejor: { e: number; c: number; d: number; idx: number[] } | null = null;
   const evalua = (idx: number[]) => {
     let dc = 0, de = 0, d = 0;
     idx.forEach((j, i) => { const c = slots[i][j]; if (c) { dc += c.dc; de += c.de30; d += c.dias; } });
     const costo = dc + (r.costoPlazo ? Math.max(0, d) * costoDia : 0);
-    if (costo > 1e-6 || d > r.diasMax) return;
+    if (costo > 1e-6 || d - diasF > r.diasMax) return;
     if (!mejor || de < mejor.e - 1e-9 || (Math.abs(de - mejor.e) <= 1e-9 && costo < mejor.c)) mejor = { e: de, c: costo, d, idx: idx.slice() };
   };
   if (comb <= 2e6) {
@@ -125,7 +128,7 @@ function optimizar(res: Resultado, cat: Catalogo, cs: Candidato[], r: Restriccio
     const idx = slots.map(() => 0); let dc = 0, d = 0;
     const lista = slots.flatMap((s, i) => s.map((c, j) => ({ i, j, c }))).filter((x) => x.c && x.c.de30 < 0);
     lista.sort((a, b) => (a.c!.dc <= 0 ? -1e12 : 0) + a.c!.de30 / Math.max(1, a.c!.dc) - ((b.c!.dc <= 0 ? -1e12 : 0) + b.c!.de30 / Math.max(1, b.c!.dc)));
-    for (const x of lista) if (!idx[x.i] && dc + x.c!.dc + (r.costoPlazo ? Math.max(0, d + x.c!.dias) * costoDia : 0) <= 0 && d + x.c!.dias <= r.diasMax) { idx[x.i] = x.j; dc += x.c!.dc; d += x.c!.dias; }
+    for (const x of lista) if (!idx[x.i] && dc + x.c!.dc + (r.costoPlazo ? Math.max(0, d + x.c!.dias) * costoDia : 0) <= 0 && d + x.c!.dias - diasF <= r.diasMax) { idx[x.i] = x.j; dc += x.c!.dc; d += x.c!.dias; }
     evalua(idx);
   }
   const m: { e: number; c: number; d: number; idx: number[] } = mejor ?? { e: 0, c: 0, d: 0, idx: slots.map(() => 0) };
@@ -138,6 +141,7 @@ export function revisar(res: Resultado, cat: Catalogo, esc: Escenario, cambios: 
   const sum = (s: Escenario | null) => res.elementos.reduce((a, e) => { const k = cuentaElemento(e, cat, s); a.c += k.costo; a.e += k.co2; return a; }, { c: 0, e: 0 });
   const antes = sum(null), desp = sum(esc);
   const dias = cambios.reduce((s, c) => s + c.dias, 0), cPlazo = r.costoPlazo ? Math.max(0, dias) * costoDia : 0;
+  const diasLibres = dias - cambios.filter((c) => r.forzadas.includes(c.clave)).reduce((s, c) => s + c.dias, 0);
   const dc = desp.c - antes.c + cPlazo;
   const ch: Chequeo[] = []; let culpable: Candidato | null = null, regla = '';
   const peor = (f: (c: Candidato) => number) => cambios.reduce<Candidato | null>((m, c) => (!m || f(c) > f(m) ? c : m), null);
@@ -152,9 +156,9 @@ export function revisar(res: Resultado, cat: Catalogo, esc: Escenario, cambios: 
   ch.push({ id: 'G2', nombre: 'Presupuesto con precios pesimistas', estado: dc + sube <= 1 ? 'ok' : r.robusto ? 'falla' : 'aviso',
     detalle: sube ? `Con precios supuestos pesimistas (+15 %, o +5 % si la base usa el mismo supuesto) (${fmt(sube)}) el plan queda en ${dc + sube <= 0 ? '−' : '+'}${fmt(Math.abs(dc + sube))}.` : 'Ningún cambio depende de un precio supuesto.' });
   if (r.robusto && dc + sube > 1 && !culpable) { culpable = peor((c) => (extra(c) ? extra(c) + c.dc : -1e12)); regla = 'G2 · Presupuesto con precios pesimistas'; }
-  ch.push({ id: 'G3', nombre: 'Plazo', estado: dias <= r.diasMax ? (dias > 0 ? 'condicion' : 'ok') : 'falla',
+  ch.push({ id: 'G3', nombre: 'Plazo', estado: diasLibres <= r.diasMax ? (dias > 0 ? 'condicion' : 'ok') : 'falla',
     detalle: dias > 0 ? `+${dias} días en la ruta crítica (máximo aceptado ${r.diasMax}).${r.costoPlazo ? ` Gastos generales: ${fmt(costoDia)} por día.` : ''}` : 'Sin días extra en la ruta crítica.' });
-  if (dias > r.diasMax && !culpable) { culpable = peor((c) => c.dias); regla = 'G3 · Plazo'; }
+  if (diasLibres > r.diasMax && !culpable) { culpable = peor((c) => (r.forzadas.includes(c.clave) ? -1 : c.dias)); regla = 'G3 · Plazo'; }
   const estr = cambios.filter((c) => cat.partidas[c.partida].estructural || (c.op.estructura?.tipo ?? 'ninguno') !== 'ninguno');
   const enObra = r.etapa === 'obra' ? estr.filter((c) => cat.partidas[c.partida].estructural) : [];
   ch.push({ id: 'G4', nombre: 'Etapa de la obra', estado: enObra.length ? 'falla' : 'ok', detalle: enObra.length ? `En obra no se cambia «${enObra[0].op.nombre}».` : ETAPA_TXT[r.etapa] + ': sin conflicto.' });
@@ -189,10 +193,7 @@ function hash(s: string) { let h = 2166136261; for (let i = 0; i < s.length; i++
 /** Adición fotovoltaica pagada con la holgura del plan: kWp que caben en la plata y en el techo, y balance de carbono año a año. */
 export function fotovoltaica(res: Resultado, cat: Catalogo, ctx: ContextoObra, holgura: number): PV | null {
   const fv = cat.fotovoltaica; if (!fv) return null;
-  // techo: por elemento de cubierta (azotea, techo) la mayor de sus capas de cubierta o aislación, para no contar dos veces
-  const techo = res.elementos.filter((e) => /azotea|cubierta|techo|roof/i.test(e.nombre ?? '')).reduce((s, e) =>
-    s + Math.max(0, ...e.partidas.filter((p) => /cubierta|aislacion/.test(p.partida)).map((p) => p.cantidad)), 0);
-  if (!techo) return null;
+  const techo = areaTecho(res); if (!techo) return null;
   const area = techo * fv.fraccion_techo_util.valor, kwpTecho = Math.floor((2 * area) / fv.m2_por_kwp.valor) / 2;
   const kwpPlata = Math.max(0, Math.floor((2 * holgura) / fv.costo_kwp.valor) / 2);
   const kwp = Math.min(kwpTecho, kwpPlata);
@@ -205,6 +206,22 @@ export function fotovoltaica(res: Resultado, cat: Catalogo, ctx: ContextoObra, h
   }
   return { kwp, kwpTecho, area, techo, costo: kwp * fv.costo_kwp.valor, co2, kwh1: kwp * rendimiento, serie, anioNeteo, neto30: acc, rendimiento,
     fuenteRend: ctx.fuente_pv ?? fv.rendimiento.fuente, limite: kwp <= 0 ? 'sin ahorro' : kwpPlata <= kwpTecho ? 'presupuesto' : 'techo' };
+}
+
+function areaTecho(res: Resultado) {
+  return res.elementos.filter((e) => /azotea|cubierta|techo|roof/i.test(e.nombre ?? '')).reduce((s, e) =>
+    s + Math.max(0, ...e.partidas.filter((p) => /cubierta|aislacion/.test(p.partida)).map((p) => p.cantidad)), 0);
+}
+
+/** Adición: techo verde extensivo pagado con la holgura del plan, hasta el techo útil; se descarta en techos de más de 30°. */
+export function techoVerde(res: Resultado, cat: Catalogo, holgura: number, pendiente = 0): Verde | null {
+  const tv = cat.techo_verde; if (!tv) return null;
+  const techo = areaTecho(res); if (!techo) return null;
+  const util = techo * (cat.fotovoltaica?.fraccion_techo_util.valor ?? 0.5) * 1.6;      // sin separación de paneles: ~80 % del techo
+  const porPlata = Math.max(0, holgura / tv.costo_m2.valor);
+  const area = pendiente > tv.pendiente_max_grados ? 0 : Math.floor(Math.min(util, porPlata));
+  return { area, areaTecho: techo, costo: area * tv.costo_m2.valor, co2: area * tv.co2_m2.valor, riego_m3: (area * tv.riego_mm.valor) / 1000,
+    carga: tv.carga_kg_m2.valor, pendiente, limite: pendiente > tv.pendiente_max_grados ? 'pendiente' : area <= 0 ? 'sin ahorro' : porPlata <= util ? 'presupuesto' : 'techo' };
 }
 
 /** Corre ② → ⑤b con re-optimización hasta que la segunda revisión no tenga fallas (máx. 8 vueltas). */
@@ -225,19 +242,21 @@ export function planificar(res: Resultado, cat: Catalogo, r: Restricciones, ctx:
     const escP: Escenario = { nivel_max: r.nivelMax, eleccion, costo_base: 0, costo: 0, co2_base_kg: 0, co2_kg: 0, delta_costo: 0, delta_co2_kg: 0, delta_co2_pct: 0 };
     const rv = revisar(res, cat, escP, cambios, r, costoDia);
     out = { esc: escP, cambios, revision: rv.chequeos, dias: o.dias };
-    if (!rv.culpable) break;
+    if (!rv.culpable || r.forzadas.includes(rv.culpable.clave)) break;
     prohibidas.add(rv.culpable);
     porQueNo.push({ partida: rv.culpable.partida, op: rv.culpable.op, nombre: rv.culpable.op.nombre, motivo: rv.chequeos.find((c) => rv.regla.startsWith(c.id))?.detalle ?? '', regla: rv.regla, paso: '⑤b revisión' });
   }
   const { esc: e, cambios, revision, dias } = out!;
   const desp = res.elementos.reduce((a, el) => { const k = cuentaElemento(el, cat, e); a.c += k.costo; a.e += k.co2; return a; }, { c: 0, e: 0 });
   const cPlazo = r.costoPlazo ? Math.max(0, dias) * costoDia : 0;
-  const pv = r.pv ? fotovoltaica(res, cat, ctx, base - desp.c - cPlazo) : null;
+  const holg = base - desp.c - cPlazo;
+  const pv = r.cubierta === 'paneles' ? fotovoltaica(res, cat, ctx, holg) : null;
+  const verde = r.cubierta === 'verde' ? techoVerde(res, cat, holg, r.pendienteTecho ?? 0) : null;
   if (pv && pv.kwp > 0) revision.push({ id: 'G9', nombre: 'Fotovoltaica', estado: 'condicion',
     detalle: `${pv.kwp} kWp en ${(pv.kwp * cat.fotovoltaica!.m2_por_kwp.valor).toFixed(1)} m² de cubierta, pagados con el ahorro: ${cat.fotovoltaica!.estructura.texto}` });
-  const cPv = pv?.costo ?? 0;
-  Object.assign(e, { costo_base: Math.round(base), costo: Math.round(desp.c + cPlazo + cPv), co2_base_kg: Math.round(co2b), co2_kg: Math.round(desp.e),
-    delta_costo: Math.round(desp.c + cPlazo + cPv - base), delta_co2_kg: Math.round(desp.e - co2b), delta_co2_pct: co2b ? Math.round((10000 * (desp.e - co2b)) / co2b) / 100 : 0 });
+  const cPv = (pv?.costo ?? 0) + (verde?.costo ?? 0);
+  Object.assign(e, { costo_base: Math.round(base), costo: Math.round(desp.c + cPlazo + cPv), co2_base_kg: Math.round(co2b), co2_kg: Math.round(desp.e + (verde?.co2 ?? 0)),
+    delta_costo: Math.round(desp.c + cPlazo + cPv - base), delta_co2_kg: Math.round(desp.e + (verde?.co2 ?? 0) - co2b), delta_co2_pct: co2b ? Math.round((10000 * (desp.e + (verde?.co2 ?? 0) - co2b)) / co2b) / 100 : 0 });
   // Medidas que pasaron el filtro pero el optimizador no eligió: se dice por qué (plazo, presupuesto o una mejor en la misma partida).
   const elegidas = new Set(cambios), ya = new Set(porQueNo.map((d) => d.partida + '|' + (d.op?.id ?? '')));
   const holgura = -e.delta_costo;
@@ -253,7 +272,7 @@ export function planificar(res: Resultado, cat: Catalogo, r: Restricciones, ctx:
   }
   const id = 'ZEB-' + hash(JSON.stringify([res.id, res.catalogo, r, ctx, e.eleccion]));
   const op30 = cambios.reduce((s, c) => s + c.op30, 0), kwh = cambios.reduce((s, c) => s + c.kwh, 0);
-  return { id, esc: e, cambios, candidatos: cs, porQueNo, revision, iteraciones: it, dias, costoPlazo: cPlazo, costoDia, restr: r, ctx, pv, op30, kwh, candados: ctx.candados ?? [] };
+  return { id, esc: e, cambios, candidatos: cs, porQueNo, revision, iteraciones: it, dias, costoPlazo: cPlazo, costoDia, restr: r, ctx, pv, verde, op30, kwh, candados: ctx.candados ?? [] };
 }
 
 /** ⑧ Plan exportable: cada cambio con sus GUID, su regla, su dato y la corrida que lo reproduce. */

@@ -1688,5 +1688,77 @@
    "aprueba": "Calculista (carga de techo) e instalador SEC (TE4, netbilling Ley 21.118)",
    "motivo": "Agrega carga y una instalación eléctrica"
   }
+ },
+ "techo_verde": {
+  "costo_m2": {
+   "valor": 150000,
+   "unidad": "CLP/m2",
+   "fuente": "Estimado: conversión desde EE. UU. (USD 10-20/ft²); no hay precio chileno de proveedor verificado (repo NETEO, _casos_chile_y_costos)",
+   "tipo": "estimado",
+   "confianza": "baja",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "co2_m2": {
+   "valor": 25,
+   "unidad": "kgCO2e/m2",
+   "fuente": "Supuesto: sustrato + membrana antirraíz + capa drenante (coeficiente ei_techo_verde_extensivo del repo)",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "carga_kg_m2": {
+   "valor": 120,
+   "unidad": "kg/m2",
+   "fuente": "Manual de techos verdes U. Central 2024, sustrato de 6 cm saturado (Z14); una azotea de mantención admite ~133 kg/m² sin refuerzo (cálculo Z14)",
+   "tipo": "literatura",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "riego_mm": {
+   "valor": 520,
+   "unidad": "mm/año",
+   "fuente": "Z04: 442-598 mm/año según el manual de la U. Central (riego de primavera a otoño)",
+   "tipo": "literatura",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "retencion": {
+   "valor": 0.45,
+   "unidad": "fracción de la lluvia anual",
+   "fuente": "Mentens, Raes y Hermy 2006 (Z07)",
+   "tipo": "literatura",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "pendiente_max_grados": 30,
+  "plantas_m2": {
+   "valor": 8,
+   "unidad": "plantas/m2",
+   "fuente": "Supuesto: 6-9 plantas/m² (Z04); precio mediano de plantas nativas $3.000 c/u ya incluido en el costo",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "estructura": {
+   "tipo": "condicion",
+   "texto": "Agrega ~120 kg/m² saturado: el calculista verifica la losa de cubierta."
+  },
+  "viabilidad": {
+   "nivel": "revision",
+   "aprueba": "Calculista (carga) y arquitecto (impermeabilización y acceso de mantención)",
+   "motivo": "Carga nueva sobre la cubierta"
+  }
  }
 }

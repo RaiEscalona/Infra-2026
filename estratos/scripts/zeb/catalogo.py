@@ -360,6 +360,19 @@ FOTOVOLTAICA = {
     "viabilidad": {"nivel": "revision", "aprueba": "Calculista (carga de techo) e instalador SEC (TE4, netbilling Ley 21.118)", "motivo": "Agrega carga y una instalación eléctrica"},
 }
 
+# Adición alternativa para la cubierta: techo verde extensivo con especies nativas de secano (Z04), pagado con el ahorro.
+TECHO_VERDE = {
+    "costo_m2": dato(150000, "CLP/m2", "Estimado: conversión desde EE. UU. (USD 10-20/ft²); no hay precio chileno de proveedor verificado (repo NETEO, _casos_chile_y_costos)", "estimado", "baja"),
+    "co2_m2": dato(25, "kgCO2e/m2", "Supuesto: sustrato + membrana antirraíz + capa drenante (coeficiente ei_techo_verde_extensivo del repo)", "supuesto", "baja"),
+    "carga_kg_m2": dato(120, "kg/m2", "Manual de techos verdes U. Central 2024, sustrato de 6 cm saturado (Z14); una azotea de mantención admite ~133 kg/m² sin refuerzo (cálculo Z14)", "literatura", "media"),
+    "riego_mm": dato(520, "mm/año", "Z04: 442-598 mm/año según el manual de la U. Central (riego de primavera a otoño)", "literatura", "media"),
+    "retencion": dato(0.45, "fracción de la lluvia anual", "Mentens, Raes y Hermy 2006 (Z07)", "literatura", "media"),
+    "pendiente_max_grados": 30,
+    "plantas_m2": dato(8, "plantas/m2", "Supuesto: 6-9 plantas/m² (Z04); precio mediano de plantas nativas $3.000 c/u ya incluido en el costo", "supuesto", "baja"),
+    "estructura": {"tipo": "condicion", "texto": "Agrega ~120 kg/m² saturado: el calculista verifica la losa de cubierta."},
+    "viabilidad": {"nivel": "revision", "aprueba": "Calculista (carga) y arquitecto (impermeabilización y acceso de mantención)", "motivo": "Carga nueva sobre la cubierta"},
+}
+
 # Guardrails de la segunda revisión del plan (entre ⑤ Plan y ⑥ 3D del plan). Los evalúa el visor (calculo.ts: revisarPlan).
 GUARDRAILS = [
     {"id": "G1", "nombre": "Presupuesto", "regla": "Costo de materiales + costo del plazo extra (gastos generales por día) ≤ costo base"},
@@ -390,7 +403,7 @@ CATALOGO = {
         "tramite": "Cambia el proyecto aprobado: modificación de proyecto ante la DOM (OGUC 5.1.17)",
     },
     "fuente_viabilidad": FUENTE_VIAB,
-    "partidas": PARTIDAS, "reglas": REGLAS, "guardrails": GUARDRAILS, "categorias": CATEGORIAS, "fotovoltaica": FOTOVOLTAICA,
+    "partidas": PARTIDAS, "reglas": REGLAS, "guardrails": GUARDRAILS, "categorias": CATEGORIAS, "fotovoltaica": FOTOVOLTAICA, "techo_verde": TECHO_VERDE,
 }
 
 if __name__ == "__main__":

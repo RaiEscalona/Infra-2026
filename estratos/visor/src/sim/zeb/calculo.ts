@@ -15,7 +15,9 @@ export interface Regla { campo: 'material' | 'clase'; patron: string; partida: s
   fraccion?: number; solo_clases?: string; inferido?: boolean; nota?: string; motivo?: string }
 export interface Catalogo { version: string; moneda: string; alcance_carbono: string; advertencias: string[]; viabilidad_niveles: Record<Nivel, string>;
   fuente_viabilidad: string; partidas: Record<string, Partida>; reglas: Regla[]; guardrails?: { id: string; nombre: string; regla: string }[];
-  categorias?: { id: string; nombre: string; descripcion: string }[]; fotovoltaica?: Fotovoltaica }
+  categorias?: { id: string; nombre: string; descripcion: string }[]; fotovoltaica?: Fotovoltaica; techo_verde?: TechoVerde }
+export interface TechoVerde { costo_m2: Dato; co2_m2: Dato; carga_kg_m2: Dato; riego_mm: Dato; retencion: Dato; pendiente_max_grados: number; plantas_m2: Dato;
+  estructura: { tipo: string; texto: string }; viabilidad: { nivel: Nivel; aprueba: string; motivo: string } }
 export interface Fotovoltaica { costo_kwp: Dato; co2_kwp: Dato; rendimiento: Dato; factor_orientacion: Dato; m2_por_kwp: Dato; fraccion_techo_util: Dato; degradacion_anual: Dato;
   red: { anio0: number; fe0: Dato; fe2050: Dato }; vida_anios: number; plazo: { dias: number; texto: string }; estructura: { tipo: string; texto: string };
   viabilidad: { nivel: Nivel; aprueba: string; motivo: string } }
