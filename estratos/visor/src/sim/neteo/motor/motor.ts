@@ -569,7 +569,7 @@ export function crearCorrida(p: Prep, R: RestriccionesNeteo, C: Coef, opts: Opts
       const sc = new Map(elites.map(e => [e, puntajes(e.mp, ejes, N)]));
       const dom = (x: number[], y: number[]) => x.every((v, i) => v >= y[i]) && x.some((v, i) => v > y[i]);
       const pareto = elites.filter(e => !elites.some(o => o !== e && dom(sc.get(o)!, sc.get(e)!)));
-      return { elites, pareto, evals, descartadas, refs, N, historial, ejes, transformadoras };
+      return { elites, pareto, evals, descartadas, refs, N, historial, ejes, transformadoras, nombradas: ranurasNombradas(R), avisos: [] as string[] };
     },
   };
 }
@@ -585,10 +585,29 @@ export const resumen = (mp: MetricasSustituto): MetricasResumen => ({
 });
 
 /** Elige finalistas distintas: recomendada + extremos de cada descriptor + Pareto por objetivo. */
+/** Ranuras que el encargo nombra explícitamente ("solo fachadas y techos", "techos", "fachadas"): la recomendada debe tocar alguna. */
+export function ranurasNombradas(R: RestriccionesNeteo): ('techos' | 'fachadas')[] {
+  const t = (R.texto_original ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return (['techos', 'fachadas'] as const).filter(x => R.mutable.includes(x) && new RegExp(x.slice(0, -1)).test(t) && !new RegExp(`(no|sin) (tocar|cambiar|modificar) (las |los )?${x}`).test(t));
+}
+/** Nº de techos y fachadas que la propuesta interviene de forma visible (mismo umbral que materializar: fracción > 0,02). */
+export function intervenidos(e: Elite) {
+  return { techos: e.g.techo.filter(x => x.t > 0 && x.f > 0.02).length, fachadas: e.g.fachada.filter(x => x.t > 0 && x.f > 0.02).length };
+}
 export function elegirFinalistas(res: ReturnType<ReturnType<typeof crearCorrida>['resultado']>, max = 5): { nombre: string; etiqueta: string; e: Elite }[] {
-  const { elites, pareto, ejes } = res; if (!elites.length) return [];
+  const { pareto, ejes } = res; if (!res.elites.length) return [];
   const out: { nombre: string; etiqueta: string; e: Elite }[] = [];
   const pone = (nombre: string, etiqueta: string, e?: Elite) => { if (e && !out.some(o => o.e === e) && out.length < max) out.push({ nombre, etiqueta, e }); };
+  // si el encargo nombra fachadas o techos, solo es "recomendada" una propuesta que intervenga al menos uno de esos elementos
+  const nombr = res.nombradas ?? [];
+  const tocaNombrado = (e: Elite) => { const n = intervenidos(e); return !nombr.length || nombr.some(x => n[x] > 0); };
+  const elites = res.elites.filter(tocaNombrado);
+  if (!elites.length) {
+    const msg = `ninguna propuesta interviene ${nombr.join(' ni ')} con este presupuesto y estas restricciones: no hay recomendada`;
+    res.avisos?.push(msg);
+    pone('sin_recomendada', `Sin cambios en ${nombr.join(' ni ')}: ${msg}`, res.elites[0]);
+    return out;
+  }
   pone('recomendada', 'La recomendada', elites[0]);
   const mejorEn = (cand: Elite[], f: (e: Elite) => number) => [...cand].sort((a, b) => f(b) - f(a) || b.fit - a.fit)[0];
   pone('mas_vertical', 'La vertical (fachadas)', mejorEn(elites.filter(e => e.fit >= elites[0].fit * 0.6), e => e.m.gasto_vertical));

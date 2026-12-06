@@ -1,7 +1,7 @@
 // Pruebas del motor NETEO (M1 y M2). Correr: bash scripts/neteo/pruebas/correr.sh
 // (empaqueta con el esbuild de visor/node_modules y ejecuta en Node; sale con código ≠ 0 si alguna falla).
 import { readFileSync } from 'node:fs';
-import { preparar, crearCorrida, mapElites, materializar, evaluar, genomaVacio, plano, aptitud, elegirFinalistas, COEF_PROTOTIPO, TECHOS, FACHADAS, SUELOS, type Genoma } from '../../../visor/src/sim/neteo/motor/motor';
+import { intervenidos, preparar, crearCorrida, mapElites, materializar, evaluar, genomaVacio, plano, aptitud, elegirFinalistas, COEF_PROTOTIPO, TECHOS, FACHADAS, SUELOS, type Genoma } from '../../../visor/src/sim/neteo/motor/motor';
 import { parsearRestricciones, OBJETIVOS_PROTOTIPO, violaciones, cota } from '../../../visor/src/sim/neteo/motor/restricciones';
 import { evaluarCompleto, indexarCoeficientes, creditoRed30 } from '../../../visor/src/sim/neteo/motor/evaluador';
 import { aplicarSombra, factorSombraTecho, lonlatDe } from '../../../visor/src/sim/neteo/motor/sombra';
@@ -191,6 +191,41 @@ for (const id of ['stgo-centro', 'm1-cerro-navia', 'm2-ifc', 'm3-eriazo']) {
   const e = res.elites[0]; const m = materializar(escU, p, e.g, e.m, C); const ev = evaluarCompleto(m, escU, p, e, K, C, { muestras: 30, semilla: 7 });
   for (const x of Object.values(ev.metricas)) if (x.unidad === 'fracción') for (const d of [x.base, x.propuesta]) for (const v of [d.central, d.p10, d.p90]) if (!(v >= 0 && v <= 1)) malas.push(`${x.id} ${v}`);
   ok(malas.length === 0, `${id}: fracciones en [0,1] y |ΔT| ≤ 4 K`, malas.slice(0, 3).join('; '));
+}
+// ---------- anioNeteo coincide con el cruce de la curva acumulada ----------
+for (const id of ['m1-cerro-navia', 'm2-ifc', 'stgo-centro']) {
+  const escN: EscenaNeteo = leer(`data/neteo/escenas/${id}/base.json`); const R = leer(`data/neteo/escenas/${id}/restricciones.json`) as RestriccionesNeteo;
+  const p = preparar(escN, R); aplicarSombra(p, escN); const c = crearCorrida(p, R, C, { iter: 3000, semilla: 7, semillas: [concepto(p)], escena: escN }); c.paso(3000);
+  const malos: string[] = [];
+  for (const f of elegirFinalistas(c.resultado(), 5)) {
+    const ev = evaluarCompleto(materializar(escN, p, f.e.g, f.e.m, C), escN, p, f.e, K, C, { muestras: 50, semilla: 7 });
+    const k = ev.carbono.acumuladoNeto.findIndex(d => d.central <= 0); const cruce = k < 0 ? null : ev.carbono.anios[k];
+    if ((ev.carbono.anioNeteo?.central ?? null) !== cruce) malos.push(`${f.nombre}: anioNeteo ${ev.carbono.anioNeteo?.central} vs cruce ${cruce}`);
+  }
+  ok(malos.length === 0, `${id}: anioNeteo = año en que la curva acumulada cruza 0`, malos.join('; '));
+}
+// ---------- Pudahuel (zona L, residencial prohibido): casas se rechazan con el mensaje de la norma ----------
+{
+  const escP: EscenaNeteo = leer('data/neteo/escenas/m3-eriazo-pudahuel/base.json');
+  const R = leer('data/neteo/escenas/m3-eriazo-pudahuel/restricciones.json') as RestriccionesNeteo;
+  const Rc = structuredClone(R); Rc.programa = [{ pieza: 'casa', cantidad: 20, caracteristicas: { m2: 60, pisos: 2, patio_min_m2: 20 } }];
+  const p = preparar(escP, Rc); const c = crearCorrida(p, Rc, C, { iter: 300, semilla: 7, escena: escP }); c.paso(300);
+  ok(c.archivo.size === 0 && /residencial|vivienda|norma|zona/i.test(c.motivos()[0]?.[0] ?? ''), 'Pudahuel con 20 casas: el motor las rechaza con el mensaje de la norma', c.motivos()[0]?.[0] ?? 'sin motivo');
+}
+// ---------- encargo que nombra fachadas/techos: la recomendada interviene al menos uno, o no hay recomendada ----------
+{
+  const esc1: EscenaNeteo = leer('data/neteo/escenas/m1-cerro-navia/base.json');
+  const R = parsearRestricciones('solo fachadas y techos, sin tocar calles, con el mismo presupuesto que repavimentar las veredas igual que antes', 'reestructurar');
+  const p = preparar(esc1, R); aplicarSombra(p, esc1); const c = crearCorrida(p, R, C, { iter: 20000, semilla: 7, escena: esc1 }); c.paso(20000);
+  const fin = elegirFinalistas(c.resultado(), 5); const rec = fin.find(f => f.nombre === 'recomendada');
+  const n = rec ? intervenidos(rec.e) : { techos: 0, fachadas: 0 };
+  const mat = rec ? materializar(esc1, p, rec.e.g, rec.e.m, C) : null;
+  const vis = mat ? mat.edificios.filter(e => (e.intervenciones ?? []).some(i => i.elemento === 'techo' || i.elemento === 'fachada')).length : 0;
+  ok(!!rec && n.techos + n.fachadas > 0 && vis > 0, 'm1 "solo fachadas y techos": la recomendada interviene techos o fachadas', `${n.techos} techos, ${n.fachadas} fachadas, ${vis} edificios con intervención visible`);
+  const R2 = parsearRestricciones('solo fachadas, presupuesto 0,05 UF', 'reestructurar');
+  const p2 = preparar(escena, R2); const c2 = crearCorrida(p2, R2, C, { iter: 2000, semilla: 7, escena }); c2.paso(2000); const r2 = c2.resultado();
+  const f2 = elegirFinalistas(r2, 5);
+  ok(!f2.some(f => f.nombre === 'recomendada') && (r2.avisos ?? []).some(a => /no hay recomendada/.test(a)), 'presupuesto que no alcanza para ninguna fachada: no hay recomendada y lo dice', (r2.avisos ?? [])[0]);
 }
 void cota; void violaciones; void plano; void evaluar;
 console.log(fallas ? `\n${fallas} FALLAS` : '\nTODO OK');

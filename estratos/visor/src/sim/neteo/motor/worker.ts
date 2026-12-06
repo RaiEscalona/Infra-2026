@@ -90,6 +90,7 @@ async function optimizar(R: RestriccionesNeteo, iter: number, semilla: number, i
   }
   if (c.descartadas) avisos.push(`${c.descartadas} de ${c.evals} propuestas descartadas por restricciones duras (${c.motivos().slice(0, 2).map(([m]) => m).join('; ')})`);
   const fin = elegirFinalistas(res, 5);
+  avisos.push(...(res.avisos ?? []));
   const lista: Finalista[] = fin.map(f => {
     const esc = materializar(escena!, prep, f.e.g, f.e.m, C);
     const metricas = evaluarCompleto(esc, escena!, prep, f.e, K, C, { muestras: 200, semilla });

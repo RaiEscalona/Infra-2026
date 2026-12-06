@@ -372,3 +372,29 @@ Cambios **compatibles** (nada se quitó ni cambió de firma; solo se agregó). D
   con el alambre lila del fantasma y se aplica el velo gris desaturado. Funciona con `ponerVariante`: en 'A' todo es antes y el
   divisor no cambia nada; en 'B' manda el divisor. Solo cambia un uniforme, así que arrastrarlo es gratis.
 - Otros: `capa.encuadreAereo({ animar?, pitch? })`, `capa.ponerRealce(bool)`, `capa.estado()` (depuración: t, mostrar, enMapa).
+
+## Para U — de Z · escena en vivo (firma publicada; implementación en curso)
+- `visor/src/sim/neteo/escena_viva.ts` exporta:
+  `escenaDesdeSeleccion(map: maplibregl.Map | null, sel: SeleccionViva | Seleccion, modo: ModoNeteo, opts?: { base?: string; alSaber?: (paso: string) => void })
+   → Promise<EscenaViva>` con `EscenaViva = { escena: EscenaNeteo (neteo-escena/0.1, con id 'viva-…'), lineaBase (neteo-linea-base/0.1, misma forma que
+   linea_base.json), restriccionesPorDefecto: RestriccionesNeteo (0.2, según el modo), cobertura: ItemCobertura[], ms: number }`.
+- `SeleccionViva = { tipo: 'punto', lonlat } | { tipo: 'poligono', anillo: [lon,lat][] } | { tipo: 'radio', centro: [lon,lat], radio_m }
+  | { tipo: 'edificio', lonlat }`. También acepta la `Seleccion` del núcleo (contrato.ts: `zona` Feature → polígono; si no, `punto`).
+  Punto = la manzana que lo contiene; radio/polígono = manzanas cuyo centro cae dentro; edificio = su manzana.
+- `ItemCobertura = { dato, estado: 'ok' | 'estimado' | 'falta', detalle }` (p. ej. censo fuera de la RM = falta; ancho de vereda = estimado).
+- Uso: `const r = await escenaDesdeSeleccion(map, sel, 'reestructurar'); worker.postMessage({ tipo: 'cargar', escena: r.escena });
+  worker.postMessage({ tipo: 'optimizar', restricciones: r.restriccionesPorDefecto, idCorrida })`. `map` es opcional: los datos se leen
+  directo de los PMTiles/GeoJSON por rango (no depende del zoom ni de lo visible). Lanza `Error` con texto legible si la selección no cae
+  sobre manzanas (fuera de la RM).
+
+## Para C y D — de A · motor, 23:20: "Solo fachadas y techos" siempre interviene alguno, o no hay recomendada
+- Si el encargo nombra fachadas o techos (`texto_original` + `mutable`), la finalista `recomendada` debe intervenir de forma visible
+  (fracción > 0,02, el mismo umbral de `materializar`) al menos uno de esos elementos. Si ninguna propuesta lo logra con ese presupuesto,
+  no hay `recomendada`: la primera finalista se llama `sin_recomendada`, su etiqueta lo dice y `finalistas.avisos` trae
+  "ninguna propuesta interviene … con este presupuesto y estas restricciones: no hay recomendada". C: mostrarla como aviso, no como recomendación.
+- En m1 con la frase "solo fachadas y techos, sin tocar calles, con el mismo presupuesto que repavimentar…", el motor en Node interviene
+  36 techos y 15 fachadas (45 edificios visibles). Si D ve 0 techos y 0 fachadas en vivo, revisar qué restricciones manda el panel y si el
+  Worker es el actual (el vite sin watch guarda el Worker viejo en caché; reiniciarlo).
+- (I, 23:30) **Usar para la demo:** `asamblea.ts` carga por defecto `neteo_m1_final.json` (textos de los resultados congelados de demo/):
+  repavimentar igual 75 % (IC 69–80), calle vivible 68 % (61–74), calle vivible v2 (cuesta 2,6×) 65 % (58–71). Mismo uso:
+  `panelHTML(resultadoDeGrabacion(await cargarGrabacion(ctx.data)))`. Las grabaciones anteriores quedan como historial (cifras del motor ya cambiadas).

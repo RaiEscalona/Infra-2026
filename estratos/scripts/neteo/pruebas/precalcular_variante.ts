@@ -40,10 +40,12 @@ if ((R as any).__limite_original != null) { limRiego.valor = (R as any).__limite
 if (!res.elites.length) { console.error('ninguna propuesta cumple:', c.motivos().slice(0, 5)); process.exit(2); }
 if (c.descartadas) avisos.push(`${c.descartadas} de ${c.evals} propuestas descartadas por restricciones duras (${c.motivos().slice(0, 2).map(([m]) => m).join('; ')})`);
 const fin = M.elegirFinalistas(res, 5);
+avisos.push(...(res.avisos ?? []));
 // alternativa "la que más transforma" (pedido de Jean): segunda corrida corta con el objetivo opcional de transformación visible
 // dominante, bajo las MISMAS restricciones duras; entra si más del 50 % de los techos aptos y de las fachadas a la calle cambian.
 const tf = (e: any) => Math.min(e.mp['transformacion.techos_frac'], e.mp['transformacion.fachadas_frac']);
-let transformacion: any = { mejor_min_techos_fachadas: Math.max(...res.elites.map(tf)) };
+const ft = fin.filter(f => tf(f.e) > 0.5).sort((a, b) => tf(b.e) - tf(a.e))[0];
+let transformacion: any = ft ? { finalista: ft.nombre, techos: ft.e.mp['transformacion.techos_frac'], fachadas: ft.e.mp['transformacion.fachadas_frac'], capex_uf: ft.e.mp['costo.capex_uf'] } : { mejor_min_techos_fachadas: Math.max(...res.elites.map(tf)) };
 if (!fin.some(f => tf(f.e) > 0.5)) {
   const R2 = structuredClone(R); R2.objetivos = [{ id: 'transformacion', dir: 'max', peso: 3 }, { id: 'calor', dir: 'min', peso: 1 }, ...(R.objetivos.some((o: any) => o.id === 'acceso') ? [{ id: 'acceso', dir: 'max', peso: 1 }] : [])];
   const c2 = M.crearCorrida(prep, R2, C, { iter: 10000, semilla: semilla + 1, semillas: [concepto], escena }); while (!c2.hecha()) c2.paso(2000);
@@ -69,7 +71,7 @@ const finalistas = fin.map(f => {
   return { nombre: f.nombre, etiqueta: f.etiqueta, celda: f.e.celda, aptitud: f.e.fit, sustituto: f.e.mp, metricas,
     cumple: violaciones(f.e.mp, R, res.refs, 1e-3).length === 0, avisos: metricas.avisos ?? [], diversidad: { tipologias: tip, n_tipologias: tip.length, regla_102030: r10 }, escena: esc };
 });
-const out = { version: 'neteo-resultado/0.1', escena: id, variante, restricciones: R, generado: new Date().toISOString(), semilla, iter, evals: res.evals,
+const out = { version: 'neteo-resultado/0.1', escena: id, variante, restricciones: R, no_cabe_en_X: R.no_cabe_en_X, generado: new Date().toISOString(), semilla, iter, evals: res.evals,
   ms: Math.round(performance.now() - t0), referencias: res.refs, descartadas: res.descartadas, avisos, pareto: res.pareto.map(e => e.celda),
   transformacion, mapa: [...c.archivo.values()].map(e => ({ celda: e.celda, aptitud: e.fit, m: M.resumen(e.mp) })), evaluador_completo: true, finalistas };
 writeFileSync(`${dir}/resultado${variante ? '_' + variante : ''}.json`, JSON.stringify(out));

@@ -43,15 +43,20 @@ const ESCENAS: Record<ModoNeteo, DefEscena> = {
 };
 
 /** Encargos de demostración por modo: cada uno trae sus restricciones*.json y su resultado*.json precalculado (guion R3/R8). */
-interface DefEncargo { id: string; n: string; sufijo?: string; dir?: string; nombre?: string; lugar?: string; mismoEncargo?: boolean }
+interface DefEncargo { id: string; n: string; sufijo?: string; dir?: string; dirDemo?: string; nombre?: string; lugar?: string; mismoEncargo?: boolean }
+/** Precalculados congelados para la demo y la asamblea (data/neteo/escenas/m1-cerro-navia/demo/LEEME.md). */
+const DEMO_M1 = 'neteo/escenas/m1-cerro-navia/demo';
 const ENCARGOS: Record<ModoNeteo, DefEncargo[]> = {
-  reestructurar: [{ id: '', n: 'Solo fachadas y techos' }, { id: 'calle_vivible', n: 'Calle vivible', sufijo: '_calle_vivible' }, { id: 'ambiciosa', n: 'Ambiciosa ×10', sufijo: '_ambiciosa' }],
+  reestructurar: [{ id: '', n: 'Solo fachadas y techos', dirDemo: DEMO_M1 }, { id: 'calle_vivible', n: 'Calle vivible', sufijo: '_calle_vivible', dirDemo: DEMO_M1 },
+    { id: 'calle_vivible_v2', n: 'Calle vivible v2 · 2,6× presupuesto', sufijo: '_calle_vivible_v2', dirDemo: DEMO_M1,
+      lugar: 'Otro presupuesto: 2,6 × repavimentar (todas las veredas malas de 2011 + rutas obligatorias + sombra)' },
+    { id: 'ambiciosa', n: 'Ambiciosa ×10', sufijo: '_ambiciosa', dirDemo: DEMO_M1 }],
   optimizar: [],
   armar: [{ id: '', n: 'Colina' }, { id: 'pudahuel', n: 'Ver caso de rechazo (Pudahuel)', dir: 'neteo/escenas/m3-eriazo-pudahuel', nombre: 'Eriazo de Pudahuel', lugar: '48 ha en zona L del PRC (no permite vivienda)', mismoEncargo: true }],
 };
 const encargoDef = () => ENCARGOS[S.modo].find((e) => e.id === S.encargo) ?? { id: '', n: '' };
 /** Grabaciones de la asamblea (agente I) por encargo del modo 1. */
-const GRAB: Record<string, string> = { '': 'sim/asamblea/web/grabaciones/neteo_m1.json', calle_vivible: 'sim/asamblea/web/grabaciones/neteo_m1_vivible.json' };
+// la asamblea usa su grabación por defecto (neteo_m1_final.json, con todas las propuestas del modo 1)
 const ASAMBLEA = import.meta.glob('./asamblea.ts') as Record<string, () => Promise<any>>;
 
 /** Restricciones por defecto de cada modo (DISENO §2b). `mutable` sale de MUTABLE_POR_MODO del motor. */
@@ -135,9 +140,9 @@ const alPanel = () => root?.scrollIntoView({ block: 'start', behavior: reducido(
 async function cargarDatosEscena(modo: ModoNeteo) {
   if (datos[modo]) return datos[modo]!;
   const d = ESCENAS[modo]; const c = ctxG!;
-  const en = ENCARGOS[modo].find((e) => e.id === S.encargo); const dir = en?.dir ?? d.dir; const suf = en?.sufijo ?? '';
+  const en = ENCARGOS[modo].find((e) => e.id === S.encargo); const dir = en?.dir ?? d.dir; const dirR = en?.dirDemo ?? dir; const suf = en?.sufijo ?? '';
   const [base, resultado, restr, lb] = await Promise.all([
-    getJSON(c.data(`${dir}/base.json`)), getJSON(c.data(`${dir}/resultado${suf}.json`)), getJSON(c.data(`${dir}/restricciones${suf}.json`)), getJSON(c.data(`${dir}/linea_base.json`)),
+    getJSON(c.data(`${dir}/base.json`)), getJSON(c.data(`${dirR}/resultado${suf}.json`)), getJSON(c.data(`${dirR}/restricciones${suf}.json`)), getJSON(c.data(`${dir}/linea_base.json`)),
   ]);
   const respaldo = !base || !resultado;
   const out = {
@@ -173,12 +178,12 @@ async function aplicarModo(modo: ModoNeteo, conservarTexto = false) {
   if (D.base) cargarEnMotor(D.base);
 }
 async function cargarAsamblea(modo: ModoNeteo) {
-  const ruta = modo === 'reestructurar' ? GRAB[S.encargo] : undefined;
+  const ruta = modo === 'reestructurar' ? 'default' : undefined;
   const carga = ASAMBLEA['./asamblea.ts'];
   if (!ruta || !carga || !ctxG) return;
   try {
     const m = await carga(); const enc = S.encargo;
-    const g = await m.cargarGrabacion(ctxG.data, ruta);
+    const g = await m.cargarGrabacion(ctxG.data);
     if (S.modo !== modo || S.encargo !== enc || !g) return;
     S.asamblea = m.panelHTML(m.resultadoDeGrabacion(g)); if (S.vista === 'detalle') repintar();
   } catch (e) { console.warn('[neteo] asamblea', ruta, e); }

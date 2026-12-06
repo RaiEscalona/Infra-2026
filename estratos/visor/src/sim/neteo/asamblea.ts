@@ -3,8 +3,12 @@
 // del módulo asamblea (adaptador.ts y negociacion.ts), sin editarlo. Devuelve el % a favor de cada propuesta con su IC 95 % de
 // Wilson y 3 frases rotuladas "generada por el modelo".
 // Grabaciones (data/sim/asamblea/web/grabaciones/):
+//   neteo_m1_final.json   → LA DE LA DEMO (por defecto): 3 propuestas en UNA corrida, mismos 200 agentes: repavimentar igual,
+//                           calle vivible (mismo presupuesto) y calle vivible v2 (cuesta 2,6×), con textos de los resultados
+//                           congelados de data/neteo/escenas/m1-cerro-navia/demo/ (scripts/neteo/asamblea/grabar_w1_final.mjs).
+//   Las de abajo son corridas previas, con cifras del motor que después cambiaron:
 //   neteo_m1_vivible.json → 3 propuestas en UNA corrida, mismos 200 agentes: repavimentar igual, NETEO original, NETEO calle vivible
-//                           (scripts/neteo/asamblea/grabar_w1_vivible.mjs; campo `tres`). Es la de la demo.
+//                           (scripts/neteo/asamblea/grabar_w1_vivible.mjs; campo `tres`).
 //   neteo_m1.json         → 2 propuestas: repavimentar igual y NETEO original (scripts/neteo/asamblea/grabar_w1.mjs).
 //   neteo_m1_v2.json      → OPCIONAL: repavimentar igual vs. calle vivible v2, que cuesta 2,6 veces más (el texto lo dice);
 //                           mismos agentes (scripts/neteo/asamblea/grabar_w1_v2.mjs). Ver `cargarConV2`.
@@ -12,7 +16,8 @@
 import { correr, estado, reproducir, type Agente, type Caso, type Evento, type Flujo, type Grabacion } from '../asamblea/adaptador';
 import { posturaDe, resumir, wilson, type Resp } from '../asamblea/negociacion';
 
-export const GRABACION = 'sim/asamblea/web/grabaciones/neteo_m1_vivible.json';
+export const GRABACION = 'sim/asamblea/web/grabaciones/neteo_m1_final.json';
+export const GRABACION_VIVIBLE = 'sim/asamblea/web/grabaciones/neteo_m1_vivible.json';
 export const GRABACION_2 = 'sim/asamblea/web/grabaciones/neteo_m1.json';
 export const GRABACION_V2 = 'sim/asamblea/web/grabaciones/neteo_m1_v2.json';
 export const ROTULO_FRASE = 'generada por el modelo, no es una cita';
@@ -122,7 +127,7 @@ export function fuentesDe(g: GrabacionNeteo): Fuente[] {
   ];
 }
 
-/** Carga una grabación (archivo estático del visor: sin red). `url` = `ctx.data`. Si falta la de 3, cae a la de 2. */
+/** Carga una grabación (archivo estático del visor: sin red). `url` = `ctx.data`. Si falta la final, cae a la de 2. */
 export async function cargarGrabacion(url: (r: string) => string, ruta = GRABACION): Promise<GrabacionNeteo> {
   let r = await fetch(url(ruta));
   if (!r.ok && ruta === GRABACION) r = await fetch(url(GRABACION_2));
@@ -147,9 +152,12 @@ export function sumarV2(principal: ResultadoAsamblea, v2: ResultadoAsamblea): Re
     costoUsd: principal.costoUsd !== null || v2.costoUsd !== null ? (principal.costoUsd ?? 0) + (v2.costoUsd ?? 0) : null };
 }
 
-/** Principal (3 propuestas) + opcional v2 si su grabación existe. `frasesV2` trae las 3 frases propias de la corrida v2. */
+/**
+ * Corridas previas: "calle vivible" de neteo_m1_vivible.json (con NETEO original) + v2 de neteo_m1_v2.json. La final ya trae la v2
+ * en la misma corrida: para la demo usar `cargarGrabacion` + `resultadoDeGrabacion`.
+ */
 export async function cargarConV2(url: (r: string) => string): Promise<ResultadoAsamblea & { frasesV2: Frase[] }> {
-  const r = resultadoDeGrabacion(await cargarGrabacion(url));
+  const r = resultadoDeGrabacion(await cargarGrabacion(url, GRABACION_VIVIBLE));
   try {
     const v2 = resultadoDeGrabacion(await cargarGrabacion(url, GRABACION_V2));
     return { ...sumarV2(r, v2), frasesV2: v2.frases };
