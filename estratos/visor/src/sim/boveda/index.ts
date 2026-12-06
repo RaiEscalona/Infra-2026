@@ -113,11 +113,13 @@ function irRegional(destino: { center: [number, number]; zoom: number; pitch: nu
   map.flyTo({ ...destino, duration: 2000 });
 }
 /** Dato regional explícito: de Santiago a los observatorios de Coquimbo, con la selección marcada por el pin. */
-function verRegion() { irRegional({ center: [-70.75, -31.7], zoom: 6.4, pitch: 50, bearing: 0 }); }
+function verRegion() { irRegional({ center: [-70.75, -32.0], zoom: 6.2, pitch: 40, bearing: 0 }); }
 function volverASel() {
   const map = S.ctx?.map; if (!map) return;
   S.region = false;
-  const v = S.vistaPrevia ?? (S.sel ? { center: S.sel.punto, zoom: 15, pitch: 45, bearing: 0 } : null);
+  // siempre de vuelta SOBRE la selección (con el zoom y el ángulo que el usuario tenía, acotados a la escala de barrio)
+  const pv = S.vistaPrevia;
+  const v = S.sel ? { center: S.sel.punto, zoom: Math.min(17, Math.max(14, pv?.zoom ?? 15)), pitch: pv?.pitch ?? 45, bearing: pv?.bearing ?? 0 } : pv;
   if (v) map.flyTo({ ...v, duration: 1600 });
   mapaSel();
 }
@@ -222,9 +224,9 @@ function selPanel(): string {
   const ap = near && com ? near.aporte_comunas_2024.find((x) => x.cut === com.cut) : undefined;
   return `<div class="sec">${esc(nom)} · luz aquí</div>
     <div class="kpis">
-      <div class="kpi"><div class="v">${i ? i.hab : '0'}<small> mil hab-eq</small></div><div class="l">luz que emite su celda de ~3 km (${a}) ${a <= ANIO_MEDIDO ? '● medido' : '◐ proyección'}</div></div>
-      <div class="kpi ${i?.saturada ? '' : i && i.crec > 0 ? 'warn' : ''}"><div class="v" style="font-size:${i?.saturada ? '15px' : ''}">${i ? (i.saturada ? 'saturado' : esc(i.crecCorto.replace(' vs 2014', ''))) : '–'}</div><div class="l">${i?.saturada ? 'el satélite topa en DN 63 desde 2014: no puede ver si creció' : 'cambio de la luz de la celda 2014→2024 ● medido'}</div></div>
-      <div class="kpi ${I > IAU ? 'bad' : 'ok'}"><div class="v">${I > 100 ? '> 100' : nf(I, I < 10 ? 1 : 0)}<small> %</small></div><div class="l">brillo artificial del cielo aquí, sobre el natural ◐ modelado</div></div>
+      <div class="kpi"><div class="v">${i ? i.hab : '0'}<small> mil hab-eq</small></div><div class="l">luz que emite su celda de ~3 km (${a}) · ${a <= ANIO_MEDIDO ? 'medido' : 'proyección'}</div></div>
+      <div class="kpi ${i?.saturada ? '' : i && i.crec > 0 ? 'warn' : ''}"><div class="v" style="font-size:${i?.saturada ? '15px' : ''}">${i ? (i.saturada ? 'saturado' : esc(i.crecCorto.replace(' vs 2014', ''))) : '–'}</div><div class="l">${i?.saturada ? 'el satélite topa en DN 63 desde 2014: no puede ver si creció' : 'cambio de la luz de la celda 2014→2024 · medido'}</div></div>
+      <div class="kpi ${I > IAU ? 'bad' : 'ok'}"><div class="v">${I > 100 ? '> 100' : nf(I, I < 10 ? 1 : 0)}<small> %</small></div><div class="l">brillo artificial del cielo aquí, sobre el natural · modelado</div></div>
       ${near ? `<div class="kpi"><div class="v">${nf(dn, 0)}<small> km</small></div><div class="l">a ${esc(near.nombre)}${ap ? `; ${esc(com!.comuna)} le aporta ${nf(ap.pct_del_total, 0)} % de su brillo` : ''}</div></div>` : ''}
     </div>
     <div class="note">${I > 100 ? 'Dentro de la ciudad no se ven las estrellas débiles: la luz propia supera varias veces el cielo natural.' : I > IAU ? 'Sobre el 10 % que la IAU fija como límite para un cielo de observatorio.' : 'Bajo el 10 % IAU: cielo aún oscuro.'}</div>`;

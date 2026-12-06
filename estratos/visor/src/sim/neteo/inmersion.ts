@@ -25,6 +25,8 @@ const CONF: Record<string, string> = { medido: '●', modelado: '◐', estimado:
 const LILA = '#a78bfa';
 
 type Estado = 'antes' | 'despues';
+/** Escenas precalculadas con carpeta en data/neteo/escenas (las en vivo no la tienen). */
+const ESCENAS_DATA = new Set(['m1-cerro-navia', 'm2-ifc', 'm3-eriazo', 'm3-eriazo-pudahuel', 'stgo-centro']);
 interface ArgsC { escena?: EscenaNeteo | null; base?: EscenaNeteo | null; variante?: 'A' | 'B'; alternativa?: string; metricas?: Record<string, Metrica>; rapido?: boolean }
 
 // ---------------------------------------------------------------- utilidades geométricas (metros locales de la escena)
@@ -428,7 +430,8 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
   const E = escena;
   const idEsc = E.id ?? 'm1-cerro-navia';
   const [lineaBase, paq] = await Promise.all([
-    cargarJSON(dataUrl(`neteo/escenas/${idEsc}/linea_base.json`)),
+    // F3b: una escena en vivo no tiene carpeta en data/ (404): se usa la línea base que ya armó escena_viva (S.lineaBase)
+    ESCENAS_DATA.has(idEsc) ? cargarJSON(dataUrl(`neteo/escenas/${idEsc}/linea_base.json`)) : Promise.resolve(S?.lineaBase ?? null),
     PAQUETES[idEsc] ? cargarJSON(dataUrl(`neteo/accesibilidad/paquetes_${PAQUETES[idEsc]}.json`)) : Promise.resolve(null),
   ]);
 

@@ -146,7 +146,12 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
         const tz = tiempo(z);
         cajas.push({ pos: at(M.L / 2, 0.47, z - 0.12), rotY, esc: [M.L - 0.1, 0.12, 0.98], col: MAT.aluminio, t0: tz, d: 0.3 });        // alero
         cajas.push({ pos: at(M.L / 2, 0.86, z), rotY, esc: [M.L - 0.2, 0.55, 0.16], col: MAT.jardinera, t0: tz, d: 0.35 });          // canto de la jardinera
-        if (brise) for (let s = 0.5; s < M.L - 0.2; s += 1.0) {
+        // G19 (doc 19 §3.2, fuente 3): la lama sigue la orientación de la cara (dato del motor), no un patrón fijo.
+        // N: sol alto de mediodía → lamas horizontales (3 por piso). O: sol bajo de la tarde → verticales cada 0,7 m.
+        // E (y S, si llegara): sol bajo de la mañana, menos carga → verticales cada 1,2 m.
+        if (brise && f.orientacion === 'N') for (const dz of [0.95, 1.55, 2.15]) {
+          cajas.push({ pos: at(M.L / 2, 0.62, z + dz), rotY, esc: [M.L - 0.2, 0.07, 0.62], col: MAT.maderaClara, t0: tz + 0.15 + dz * 0.05, d: 0.4 });
+        } else if (brise) for (let s = 0.5, paso = f.orientacion === 'O' ? 0.7 : 1.2; s < M.L - 0.2; s += paso) {
           cajas.push({ pos: at(s, 0.5, z + 0.55), rotY, esc: [0.13, 2.4, 0.85], col: MAT.maderaClara, t0: tz + 0.15, d: 0.4 });
         }
         // cortina de follaje (2 triángulos, shader de muro modo 2) por delante del canto

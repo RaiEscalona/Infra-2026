@@ -32,6 +32,7 @@ const src = (m: MLMap, id: string) => m.getSource(id) as GeoJSONSource | undefin
 // ------------------------------------------------------------------ capas
 // Todo lo dibujado es del barrio de la selección (1 km) y tiene tooltip; los anillos son decorativos (rotulados).
 const R_BARRIO = 1000;
+const SALUD_MAPA = /CESFAM|CECOSF|SAPU|SAR\)|Hospital|Posta|Consultorio|SUR\)|COSAM/;
 function capas(map: MLMap) {
   for (const s of ['ba-venas', 'ba-par', 'ba-esq', 'ba-iso', 'ba-iso-red', 'ba-anillos', 'ba-serv', 'ba-bici']) map.addSource(s, { type: 'geojson', data: EMPTY });
   const none = { visibility: 'none' as const };
@@ -224,7 +225,8 @@ function dibujarSeleccion(ctx: Contexto, sel: Seleccion, f: Ficha) {
     type: 'Feature', geometry: { type: 'Point', coordinates: [e[7], e[8]] }, properties: { n: e[2], f: e[3], les: e[5], c: `${e[0]} / ${e[1]}` } })) });
   const sv: GeoJSON.Feature[] = [
     ...f.colegios.map((c: any) => turf.point([c[0], c[1]], { t: 'e', n: c[2], x: c[3], d: c.d })),
-    ...f.salud.filter((x: any) => x.d <= 1000).map((x: any) => turf.point([x[0], x[1]], { t: 's', n: x[2], x: x[3], d: x.d })),
+    // salud en el mapa: solo atención pública o de urgencia y hospitales (sin laboratorios, dentales ni vacunatorios: saturaban el centro)
+    ...f.salud.filter((x: any) => x.d <= 1000 && SALUD_MAPA.test(x[3])).map((x: any) => turf.point([x[0], x[1]], { t: 's', n: x[2], x: x[3], d: x.d })),
     ...f.verdes.map((v: any) => turf.point([v[0], v[1]], { t: 'v', a: v[4], n: v[2], d: v.d })),
   ];
   src(map, 'ba-serv')?.setData(turf.featureCollection(sv));
@@ -250,7 +252,7 @@ function cartelBase(): Cartel {
     leyenda: [
       { color: '#fafafa', texto: 'Metro / tren', forma: 'punto' }, { color: GENTE, texto: 'paradero (∝ subidas/30 min)', forma: 'punto' },
       { color: ROJO, texto: 'esquina con siniestros', forma: 'punto' }, { color: LILA, texto: '10 min a pie', forma: 'linea' },
-      { color: '#fde68a', texto: 'colegio E', forma: 'anillo' }, { color: '#fda4af', texto: 'salud +', forma: 'anillo' },
+      { color: '#fde68a', texto: 'colegio E', forma: 'anillo' }, { color: '#fda4af', texto: 'salud pública/urgencia +', forma: 'anillo' },
       { color: SUELO, texto: 'área verde', forma: 'punto' }, { color: BICI, texto: 'Bike Santiago (en vivo)', forma: 'punto' },
     ],
     rampa: { titulo: `Carga de cada línea a las ${hhmm(st.slot)} (% del máximo del día)`, colores: RAMPA_COL, marcas: ['0 %', '50 %', '100 %'] },
@@ -264,7 +266,7 @@ function resumenSel(sel: Seleccion, f: Ficha): { pin: string; cartel: string } {
   const ok5 = [f.dPlaza != null && f.dPlaza <= ESTANDARES.plaza.distancia!, f.dParque != null && f.dParque <= ESTANDARES.parque.distancia!,
     f.dBasica != null && f.dBasica <= ESTANDARES.basica.distancia!].filter(Boolean).length;
   return {
-    pin: `<b>${esc(quien)}</b> · ${metro}`,
+    pin: `<b>${esc(quien)}</b> · ${e0 ? metro : `sin Metro a 1 km · ${bus}`}`,
     cartel: `<b>${esc(quien)}:</b> ${metro} · ${bus} · ${fmt(f.sin500)} siniestros en 500 m · ${ok5}/3 estándares de plaza, parque y colegio`,
   };
 }

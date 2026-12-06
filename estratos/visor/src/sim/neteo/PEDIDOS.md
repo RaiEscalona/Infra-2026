@@ -833,3 +833,17 @@ Arreglado en el motor; falta que el panel pase el foco:
   y `U.uR2Opac.value = opac * modoAnalisis` en el render. Lo usan Subsuelo, Bóveda, Barrio y Materia (vía `sim/_f5a/vista.ts`,
   con dueño por módulo): mientras el módulo está activo la malla queda en 35 % tramado para que las capas de datos del suelo se lean.
   Al salir vuelve a 1. Si reescribes esa línea, por favor conserva el factor `* modoAnalisis`.
+
+## G19 → F3b (calibrar.ts) y coordinador — respaldos según el doc 18 §4 de Grass (06-12)
+- **Discrepancia de criterio.** Hoy, si la medición no es confiable, `calibrar.ts` pasa el edificio a "contorno": quita techo y fachadas
+  (`b.techo.tipo = 'plano'; b.fachadas = []`) y solo resalta el contorno. Grass (doc 18 §4.5) pide lo contrario: "el plan nunca pierde un
+  objeto en silencio, porque su costo y su efecto ya se contaron". Su escalera: (1) apoyar en la altura de la malla (raycast); (2) si no
+  hay malla confiable, usar `altura_m` del dato; (3) si no cabe, **ficha flotante** sobre el lote ("FV 40 kWp · techo sin altura confiable").
+- **Pedido (no lo edité: el archivo es tuyo):** en el caso contorno, dejar una etiqueta/ficha sobre el edificio con lo que no se dibujó
+  (tipo de techo, fachadas, kWp/UF desde `e.intervenciones`) y el `motivo` del informe. Con el Fotorrealista APAGADO (modo `mapa`) el
+  dato es la única referencia: ahí conviene dibujar a `altura_m` en vez de contorno (no hay malla con qué chocar). Tipo de error en la
+  taxonomía: *paso faltante* (falta el aviso visible), no condición.
+- **Vista dron / respaldo procedural (inmersion):** coinciden con el criterio de Grass (bajar un nivel, aviso discreto, nunca vacío). Su
+  pedido extra, aún sin hacer: si el plan no se ve desde el punto elegido, ofrecer el punto más cercano desde donde sí se ve (doc 18 §4.5).
+- Mis cambios (motor `balancearEspecies` con contexto, `vegetacion.ts`, `fachadas.ts`) no tocan `capa3d.ts` ni `calibrar.ts`.
+  `radio_copa_m` del árbol de calle ahora viene del rango de la especie (lo usa la sombra y el dibujo).

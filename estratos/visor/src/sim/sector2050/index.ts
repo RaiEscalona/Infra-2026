@@ -17,6 +17,7 @@ import { construir, frente, navegar, curvaPresupuesto, crearContrafactual, valor
 import type { Motor, ResCorrida } from './motor_highs';
 import { compilar, aplicar, mostrarPlanNativo, ponerAnio, quitarPlan, rangoAnios, featuresPlan, CAPAS_PLAN } from './plan';
 import { leyenda, tooltip, num } from '../../leyenda';
+import { area as turfArea } from '../../geo';
 import { manifiesto, runId, cadena, descargar, hashDe, VERSION_MILP, type Manifiesto, type Versiones } from './traza';
 import { HIGHS_VERSION } from './milp.worker';
 
@@ -58,12 +59,40 @@ let dataG: (r: string) => string = (r) => `/data/${r}`;
 let activo = false;
 let popup: maplibregl.Popup | null = null;
 
+const areaKm2 = (g: Polygon | MultiPolygon) => { try { return turfArea({ type: 'Feature', properties: {}, geometry: g } as any) / 1e6; } catch { return 0; } };
 const gapTxt = (g: number | null | undefined) => (g && g > 1e-4 ? ` · a lo más ${fmt(g * 100)} % del óptimo` : '');
 const fmt = (x: number, d = 1) => (Number.isFinite(x) ? x.toLocaleString('es-CL', { maximumFractionDigits: d }) : '—');
+
+/** F3b (QA3 G6): cada medida en palabras, en singular y plural. */
+const MEDIDA_TXT: Record<string, [string, string]> = {
+  arbol_vereda: ['árbol nuevo en la vereda', 'árboles nuevos en las veredas'],
+  arbol_porte_bajo: ['árbol de porte bajo (bajo los cables)', 'árboles de porte bajo (bajo los cables)'],
+  toldo: ['toldo de sombra', 'toldos de sombra'],
+  fv: ['techo con paneles solares', 'techos con paneles solares'],
+  techo_frio: ['techo pintado claro (techo frío)', 'techos pintados claros (techos fríos)'],
+  zona30: ['calle calmada a 30 km/h', 'calles calmadas a 30 km/h'],
+  asfalto_silencioso: ['tramo de asfalto silencioso', 'tramos de asfalto silencioso'],
+  led_calido_fco: ['luminaria LED cálida', 'luminarias LED cálidas'],
+  retiro_cables_desuso: ['retiro de cables en desuso', 'retiros de cables en desuso'],
+  parking_a_plaza: ['estacionamiento convertido en plaza', 'estacionamientos convertidos en plazas'],
+};
+const OP_TXT: Record<string, string> = { add: '', modify: ' (mejora de lo existente)', remove: ' (se retira)' };
+const plural = (n: number, uno: string, varios: string) => `${fmt(n, 0)} ${n === 1 ? uno : varios}`;
+/** Lista de obras del plan en frases: «12 árboles nuevos en las veredas», «1 techo con paneles solares (mejora de lo existente)». */
+function obrasEnPalabras(acciones: { medida: string[]; op: string }[]): string[] {
+  const n = new Map<string, number>();
+  for (const a of acciones) { const k = `${a.medida.join('+')}|${a.op}`; n.set(k, (n.get(k) ?? 0) + 1); }
+  return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([k, c]) => {
+    const [med, op] = k.split('|');
+    const [uno, varios] = med.split('+').length === 1 && MEDIDA_TXT[med] ? MEDIDA_TXT[med] : [med.split('+').map((m) => MEDIDA_TXT[m]?.[0] ?? m).join(' + '), med.split('+').map((m) => MEDIDA_TXT[m]?.[1] ?? m).join(' + ')];
+    return plural(c, uno, varios) + (OP_TXT[op] ?? '');
+  });
+}
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 function zonaDe(sel: Seleccion): Polygon | MultiPolygon {
-  if (sel.zona) return sel.zona.geometry;
+  // F5b: en Explorar la selección puede ser una comuna entera (126 mil objetos, el navegador no aguanta): ahí se usa el cuadrado de 300 m
+  if (sel.zona && !(enExplorar && areaKm2(sel.zona.geometry) > 0.25)) return sel.zona.geometry;
   const [lon, lat] = sel.punto; const dx = 150 / (111320 * Math.cos(lat * Math.PI / 180)), dy = 150 / 111320;
   return { type: 'Polygon', coordinates: [[[lon - dx, lat - dy], [lon + dx, lat - dy], [lon + dx, lat + dy], [lon - dx, lat + dy], [lon - dx, lat - dy]]] };
 }
@@ -208,7 +237,8 @@ async function correr(el: HTMLElement, ctx: Pick<Contexto, 'data'>, sel: Selecci
     const lista = $('s50-frente'); lista.innerHTML = '';
     const boton = (s: Solucion) => {
       const b = document.createElement('button'); b.className = 's50-pt';
-      b.textContent = `ADAPT ${fmt(s.adapt, 0)} · MITIG $${fmt(s.mitig)} M/año · ${s.elegidas.length} acciones · $${fmt(s.costo, 0)} M${gapTxt(s.gap)}`;
+      b.textContent = `${plural(s.elegidas.length, 'obra', 'obras')} · $${fmt(s.costo, 0)} M · sombra ${fmt(s.adapt, 0)} · ahorro de energía $${fmt(s.mitig)} M/año${gapTxt(s.gap)}`;
+      b.title = 'Sombra: puntos de sombra nueva en veredas y techos. Ahorro: millones de pesos al año en energía y emisiones evitadas.';
       b.onclick = () => { elegirPlan(s); resumen(el); };
       lista.appendChild(b);
     };
@@ -234,8 +264,8 @@ async function correr(el: HTMLElement, ctx: Pick<Contexto, 'data'>, sel: Selecci
     // §A1: el plan elegido se re-resuelve en segundo plano con z_f binaria (10 s), partiendo de él; si mejora, se redibuja.
     const elegido = fr.planes[0];
     if (elegido && m.zIdx.length) enCola(() => resolverFinal(m, motorWorker, fr, elegido)).then(sf => {
-      if (sf !== elegido && C?.sol === elegido) { elegirPlan(sf); resumen(el); log(`plan final con z_f binaria: ${sf.estado}${gapTxt(sf.gap)}`); }
-      else log('plan final con z_f binaria: sin cambios');
+      if (sf !== elegido && C?.sol === elegido) { elegirPlan(sf); resumen(el); log(`verificación con decisiones enteras: el plan se ajustó (${sf.estado}${gapTxt(sf.gap)})`); }
+      else log('verificación con decisiones enteras: el plan se mantiene igual');
     }).catch(err => log('plan final: ' + esc(String(err))));
     // §A2: umbral sin evaluación ex ante (umbral_rs_utm, 2.500 UTM por defecto) como contrafactual con evaluación ex ante, en segundo plano.
     if (elegido && m.proyectos.length) enCola(() => contrafactualRS(C!.entrada, motorWorker, fr, elegido)).then(rs => {
@@ -249,6 +279,18 @@ async function correr(el: HTMLElement, ctx: Pick<Contexto, 'data'>, sel: Selecci
   }
 }
 
+/** F3b (QA3 G6): por qué el plan tiene las obras que tiene (presupuesto SINIM de la zona). */
+function porQue(s: Solucion): string {
+  if (!C) return '';
+  const B = C.corte.pedazos.reduce((a, pd) => a + (pd.B_ref ?? 0), 0);
+  const nombres = C.corte.pedazos.map((pd) => esc(pd.nombre)).join(' y ');
+  const pres = `El presupuesto viene de la inversión municipal anual de ${nombres} (SINIM) repartida por población: a esta zona le tocan $${fmt(B, 0)} M en el plazo elegido.`;
+  if (!s.elegidas.length) return `${pres} Con ese monto y las reglas vigentes ninguna obra posible mejora la zona.`;
+  const uso = B > 0 ? s.costo / B : 0;
+  if (uso > 0.9) return `${pres} El plan usa $${fmt(s.costo, 0)} M: ${s.elegidas.length < 5 ? 'por eso son pocas obras, ' : ''}el dinero alcanza justo para ${s.elegidas.length === 1 ? 'esta' : 'estas'}.`;
+  return `${pres} El plan usa $${fmt(s.costo, 0)} M (${fmt(uso * 100, 0)} %). No gasta todo porque las demás obras posibles no cumplen las reglas (norma, cables, ancho de vereda) o aportan muy poco para lo que cuestan.`;
+}
+
 function resumen(el: HTMLElement) {
   if (!C?.plan || !C.sol) return;
   const $ = (id: string) => el.querySelector<HTMLElement>('#' + id)!;
@@ -256,21 +298,21 @@ function resumen(el: HTMLElement) {
   C.man && !C.man.planes.includes(p.plan_id) && C.man.planes.push(p.plan_id);
   const r = rangoAnios(p);
   const filas = Object.entries(s.indicadores).map(([cut, v]) => `<tr><td>${cut === 'total' ? '<b>total</b>' : esc(C!.corte.pedazos.find(x => x.cut === cut)?.nombre ?? cut)}</td><td>${fmt(v.adapt ?? 0, 0)}</td><td>${fmt(v.mitig ?? 0)}</td><td>${fmt(v.capex_mclp ?? 0, 0)}</td><td>${fmt(v.residentes_ruido ?? 0, 0)}</td></tr>`).join('');
-  const porMed: Record<string, number> = {}; for (const a of p.acciones) porMed[a.medida.join('+') + ' · ' + a.op] = (porMed[a.medida.join('+') + ' · ' + a.op] ?? 0) + 1;
   $('s50-plan').innerHTML = `
     <div><b>${esc(p.plan_id)}</b> · ${esc(p.run_id)}</div>
-    <div>${p.acciones.length} cambios: ${Object.entries(porMed).map(([k, n]) => `${n} ${esc(k)}`).join(', ')}</div>
-    <table class="s50-t"><tr><th>pedazo</th><th>ADAPT</th><th>MITIG M$/año</th><th>CAPEX M$</th><th>res. ruido</th></tr>${filas}</table>
-    ${s.utm.length ? `<div>${(C.modelo?.p.umbral_rs_utm ?? 2500).toLocaleString('es-CL')} UTM: ${s.utm.map(u => `${u.cut}/${esc(u.familia)} $${fmt(u.capex_mclp, 0)} M${u.tope_mclp ? ` de $${fmt(u.tope_mclp, 0)} M (tope sin RS)` : ' con evaluación ex ante'}`).join('; ')}</div>` : ''}
+    <div class="s50-obras"><b>${p.acciones.length ? `El plan propone ${plural(p.acciones.length, 'obra', 'obras')}:` : 'El plan no propone obras.'}</b>${p.acciones.length ? `<ul>${obrasEnPalabras(p.acciones).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>
+    <div class="s50-porque" style="font-size:12px;opacity:.85">${porQue(s)}</div>
+    <table class="s50-t"><tr><th>zona</th><th>sombra</th><th>ahorro M$/año</th><th>inversión M$</th><th>vecinos protegidos del ruido</th></tr>${filas}</table>
+    ${s.utm.filter(u => u.capex_mclp > 0).length ? `<div style="font-size:12px">Proyectos sobre ${(C.modelo?.p.umbral_rs_utm ?? 2500).toLocaleString('es-CL')} UTM necesitan evaluación del Ministerio de Desarrollo Social: ${s.utm.filter(u => u.capex_mclp > 0).map(u => `${esc(C!.corte.pedazos.find(x => x.cut === u.cut)?.nombre ?? u.cut)}, ${esc(u.familia.replace(/_/g, ' '))}: $${fmt(u.capex_mclp, 0)} M${u.tope_mclp ? ` (tope sin evaluación $${fmt(u.tope_mclp, 0)} M)` : ', con evaluación'}`).join('; ')}</div>` : ''}
     ${s.activas.length ? `<div>restricciones activas: ${s.activas.map(esc).join('; ')}</div>` : ''}
     <label>año <input type="range" id="s50-anio" min="${r.min}" max="${r.max}" step="1" value="${C.anio}"><output id="s50-anio-o">${C.anio}</output></label>
-    <div style="font-size:11px;opacity:.7">marcas: ${r.marcas.join(', ')} · A/B global: A = base, B = el plan</div>
+    <div style="font-size:11px;opacity:.7">años con obras: ${r.marcas.join(', ')} · «Antes» muestra la zona hoy y «Después», con el plan</div>
     <div id="s50-hash" style="font-size:11px;opacity:.7"></div>
     <div class="s50-bot"><button id="s50-curva">curva valor-presupuesto</button><button id="s50-dl">plan.json + run_manifest.json</button></div>
     <div id="s50-curva-o"></div>
     <div id="s50-rs" style="font-size:11px"></div>
-    <div style="font-size:11px">gap del plan: ${s.gap !== null && s.gap > 1e-4 ? `a lo más ${fmt(s.gap * 100)} % del óptimo` : "óptimo"} · residentes que cumplen Ld 65/Ln 55 (exacto) ${fmt(s.indicadores.total.residentes_ruido ?? 0, 0)}</div>
-    ${C.frente ? `<div><b>punto de referencia</b> (Wierzbicki, un MILP por movimiento)<br>
+    <div style="font-size:11px">${s.gap !== null && s.gap > 1e-4 ? `Este plan está a lo más a ${fmt(s.gap * 100)} % del mejor posible` : 'Es el mejor plan posible con estas reglas'} · ${plural(s.indicadores.total.residentes_ruido ?? 0, 'vecino queda', 'vecinos quedan')} bajo 65 dB de día y 55 dB de noche</div>
+    ${C.frente ? `<div><b>¿Qué priorizar?</b> Mueve hacia más sombra o más ahorro de energía y se recalcula el plan<br>
       <label>sombra <input type="range" id="s50-ref-a" min="${C.frente.nadir.adapt}" max="${C.frente.ideal.adapt}" step="any" value="${s.adapt}"></label>
       <label>energía <input type="range" id="s50-ref-m" min="${C.frente.nadir.mitig}" max="${Math.max(C.frente.ideal.mitig, C.frente.nadir.mitig + 1e-6)}" step="any" value="${s.mitig}"></label>
       <span id="s50-ref-o" style="font-size:11px;opacity:.7"></span></div>` : ''}
@@ -405,7 +447,7 @@ export function montarPlan(el: HTMLElement, sel: Seleccion, ctx: Partial<Context
         .s50-prog .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#3ddc84);transition:width .6s ease-out}
         .s50-prog.mal .b i{background:#ef4444}.s50 details summary{cursor:pointer;color:#8b8798;font-size:11px;margin:6px 0}</style>
       <div class="s50">
-        <div class="note" style="margin-bottom:6px">El mapa muestra lo que hay hoy en ${sel.zona ? 'tu zona' : 'un cuadrado de 300 × 300 m alrededor de tu punto'}. El plan elige qué obras conviene hacer (árboles, techos, luminarias, calles) con la plata de la comuna y las dibuja año a año.</div>
+        <div class="note" style="margin-bottom:6px">El mapa muestra lo que hay hoy en ${sel.zona && !(enExplorar && areaKm2(sel.zona.geometry) > 0.25) ? 'tu zona' : 'un cuadrado de 300 × 300 m alrededor de tu punto'}. El plan elige qué obras conviene hacer (árboles, techos, luminarias, calles) con la plata de la comuna y las dibuja año a año.</div>
         <div class="s50-f">
           <label for="s50-actor">Quién paga</label><select id="s50-actor"><option value="municipio">El municipio</option><option value="privado">Un privado</option></select>
           <label for="s50-H">Plazo para hacer las obras</label><select id="s50-H"><option value="3">3 años</option><option value="4" selected>4 años</option><option value="10">10 años</option><option value="25">25 años</option></select>

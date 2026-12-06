@@ -51,7 +51,7 @@ const ESPECIES: Especie[] = [...CATALOGO, ...EXTRA].map((f) => ({ id: f[0], cien
 const POR_ID = new Map(ESPECIES.map((e) => [e.id, e]));
 
 /** Busca la especie por id, nombre científico o el nombre común entre paréntesis ("Quillaja saponaria (quillay)"). */
-export function especie(nombre: string | undefined, tipo = ''): Especie {
+export function especie(nombre: string | undefined, tipo = '', semilla = 0): Especie {
   const n = (nombre ?? '').toLowerCase();
   if (POR_ID.has(n)) return POR_ID.get(n)!;
   const cient = n.split('(')[0].trim();
@@ -60,8 +60,42 @@ export function especie(nombre: string | undefined, tipo = ''): Especie {
   const e = ESPECIES.find((s) => s.cientifico.toLowerCase() === cient) ?? ESPECIES.find((s) => cient && s.cientifico.toLowerCase().startsWith(cient.split(' ')[0] + ' ' + (cient.split(' ')[1] ?? '')))
     ?? (comun ? ESPECIES.find((s) => s.comun.toLowerCase() === comun || s.id === comun) : undefined);
   if (e) return e;
-  return POR_ID.get(tipo === 'jardin_lluvia' ? 'juncus' : tipo === 'miyawaki' ? 'colliguay' : 'quillay')!;
+  // G19 (doc 19 §3.1, causa 1): sin especie reconocida ya no es siempre quillay. Se elige dentro del grupo apto para el tipo
+  // (uso_neteo de especies.json) con semilla estable (posición): misma zona → misma escena; otra zona → otra mezcla.
+  const grupo = RESPALDO[tipo] ?? RESPALDO.arbol_calle;
+  return POR_ID.get(grupo[Math.floor(semilla * grupo.length) % grupo.length]) ?? POR_ID.get('quillay')!;
 }
+/** Grupos de respaldo por tipo (de uso_neteo en data/neteo/especies.json, solo nativas; calle sin WUCOLS H). */
+const RESPALDO: Record<string, string[]> = {
+  arbol_calle: ['quillay', 'maiten', 'algarrobo', 'pimiento', 'chanar', 'molle', 'boldo', 'litre'],
+  miyawaki: ['colliguay', 'quillay', 'peumo', 'litre', 'boldo', 'tevo', 'romerillo', 'huingan', 'guayacan', 'mitique', 'maqui', 'corontillo'],
+  jardin_lluvia: ['juncus', 'cyperus', 'equisetum', 'mimulus', 'chilca', 'coiron', 'alstroemeria', 'lippia'],
+  pradera_nativa: ['coiron', 'alstroemeria', 'oxalis', 'pata_de_guanaco', 'frankenia', 'romerillo', 'chagual'],
+};
+/** Plantas de techo según el tipo de techo que decidió el motor (uso_neteo techo_extensivo / techo_intensivo de especies.json). */
+const TECHO_ESP: Record<string, string[]> = {
+  techo_extensivo_sedum_nativas: ['sedum', 'frankenia', 'pata_de_guanaco', 'oxalis'],                       // extensivo: sustrato 8-12 cm
+  techo_verde_nativo: ['pata_de_guanaco', 'coiron', 'frankenia', 'oxalis', 'sedum'],
+  biosolar: ['frankenia', 'sedum', 'oxalis', 'pata_de_guanaco'],                                            // bajo los paneles: solo estrato bajo
+  techo_habitat_arido: ['chagual', 'pata_de_guanaco', 'coiron', 'romerillo', 'frankenia'],                  // sequía alta, VL
+  techo_semiintensivo_pradera_nativa: ['coiron', 'alstroemeria', 'oxalis', 'salvia_blanca', 'lippia', 'frankenia'],
+  techo_parque: ['colliguay', 'escallonia', 'tupa', 'salvia_blanca', 'alstroemeria', 'lippia', 'romerillo', 'chagual'],
+};
+/** Trepadoras por orientación de la cara (notas y tolerancias de especies.json): el copihue solo en cara sur con riego; la
+ *  buganvilia no en el sur (heladas); al norte y poniente, las de sequía alta. */
+const TREP_ORIENT: Record<string, string[]> = {
+  S: ['copihue', 'parthenocissus', 'hardenbergia', 'voqui'],
+  N: ['buganvilia', 'clavel_del_campo', 'soldadito', 'hardenbergia'],
+  O: ['buganvilia', 'clavel_del_campo', 'soldadito', 'parthenocissus'],
+  E: ['parthenocissus', 'hardenbergia', 'soldadito', 'voqui'],
+};
+/** Jardineras por orientación: N y O (sol y calor de tarde) xerófitas VL-L; E y S, las de riego medio que prefieren umbría. */
+const JARD_ORIENT: Record<string, string[]> = {
+  N: ['pata_de_guanaco', 'romerillo', 'mitique', 'salvia_blanca', 'tupa'],
+  O: ['pata_de_guanaco', 'chagual', 'romerillo', 'salvia_blanca', 'mitique'],
+  E: ['escallonia', 'alstroemeria', 'tupa', 'salvia_blanca', 'soldadito'],
+  S: ['maqui', 'escallonia', 'alstroemeria', 'dichondra', 'soldadito'],
+};
 
 // ============================== siluetas low-poly ==============================
 export type Silueta = 'globosa_densa' | 'globosa_abierta' | 'pendula' | 'parasol' | 'columnar' | 'palma' | 'arbusto' | 'arbusto_col'
@@ -380,20 +414,22 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
 
   // 1) vegetación del motor
   for (const v of escena.vegetacion ?? []) {
-    const e = especie(v.especie, v.tipo); const sil = silueta(e);
+    const e = especie(v.especie, v.tipo, hash3(v.pos[0], v.pos[1], 3)); const sil = silueta(e);
     const [X, Y, Z] = aMundo(v.pos[0], v.pos[1]);
     const alto = Math.max(0.15, v.altura_m) * (0.88 + R() * 0.24);
     const rel = Math.min(1.25, Math.max(0.45, e.copa / Math.max(0.3, e.altura)));
-    const ancho = alto * rel * (0.85 + R() * 0.3);
+    // G19: si el motor fijó el radio de copa (rango de la especie, también lo usa la sombra), se dibuja ese; si no, la proporción del catálogo
+    const jc = 0.85 + R() * 0.3; const ancho = v.radio_copa_m ? 2 * v.radio_copa_m * (0.93 + (jc - 0.85) * 0.47) : alto * rel * jc;
     const t0 = (v.t_aparicion ?? F.crecer.t0 - DESFASE_ESCANEO + R() * F.crecer.dur) + DESFASE_ESCANEO;
     const existente = v.tipo === 'arbol_existente' || v.tipo === 'existente';
     agregar(e, sil, X, Y, Z, alto, ancho, existente ? 0 : Math.min(Math.max(t0, F.crecer.t0), F.duracion - 1.4), existente ? -1 : ESTRATO_ARBOL.has(sil) ? 1.5 : 0.9);
   }
 
   // 2) techos verdes: manchas de una especie (drifts) con estratos bajo, medio y cubresuelo
-  const ESP_TECHO = ['sedum', 'frankenia', 'pata_de_guanaco', 'coiron', 'oxalis', 'chagual', 'romerillo', 'alstroemeria'].map((id) => POR_ID.get(id)!).filter(Boolean);
+  const ESP_TECHO_TODAS = ['sedum', 'frankenia', 'pata_de_guanaco', 'coiron', 'oxalis', 'chagual', 'romerillo', 'alstroemeria'].map((id) => POR_ID.get(id)!).filter(Boolean);
   for (const ed of escena.edificios) {
     const tipo = ed.techo?.tipo ?? 'plano'; if (!TECHO_VERDE.has(tipo)) continue;
+    const ESP_TECHO = (TECHO_ESP[tipo] ?? []).map((id) => POR_ID.get(id)!).filter(Boolean); if (!ESP_TECHO.length) ESP_TECHO.push(...ESP_TECHO_TODAS);
     const anillo = parcheTecho(ed); if (anillo.length < 3) continue;
     const dentroDe = desplazar(anillo, -0.4); const c = centroide(anillo);
     const Yt = aMundo(c[0], c[1])[1] + ed.altura_m + 0.12;
@@ -431,9 +467,9 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
   }
 
   // 2c) trepadoras con volumen: matas aplanadas contra el muro, en bandas (cables) o en manchas (muro vivo), más densas abajo
-  const ESP_TREP = ['parthenocissus', 'hardenbergia', 'soldadito', 'clavel_del_campo', 'voqui'].map((id) => POR_ID.get(id)!).filter(Boolean);
   for (const ed of escena.edificios) for (const f of ed.fachadas) {
     const cables = f.tipo === 'enredadera_cables'; if (!cables && f.tipo !== 'fachada_verde') continue;
+    const ESP_TREP = (TREP_ORIENT[f.orientacion] ?? TREP_ORIENT.E).map((id) => POR_ID.get(id)!).filter(Boolean);
     const M = marcoFachada(ed, f, aMundo); const rot = Math.atan2(M.n[0], M.n[2]); const z0 = zBase(f); const alt = Math.max(1, f.z_hasta - z0);
     const pasoS = cables ? 1.3 : 0.9;
     for (let s0 = 0.6; s0 < M.L - 0.4; s0 += pasoS) {
@@ -449,9 +485,9 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
   }
 
   // 3) jardineras de fachada: plantas colgantes cada ~0,9 m, especies alternadas por piso (ritmo sin monotonía)
-  const ESP_JARD = ['romerillo', 'escallonia', 'soldadito', 'pata_de_guanaco', 'maqui', 'mitique'].map((id) => POR_ID.get(id)!).filter(Boolean);
   for (const ed of escena.edificios) for (const f of ed.fachadas) {
     if (f.tipo !== 'brise_jardinera' && f.tipo !== 'fachada_jardineras_balcon') continue;
+    const ESP_JARD = (JARD_ORIENT[f.orientacion] ?? JARD_ORIENT.E).map((id) => POR_ID.get(id)!).filter(Boolean);
     const M = marcoFachada(ed, f, aMundo); const niv = nivelesJardinera(f); const rot = Math.atan2(M.n[0], M.n[2]);
     niv.forEach((z, k) => {
       const nPl = Math.max(1, Math.floor((M.L - 0.8) / 0.9));

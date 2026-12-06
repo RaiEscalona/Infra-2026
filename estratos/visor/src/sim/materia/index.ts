@@ -332,11 +332,12 @@ async function cargarDatos(ctx: Contexto) {
     const colTipo: any = ['match', ['get', 'tipo'], ...Object.entries(TIPO_FUENTE).flatMap(([k, v]) => [k, v.color]), '#84cc16'];
 
     // Escala ciudad: columnas de 500 m con la masa construida de cada celda.
-    map.addLayer({ id: S + 'grilla', type: 'fill-extrusion', source: S + 'grilla', maxzoom: 14.2, layout: hid,
+    map.addLayer({ id: S + 'grilla', type: 'fill-extrusion', source: S + 'grilla', layout: hid,
       paint: {
         'fill-extrusion-color': ['interpolate', ['linear'], ['get', 't'], 0, '#0f1a03', 2e5, '#1f3306', 6e5, '#3f6212', 1.2e6, '#84cc16', 2e6, '#ecfccb'],
-        'fill-extrusion-height': ['*', ['sqrt', ['get', 't']], 0.9], // √t: 2 Mt → ~1,3 km, 100 mil t → ~280 m
-        'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.85, 13.2, 0.75, 14.2, 0], 'fill-extrusion-vertical-gradient': true,
+        // √t: 2 Mt → ~1,3 km, 100 mil t → ~280 m. A escala barrio queda como baldosa plana tenue (se lee la celda donde no hay huellas Overture)
+        'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13.6, ['*', ['sqrt', ['get', 't']], 0.9], 14.2, 1.5],
+        'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.85, 13.2, 0.75, 14.2, 0.3], 'fill-extrusion-vertical-gradient': true,
       } } as any, before('anchor-buildings'));
     // Escala barrio: cada edificio coloreado por toneladas de material por m² de suelo.
     map.addLayer({ id: S + 'edif', type: 'fill-extrusion', source: S + 'bld', 'source-layer': 'buildings', minzoom: 13.6, layout: hid,

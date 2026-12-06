@@ -942,7 +942,9 @@ export function materializar(escena: EscenaNeteo, p0: Prep, g: Genoma, m: Metric
     const ore = out.vegetacion!.filter(v => v.ubicacion === 'oreja').length;
     if (ore) out.avisos = [...(out.avisos ?? []), `${ore} árboles van en orejas en la calzada: las veredas de ${(p.callesLocales[0]?.ancho ?? 1.8).toFixed(1)} m no dejan 1,20 m libres con alcorque (OGUC 2.2.8, DS 30/2023)`];
   }
-  balancearEspecies(out.vegetacion!);
+  // G19 (doc 19 §3.2, fuente 1): la especie del árbol de calle sale del ancho de vereda donde va (dato o supuesto por clase)
+  const anchoCalle = new Map<string, number>([...p.callesPeatonales.map(c => [c.nombre, c.ancho] as [string, number]), ...(p.callesLocales ?? []).map(c => [c.nombre, c.ancho] as [string, number])]);
+  balancearEspecies(out.vegetacion!, n => (n ? anchoCalle.get(n) : undefined));
   // obras de accesibilidad compradas (M4): para la capa 3D, la ficha y "por qué está aquí"
   if (g.acceso && p0.acceso) {
     const A = p0.acceso; const ll = out.origen?.lonlat; const kx = ll ? 111320 * Math.cos((ll[1] * Math.PI) / 180) : 0;
@@ -971,11 +973,20 @@ export function materializar(escena: EscenaNeteo, p0: Prep, g: Genoma, m: Metric
 }
 
 // ---------- especies: catálogo de data/neteo/especies.json y reparto que respeta la regla 10-20-30 ----------
-interface Esp { nombre: string; genero: string; familia: string }
+// G19 (doc 19 §3.1-3.2): antes el reparto recorría el grupo siempre en el mismo orden, así que dos zonas con el mismo número de
+// árboles recibían exactamente las mismas especies. Ahora el árbol de calle se elige por su contexto (dato, no azar):
+//  - clima de Santiago (≈ 280 mm/año): fuera las especies WUCOLS H (canelo, sauce) en la calle;
+//  - vereda angosta (< 3 m) u oreja en la calzada: fuera las de ramas péndulas bajas (ACC-03, 2,1 m libres) y raíces superficiales;
+//  - copa objetivo = 2,4 × ancho de vereda (4-12 m): la vereda de 1,8 m pide copa chica (boldo, espino, molle), la de 5 m copa grande
+//    (peumo, pimiento, lingue). La regla 10-20-30 se sigue cumpliendo dentro del grupo apto.
+//  - la altura y el radio de copa dibujados (y usados por la sombra) salen del rango adulto de la especie, con semilla por posición.
+interface Esp { nombre: string; genero: string; familia: string; copa: number; copaMax: number; alt: [number, number]; copaR: [number, number]; wucols: string; riesgos: string[] }
 let POOLS: Record<string, Esp[]> | null = null;
 export function registrarEspecies(j: any) {
   const L: any[] = (j?.especies ?? []).filter((e: any) => String(e.origen).startsWith('nativ') && e.recomendada !== false);
-  const de = (f: (e: any) => boolean): Esp[] => L.filter(f).map(e => ({ nombre: `${e.nombre_cientifico} (${String(e.nombre_comun).toLowerCase()})`, genero: String(e.nombre_cientifico).split(' ')[0], familia: e.familia }));
+  const rango = (x: any, d: number): [number, number] => Array.isArray(x) && x.length === 2 ? [+x[0], +x[1]] : [d, d];
+  const de = (f: (e: any) => boolean): Esp[] => L.filter(f).map(e => { const cr = rango(e.copa_diametro_m, 6); return { nombre: `${e.nombre_cientifico} (${String(e.nombre_comun).toLowerCase()})`, genero: String(e.nombre_cientifico).split(' ')[0], familia: e.familia,
+    copa: (cr[0] + cr[1]) / 2, copaMax: cr[1], alt: rango(e.altura_adulta_m, 8), copaR: cr, wucols: String(e.agua?.wucols ?? 'M'), riesgos: (e.riesgos ?? []).map((r: any) => String(r).toLowerCase()) }; });
   const usa = (e: any, u: string) => (e.uso_neteo ?? []).includes(u);
   POOLS = {
     arbol_calle: de(e => e.tipo === 'arbol' && (usa(e, 'calle') || usa(e, 'parque'))),
@@ -988,16 +999,45 @@ function poolsNode() {
   const proc = (globalThis as any).process; if (POOLS || !proc?.getBuiltinModule) return;
   try { const fs = proc.getBuiltinModule('fs'); registrarEspecies(JSON.parse(fs.readFileSync(`${proc.env?.NETEO_RAIZ ?? proc.cwd()}/data/neteo/especies.json`, 'utf8'))); } catch { /* sin catálogo: listas del prototipo */ }
 }
+/** Copa objetivo (m) para un árbol de calle según dónde va: 2,4 × ancho de vereda, acotada a 4-12 m; oreja en la calzada → 5 m. */
+export function copaObjetivo(ancho: number | undefined, ubicacion?: string) {
+  if (ubicacion === 'oreja') return 5;
+  return Math.min(12, Math.max(4, 2.4 * (ancho ?? ANCHO_PASEO_SUPUESTO)));
+}
+/** Grupo apto para un árbol de calle: filtros duros por agua, accesibilidad y raíces; si nada pasa, se usa el grupo completo. */
+function aptas(pool: Esp[], ancho: number | undefined, ubicacion?: string) {
+  const angosta = ubicacion === 'oreja' || (ancho ?? ANCHO_PASEO_SUPUESTO) < 3;
+  const D = copaObjetivo(ancho, ubicacion);
+  // duro: agua (WUCOLS H fuera), accesibilidad y raíces en vereda angosta, y copa adulta media ≤ 1,6·D (un belloto de 9 m de copa
+  // no va en una oreja de 1,8 m). Si eso deja < 10 especies, la regla 10-20-30 puede no cumplirse y el evaluador lo dice.
+  const duro = pool.filter(e => e.wucols !== 'H' && e.copa <= D * 1.6
+    && !(angosta && e.riesgos.some(r => /p[eé]ndulas bajas|ra[ií]ces superficiales|ra[ií]ces invasivas/.test(r))));
+  if (duro.length < 2) return pool;
+  // ventana de copa [0,6·D, 1,3·D]; si deja menos de 10 especies, se completa con las de copa más cercana a D para que la
+  // regla 10-20-30 (ninguna especie > 10 %) siga siendo alcanzable: la diversidad manda sobre el ajuste fino
+  const orden = [...duro].sort((a, b) => Math.abs(a.copa - D) - Math.abs(b.copa - D) || a.nombre.localeCompare(b.nombre));
+  const ventana = orden.filter(e => e.copa >= D * 0.6 && e.copa <= D * 1.3);
+  return ventana.length >= 10 ? ventana : orden.slice(0, Math.min(orden.length, 10));
+}
+const hashPos = (q: P, k = 0) => { const s = Math.sin(q[0] * 12.9898 + q[1] * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
 /** Reasigna especies a la vegetación nueva eligiendo siempre la de menor uso (y luego la de género y familia menos usados) dentro
- *  del grupo apto para su tipo: así ninguna especie pasa del 10 %, ningún género del 20 % ni familia del 30 % si el catálogo alcanza. */
-export function balancearEspecies(veg: VegetacionNeteo[]) {
+ *  del grupo apto para su tipo y contexto: ninguna especie pasa del 10 %, ningún género del 20 % ni familia del 30 % si el grupo
+ *  alcanza. El desempate es la cercanía de la copa a la copa objetivo de esa vereda (dato), no el orden del catálogo. */
+export function balancearEspecies(veg: VegetacionNeteo[], anchoDe?: (calle: string | undefined) => number | undefined) {
   poolsNode(); if (!POOLS) return;
   const cE = new Map<string, number>(), cG = new Map<string, number>(), cF = new Map<string, number>();
   for (const v of veg) {
-    if (v.existente) continue; const pool = POOLS[v.tipo]; if (!pool?.length) continue;
+    if (v.existente) continue; const base = POOLS[v.tipo]; if (!base?.length) continue;
+    const calle = v.tipo === 'arbol_calle'; const ancho = calle ? anchoDe?.(v.calle) : undefined;
+    const pool = calle ? aptas(base, ancho, v.ubicacion) : base; const D = calle ? copaObjetivo(ancho, v.ubicacion) : 0;
     let mejor = pool[0], pm = Infinity;
-    for (const e of pool) { const k = (cE.get(e.nombre) ?? 0) * 100 + (cG.get(e.genero) ?? 0) * 10 + (cF.get(e.familia) ?? 0); if (k < pm) { pm = k; mejor = e; } }
+    for (const e of pool) { const k = (cE.get(e.nombre) ?? 0) * 100 + (cG.get(e.genero) ?? 0) * 10 + (cF.get(e.familia) ?? 0) + (calle ? Math.min(0.99, Math.abs(e.copa - D) / 12) : 0); if (k < pm) { pm = k; mejor = e; } }
     v.especie = mejor.nombre; cE.set(mejor.nombre, (cE.get(mejor.nombre) ?? 0) + 1); cG.set(mejor.genero, (cG.get(mejor.genero) ?? 0) + 1); cF.set(mejor.familia, (cF.get(mejor.familia) ?? 0) + 1);
+    if (calle) {   // tamaño a ~15 años: entre el 35 % y el 65 % del rango adulto de la especie, con semilla por posición (determinista)
+      const h = hashPos(v.pos), u = 0.35 + 0.3 * h;
+      v.altura_m = +(mejor.alt[0] + (mejor.alt[1] - mejor.alt[0]) * u).toFixed(1);
+      v.radio_copa_m = +((mejor.copaR[0] + (mejor.copaR[1] - mejor.copaR[0]) * u) / 2).toFixed(1);
+    }
   }
 }
 

@@ -237,7 +237,7 @@ export function texturaSombra(THREE: any) {
 
 /**
  * D2 · piel del edificio en foco: en el «después» la torre cambia de material (tono cálido de arenisca, antepechos de
- * terracota, ventanas con montantes) y en el «antes» desaparece y queda el gris del mapa. Sube de abajo hacia arriba con
+ * terracota, ventanas con montantes) y en el «antes» (o antes de que llegue la fase) muestra el volumen existente en gris claro (F3b). Sube de abajo hacia arriba con
  * `uT` (fase fachadas) y con `uMostrar` (fundido antes/después). Atributos: aUV (u perímetro en m, v altura en m), aNac (t0, dur),
  * aPiel (alto total del edificio en m, 1 = losa de techo).
  */
@@ -268,9 +268,13 @@ void main() {
   float alto = max(vPiel.x, 1.0);
   float hRel = vPiel.y > 0.5 ? 1.0 : vUV.y / alto;
   float frente = vProg * 1.08 - hRel;
-  if (vProg <= 0.0 || frente < 0.0) discard;
+  vec3 n = normalize(vN);
+  float dif = max(dot(n, uSol), 0.0);
+  bool existente = vProg <= 0.0 || frente < 0.0;   // F3b: volumen existente donde la piel aun no llega (QA3 G3)
   vec3 c;
-  if (vPiel.y > 0.5) {
+  if (existente) {
+    c = vPiel.y > 0.5 ? vec3(0.86, 0.84, 0.80) : vec3(0.80, 0.78, 0.74);
+  } else if (vPiel.y > 0.5) {
     c = uTecho * (0.9 + 0.1 * ruido3(vP * 0.6));
   } else {
     float zp = mod(vUV.y, 3.0);                       // piso de 3 m
@@ -283,12 +287,13 @@ void main() {
     }
     c *= 0.93 + 0.1 * ruido3(vec3(floor(vUV.x / 1.5), floor(vUV.y / 3.0), 1.0));
   }
-  vec3 n = normalize(vN);
-  float dif = max(dot(n, uSol), 0.0);
+  if (existente) { gl_FragColor = vec4(c * (0.74 + 0.34 * dif), 1.0); }
+  else {
   c *= 0.68 + 0.5 * dif;
   c *= 0.9 + 0.1 * smoothstep(0.0, 0.04, frente);
   c += vec3(${LILA.join(', ')}) * uRealce * 0.06;
   gl_FragColor = vec4(c, 1.0);
+  }
 }`,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
   });

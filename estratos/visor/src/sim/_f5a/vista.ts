@@ -53,7 +53,7 @@ function asegurarCss() {
 #f5a-cartel button { margin-top: 6px; background: rgba(167,139,250,.14); color: var(--tx); border: 1px solid rgba(167,139,250,.55);
   border-radius: 99px; padding: 3px 11px; font: 11px var(--mono); cursor: pointer; }
 #f5a-cartel button:hover { background: rgba(167,139,250,.28); }
-body.inmersion #f5a-cartel, body.modo-neteo #f5a-cartel { display: none !important; }
+body.inmersion #f5a-cartel, body.modo-neteo #f5a-cartel, body.inmersion .f5a-pin, body.modo-neteo .f5a-pin { display: none !important; }
 @media (max-width: 1100px) { #f5a-cartel { left: 50%; transform: translateX(-50%); } }
 @media (max-width: 760px) { #f5a-cartel { top: auto; bottom: 46vh; font-size: 11px; width: auto; } }
 .f5a-pin { pointer-events: none; display: flex; flex-direction: column; align-items: center; }
