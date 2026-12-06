@@ -232,7 +232,7 @@ export interface Coeficientes { [k: string]: unknown }
 export type AlWorker =
   | { tipo: 'cargar'; escena: EscenaNeteo; coef?: Coeficientes; extras?: { intervencionesAccesibles?: unknown; reglasAcceso?: unknown;
       /** paquetes de acceso (formato de H o `paquetesEstimados()` de acceso.ts); null o sin paquetes = escena sin eje Acceso */ paquetesAcceso?: unknown } }
-  | { tipo: 'parsear'; texto: string; modo: ModoNeteo; idPedido: string }
+  | { tipo: 'parsear'; texto: string; modo: ModoNeteo; idPedido: string; base?: RestriccionesNeteo }
   | { tipo: 'optimizar'; restricciones: RestriccionesNeteo; iter?: number; semilla?: number; idCorrida: string }
   | { tipo: 'cancelar'; idCorrida: string }
   | { tipo: 'materializar'; idCorrida: string; celda: [number, number] };

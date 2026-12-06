@@ -33,6 +33,9 @@ const peor = (cs: Confianza[]) => cs.reduce<Confianza>((a, b) => (ORDEN.indexOf(
 /** Redondeo a 2 cifras significativas. */
 export const sig2 = (x: number) => { if (!Number.isFinite(x) || x === 0) return x; const d = Math.ceil(Math.log10(Math.abs(x))); const f = 10 ** (2 - d); return Math.round(x * f) / f; };
 const d2 = (d: Dist): Dist => ({ central: sig2(d.central), p10: sig2(d.p10), p90: sig2(d.p90) });
+/** Inversión (UF): exacta y redondeada hacia abajo, nunca a 2 cifras: 3.451 a 2 cifras es 3.500 y parece pasarse del tope (V2 9b). */
+export const ufAbajo = (x: number) => (Number.isFinite(x) ? Math.floor(x + 1e-9) : x);
+const dUF = (d: Dist): Dist => ({ central: ufAbajo(d.central), p10: ufAbajo(d.p10), p90: ufAbajo(d.p90) });
 
 // ---------- muestreador de coeficientes ----------
 /** Un "mundo" de coeficientes: cada id muestreado una vez por réplica (triangular en el rango, moda en el valor). */
@@ -245,7 +248,7 @@ const cacheSombraBase = new WeakMap<EscenaNeteo, { frac: number; fracEdif: numbe
 export function frenteAReferencia(capex: number, refs: Record<string, Record<string, number>>, id = 'X', nombre = 'repavimentar las veredas igual que antes') {
   const x = refs?.[id]?.['costo.capex_uf']; if (!x || !(x > 0)) return undefined;
   const veces = capex / x;
-  return { referencia: id, capex_uf: sig2(capex), referencia_uf: sig2(x), veces: sig2(veces), texto: `cuesta ${sig2(capex).toLocaleString('es-CL')} UF, ${sig2(veces).toLocaleString('es-CL')} veces lo que cuesta ${nombre} (${sig2(x).toLocaleString('es-CL')} UF)` };
+  return { referencia: id, capex_uf: ufAbajo(capex), referencia_uf: ufAbajo(x), veces: sig2(veces), texto: `cuesta ${ufAbajo(capex).toLocaleString('es-CL')} UF, ${sig2(veces).toLocaleString('es-CL')} veces lo que cuesta ${nombre} (${ufAbajo(x).toLocaleString('es-CL')} UF)` };
 }
 export interface OptsEval { muestras?: number; semilla?: number }
 
@@ -311,7 +314,8 @@ export function evaluarCompleto(esc: EscenaNeteo, base: EscenaNeteo, prep: Prep,
     const del = id === 'costo.capex_uf' ? prop : dist(cP[id] - (cB[id] ?? 0), ad);
     const fu = (fuentesDe[id] ?? []).filter(x => !K || K[x]);
     const confs = fu.map(x => w0.conf(x)); if (extra[id]) confs.push(extra[id].conf);
-    metricas[id] = { id, nombre: meta.nombre, unidad: meta.unidad, base: d2(bas), propuesta: d2(prop), delta: d2(del), mejorEs: meta.mejorEs,
+    const rd = id === 'costo.capex_uf' ? dUF : d2;
+    metricas[id] = { id, nombre: meta.nombre, unidad: meta.unidad, base: rd(bas), propuesta: rd(prop), delta: rd(del), mejorEs: meta.mejorEs,
       confianza: peor(confs.length ? confs : ['estimado']), fuentes: [...fu, ...(extra[id] ? [extra[id].fuente] : [])], estrato: meta.estrato, detalle: meta.detalle };
   }
   // accesibilidad: elementos nuevos que dejan la vereda bajo 1,20 m o superficies no firmes en la ruta (debe ser 0; M3)

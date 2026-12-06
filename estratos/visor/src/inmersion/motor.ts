@@ -122,6 +122,9 @@ export async function prepararInmersion() {
 }
 const g = () => ((window as any).__inmersion ??= {});
 
+/** Zoom máximo del mapa al salir de la inmersión (F8, V1 F-1). */
+const Z_SALIDA_MAX = 16.6;
+
 function volar(map: MLMap, o: any, dur: number): Promise<void> {
   return new Promise((res) => {
     let hecho = false; const fin = () => { if (!hecho) { hecho = true; res(); } };
@@ -501,7 +504,11 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     ui.classList.remove('inm-listo');
     window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize);
     // a) Three sube a una pose de entrega detrás del observador, mirando hacia donde mira la persona
-    map.jumpTo(vistaMapa);   // R1: el mapa sigue (o vuelve) en la cámara del usuario; Three regresa a esa misma pose
+    // R1: el mapa sigue (o vuelve) en la cámara del usuario; Three regresa a esa misma pose.
+    // F8 (V1 F-1): como máximo z16,6. El vuelo de entrada termina en ~z18,2 y desde ~z17,3 la malla del mapa no alcanza a quedar
+    // nítida en zonas densas: la caché de 450 MB se llena antes (Providencia, solo mapa: z17,5 → 452 MB y p95 40 px con objetivo
+    // 20; z16,6 → 351 MB y p95 19 en 13 s) y volvían las cajas grises.
+    map.jumpTo({ ...vistaMapa, zoom: Math.min(vistaMapa.zoom, Z_SALIDA_MAX) });
     const desde = { x: camera.position.x, y: camera.position.y, z: camera.position.z, alt: mirada.alt, az: mirada.az, fov: mirada.fov };
     const hacia = poseDeMapa(map, pj);
     await new Promise<void>((res) => { salida = { t0: performance.now(), dur: Math.min(2200, 1300 + Math.hypot(hacia.x - desde.x, hacia.y - desde.y, hacia.z - desde.z) * 2), desde, hacia, res }; });

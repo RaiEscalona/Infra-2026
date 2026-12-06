@@ -599,13 +599,14 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
   if (modo === 'reestructurar') {
     R.referencias!.X = { tipo: 'repavimentar', id: 'repavimentacion_convencional', uf_m2: UF_ACERA, m2_vereda: Math.round(areaVeredas), valores: { 'costo.capex_uf': X } };
     R.restricciones.unshift({ metrica: 'costo.capex_uf', op: '==', relativo_a: 'X', factor: 1.0, tol: 0.02 });
-    R.texto_original = 'solo fachadas y techos, sin tocar calles, con el mismo presupuesto que repavimentar las veredas igual que antes';
+    // el texto dice exactamente lo que se puede cambiar (V2 7a: decía "solo fachadas y techos" con Suelo ✓); mismo criterio que el ejemplo
+    R.texto_original = 'Fachadas, techos y suelo (sin tocar calles), con el mismo presupuesto que repavimentar las veredas igual que antes';
     R.notas!.push(`X = ${X} UF (${Math.round(areaVeredas)} m² × ${UF_ACERA}), anchos de vereda estimados`);
   } else if (modo === 'optimizar') {
     R.objetivos = [{ id: 'carbono_neto_30a', dir: 'min', peso: 2 }, { id: 'calor', dir: 'min', peso: 2 }];
     R.restricciones.unshift({ metrica: 'costo.capex_uf', op: '<=', valor: Math.max(1500, X), nota: 'presupuesto supuesto: el mayor entre 1.500 UF y X' });
     R.edificios_excluidos = edificios.filter(e => e.patrimonio).map(e => e.id);
-    R.texto_original = 'optimizar edificios, fachadas, techos y suelo sin superar el presupuesto';
+    R.texto_original = `optimizar edificios, fachadas, techos y suelo, presupuesto hasta ${Math.round(Math.max(1500, X)).toLocaleString('es-CL')} UF`;
   } else {
     // el sitio del programa es parcelas[0]: se pone primero la manzana con más suelo libre (en una manzana llena no cabe nada)
     const libreDe = (k: number) => parcelas[k].area_m2 - edificios.filter(e => e.manzent === mzs[k].manzent).reduce((s, e) => s + e.area_m2, 0);
@@ -615,7 +616,7 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
     R.programa = [{ pieza: 'parque', cantidad: 1, caracteristicas: { m2_min: Math.round(Math.max(200, Math.min(2000, 0.3 * Math.max(0, libre)))) } }];
     R.restricciones.unshift({ metrica: 'costo.capex_uf', op: '<=', valor: 60000 });
     R.objetivos = [{ id: 'calor', dir: 'min', peso: 2 }, { id: 'agua', dir: 'min', peso: 1 }, { id: 'biodiversidad', dir: 'max', peso: 1 }];
-    R.texto_original = 'un parque en el 30 % del suelo libre de la manzana con más suelo libre';
+    R.texto_original = `un parque de ${(R.programa[0].caracteristicas as any).m2_min.toLocaleString('es-CL')} m² en la manzana con más suelo libre (30 % de su suelo libre), se pueden cambiar fachadas, techos y suelo, presupuesto hasta 60.000 UF`;
     R.notas!.push(`modo armar: el sitio es parcelas[0] = ${parcelas[0].id} (${Math.round(libre)} m² libres); presupuesto supuesto para la demo, editable`);
     cob.push({ dato: 'sitio del programa', estado: 'estimado', detalle: `modo armar usa una sola manzana (${parcelas[0].id}, ${Math.round(libre)} m² libres según huellas Overture); en manzanas llenas el programa puede no caber` });
   }

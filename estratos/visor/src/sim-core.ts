@@ -5,7 +5,15 @@ import { ESTRATOS, type ModuloSim, type Contexto, type Escenario, type Seleccion
 import { whatIf } from './whatif';
 import { sunAt, lightFromSun } from './project';
 import { esc } from './datalayers';
-import { leyenda, num } from './leyenda';
+import { fuenteHumana } from './fuentes';
+import { leyenda, num, leyendaPorDefecto } from './leyenda';
+import maplibregl from 'maplibre-gl';
+
+// F9: todo popup que se abre en el mapa queda registrado; al cambiar de módulo se cierran todos (no quedan tooltips huérfanos).
+const popsAbiertos = new Set<maplibregl.Popup>();
+{ const P = maplibregl.Popup.prototype as any;
+  if (!P.__simReg) { const add = P.addTo; P.addTo = function (this: maplibregl.Popup, m: any) { popsAbiertos.add(this); return add.call(this, m); }; P.__simReg = true; } }
+function cerrarPopups() { for (const p of popsAbiertos) { try { p.remove(); } catch { /* ya cerrado */ } } popsAbiertos.clear(); }
 
 interface Reg { mod: ModuloSim; ctx: Contexto; el: HTMLElement; ok: boolean; error?: string }
 const regs: Reg[] = [];
@@ -175,6 +183,7 @@ function activar(id: string) {
   // (antes se volvía a leer y, si Bóveda ya la había encendido, el siguiente creía que la noche era del usuario)
   nocheAntesDe = !nuevo ? null : protagonista && nocheAntesDe !== null ? nocheAntesDe : nocheOn();
   leyenda(null); // la leyenda (y el modo análisis sobre la malla) es del protagonista: el que entra pone la suya
+  cerrarPopups();
   document.body.classList.remove('sims-abierto');
   for (const r of regs) {
     if (!r.ok) continue;
@@ -183,6 +192,7 @@ function activar(id: string) {
     r.el.classList.toggle('hidden', !on);
   }
   protagonista = nuevo;
+  if (nuevo) setTimeout(() => { if (protagonista === nuevo) leyendaPorDefecto(nuevo); }, 1500); // F9: módulos sin leyenda propia (NETEO)
   // etiquetas del selector A/B (NETEO pone ['Antes', 'Después'] al activarse) y el panel del protagonista sobre el sondaje
   const et = escenario.etiquetasAB ?? ['A', 'B'];
   document.querySelectorAll<HTMLElement>('#g-ab button').forEach((b, i) => (b.textContent = et[i] ?? b.dataset.v!));
@@ -450,9 +460,9 @@ function renderSondaje(ls: (Lectura & { _mod?: string })[]) {
   // 2) lista compacta (una línea por lectura) y 3) método y fuentes colapsado
   const rows = ls.map((l) => `<li class="lec" data-k="${l.estrato}" title="${esc(l.detalle ?? '')}"><span><i class="sw" style="background:${EST.get(l.estrato)?.color}"></i>${esc(corta(l.etiqueta, 38))}</span>
       <b>${esc(corta(val(l), 22))}</b></li>`).join('');
-  const fuentes = ls.map((l) => `<li><b style="color:${EST.get(l.estrato)?.color}">${esc(l.etiqueta)}</b> — ${esc(l.confianza)} · ${esc(l.fuente)}${l._mod ? ' · ' + esc(l._mod) : ''}${l.detalle ? '. ' + esc(l.detalle) : ''}</li>`).join('');
+  const fuentes = ls.map((l) => `<li><b style="color:${EST.get(l.estrato)?.color}">${esc(l.etiqueta)}</b> — ${esc(l.confianza)} · Fuente: ${esc(fuenteHumana(l.fuente))}${l._mod ? ' · ' + esc(l._mod) : ''}${l.detalle ? '. ' + esc(l.detalle) : ''}</li>`).join('');
   sd.innerHTML = `${kpis}<div class="sec">Sondaje · de la roca a las estrellas</div>${svg}
-    <details class="metodo" open><summary>Todas las lecturas (${ls.length})</summary><ul class="lst sond">${rows}</ul></details>
+    <details class="metodo"><summary>Todas las lecturas (${ls.length})</summary><ul class="lst sond">${rows}</ul></details>
     <details class="metodo"><summary>ⓘ Método y fuentes</summary><ul class="lst">${fuentes}</ul></details>`;
   sd.querySelectorAll<HTMLElement>('.lec').forEach((el) => {
     el.onmouseenter = () => resaltar(el.dataset.k!); el.onmouseleave = () => resaltar('');

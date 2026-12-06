@@ -59,6 +59,7 @@ let dataG: (r: string) => string = (r) => `/data/${r}`;
 let activo = false;
 let popup: maplibregl.Popup | null = null;
 
+const zonaFueraDeEscala = (g: Polygon | MultiPolygon) => { const a = areaKm2(g); return a > 0.25 || a < 0.03; };
 const areaKm2 = (g: Polygon | MultiPolygon) => { try { return turfArea({ type: 'Feature', properties: {}, geometry: g } as any) / 1e6; } catch { return 0; } };
 const gapTxt = (g: number | null | undefined) => (g && g > 1e-4 ? ` · a lo más ${fmt(g * 100)} % del óptimo` : '');
 const fmt = (x: number, d = 1) => (Number.isFinite(x) ? x.toLocaleString('es-CL', { maximumFractionDigits: d }) : '—');
@@ -92,7 +93,8 @@ const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 
 function zonaDe(sel: Seleccion): Polygon | MultiPolygon {
   // F5b: en Explorar la selección puede ser una comuna entera (126 mil objetos, el navegador no aguanta): ahí se usa el cuadrado de 300 m
-  if (sel.zona && !(enExplorar && areaKm2(sel.zona.geometry) > 0.25)) return sel.zona.geometry;
+  // F9: un edificio (huella < 0,03 km²) daba 3 objetos: el contexto pasa al cuadrado de 300 m alrededor
+  if (sel.zona && !(enExplorar && zonaFueraDeEscala(sel.zona.geometry))) return sel.zona.geometry;
   const [lon, lat] = sel.punto; const dx = 150 / (111320 * Math.cos(lat * Math.PI / 180)), dy = 150 / 111320;
   return { type: 'Polygon', coordinates: [[[lon - dx, lat - dy], [lon + dx, lat - dy], [lon + dx, lat + dy], [lon - dx, lat + dy], [lon - dx, lat - dy]]] };
 }
@@ -152,6 +154,7 @@ function pintar() {
   const v = ctxG.escenario?.().variante ?? 'B';
   mostrarPlanNativo(ctxG.map, C.corte, C.plan, C.anio, v);   // una escritura por plan; año y A/B sin reescribir datos (doc 15 T3)
   if (enExplorar) { if (v === 'B') quitarDiagnostico(ctxG.map); else mostrarDiagnostico(ctxG.map, C.corte); leyendaPlan(); }
+  if (enExplorar) { columnaVisible(ctxG.map, v !== 'B'); pinesObras(ctxG.map, v === 'B'); if (v === 'B') { offTipDiag?.(); offTipDiag = null; } }
   const h = document.getElementById('s50-hash'); if (h) h.textContent = `escena ${aplicar(C.corte, C.plan, C.anio).hash} · año ${C.anio}`;
 }
 
@@ -176,6 +179,54 @@ const MEDIDA: Record<string, string> = { arbol_porte_bajo: 'Árboles de porte ba
   techo_frio: 'Techo frío (claro)', toldo: 'Toldos de sombra' };
 const humano = (m: string) => { if (MEDIDA[m]) return m.split('+').map((x) => MEDIDA[x] ?? x).join(' + '); const t = m.replace(/[_+]/g, ' ').replace(/\s+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
 let corteIni: { clave: string; corte: CorteListo } | null = null;
+// F9: con el plan a la vista, la columna de estratos del núcleo se oculta (tapaba la obra) y cada obra lleva un pin con su nombre
+const CAPAS_COL = ['col', 'col-hl', 'col-halo-glow', 'col-sub', 'col-sub-l'];
+function columnaVisible(map: MLMap, on: boolean) {
+  for (const id of CAPAS_COL) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+  document.body.classList.toggle('s50-sin-columna', !on);
+}
+let pines: maplibregl.Marker[] = [];
+function quitarPines() { for (const m of pines) m.remove(); pines = []; }
+const centro = (g: any): [number, number] => {
+  const pts: number[][] = []; const rec = (c: any) => { if (typeof c?.[0] === 'number') pts.push(c); else if (Array.isArray(c)) c.forEach(rec); };
+  rec(g?.type === 'GeometryCollection' ? g.geometries.map((x: any) => x.coordinates) : g?.coordinates);
+  const n = pts.length || 1; return [pts.reduce((a, p) => a + p[0], 0) / n, pts.reduce((a, p) => a + p[1], 0) / n];
+};
+function pinesObras(map: MLMap, on: boolean) {
+  quitarPines();
+  if (!on || !C?.plan) return;
+  if (!document.getElementById('s50-pin-css')) { const st = document.createElement('style'); st.id = 's50-pin-css';
+    st.textContent = `.s50-pin{pointer-events:none;display:flex;flex-direction:column;align-items:center}.s50-pin .et{background:rgba(9,9,13,.92);border:1px solid var(--c);color:#fff;font:11px/1.3 'IBM Plex Mono',monospace;padding:3px 8px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.s50-pin .et b{color:var(--c)}.s50-pin .pt{width:16px;height:16px;border-radius:50%;border:3px solid #fff;background:var(--c);margin-top:3px;box-shadow:0 0 0 4px rgba(255,255,255,.2),0 0 16px var(--c)}
+body.inmersion .s50-pin,body.modo-neteo .s50-pin{display:none!important}`; document.head.appendChild(st); }
+  // un pin por obra (hasta 25); si hay más, uno por tipo de obra con su cantidad. La posición sale del objeto sobre el que actúa la obra.
+  const objs = new Map(C.corte.objetos.map((o: any) => [String(o.id), o]));
+  const posDe = (acc: any): [number, number] | null => {
+    const id = String(acc.target_id); const cand: any = C!.entrada.candidatos.find((c: any) => c.id === acc.candidato_id);
+    const ids = [cand?.objeto_id, id, id.replace(/^(tree|shade|plaza|pv):new:/, '').replace(/:\d+$/, '')].filter(Boolean).map(String);
+    let o: any = null; for (const k of ids) { o = (C!.objetos as any).get?.(k) ?? objs.get(k); if (o) break; }
+    if (!o) return null; const ll = o.ancla ?? centro(o.geom); return Number.isFinite(ll?.[0]) && Number.isFinite(ll?.[1]) ? ll : null;
+  };
+  const obras = C.plan.acciones.map((acc: any) => ({ acc, ll: posDe(acc), k: acc.op === 'remove' || acc.op === 'del' ? 'Se retira' : humano(acc.medida.join('+')), anio: Number(acc.params?.anio_ejec ?? C!.anio) }))
+    .filter((x: any) => x.ll);
+  const grupos = new Map<string, any>();
+  for (const x of obras) { const g = grupos.get(x.k); if (g) g.n++; else grupos.set(x.k, { ...x, n: 1 }); }
+  const lista = obras.length <= 25 ? obras.map((x: any) => ({ ...x, n: 1 })) : [...grupos.values()];
+  const COLORES = ['#3ddc84', '#fbbf24', '#4fa3ff', '#f472b6', '#a78bfa', '#ff9f43'];
+  const colorDe = new Map([...grupos.keys()].map((k, i) => [k, k === 'Se retira' ? '#ff5d5d' : COLORES[i % COLORES.length]]));
+  for (const x of lista) {
+    const el = document.createElement('div'); el.className = 's50-pin'; el.style.setProperty('--c', colorDe.get(x.k) ?? '#3ddc84');
+    el.innerHTML = `<div class="et"><b>${esc(x.k)}</b>${x.n > 1 ? ` ×${x.n}` : ''} · ${x.anio}</div><div class="pt"></div>`;
+    pines.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(x.ll).addTo(map));
+  }
+}
+let offTipDiag: (() => void) | null = null;
+function tooltipDiagnostico(map: MLMap, objetos: Map<string, any>) {
+  offTipDiag?.(); offTipDiag = null;
+  const ids = (map.getStyle()?.layers ?? []).map((l) => l.id).filter((id) => id.startsWith('s2050-diag-') && id !== 's2050-diag-corte' && id !== 's2050-diag-pedazos');
+  offTipDiag = tooltip(map, ids, (f) => { const p: any = f.properties; if (!p?.tipo) return null; const o = objetos.get(String(p.id));
+    const alt = o?.attrs?.altura?.v; return `<b>${esc(NOMBRE_TIPO[p.tipo]?.replace(/s$/, '') ?? p.tipo)}</b>${alt ? ` · ${esc(String(alt))} m` : ''}<br><small>${p.ctx == 1 ? 'contexto, fuera del corte' : 'dentro de la zona'} · clic para ver su ficha</small>`; });
+}
 let offTip: (() => void) | null = null;
 let enExplorar = false;
 /** Antes de calcular: lo que hay hoy en la zona (objetos del corte coloreados por tipo) y el contorno del pedazo. */
@@ -185,6 +236,7 @@ async function vistaInicial(map: MLMap, geom: Polygon | MultiPolygon) {
     if (corteIni?.clave !== clave) { const c = await cortar(geom); if (!c) return; corteIni = { clave, corte: c }; }
     if (!activo || C?.plan) return;
     mostrarDiagnostico(map, corteIni.corte);
+    tooltipDiagnostico(map, new Map(corteIni.corte.objetos.map((o: any) => [String(o.id), o])));
     leyendaInicial(corteIni.corte);
   } catch (e) { console.warn('[sector2050] vista inicial', e); }
 }
@@ -193,7 +245,7 @@ function leyendaInicial(corte: CorteListo) {
   leyenda({ titulo: 'El sector 2050 · hoy', explica: 'Lo que hay hoy en este pedazo de ciudad (contorno), por tipo. Es la materia prima del plan: árboles, techos, luminarias, calles que se pueden mejorar.',
     seleccion: { etiqueta: corte.pedazos.map((p) => p.nombre).join(' + '), valor: `${num(corte.objetos.length, 0)} objetos`, color: '#a78bfa' },
     items: Object.entries(n).sort((a, b) => b[1] - a[1]).map(([t, k]) => ({ color: COLOR_TIPO[t] ?? '#888', etiqueta: NOMBRE_TIPO[t] ?? t, n: k, forma: ['arbol', 'luminaria', 'sitio', 'techo'].includes(t) ? 'punto' as const : ['tramo', 'vereda', 'cable', 'fachada'].includes(t) ? 'linea' as const : 'cuadro' as const })),
-    nota: 'Pulsa «Calcular el plan para esta zona» en el panel: verás qué conviene hacer y en qué año.' });
+    nota: 'Pasa el cursor por un objeto para ver qué es (clic: su ficha). Pulsa «Calcular el plan para esta zona» en el panel: verás qué conviene hacer y en qué año.' });
 }
 function leyendaPlan() {
   if (!C?.plan || !C.sol) return;
@@ -305,6 +357,7 @@ function resumen(el: HTMLElement) {
   const filas = Object.entries(s.indicadores).map(([cut, v]) => `<tr><td>${cut === 'total' ? '<b>total</b>' : esc(C!.corte.pedazos.find(x => x.cut === cut)?.nombre ?? cut)}</td><td>${fmt(v.adapt ?? 0, 0)}</td><td>${fmt(v.mitig ?? 0)}</td><td>${fmt(v.capex_mclp ?? 0, 0)}</td><td>${fmt(v.residentes_ruido ?? 0, 0)}</td></tr>`).join('');
   $('s50-plan').innerHTML = `
     <div><b>${esc(p.plan_id)}</b> · ${esc(p.run_id)}</div>
+    ${p.acciones.length < 5 ? `<div class="s50-pocas" style="margin:6px 0;padding:7px 9px;border-left:3px solid #fbbf24;background:rgba(251,191,36,.1);border-radius:6px;font-size:12.5px"><b>${p.acciones.length ? `Pocas obras: el plan solo propone ${plural(p.acciones.length, 'obra', 'obras')}.` : 'El plan no propone obras.'}</b> ${p.acciones.length ? `En el mapa ${p.acciones.length === 1 ? 'está marcada' : 'están marcadas'} con ${p.acciones.length === 1 ? 'un pin' : 'pines'}. ` : ''}Abajo, por qué.</div>` : ''}
     <div class="s50-obras"><b>${p.acciones.length ? `El plan propone ${plural(p.acciones.length, 'obra', 'obras')}:` : 'El plan no propone obras.'}</b>${p.acciones.length ? `<ul>${obrasEnPalabras(p.acciones).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>
     <div class="s50-porque" style="font-size:12px;opacity:.85">${porQue(s)}</div>
     <table class="s50-t"><tr><th>zona</th><th>sombra</th><th>ahorro M$/año</th><th>inversión M$</th><th>vecinos protegidos del ruido</th></tr>${filas}</table>
@@ -410,6 +463,7 @@ const modulo: ModuloSim = {
       if (!document.getElementById('s50-css')) { const st = document.createElement('style'); st.id = 's50-css'; st.textContent = 'body.s50-explorar .s2050-diag-leyenda{display:none}'; document.head.appendChild(st); }
     } else {
       map.off('click', onClickPlan); quitarPlan(map); quitarDiagnostico(map); popup?.remove();
+      offTipDiag?.(); offTipDiag = null; quitarPines(); columnaVisible(map, true);
       const a = document.getElementById('g-anio') as HTMLInputElement | null; if (a) { a.min = '2014'; a.max = '2040'; }
     }
   },
@@ -451,7 +505,7 @@ export function montarPlan(el: HTMLElement, sel: Seleccion, ctx: Partial<Context
         .s50-prog .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#3ddc84);transition:width .6s ease-out}
         .s50-prog.mal .b i{background:#ef4444}.s50 details summary{cursor:pointer;color:#8b8798;font-size:11px;margin:6px 0}</style>
       <div class="s50">
-        <div class="note" style="margin-bottom:6px">El mapa muestra lo que hay hoy en ${sel.zona && !(enExplorar && areaKm2(sel.zona.geometry) > 0.25) ? 'tu zona' : 'un cuadrado de 300 × 300 m alrededor de tu punto'}. El plan elige qué obras conviene hacer (árboles, techos, luminarias, calles) con la plata de la comuna y las dibuja año a año.</div>
+        <div class="note" style="margin-bottom:6px">El mapa muestra lo que hay hoy en ${sel.zona && !(enExplorar && zonaFueraDeEscala(sel.zona.geometry)) ? 'tu zona' : 'un cuadrado de 300 × 300 m alrededor de tu punto'}. El plan elige qué obras conviene hacer (árboles, techos, luminarias, calles) con la plata de la comuna y las dibuja año a año.</div>
         <div class="s50-f">
           <label for="s50-actor">Quién paga</label><select id="s50-actor"><option value="municipio">El municipio</option><option value="privado">Un privado</option></select>
           <label for="s50-H">Plazo para hacer las obras</label><select id="s50-H"><option value="3">3 años</option><option value="4" selected>4 años</option><option value="10">10 años</option><option value="25">25 años</option></select>

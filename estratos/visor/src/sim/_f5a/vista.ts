@@ -5,21 +5,10 @@
 // - cámara: centra en la selección; si el módulo se aleja por un dato regional, botón «Volver a mi selección».
 import maplibregl, { type Map as MLMap } from 'maplibre-gl';
 import type { Seleccion } from '../contrato';
+import { leyenda, quitarLeyenda } from '../../leyenda';
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-
-/** Opacidad de la malla fotorrealista mientras un módulo de datos está activo. */
-export const ALFA_ANALISIS = 0.35;
-
-const duenosAnalisis = new Set<string>();
-/** Modo análisis: la malla Google 3D (si está) baja a `ALFA_ANALISIS` para que las capas 2D se lean encima.
- *  Con dueño: el orden en que el núcleo apaga uno y enciende otro módulo no importa. */
-export function modoAnalisis(id: string, on: boolean) {
-  if (on) duenosAnalisis.add(id); else duenosAnalisis.delete(id);
-  const w = window as any, si = duenosAnalisis.size > 0;
-  w.__frAnalisisDeseado = si ? ALFA_ANALISIS : 1;
-  w.__frModoAnalisis?.(si ? ALFA_ANALISIS : null);
-}
+// F9: el modo análisis y la leyenda viven en ../../leyenda (un solo sistema para todos los módulos); aquí quedan los alias.
+export { modoAnalisis, ALFA_ANALISIS } from '../../leyenda';
 
 export interface ItemLeyenda { color: string; texto: string; forma?: 'cuadro' | 'linea' | 'punto' | 'anillo' }
 export interface Cartel {
@@ -29,33 +18,11 @@ export interface Cartel {
   rampa?: { colores: string[]; marcas: string[]; titulo: string };
 }
 
-let cartelEl: HTMLDivElement | null = null;
-let duenoCartel = '';
 function asegurarCss() {
   if (document.getElementById('f5a-css')) return;
   const st = document.createElement('style'); st.id = 'f5a-css';
   st.textContent = `
-#f5a-cartel { position: absolute; top: 104px; left: 312px; z-index: 4; width: 400px; max-width: calc(100vw - 32px);
-  background: rgba(9,9,13,.9); border: 1px solid rgba(167,139,250,.35); border-radius: 10px; padding: 9px 13px 10px; color: var(--tx);
-  box-shadow: 0 6px 24px rgba(0,0,0,.45); pointer-events: auto; font: 12px/1.4 var(--sans); }
-#f5a-cartel .t { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
-#f5a-cartel .l { color: var(--tx-2); margin: 2px 0 6px; }
-#f5a-cartel .ley { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 11px var(--mono); color: var(--tx); }
-#f5a-cartel .ley i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
-#f5a-cartel .ley i.linea { height: 3px; width: 14px; vertical-align: 3px; border-radius: 2px; }
-#f5a-cartel .ley i.punto { border-radius: 50%; }
-#f5a-cartel .ley i.anillo { border-radius: 50%; background: none !important; border: 2px solid var(--c); }
-#f5a-cartel .rampa { margin-top: 4px; font: 11px var(--mono); }
-#f5a-cartel .rampa .b { height: 7px; border-radius: 3px; margin: 3px 0 1px; }
-#f5a-cartel .rampa .m { display: flex; justify-content: space-between; color: var(--tx-2); }
-#f5a-cartel .sel { margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--line); font: 12px var(--mono); color: #fff; }
-#f5a-cartel .sel b { color: var(--acc); }
-#f5a-cartel button { margin-top: 6px; background: rgba(167,139,250,.14); color: var(--tx); border: 1px solid rgba(167,139,250,.55);
-  border-radius: 99px; padding: 3px 11px; font: 11px var(--mono); cursor: pointer; }
-#f5a-cartel button:hover { background: rgba(167,139,250,.28); }
-body.inmersion #f5a-cartel, body.modo-neteo #f5a-cartel, body.inmersion .f5a-pin, body.modo-neteo .f5a-pin { display: none !important; }
-@media (max-width: 1100px) { #f5a-cartel { left: 50%; transform: translateX(-50%); } }
-@media (max-width: 760px) { #f5a-cartel { top: auto; bottom: 46vh; font-size: 11px; width: auto; } }
+body.inmersion .f5a-pin, body.modo-neteo .f5a-pin { display: none !important; }
 .f5a-pin { pointer-events: none; display: flex; flex-direction: column; align-items: center; }
 .f5a-pin .et { background: rgba(9,9,13,.92); border: 1px solid var(--acc); color: #fff; font: 11px/1.3 var(--mono); padding: 3px 8px;
   border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,.5); max-width: 360px; overflow: hidden; text-overflow: ellipsis; }
@@ -66,25 +33,19 @@ body.inmersion #f5a-cartel, body.modo-neteo #f5a-cartel, body.inmersion .f5a-pin
   document.head.appendChild(st);
 }
 
-/** Muestra (o actualiza) el cartel del módulo `id` en el mapa. `sel` = texto de la selección con su valor (HTML seguro ya escapado). */
+/** Muestra (o actualiza) la leyenda del módulo `id` con el sistema común. `selHtml` = texto de la selección con su valor (HTML ya escapado). */
 export function ponerCartel(id: string, c: Cartel, selHtml?: string, volver?: () => void, accion?: { texto: string; fn: () => void }) {
-  asegurarCss();
-  if (!cartelEl) { cartelEl = document.createElement('div'); cartelEl.id = 'f5a-cartel'; document.body.appendChild(cartelEl); }
-  duenoCartel = id;
-  const ley = (c.leyenda ?? []).map((x) => `<span><i class="${x.forma ?? 'cuadro'}" style="background:${x.color};--c:${x.color}"></i>${esc(x.texto)}</span>`).join('');
-  const rampa = c.rampa ? `<div class="rampa"><span style="color:var(--tx-2)">${esc(c.rampa.titulo)}</span>
-    <div class="b" style="background:linear-gradient(90deg,${c.rampa.colores.join(',')})"></div>
-    <div class="m">${c.rampa.marcas.map((m) => `<span>${esc(m)}</span>`).join('')}</div></div>` : '';
-  cartelEl.innerHTML = `<div class="t">${esc(c.titulo)}</div><div class="l">${esc(c.linea)}</div>
-    ${ley ? `<div class="ley">${ley}</div>` : ''}${rampa}
-    ${selHtml ? `<div class="sel">${selHtml}</div>` : ''}${accion ? `<button type="button" data-accion>${esc(accion.texto)}</button> ` : ''}${volver ? '<button type="button" data-volver>⌖ Volver a mi selección</button>' : ''}`;
-  const ba = cartelEl.querySelector<HTMLButtonElement>('[data-accion]'); if (ba && accion) ba.onclick = accion.fn;
-  const b = cartelEl.querySelector<HTMLButtonElement>('[data-volver]'); if (b && volver) b.onclick = volver;
-  cartelEl.classList.remove('hidden');
+  const acciones: { texto: string; fn: () => void; attr?: string }[] = [];
+  if (accion) acciones.push({ texto: accion.texto, fn: accion.fn, attr: 'accion' });
+  if (volver) acciones.push({ texto: '⌖ Volver a mi selección', fn: volver, attr: 'volver' });
+  leyenda({
+    dueno: id, titulo: c.titulo, explica: c.linea, selHtml,
+    items: (c.leyenda ?? []).map((x) => ({ color: x.color, etiqueta: x.texto, forma: x.forma })),
+    escala: c.rampa ? { colores: c.rampa.colores, min: c.rampa.marcas[0] ?? '', max: c.rampa.marcas[c.rampa.marcas.length - 1] ?? '', marcas: c.rampa.marcas, titulo: c.rampa.titulo } : undefined,
+    acciones,
+  });
 }
-export function quitarCartel(id: string) {
-  if (cartelEl && duenoCartel === id) { cartelEl.remove(); cartelEl = null; duenoCartel = ''; }
-}
+export function quitarCartel(id: string) { quitarLeyenda(id); }
 
 const pines = new Map<string, maplibregl.Marker>();
 /** Marcador de la selección con una etiqueta (HTML seguro). Uno por módulo. */

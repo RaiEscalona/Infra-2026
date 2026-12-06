@@ -9,6 +9,7 @@ import type { Pedido, Respuesta } from './horizonte.worker';
 import { domoSvg, type EstrellaVista } from './cupula';
 import { fichaNorma, fichaRefrescar, type ZonaNorma } from './norma';
 import { entrarCielo } from './inmersion';
+import { leyenda } from '../../leyenda';
 
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 const LILA = '#a78bfa';
@@ -305,6 +306,7 @@ async function leer(ctx: Contexto, sel: Seleccion, interno = false): Promise<Lec
     vis6, sobre6, visBr, sobreBr, crux, zona, luz, nEdif: base.length, fuenteEdif: fuente, resumen, vecinos, variante: sel.proyecto?.variante,
   };
   ultimo = { sel, res, extra };
+  if (activo) leyendaCC();
 
   // visual en el mapa
   const mallaF = res.malla.map((m) => { const [lo, la] = pj.ll(m.x, m.y); const p: any = { svf: m.svf, sol: m.sol }; if (m.dsol !== undefined) p.dsol = m.dsol; return turf.point([lo, la], p); });
@@ -428,6 +430,7 @@ const modulo: ModuloSim = {
   },
   activar(ctx, on) {
     activo = on; setVis(ctx.map, on && !!ultimo);
+    if (on) leyendaCC();
     // datos (estrellas, norma, luz) se cargan al primer uso; leer() también los pide bajo demanda
     if (on) cargar(ctx).catch(() => {});
   },
@@ -436,6 +439,16 @@ const modulo: ModuloSim = {
   entrar: (ctx, sel) => entrarCielo(ctx, sel),
 };
 let tEsc: any;
+/** F9: leyenda común de Cielo Común. */
+function leyendaCC() {
+  const r = ultimo?.extra.resumen;
+  leyenda({ dueno: 'cielo-comun', titulo: 'Cielo Común · cielo y sol que quedan',
+    explica: 'Cada punto del suelo se colorea por cuánto cielo se ve desde ahí (lila claro = cielo abierto). Con un proyecto, el rojo muestra horas de sol que pierde el vecino.',
+    seleccion: r ? { etiqueta: 'Cielo visible en tu punto', valor: `${Math.round(r.svf * 100)} %`, color: LILA } : undefined,
+    escala: { titulo: 'Cielo visible (factor de vista del cielo)', colores: ['#1e1b4b', '#4c1d95', '#7c3aed', LILA, '#ede9fe'], min: '10 %', max: '95 %' },
+    items: [{ color: '#f59e0b', etiqueta: 'Vecino que pierde 1 h de sol', forma: 'cuadro' }, { color: '#ef4444', etiqueta: 'Pierde 2 h o más', forma: 'cuadro' }, { color: LILA, etiqueta: 'Tu proyecto', forma: 'cuadro' }],
+    nota: r ? 'La cúpula sobre tu punto muestra el cielo tapado (gris), el arco del sol y las estrellas.' : 'Haz clic en el mapa para calcular el cielo de un punto.' });
+}
 
 function estilo() {
   if (document.getElementById('cc-style')) return;

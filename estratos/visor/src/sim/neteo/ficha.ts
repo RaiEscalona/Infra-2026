@@ -2,6 +2,7 @@
 // significativas, adaptador de resultados precalculados y "quién paga / quién aprueba". Dueño: agente C · visor.
 import type { Confianza, Dist, EscenaNeteo, Finalista, Metrica, ResultadoEvaluacion, IdObjetivo, ResultadoNorma, SemaforoViabilidad } from './motor/tipos';
 import { esc } from '../../datalayers';
+import { sinJerga, fuenteHumana } from '../../fuentes';
 
 // ---------------------------------------------------------------- métricas que sabe mostrar el panel
 export interface DefMetrica { n: string; u: string; mejor: 'mayor' | 'menor'; estrato: 'ciudad' | 'aire' | 'agua' | 'suelo' | 'gente'; signo?: boolean }
@@ -76,7 +77,15 @@ export function fmt(x: number | null | undefined, signo = false): string {
 }
 /** Las fracciones 0–1 se muestran en % (y sus Δ en puntos porcentuales). */
 export const esFrac = (id: string, unidad?: string) => id.endsWith('_frac') || unidad === 'fracción';
+/** Inversión en UF: exacta, con separador de miles y redondeada hacia abajo (nunca parece pasarse del tope; V2 9b). */
+export function fmtUFm(x: number | null | undefined, signo = false): string {
+  if (x == null || !Number.isFinite(x)) return '—';
+  const a = Math.floor(Math.abs(x) + 1e-9);
+  if (a === 0) return '0';
+  return (x < 0 ? '−' : signo ? '+' : '') + a.toLocaleString('es-CL');
+}
 export const fmtM = (id: string, x: number | null | undefined, signo = false) => {
+  if (id === 'costo.capex_uf') return fmtUFm(x, signo);
   if (x != null && esFrac(id)) return fmt(x * 100, signo);
   return fmt(x, signo);
 };
@@ -211,7 +220,7 @@ const ORDEN = ['acceso.personas', 'calor.utci_vereda_c', 'calor.dt_c', 'calor.dl
   'agua.escorrentia_invierno_m3', 'proto.agua_retenida_m3', 'agua.riego_verano_m3', 'biodiversidad.baf', 'proto.especies_nativas', 'costo.capex_uf'];
 
 const ACC4 = ['acceso.ruta_continua_m', 'acceso.cruces_accesibles_frac', 'acceso.ruta_sombra_frac', 'acceso.vereda_mal_estado_2011'];
-const pct = (id: string, x: number | undefined) => (x == null ? '—' : esFrac(id) ? fmt(x * 100) + ' %' : fmt(x));
+const pct = (id: string, x: number | undefined) => (x == null ? '—' : esFrac(id) ? fmt(x * 100) + ' %' : fmtM(id, x));
 function accesoHTML(fs: Fila[]): string {
   const xs = ACC4.map((id) => fs.find((x) => x.id === id)).filter(Boolean) as Fila[];
   if (!xs.length) return '';
@@ -253,10 +262,39 @@ function normasHTML(f: FinVista): string {
 /** "1× la referencia · 1 veces lo que cuesta" → frase humana; singular y plural, sin estilo de alerta (QA6 B3). */
 function frenteTexto(fr: { veces: number; capex_uf: number; referencia_uf: number; texto: string; referencia?: string }): string {
   const nombre = /lo que cuesta (.+?) \(/.exec(fr.texto)?.[1] ?? 'la referencia';
-  const uf = (x: number) => Math.round(x).toLocaleString('es-CL');
+  const uf = (x: number) => Math.floor(x + 1e-9).toLocaleString('es-CL');
   if (Math.abs(fr.veces - 1) < 0.05) return `Mismo costo que ${esc(nombre)} (<b>${uf(fr.capex_uf)} UF</b>)`;
   const v = fr.veces.toLocaleString('es-CL', { maximumFractionDigits: 1 });
   return `Cuesta <b>${uf(fr.capex_uf)} UF</b>: ${v} ${fr.veces === 1 ? 'vez' : 'veces'} lo que cuesta ${esc(nombre)} (${uf(fr.referencia_uf)} UF)`;
+}
+/** Supuestos de la escena en vivo (escena_viva.ts → escena.avisos, "dato: detalle") en una frase sin rutas ni constantes.
+ *  Devuelve null si el aviso no es un supuesto de datos (esos se muestran tal cual, porque cambian la decisión). */
+export function supuestoHumano(a: string): string | null {
+  const m = /^\s*(tamaño|normativa PRC|escena base sector 2050|edificios|calles|ancho de vereda|LST verano|NDVI|servicios cercanos|censo 2024 por manzana|alcance geográfico|árboles existentes|acceso \(paquetes de ruta\)|sitio del programa)\s*:\s*(.*)$/is.exec(a);
+  if (!m) return /^sin data\/neteo\/coeficientes/.test(a) ? 'Se usan los coeficientes del prototipo (sin la tabla de coeficientes completa).' : null;
+  const dato = m[1].toLowerCase(), d = m[2];
+  const n = (re: RegExp) => re.exec(d)?.slice(1) ?? [];
+  const miles = (x?: string) => (x ? Number(x).toLocaleString('es-CL') : '');
+  switch (dato) {
+    case 'tamaño': { const [a1, b1] = n(/tenía (\d+) manzanas; se usan las (\d+)/); return a1 ? `Se analizaron las ${b1} manzanas más cercanas al centro (la selección tiene ${miles(a1)}).` : null; }
+    case 'normativa prc': {
+      if (/ninguna manzana/.test(d)) return 'Normativa: ninguna manzana tiene zona del plan regulador en los datos abiertos.';
+      const [z, t] = n(/zona en (\d+) de (\d+)/); return `Normativa: hay zona del plan regulador en ${z ?? '?'} de ${t ?? '?'} manzanas; la altura máxima no está publicada como dato abierto.`;
+    }
+    case 'escena base sector 2050': return 'Edificios tomados del mapa base: la escena precalculada de esta zona no está disponible.';
+    case 'edificios': { const [e, h] = n(/(\d+) edificios.*?(\d+) con altura estimada/); return e ? `Edificios: ${miles(e)}; la altura de ${miles(h)} es estimada (imagen satelital o 6 m por defecto) y la aptitud de cada techo se estima por su área.` : 'Edificios: sin edificios en la selección.'; }
+    case 'calles': return 'Calles: no se encontraron calles cercanas en el mapa base.';
+    case 'ancho de vereda': { const [t, m2] = n(/(\d+) tramos, (\d+) m²/); return t && t !== '0' ? `Ancho de vereda estimado según el tipo de calle (no hay medición): ${miles(t)} tramos, ${miles(m2)} m² de vereda.` : 'Ancho de vereda: no hay tramos de vereda en la selección.'; }
+    case 'lst verano': return 'Temperatura de la superficie: sin imagen Landsat para esta selección.';
+    case 'ndvi': return 'Verdor (NDVI): sin imagen Sentinel-2 para esta selección.';
+    case 'servicios cercanos': return `Servicios cercanos: ${d.replace(/\.$/, '')}.`;
+    case 'censo 2024 por manzana': return 'Censo 2024: solo personas y viviendas por manzana (sin edades ni dificultad para moverse).';
+    case 'alcance geográfico': return 'La escena en vivo solo se arma dentro de la Región Metropolitana.';
+    case 'árboles existentes': { const [p] = n(/copa NDVI por manzana ([\d.,]+) %/); return `Árboles existentes: no hay un mapa de copas individuales para esta zona${p ? `; la copa cubre cerca del ${p.replace('.', ',')} % según imagen satelital` : ''}. La sombra de los árboles actuales no se cuenta.`; }
+    case 'acceso (paquetes de ruta)': { const [k] = n(/^(\d+) paquetes/); return k ? `Acceso: ${k} rutas a servicios estimadas en línea recta (sin la red peatonal real).` : 'Acceso: no hay CESFAM a 1 km ni paraderos o plazas a 500 m; el objetivo de acceso queda sin rutas.'; }
+    case 'sitio del programa': { const [l] = n(/(\d+) m² libres/); return `Sitio del programa: una sola manzana${l ? ` con ${miles(l)} m² libres` : ''}; en manzanas llenas el programa puede no caber.`; }
+  }
+  return null;
 }
 /** Violaciones del motor en palabras ("costo.capex_uf = 2301 fuera de [2305, 2400]" → "La inversión quedó en 2.301 UF…"). */
 function humano(a: string): string {
@@ -282,12 +320,15 @@ export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef:
   const ps = partidas(f, opc.escena);
   const pagoH = ps.length ? ps.map((p) => `<li><span class="ne-paga ${p.paga.replace(/\s/g, '-').replace('ú', 'u')}">${esc(p.paga)}</span><b>${esc(p.que)}</b><span class="ne-aprueba">quién aprueba: ${esc(p.aprueba)}</span>${p.viab ? `<span class="ne-viab-i ${esc(p.nivel ?? '')}" style="color:${COLOR_NIVEL[p.nivel ?? ''] ?? 'inherit'}">${esc(p.viab)}${p.plazo ? ` · ${esc(p.plazo)}` : ''}</span>` : ''}</li>`).join('')
     : '<li class="ne-dim">Sin partidas identificadas en esta alternativa.</li>';
-  const fuentesH = fs.map((x) => `<li><b>${esc(x.nombre)}</b> — ${esc(x.conf)} · ${esc(x.fuentes)}</li>`).join('') + ps.map((p) => `<li><b>${esc(p.paga)}</b> — ${esc(p.fuente)}</li>`).join('');
+  const fuentesH = fs.map((x) => `<li><b>${esc(x.nombre)}</b> — ${esc(x.conf)} · ${esc(x.fuentes.split(/,\s*/).map(fuenteHumana).join(', '))}</li>`).join('') + ps.map((p) => `<li><b>${esc(p.paga)}</b> — ${esc(p.fuente)}</li>`).join('');
   const muestraCmp = opc.objetivos.includes('captura_co2') || opc.objetivos.includes('produccion_o2') || f.sus['carbono.captura_t_anio'] != null;
   const ev: any = f.ev ?? {};
   const rs = ev.acceso?.regla_simple;
   const todos = [...new Set([...f.avisos, ...(ev.avisos ?? [])])].filter((a) => !rs || a !== rs.texto);
-  const avisos = todos.filter((a) => !/^PV descontado por sombra de vecinos/.test(a) && !/asociación, no causa/.test(a)).map(humano);
+  const visibles = todos.filter((a) => !/^PV descontado por sombra de vecinos/.test(a) && !/asociación, no causa/.test(a));
+  // V2 1c: los supuestos de datos van plegados y en palabras; arriba solo lo que cambia la decisión
+  const supuestos = [...new Set(visibles.map(supuestoHumano).filter((x): x is string => !!x))];
+  const avisos = visibles.filter((a) => supuestoHumano(a) == null).map((a) => sinJerga(humano(a)));
   const tecnicos = todos.filter((a) => /asociación, no causa/.test(a));
   const frente = ev.frente_a_referencia;
   return `<div class="ne-ficha">
@@ -296,6 +337,7 @@ export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef:
     <div class="kpis ne-kpis">${heroH}</div>
     ${sinBanda ? '<div class="ne-nota">Sin banda p10–p90: estas cifras son del prototipo; el evaluador con Monte Carlo (M2) las reemplaza.</div>' : ''}
     ${avisos.length ? `<ul class="ne-avisos">${avisos.slice(0, 4).map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+    ${supuestos.length ? `<details class="metodo ne-supuestos"><summary>Supuestos de esta estimación (${supuestos.length})</summary><ul class="lst">${supuestos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>` : ''}
     ${accesoHTML(fs)}${reglaSimpleHTML(rs)}
     ${opc.asamblea ?? ''}
     <div class="sec">Base · propuesta · Δ</div>

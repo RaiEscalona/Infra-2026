@@ -5,7 +5,8 @@
 // Diagnóstico · Encargo · Netear · Comparar · Validar. Escenas de ejemplo (Cerro Navia, IFC, Colina) solo como atajos.
 // No edita archivos de NETEO (C, D, E, Z): usa window.__neteo, window.__visor.sims y escena_viva.ts (Z) si existe.
 import './shell.css';
-import { METR, fmtM, type FinVista } from '../sim/neteo/ficha';
+import { METR, fmtM, supuestoHumano, type FinVista } from '../sim/neteo/ficha';
+import { fuenteHumana, sinJerga } from '../fuentes';
 import { cabPaso, avisoHumano, avisoVisible } from '../sim/neteo/panel';
 import { esc } from '../datalayers';
 import { GOOGLE_KEY as FOTO_FUENTE, COMO_ACTIVAR } from '../photoreal';
@@ -245,7 +246,7 @@ function menu() {
   $('nt-menu').innerHTML = `<div class="nm-h"><span>¿Qué hacer aquí?</span><button class="nm-x" title="Cerrar">✕</button></div>
     <div class="nm-t">${esc(sel.titulo ?? 'Selección')}${area ? ` · ${fmtArea(area)}` : ''}</div>
     ${acc('reestructurar')}${acc('optimizar', !puedeOpt, puedeOpt ? '' : 'elige un edificio o sube un IFC')}${acc('armar')}
-    <button data-plan="1"><b>Plan municipal (4 años)</b><small>qué cambiar primero en la zona: MILP sobre la escena base</small></button>`;
+    <button data-plan="1"><b>Plan municipal (optimizado, 4 años)</b><small>qué cambiar primero en la zona, por orden de prioridad</small></button>`;
   $('nt-menu').classList.add('on');
   $('nt-menu').querySelector<HTMLElement>('.nm-x')!.setAttribute('aria-label', 'Cerrar el menú');
   $('nt-menu').querySelector<HTMLElement>('.nm-x')!.onclick = () => $('nt-menu').classList.remove('on');
@@ -261,7 +262,7 @@ function posicionarMenu() {
   const g = sel.zona?.geometry; const ring = g?.type === 'Polygon' ? g.coordinates[0] : g?.type === 'MultiPolygon' ? g.coordinates[0][0] : null;
   if (ring) for (let i = 0; i < ring.length; i += Math.max(1, Math.floor(ring.length / 48))) xd = Math.max(xd, map.project(ring[i]).x + 40);
   const w = el.offsetWidth || 260, h = el.offsetHeight || 220;
-  if (innerWidth < 700) { el.style.transform = `translate(${Math.round((innerWidth - w) / 2)}px, 64px)`; return; }   // móvil: arriba y centrado, sobre el panel
+  if (innerWidth < 700) { el.style.transform = `translate(${Math.round((innerWidth - w) / 2)}px, 140px)`; return; }   // móvil: bajo «volver a mi vista» y centrado; su alto se acota en CSS para no tapar el panel
   const x = Math.min(innerWidth - w - 380, Math.max(12, xd));
   const y = Math.min(innerHeight - h - 90, Math.max(76, p.y - h / 2));
   el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
@@ -305,10 +306,11 @@ export async function accion(m: Modo) {
   }
   if (viva?.escena && typeof N().usarEscena === 'function') {
     // Edificio → Optimizar: foco en el edificio elegido (obra existente: tope de carga del techo 133 kg/m²); con IFC el edificio es nuevo
-    const foco = m === 'optimizar' && sel.edificio ? { lonlat: sel.punto } : undefined;
+    // F10 (V3 falla 1): también en Reestructurar el edificio elegido es el foco, así la capa 3D dibuja su cuerpo en todas las fases
+    const foco = m !== 'armar' && sel.edificio ? { lonlat: sel.punto } : undefined;
     await N().usarEscena(m, { ...viva, nombre: sel.titulo ?? 'Tu selección', lugar: sel.sub, foco, existente: !ifcPendiente });
     lineaBase = viva.lineaBase ?? null; cobertura = viva.cobertura ?? []; aviso = '';
-    $('nt-ayuda').textContent = `Escena de tu selección lista en ${Math.round(viva.ms ?? 0)} ms`;
+    $('nt-ayuda').textContent = 'Escena de tu selección lista';
   } else if (sel.ejemplo) {
     await N().aplicarModo(m);
     lineaBase = await cargarLB(m); cobertura = []; aviso = '';
@@ -377,7 +379,7 @@ async function planMunicipal() {
   const el = $('nt-plan');
   const [w, h] = sel.zona ? ladosM(sel.zona) : [300, 300];
   const grande = w > 330 || h > 330;
-  el.innerHTML = `${grande ? `<div class="nl-aviso" style="margin:0 0 10px">◐ Tu selección mide ${Math.round(w)} × ${Math.round(h)} m. El plan resuelve un MILP sobre cada objeto: conviene achicarla a unos 300 × 300 m (si no, puede tardar varios minutos).</div>` : ''}
+  el.innerHTML = `${grande ? `<div class="nl-aviso" style="margin:0 0 10px">◐ Tu selección mide ${Math.round(w)} × ${Math.round(h)} m. El plan optimiza cada objeto de la zona: conviene achicarla a unos 300 × 300 m (si no, puede tardar varios minutos).</div>` : ''}
     <div class="np-prog" id="np-prog" hidden><div class="np-bar"><i></i></div><span id="np-t">corriendo…</span></div><div id="np-host"></div>`;
   try {
     const { montarPlan } = await import('../sim/sector2050/index');
@@ -388,7 +390,7 @@ async function planMunicipal() {
     run?.addEventListener('click', () => {
       const t0 = performance.now(); const pr = $('np-prog'); pr.hidden = false; pr.classList.remove('listo');
       clearInterval(planTimer);
-      planTimer = window.setInterval(() => { const sg = Math.round((performance.now() - t0) / 1000); const t = document.getElementById('np-t'); if (t) t.textContent = `corriendo · ${sg} s (el MILP toma ~40 s)`; }, 500);
+      planTimer = window.setInterval(() => { const sg = Math.round((performance.now() - t0) / 1000); const t = document.getElementById('np-t'); if (t) t.textContent = `corriendo · ${sg} s (el plan toma unos 40 s)`; }, 500);
       planObs?.disconnect();
       const fin = () => { const pl = host.querySelector('#s50-plan'); const est = host.querySelector('#s50-estado')?.textContent ?? '';
         if ((pl && pl.textContent!.trim()) || /error|fall/i.test(est)) { clearInterval(planTimer); pr.classList.add('listo'); pr.classList.toggle('error', /error|fall/i.test(est) && !(pl && pl.textContent!.trim()));
@@ -406,6 +408,7 @@ function habilitado(p: Paso) {
   if (p === 'plan') return !!sel;
   if (!modo) return false;
   if (preparando && p !== 'encargo') return false;
+  if (p === 'netear' && (N()?.S?.ifcPendiente || N()?.S?.ifcError)) return false;   // F10: con un IFC por ubicar o inválido, el único Netear es el de la tarjeta
   if (p === 'comparar' || p === 'validar') return fins().length > 0;
   return true;
 }
@@ -467,13 +470,21 @@ function renderCabecera() {
   const html = `<div class="nl-t"><div><span class="k">${kicker}</span><b title="${t}">${t}</b>${sel?.sub ? `<small>${esc(sel.sub)}</small>` : ''}</div>
       <div class="nl-iconos">${paso !== 'plan' && modo ? '<button class="nl-ico" id="nl-ir" title="Centrar la cámara en la selección" aria-label="Centrar la cámara en la selección">◎</button>' : ''}<button class="nl-ico" id="nl-x" title="Cerrar el panel (Esc)" aria-label="Cerrar el panel">✕</button></div></div>
     ${modo && paso !== 'plan' ? `<div class="nl-modo"><button class="nx-link" id="nl-q" title="Reestructurar, Optimizar o Armar">Cambiar de modo</button></div>` : ''}
-    <nav class="nl-steps" aria-label="Pasos" ${paso === 'plan' ? 'hidden' : ''}>${PASOS.map(([p, nn], i) => `<button data-p="${p}" class="${p === paso ? 'on' : i < idx ? 'hecho' : ''}" ${p === paso ? 'aria-current="step"' : ''} ${habilitado(p) ? '' : `disabled title="${porQue(p)}"`}><i>${i < idx && habilitado(p) ? '✓' : i + 1}</i><span>${nn}</span></button>`).join('')}</nav>
+    <nav class="nl-steps" aria-label="Pasos" ${paso === 'plan' ? 'hidden' : ''}>${PASOS.map(([p, nn], i) => `<button data-p="${p}" class="${p === paso ? 'on' : i < idx ? 'hecho' : ''}" ${p === paso ? 'aria-current="step"' : ''} ${habilitado(p) ? '' : `aria-disabled="true" aria-describedby="nl-por-${p}" title="${porQue(p)}"`}><i>${i < idx && habilitado(p) ? '✓' : i + 1}</i><span>${nn}</span></button>`).join('')}</nav>
+    ${paso === 'plan' ? '' : `<div hidden>${PASOS.filter(([p]) => !habilitado(p)).map(([p]) => `<span id="nl-por-${p}">${porQue(p)}</span>`).join('')}</div><div class="nl-por" id="nl-por" role="status" aria-live="polite" hidden></div>`}
     ${recorteH()}
     ${preparando && sel?.ejemplo ? `<div class="nx-cargando nl-cargando" role="status"><i class="nx-spin"></i><span>Cargando la escena de ${esc(MODOS[sel.ejemplo].ej)}…</span></div>` : ''}
     ${error ? `<div class="nx-aviso error nl-error"><b>No se pudo construir la escena</b><span>${esc(error.replace(/^No se pudo construir la escena de tu selección\s*/, '').replace(/^\((.*)\)\.\s*/, '($1). '))}</span><div class="nx-acc"><button class="nx-btn sec" id="nl-otra">Elegir otra zona</button></div></div>` : ''}`;
   if (h.dataset.html === html) return;   // sin reconstruir si no cambió (no mueve el scroll del panel)
   h.dataset.html = html; h.innerHTML = html;
-  h.querySelectorAll<HTMLButtonElement>('.nl-steps button').forEach((b) => (b.onclick = () => irPaso(b.dataset.p as Paso)));
+  // pasos deshabilitados (V2 1e): aria-disabled y no disabled, para que reciban foco; el porqué se ve en línea bajo el stepper
+  const por = document.getElementById('nl-por');
+  const decir = (txt: string) => { if (!por) return; por.textContent = txt; por.hidden = !txt; };
+  h.querySelectorAll<HTMLButtonElement>('.nl-steps button').forEach((b) => {
+    const dis = b.getAttribute('aria-disabled') === 'true';
+    b.onclick = () => { if (dis) decir(porQue(b.dataset.p as Paso)); else irPaso(b.dataset.p as Paso); };
+    if (dis) { b.onfocus = () => decir(porQue(b.dataset.p as Paso)); b.onblur = () => decir(''); }
+  });
   $('nl-x').onclick = cerrarPanel;
   const q = document.getElementById('nl-q'); if (q) q.onclick = menu;
   const ir = document.getElementById('nl-ir'); if (ir) ir.onclick = () => N()?.acciones?.irEscena?.();
@@ -486,7 +497,7 @@ const num = (x: any) => { const y = v(x); const n = typeof y === 'object' && y ?
 const nf = (x: number | null, d = 0) => (x == null ? '—' : x.toLocaleString('es-CL', { maximumFractionDigits: d }));
 const CONF: Record<string, string> = { medido: '●', modelado: '◐', estimado: '○' };
 function cifra(val: string, u: string, l: string, src?: any) {
-  const f = src && typeof src === 'object' ? `${CONF[src.confianza] ?? ''} ${String(src.fuente ?? '').split(/[(,;]/)[0].trim()}` : '';
+  const f = src && typeof src === 'object' && src.fuente ? `${CONF[src.confianza] ?? ''} Fuente: ${fuenteHumana(String(src.fuente).split(/[(,;]/)[0].trim())}` : '';
   return `<div class="nz-cifra"><div class="v">${val}${u ? `<small>${u}</small>` : ''}</div><div class="l">${l}</div>${f ? `<div class="f" title="${esc(src?.fuente ?? '')}">${esc(f)}</div>` : ''}</div>`;
 }
 interface Eje { id: string; n: string; color: string; re: RegExp }
@@ -525,9 +536,9 @@ function renderDiagnostico() {
     eje(E.transporte, ''), eje(E.normativa, ''), eje(E.riesgos, ''),
   ].join('') : `<div class="nz-nota" style="margin-bottom:12px">Las cifras de la torre son de tu selección. Toca un eje para ver su capa en el mapa.</div>`
     + EJES.map((e) => eje(e, '', e.id === 'acceso' ? sw : '')).join('');
-  const fuentes = lb ? [c.lst_verano_c, vd.copa_pct, p.n_per, v11, vr.area_m2].filter(Boolean).map((x: any) => `<li>${CONF[x.confianza] ?? ''} ${esc(x.fuente)}${x.nota ? ` — ${esc(x.nota)}` : ''}</li>`).join('') : '';
+  const fuentes = lb ? [c.lst_verano_c, vd.copa_pct, p.n_per, v11, vr.area_m2].filter(Boolean).map((x: any) => `<li>${CONF[x.confianza] ?? ''} Fuente: ${esc(sinJerga(fuenteHumana(x.fuente)))}${x.nota ? ` — ${esc(x.nota)}` : ''}</li>`).join('') : '';
   const ICO: Record<string, string> = { ok: '●', estimado: '○', falta: '✕' };
-  const cob = cobertura.length ? `<details class="nx-det nz-cob"><summary>Cobertura de datos · ${cobertura.filter((c) => c.estado === 'ok').length} medidos, ${cobertura.filter((c) => c.estado === 'estimado').length} estimados, ${cobertura.filter((c) => c.estado === 'falta').length} faltan</summary><ul class="nx-det-c nz-lista">${cobertura.map((c) => `<li class="${esc(c.estado)}">${ICO[c.estado] ?? ''} <b>${esc(c.dato)}</b> — ${esc(c.detalle)}</li>`).join('')}</ul></details>` : '';
+  const cob = cobertura.length ? `<details class="nx-det nz-cob"><summary>Cobertura de datos · ${cobertura.filter((c) => c.estado === 'ok').length} medidos, ${cobertura.filter((c) => c.estado === 'estimado').length} estimados, ${cobertura.filter((c) => c.estado === 'falta').length} faltan</summary><ul class="nx-det-c nz-lista">${cobertura.map((c) => `<li class="${esc(c.estado)}">${ICO[c.estado] ?? ''} ${esc(supuestoHumano(`${c.dato}: ${c.detalle}`) ?? `${c.dato.charAt(0).toUpperCase()}${c.dato.slice(1)}: ${sinJerga(c.detalle)}`)}</li>`).join('')}</ul></details>` : '';
   const ej = lb && aviso ? `<div class="nz-nota" style="margin-bottom:10px">Línea base de la escena de ejemplo (${esc(modo ? MODOS[modo].ej : '')}).</div>` : '';
   const s2050 = sel?.zona ? `<div class="nz-chips" style="margin:0 0 12px"><button class="nz-chip ${diag2050 ? 'on' : ''}" data-s2050="1" title="Escena base sector 2050: objetos con ID estable, tipo, fuente y confianza (clic en un objeto para su ficha)">Objetos (diagnóstico)</button></div>` : '';
   const cargandoLB = !lb && !!vivaDiag && !sel?.ejemplo ? '<div class="nx-cargando" style="margin-bottom:16px"><i class="nx-spin"></i><span>Leyendo las cifras de tu selección…</span></div>' : '';
@@ -666,7 +677,7 @@ async function cargarValidar() {
 function renderValidar() {
   const f = fins()[S()?.elegida ?? 0]; const R = S()?.R;
   const reglas: string[] = (R?.restricciones ?? []).map((r: any) => r.regla).filter(Boolean);
-  const avisos: string[] = (f?.avisos ?? []).filter(avisoVisible).map(avisoHumano);
+  const avisos: string[] = (f?.avisos ?? []).filter(avisoVisible).map((a) => supuestoHumano(a) ?? sinJerga(avisoHumano(a)));
   const n = S()?.base?.parcelas?.[0]?.normativa;
   const pasos = [
     { ok: !!n, t: `<b>Zona del plan regulador</b>${n?.zona ? ` · ${esc(String(n.zona))}` : ''}: usos y altura` },

@@ -287,7 +287,9 @@ void main() {
     }
     c *= 0.93 + 0.1 * ruido3(vec3(floor(vUV.x / 1.5), floor(vUV.y / 3.0), 1.0));
   }
-  if (existente) { gl_FragColor = vec4(c * (0.74 + 0.34 * dif), 1.0); }
+  // F10 (V3 falla 1): el volumen existente del foco se distingue del mapa base (con la luz del sol de la tarde sus muros se
+  // confundían con los techos vecinos): tinte lila suave, sombreado propio por cara y línea de piso cada 3 m
+  if (existente) { c = mix(c, vec3(${LILA.join(', ')}), 0.16); if (vPiel.y < 0.5 && mod(vUV.y, 3.0) < 0.12) c *= 0.86; gl_FragColor = vec4(c * (0.62 + 0.46 * dif + 0.08 * abs(n.x)), 1.0); }
   else {
   c *= 0.68 + 0.5 * dif;
   c *= 0.9 + 0.1 * smoothstep(0.0, 0.04, frente);

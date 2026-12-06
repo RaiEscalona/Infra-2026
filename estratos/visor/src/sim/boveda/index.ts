@@ -99,11 +99,21 @@ function mapaSel() {
   ponerCartel('boveda', {
     titulo: 'Bóveda · luz que delata',
     linea: S.region ? 'Vista regional: el halo de cada ciudad (círculo punteado) y el brillo que llega a cada observatorio.'
-      : 'Cada hexágono (~3 km) es la luz que esa parte de la ciudad emite de noche, medida por satélite.',
+      : 'Cada hexágono (~3 km) es la luz que esa parte de la ciudad emite de noche, medida por satélite. Más cerca que z13,5 toda la pantalla cabría en una sola celda: la vista se queda a esta distancia para comparar tu celda con sus vecinas.',
     rampa: { titulo: `Luz emitida por celda, ${a} (miles de habitantes-equivalentes)`, colores: RAMPA_DN.map((x) => x[1]), marcas: ['0', milesHab(3000), milesHab(9000), milesHab(17000), `≥ ${milesHab(30000)}`] },
     leyenda: S.sel ? [{ color: '#c4b5fd', texto: 'celda de tu selección', forma: 'linea' }] : undefined,
   }, selHtml, S.region ? volverASel : undefined);
-  const b = document.querySelector<HTMLButtonElement>('#f5a-cartel [data-region]'); if (b) b.onclick = verRegion;
+  const b = document.querySelector<HTMLButtonElement>('#leyenda-sim [data-region]'); if (b) b.onclick = verRegion;
+}
+// F9: a z16 toda la pantalla cae en una sola celda de 3 km y no se ve el gradiente. Mientras Bóveda está activa el zoom
+// máximo queda en z13,5 (se ven varias celdas); al salir vuelve el límite que tenía el mapa.
+const Z_MAX = 13.5; let maxAntes: number | null = null;
+function limitarZoom(map: MLMap, on: boolean) {
+  if (on) {
+    if (maxAntes === null) maxAntes = map.getMaxZoom();
+    const fijar = () => { if (S.activo && maxAntes !== null) map.setMaxZoom(Z_MAX); };
+    if (map.getZoom() > Z_MAX + 0.05) { map.easeTo({ zoom: Z_MAX, center: S.sel?.punto ?? map.getCenter(), duration: 900 }); setTimeout(fijar, 950); } else fijar();
+  } else if (maxAntes !== null) { map.setMaxZoom(maxAntes); maxAntes = null; }
 }
 const vistaDe = (map: MLMap) => { const c = map.getCenter(); return { center: [c.lng, c.lat] as [number, number], zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() }; };
 function irRegional(destino: { center: [number, number]; zoom: number; pitch: number; bearing: number }) {
@@ -119,7 +129,7 @@ function volverASel() {
   S.region = false;
   // siempre de vuelta SOBRE la selección (con el zoom y el ángulo que el usuario tenía, acotados a la escala de barrio)
   const pv = S.vistaPrevia;
-  const v = S.sel ? { center: S.sel.punto, zoom: Math.min(17, Math.max(14, pv?.zoom ?? 15)), pitch: pv?.pitch ?? 45, bearing: pv?.bearing ?? 0 } : pv;
+  const v = S.sel ? { center: S.sel.punto, zoom: Math.min(Z_MAX, Math.max(11, pv?.zoom ?? Z_MAX)), pitch: pv?.pitch ?? 45, bearing: pv?.bearing ?? 0 } : pv;
   if (v) map.flyTo({ ...v, duration: 1600 });
   mapaSel();
 }
@@ -338,7 +348,7 @@ const boveda: ModuloSim = {
   pregunta: '¿Cuánto cielo les quita la luz de las ciudades a los observatorios, cómo crece hasta 2040 y qué recambio rinde más? ¿Qué dice esa luz de cómo vivimos?',
   estratos: ['luz', 'cielo'],
   // escala de barrio: desde un edificio no se aleja a la región; lo regional va detrás de un botón explícito en el cartel
-  escala: { zoomMin: 11, zoomMax: 17 },
+  escala: { zoomMin: 11, zoomMax: Z_MAX },
   ciencia: {
     metodo: 'Luz nocturna: serie armonizada DMSP–VIIRS (simVIIRS, DN 10–63, 1 km) 2014–2024, convertida a habitantes equivalentes (población Censo 2024 / Σ DN 2024). '
       + 'Brillo artificial sobre un punto: ley de Walker I = 0,01·P·d^-2,5 (fracción sobre el natural a 45° de altura, d en km) sumada sobre cada km² iluminado a menos de 400 km; '
@@ -380,9 +390,9 @@ const boveda: ModuloSim = {
     if (on) {
       // ya no enciende el modo Noche: a escala de barrio se lee sobre el satélite o la malla (modo análisis)
       for (const id of NUCLEO_OBS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
-      S.el = ctx.panel('Bóveda · luz aquí, cielo de los observatorios'); render(); mapaSel();
+      S.el = ctx.panel('Bóveda · luz aquí, cielo de los observatorios'); render(); mapaSel(); limitarZoom(map, true);
     } else {
-      S.region = false; S.vistaPrevia = undefined; pop.remove();
+      S.region = false; S.vistaPrevia = undefined; pop.remove(); limitarZoom(map, false);
       quitarCartel('boveda'); quitarMarca('boveda');
       (map.getSource('bov-sel') as GeoJSONSource | undefined)?.setData(EMPTY);
     }
@@ -392,7 +402,7 @@ const boveda: ModuloSim = {
     await cargar(ctx);
     S.sel = sel;
     if (!S.activo) return;
-    if (!S.region) centrarEn(ctx.map, sel, 11, 17);
+    if (!S.region) centrarEn(ctx.map, sel, 11, Z_MAX);
     render(); mapaSel();
   },
 
@@ -406,7 +416,7 @@ const boveda: ModuloSim = {
     const out: Lectura[] = [];
     const cel = celdaEn(sel.punto);
     if (cel) { const i = infoCelda(cel.properties, a);
-      out.push({ estrato: 'luz', etiqueta: 'Luz de la celda (~3 km)', valor: i.hab, unidad: 'mil hab-eq', nivel: Math.min(1, i.e / 30000), confianza: a <= ANIO_MEDIDO ? 'medido' : 'modelado',
+      out.push({ estrato: 'luz', etiqueta: 'Luz nocturna del entorno (~3 km)', valor: i.hab, unidad: 'mil hab-eq', nivel: Math.min(1, i.e / 30000), confianza: a <= ANIO_MEDIDO ? 'medido' : 'modelado',
         fuente: 'DMSP–VIIRS armonizada (Li et al. 2020)', detalle: `Luz emitida por el hexágono que contiene este punto, ${a}; ${i.crecTxt}.` }); }
     const conf = a <= ANIO_MEDIDO ? 'medido' : 'modelado';
     if (c) {
@@ -470,7 +480,7 @@ async function cargarDatos(ctx: Contexto) {
     // relieve de luz solo a escala regional (≤ z11); a escala de barrio, hexágonos planos tenues con contorno
     map.addSource('bov-sel', { type: 'geojson', data: EMPTY });
     map.addLayer({ id: 'bov-hex', type: 'fill', source: 'bov-celdas', minzoom: 10, layout: vis, paint: {
-      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 11, 0.5, 13, 0.25, 15, 0.16] } } as any, 'anchor-data');
+      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 11, 0.55, 13.5, 0.45, 15, 0.2] } } as any, 'anchor-data');
     map.addLayer({ id: 'bov-hex-l', type: 'line', source: 'bov-celdas', minzoom: 10, layout: vis, paint: {
       'line-color': AMBAR, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 15, 1.4], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 11, 0.35, 14, 0.55] } }, 'anchor-overlay');
     map.addLayer({ id: 'bov-sel-l', type: 'line', source: 'bov-sel', layout: vis, paint: {

@@ -27,13 +27,27 @@ async function comunas(url: (r: string) => string) {
   return comunasFc!;
 }
 
-/** Área consultada: polígono de la zona, o círculo de `radioKm` alrededor del proyecto/punto. */
+/** ¿La zona es más grande que el círculo de vecinos? Solo entonces se usa su polígono como área (F9). */
+export function usaPoligono(sel: Seleccion, radioKm: number): boolean {
+  return sel.tipo === 'zona' && !!sel.zona && turf.area(sel.zona) > Math.PI * (radioKm * 1000) ** 2;
+}
+
+/** Área consultada: círculo de `radioKm` alrededor de la selección (punto, proyecto o centro de la zona), como con un punto.
+ *  F9: una zona chica (0,4 km² en Providencia) dejaba a los 200 vecinos apilados dentro de ella; ahora solo una zona más
+ *  grande que el círculo se usa tal cual. */
 export function areaDe(sel: Seleccion, radioKm: number): any {
-  // F5b: una zona chica (p. ej. la huella de un edificio) no es un barrio: los vecinos se buscan en un radio alrededor, no encima del edificio
-  if (sel.tipo === 'zona' && sel.zona && turf.area(sel.zona) > 200000) return sel.zona;
+  if (usaPoligono(sel, radioKm)) return sel.zona;
   if (sel.tipo === 'zona' && sel.zona) return turf.circle(turf.centroid(sel.zona).geometry.coordinates as [number, number], radioKm, { steps: 72 });
   const c = sel.proyecto ? (turf.centroid(sel.proyecto.poligono).geometry.coordinates as [number, number]) : sel.punto;
   return turf.circle(c, radioKm, { steps: 72 });
+}
+
+/** Desplazamiento determinista dentro de la manzana (±`m` metros), para que dos vecinos de la misma manzana no se apilen. */
+export function jitter(p: [number, number], semilla: number, m = 28): [number, number] {
+  let s = (Math.abs(Math.floor(semilla)) * 2654435761) % 2147483647 || 1;
+  const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647 - 0.5; };
+  const kx = 1 / (111320 * Math.cos((p[1] * Math.PI) / 180)), ky = 1 / 110540;
+  return [p[0] + r() * 2 * m * kx, p[1] + r() * 2 * m * ky];
 }
 
 export interface Comunas { pesos: Map<string, number>; puntos: Map<string, [number, number][]>; fuente: string }

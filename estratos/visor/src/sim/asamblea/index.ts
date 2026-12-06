@@ -6,7 +6,7 @@ import { esc, fmt } from '../../datalayers';
 import * as V from './visual';
 import maplibregl from 'maplibre-gl';
 import { leyenda, tooltip } from '../../leyenda';
-import { cargarBase, areaDe, comunasDe, perfilPonderado, nombreComuna, perfil, type Comunas } from './datos';
+import { cargarBase, areaDe, comunasDe, perfilPonderado, nombreComuna, perfil, usaPoligono, jitter, type Comunas, type Perfil } from './datos';
 import { estado, muestraPorComunas, correr, reproducir, grabaciones, type Agente, type Caso, type Evento, type Grabacion, type Flujo } from './adaptador';
 import { proyDe, textoPropuesta, MITIGACIONES, resumir, segmentos, objeciones, cambios, posturaDe, DIMENSIONES, wilson, apoyoPorVotoReal, type Resp, type Proy } from './negociacion';
 
@@ -156,7 +156,7 @@ async function cargarVecinos() {
   const k = `${clave(sel)}|${radioKm}|${nAgentes}`;
   if (k === muestraClave && agentes.length) return;
   const puntos = com.puntos;
-  const punto = (cut: string, i: number): [number, number] => { const ps = puntos.get(cut) ?? [sel!.punto]; return ps[(i * 2654435761) % ps.length >>> 0] ?? ps[0]; };
+  const punto = (cut: string, i: number): [number, number] => { const ps = puntos.get(cut) ?? [sel!.punto]; return jitter(ps[(i * 2654435761) % ps.length >>> 0] ?? ps[0], i); };
   if (motor) {
     try {
       const m = await muestraPorComunas(com.pesos, nAgentes, punto);
@@ -166,12 +166,29 @@ async function cargarVecinos() {
     // sin backend: solo lugares donde vive gente (no son agentes) para ver el área
     agentes = []; let n = 0;
     com.pesos.forEach((w, cut) => { const ps = puntos.get(cut) ?? []; const q = Math.round((nAgentes * w) / [...com!.pesos.values()].reduce((a, b) => a + b, 0));
-      for (let j = 0; j < q && ps.length; j++) { const p = ps[(j * 37) % ps.length]; agentes.push({ i: -(++n), cut, comuna: nombreComuna(cut), edad: 0, quintil: 0, genero: 0, pol: '', ten: '', lon: p[0], lat: p[1] }); } });
+      // F9: los puntos se reparten parejo entre las manzanas (paso fijo, no los primeros) y se mueven dentro de la suya;
+      // cada uno trae un perfil sorteado de su comuna (Censo 2024 / Casen 2024) para mostrarlo antes de consultar
+      const paso = ps.length / Math.max(1, q);
+      for (let j = 0; j < q && ps.length; j++) { const k = ++n; const p = jitter(ps[Math.floor(j * paso) % ps.length], k * 7 + j); agentes.push({ i: -k, ...perfilSorteado(perfil(cut), k), cut, comuna: nombreComuna(cut), lon: p[0], lat: p[1] }); } });
     muestraClave = ''; muestraId = '';
   }
   V.ponerAgentes(agentes, radioKm, sel?.punto);
   // la cámara es del usuario: encuadrar solo con el botón «Encuadrar la zona» del panel
   render();
+}
+
+/** Perfil determinista sorteado con las proporciones de la comuna (no es una persona: sirve para ver quién vive ahí antes de consultar). */
+function perfilSorteado(pf: Perfil | undefined, k: number) {
+  let sd = (k * 48271) % 2147483647 || 7; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  if (!pf) return { edad: 0, quintil: 0, genero: 0, pol: '', ten: '' };
+  const edad = Math.round(Math.max(14, Math.min(90, pf.edad_media + (r() + r() + r() - 1.5) * 34)));
+  const q1 = pf.pct_quintil_1 / 100, q5 = pf.pct_quintil_5 / 100, med = Math.max(0, 1 - q1 - q5) / 3; let u = r();
+  const quintil = u < q1 ? 1 : (u -= q1) < med ? 2 : (u -= med) < med ? 3 : (u -= med) < med ? 4 : 5;
+  const genero = r() * 100 < pf.pct_mujeres ? 1 : 0;
+  const ten = r() * 100 < pf.pct_vivienda_propia ? 'Propia' : 'Arrendada u otra';
+  const pol = (() => { let v = r() * (pf.pct_izquierda + pf.pct_centro + pf.pct_derecha + pf.pct_no_se_ubica);
+    if ((v -= pf.pct_izquierda) < 0) return 'Izquierda'; if ((v -= pf.pct_centro) < 0) return 'Centro'; if ((v -= pf.pct_derecha) < 0) return 'Derecha'; return 'No se ubica'; })();
+  return { edad, quintil, genero, pol, ten };
 }
 
 // ---------------------------------------------------------------- corridas
@@ -333,7 +350,7 @@ function ponerLeyenda() {
       { color: V.COLOR.favor, etiqueta: 'A favor (5 a 7)', forma: 'punto', n: n.favor },
       { color: V.COLOR.indeciso, etiqueta: 'Neutral (4)', forma: 'punto', n: n.indeciso },
       { color: V.COLOR.contra, etiqueta: 'En contra (1 a 3)', forma: 'punto', n: n.contra },
-      { color: V.COLOR.sin, etiqueta: sinBackend ? 'Hogares del área (sin consultar)' : 'Aún sin opinar', forma: 'punto', n: n.sin },
+      { color: V.COLOR.sin, etiqueta: sinBackend ? 'Vecinos sin consultar (clic: su perfil)' : 'Aún sin opinar', forma: 'punto', n: n.sin },
     ],
     nota: resp ? 'Haz clic en un punto para ver su perfil y lo que respondió. Las columnas suman las posturas por comuna.' : sel ? 'Consulta la propuesta (o reproduce una grabación) para ver qué opina cada uno.' : 'Haz clic en el mapa o ubica un proyecto para convocar a sus vecinos.',
   });
@@ -342,19 +359,19 @@ let offTip: (() => void) | null = null; let pop: maplibregl.Popup | null = null;
 const POST = ['sin opinar todavía', 'a favor', 'neutral', 'en contra'];
 function fichaVecino(i: number): string | null {
   const x = V.agenteDe(i); if (!x) return null; const a = x.a;
-  if (a.i < 0) return `<b>Hogar del área</b><br><small>${esc(a.comuna)} · aún sin persona sintética asignada (sin backend de What If)</small>`;
+  if (a.i < 0 && !a.edad) return `<b>Vecino del área</b><br><small>${esc(a.comuna)} · sin perfil de comuna cargado</small>`;
   const r = resp[vistaK].get(i); const voz = voces[vistaK].get(i) ?? r?.f;
   const col = [V.COLOR.sin, V.COLOR.favor, V.COLOR.indeciso, V.COLOR.contra][x.p];
-  return `<div style="max-width:260px"><b>Persona sintética · ${a.edad} años</b><br><small>${esc(a.comuna)} · quintil de ingreso ${a.quintil} de 5${a.ten ? ' · ' + esc(a.ten.toLowerCase()) : ''}${a.pol ? ' · política: ' + esc(a.pol.toLowerCase()) : ''}</small>
+  return `<div style="max-width:260px"><b>${a.i < 0 ? 'Vecino tipo' : 'Persona sintética'} · ${a.edad} años${a.genero ? ' · mujer' : ' · hombre'}</b><br><small>${esc(a.comuna)} · quintil de ingreso ${a.quintil} de 5${a.ten ? ' · ' + esc(a.ten.toLowerCase()) : ''}${a.pol ? ' · política: ' + esc(a.pol.toLowerCase()) : ''}</small>
     <div style="margin-top:6px;border-left:3px solid ${col};padding-left:7px"><b style="color:${col}">${POST[x.p]}${r ? ` · ${r.a} de 7` : ''}</b>${voz ? `<br>«${esc(String(voz).slice(0, 220))}»` : ''}</div>
-    <small>Respuesta simulada con un modelo de lenguaje (vista ${vistaK ? 'B' : 'A'}); no es una persona real.</small></div>`;
+    <small>${x.p ? `Respuesta simulada con un modelo de lenguaje (vista ${vistaK ? 'B' : 'A'}); no es una persona real.` : a.i < 0 ? 'Perfil sorteado con las proporciones de su comuna (Censo 2024 · Casen 2024); no es una persona real. Su opinión aparece al consultar la propuesta o reproducir una grabación.' : 'Persona sintética de What If Chile; su opinión aparece al consultar la propuesta.'}</small></div>`;
 }
 function mapaInteractivo(on: boolean) {
   const map = ctx.map;
   offTip?.(); offTip = null; map.off('click', 'asm-pt', clicVecino); pop?.remove();
   if (!on) return;
   offTip = tooltip(map, ['asm-pt'], (f) => { const x = V.agenteDe(Number(f.properties?.i)); if (!x) return null;
-    return x.a.i < 0 ? `<b>Hogar del área</b> · ${esc(x.a.comuna)}` : `<b>${x.a.edad} años · ${esc(x.a.comuna)}</b><br><small>${POST[x.p]} · clic para ver su opinión</small>`; });
+    return `<b>${x.a.edad ? `${x.a.edad} años · ` : ''}${esc(x.a.comuna)}</b><br><small>${POST[x.p]} · clic para ver su perfil${x.p ? ' y su opinión' : ''}</small>`; });
   map.on('click', 'asm-pt', clicVecino);
 }
 function clicVecino(e: maplibregl.MapLayerMouseEvent) {
@@ -376,7 +393,7 @@ function renderCrudo() {
     ${estadoHtml()}
     ${deGrabacion ? `<div class="note">▶ Grabación: ${esc(deGrabacion)}</div>` : ''}
     <div class="sec2">Quién vive ahí · sin LLM</div>
-    ${pp ? `<div class="k2"><div><b>${fmt(pp.personas, 0)}</b><small>personas 14+ en ${sel.tipo === 'zona' ? 'la zona' : `${String(radioKm).replace('.', ',')} km`}</small></div>
+    ${pp ? `<div class="k2"><div><b>${fmt(pp.personas, 0)}</b><small>personas 14+ en ${usaPoligono(sel, radioKm) ? 'la zona' : `${String(radioKm).replace('.', ',')} km`}</small></div>
       <div><b>${fmt(pp.edad_media, 0)}</b><small>edad media</small></div><div><b>${fmt(pp.nse_quintil_medio, 1)}</b><small>quintil medio (1–5)*</small></div>
       <div><b>${fmt(pp.pct_vivienda_propia, 0)} %</b><small>vivienda propia</small></div><div><b>${fmt(pp.pct_confia_municipalidad, 0)} %</b><small>confía en municipio*</small></div>
       <div><b>${fmt(pp.pct_participa_organizacion, 0)} %</b><small>participa en org.*</small></div></div>
@@ -385,7 +402,7 @@ function renderCrudo() {
       <div class="lst2">${coms.slice(0, 6).map(([c, w]) => `<div><span>${esc(nombreComuna(c))}</span><span class="mono">${fmt((w / tot) * 100, 0)} %</span></div>`).join('')}</div>
       <div class="note">Peso por ${esc(com!.fuente)}.</div>` : ''}
     <div class="ctl"><button type="button" class="chip" id="asm-encuadrar">Encuadrar la zona</button></div>
-    ${sel.tipo !== 'zona' ? `<div class="ctl">Radio <span class="seg2" id="asm-radio">${[1, 1.5, 2].map((r) => `<button data-r="${r}" class="${r === radioKm ? 'on' : ''}">${String(r).replace('.', ',')} km</button>`).join('')}</span></div>` : ''}
+    ${!usaPoligono(sel, radioKm) ? `<div class="ctl">Radio <span class="seg2" id="asm-radio">${[1, 1.5, 2].map((r) => `<button data-r="${r}" class="${r === radioKm ? 'on' : ''}">${String(r).replace('.', ',')} km</button>`).join('')}</span></div>` : ''}
     <div class="ctl">Vecinos <input type="range" id="asm-n" min="50" max="${MAX_AGENTES}" step="10" value="${nAgentes}"><b class="mono">${nAgentes}</b></div>
     <div class="sec2">Propuesta A</div>
     <textarea id="asm-a">${esc(textoA)}</textarea>

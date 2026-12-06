@@ -523,7 +523,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     const hEsc: Huella[] = E.edificios.map((b) => ({ ring: b.huella[0].map(aXY), holes: b.huella.slice(1).map((r) => r.map(aXY)), h: b.altura_m, base: 0 }));
     { const mE = edificiosDia(THREE, hEsc, 1); scene.add(mE); entornoProc.push(mE); }
     await e.teselas();
-    let nMapa = 0;
+    let nMapa = 0, sinCeldas = false;
     try {
       // R1: entorno COMPLETO hasta 700 m desde las celdas de sector2050 (Worker), no desde lo que el mapa tenga en pantalla.
       // Con la cámara lejos, las teselas del mapa traían 3 o 4 edificios alrededor del observador (queja de Jean).
@@ -548,8 +548,11 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
           mS.name = 'neteo-inm-seleccion'; scene.add(mS); seleccionMapa.push(mS);
           for (const b of faltan) hEsc.push({ ring: b.ring as P[], holes: [], h: b.h, base: 0 });
         }
-        (window as any).__neteoInmSeleccion = { parcelasSinEdificios: sinEd.length, desdeMapa: faltan.length };
+        sinCeldas = !todasCeldas.length;
+        (window as any).__neteoInmSeleccion = { parcelasSinEdificios: sinEd.length, desdeMapa: faltan.length, sinCeldas };
       }
+      // F8 (V1 F-2): sin celdas de sector2050 en la zona (Providencia), los edificios de la selección y de su alrededor salen de la
+      // FUENTE del mapa (querySourceFeatures: funciona con la capa oculta o fuera de su rango de zoom)
       if (!cerca.length) cerca = delMapa.filter((b) => libre(b) && Math.hypot(...(centroide(b.ring as P[]) as [number, number])) < 700);
       nMapa = cerca.length;
       // relleno hasta el horizonte (700–1800 m): cajas simples desde las teselas que haya; la niebla hace el resto
@@ -591,7 +594,9 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       if (fr) { for (const m of entornoProc) m.visible = false; frInm = fr; }   // el motor ya esperó el detalle; si no llegó, fr = null
       // respaldo: la ciudad precalculada de R3 (local, ~0,3 s) antes que las cajas procedurales
       let c3: any = null;
-      if (!fr && !location.search.includes('sinciudad3d')) {
+      // F8 (V1 F-2): la ciudad R3 sale de las mismas celdas; si la zona no tiene celdas, R3 no trae sus edificios y ocultar el
+      // entorno del mapa dejaba la selección como explanada (Providencia: edificiosEscena 0, torres del mapa ocultas)
+      if (!fr && !sinCeldas && !location.search.includes('sinciudad3d')) {
         try {
           const C = await import('../../render/ciudad3d');
           if (await C.hayCiudad3D()) { c3 = await Promise.race([C.ciudad3dEnInmersion(e, { plazoMs: 2500 }), new Promise((r) => setTimeout(() => r(null), 4000))]); }

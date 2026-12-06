@@ -81,7 +81,11 @@ function presetR(modo: ModoNeteo, texto: string): RestriccionesNeteo {
 /** Respaldo del parser del Worker: reconoce las frases de la demo (arquitectura_sistema.md §3.2). Gana el chip más estricto. */
 function interpretarLocal(texto: string, modo: ModoNeteo, prev: RestriccionesNeteo): { R: RestriccionesNeteo; sin: string[] } {
   const t = texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const R = presetR(modo, texto); R.objetivos = prev.objetivos; R.restricciones = R.restricciones.filter((r) => 'regla' in r);
+  const R = presetR(modo, texto); R.objetivos = prev.objetivos;
+  // V2 7c: solo lo que el texto pide; las reglas que ya estaban las devuelve conservarAjustes (no se suman las del preset)
+  R.restricciones = [];
+  if (/normativa/.test(t)) R.restricciones.push({ regla: 'normativa' });
+  if (/accesib/.test(t)) R.restricciones.push({ regla: 'accesibilidad_oguc_2_2_8' });
   const num = (s: string) => Number(s.replace(/\./g, '').replace(',', '.'));
   const usados: string[] = [];
   if (/solo fachadas( y techos)?/.test(t)) { R.mutable = /techos/.test(t) ? ['fachadas', 'techos'] : ['fachadas']; usados.push('solo fachadas'); }
@@ -108,12 +112,15 @@ function interpretarLocal(texto: string, modo: ModoNeteo, prev: RestriccionesNet
   const ca = /(\d+)\s*casas?(?: de)?(?:\s*(\d+)\s*pisos?)?(?:\s*y)?(?:\s*(\d+)\s*m(?:2|²))?/.exec(t);
   if (ca) prog.push({ pieza: 'casa', cantidad: Number(ca[1]), caracteristicas: { pisos: Number(ca[2] ?? 2), m2: Number(ca[3] ?? 60), patio_min_m2: /patio/.test(t) ? 20 : undefined } });
   const pq = /parque de\s*([\d.,]+)\s*m(?:2|²)/.exec(t); if (pq) prog.push({ pieza: 'parque', cantidad: 1, caracteristicas: { m2_min: num(pq[1]) } });
-  if (prog.length) { R.programa = prog; if (!R.mutable.includes('programa')) R.mutable = ['programa', ...R.mutable]; } else if (modo !== 'armar') delete R.programa;
+  if (/edificios/.test(t) && !/(sin|no) (tocar|cambiar|modificar) (los )?edificios/.test(t) && modo === 'optimizar' && !R.mutable.includes('edificios')) R.mutable = [...R.mutable, 'edificios'];
+  if (prog.length) { R.programa = prog; if (!R.mutable.includes('programa')) R.mutable = ['programa', ...R.mutable]; }
+  else if (modo !== 'armar') delete R.programa;
+  else { R.programa = prev.programa ?? R.programa; if (!R.mutable.includes('programa')) R.mutable = ['programa', ...R.mutable]; }   // armar: el programa que había, no el del ejemplo
   const sin: string[] = [];
   const frag = texto.split(/[,;]| y (?=[a-záéíóú])/i).map((x) => x.trim()).filter(Boolean);
   for (const f of frag) {
     const g = f.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    if (!/(fachad|techo|calle|presupuesto|agua|m2|m²|nativ|casa|parque|normativ|accesib|patio|vereda|piso|suelo|sombra|repavimentar)/.test(g)) sin.push(f);
+    if (!/(fachad|techo|calle|presupuesto|agua|m2|m²|nativ|casa|parque|normativ|accesib|patio|vereda|piso|suelo|sombra|repavimentar|edific|optimiz)/.test(g)) sin.push(f);
   }
   return { R: conservarAjustes(R, prev), sin };
 }
@@ -133,7 +140,14 @@ function conservarAjustes(R: RestriccionesNeteo, prev: RestriccionesNeteo): Rest
   // Optimizar edificio (QA3): el foco, la carga de techo y el alcance (fachadas y techos) no se pierden al escribir,
   // salvo que el texto nombre explícitamente qué se puede cambiar
   if (viva && focoViva) {
-    if (!/(fachad|techo|suelo|calle|volumen|edificio)/i.test(R.texto_original ?? '')) R.mutable = [...prev.mutable];
+    // V3 1e': los mutables del modo edificio se conservan; el texto solo suma lo que nombra (o acota con "solo …").
+    // "edificio" en "optimizar este edificio" es el foco, no la ranura "edificios": no se suma.
+    const t = (R.texto_original ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (!/\bsolo\b/.test(t)) {
+      const NOMBRE: Partial<Record<string, RegExp>> = { fachadas: /fachad/, techos: /techo/, suelo: /suelo|patio/, calles: /calle/, volumen: /volumen|terraza|podio/ };
+      const pedidas = R.mutable.filter((x) => NOMBRE[x]?.test(t) && !new RegExp(`(no|sin) (tocar|cambiar|modificar) (el |la |los |las )?${NOMBRE[x]!.source}`).test(t));
+      R.mutable = [...new Set([...prev.mutable.filter((x) => !/(no|sin) (tocar|cambiar|modificar)/.test(t) || R.mutable.includes(x)), ...pedidas])];
+    }
     Object.assign(R, focoViva);
     for (const k of ['carga_techo_max_kg_m2', 'foco'] as const) if ((prev as any)[k] != null && (R as any)[k] == null) (R as any)[k] = (prev as any)[k];
   }
@@ -239,8 +253,9 @@ async function usarEscena(modo: ModoNeteo, r: { escena: EscenaNeteo; lineaBase?:
   S.encargo = ''; S.encargos = [];
   const R = r.restriccionesPorDefecto ?? presetR(modo, ESCENAS[modo].texto);
   // Edificio → Optimizar: el motor concentra el cambio en el edificio (A); volumen solo si el usuario lo marca
-  focoViva = r.foco ? { foco: r.foco, ...(r.existente !== false ? { carga_techo_max_kg_m2: 133 } : {}) } : null;
-  if (focoViva) { Object.assign(R, focoViva, { mutable: ['fachadas', 'techos'] }); Object.assign(R, presupuestoEdificio(R)); }   // A: presupuesto del edificio (10 % de reposición), editable en el texto
+  // F10: en Reestructurar el foco conserva las veredas del modo (entorno) y no suma la ranura «edificios»
+  focoViva = r.foco ? { foco: r.foco, ...(r.existente !== false ? { carga_techo_max_kg_m2: 133 } : {}), ...(modo === 'reestructurar' ? { entorno: true } : {}) } : null;
+  if (focoViva) { Object.assign(R, focoViva, { mutable: modo === 'reestructurar' ? R.mutable.filter((x) => x !== 'edificios' && x !== 'volumen') : ['fachadas', 'techos'] }); Object.assign(R, presupuestoEdificio(R)); }   // A: presupuesto del edificio (10 % de reposición), editable en el texto
   S.R = R; S.texto = R.texto_original ?? ESCENAS[modo].texto; S.sinInterpretar = [];
   const ll = (r.escena as any)?.origen?.lonlat as [number, number] | undefined;
   const X = (R as any)?.referencias?.X?.valores?.['costo.capex_uf'];
@@ -449,7 +464,13 @@ const acciones: Acciones = {
   netear,
   interpretar: (t) => {
     S.texto = t;
-    if (worker && S.motor === 'listo') { pedidoParse = `p${Date.now().toString(36)}`; post({ tipo: 'parsear', texto: t, modo: S.modo, idPedido: pedidoParse }); }
+    // V2 7c: el parser parte vacío (sin objetivos ni reglas por defecto): devuelve solo lo que el texto pide, y conservarAjustes
+    // le suma lo que ya existía. Antes partía de restriccionesPorDefecto y sumaba carbono, biodiversidad y 3 reglas que nadie pidió.
+    if (worker && S.motor === 'listo') {
+      pedidoParse = `p${Date.now().toString(36)}`;
+      const base: RestriccionesNeteo = { ...structuredClone(S.R), mutable: [...MUTABLE_POR_MODO[S.modo]], objetivos: [], restricciones: [], notas: [] };
+      post({ tipo: 'parsear', texto: t, modo: S.modo, idPedido: pedidoParse, base });
+    }
     const { R, sin } = interpretarLocal(t, S.modo, S.R); S.R = R; S.sinInterpretar = sin; invalidar(); repintar();
   },
   elegir: (i) => {
@@ -492,7 +513,10 @@ const acciones: Acciones = {
         }
       } catch (e) { console.warn('[neteo] BIM real', e); }
       // el IFC es el edificio a optimizar: el foco en el edificio del mapa ya no aplica
-      focoViva = null; delete (S.R as any).foco; delete (S.R as any).carga_techo_max_kg_m2;
+      // F10 (V3 4d): con IFC solo el modelo IFC es intervenible: es el foco (y la referencia X del tope de gasto se calcula sobre él)
+      const idIfc = (escena as any).ifc?.edificio_id ?? escena.edificios[0]?.id;
+      focoViva = idIfc ? { foco: { edificios: [idIfc] } } : null; delete (S.R as any).carga_techo_max_kg_m2;
+      if (focoViva) { Object.assign(S.R, focoViva, { mutable: ['fachadas', 'techos', ...(S.R.mutable ?? []).filter((x) => x === 'volumen')] as any }); delete (S.R as any).entorno; S.R = presupuestoEdificio(S.R); } else delete (S.R as any).foco;
       S.base = escena; S.ifcNombre = file.name; S.ifcPendiente = undefined; S.vista = 'encargo'; S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = [];
       datos.optimizar = { base: escena, resultado: datos.optimizar?.resultado, restricciones: null, lineaBase: null, respaldo: false };
       S.trabajando = undefined; repintar();

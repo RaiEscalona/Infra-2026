@@ -3,6 +3,7 @@
 import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';
 import type { ModuloSim, Contexto, Seleccion, Lectura } from '../contrato';
 import { Animacion, type Foco, type Brasa } from './visual';
+import { leyenda } from '../../leyenda';
 import { celda, conProyecto, dentro, rumbo, CLASES_AIRE, Z0_CANAL, type Grid } from './calc';
 
 const W = (r: string) => `sim/fuego-aire/web/${r}`;
@@ -37,6 +38,16 @@ const fmt = (n: number, d = 0) => (Number.isFinite(n) ? n : 0).toLocaleString('e
 const enArea = (p: [number, number]): Area | null => AREAS.find((a) => p[0] >= BB[a][0] && p[0] <= BB[a][2] && p[1] >= BB[a][1] && p[1] <= BB[a][3]) ?? null;
 const getJ = (ctx: Contexto, r: string) => fetch(ctx.data(r)).then((x) => { if (!x.ok) throw new Error(`${r}: ${x.status}`); return x.json(); });
 
+/** F9: leyenda común de Fuego y aire. */
+function leyendaFA() {
+  leyenda({ dueno: 'fuego-aire', titulo: 'Fuego y aire',
+    explica: 'Fuego: manzanas habitadas junto a vegetación que puede arder (interfaz urbano-forestal). Aire: cuánto frenan el viento los edificios (verde agua claro = corredor de aire).',
+    items: [{ color: ROJO, etiqueta: 'Mezcla con el bosque (más riesgo)' }, { color: AMBAR, etiqueta: 'Interfaz de fuego (≤ 2,4 km de vegetación)' },
+      { color: '#fca5a5', etiqueta: 'Huella de incendios grandes', forma: 'linea' }, { color: '#fde68a', etiqueta: 'Borde ciudad–cerro', forma: 'linea' },
+      { color: '#f0abfc', etiqueta: 'Estación SINCA (MP2,5, µg/m³)', forma: 'punto' }],
+    escala: { titulo: 'Rugosidad del viento (z0)', colores: ['#5eead4', '#14b8a6', '#115e59', '#0b1f24'], min: '0 m · corre', max: '2 m · se frena' },
+    nota: 'Haz clic en un punto: el panel dice si cae en la interfaz y cómo circula el aire ahí. Las capas de fuego se ven mejor alejándose (z11–13).' });
+}
 const CAPAS_FUEGO = ['fa-wui-fill', 'fa-wui-line', 'fa-huella', 'fa-huella-l', 'fa-borde-glow', 'fa-borde-core'];
 const CAPAS_AIRE = ['fa-grid', 'fa-grid-canal', 'fa-sinca-halo', 'fa-sinca', 'fa-sinca-l'];
 
@@ -222,6 +233,7 @@ const modulo: ModuloSim = {
     if (on) {
       cargar(ctx).then(() => { renderPanel(ctx); mostrar(ctx.map); }).catch((e) => console.error('[fuego-aire]', e));
       renderPanel(ctx);
+      leyendaFA();
     }
     mostrar(ctx.map);
   },

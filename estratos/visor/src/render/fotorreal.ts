@@ -511,10 +511,24 @@ export interface CapaFotorreal {
   stats(): Record<string, number>;
 }
 
-/** Umbral de zoom de la malla con histéresis: se muestra desde z ≥ 15,0 y se oculta bajo z < 14,7 (nunca un estado intermedio).
+/** Umbral de zoom de la malla con histéresis: se muestra desde z ≥ 15,0 y se oculta bajo z < 14,95 (nunca un estado intermedio).
+ *  F8 (V1 F-3): con 14,7 la malla quedaba visible y "derretida" entre z14,7 y z15 al alejar (calidad() la daba por nítida).
  *  Con 14,3 la malla salía a 100 % pero borrosa: a z14,5 la cámara está a ~7 km y el atenuador `__lejos` (1,8 km) deja todo en
  *  LOD grueso aunque calidad() lo dé por bueno (QA F1, esc-centro-z14_5). Desde z15 se ve nítida. */
-export const Z_MALLA_ON = 15.0, Z_MALLA_OFF = 14.7;
+export const Z_MALLA_ON = 15.0, Z_MALLA_OFF = 14.95;
+/** Zonas donde la malla ya se vio nítida: puntos lon/lat con radio RADIO_ZONA_M, compartidos entre el mapa y la inmersión. */
+const RADIO_ZONA_M = 350;
+type Zonas = [number, number][];
+function zonasDe(fr: any): Zonas { return (fr.__zonasNitidas ??= []); }
+function enZona(zs: Zonas, lng: number, lat: number, r = RADIO_ZONA_M): boolean {
+  const kx = 111320 * Math.cos(lat * Math.PI / 180);
+  for (const [a, b] of zs) if (Math.hypot((a - lng) * kx, (b - lat) * 110540) < r) return true;
+  return false;
+}
+function marcarZona(zs: Zonas, lng: number, lat: number): void {
+  if (enZona(zs, lng, lat, RADIO_ZONA_M / 3)) return;
+  zs.push([lng, lat]); if (zs.length > 500) zs.shift();
+}
 /** Velocidad del fundido (opacidad por segundo): 1/2,2 ≈ 0,45 s. Es una TRANSICIÓN en el tiempo, nunca un reposo. */
 const FUNDIDO_POR_S = 2.2;
 
@@ -537,10 +551,11 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
   const sol = new THREE.DirectionalLight(0xfff1dc, 1.4); sol.position.set(-0.4, 1, 0.3); escena.add(sol);
   const cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false; cam.userData.r2mapa = true;
   let renderer: any = null, glActual: any = null, camAgregada = false, movia = false, ultimaCarga = performance.now();
-  let opac = 0, nitida = false, ultNitidez = 0, ultCuadro = performance.now(), edifVisibles: boolean | null = null;
+  let opac = 0, nitida = false, nitidaEstricta = false, ultNitidez = 0, ultCuadro = performance.now(), edifVisibles: boolean | null = null;
   let mostrando = false, ultCambio = 0, zonaMalla: boolean | null = null, edifOcultosEnCuadro = -1, nCuadro = 0;
-  // sobrevive a ocultar()/mostrar(): celdas (~400 m) donde la malla ya se vio nítida
-  const zonasNitidas = new Set<string>();
+  // sobrevive a ocultar()/mostrar() y se comparte con la inmersión (fr.__zonasNitidas): puntos donde la malla ya se vio nítida.
+  // F8 (V1 F-1): antes eran celdas fijas de ~400 m; al salir de la inmersión el centro caía en la celda vecina y volvían las cajas.
+  const zonasNitidas = zonasDe(fr);
   let activa = false, offCambio: (() => void) | null = null, fallos = 0, proxReintento = 0, avisado = false;
   const etiquetasPrevias = new Map<string, string>();
   const MVP = new THREE.Matrix4(), MM = new THREE.Matrix4(), INV = new THREE.Matrix4(), MW = new THREE.Matrix4();
@@ -582,16 +597,27 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       else if (zonaMalla && z < Z_MALLA_OFF) zonaMalla = false;
       else if (!zonaMalla && z >= Z_MALLA_ON) zonaMalla = true;
       // Nunca la malla gruesa como vista final al LLEGAR a una zona nueva (de lejos es una foto plana con sombras pintadas):
-      // - nítida (p95 ≤ 1,6·objetivo y ≤ 5 % de teselas gruesas) → se muestra y la zona (celda de ~400 m) queda marcada;
+      // - nítida (p95 ≤ 1,6·objetivo y ≤ 5 % de teselas gruesas) → se muestra y la zona (radio de 350 m) queda marcada;
       // - en una zona ya marcada NUNCA se cambia a extruidos (al acercar el error sube mientras llegan las hijas: se queda la
       //   malla actual refinando, como Google Earth); solo una zona nueva sin teselas nítidas vuelve a extruidos.
       if (ahora0 - ultNitidez > 300) {
         ultNitidez = ahora0; const q = fr.calidad(); const fg = q.visibles ? q.gruesas / q.visibles : 1;
-        nitida = q.visibles > 0 && q.sseP95 <= 1.6 * q.errorTarget && fg <= 0.05;
+        // F8 (V1 F-4): además la cola casi vacía (≥ 90 % de lo necesario ya listo). Con la red lenta, un instante con pocas teselas
+        // (o sin teselas refinables: p95 = 0) daba "nítida" en falso: la malla entraba gruesa y a los 2 s volvían las cajas
+        nitida = q.visibles > 0 && q.sseP95 <= 1.6 * q.errorTarget && fg <= 0.05 && fr.progreso().fraccion >= 0.9;
+        // en movimiento el objetivo se relaja (×2,5): esa nitidez sirve para mostrar, pero solo marca la zona la del objetivo real
+        nitidaEstricta = nitida && q.errorTarget <= (op.errorTarget ?? 20) + 0.01;
       }
-      const cc0 = map.getCenter(), celda = `${Math.round(cc0.lng / 0.004)},${Math.round(cc0.lat / 0.004)}`;
-      if (nitida && opac >= 1) zonasNitidas.add(celda);
-      const quiere = zonaMalla && (nitida || zonasNitidas.has(celda));
+      const cc0 = map.getCenter();
+      // F8 (V1 F-4): la zona se marca en cuanto se decide mostrar por nitidez, no cuando la opacidad llega a 1: así una zona
+      // recién llegada no se oculta a los 2 s mientras llegan las teselas hijas (malla → cajas → malla).
+      // Durante la inmersión la máquina de estados queda congelada: calidad() mide la cámara de la inmersión, no la del mapa.
+      const enInm = !!(tiles as any).__enInmersion;
+      if (!enInm && nitidaEstricta && zonaMalla) marcarZona(zonasNitidas, cc0.lng, cc0.lat);
+      let quiere = enInm ? mostrando : zonaMalla && (nitida || enZona(zonasNitidas, cc0.lng, cc0.lat));
+      // histéresis por nitidez: una zona recién llegada que perdió nitidez mientras llegan las hijas va MEJORANDO; solo se
+      // vuelve a extruidos si la carga terminó y aun así no quedó nítida
+      if (!quiere && mostrando && zonaMalla && fr.cargando()) quiere = true;
       if (quiere !== mostrando) {
         // ocultar por escala: inmediato. Mostrar: inmediato la primera vez y luego con ≥ 0,6 s entre cambios. Ocultar por
         // nitidez (zona nueva que perdió detalle): con ≥ 2 s entre cambios, para no parpadear.
@@ -611,7 +637,7 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       const enFundido = opac !== objetivo;
       if (!(tiles as any).__enInmersion) U.uR2Opac.value = opac * modoAnalisis;   // F5a: modo análisis (ponerModoAnalisis)
       op.alCreditos?.(creditos());
-      if (z < Z_MALLA_OFF - 0.5 && opac <= 0) { if (enFundido || edifVisibles !== true) map.triggerRepaint(); return; }   // ni update ni dibujo: cientos de fps
+      if (z < Z_MALLA_ON - 0.8 && opac <= 0) { if (enFundido || edifVisibles !== true) map.triggerRepaint(); return; }   // ni update ni dibujo: cientos de fps
       const tr = (map as any).transform;
       const principal = args?.defaultProjectionData?.mainMatrix ?? args?.modelViewProjectionMatrix ?? args;
       MVP.fromArray(principal).multiply(MM.fromArray(tr.getMatrixForModel(fr.ancla, 0)));
@@ -634,7 +660,7 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       // y todo quedaba tramado); el borde se desvanece entre el 80 % y el 100 % de `lejos`
       const L = (tiles as any).__lejos, cc = map.getCenter(), [cx, cz] = fr.local([cc.lng, cc.lat]);
       U.uR2Cam.value.set(cx, 0, cz); U.uR2Lejos.value.set(L * 0.8, L * 1.0);
-      tiles.update();   // también con la malla oculta (desde Z_MALLA_OFF − 0,5): así se carga y puede llegar nítida
+      tiles.update();   // también con la malla oculta (desde Z_MALLA_ON − 0,8): así se carga y puede llegar nítida
       (fr as any)._calibrar();
       if (opac > 0) { renderer.resetState(); renderer.render(escena, cam); }
       msUpdate += performance.now() - t0; cuadros++;
@@ -695,7 +721,7 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
   return {
     id, fr, mostrar, ocultar, quitar: ocultar,
     reintentar() { fallos = 0; avisado = false; proxReintento = 0; fr.reintentar(); map.triggerRepaint(); },
-    stats: () => ({ ...fr.stats(), msPorCuadro: cuadros ? +(msUpdate / cuadros).toFixed(2) : 0, cuadros, opac, mostrando: +mostrando, zonasNitidas: zonasNitidas.size }),
+    stats: () => ({ ...fr.stats(), msPorCuadro: cuadros ? +(msUpdate / cuadros).toFixed(2) : 0, cuadros, opac, mostrando: +mostrando, zonasNitidas: zonasNitidas.length }),
   };
 }
 
@@ -744,7 +770,11 @@ export async function fotorrealEnInmersion(esc: { THREE: any; scene: any; camera
   esc.sucio();
   return {
     fr,
-    quitar() { vivo = false; off(); esc.scene.remove(fr.raiz); if (padrePrevio) padrePrevio.add(fr.raiz); fr.vaciarColas(); try { tiles.deleteCamera(esc.camera); } catch { /* */ } (tiles as any).__errorDeseado = errPrevio; (tiles as any).__lejos = lejosPrevio; (tiles as any).__enInmersion = false; for (const c of camsMapa) tiles.setCamera(c); },
+    quitar() {
+      // F8 (V1 F-1): si la malla de la inmersión quedó nítida, su zona queda marcada para el mapa: al salir vuelve de inmediato
+      // (lo cargado sigue en la caché) en vez de las cajas grises
+      try { const q = fr.calidad(); if (q.visibles >= 20 && q.gruesas === 0) marcarZona(zonasDe(fr), esc.lon, esc.lat); } catch { /* */ }
+      vivo = false; off(); esc.scene.remove(fr.raiz); if (padrePrevio) padrePrevio.add(fr.raiz); fr.vaciarColas(); try { tiles.deleteCamera(esc.camera); } catch { /* */ } (tiles as any).__errorDeseado = errPrevio; (tiles as any).__lejos = lejosPrevio; (tiles as any).__enInmersion = false; for (const c of camsMapa) tiles.setCamera(c); },
   };
 }
 

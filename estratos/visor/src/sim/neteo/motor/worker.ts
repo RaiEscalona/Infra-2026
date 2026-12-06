@@ -47,7 +47,7 @@ ctx.onmessage = async (ev) => {
       const p = preparar(escena);
       enviar({ tipo: 'preparada', resumen: { edificios: p.edificios.length, aristas: p.edificios.reduce((s, e) => s + e.aristas.length, 0), medianeras: p.edificios.reduce((s, e) => s + e.aristas.filter(a => a.medianera).length, 0), areaLibre: Math.round(p.areaLibre), calles: p.calles.length } });
     } else if (msg.tipo === 'parsear') {
-      enviar({ tipo: 'restricciones', idPedido: msg.idPedido, restricciones: parsearRestricciones(msg.texto, msg.modo) });
+      enviar({ tipo: 'restricciones', idPedido: msg.idPedido, restricciones: parsearRestricciones(msg.texto, msg.modo, msg.base) });
     } else if (msg.tipo === 'cancelar') {
       if (corridaActual === msg.idCorrida) corridaActual = '';
     } else if (msg.tipo === 'optimizar') {

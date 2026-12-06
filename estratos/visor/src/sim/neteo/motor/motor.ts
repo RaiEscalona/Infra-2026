@@ -157,7 +157,12 @@ export function minimoFachadas(e: EdificioPrep, fo: { fach: { t: number; f: numb
   let costo = 0;
   for (const k of ords) {
     const ar = e.aristas.filter(x => x.orient === O[k] && !x.medianera); const L = ar.reduce((s, x) => s + x.largo, 0);
-    const hExp = L > 0 ? e.fachadaUtil[O[k]] / L : 0; fmin[k] = hExp > 0 ? Math.min(1, Math.max(tercio ? 1 / 3 : 0, 9 / hExp)) : 0;
+    const hExp = L > 0 ? e.fachadaUtil[O[k]] / L : 0;
+    // F10 (V3 1c): «1/3 de la altura» es del alto total del edificio; materializar aplica la fracción sobre (altura − zDesde) de
+    // cada arista (zócalo de 4 m o el techo del vecino), así que la fracción mínima se escala por el tramo más corto de la cara
+    const zMax = ar.reduce((z, x) => Math.max(z, x.zDesde ?? 4), 0); const tramo = Math.max(1e-6, e.altura - zMax);
+    const fTercio = tercio ? Math.min(1, e.altura / 3 / tramo) : 0;
+    fmin[k] = hExp > 0 ? Math.min(1, Math.max(fTercio, 9 / Math.min(hExp, tramo))) : 0;
     const tipo = fo.fach[k].t > 0 ? FACHADAS[fo.fach[k].t] : 'enredadera_cables';
     costo += e.fachadaUtil[O[k]] * fmin[k] * C.fachadas[tipo].uf_m2;
   }

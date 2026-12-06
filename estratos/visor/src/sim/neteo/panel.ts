@@ -2,8 +2,9 @@
 // mapa de élites en vivo y mini-Pareto. Solo dibuja: el estado y las acciones viven en index.ts. Dueño: agente C · visor.
 import type { CeldaMapa, EscenaNeteo, IdObjetivo, ModoNeteo, Objetivo, Ranura, Restriccion, RestriccionesNeteo } from './motor/tipos';
 import { esc } from '../../datalayers';
+import { sinJerga } from '../../fuentes';
 import { ESTRATOS } from '../contrato';
-import { METR, METRICA_DE, comparadorHTML, esFrac, fichaHTML, fmt, fmtM, type FinVista, type TablaCoef } from './ficha';
+import { METR, METRICA_DE, comparadorHTML, esFrac, fichaHTML, fmt, fmtM, supuestoHumano, type FinVista, type TablaCoef } from './ficha';
 
 export type Vista = 'encargo' | 'alternativas' | 'detalle';
 export interface InfoEscena { id: string; nombre: string; lugar: string; centro: [number, number]; zoom: number; respaldo?: string; X?: number | null; normaAviso?: string }
@@ -129,9 +130,9 @@ function chipR(r: Restriccion, i: number, s: EstadoNeteo): string {
   const d = METR[r.metrica]; const nom = d?.n ?? r.metrica; const u = d?.u ?? '';
   if (r.op === 'entre') return `<span class="ne-chip duro">${esc(nom)} <input type="number" data-r="${i}" data-k="min" value="${r.min}" aria-label="${esc(nom)} mínimo">–<input type="number" data-r="${i}" data-k="max" value="${r.max}" aria-label="${esc(nom)} máximo"> ${esc(u)}<button class="x" data-quitar="${i}" aria-label="Quitar">×</button></span>`;
   if ('relativo_a' in r) {
-    const ref = r.relativo_a === 'base' ? (s.modo === 'reestructurar' ? 'la de hoy' : 'la del proyecto') : r.relativo_a === 'X' ? ((s.R.referencias as any)?.X?.tipo === 'edificio' ? 'renovar el edificio' : `repavimentar${s.escena.X ? ` (${fmt(s.escena.X)} UF)` : ''}`) : r.relativo_a;
+    const ref = r.relativo_a === 'base' ? (s.modo === 'reestructurar' ? 'la de hoy' : 'la del proyecto') : r.relativo_a === 'X' ? ((s.R.referencias as any)?.X?.tipo === 'edificio' ? 'renovar el edificio' : `repavimentar${s.escena.X ? ` (${(s as any).viva ? fmtUF(s.escena.X) : fmt(s.escena.X)} UF)` : ''}`) : r.relativo_a;
     const f = r.factor ?? 1;
-    return `<span class="ne-chip duro" title="${esc(r.nota ?? '')}">${esc(nom)} ${OP[r.op] ?? r.op} ${f !== 1 ? `${fmt(f)} × ` : ''}${esc(ref)}${r.tol ? ` <span class="ne-dim">± ${fmt(r.tol * 100)} %</span>` : ''}<button class="x" data-quitar="${i}" aria-label="Quitar">×</button></span>`;
+    return `<span class="ne-chip duro" title="${esc(r.nota ?? '')}">${esc(nom)} ${OP[r.op] ?? r.op} ${f !== 1 ? `${fmt(f)} × ` : ''}${esc(ref)}${r.tol ? ` <span class="ne-dim">± ${fmt(r.tol * 100)} %${(s as any).viva && r.relativo_a === 'X' && r.metrica === 'costo.capex_uf' && s.escena.X ? ` · hasta ${fmtUF(s.escena.X * f * (1 + r.tol))} UF` : ''}</span>` : ''}<button class="x" data-quitar="${i}" aria-label="Quitar">×</button></span>`;
   }
   return `<span class="ne-chip duro">${esc(nom)} ${OP[r.op] ?? r.op} <input type="number" data-r="${i}" data-k="valor" value="${r.valor}" aria-label="${esc(nom)}"> ${esc(u)}<button class="x" data-quitar="${i}" aria-label="Quitar">×</button></span>`;
 }
@@ -181,7 +182,7 @@ function encargoHTML(s: EstadoNeteo): string {
     ${seccion('Reglas que debe cumplir', `<div class="ne-chips">${chips}${sinInt}</div>`)}
     ${s.modo === 'armar' ? programaHTML(s) : ''}
     ${objetivosHTML(s)}
-    <div class="nx-pie col"><button class="ne-netear" data-a="netear" ${listo ? '' : 'disabled'}>Netear →</button>
+    <div class="nx-pie col">${s.ifcError || s.ifcPendiente ? '' : `<button class="ne-netear" data-a="netear" ${listo ? '' : 'disabled'}>Netear →</button>`}
     <div class="ne-meta">${(window as any).__neteoDemo?.() ? 'Ejemplo: reproduce la corrida grabada de 20.000 combinaciones · 3 mejores' : s.motor === 'listo' ? 'Prueba unas 20.000 combinaciones y deja las 3 mejores · Ctrl+Enter' : 'Usa la corrida ya calculada · 3 alternativas'}</div></div>`;
 }
 
@@ -259,7 +260,7 @@ function detallesBusqueda(s: EstadoNeteo, abierto = false): string {
     <div class="ne-graf"><figure class="ne-elites" aria-label="Mapa de élites"><div class="ne-svg">${elitesSVG(s)}</div><figcaption>Tipos de propuesta: cada celda es una forma distinta de resolver el encargo</figcaption></figure>
       <figure class="ne-pareto" aria-label="Mejores compromisos"><div class="ne-svg">${paretoSVG(s)}</div><figcaption>Mejores compromisos <span class="ne-i" tabindex="0" title="La línea une las propuestas que no se pueden mejorar en un objetivo sin empeorar otro (o sin gastar más)">ⓘ</span></figcaption></figure></div>
     ${s.descartadas ? `<div class="ne-nota">${s.descartadas.toLocaleString('es-CL')} propuestas descartadas por no cumplir las reglas del encargo.</div>` : ''}
-    ${tecnicos.length ? `<div class="ne-k" style="margin-top:12px">Avisos del motor</div><ul class="ne-avisos">${tecnicos.map((x) => `<li>${esc(avisoHumano(x))}</li>`).join('')}</ul>` : ''}
+    ${tecnicos.length ? `<div class="ne-k" style="margin-top:12px">Avisos del motor</div><ul class="ne-avisos">${tecnicos.map((x) => `<li>${esc(supuestoHumano(x) ?? sinJerga(avisoHumano(x)))}</li>`).join('')}</ul>` : ''}
   </div></details>`;
 }
 function alternativasHTML(s: EstadoNeteo): string {
@@ -278,7 +279,9 @@ function alternativasHTML(s: EstadoNeteo): string {
       ${detallesBusqueda(s)}`;
   }
   const cards = s.fins.slice(0, 3).map((f, i) => tarjetaHTML(f, i, s)).join('');
-  return `${cabPaso('Elige una alternativa', `Las 3 mejores de ${c.evals.toLocaleString('es-CL')} combinaciones. Toca una para ver su ficha completa.`)}
+  const nAlt = Math.min(3, s.fins.length);
+  const mejores = nAlt === 1 ? 'La mejor' : `Las ${nAlt} mejores`;
+  return `${cabPaso('Elige una alternativa', `${mejores} de ${c.evals.toLocaleString('es-CL')} combinaciones. Toca ${nAlt === 1 ? 'la tarjeta' : 'una'} para ver su ficha completa.`)}
     <div class="ne-cards">${cards}</div>
     ${detallesBusqueda(s)}
     ${accionesH(s)}`;
