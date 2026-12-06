@@ -46,10 +46,16 @@ const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', 
 // Escritorio: tarjeta a la derecha de la lista de simulaciones. Móvil (≤ 900 px): chip «Leyenda ▾» abajo, sobre la barra
 // inferior, plegado por defecto; nunca encima de la barra de herramientas, el selector de fondo ni el buscador.
 const ESTILO = `
-#leyenda-sim{position:absolute;left:312px;top:64px;z-index:6;width:300px;max-height:calc(100% - 210px);overflow:auto;background:rgba(9,9,13,.92);
+#leyenda-sim{position:absolute;left:312px;top:64px;z-index:6;width:300px;max-height:min(46vh, calc(100% - 210px));overflow:auto;background:rgba(9,9,13,.92);
   border:1px solid rgba(167,139,250,.3);border-radius:12px;padding:12px 14px;color:#e7e5ee;font:12px/1.4 Inter,system-ui,sans-serif;
   backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.35);transition:opacity .25s ease-out}
 #leyenda-sim.hidden{display:none}
+#leyenda-sim .lg-min{float:right;margin:-4px -6px 0 8px;width:24px;height:24px;border-radius:6px;border:1px solid rgba(167,139,250,.35);background:transparent;color:#c4b5fd;font:600 13px/1 'IBM Plex Mono',monospace;cursor:pointer}
+#leyenda-sim .lg-min:hover{background:rgba(167,139,250,.18)}
+#leyenda-sim.plegada{max-height:none;overflow:visible;padding:8px 12px}
+#leyenda-sim.plegada .lg-t{margin-bottom:0}
+#leyenda-sim.plegada .lg-cuerpo > :not(.lg-t):not(.lg-sel){display:none}
+#leyenda-sim.plegada .lg-sel{margin:6px 0 0}
 #leyenda-sim .lg-chip{display:none}
 #leyenda-sim .lg-t{font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#c4b5fd;margin-bottom:4px}
 #leyenda-sim .lg-x{color:#c9c5d4;font-size:12px;margin-bottom:8px}
@@ -72,6 +78,7 @@ const ESTILO = `
 #leyenda-sim label.lg-m{display:flex;gap:6px;align-items:center;margin-top:8px;color:#c9c5d4;font-size:11.5px;cursor:pointer}
 body.inmersion #leyenda-sim,body.modo-neteo #leyenda-sim,body.sims-abierto #leyenda-sim{display:none!important}
 @media (max-width: 900px){
+  #leyenda-sim .lg-min{display:none}
   #leyenda-sim{left:12px!important;top:auto!important;right:auto;bottom:var(--ley-bottom,110px);width:auto;max-width:calc(100% - 24px);max-height:none;overflow:visible;
     padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;z-index:22;font-size:11px}
   #leyenda-sim .lg-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(9,9,13,.94);color:#e7e5ee;border:1px solid rgba(167,139,250,.6);
@@ -90,6 +97,9 @@ let quiereMalla = true;
 let ultima: Leyenda | null = null;
 let dueno = '';
 let abiertaMovil = false;
+// Jean: la leyenda tapaba gran parte de la vista y no se podía quitar → en PC se pliega con «–» (queda título + valor de la
+// selección) y el estado se recuerda entre módulos y visitas.
+let plegadaPC = (() => { try { return localStorage.getItem('neteo.leyenda.plegada') === '1'; } catch { return false; } })();
 const esMovil = () => innerWidth <= 900;
 function asegurar() {
   if (el) return el;
@@ -158,13 +168,15 @@ export function leyenda(cfg: Leyenda | null) {
   const acc = cfg.acciones?.length ? `<div class="lg-acc">${cfg.acciones.map((a, k) => `<button type="button" data-k="${k}"${a.attr ? ` data-${a.attr}` : ''}>${esc(a.texto)}</button>`).join('')}</div>` : '';
   const selH = cfg.selHtml ? `<div class="lg-selh">${cfg.selHtml}</div>` : '';
   const chipTxt = cfg.seleccion ? `${cfg.seleccion.valor}` : '';
-  d.innerHTML = `<div class="lg-cuerpo"><div class="lg-t">${esc(cfg.titulo)}</div><div class="lg-x">${esc(cfg.explica)}</div>${sel}${items}${escala}${selH}${cfg.nota ? `<div class="lg-n">${esc(cfg.nota)}</div>` : ''}${acc}${malla}</div>`
+  d.innerHTML = `<div class="lg-cuerpo"><div class="lg-t"><button type="button" class="lg-min" aria-label="${plegadaPC ? 'Mostrar leyenda' : 'Minimizar leyenda'}" title="${plegadaPC ? 'Mostrar leyenda' : 'Minimizar leyenda'}">${plegadaPC ? '+' : '–'}</button>${esc(cfg.titulo)}</div><div class="lg-x">${esc(cfg.explica)}</div>${sel}${items}${escala}${selH}${cfg.nota ? `<div class="lg-n">${esc(cfg.nota)}</div>` : ''}${acc}${malla}</div>`
     + `<button type="button" class="lg-chip" aria-expanded="${abiertaMovil}">Leyenda ${abiertaMovil ? '▴' : '▾'}${chipTxt ? ` <small>· ${esc(chipTxt)}</small>` : ''}</button>`;
-  d.classList.remove('hidden'); d.classList.toggle('abierta', abiertaMovil);
+  d.classList.remove('hidden'); d.classList.toggle('abierta', abiertaMovil); d.classList.toggle('plegada', plegadaPC && !esMovil());
   document.body.classList.add('con-leyenda');
   ubicar();
   const chip = d.querySelector<HTMLButtonElement>('.lg-chip');
   if (chip) chip.onclick = () => { abiertaMovil = !abiertaMovil; d.classList.toggle('abierta', abiertaMovil); chip.setAttribute('aria-expanded', String(abiertaMovil)); chip.firstChild!.textContent = `Leyenda ${abiertaMovil ? "▴" : "▾"} `; };
+  const min = d.querySelector<HTMLButtonElement>('.lg-min');
+  if (min) min.onclick = () => { plegadaPC = !plegadaPC; try { localStorage.setItem('neteo.leyenda.plegada', plegadaPC ? '1' : '0'); } catch { /* */ } leyenda(ultima); };
   d.querySelectorAll<HTMLButtonElement>('.lg-acc button').forEach((b) => { const a = cfg.acciones![Number(b.dataset.k)]; b.onclick = () => a.fn(); });
   const cb = d.querySelector<HTMLInputElement>('#lg-malla');
   if (cb) cb.onchange = () => { quiereMalla = cb.checked; modoAnalisis('_refresco', false); };

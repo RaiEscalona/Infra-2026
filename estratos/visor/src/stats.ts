@@ -80,7 +80,7 @@ export function layerStats(map: MLMap, zone: Zone, states: LayerState[]): LayerS
   for (const st of states) {
     if ((!st.added && !st.soloDatos) || st.geom === 'raster') { out.push({ st, n: -1 }); continue; }
     let feats: any[];
-    if (st.geojson) feats = st.geojson.features;
+    if (st.geojson) feats = Array.isArray(st.geojson.features) ? st.geojson.features : [];   // F10: un JSON sin FeatureCollection rompía el panel ("reading filter")
     else { try { feats = map.querySourceFeatures(st.sourceId, { sourceLayer: st.sourceLayer }); } catch { feats = []; } }
     const seen = new Set<string>();
     const f2 = feats.filter((f) => {

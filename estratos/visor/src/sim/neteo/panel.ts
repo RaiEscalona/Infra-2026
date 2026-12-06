@@ -73,6 +73,9 @@ export function render(root: HTMLElement, s: EstadoNeteo, a: Acciones) {
   if (s.vista === 'encargo') cuerpo = lineaBaseHTML(s) + encargoHTML(s);
   else if (s.vista === 'alternativas') cuerpo = alternativasHTML(s);
   else cuerpo = detalleHTML(s);
+  // F10 (V3): al reemplazar el HTML con el encargo enfocado, el blur dispara «change» → interpretar → repintar dentro del mismo
+  // innerHTML (NotFoundError «node to be removed is no longer a child»): se suelta el handler antes de reemplazar
+  root.querySelectorAll<HTMLTextAreaElement>('.ne-frase').forEach((t) => (t.onchange = null));
   root.innerHTML = `<div class="neteo" data-estado="${s.vista}">${modoH}${escH}${encH}${navH}${motorH}${s.trabajando ? `<div class="nx-cargando ne-motor"><i class="nx-spin"></i><span>${esc(s.trabajando)}</span></div>` : ''}<div class="ne-cuerpo">${cuerpo}</div>
     <p class="ne-sr" aria-live="polite">${esc(resumenTexto(s))}</p></div>`;
   enlazar(root, s, a);
@@ -82,6 +85,7 @@ export function render(root: HTMLElement, s: EstadoNeteo, a: Acciones) {
 export type Parte = 'encargo' | 'alternativas' | 'ficha' | 'lineaBase';
 export function renderParte(el: HTMLElement, parte: Parte, s: EstadoNeteo, a: Acciones) {
   const html = parte === 'encargo' ? encargoHTML(s) : parte === 'alternativas' ? alternativasHTML(s) : parte === 'ficha' ? detalleHTML(s) : lineaBaseHTML(s);
+  el.querySelectorAll<HTMLTextAreaElement>('.ne-frase').forEach((t) => (t.onchange = null));   // F10: ver render()
   el.innerHTML = `<div class="neteo" data-estado="${parte}">${html}</div>`;
   enlazar(el, s, a);
 }
