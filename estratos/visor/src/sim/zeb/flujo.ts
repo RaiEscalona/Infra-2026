@@ -91,9 +91,11 @@ import { TEMA } from './tema';
 import { CSS_OP, carasDe, evaluar, orientaciones, tarjetaHTML, type DatosEdificio, type Variante } from './oportunidades';
 
 export interface Vinculo { edificio_id: string; zeb: string; tipo: 'especifico' | 'bloque_tipo'; nota: string }
+// BIM 06-12: vínculos se leen una vez por sesión (antes un fetch en serie en cada apertura, ~1 s en producción)
+let vincP: Promise<Vinculo[]> | null = null;
+const vinculos = (data: Data) => (vincP ??= fetch(data('zeb/vinculos.json')).then((r) => (r.ok ? r.json() : {})).then((j: any) => (j.vinculos ?? []) as Vinculo[]).catch(() => { vincP = null; return []; }));
 export async function vinculoDe(data: Data, id: string): Promise<{ v: Vinculo; e: EdificioIdx } | null> {
-  const r = await fetch(data('zeb/vinculos.json')).catch(() => null); if (!r?.ok) return null;
-  const v = ((await r.json()).vinculos ?? []).find((x: Vinculo) => x.edificio_id === id) as Vinculo | undefined; if (!v) return null;
+  const v = (await vinculos(data)).find((x: Vinculo) => x.edificio_id === id); if (!v) return null;
   const e = (await edificios(data)).find((x) => x.id === v.zeb); return e ? { v, e } : null;
 }
 const escH = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -120,7 +122,9 @@ export async function abrirEnBim(data: Data, ed: EdificioSel, variante: Variante
   catch (e: any) { carga.error(`No se pudo abrir el visor: ${e?.message ?? e}`, () => { abrirEnBim(data, ed, variante, map, aviso, alCerrar).catch(() => {}); }); throw e; }
 }
 async function abrirEnBimInterno(data: Data, ed: EdificioSel, variante: Variante | null, map: MLMap | null, aviso: Aviso, alCerrar?: () => void): Promise<VisorZeb> {
-  const cat = await catalogo(data), datos = datosEdificio(ed, map);
+  // en paralelo: catálogo, vínculo, IFC local y volumetría (antes en serie)
+  const [cat, local, vin, volP] = await Promise.all([catalogo(data), leerIfcLocal(ed.id), vinculoDe(data, ed.id), Promise.resolve(volumetria(ed).catch(() => null))]);
+  const datos = datosEdificio(ed, map);
   const v: Variante = variante ?? { medida: 'paneles' };
   const reabrir = (nv: Variante) => abrirEnBim(data, ed, nv, map, aviso, alCerrar).catch((e) => aviso(`No se pudo abrir el visor: ${e?.message ?? e}`));
   // cargar un IFC para este edificio: se guarda en este navegador con el ID del edificio y se reabre el mismo visor sobre él
@@ -133,7 +137,6 @@ async function abrirEnBimInterno(data: Data, ed: EdificioSel, variante: Variante
     const techos = malla.anclajes?.techos ?? []; datos.areaTecho = techos.reduce((s, t) => s + t.area_m2, 0) || datos.areaTecho;
     datos.areaTechoFuente = techos.length ? fuente : datos.areaTechoFuente; datos.pendienteTecho = Math.max(0, ...techos.map((t) => t.pendiente_grados));
   };
-  const local = await leerIfcLocal(ed.id);
   if (local) {
     const { malla, res } = await resultadoNavegador(cat, local.buf, local.nombre, aviso); conTecho(malla, 'caras superiores de la cubierta del IFC cargado');
     res.nombre = local.nombre;
@@ -141,7 +144,6 @@ async function abrirEnBimInterno(data: Data, ed: EdificioSel, variante: Variante
     return abrirVisor(malla, res, cat, { etiqueta, alCerrar, oportunidad: { variante: v, datos, alCargarIfc,
       alQuitarIfc: async () => { await borrarIfcLocal(ed.id); reabrir(v); } } });
   }
-  const vin = await vinculoDe(data, ed.id);
   if (vin) {
     aviso(`Cargando el IFC vinculado (${vin.e.nombre})…`);
     const [res, buf] = await Promise.all([fetch(data(vin.e.resultado)).then((r) => r.json() as Promise<Resultado>), fetch(data(vin.e.ifc)).then((r) => r.arrayBuffer())]);
@@ -151,7 +153,7 @@ async function abrirEnBimInterno(data: Data, ed: EdificioSel, variante: Variante
     return abrirVisor(malla, res, cat, { etiqueta, alCerrar, ...(variante ? { oportunidad: { variante: v, datos, alCargarIfc } } : {}) });
   }
   aviso('Armando el modelo aproximado del mapa…');
-  const { malla, res } = await volumetria(ed); aviso('');
+  const { malla, res } = volP ?? (await volumetria(ed)); aviso('');
   const etiqueta = `Modelo aproximado del mapa · altura ${ed.altura_m == null ? 'supuesta (9 m)' : ed.alturaEstimada ? 'estimada' : 'medida'} · cubierta plana estimada`;
   return abrirVisor(malla, res, cat, { etiqueta, alCerrar, oportunidad: { variante: v, datos, alCargarIfc } });
 }

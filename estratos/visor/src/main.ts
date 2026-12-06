@@ -1,3 +1,4 @@
+import './render/prioridad_red';   // F13: antes que cualquier fetch
 import maplibregl, { type GeoJSONSource, type MapMouseEvent } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
@@ -11,10 +12,11 @@ import { buildingStats, layerStats, H_BINS, type Zone, type LayerStat } from './
 import { hbars, columns, stack } from './charts';
 import { initProjectLayers, computeProject, clearProject, lightFromSun, type Proyecto } from './project';
 import { whatIf, type PropuestaProyecto } from './whatif';
-import { GOOGLE_KEY, enablePhotoreal, disablePhotoreal } from './photoreal';
+import { GOOGLE_KEY, enablePhotoreal, disablePhotoreal, inicioFotorreal } from './photoreal';
 import { initNight, setNight, updateObservatorios } from './night';
 import { initSims, sondear, setFechaHora, limpiarColumna, getEscenario } from './sim-core';
 import { initShell } from './shell/shell';
+import { pintarMapaBase, ordenarAnclas, SELECCION } from './tema/mapa_base_claro';   // DS: mapa base claro de Grass (§6)
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
@@ -26,7 +28,8 @@ const params = new URLSearchParams(location.search);
 // Parte en Santiago centro, salvo un enlace con vista (#z/lat/lon/rumbo/pitch): un enlace abierto o pegado restaura su vista;
 // al RECARGAR (o volver con atrás/adelante) se parte de nuevo en Santiago. ?vista=hash fuerza respetar el hash siempre.
 // ?intro=1 vuela desde el espacio.
-const SANTIAGO = { center: [-70.6506, -33.4378] as [number, number], zoom: 13.5, pitch: 55, bearing: -20 };
+// F13 (Jean 06-12): la vista de inicio es Santiago centro en 3D fotorrealista: desde z15 se dibuja la malla de Google.
+const SANTIAGO = { center: [-70.6478, -33.4395] as [number, number], zoom: 15.6, pitch: 60, bearing: -35 };
 const INTRO = params.get('intro') === '1';
 const tipoNav = (() => { try { return (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type ?? 'navigate'; } catch { return 'navigate'; } })();
 const hashVista = /^#\d+(\.\d+)?\/-?\d+(\.\d+)?\/-?\d+(\.\d+)?(\/-?\d+(\.\d+)?){0,2}$/.test(location.hash);
@@ -62,16 +65,19 @@ let comunasIndex: { cut: string; nombre: string; region: string; bbox: [number, 
 // ---------------------------------------------------------------- carga
 map.on('load', async () => {
   map.addSource('comunas', { type: 'geojson', data: '/fallback/comunas.geojson', promoteId: 'cut' } as any);
-  map.addLayer({ id: 'comunas-fill', type: 'fill', source: 'comunas', paint: { 'fill-color': '#a78bfa', 'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.08, 0] } }, 'anchor-data');
+  ordenarAnclas(map); pintarMapaBase(map, 'satelite');   // DS: datos → vías → selección → rótulos; riel y límites en gris
+  map.addLayer({ id: 'comunas-fill', type: 'fill', source: 'comunas', paint: { 'fill-color': SELECCION.tinta, 'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.08, 0] } }, 'anchor-data');
   map.addLayer({ id: 'comunas-line', type: 'line', source: 'comunas', minzoom: 6,
-    paint: { 'line-color': '#c4b5fd', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.25, 12, 0.45], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.4, 14, 1.4] } }, 'anchor-overlay');
+    paint: { 'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.25, 12, 0.45], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.4, 14, 1.4] } }, 'anchor-overlay');
   map.addSource('zone', { type: 'geojson', data: EMPTY });
-  map.addLayer({ id: 'zone-fill', type: 'fill', source: 'zone', paint: { 'fill-color': '#a78bfa', 'fill-opacity': 0.1 } }, 'anchor-data');
-  map.addLayer({ id: 'zone-line', type: 'line', source: 'zone', paint: { 'line-color': '#a78bfa', 'line-width': 2.5, 'line-blur': 0.5 } }, 'anchor-overlay');
+  // DS: la selección va en tinta con halo blanco (Grass §6, SELECCION), en su ancla bajo los rótulos; nunca el acento ni un color de estrato
+  map.addLayer({ id: 'zone-fill', type: 'fill', source: 'zone', paint: { 'fill-color': SELECCION.tinta, 'fill-opacity': 0.08 } }, 'anchor-seleccion');
+  map.addLayer({ id: 'zone-halo', type: 'line', source: 'zone', paint: { ...SELECCION.lineaHalo } as any }, 'anchor-seleccion');
+  map.addLayer({ id: 'zone-line', type: 'line', source: 'zone', paint: { ...SELECCION.lineaTinta } as any }, 'anchor-seleccion');
   map.addSource('draw', { type: 'geojson', data: EMPTY });
-  map.addLayer({ id: 'draw-fill', type: 'fill', source: 'draw', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#a78bfa', 'fill-opacity': 0.15 } }, 'anchor-overlay');
+  map.addLayer({ id: 'draw-fill', type: 'fill', source: 'draw', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': SELECCION.tinta, 'fill-opacity': 0.12 } }, 'anchor-overlay');
   map.addLayer({ id: 'draw-line', type: 'line', source: 'draw', paint: { 'line-color': '#fff', 'line-width': 1.5, 'line-dasharray': [2, 1.5] } }, 'anchor-overlay');
-  map.addLayer({ id: 'draw-pt', type: 'circle', source: 'draw', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 4, 'circle-color': '#a78bfa', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } }, 'anchor-overlay');
+  map.addLayer({ id: 'draw-pt', type: 'circle', source: 'draw', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 5, 'circle-color': SELECCION.tinta, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } }, 'anchor-overlay');
   initProjectLayers(map);
   if (params.has('sinterreno')) { map.setTerrain(null); ($('#chk-terrain') as HTMLInputElement).checked = false; }
   if (params.has('sinhill')) map.setLayoutProperty('hillshade', 'visibility', 'none');
@@ -179,20 +185,47 @@ function edificiosModoFoto(on: boolean) {
 // quedó entera (opacidad 1, con fundido encima, ver fotorreal.ts) y vuelve en cuanto la malla empieza a irse. Nada de Google se
 // precarga ni se guarda: esto solo usa datos nuestros.
 const R3_BBOX = [-70.88, -33.69, -70.35, -33.21];   // caja del tileset R3 (root.boundingVolume) en lon/lat
-let r3: import('./render/ciudad3d').CapaCiudad3D | null = null, r3Pidiendo = false, r3Falla = false, mallaEntera = false;
-function r3Cubre() { if (!r3 || !fotoOn) return false; const c = map.getCenter(); return c.lng >= R3_BBOX[0] && c.lng <= R3_BBOX[2] && c.lat >= R3_BBOX[1] && c.lat <= R3_BBOX[3]; }
+// F13 (Jean 06-12): R3 solo es respaldo CERCA (desde z15, donde también entra la malla) y mientras la malla no está entera.
+// De lejos se ven satélite y extruidos, sin R3: antes cubría toda la ciudad de cajas grises y su precarga saturaba la red.
+// Se crea recién cuando hace falta (y nunca durante el velo de inicio, que espera solo la malla de Google).
+const R3_Z_ON = 15.0, R3_Z_OFF = 14.95;
+let r3: import('./render/ciudad3d').CapaCiudad3D | null = null, r3Pidiendo = false, r3Falla = false, mallaEntera = false, r3Cerca = false;
+function r3Quiere() {
+  if (!fotoOn) return false;
+  const z = map.getZoom();
+  r3Cerca = r3Cerca ? z >= R3_Z_OFF : z >= R3_Z_ON;
+  const c = map.getCenter();
+  return r3Cerca && c.lng >= R3_BBOX[0] && c.lng <= R3_BBOX[2] && c.lat >= R3_BBOX[1] && c.lat <= R3_BBOX[3];
+}
+/** R3 se está dibujando (reemplaza a los extruidos). */
+function r3Cubre() { return !!r3 && fotoOn && !!(map as any).__r3Visible; }
 function r3Sync() {
-  const on = fotoOn && !mallaEntera && r3Cubre();
+  const on = r3Quiere() && !mallaEntera;
+  if (on && !r3) void baseR3();
   r3?.ponerVisible(on); (map as any).__r3Visible = !!r3 && on;
+  avisoR3(!!r3 && on);
+}
+/** F13: mientras R3 tapa el hueco, un aviso discreto dice que es un respaldo y que la ciudad real está cargando. */
+function avisoR3(on: boolean) {
+  let d = document.getElementById('r3-aviso');
+  if (!d) {
+    if (!on) return;
+    d = document.createElement('div'); d.id = 'r3-aviso'; d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:50;pointer-events:none;padding:4px 12px;border-radius:999px;' +
+      'background:rgba(12,15,21,.72);color:#e8ecf3;font:500 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.02em;transition:opacity .4s ease';
+    d.textContent = 'Cargando ciudad real…'; document.body.appendChild(d);
+  }
+  d.style.opacity = on ? '1' : '0';
 }
 async function baseR3() {
-  if (r3 || r3Pidiendo || r3Falla || new URLSearchParams(location.search).get('r3') === 'off') return r3Sync();
+  if (r3 || r3Pidiendo || r3Falla || new URLSearchParams(location.search).get('r3') === 'off') return;
   r3Pidiendo = true;
   try {
+    await inicioFotorreal;
     const m = await import('./render/ciudad3d');
     if (await m.hayCiudad3D()) {
       const t0 = performance.now();
-      r3 = await m.crearCapaCiudad3D(map, { antesDe: map.getLayer('fotorreal-3d') ? 'fotorreal-3d' : undefined, ocultarCapas: [] });
+      r3 = await m.crearCapaCiudad3D(map, { antesDe: map.getLayer('fotorreal-3d') ? 'fotorreal-3d' : undefined, ocultarCapas: [], radioPrecarga: 0, maxDescargas: 3 });
       (window as any).__r3 = r3; (window as any).__r3Creada = { ms: Math.round(performance.now() - t0), t: Math.round(performance.now()) };
     } else r3Falla = true;
   } catch (e) { r3Falla = true; console.warn('[r3] base no disponible', e); }
@@ -201,9 +234,13 @@ async function baseR3() {
 }
 (map as any).__mallaOpac = (o: number, objetivo: number) => {
   const entera = objetivo === 1 && o >= 1;
-  if (entera !== mallaEntera) { mallaEntera = entera; r3Sync(); if (entera) (window as any).__tMallaEntera = Math.round(performance.now()); }   // medición
+  if (entera !== mallaEntera) {
+    mallaEntera = entera; (map as any).__mallaEntera = entera; const antes = (map as any).__r3Visible; r3Sync();
+    if (fotoOn && antes !== (map as any).__r3Visible) edificiosModoFoto(true);
+    if (entera) (window as any).__tMallaEntera = Math.round(performance.now());   // medición
+  }
 };
-map.on('moveend', () => { if (!fotoOn || !r3) return; const antes = (map as any).__r3Visible; r3Sync(); if (antes !== (map as any).__r3Visible) edificiosModoFoto(true); });
+map.on('moveend', () => { if (!fotoOn) return; const antes = (map as any).__r3Visible; r3Sync(); if (antes !== (map as any).__r3Visible) edificiosModoFoto(true); });
 function pickBuildings() {
   if (!overture?.bounds) return;
   // Bajo z13 los edificios no se ven: no se cambia de fuente (quitar y volver a poner la capa al alejarse y volver
@@ -290,9 +327,13 @@ seg.addEventListener('click', async (e) => {
   map.setLayoutProperty('sat', 'visibility', vec || base === 'foto' ? 'none' : 'visible');
   VECTOR_ONLY.forEach((id) => map.setLayoutProperty(id, 'visibility', vec ? 'visible' : 'none'));
   map.setPaintProperty('hillshade', 'hillshade-exaggeration', vec ? 0.6 : 0.25);
+  // DS (Grass §10 paso 2): después del hillshade, para no pisarlo. Vector = mapa base claro; el resto, rótulos blancos sobre imagen
+  pintarMapaBase(map, vec ? 'claro' : 'satelite');
+  if (!vec) map.setSky(baseStyle().sky as any);
+  if (map.getLayer('comunas-line')) map.setPaintProperty('comunas-line', 'line-color', vec ? '#5f6368' : '#ffffff');
   if (base === 'foto') {
     fotoOn = true; document.body.classList.add('modo-foto'); map.setTerrain(null); edificiosModoFoto(true);
-    baseR3();
+    r3Sync();
     try { await enablePhotoreal(map, (c) => { atrib3d = c; pintarAtrib(); }); } catch (err) { hint(String(err), 4000); }
   } else {
     if (($('#chk-terrain') as HTMLInputElement).checked) map.setTerrain({ source: 'dem', exaggeration: Number(($('#exag') as HTMLInputElement).value) });
@@ -804,6 +845,8 @@ async function elegirEdificio(p: [number, number], px: { x: number; y: number } 
   setZone(g, 'Edificio', `${fmt(ed.area_m2, 0)} m² de planta${ed.altura_m != null ? ` · ${fmt(ed.altura_m, 0)} m de alto` : ''}`);
   if (!ed.contiene) hint(`Edificio más cercano al clic (a ${ed.distancia_m} m), resaltado: confirma que es el que quieres evaluar`, 4500);
   mostrarAccionesEdificio();
+  // BIM 06-12: precarga en reposo del visor BIM (chunk, catálogo y three) para que «Abrir en BIM 3D» abra en caliente
+  (window as any).requestIdleCallback?.(() => { import('./sim/zeb/flujo').then((z) => z.catalogo(dataUrl)).catch(() => {}); import('./inmersion/motor').then((m) => m.cargarThree()).catch(() => {}); });
   return ed;
 }
 // Acciones sobre el edificio seleccionado: «Probar oportunidades» y «Abrir en BIM 3D» (ficha, clic derecho, teclado y móvil).

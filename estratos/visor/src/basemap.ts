@@ -51,6 +51,8 @@ export function baseStyle(tiles: string[] = OFM_FALLBACK): StyleSpecification {
       { id: 'hillshade', type: 'hillshade', source: 'demhs',
         paint: { 'hillshade-exaggeration': 0.25, 'hillshade-shadow-color': '#000000', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#000000', 'hillshade-illumination-direction': 315 } },
       { id: 'vec-waterway', type: 'line', source: 'omt', 'source-layer': 'waterway', layout: { visibility: 'none' }, paint: { 'line-color': '#12304a', 'line-width': 1 } },
+      // DS (Grass §6): los DATOS van bajo las vías y los rótulos: datos → vías → selección → rótulos
+      { id: 'anchor-data', type: 'background', layout: { visibility: 'none' }, paint: {} },
       { id: 'roads-minor', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 12,
         filter: ['in', ['get', 'class'], ['literal', ['minor', 'service', 'tertiary', 'secondary']]],
         paint: { 'line-color': '#c9c3d9', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 12, 0.08, 16, 0.22], 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 12, 0.4, 18, 6] } },
@@ -58,13 +60,14 @@ export function baseStyle(tiles: string[] = OFM_FALLBACK): StyleSpecification {
         filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]],
         paint: { 'line-color': '#e8deff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.25, 12, 0.35, 16, 0.3], 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 5, 0.4, 18, 10] } },
       { id: 'rail', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 10, filter: ['==', ['get', 'class'], 'rail'],
-        paint: { 'line-color': '#a78bfa', 'line-opacity': 0.5, 'line-width': 1, 'line-dasharray': [3, 2] } },
+        paint: { 'line-color': '#b9b5ad', 'line-opacity': 0.6, 'line-width': 1, 'line-dasharray': [3, 2] } },   // DS: gris (MB.riel), ya no el lila del acento
       { id: 'boundary-country', type: 'line', source: 'omt', 'source-layer': 'boundary', filter: ['<=', ['get', 'admin_level'], 4],
-        paint: { 'line-color': '#a78bfa', 'line-opacity': ['match', ['get', 'admin_level'], 2, 0.8, 0.35], 'line-width': ['match', ['get', 'admin_level'], 2, 1.4, 0.8], 'line-dasharray': [2, 1] } },
+        paint: { 'line-color': '#8e8a82', 'line-opacity': ['match', ['get', 'admin_level'], 2, 0.8, 0.35], 'line-width': ['match', ['get', 'admin_level'], 2, 1.4, 0.8], 'line-dasharray': [2, 1] } },
       // anclas para insertar capas de datos y edificios
-      { id: 'anchor-data', type: 'background', layout: { visibility: 'none' }, paint: {} },
       { id: 'anchor-buildings', type: 'background', layout: { visibility: 'none' }, paint: {} },
       { id: 'anchor-overlay', type: 'background', layout: { visibility: 'none' }, paint: {} },
+      // DS: la selección (punto, zona, edificio) se dibuja aquí, en tinta, sobre los datos y bajo los rótulos
+      { id: 'anchor-seleccion', type: 'background', layout: { visibility: 'none' }, paint: {} },
       { id: 'labels-roads', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 14,
         layout: { 'symbol-placement': 'line', 'text-field': name, 'text-font': FONT, 'text-size': 11 },
         paint: { 'text-color': '#ddd6fe', 'text-halo-color': '#000', 'text-halo-width': 1.4 } },

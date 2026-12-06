@@ -19,6 +19,8 @@ export interface EstadoNeteo {
   asamblea?: string;                                         // HTML del panel de vecinos (asamblea.ts) para la ficha
 }
 export interface Acciones {
+  /** F13: vuelve a cargar la escena en el motor tras un plazo vencido */
+  reintentarMotor?: () => void;
   modo(m: ModoNeteo): void; irEscena(): void; netear(): void; interpretar(t: string): void; elegir(i: number): void;
   vista(v: Vista): void; mirar(): void; cambio(): void; cargarIfc(f: File): void; reproducir(): void; encargo(id: string): void;
 }
@@ -67,7 +69,7 @@ export function render(root: HTMLElement, s: EstadoNeteo, a: Acciones) {
   const navH = `<nav class="ne-pasos">${pasos.map(([v, n], i) => `<button data-vista="${v}" class="${s.vista === v ? 'on' : ''}" ${v !== 'encargo' && !s.fins.length && !(v === 'alternativas' && s.corrida) ? 'disabled' : ''}><i>${i + 1}</i>${n}</button>`).join('')}</nav>`;
   const demo = !!(window as any).__neteoDemo?.();
   const motorH = s.motor === 'listo' || demo ? '' : s.motor === 'cargando' ? `<div class="nx-cargando ne-motor"><i class="nx-spin"></i><span>Preparando el motor para esta escena…</span></div>`
-    : (s as any).viva ? `<div class="nx-aviso error ne-motor"><b>No se puede netear esta selección</b><span>El motor en vivo no respondió${s.motorMsg ? ` (${esc(s.motorMsg)})` : ''}. Recarga la página o prueba con otra selección.</span></div>`
+    : (s as any).viva ? `<div class="nx-aviso error ne-motor"><b>No se puede netear esta selección</b><span>El motor en vivo no respondió${s.motorMsg ? ` (${esc(s.motorMsg)})` : ''}.</span><button class="nx-btn sec" data-a="reintentar-motor">Reintentar</button></div>`
     : `<div class="nx-aviso info ne-motor"><span>${s.motor === 'ausente' ? 'El motor en vivo no está disponible: se muestra la corrida ya calculada de esta escena.' : s.motorMsg?.startsWith('sin respuesta') ? `El motor en vivo tardó más de ${esc(s.motorMsg.replace(/\D+/g, ''))} s: se muestra la corrida ya calculada de esta escena.` : `El motor falló (${esc(s.motorMsg ?? '')}): se muestra la corrida ya calculada de esta escena.`}</span></div>`;
   let cuerpo = '';
   if (s.vista === 'encargo') cuerpo = lineaBaseHTML(s) + encargoHTML(s);
@@ -368,7 +370,7 @@ function enlazar(root: HTMLElement, s: EstadoNeteo, a: Acciones) {
   const sh = () => (window as any).__visor?.shell;
   const comparar = () => { if (sh()?.irPaso) sh().irPaso('comparar'); else a.mirar(); };
   const ajustar = () => { if (sh()?.irPaso && sh().estado?.().modo) sh().irPaso('encargo'); else a.vista('encargo'); };
-  $$('[data-a]').forEach((b) => (b.onclick = () => ({ ir: a.irEscena, netear: a.netear, mirar: a.mirar, anim: a.reproducir, comparar, ajustar, bim: () => verEnBim(s) } as Record<string, () => void>)[b.dataset.a!]?.()));
+  $$('[data-a]').forEach((b) => (b.onclick = () => ({ ir: a.irEscena, netear: a.netear, mirar: a.mirar, anim: a.reproducir, comparar, ajustar, bim: () => verEnBim(s), 'reintentar-motor': () => a.reintentarMotor?.() } as Record<string, () => void>)[b.dataset.a!]?.()));
   $$('[data-elegir]').forEach((b) => (b.onclick = () => { a.elegir(Number(b.dataset.elegir)); a.vista('detalle'); }));
   $$('[data-elegir-d]').forEach((b) => (b.onclick = () => a.elegir(Number(b.dataset.elegirD))));
   const ta = root.querySelector<HTMLTextAreaElement>('.ne-frase');

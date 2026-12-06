@@ -201,7 +201,12 @@ let focoViva: Partial<RestriccionesNeteo> | null = null;   // U: Edificio → Op
 let netearPendiente = false;   // D: tras apretar Netear la capa queda en el DESPUÉS, anima y encuadra en aérea (una vez)
 let reproduccion = 0;
 
-const getJSON = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+// F13: plazo de 20 s y un reintento; nunca una espera infinita (con la red cargada una lectura podía quedar en cola para siempre)
+const getJSON1 = (url: string) => fetch(url, { signal: AbortSignal.timeout(20000), priority: 'high' } as RequestInit).then((r) => (r.ok ? r.json() : null));
+const getJSON = (url: string) => getJSON1(url).catch(() => getJSON1(url)).catch(() => null);
+/** F13: si el motor no confirma la escena en este plazo, se muestra el error (con «Reintentar» en el panel) en vez del spinner. */
+const PLAZO_MOTOR_MS = 30000;
+let plazoMotor = 0;
 const montados = new Map<HTMLElement, Parte>();
 const repintar = () => { if (root) render(root, S, acciones); for (const [el, p] of montados) if (el.isConnected) renderParte(el, p, S, acciones); else montados.delete(el); };
 const pintarVivo = () => { if (root) pintarAvance(root, S); for (const [el, p] of montados) if (p === 'alternativas') pintarAvance(el, S); };
@@ -318,15 +323,22 @@ function iniciarWorker(): Promise<boolean> {
 async function cargarEnMotor(base: EscenaNeteo, extras: Record<string, unknown> = {}) {
   if (!(await iniciarWorker()) || !worker) return;
   S.motor = 'cargando'; repintar();
+  clearTimeout(plazoMotor);
+  const gen = genEscena;
+  plazoMotor = window.setTimeout(() => { if (S.motor === 'cargando' && gen === genEscena) { S.motor = 'error'; S.motorMsg = `sin respuesta en ${PLAZO_MOTOR_MS / 1000} s`; repintar(); } }, PLAZO_MOTOR_MS);
+  ultimaCarga = { base, extras };
   // coef: el motor usa sus propios coeficientes (formato del prototipo); data/neteo/coeficientes.json tiene otra forma
   const [ia, ra] = await Promise.all([getJSON(ctxG!.data('neteo/accesibilidad/intervenciones_accesibles.json')), getJSON(ctxG!.data('neteo/accesibilidad/reglas.json'))]);
   post({ tipo: 'cargar', escena: base, extras: { intervencionesAccesibles: ia ?? undefined, reglasAcceso: ra ?? undefined, ...extras } as any });
 }
 const post = (m: AlWorker) => worker?.postMessage(m);
+let ultimaCarga: { base: EscenaNeteo; extras: Record<string, unknown> } | null = null;
+/** F13: «Reintentar» del aviso del motor: vuelve a cargar la última escena en el motor. */
+function reintentarMotor() { if (ultimaCarga) void cargarEnMotor(ultimaCarga.base, ultimaCarga.extras); }
 
 function alMensaje(m: DelWorker) {
   switch (m.tipo) {
-    case 'preparada': S.motor = 'listo'; S.motorMsg = undefined; repintar(); break;
+    case 'preparada': clearTimeout(plazoMotor); S.motor = 'listo'; S.motorMsg = undefined; repintar(); break;
     case 'restricciones':
       if (m.idPedido !== pedidoParse) return;
       { const sin = S.sinInterpretar; S.R = conservarAjustes(m.restricciones, S.R); S.sinInterpretar = sin; repintar(); }
@@ -485,6 +497,7 @@ function invalidar() {
 // ---------------------------------------------------------------- acciones del panel
 const selDeEscena = (): Seleccion => ({ tipo: 'zona', punto: S.escena.centro, neteo: { modo: S.modo, escenaUrl: ctxG?.data(`${ESCENAS[S.modo].dir}/base.json`) } });
 const acciones: Acciones = {
+  reintentarMotor,
   // con selección en vivo, cambiar de modo reconstruye la escena de la selección (shell), nunca carga el ejemplo
   modo: (m) => { if (m === S.modo) return; if (viva) { (window as any).__visor?.shell?.accion?.(m); return; } S.encargo = ''; aplicarModo(m); },
   encargo: (id) => { if (viva || id === S.encargo) return; S.encargo = id; delete datos[S.modo]; aplicarModo(S.modo); },

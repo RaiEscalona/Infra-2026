@@ -26,7 +26,7 @@ for (let i = 0; i < VECES; i++) {
   await p.waitForSelector('#zeb-visor canvas', { timeout: 300000 });
   await p.waitForFunction(() => window.__zebListo === true || !!document.querySelector('#zeb-visor[data-listo]'), null, { timeout: 300000 }).catch(() => {});
   const ms = Math.round(performance.now() - t0);
-  const lt = await p.evaluate(() => window.__lt);
+  const lt = await p.evaluate(() => window.__lt); console.log("   pasos", JSON.stringify(await p.evaluate(() => window.__zebCarga)));
   console.log(`#${i + 1} abrir: ${ms} ms · tareas largas ${lt.length} (máx ${Math.max(0, ...lt)} ms, suma ${lt.reduce((s, x) => s + x, 0)} ms)`);
   for (const r of red) console.log('   ', r.s, `${r.kb} KB`, `@${r.ms}ms`, r.u);
   await p.waitForTimeout(1500); await p.screenshot({ path: `capturas/bim/medir-visor-${process.argv[3] ?? 'huerfanos'}-${i + 1}.png` });

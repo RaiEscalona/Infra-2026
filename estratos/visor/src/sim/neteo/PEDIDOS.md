@@ -860,3 +860,12 @@ Arreglado en el motor; falta que el panel pase el foco:
 - **Torre "desaparecida" (V3 falla 1):** no estaba oculta; la capa `edificios` la dibuja siempre, pero con la luz de las 17:00 sus muros quedaban del tono de los techos vecinos y, en Reestructurar, sin foco no había piel. Ahora hay foco y la piel del volumen existente lleva tinte lila suave y líneas de piso (`shaders.ts`).
 - **F8:** en esta build Providencia ya tiene edificios en la calle y no vi la losa flotando. Cerro Navia sigue con cuñas cafés grandes en primer plano a nivel de calle (no son las manchas de mulch: en la inmersión `aMundo` da Y=0). Santiago centro entra, pero la captura a los 15 s queda en vista aérea sin HUD.
 - **G19 (variedad, T6b 0,12):** en Reestructurar el encargo por defecto es "sin tocar calles", así que no hay árboles de calle y `balancearEspecies(…, anchoDe)` nunca recibe un ancho. Toda la vegetación nueva son los 400 marcadores de miyawaki (tope `Math.min(400, …)`), repartidos parejo entre las mismas 15 especies y con alturas de `3 + r·7`. Por eso las 3 zonas dan lo mismo. Hace falta decidir si Reestructurar puede plantar en vereda o si el pool del miyawaki depende del lugar.
+
+## BIM 06-12 · «Ver en BIM 3D» (Optimizar → visor BIM de zeb)
+- Hecho: botón «Ver en BIM 3D» en Comparar (`shell.ts`, `#nc-bim`) y en las alternativas/ficha de Optimizar (`panel.ts`, `data-a="bim"`).
+  Abre `sim/zeb/neteo_bim.ts → abrirResultadoNeteo({ escena: S.escenaRes, fin })`: edificio foco en BIM 3D realista, después con
+  `fachadas.instancias` y `vegetacion.instancias` (solo lectura, sin cambios), cifras del motor arriba y cálculo de materiales de zeb abajo.
+- «¿Qué hacer aquí?» suma «Abrir en BIM 3D» y «Oportunidades» cuando la selección es un edificio; el clic derecho en NETEO ya no abre otro menú.
+- Pedido a F11 (motor): si el foco pudiera traer `ifc_guid` por fachada y la lista de materiales de la intervención (`forma_3d.materiales`),
+  zeb calcularía el carbono incorporado de celosías y jardineras con su catálogo en vez de la equivalencia por medida.
+- Pedido a publicación: `data/zeb/` debe estar en S3 (estaba en 403 el 06-12; el coordinador ya lo sube con publicar.sh).

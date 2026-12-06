@@ -89,8 +89,8 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   const raiz = document.createElement('div'); raiz.id = 'zeb-visor'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', `Antes y después: ${res.nombre}`);
   raiz.innerHTML = `
     <header>${opc.oportunidad ? `
-      <div style="flex:1;display:flex;align-items:center;gap:10px;min-width:0"><h2>${esc(opc.oportunidad.datos.ed ? 'Edificio seleccionado' : res.nombre)}</h2></div>
-      <div class="seg" role="group" aria-label="Medida">${(Object.keys(MEDIDA_CORTO) as Medida[]).map((m) => `<button data-med="${m}">${MEDIDA_CORTO[m]}</button>`).join('')}</div>
+      <div style="flex:1;display:flex;align-items:center;gap:10px;min-width:0"><h2>${esc(opc.neteo ? 'Resultado de Optimizar' : opc.oportunidad.datos.ed ? 'Edificio seleccionado' : res.nombre)}</h2></div>
+      <div class="seg" role="group" aria-label="Medida" ${opc.oportunidad.sinGeometria ? 'style="display:none"' : ''}>${(Object.keys(MEDIDA_CORTO) as Medida[]).map((m) => `<button data-med="${m}">${MEDIDA_CORTO[m]}</button>`).join('')}</div>
       <div style="flex:1;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0">${opc.etiqueta ? `<small style="color:#8b949e;text-align:right">${esc(opc.etiqueta)}</small>` : ''}<label class="hora" title="Hora del día en Santiago: mueve el sol y las sombras">☀ <input type="range" id="zeb-hora" min="7" max="20" step="0.25" aria-label="Hora del sol en Santiago"><span id="zeb-hora-t"></span></label><button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button></div>
     </header>` : `
       <h2>${esc(res.nombre)}</h2>${opc.etiqueta ? `<span class="tag" style="background:#f0b429;color:#0d1117;padding:3px 8px;border-radius:8px;font-weight:600">${esc(opc.etiqueta)}</span>` : ''}
@@ -152,12 +152,12 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   // Calidad: al menos 1,5× la resolución de la pantalla (supermuestreo en monitores 1×), tope 2,5×; antialias y tono ACES.
   // BIM 06-12: tope 2× (con sombras suaves y vidrio físico, 2,5× bajaba de 60 fps en 1920); en pantallas 1× se supermuestrea a 1,5×
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95; lienzo.prepend(renderer.domElement);
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.85; lienzo.prepend(renderer.domElement);
   const amb = ambiente(THREE, renderer, escenas, caja, (malla.anclajes as any)?.huella ?? null);
   opc.alAmbiente?.(amb, escenas);
   const cam = new THREE.PerspectiveCamera(40, 1, 0.1, radio * 80);
-  const orb = { az: -0.75, el: 0.45, dist: radio * 2.6, objetivo: centro.clone() };
-  let split = 0.5, pend = false, vivo = true;
+  const orb = { az: -0.75, el: 0.5, dist: radio * 3.3, objetivo: centro.clone().setY(caja.min.y + (centro.y - caja.min.y) * 0.8) };   // BIM 06-12: encuadre completo con suelo y cielo
+  let split = 0.5, pend = false, vivo = true, sombraSucia = true;
   const pedir = () => { if (!pend) { pend = true; requestAnimationFrame(dibujar); } };
   function dibujar() {
     pend = false; if (!vivo) return;
@@ -168,12 +168,14 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     cam.lookAt(orb.objetivo);
     const xs = Math.round(w * split);
     renderer.setScissorTest(true); renderer.setViewport(0, 0, w, h);
-    renderer.setScissor(0, 0, xs, h); renderer.render(escenas[0], cam);
-    renderer.setScissor(xs, 0, w - xs, h); renderer.render(escenas[1], cam);
+    // BIM 06-12: la sombra del sol no depende de la cámara: se recalcula solo cuando cambia la escena o la hora (girar no la toca)
+    renderer.shadowMap.autoUpdate = false; const ss = sombraSucia; sombraSucia = false;
+    renderer.shadowMap.needsUpdate = ss; renderer.setScissor(0, 0, xs, h); renderer.render(escenas[0], cam);
+    renderer.shadowMap.needsUpdate = ss; renderer.setScissor(xs, 0, w - xs, h); renderer.render(escenas[1], cam);
     renderer.setScissorTest(false);
     divEl.style.left = `${xs}px`; divEl.setAttribute('aria-valuenow', String(Math.round(split * 100)));
   }
-  new ResizeObserver(pedir).observe(lienzo); (window as any).__zebPedir = pedir; (window as any).__zebDbg = { renderer, escenas, amb };
+  new ResizeObserver(pedir).observe(lienzo); (window as any).__zebPedir = () => { sombraSucia = true; pedir(); }; (window as any).__zebDbg = { renderer, escenas, amb };
 
   // ---------- estado y colores ----------
   let nivel: Nivel = opc.nivel ?? 'revision', modo: Modo = 'materiales';   // BIM 06-12: se entra en la vista realista; carbono y cambios quedan a un clic
@@ -301,7 +303,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     if (plan.pv?.kwp) leyenda.innerHTML += `<br><span class="sw" style="background:#1b3a7a;margin-left:0"></span><small>paneles fotovoltaicos (${plan.pv.kwp} kWp)</small>`;
     if (plan.verde?.area) leyenda.innerHTML += `<br><span class="sw" style="background:#7ba34a;margin-left:0"></span><small>techo verde (${plan.verde.area} m²)</small>`;
     for (const e of escenas) e.traverse((o: any) => { if ((o.isMesh || o.isInstancedMesh) && !o.userData.sombra) { o.userData.sombra = 1; if (!o.material?.transparent) o.castShadow = true; o.receiveShadow = true; } });
-    renderFicha(); pedir();
+    sombraSucia = true; renderFicha(); pedir();
   }
 
   function fichaOportunidad() {
@@ -314,7 +316,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const tiles = (L: Kpi[]) => `<div class="kpis">${L.map((x) => `<div class="kpi"><small>${esc(x.k)}</small><b class="${x.clase ?? ''}">${esc(x.v)}</b>${x.nota ? `<small>${esc(x.nota)}</small>` : ''}</div>`).join('')}</div>`;
     const sg = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmtKg(Math.abs(x))}`;
     ficha.innerHTML = `${opc.neteo ?? ''}
-      <h3 style="margin-top:0">Impacto · ${act.length ? act.map((m) => esc(MEDIDA_CORTO[m])).join(' + ') : 'sin medidas'}</h3>
+      <h3 style="margin-top:${opc.neteo ? '14px' : '0'}">${opc.neteo ? 'Materiales y carbono (zeb)' : 'Impacto'} · ${act.length ? act.map((m) => esc(MEDIDA_CORTO[m])).join(' + ') : 'sin medidas'}</h3>
       ${!act.length ? '<p><small>Elige paneles o plantas para el techo y suma enredaderas en la fachada con los botones de arriba.</small></p>' : ''}
       ${act.length > 1 ? tiles([{ k: 'Inversión total', v: fmtCLP(tot(0)) }, { k: 'Carbono a 30 años total', v: sg(totC), clase: totC < 0 ? 'neg' : 'pos' }]) : ''}
       ${K.map((x) => `${act.length > 1 ? `<h4 style="margin:8px 0 2px">${esc(MEDIDA_CORTO[x.m])}</h4>` : ''}${tiles(x.k)}`).join('')}
@@ -332,7 +334,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
       </details>`;
     const re = () => { ponerOportunidad(); pintar(); };
     const fr = ficha.querySelector<HTMLInputElement>('#op-fr');
-    if (fr) { fr.oninput = () => { v.fraccion = +fr.value / 100; ficha.querySelector('#op-fr-txt')!.textContent = `${fr.value} %`; ponerOportunidad(); pedir(); };
+    if (fr) { fr.oninput = () => { v.fraccion = +fr.value / 100; ficha.querySelector('#op-fr-txt')!.textContent = `${fr.value} %`; ponerOportunidad(); sombraSucia = true; pedir(); };
       fr.onchange = () => { const y = ficha.scrollTop; renderFicha(); ficha.scrollTop = y; ficha.querySelector<HTMLInputElement>('#op-fr')?.focus(); }; }
     const sl = ficha.querySelector<HTMLSelectElement>('#op-lado'); if (sl) sl.onchange = () => { v.orient = sl.value; re(); };
     const num = (id: string) => { const x = parseFloat(ficha.querySelector<HTMLInputElement>(id)?.value ?? ''); return Number.isFinite(x) ? x : undefined; };
@@ -487,7 +489,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   const hEl = raiz.querySelector<HTMLInputElement>('#zeb-hora')!, hT = raiz.querySelector<HTMLElement>('#zeb-hora-t')!;
   const fmtH = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
   hEl.value = String(amb.hora); hT.textContent = fmtH(amb.hora);
-  hEl.oninput = () => { amb.ponerHora(+hEl.value); hT.textContent = fmtH(+hEl.value); if (modo === 'materiales') leyenda.innerHTML = `<b>Vista realista</b> <small>· ${esc(amb.info())}</small>`; pedir(); };
+  hEl.oninput = () => { amb.ponerHora(+hEl.value); sombraSucia = true; hT.textContent = fmtH(+hEl.value); if (modo === 'materiales') leyenda.innerHTML = `<b>Vista realista</b> <small>· ${esc(amb.info())}</small>`; pedir(); };
   raiz.querySelectorAll<HTMLButtonElement>('[data-med]').forEach((b) => (b.onclick = () => { if (!op) return; const v = op.variante, m = b.dataset.med as Medida; activas(v);
     // techo: paneles o plantas (uno a la vez, se puede apagar); enredaderas se suman o se quitan
     if (m === 'trepadoras') v.fachada = !v.fachada; else v.techo = v.techo === m ? null : m;

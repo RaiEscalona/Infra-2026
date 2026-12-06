@@ -568,7 +568,7 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
   const sol = new THREE.DirectionalLight(0xfff1dc, 1.4); sol.position.set(-0.4, 1, 0.3); escena.add(sol);
   const cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false; cam.userData.r2mapa = true;
   let renderer: any = null, glActual: any = null, camAgregada = false, movia = false, ultimaCarga = performance.now();
-  let opac = 0, nitida = false, nitidaEstricta = false, ultNitidez = 0, ultCuadro = performance.now(), edifVisibles: boolean | null = null;
+  let opac = 0, nitida = false, usable = false, nitidaEstricta = false, ultNitidez = 0, ultCuadro = performance.now(), edifVisibles: boolean | null = null;
   let esperaNitidez = 0;
   let mostrando = false, ultCambio = 0, zonaMalla: boolean | null = null, edifOcultosEnCuadro = -1, nCuadro = 0;
   // sobrevive a ocultar()/mostrar() y se comparte con la inmersión (fr.__zonasNitidas): puntos donde la malla ya se vio nítida.
@@ -625,9 +625,15 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
         const fx = fr.progreso().fraccion;
         // V5 #7: con la carga TERMINADA lo que hay es lo mejor que va a llegar (p. ej. Santiago centro a z17 quedaba en p95 ≈ 35
         // con objetivo 20 y nunca pasaba el corte de 32: cajas para siempre). Entonces basta p95 ≤ 3·objetivo.
-        nitida = q.visibles > 0 && fg <= 0.05 && fx >= 0.9 && (q.sseP95 <= 1.6 * q.errorTarget || (!fr.cargando() && fx >= 0.97 && q.sseP95 <= 3 * q.errorTarget));
+        // F13 (Jean 06-12, z17,8 en Santiago centro): con la caché llena (450 MB) la cola nunca se vacía y la vista nunca era
+        // «nítida»: R3 quedaba para siempre. La caché llena cuenta como carga terminada.
+        const llena = !!tiles.lruCache.isFull?.(), terminada = !fr.cargando() || llena;
+        nitida = q.visibles > 0 && fg <= 0.05 && (fx >= 0.9 || llena) && (q.sseP95 <= 1.6 * q.errorTarget || (terminada && (fx >= 0.97 || llena) && q.sseP95 <= 3 * q.errorTarget));
+        // F13: en reposo y con malla cargada, aunque no esté perfecta, se ve la MALLA (no R3 ni extruidos): basta que cubra la vista
+        // con pocas teselas gruesas; R3 queda solo donde la malla aún no tiene nada
+        usable = q.visibles >= 6 && fg <= 0.35 && (fx >= 0.6 || terminada);
         // en movimiento el objetivo se relaja (×2,5): esa nitidez sirve para mostrar, pero solo marca la zona la del objetivo real
-        nitidaEstricta = nitida && q.errorTarget <= (op.errorTarget ?? 20) + 0.01;
+        nitidaEstricta = nitida && q.errorTarget <= (op.errorTarget ?? 20) * 1.4 + 0.01 && !map.isMoving();
       }
       const cc0 = map.getCenter();
       // F8 (V1 F-4): la zona se marca en cuanto se decide mostrar por nitidez, no cuando la opacidad llega a 1: así una zona
@@ -635,7 +641,7 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       // Durante la inmersión la máquina de estados queda congelada: calidad() mide la cámara de la inmersión, no la del mapa.
       const enInm = !!(tiles as any).__enInmersion;
       if (!enInm && nitidaEstricta && zonaMalla) marcarZona(zonasNitidas, cc0.lng, cc0.lat);
-      let quiere = enInm ? mostrando : zonaMalla && (nitida || enZona(zonasNitidas, cc0.lng, cc0.lat));
+      let quiere = enInm ? mostrando : zonaMalla && (nitida || usable || enZona(zonasNitidas, cc0.lng, cc0.lat));
       // histéresis por nitidez: una zona recién llegada que perdió nitidez mientras llegan las hijas va MEJORANDO; solo se
       // vuelve a extruidos si la carga terminó y aun así no quedó nítida
       if (!quiere && mostrando && zonaMalla && fr.cargando()) quiere = true;
@@ -674,7 +680,8 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       cam.matrix.copy(MW); cam.updateMatrixWorld(true);
       cam.projectionMatrix.copy(MVP).multiply(MW); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
       if (!camAgregada) { tiles.setCamera(cam); camAgregada = true; }
-      const base = op.errorTarget ?? 20, mov = map.isMoving();
+      // F13: desde z17 la calle pide muchas más teselas (llenaba la caché de 450 MB sin terminar): objetivo ×1,4 ahí
+      const base = (op.errorTarget ?? 20) * (z >= 17 ? 1.4 : 1), mov = map.isMoving();
       if (!(tiles as any).__enInmersion) (tiles as any).__errorDeseado = mov ? base * 2.5 : base;
       if (!mov && movia) map.triggerRepaint();   // un cuadro más tras detenerse para pedir el detalle fino
       movia = mov;

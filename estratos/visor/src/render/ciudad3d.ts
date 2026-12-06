@@ -171,9 +171,8 @@ void main() {
       vec3 c0 = mix(vec3(0.38, 0.37, 0.35), vec3(0.52, 0.51, 0.48), kk);
       float k2 = h1(sem * 7.0);
       if (k2 > 0.72) c0 = vec3(0.26, 0.27, 0.28); else if (k2 > 0.6) c0 = vec3(0.47, 0.42, 0.36); else if (k2 < 0.08) c0 = vec3(0.64, 0.63, 0.6);
-      alb = c0 + r - 0.06;
-      // equipos y manchas en techos grandes
-      alb *= 0.9 + 0.1 * step(0.5, ruido(vPos.xz * 0.35));
+      // F13: techo sobrio (sin manchas de «camuflaje»): R3 debe leerse como respaldo, no como textura
+      alb = c0 + r * 0.25 - 0.03;
       // borde del techo (antepecho) más claro
       ao = 0.92;
     }
@@ -307,6 +306,8 @@ export interface Ciudad3D {
   /** Sube a la GPU de `renderer` las teselas cargadas, por tandas en momentos ociosos (para la inmersión). */
   precalentar(renderer: any, camara: any, presupuestoVertices?: number): Promise<number>;
   cargando(): boolean;
+  /** F13: aborta las descargas de teselas (en cola o en curso) que el último recorrido ya no usó; `todas` aborta todas. */
+  cancelarFueraDeVista(todas?: boolean): number;
   stats(): Record<string, number>;
   alCambiar(cb: () => void): () => void;
   creditos: string;
@@ -341,6 +342,8 @@ async function crearCiudad3D(ancla0: LonLat): Promise<Ciudad3D> {
   tiles.errorThreshold = 60;
   tiles.lruCache.minBytesSize = 0.4 * 2 ** 30; tiles.lruCache.maxBytesSize = 0.9 * 2 ** 30; tiles.lruCache.maxSize = 3000;
   tiles.downloadQueue.maxJobs = 16; tiles.parseQueue.maxJobs = 6;
+  // F13: R3 es respaldo; sus GLB (0,1 a 1,9 MB) nunca deben adelantarse a los datos de una selección en la misma conexión
+  tiles.fetchOptions = { ...(tiles.fetchOptions ?? {}), priority: 'low' };
 
   const oyentes = new Set<() => void>();
   const avisar = () => { for (const f of oyentes) f(); };
@@ -536,7 +539,19 @@ async function crearCiudad3D(ancla0: LonLat): Promise<Ciudad3D> {
       return hechos;
     },
     cargando: cargandoInt,
-    stats: () => ({ ...tiles.stats, mallas: mallas.size, cacheMB: Math.round((tiles.lruCache.cachedBytes ?? 0) / 2 ** 20), errorTarget: tiles.errorTarget, precarga: precargaOn ? 1 : 0 }),
+    cancelarFueraDeVista(todas = false) {
+      // una tesela en cola o descargando tiene __loadAbort; si el último recorrido no la usó, se saca de la caché LRU: su
+      // callback aborta el fetch, la quita de la cola y la deja UNLOADED (se vuelve a pedir si vuelve a estar en vista)
+      const f = tiles.frameCount; let n = 0;
+      for (const t of [...(tiles.lruCache.itemList ?? [])] as any[]) {
+        if (!t.__loadAbort || (!todas && t.__used && t.__lastFrameVisited === f)) continue;
+        if (!/\.glb(\?|$)/.test(t.content?.uri ?? '')) continue;
+        try { tiles.lruCache.remove(t); n++; } catch { /* */ }
+      }
+      if (n) { (api as any)._canceladas = ((api as any)._canceladas ?? 0) + n; }
+      return n;
+    },
+    stats: () => ({ ...tiles.stats, canceladas: (api as any)._canceladas ?? 0, mallas: mallas.size, cacheMB: Math.round((tiles.lruCache.cachedBytes ?? 0) / 2 ** 20), errorTarget: tiles.errorTarget, precarga: precargaOn ? 1 : 0 }),
     alCambiar(cb) { oyentes.add(cb); return () => oyentes.delete(cb); },
     creditos: CREDITOS_CIUDAD3D,
     liberar() { try { tiles.dispose(); } catch { /* */ } oyentes.clear(); unica = null; },
@@ -555,7 +570,7 @@ export interface CapaCiudad3D { id: string; c3: Ciudad3D; quitar(): void; stats(
  * mientras llegan teselas o se mueve la cámara (0 repintados en reposo). Con terreno usa cota absoluta; sin terreno, plano.
  * La precarga sigue al centro del mapa (radio 900 m) para que la primera persona encuentre el entorno ya en memoria.
  */
-export async function crearCapaCiudad3D(map: MLMap, op: { antesDe?: string; errorTarget?: number; radioPrecarga?: number; ocultarCapas?: string[] } = {}): Promise<CapaCiudad3D> {
+export async function crearCapaCiudad3D(map: MLMap, op: { antesDe?: string; errorTarget?: number; radioPrecarga?: number; ocultarCapas?: string[]; maxDescargas?: number } = {}): Promise<CapaCiudad3D> {
   const c = map.getCenter();
   const c3 = await obtenerCiudad3D([c.lng, c.lat]);
   const { THREE, tiles } = c3;
@@ -572,13 +587,16 @@ export async function crearCapaCiudad3D(map: MLMap, op: { antesDe?: string; erro
   const radio = op.radioPrecarga ?? 900;
   let terrenoPrevio: boolean | null = null;
   let visible = true;
+  // F13: con radioPrecarga 0 solo se baja lo de la vista, con pocas descargas a la vez, y se cancela lo que salió de vista
+  if (op.maxDescargas) tiles.downloadQueue.maxJobs = op.maxDescargas;
+  let ultCancel = 0;
 
   const alMover = () => {
     if (!visible) return;
     const cc = map.getCenter();
     const [x, z] = c3.local([cc.lng, cc.lat]);
     if (Math.hypot(x, z) > 1500) c3.anclar([cc.lng, cc.lat], 'mapa');
-    if (map.getZoom() >= 13.5) c3.precargar([cc.lng, cc.lat], radio); else c3.precargar(null);
+    if (radio > 0 && map.getZoom() >= 13.5) c3.precargar([cc.lng, cc.lat], radio); else c3.precargar(null);
     map.triggerRepaint();
   };
   map.on('moveend', alMover);
@@ -607,6 +625,7 @@ export async function crearCapaCiudad3D(map: MLMap, op: { antesDe?: string; erro
       tiles.setResolution(cam, gl.drawingBufferWidth, gl.drawingBufferHeight);
       (c3 as any)._U.uAncho.value = gl.drawingBufferWidth;
       tiles.update();
+      if (radio === 0 && t0 - ultCancel > 400) { ultCancel = t0; c3.cancelarFueraDeVista(); }
       renderer.resetState();
       renderer.render(escena, cam);
       msUpdate += performance.now() - t0; cuadros++;
@@ -640,7 +659,7 @@ export async function crearCapaCiudad3D(map: MLMap, op: { antesDe?: string; erro
       escena.remove(c3.raiz);
     },
     stats: () => ({ ...c3.stats(), msPorCuadro: cuadros ? +(msUpdate / cuadros).toFixed(2) : 0, cuadros, visible: +visible }),
-    ponerVisible(on: boolean) { if (on === visible) return; visible = on; if (on) alMover(); else c3.precargar(null); map.triggerRepaint(); },
+    ponerVisible(on: boolean) { if (on === visible) return; visible = on; if (on) alMover(); else { c3.precargar(null); if (radio === 0) c3.cancelarFueraDeVista(true); } map.triggerRepaint(); },
     visible: () => visible,
   };
 }
@@ -660,8 +679,9 @@ export async function ciudad3dEnInmersion(esc: { THREE: any; scene: any; camera:
   c3.ponerSuelo('plano');
   c3.anclar([esc.lon, esc.lat], 'inmersion');
   const tiles = c3.tiles;
-  const errPrevio = tiles.errorTarget;
+  const errPrevio = tiles.errorTarget, jobsPrevio = tiles.downloadQueue.maxJobs;
   tiles.errorTarget = op.errorTarget ?? 8;
+  tiles.downloadQueue.maxJobs = Math.max(jobsPrevio, 10);   // F13: en la inmersión R3 es lo principal
   const camsMapa = tiles.cameras.filter((c: any) => c !== esc.camera);
   for (const c of camsMapa) tiles.deleteCamera(c);
   c3.precargar([esc.lon, esc.lat], 600);
@@ -700,7 +720,7 @@ export async function ciudad3dEnInmersion(esc: { THREE: any; scene: any; camera:
       vivo = false; off(); esc.scene.remove(c3.raiz);
       try { tiles.deleteCamera(esc.camera); } catch { /* */ }
       c3.precargar(null);
-      tiles.errorTarget = errPrevio;
+      tiles.errorTarget = errPrevio; tiles.downloadQueue.maxJobs = jobsPrevio;
       for (const c of camsMapa) tiles.setCamera(c);
       c3.anclar(anclaPrev, 'mapa');
     },

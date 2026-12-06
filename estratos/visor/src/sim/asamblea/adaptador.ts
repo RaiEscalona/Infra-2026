@@ -22,8 +22,18 @@ export interface Grabacion {
 
 const conTimeout = (ms: number) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
 
+// F13: el build de producción (CloudFront) no tiene backend de What If: /api/estado respondía 403 y dejaba un error en consola.
+// En producción solo se consulta si el build se armó con VITE_WHATIF_API=1; si no, se usa la grabación. Una respuesta no OK
+// (403/404/5xx) se recuerda en la sesión y no se vuelve a pedir.
+const CON_BACKEND = !import.meta.env.PROD || import.meta.env.VITE_WHATIF_API === '1';
+let sinBackend = !CON_BACKEND;
 export async function estado(): Promise<{ motor: { nombre: string; modelo: string }; agentes: number } | null> {
-  try { const r = await fetch(`${BASE}/estado`, { signal: conTimeout(2500) }); return r.ok ? await r.json() : null; } catch { return null; }
+  if (sinBackend) return null;
+  try {
+    const r = await fetch(`${BASE}/estado`, { signal: conTimeout(2500) });
+    if (!r.ok) { sinBackend = true; return null; }
+    return await r.json();
+  } catch { return null; }
 }
 
 /**

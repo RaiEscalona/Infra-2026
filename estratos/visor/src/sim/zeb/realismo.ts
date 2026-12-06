@@ -4,6 +4,8 @@
 // vidrio, madera, metal, cubierta). Todo en three 0.160 core: sin addons ni archivos extra, así carga rápido y sin 404.
 // Rendimiento: render bajo demanda; una sola luz con sombra (mapa 2048), ~6 llamadas de dibujo por escena más los árboles instanciados.
 
+/** Diagnóstico: ?bimsin=sombra,env,fisico,arboles,suelo apaga partes del realismo (para aislar problemas de GPU). */
+const SIN = new Set((typeof location !== 'undefined' ? new URLSearchParams(location.search).get('bimsin') ?? '' : '').split(','));
 export type ClaseMat = 'hormigon' | 'revoque' | 'vidrio' | 'madera' | 'metal' | 'cubierta';
 export const CLASES: ClaseMat[] = ['hormigon', 'revoque', 'vidrio', 'madera', 'metal', 'cubierta'];
 
@@ -42,7 +44,7 @@ export function materiales(THREE: any, env: any): Record<ClaseMat, any> {
   const hormigon = tex(THREE, 'hormigon', 512, (c, n) => { ruido(c, n, [196, 192, 184], 38, 26000, 3);
     c.strokeStyle = 'rgba(0,0,0,.10)'; c.lineWidth = 2; for (let y = 0; y <= n; y += n / 4) { c.beginPath(); c.moveTo(0, y); c.lineTo(n, y); c.stroke(); }   // juntas de moldaje
     c.fillStyle = 'rgba(0,0,0,.10)'; for (let x = n / 8; x < n; x += n / 4) for (let y = n / 8; y < n; y += n / 4) { c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fill(); } });
-  const revoque = tex(THREE, 'revoque', 256, (c, n) => ruido(c, n, [226, 220, 208], 22, 9000, 7));
+  const revoque = tex(THREE, 'revoque', 256, (c, n) => ruido(c, n, [206, 198, 184], 26, 9000, 7));
   const madera = tex(THREE, 'madera', 512, (c, n) => { c.fillStyle = '#9c7350'; c.fillRect(0, 0, n, n);
     for (let x = 0; x < n; x += 2) { const v = Math.sin(x * 0.11) * 18 + Math.sin(x * 0.53) * 8; c.fillStyle = `rgba(${v > 0 ? '255,230,200' : '40,20,5'},${Math.abs(v) / 120})`; c.fillRect(x, 0, 2, n); }
     c.fillStyle = 'rgba(30,15,5,.35)'; for (let x = 0; x < n; x += n / 6) c.fillRect(x, 0, 2, n); });
@@ -55,8 +57,8 @@ export function materiales(THREE: any, env: any): Record<ClaseMat, any> {
     madera: std({ map: madera, roughness: 0.7, metalness: 0 }),
     metal: std({ color: 0xc9ccd1, roughness: 0.32, metalness: 0.85, envMapIntensity: 1.2 }),
     cubierta: std({ map: cubierta, roughness: 0.95, metalness: 0 }),
-    vidrio: new THREE.MeshPhysicalMaterial({ color: 0x8fa9bd, roughness: 0.04, metalness: 0.1, envMap: env, envMapIntensity: 1.8, clearcoat: 1, clearcoatRoughness: 0.05,
-      transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide, vertexColors: true }),
+    vidrio: SIN.has('fisico') ? std({ color: 0x2b3d4c, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.62, depthWrite: false }) : new THREE.MeshPhysicalMaterial({ color: 0x26384a, roughness: 0.03, metalness: 0.2, envMap: env, envMapIntensity: 2.4, clearcoat: 1, clearcoatRoughness: 0.03,
+      transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide, vertexColors: true }),
   };
 }
 
@@ -85,14 +87,14 @@ function cielo(THREE: any, radio: number) {
         float s = max(dot(normalize(vD), normalize(uSol)), 0.0);
         c += vec3(1.0,0.86,0.62) * (pow(s, 600.0) * 6.0 + pow(s, 12.0) * 0.35 * (1.2 - uAlt));
         gl_FragColor = vec4(c, 1.0); }` });
-  const me = new THREE.Mesh(new THREE.SphereGeometry(radio, 32, 16), m); me.frustumCulled = false; me.renderOrder = -10;
+  const me = new THREE.Mesh(new THREE.SphereGeometry(radio, 32, 16), m); me.frustumCulled = false; me.renderOrder = -10; me.userData.sombra = 1;
   return { me, u };
 }
 
 // ---------------- suelo y contexto ----------------
 function suelo(THREE: any, R: number, huella: [number, number][] | null, y0: number) {
   const g = new THREE.Group();
-  const pav = tex(THREE, 'pav', 512, (c, n) => { ruido(c, n, [92, 92, 96], 30, 30000, 13); }, Math.round(R / 8));
+  const pav = tex(THREE, 'pav', 512, (c, n) => { ruido(c, n, [70, 70, 72], 34, 30000, 13); }, Math.round(R / 8));
   const base = new THREE.Mesh(new THREE.CircleGeometry(R, 64), new THREE.MeshStandardMaterial({ map: pav, roughness: 0.95, metalness: 0 }));
   base.rotation.x = -Math.PI / 2; base.position.y = y0 - 0.03; base.receiveShadow = true; g.add(base);
   // vereda de baldosa alrededor del edificio (4 m) y franja de pasto (2 m) con alcorques
@@ -114,7 +116,9 @@ function suelo(THREE: any, R: number, huella: [number, number][] | null, y0: num
     // el anillo del visor va con z hacia el sur; se asegura orientación para que «afuera» sea positivo
     let s = 0; for (let i = 0; i < huella.length; i++) { const a = huella[i], b = huella[(i + 1) % huella.length]; s += a[0] * b[1] - b[0] * a[1]; }
     const H = s > 0 ? huella : [...huella].reverse();
-    const sgn = 1; const v1 = anillo(H, -4 * sgn), v2 = anillo(H, -6.5 * sgn);
+    const area = (A: [number, number][]) => Math.abs(A.reduce((s, p, i) => { const q = A[(i + 1) % A.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
+    const sgn = area(anillo(H, 4)) > area(anillo(H, -4)) ? -1 : 1;     // el signo que agranda el anillo es «afuera»
+    const v1 = anillo(H, -4 * sgn), v2 = anillo(H, -7 * sgn);
     const ok = (A: [number, number][]) => A.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
     if (ok(v1) && ok(v2)) {
       const mb = new THREE.MeshStandardMaterial({ map: bald, roughness: 0.9 }); mb.map.repeat.set(0.4, 0.4);
@@ -152,23 +156,43 @@ function arbolesCalle(THREE: any, pts: [number, number][], y0: number) {
   return g;
 }
 
+/** Prueba de sombras en una escena mínima fuera de pantalla: algunos GPU/controladores (medido: Chromium headless con ANGLE-Vulkan)
+ *  no enlazan NINGÚN shader con sombras y dejan el lienzo negro. Si falla, el visor sigue realista (cielo, IBL, PBR) sin sombra arrojada. */
+let sombrasOk: boolean | null = null;
+function sombrasFuncionan(THREE: any, renderer: any): boolean {
+  if (sombrasOk != null) return sombrasOk;
+  let fallo = false; const antes = renderer.debug.onShaderError; renderer.debug.onShaderError = () => { fallo = true; };
+  const s = new THREE.Scene(), l = new THREE.DirectionalLight(0xffffff, 1), cam = new THREE.PerspectiveCamera(50, 1, 0.1, 50), rt = new THREE.WebGLRenderTarget(4, 4);
+  l.castShadow = true; l.shadow.mapSize.set(16, 16); l.position.set(2, 5, 1); s.add(l);
+  // con textura: el fallo medido es la mezcla de sampler2D (map) y sampler2DShadow en el mismo programa
+  const tx = new THREE.DataTexture(new Uint8Array([200, 200, 200, 255]), 1, 1); tx.needsUpdate = true;
+  const caja = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map: tx })); caja.castShadow = caja.receiveShadow = true; s.add(caja);
+  cam.position.set(2, 2, 2); cam.lookAt(0, 0, 0);
+  renderer.shadowMap.enabled = true;
+  try { renderer.render(s, cam); renderer.setRenderTarget(rt); renderer.render(s, cam); } catch { fallo = true; } finally { renderer.setRenderTarget(null); }
+  renderer.debug.onShaderError = antes; rt.dispose(); tx.dispose(); caja.geometry.dispose(); caja.material.dispose(); l.shadow.map?.dispose(); l.dispose?.();
+  renderer.getContext().getError(); renderer.resetState();
+  if (fallo) (window as any).__zebSinSombra = true;
+  return (sombrasOk = !fallo);
+}
 export interface Ambiente { ponerHora(h: number): void; env: any; sombra: any[]; liberar(): void; hora: number; info(): string }
 /** Arma cielo, sol, luz ambiental, suelo y árboles en cada escena (las dos del antes/después) y devuelve el control de la hora. */
 export function ambiente(THREE: any, renderer: any, escenas: any[], caja: any, huella: [number, number][] | null): Ambiente {
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = !SIN.has('sombra') && sombrasFuncionan(THREE, renderer);
   const centro = caja.getCenter(new THREE.Vector3()), tam = caja.getSize(new THREE.Vector3()), R = Math.max(30, tam.length());
   const y0 = caja.min.y;
   const { me: cieloMe, u } = cielo(THREE, R * 9);
   const pmrem = new THREE.PMREMGenerator(renderer); const escCielo = new THREE.Scene(); const cieloEnv = cielo(THREE, 100); escCielo.add(cieloEnv.me);
   let envRT: any = null; const env = { tex: null as any };
-  const luces = escenas.map((s) => {
-    const sl = new THREE.DirectionalLight(0xfff1dc, 2.6); sl.castShadow = true; sl.shadow.mapSize.set(2048, 2048);
-    const sc = sl.shadow.camera; sc.left = sc.bottom = -R * 0.9; sc.right = sc.top = R * 0.9; sc.near = 1; sc.far = R * 6; sl.shadow.bias = -0.0004; sl.shadow.normalBias = 0.04; sl.shadow.radius = 4;
+  const luces = escenas.map((s, lado: number) => {
+    const sl = new THREE.DirectionalLight(0xfff1dc, 2.6); sl.castShadow = !(SIN.has('sombra0') && lado === 0); sl.shadow.mapSize.set(2048, 2048);
+    const sc = sl.shadow.camera; sc.left = sc.bottom = -R * 0.9; sc.right = sc.top = R * 0.9; sc.near = 1; sc.far = R * 6; sl.shadow.bias = -0.0004; sl.shadow.normalBias = 0.04; sl.shadow.radius = 3;
     sl.target.position.copy(centro); s.add(sl, sl.target);
     const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x5a5048, 0.55); s.add(hemi);
     s.add(cieloMe.clone());
-    s.fog = new THREE.Fog(0xc9d6e2, R * 2.5, R * 8.5);
-    const sg = suelo(THREE, R * 8, huella, y0); s.add(sg.g); s.add(arbolesCalle(THREE, sg.arboles, y0));
+    s.fog = new THREE.Fog(0xc9d6e2, R * 3, R * 14);
+    const sg = suelo(THREE, R * 30, SIN.has('suelo') ? null : huella, y0); s.add(sg.g); if (!SIN.has('arboles')) s.add(arbolesCalle(THREE, sg.arboles, y0));
     return { sl, hemi, s };
   });
   let hora = 16;
@@ -178,11 +202,11 @@ export function ambiente(THREE: any, renderer: any, escenas: any[], caja: any, h
       hora = a.hora = h; const p = sol(fechaSantiago(h)); const alt = Math.max(4, p.alt);
       const dir = new THREE.Vector3(Math.cos(alt * DEG) * Math.sin(p.az * DEG), Math.sin(alt * DEG), -Math.cos(alt * DEG) * Math.cos(p.az * DEG));
       const t = Math.min(1, alt / 50), calido = new THREE.Color().setRGB(1, 0.72 + 0.26 * t, 0.5 + 0.42 * t);
-      for (const l of luces) { l.sl.position.copy(centro).addScaledVector(dir, R * 2.5); l.sl.color.copy(calido); l.sl.intensity = p.alt < 0 ? 0.4 : 1.2 + 1.8 * t; l.hemi.intensity = 0.35 + 0.35 * t;
+      for (const l of luces) { l.sl.position.copy(centro).addScaledVector(dir, R * 2.5); l.sl.color.copy(calido); l.sl.intensity = p.alt < 0 ? 0.4 : 1.1 + 1.5 * t; l.hemi.intensity = 0.18 + 0.2 * t;
         l.s.traverse((o: any) => { if (o.material?.uniforms?.uSol) { o.material.uniforms.uSol.value.copy(dir); o.material.uniforms.uAlt.value = t; } }); }
       cieloEnv.u.uSol.value.copy(dir); cieloEnv.u.uAlt.value = t;
       envRT?.dispose(); envRT = pmrem.fromScene(escCielo, 0.02); env.tex = envRT.texture; a.env = env.tex;
-      for (const l of luces) { l.s.environment = env.tex; l.s.fog.color.setRGB(0.62 + 0.2 * t, 0.66 + 0.18 * t, 0.72 + 0.16 * t); }
+      for (const l of luces) { l.s.environment = SIN.has('env') ? null : env.tex; l.s.fog.color.setRGB(0.55 + 0.2 * t, 0.6 + 0.18 * t, 0.68 + 0.16 * t); }
     },
     info() { const p = sol(fechaSantiago(hora)); return `Sol ${Math.round(p.alt)}° de altura, azimut ${Math.round(p.az)}° · ${String(Math.floor(hora)).padStart(2, '0')}:${String(Math.round((hora % 1) * 60)).padStart(2, '0')} en Santiago`; },
     liberar() { envRT?.dispose(); pmrem.dispose(); },

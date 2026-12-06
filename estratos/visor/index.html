@@ -15,19 +15,19 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <div id="map"></div>
+  <div id="map" data-ui="mapa" data-fondo="fotorrealista"></div>
 
-  <header id="topbar">
-    <div class="brand"><span class="dot"></span><span class="mono">NET<b>EO</b></span><span class="sub mono">· Explorar datos</span></div>
-    <div id="search-wrap">
-      <input id="search" type="search" placeholder="Buscar comuna o dirección…" autocomplete="off" />
-      <div id="search-results" class="hidden"></div>
+  <!-- DS (tema claro de Grass, 09_estilo_visual.md): zonas fijas sobre el mapa. Los ids de siempre se conservan. -->
+  <div id="ds-nav" data-zona="nav">
+    <button id="nt-marca" class="ds-logo" type="button" title="Volver al inicio y limpiar la selección" aria-label="NETEO, volver al inicio"><span class="ds-logo-m" aria-hidden="true"><i></i><i></i><i></i></span><b>NETEO</b></button>
+    <div id="search-wrap" data-ui="busqueda">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Buscar comuna o dirección" autocomplete="off" aria-label="Buscar comuna o dirección" />
+      <div id="search-results" class="hidden" data-ui="menu"></div>
     </div>
-    <div class="seg" id="basemap-seg" title="Fondo">
-      <button data-base="satelite" class="on">Satélite</button>
-      <button data-base="vector">Vector</button>
-      <button data-base="foto" id="btn-foto" title="Requiere VITE_GOOGLE_MAPS_KEY">Fotorrealista</button>
-    </div>
+  </div>
+  <nav id="ds-espacios" data-zona="espacios" data-ui="segmentado" aria-label="Espacios de trabajo"></nav>
+  <div id="ds-herr" data-zona="herramientas" data-ui="barra-herramientas" aria-label="Herramientas">
     <div class="seg" id="tool-seg" title="Herramienta">
       <button data-tool="navegar" class="on">Navegar</button>
       <button data-tool="seleccionar">Seleccionar</button>
@@ -35,50 +35,70 @@
       <button data-tool="radio">Radio</button>
       <button data-tool="proyecto" class="accent">Proyecto</button>
     </div>
-  </header>
+  </div>
+  <div id="ds-acc" data-zona="acciones"></div>
 
-  <aside id="layers-panel" class="panel">
-    <div id="sims-slot"></div>
-    <details id="capas-acc" class="acc">
-      <summary class="acc-h mono"><span>Capas de datos</span><button id="reload-manifests" class="ghost" title="Releer manifest.json">↻</button></summary>
-      <div class="acc-body">
-        <div class="sub-h mono">Base</div>
-        <label class="row"><input type="checkbox" id="chk-buildings" checked /> Edificios 3D <span id="bld-source" class="tag"></span></label>
-        <label class="row">Color
-          <select id="bld-color">
-            <option value="real">Realista</option>
-            <option value="altura">Altura</option>
-            <option value="uso">Uso</option>
-            <option value="normativa">Real vs permitida</option>
-          </select>
-        </label>
-        <div id="bld-legend" class="legend"></div>
-        <label class="row"><input type="checkbox" id="chk-terrain" checked /> Terreno 3D <input type="range" id="exag" min="1" max="3" step="0.1" value="1.3" aria-label="exageración" /></label>
-        <label class="row"><input type="checkbox" id="chk-comunas" checked /> Límites comunales</label>
-        <div id="groups"></div>
-        <div class="foot mono" id="manifest-status"></div>
+  <div id="ds-fondo" data-zona="fondo">
+    <button id="ds-capas-b" data-ui="boton" data-variante="flotante" type="button" aria-expanded="false" aria-controls="ds-capas">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span>Capas</span><span class="ds-n" id="ds-capas-n" data-ui="insignia" hidden></span>
+    </button>
+    <section id="ds-capas" data-ui="menu" aria-label="Fondo y capas" hidden>
+      <h3 data-ui="rotulo">Fondo del mapa</h3>
+      <div class="seg" id="basemap-seg" title="Fondo">
+        <button data-base="satelite" class="on">Satélite</button>
+        <button data-base="vector">Vector</button>
+        <button data-base="foto" id="btn-foto" title="Requiere VITE_GOOGLE_MAPS_KEY">Fotorrealista</button>
       </div>
-    </details>
+      <div id="ds-foto-nota" data-ui="motivo" hidden></div>
+      <details id="capas-acc" class="acc" open>
+        <summary class="acc-h"><span>Capas de datos</span><span data-ui="contador" id="ds-capas-cont"></span><button id="reload-manifests" class="ghost" title="Releer manifest.json" aria-label="Releer las capas">↻</button></summary>
+        <div class="acc-body">
+          <div class="sub-h">Base</div>
+          <label class="row"><input type="checkbox" id="chk-buildings" checked /> Edificios 3D <span id="bld-source" class="tag"></span></label>
+          <label class="row">Color
+            <select id="bld-color">
+              <option value="real">Realista</option>
+              <option value="altura">Altura</option>
+              <option value="uso">Uso</option>
+              <option value="normativa">Real vs permitida</option>
+            </select>
+          </label>
+          <div id="bld-legend" class="legend"></div>
+          <label class="row"><input type="checkbox" id="chk-terrain" checked /> Terreno 3D <input type="range" id="exag" min="1" max="3" step="0.1" value="1.3" aria-label="exageración" /></label>
+          <label class="row"><input type="checkbox" id="chk-comunas" checked /> Límites comunales</label>
+          <div id="groups"></div>
+          <div class="foot mono" id="manifest-status"></div>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <aside id="layers-panel" class="panel" data-zona="catalogo" data-ui="panel" aria-label="Estudios">
+    <div id="sims-slot"></div>
   </aside>
 
-  <aside id="info-panel" class="panel">
+  <aside id="info-panel" class="panel" data-zona="seleccion" data-ui="panel">
     <div class="panel-h mono"><span id="info-title">EMPEZAR</span><button id="info-close" class="ghost" title="Cerrar">✕</button></div>
     <div id="info-body">
       <div id="onboarding">
         <ol class="steps">
-          <li><b>Elige una simulación</b><span>a la izquierda: cielo, subsuelo, aire, materia, norma…</span></li>
-          <li><b>Haz clic en el mapa</b><span>con Sondear, o en una comuna con Explorar</span></li>
-          <li><b>Lee la columna</b><span>de la roca a las estrellas, y usa los controles de cada simulación en su panel</span></li>
+          <li><b>Elige un estudio</b><span>a la izquierda: cielo, subsuelo, aire, materia, norma…</span></li>
+          <li><b>Haz clic en el mapa</b><span>en un punto o en una comuna</span></li>
+          <li><b>Lee la columna</b><span>de la roca a las estrellas, y usa los controles de cada estudio en su panel</span></li>
         </ol>
         <button class="btn" id="onb-ok">Entendido</button>
       </div>
     </div>
   </aside>
+  <div id="ds-asa-z" data-zona="asa"><button id="ds-asa" data-ui="asa-panel" type="button" aria-expanded="true" aria-controls="info-panel" aria-label="Cerrar el panel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
 
-  <div id="hint" class="mono"></div>
-  <footer id="status" class="mono">
-    <span id="coords">—</span><span id="fps">— fps</span><button id="btn-intro" class="linkbtn">✦ Ver Chile desde el espacio</button><span id="attrib">Imágenes © Esri · Mapa © OpenStreetMap, OpenFreeMap · Terreno AWS Terrain Tiles</span>
+  <div id="hint" class="mono" data-ui="toast"></div>
+  <footer id="status" class="mono" data-zona="estado" data-ui="barra-estado">
+    <span id="nt-ayuda" aria-live="polite">Marca un lugar en el mapa</span>
+    <button id="ds-que" class="linkbtn" type="button" aria-expanded="false" aria-controls="ds-que-m">¿Qué estoy viendo?</button>
+    <span id="coords">—</span><span id="fps">— fps</span><button id="btn-intro" class="linkbtn">Ver Chile desde el espacio</button><span id="attrib">Imágenes © Esri · Mapa © OpenStreetMap, OpenFreeMap · Terreno AWS Terrain Tiles</span>
   </footer>
+  <section id="ds-que-m" data-ui="menu" aria-label="Qué estoy viendo" hidden></section>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

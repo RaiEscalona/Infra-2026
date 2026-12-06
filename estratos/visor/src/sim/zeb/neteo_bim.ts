@@ -44,8 +44,8 @@ function selDe(escena: EscenaNeteo, e: EdificioNeteo): EdificioSel {
 }
 
 const METRS: [string, string, (v: number) => string][] = [
-  ['costo.capex_uf', 'Inversión', (v) => `${num(v)} UF`],
   ['carbono.neto_30a_t', 'Carbono a 30 años', (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${num(Math.abs(v), 1)} t`],
+  ['costo.capex_uf', 'Inversión', (v) => `${num(v)} UF`],
   ['energia.pv_kwh_anio', 'Energía solar', (v) => `${num(v)} kWh/año`],
   ['carbono.incorporado_t', 'Carbono incorporado', (v) => `${num(v, 1)} t`],
 ];
@@ -60,7 +60,7 @@ function bloqueNeteo(fin: any, e: EdificioNeteo, alternativa: string): string {
   return `<div class="neteo"><h3 style="margin:0 0 6px">Resultado de Optimizar · ${esc(alternativa)}</h3>
     ${tiles.length ? `<div class="kpis">${tiles.join('')}</div>` : ''}
     <details><summary><small>Qué cambió el motor en este edificio (${iv.length})</small></summary><ul>${[...new Set(iv)].map((x) => `<li>${esc(x)}</li>`).join('')}${e.volumen ? `<li>volumen: ${esc(e.volumen.tipo.replace(/_/g, ' '))}, ${num(e.volumen.terraza_m2)} m² de terrazas</li>` : ''}</ul></details>
-    <p style="margin:8px 0 0"><small>Debajo, el cálculo de materiales de zeb para las mismas medidas: carbono incorporado (A1-A3), inversión y balance a 30 años.</small></p></div>`;
+    <p style="margin:8px 0 0"><small>Cifras del motor para toda la propuesta. Debajo, zeb calcula solo este edificio con su catálogo de materiales (carbono incorporado A1-A3, inversión en CLP y balance a 30 años): por eso las cifras no coinciden.</small></p></div>`;
 }
 
 export async function abrirResultadoNeteo(data: Data, a: { escena: EscenaNeteo; fin: any; alternativa?: string; map?: any; alCerrar?: () => void }): Promise<VisorZeb> {

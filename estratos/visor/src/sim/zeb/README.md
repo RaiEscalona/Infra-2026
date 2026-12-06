@@ -92,3 +92,23 @@ de la huella (`geo:…`), con fuente, confianza y altura; si el clic cae fuera, 
   una oportunidad, el «después» muestra la propuesta (celosía, alero, trepadoras, aislación o paneles) con el lado o la cubierta en naranjo, y se
   puede cambiar de medida o de lado sin perder el edificio. Al cerrar, el mapa y la selección quedan igual.
 - Prueba en el navegador: `node scripts/zeb_mapa.mjs` (con vite en 5219) recorre ambos casos.
+
+## Cambios NETEO 06-12 (agente BIM; para Rai)
+Todo localizado y marcado con `BIM 06-12` en el código. Nada cambió en el cálculo (`calculo.ts`, `plan.ts`, `oportunidades.ts`, `volumetria.ts` intactos).
+- **Carga:** `catalogo()` (flujo.ts) importa `data/zeb/catalogo.json` dentro del chunk del visor (antes un fetch: en producción respondía 403
+  y «Abrir en BIM 3D» fallaba sin decir nada). Se sigue editando con `scripts/zeb/catalogo.py`; el build lo recoge. Medido en el build
+  local: 1,2 s en frío desde el clic. `abrirEnBim` muestra progreso real y, si falla, el error con «Reintentar» (`carga.ts`).
+- **Un solo menú:** en NETEO el clic derecho ya no abre el menú suelto; «Abrir en BIM 3D» y «Oportunidades» van dentro de «¿Qué hacer aquí?»
+  (shell.ts). La barra `#edif-acciones` se oculta en modo NETEO (shell.css). Fuera de NETEO todo sigue igual.
+- **Realismo (`realismo.ts`):** cielo con sol real de Santiago según la hora (control ☀ en la cabecera), luz por imagen (PMREM del cielo),
+  sombras PCF suaves (con prueba previa: si el GPU no las enlaza, se apagan solas), suelo con vereda, pasto y árboles, oclusión de contacto,
+  y materiales PBR por clase (hormigón, revoque, vidrio físico, madera, metal, cubierta) con texturas procedurales. En `visor3d.ts`, las
+  dos mallas (opaca/vidrio) pasan a una por material; `Rango.malla` es ahora el índice de clase. «Materiales IFC» se llama **Realista** y
+  es la vista de entrada (lo que cambia se tiñe lila tenue); «Carbono» y «Cambios» siguen igual, con aristas. `?bimsin=sombra,env,fisico,suelo,arboles` apaga partes para diagnosticar.
+- **Tema y jerarquía (`tema.ts`):** paleta de NETEO (oscuro, acento violeta) sobre el CSS original; la ficha del plan abre con el impacto
+  (carbono A1-A3, inversión, carbono a 30 años o plazo) y las partidas quedan plegadas por categoría. Se quitó «(uso como guía, citar)» del selector.
+- **Integración con NETEO (`neteo_bim.ts`):** «Ver en BIM 3D» en Comparar y en las alternativas de Optimizar abre ESTE visor con el
+  edificio foco de la escena resultante: el después lo dibujan los constructores de NETEO (`fachadas.ts`, `vegetacion.ts`; volumen
+  escalonado si el motor lo cambió) y la ficha muestra arriba las cifras del motor y debajo el cálculo de zeb para las mismas medidas.
+  Opción nueva de `abrirVisor`: `neteo` (HTML de cabecera), `alAmbiente` (acceso a las escenas) y `oportunidad.sinGeometria`.
+- Pruebas: `scripts/bim/medir_abrir.mjs` (tiempo y red de «Abrir en BIM 3D») y `scripts/bim/optimizar_bim.mjs` (Optimizar → Ver en BIM 3D).

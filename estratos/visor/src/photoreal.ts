@@ -69,6 +69,10 @@ queueMicrotask(() => {
 // `?fotorreal=off` lo desactiva.
 const PARAM = (() => { try { return new URLSearchParams(location.search).get('fotorreal'); } catch { return null; } })();
 export const FOTORREAL_POR_DEFECTO = !!FUENTE && FUENTE !== 'muestra' && PARAM !== 'off';
+let alIniciar: () => void = () => {};
+/** F13: se resuelve cuando el velo de inicio se fue (o de inmediato si no hay velo). La base R3 espera esto para no competir por la
+ *  red con la malla de Google mientras el velo espera la vista inicial nítida. */
+export const inicioFotorreal: Promise<void> = FOTORREAL_POR_DEFECTO ? new Promise<void>((r) => { alIniciar = r; }) : Promise.resolve();
 
 function velo() {
   const d = document.createElement('div');
@@ -181,7 +185,7 @@ function medidorTeselas() {
 async function arrancarPorDefecto() {
   if (!FOTORREAL_POR_DEFECTO) return;
   const v = velo();
-  const t0 = performance.now(), MAX_MAPA = 90000, MAX_DETALLE = 30000;
+  const t0 = performance.now(), MAX_MAPA = 90000, MAX_DETALLE = 25000;
   const teselas = medidorTeselas();
   let barraMalla: ReturnType<typeof barraProgreso> | null = null;
   let cerca: boolean | null = null, activo = false;
@@ -220,12 +224,28 @@ async function arrancarPorDefecto() {
       while (performance.now() - t1 < 20000 && !(map.areTilesLoaded() && !map.isMoving())) await pausa(150);
       (window as any).__r2Inicio = { ms: Math.round(performance.now() - t0), lejos: true };
     } else {
-      const t1 = performance.now();
-      while (!(window as any).__fotorreal?.tiles?.root) { if (performance.now() - t1 > 20000) throw new Error('el tileset no respondió'); await pausa(100); }
+      // F13: la vista de inicio (z ≥ 15) se muestra con la malla nítida y ENTERA (opacidad 1, sin tramado), con tope de 25 s:
+      // vencido el tope, el velo se va igual con lo que haya
+      const fin = Math.max(t0 + MAX_DETALLE, performance.now() + 10000);   // tope ~25 s desde que se abrió la página
+      while (!(window as any).__fotorreal?.tiles?.root && performance.now() < fin) await pausa(100);
       const fr = (window as any).__fotorreal;
-      barraMalla = barraProgreso(fr, MAX_DETALLE);
-      await fr.esperarDetalle(MAX_DETALLE);
-      (window as any).__r2Inicio = { ms: Math.round(performance.now() - t0), calidad: fr.calidad() };
+      let nitida = false;
+      if (fr?.tiles?.root) {
+        barraMalla = barraProgreso(fr, MAX_DETALLE);
+        // nítida con el mismo criterio que la máquina de estados de la malla (fotorreal.ts, V5 #7): p95 ≤ 1,5·objetivo, o la carga
+        // terminada y p95 ≤ 3·objetivo (Santiago centro queda en p95 ≈ 35 con objetivo 20 y nunca pasaba el corte estricto);
+        // además la malla ENTERA (opacidad 1, sin tramado) y estable 600 ms
+        let quieto = 0;
+        while (performance.now() < fin) {
+          const q = fr.calidad(), pr = fr.progreso(), et = q.errorTarget;
+          const finas = q.visibles > 0 && q.gruesas <= Math.max(3, 0.03 * q.visibles) && pr.fraccion >= 0.97
+            && (q.sseP95 <= 1.5 * et || (!fr.cargando() && q.sseP95 <= 3 * et));
+          quieto = finas && (window as any).__visor?.map?.__mallaEntera ? quieto + 150 : 0;
+          if (quieto >= 600) { nitida = true; break; }
+          await pausa(150);
+        }
+      }
+      (window as any).__r2Inicio = { ms: Math.round(performance.now() - t0), nitida, entera: !!(window as any).__tMallaEntera, calidad: fr?.calidad?.() ?? null };
     }
     clearInterval(tm); v.poner(100, 'Listo');
   } catch (e) {
@@ -234,5 +254,6 @@ async function arrancarPorDefecto() {
     avisoFallo(String((e as any)?.message ?? e));
   }
   v.quitar();
+  alIniciar();
 }
 if (FOTORREAL_POR_DEFECTO) setTimeout(arrancarPorDefecto, 0);

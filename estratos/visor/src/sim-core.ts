@@ -160,7 +160,11 @@ function barraPara(id: string | null) {
   const r = propios ? regs.find((x) => x.mod.id === id && x.ok) : undefined;
   const usa: string[] = r ? propios! : ['fecha', 'hora', ...(id ? USA_BARRA[id] ?? [] : ['anio', 'ab'])];
   if (r && r.el.parentElement) { if (bar.nextElementSibling !== r.el) r.el.parentElement.insertBefore(bar, r.el); bar.classList.add('en-panel'); }
-  else if (bar.classList.contains('en-panel') || bar.parentElement !== document.body) { bar.classList.remove('en-panel'); document.body.appendChild(bar); }
+  else {
+    // DS (regla 10 de Grass): sin barra global flotante; los controles de contexto van en el panel, sobre el sondaje
+    bar.classList.remove('en-panel');
+    const sd = document.getElementById('sondaje'); if (sd?.parentElement && bar.nextElementSibling !== sd) sd.parentElement.insertBefore(bar, sd);
+  }
   document.getElementById('g-fecha')?.closest('label')?.classList.toggle('no-aplica', !usa.includes('fecha'));
   document.getElementById('g-hora')?.closest('label')?.classList.toggle('no-aplica', !usa.includes('hora'));
   document.getElementById('g-anio')?.closest('label')?.classList.toggle('no-aplica', !usa.includes('anio'));
