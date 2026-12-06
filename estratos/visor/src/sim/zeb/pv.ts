@@ -2,17 +2,20 @@
 // Explorador Solar), y ahorro en la cuenta de luz mes a mes. Fuente de la tabla: scripts/zeb/pvgis_chile.py → data/zeb/pv_rendimiento.json.
 import { azimut, orientDe } from './volumetria';
 
-export interface PvLocal { anual: number; mensual: number[]; ciudad: string; detalle: string; tarifa: number; valorKwh: number; fuenteTarifa: string }
+export interface PvLocal { anual: number; mensual: number[]; ciudad: string; detalle: string; tarifa: number; valorKwh: number; autoconsumo: number; fuenteTarifa: string }
 let tablaP: Promise<any> | null = null;
 const tabla = () => (tablaP ??= fetch('/data/zeb/pv_rendimiento.json').then((r) => r.json()).catch(() => null));
 // Tarifa residencial BT1 2026: 190-235 CLP/kWh según distribuidora (precios.json de Sector 2050, doc 17); se usa el centro.
 export const TARIFA = { valor: 212, rango: [190, 235], fuente: 'Tarifa residencial BT1 2026, 190-235 CLP/kWh según distribuidora (data/sim/sector2050/web/precios.json); verifica con tu boleta' };
-// Supuesto: 60 % se autoconsume (ahorra la tarifa completa) y 40 % se inyecta con netbilling a ~50 % de la tarifa (Ley 21.118: solo energía).
-export const AUTOCONSUMO = 0.6, VALOR_INYECCION = 0.5;
+// Autoconsumo sin batería. Casa: 35 % (HTW Berlín ~30 % con 1 kWp/MWh; Fundación Renovables 36-38 % en viviendas españolas; mediana 31 % en
+// viviendas medidas del Reino Unido, IET 2016). Edificio de 4 pisos o más: 100 % (servicios comunes o autoconsumo colectivo superan de día lo
+// que produce la azotea; baja si la potencia supera el consumo diurno). Excedente con netbilling (Ley 21.118): solo el componente de energía,
+// 38-50 % de la tarifa BT1 (verde-solar.cl, Acesol): se usa 45 %.
+export const AUTOCONSUMO_CASA = 0.35, AUTOCONSUMO_EDIFICIO = 1, VALOR_INYECCION = 0.45;
 const MEZCLA: Record<string, string[]> = { N: ['30_N'], NE: ['30_N', '30_E'], E: ['30_E'], SE: ['30_E', '30_S'], S: ['30_S'], SO: ['30_O', '30_S'], O: ['30_O'], NO: ['30_N', '30_O'] };
 
 /** Rendimiento de 1 kWp en el lugar, promediado por área sobre las aguas del techo (planas: módulos a 10° al norte). rot: giro del proyecto ubicado. */
-export async function rendimientoLocal(lat: number | undefined, lon: number | undefined, techos: { area_m2: number; pendiente_grados: number; superficie?: ArrayLike<number> }[], rot = 0): Promise<PvLocal | undefined> {
+export async function rendimientoLocal(lat: number | undefined, lon: number | undefined, techos: { area_m2: number; pendiente_grados: number; superficie?: ArrayLike<number> }[], rot = 0, edificio = false): Promise<PvLocal | undefined> {
   const T = await tabla(); if (!T || lat == null || lon == null) return undefined;
   const c = T.ciudades.reduce((m: any, x: any) => (Math.hypot(x.lat - lat, (x.lon - lon) * 0.8) < Math.hypot(m.lat - lat, (m.lon - lon) * 0.8) ? x : m));
   const k = T.calibracion_chile.factor, mens = Array(12).fill(0); let A = 0; const usos: Record<string, number> = {};
@@ -28,7 +31,8 @@ export async function rendimientoLocal(lat: number | undefined, lon: number | un
   }
   const mensual = mens.map((x) => (x / A) * k), anual = mensual.reduce((s, x) => s + x, 0);
   const det = Object.entries(usos).map(([o, a]) => `${o === 'plano' ? 'azotea (10° al norte)' : `agua al ${o}`} ${Math.round((100 * a) / A)} %`).join(', ');
-  return { anual, mensual, ciudad: c.ciudad, detalle: `PVGIS en ${c.ciudad} × ${k} (Explorador Solar); ${det}`, tarifa: TARIFA.valor, valorKwh: TARIFA.valor * (AUTOCONSUMO + (1 - AUTOCONSUMO) * VALOR_INYECCION), fuenteTarifa: TARIFA.fuente };
+  return { anual, mensual, ciudad: c.ciudad, detalle: `PVGIS en ${c.ciudad} × ${k} (Explorador Solar); ${det}`, tarifa: TARIFA.valor, autoconsumo: edificio ? AUTOCONSUMO_EDIFICIO : AUTOCONSUMO_CASA,
+    valorKwh: TARIFA.valor * ((edificio ? AUTOCONSUMO_EDIFICIO : AUTOCONSUMO_CASA) + (1 - (edificio ? AUTOCONSUMO_EDIFICIO : AUTOCONSUMO_CASA)) * VALOR_INYECCION), fuenteTarifa: TARIFA.fuente };
 }
 
 const MES = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
