@@ -5,3 +5,5 @@ dist/
 **/raw/
 __pycache__/
 .venv/
+*.pid
+*.log

@@ -273,16 +273,15 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     raiz.style.filter = '';
     raiz.style.opacity = '0'; void raiz.offsetWidth; raiz.style.transition = 'opacity .7s ease';
   }
-  // costura: velo (175 ms) → Three aparece detrás del velo, desenfocado → velo se abre (175 ms) y el foco vuelve (450 ms)
+  // costura: velo azul noche (175 ms) → Three aparece detrás del velo → el velo se abre (175 ms). Sin desenfoque CSS:
+  // un blur a pantalla completa costaba ~50 ms por cuadro en el compositor.
   velo.style.transition = 'opacity .175s ease-in'; velo.style.opacity = '1';
   await esperar(185);
-  const cv = renderer.domElement as HTMLCanvasElement;
-  cv.style.transition = 'none'; cv.style.filter = 'blur(3px) brightness(0.85)';
   raiz.style.transition = 'none'; raiz.style.visibility = 'visible'; raiz.style.opacity = '1';
   void raiz.offsetWidth;
+  (window as any).__visor?.sims?.pausarMapa?.(true); // el mapa queda tapado: dejar de dibujarlo ya (no después del fundido)
   requestAnimationFrame(() => {
     velo.style.transition = 'opacity .175s ease-out'; velo.style.opacity = '0';
-    cv.style.transition = 'filter .45s ease-out'; cv.style.filter = 'none';
   });
   const TF = 450 * R;
 

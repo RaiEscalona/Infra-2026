@@ -78,6 +78,23 @@ Three con la misma cámara:
 La pose se lee del transform de MapLibre: centro, zoom, pitch, rumbo, `cameraToCenterDistance` y fov de 36,87°. Coincide
 con `transform.cameraPosition`: la cámara queda 120,6 m sobre el suelo del centro y unos 425 m detrás de él.
 
+**Cierre del fundido (decisión).** La costura entre el mapa y Three se cubre con un velo azul noche. El velo se cierra
+en 175 ms, Three aparece detrás, el mapa deja de dibujarse en ese momento y el velo se abre en otros 175 ms. La salida usa
+el mismo velo. Se lee como un parpadeo deliberado al caer la noche, no como un salto. Lo que se probó y se descartó:
+- Llevar la exageración del relieve del mapa a 1,0 durante el descenso: `setTerrain` por pasos deja el mapa negro y a unos
+  5 fps mientras recarga el relieve.
+- Un desenfoque CSS del canvas: costaba unos 50 ms por cuadro en el compositor.
+
+Medición sin capturas en paralelo, con la máquina cargada por otros agentes (load average de 17):
+
+| Fase | Mediana | Máximo | Cuadros sobre 50 ms |
+|---|---|---|---|
+| Fundido | 16,7 ms | 150 ms | 3 de 33 |
+| Primera persona | 16,8 ms | 16,8 ms | 0 |
+| Libre | 16,8 ms | 16,8 ms | 0 |
+
+El registro está en `frametimes/final.json`.
+
 **Pendiente: el calce no es píxel a píxel.**
 - Las torres lejanas caen en las mismas columnas de pantalla.
 - En el primer plano, el mapa muestra edificios grandes junto a la cámara que en Three no calzan.
