@@ -3,7 +3,7 @@
 // La corrida avanza en tramos de ~40 ms; entre tramos cede el hilo (para atender `cancelar`) y cada 250 ms emite `avance`.
 import type { AlWorker, DelWorker, DisponerPrograma, EscenaNeteo, Finalista, RestriccionesNeteo } from './tipos';
 import { COEF_PROTOTIPO, registrarEspecies, buffers, crearCorrida, elegirFinalistas, materializar, preparar, registrarPrograma, resumen, TECHOS, FACHADAS, SUELOS, genomaVacio, type Coef, type Elite, type Prep } from './motor';
-import { parsearRestricciones, violaciones, cargarNormas, normasRegistradas } from './restricciones';
+import { parsearRestricciones, presupuestoEdificio, violaciones, cargarNormas, normasRegistradas } from './restricciones';
 import { cargarViabilidad, viabilidadRegistrada, viabilidadYNormas } from './viabilidad';
 import { evaluarCompleto, frenteAReferencia, cargarCoeficientes, type CoefCompletos } from './evaluador';
 import { aplicarSombra } from './sombra';
@@ -52,7 +52,7 @@ ctx.onmessage = async (ev) => {
       if (corridaActual === msg.idCorrida) corridaActual = '';
     } else if (msg.tipo === 'optimizar') {
       if (!escena) throw new Error('primero hay que cargar una escena');
-      await optimizar(msg.restricciones, msg.iter ?? 20000, msg.semilla ?? 7, msg.idCorrida);
+      await optimizar(presupuestoEdificio(msg.restricciones), msg.iter ?? 20000, msg.semilla ?? 7, msg.idCorrida);   // con foco: presupuesto del edificio si no viene uno explícito
     } else if (msg.tipo === 'materializar') {
       const c = corridas.get(msg.idCorrida); if (!c || !escena) throw new Error('corrida desconocida');
       const e = c.archivo.get(msg.celda.join(',')); if (!e) throw new Error('celda vacía');

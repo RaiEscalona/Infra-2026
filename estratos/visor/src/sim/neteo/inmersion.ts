@@ -482,7 +482,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     luz.shadow.bias = -0.0004; luz.shadow.normalBias = 0.35;
     scene.add(luz, luz.target);
 
-    const entornoProc: any[] = []; let anillosEntorno: P[][] = []; let frInm: any = null; let c3Inm: any = null;
+    const entornoProc: any[] = []; let anillosEntorno: P[][] = []; let frInm: any = null; let c3Inm: any = null; const sueloEscena: any[] = []; let edifEntorno: { ring: P[]; h: number }[] = [];
     // R1: puente a la malla de Google (R2): con fuente activa se pide en paralelo y, si llega lista, reemplaza el entorno procedural
     // Se activa cuando R2 la declare lista (globalThis.__fotorrealInmersion = true, o ?inmgoogle en la URL): con la malla a medio
     // cargar el entorno queda peor que el procedural (medido 03:10: manchas borrosas y calle vacía en headless).
@@ -495,9 +495,9 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     // R1 + R2: suelo satelital (ESRI z17–18, ≤ 16 teselas) bajo la escena; se pide ya y se espera antes del fundido (precarga)
     const satP: Promise<any> = Promise.race([satPre, new Promise((r) => setTimeout(() => r(null), 1500))]);
     const parcelas = E.parcelas.map((p) => p.poligono.map((r) => r.map(aXY)));
-    scene.add(losas(THREE, parcelas, 0.05, '#d2bf9c', { tipo: 'tierra' }));
+    { const l = losas(THREE, parcelas, 0.05, '#d2bf9c', { tipo: 'tierra' }); scene.add(l); sueloEscena.push(l); }
     const veredas: any[] = (E as any).veredas ?? [];
-    scene.add(losas(THREE, veredas.map((v) => (v.poligono ?? []).map((r: P[]) => r.map(aXY))), 0.15, '#dedcd6', { borde: 0.15, rough: 0.9, tipo: 'baldosa' }));
+    { const l = losas(THREE, veredas.map((v) => (v.poligono ?? []).map((r: P[]) => r.map(aXY))), 0.15, '#dedcd6', { borde: 0.15, rough: 0.9, tipo: 'baldosa' }); scene.add(l); sueloEscena.push(l); }
     const ANCHO: Record<string, number> = { primary: 12, secondary: 10, tertiary: 9, residential: 7, living_street: 6, service: 4.5, unclassified: 7, minor: 7 };
     const ejes: { a: P; b: P; w: number }[] = [];
     for (const c of E.calles) { const w = ANCHO[c.clase] ?? (/foot|path|ped|cycle|steps/.test(c.clase) ? 0 : 6); if (!w) continue; for (let i = 0; i < c.eje.length - 1; i++) ejes.push({ a: aXY(c.eje[i]), b: aXY(c.eje[i + 1]), w }); }
@@ -515,6 +515,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       const libre = (b: { ring: any }) => { const c = centroide(b.ring as P[]); return !anillos.some((a) => dentro(c, a)) && !hEsc.some((h) => dentro(c, h.ring)); };
       let cerca = (await celdasP).filter(libre);
       anillosEntorno = cerca.filter((b) => Math.hypot(...(centroide(b.ring as P[]) as [number, number])) < 260).map((b) => b.ring as P[]);
+      edifEntorno = cerca.filter((b) => Math.hypot(...(centroide(b.ring as P[]) as [number, number])) < 400).map((b) => ({ ring: b.ring as P[], h: b.h }));
       const delMapa = edificiosDelMapa(ctx.map, lon, lat, 1800).edificios;
       if (!cerca.length) cerca = delMapa.filter((b) => libre(b) && Math.hypot(...(centroide(b.ring as P[]) as [number, number])) < 700);
       nMapa = cerca.length;
@@ -534,7 +535,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       for (const [x1, y1, x2, y2] of cm.ejes) { const m: P = [(x1 + x2) / 2, (y1 + y2) / 2]; if (!anillos.some((a) => dentro(m, a))) ejes.push({ a: [x1, y1], b: [x2, y2], w: 7 }); }
       cm.grupo.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
     } catch (err) { console.warn('[neteo-inm] entorno del mapa', err); }
-    scene.add(asfalto(THREE, ejes));
+    { const a = asfalto(THREE, ejes); scene.add(a); sueloEscena.push(a); }
     {
       // R1: satélite solo de lejos (> 220 m, con transición): a la altura de los ojos se veía estirado y borroso; cerca mandan
       // calzada, vereda y solera con material limpio
@@ -803,8 +804,18 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       const C: P = focos2.length ? [focos2.reduce((a, f) => a + f[0], 0) / focos2.length, focos2.reduce((a, f) => a + f[1], 0) / focos2.length] : [P0.x, P0.y];
       const poseDron = () => {
         let dx = P0.x - C[0], dy = P0.y - C[1]; const L = Math.hypot(dx, dy); if (L < 5) { const a = (azVista + 180) * Math.PI / 180; dx = Math.sin(a); dy = Math.cos(a); } else { dx /= L; dy /= L; }
-        const D = 55, H = 32; const x = C[0] + dx * D, y = C[1] + dy * D;
-        return { x, y: H, z: -y, az: azDe(C[0] - x, C[1] - y), alt: -Math.atan2(H - 4, D) * 180 / Math.PI };
+        // regla (coordinador, 05:40): sobre la altura de los vecinos (h_max a 150 m de la intervención + 15 m, mín. 32 m) y
+        // retrocediendo hasta quedar a ≥ 60 m de toda fachada, con pitch entre −35° y −25° (−30° de partida)
+        const todos = [...hEsc.map((h) => ({ ring: h.ring, h: h.h })), ...edifEntorno];
+        const hmax = Math.max(0, ...todos.filter((b) => { const c = centroide(b.ring); return Math.hypot(c[0] - C[0], c[1] - C[1]) < 150; }).map((b) => b.h));
+        const H = Math.max(32, hmax + 15);
+        const dMuro = (x: number, y: number) => { let d = 1e9; for (const b of todos) { const c = centroide(b.ring); if (Math.hypot(c[0] - x, c[1] - y) > 200) continue; const r = b.ring; for (let i = 0; i < r.length; i++) { const [x1, y1] = r[i], [x2, y2] = r[(i + 1) % r.length]; const ex = x2 - x1, ey = y2 - y1; const L2 = ex * ex + ey * ey || 1; const t = Math.max(0, Math.min(1, ((x - x1) * ex + (y - y1) * ey) / L2)); d = Math.min(d, Math.hypot(x - x1 - t * ex, y - y1 - t * ey)); } } return d; };
+        const D0 = Math.max(60, (H - 4) / Math.tan(30 * Math.PI / 180)), D1 = (H - 4) / Math.tan(25 * Math.PI / 180);
+        let D = D0; while (D < D1 && dMuro(C[0] + dx * D, C[1] + dy * D) < 60) D += 5;
+        const x = C[0] + dx * D, y = C[1] + dy * D;
+        const alt = Math.max(-35, Math.min(-25, -Math.atan2(H - 4, D) * 180 / Math.PI));
+        (window as any).__neteoInmPoseDron = { H: Math.round(H), hmax: Math.round(hmax), D: Math.round(D), alt: Math.round(alt), dMuro: Math.round(dMuro(x, y)) };
+        return { x, y: H, z: -y, az: azDe(C[0] - x, C[1] - y), alt };
       };
       let enDron = false, fr: any = null, ocupado = false;
       const velo = document.createElement('div');
@@ -823,7 +834,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       });
       const poseAct = () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z, az: e.mirada.az, alt: e.mirada.alt });
       const poseCalle = () => ({ x: P0.x, y: OJO, z: -P0.y, az: azVista, alt: 7 });
-      const entornoCalle = (on: boolean) => { for (const m of entornoProc) if (m.userData?.r1Oculto !== true) m.visible = on && !c3Inm; if (c3Inm?.c3?.raiz) c3Inm.c3.raiz.visible = on; if (fr) fr.fr.raiz.visible = !on; e.sucio(); };
+      const entornoCalle = (on: boolean) => { for (const m of entornoProc) if (m.userData?.r1Oculto !== true) m.visible = on && !c3Inm; if (c3Inm?.c3?.raiz) c3Inm.c3.raiz.visible = on; for (const m of sueloEscena) m.visible = on; if (fr) fr.fr.raiz.visible = !on; e.sucio(); };
       const btn = document.createElement('button'); btn.className = 'inm-ui';
       btn.style.cssText = 'position:absolute;right:16px;top:64px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(20,22,30,.55);color:#fff;font:11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;pointer-events:auto';
       const pintarBtn = () => { btn.textContent = enDron ? 'Bajar a la calle' : 'Subir a vista dron'; };

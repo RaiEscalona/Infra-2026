@@ -139,7 +139,7 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
     construir: async (e: EscenaInmersion) => {
       const { THREE, scene } = e;
       // R1: malla real (Google, R2) como entorno, pedida ya: el motor espera el detalle mostrando el progreso; null = respaldo
-      const frP = e.fotorreal();   // hasta 40 s con velo y progreso (decisión de Jean: mejor esperar que ver algo feo)
+      const frP = e.fotorreal();   // velo con progreso real hasta que la malla quede nítida (máx. 120 s; red de Jean lenta)
       // R1: todos los edificios del entorno desde las celdas de sector2050 (Worker), no solo lo que el mapa tenga en pantalla
       const celdasEdP = edificiosCeldas(lon, lat, RADIO_MALLA, ctx.data('')).catch(() => [] as Edificio[]);
       const [cat, celdas, meta, comunas, gan] = await datos;
@@ -192,9 +192,15 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
           const segura = (x: number, z: number) => { const s0 = fr.fr.alturaEn?.(x, z, 'suelo'), t0 = fr.fr.alturaEn?.(x, z, 'techo'); return s0 != null && Math.abs(s0) < 1.2 && (t0 == null || t0 - s0 < 0.6); };
           let okPose = segura(ox, -oy);
           if (!okPose) { const c = fr.fr.buscarCalle?.(ox, -oy, 30); if (c && segura(c.x, c.z)) { ox = c.x; oy = -c.z; e.ojoEn(ox, -oy, rumboCalle ?? rumbo); okPose = true; } }
-          (window as any).__inmersion.cieloPose = { segura: okPose };
-          if (!okPose) { fr.quitar(); throw new Error('pose-insegura'); }
-          e.camera.near = 0.5; e.camera.updateProjectionMatrix();
+          // si a nivel de calle no es seguro: VISTA DRON, 25–40 m sobre la azotea o la plaza, mirando al cielo (con la malla real)
+          let altoDron: number | null = null;
+          if (!okPose) {
+            // sobre la altura de los vecinos: h_max a 150 m + 15 m (mín. 28 m); el cielo se mira desde ahí sin nada encima
+            const hmax = Math.max(0, ...eds.filter((b) => { const c = b.ring[0]; return Math.hypot(c[0] - ox, c[1] - oy) < 150; }).map((b) => b.h));
+            const t = fr.fr.alturaEn?.(ox, -oy, 'techo'); altoDron = Math.max(28, hmax + 15, (t ?? 0) + 15); e.ojoEn(ox, -oy, rumboCalle ?? rumbo, altoDron);
+          }
+          (window as any).__inmersion.cieloPose = { segura: okPose, dron: altoDron };
+          e.camera.near = 0.5; e.camera.updateProjectionMatrix();   // nunca ver el interior de la malla de cerca
           mEd.visible = false; sue.visible = false;
           const noche = new THREE.Color(0.15, 0.16, 0.23);
           const teñir = () => fr.fr.raiz.traverse((o: any) => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) if (m.isMeshBasicMaterial && !m.userData.r1Noche) { m.color.copy(noche); m.userData.r1Noche = true; } });

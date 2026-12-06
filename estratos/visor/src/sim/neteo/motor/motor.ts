@@ -127,6 +127,21 @@ export function resolverFoco(escena: EscenaNeteo, R?: RestriccionesNeteo): numbe
   return [];
 }
 
+/** Mínimo visible de fachadas del foco: las 2 orientaciones con más fachada expuesta, ≥ 9 m de altura cubierta (3 pisos). */
+export function minimoFachadas(e: EdificioPrep, fo: { fach: { t: number; f: number }[] }, C: Coef) {
+  const O = ['N', 'O', 'E', 'S'] as const; const fmin = [0, 0, 0, 0];
+  const cand = [0, 1, 2, 3].filter(k => e.fachadaUtil[O[k]] > 20);
+  const ords = [...cand].sort((a, b) => e.fachadaUtil[O[b]] - e.fachadaUtil[O[a]]).slice(0, 2);
+  let costo = 0;
+  for (const k of ords) {
+    const ar = e.aristas.filter(x => x.orient === O[k] && !x.medianera); const L = ar.reduce((s, x) => s + x.largo, 0);
+    const hExp = L > 0 ? e.fachadaUtil[O[k]] / L : 0; fmin[k] = hExp > 0 ? Math.min(1, 9 / hExp) : 0;
+    const tipo = fo.fach[k].t > 0 ? FACHADAS[fo.fach[k].t] : 'enredadera_cables';
+    costo += e.fachadaUtil[O[k]] * fmin[k] * C.fachadas[tipo].uf_m2;
+  }
+  return { ords, fmin, costo, posibles: cand.length };
+}
+
 // ---------- cambio de volumen (V5): terrazas en cascada o podio escalonado, superficie útil ±2 % ----------
 /** Costos y carbono del cambio de volumen (con fuente): terraza ajardinada del catálogo `intervenciones.json`
  *  (edificio_terrazas_cielo 20–45 UF/m², central 32,5; edificio_podio_escalonado 8–16 UF/m², central 12; ambos `estimado`);
@@ -536,6 +551,32 @@ export function reparar(g: Genoma, p: Prep, R: RestriccionesNeteo, C: Coef, refs
       h = escalar(h, Math.max(0, objetivo - f) / (v - f)); m = evaluar(h, p, C); mp = plano(m);
     }
   }
+  // edificio foco: fachadas VISIBLES en al menos 2 orientaciones (las de más fachada expuesta), cada una con ≥ 3 pisos (9 m) de
+  // altura cubierta; si no alcanza el presupuesto, no se fuerza y resultado() lo avisa con el costo mínimo
+  if (p.foco.length && M.has('fachadas') && h.fo && R.fachadas_visibles !== false) {
+    const capHi = Math.min(...R.restricciones.map(c => ('metrica' in c && c.metrica === 'costo.capex_uf' ? cota(c, refs)?.hi ?? Infinity : Infinity)));
+    // tipología del mínimo: la más visible que quepa (brise-soleil con jardineras > fachada verde > trepadoras con cables);
+    // con presupuesto holgado se reserva al menos la mitad para el resto (techo, más fachada)
+    const fijoOtros = m.acceso_uf + m.vol_uf; let tipoMin = 'enredadera_cables';
+    const minsDe = (tipo: string) => p.foco.map(i => minimoFachadas(pe.edificios[i], { fach: [0, 1, 2, 3].map(() => ({ t: FACHADAS.indexOf(tipo), f: 0 })) }, C));
+    for (const tipo of ['brise_jardinera', 'fachada_verde', 'enredadera_cables']) { const c0 = minsDe(tipo).reduce((s0, x) => s0 + x.costo, 0); if (c0 + fijoOtros <= capHi * (tipo === 'enredadera_cables' ? 0.999 : 0.8)) { tipoMin = tipo; break; } }
+    const mins = minsDe(tipoMin);
+    const costoMin = mins.reduce((s0, x) => s0 + x.costo, 0);
+    if (mins.every(x => x.ords.length >= Math.min(2, x.posibles)) && costoMin + fijoOtros <= capHi * 0.999) {
+      const visible = (t: number) => ['brise_jardinera', 'fachada_verde'].includes(FACHADAS[t]);
+      const aplicar = () => mins.forEach((x, j) => x.ords.forEach(k => {
+        const y = h.fo![j].fach[k];
+        // si cabe una tipología visible, se respeta la visible que ya eligió el genoma o se pone la del mínimo; si no cabe, trepadoras
+        if (tipoMin === 'enredadera_cables' || !visible(y.t)) y.t = FACHADAS.indexOf(tipoMin);
+        y.f = Math.max(y.f, x.fmin[k]);
+      }));
+      aplicar(); m = evaluar(h, p, C); mp = plano(m);
+      for (let it = 0; it < 4 && mp['costo.capex_uf'] > capHi * 0.999; it++) {
+        const fijoT = m.acceso_uf + m.vol_uf + costoMin; const kk = Math.max(0, capHi * 0.998 - fijoT) / Math.max(1e-9, mp['costo.capex_uf'] - fijoT);
+        h = escalar(h, Math.min(1, kk)); aplicar(); m = evaluar(h, p, C); mp = plano(m);
+      }
+    }
+  }
   // balance de agua (agua.neta_m3 ≥ v): las fachadas riegan sin retener lluvia, así que se recortan primero (por fachada, en proporción)
   for (const x of R.restricciones) {
     if (!('metrica' in x) || x.metrica !== 'agua.neta_m3') continue; const c = cota(x, refs); if (!c || !(mp['agua.neta_m3'] < c.lo)) continue;
@@ -688,6 +729,11 @@ export function crearCorrida(p: Prep, R: RestriccionesNeteo, C: Coef, opts: Opts
           if (!ops.length) avisos.push('cambio de volumen no aplicable a este edificio (menos de 3 pisos o geometría insuficiente)');
           else { const mn = ops.reduce((a, b) => (a.costo < b.costo ? a : b)); avisos.push(`el cambio de volumen (${mn.tipo === 'terrazas_cascada' ? 'terrazas en cascada' : 'podio escalonado'}, ${Math.round(mn.terraza)} m² de terrazas, ${Math.round(mn.reubic)} m² rehechos) cuesta al menos ${Math.round(mn.costo)} UF${Number.isFinite(capHi) ? `, más que el presupuesto (${Math.round(capHi)} UF)` : ''}: esta propuesta no cambia el volumen`); }
         }
+      }
+      if (p.foco.length && R.mutable.includes('fachadas') && R.fachadas_visibles !== false && !elites.some(e => p.foco.every((i, j) => minimoFachadas(p.edificios[i], e.g.fo![j], C).ords.every(k => (e.g.fo?.[j]?.fach[k].t ?? 0) > 0 && e.g.fo![j].fach[k].f >= minimoFachadas(p.edificios[i], e.g.fo![j], C).fmin[k] - 1e-6)))) {
+        const capHi = Math.min(...R.restricciones.map(c => ('metrica' in c && c.metrica === 'costo.capex_uf' ? cota(c, refs)?.hi ?? Infinity : Infinity)));
+        const cm = p.foco.reduce((s0, i, j) => s0 + minimoFachadas(p.edificios[i], { fach: [0, 1, 2, 3].map(() => ({ t: 0, f: 0 })) }, C).costo, 0);
+        avisos.push(`fachadas visibles en 2 orientaciones (trepadoras en 3 pisos, lo más barato) cuestan ≈ ${Math.round(cm)} UF${Number.isFinite(capHi) ? `; el presupuesto es ${Math.round(capHi)} UF` : ''}: esta propuesta no cambia fachadas de forma visible`);
       }
       return { elites, pareto, evals, descartadas, refs, N, historial, ejes, transformadoras, nombradas: ranurasNombradas(R), foco: p.foco, avisos };
     },

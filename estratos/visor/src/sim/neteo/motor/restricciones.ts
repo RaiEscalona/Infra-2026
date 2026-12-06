@@ -119,9 +119,10 @@ export function parsearRestricciones(texto: string, modo: ModoNeteo = 'reestruct
   if (mp) {
     const edif = /edificio|renovar|reponer|mantenci|remodel/.test(mp[1]);
     if (edif) {
-      r.referencias = { ...(r.referencias ?? {}), X: { tipo: 'edificio', id: 'renovacion_convencional', fraccion: 0.1 } };
+      const fq = t.match(/([\d.,]+)\s*%\s*de(?:l| su)? costo de reposicion/); const fr = fq ? num(fq[1]) / 100 : 0.1;
+      r.referencias = { ...(r.referencias ?? {}), X: { tipo: 'edificio', id: 'renovacion_convencional', fraccion: fr } };
       r.restricciones = r.restricciones.filter(y => !('metrica' in y) || y.metrica !== 'costo.capex_uf');
-      add({ metrica: 'costo.capex_uf', op: '==', relativo_a: 'X', factor: 1, tol: r.tolerancia_presupuesto ?? 0.02, nota: 'X = 10 % del costo de reposición del edificio (m² × UF/m² tabla MINVU, clase B o C cat. 3): supuesto de renovación convencional, editable' });
+      add({ metrica: 'costo.capex_uf', op: '==', relativo_a: 'X', factor: 1, tol: r.tolerancia_presupuesto ?? 0.02, nota: 'X = fracción indicada (10 % por defecto) del costo de reposición del edificio (m² × UF/m² tabla MINVU, clase B o C cat. 3): supuesto de renovación convencional, editable' });
       r.notas.push('referencia X: 10 % del costo de reposición del edificio (tabla MINVU Res. Ex. 2016/2025); supuesto editable');
     }
     const repav = !edif && /repavim|vereda|acera/.test(mp[1]);
@@ -186,6 +187,27 @@ export function parsearRestricciones(texto: string, modo: ModoNeteo = 'reestruct
   }
   // Pareto legible: máx. 4 objetivos, los de mayor peso primero
   r.objetivos.sort((x, y) => y.peso - x.peso);
+  return r;
+}
+
+/** Texto por defecto del encargo "Edificio → Optimizar" (editable por el usuario; el parser lo vuelve a leer). */
+export const TEXTO_EDIFICIO = 'optimizar este edificio: fachadas y techo, con el mismo presupuesto que renovar el edificio (10 % de su costo de reposición)';
+/**
+ * Decisión del coordinador: con un edificio seleccionado (foco), el presupuesto por defecto es "mismo presupuesto que renovar el
+ * edificio" = 10 % del costo de reposición del edificio (tabla MINVU), no el tope de la zona. Reemplaza el tope por defecto de la
+ * zona (nota "presupuesto supuesto") o la ausencia de presupuesto; respeta un presupuesto que el usuario haya escrito.
+ */
+export function presupuestoEdificio(R: RestriccionesNeteo, fraccion = 0.1): RestriccionesNeteo {
+  if (!R.foco) return R;
+  const capex = R.restricciones.filter(x => 'metrica' in x && x.metrica === 'costo.capex_uf');
+  const puesto = capex.some(x => !String((x as any).nota ?? '').startsWith('presupuesto supuesto'));
+  if (puesto) return R;
+  const r = structuredClone(R);
+  r.restricciones = r.restricciones.filter(x => !('metrica' in x && x.metrica === 'costo.capex_uf'));
+  r.referencias = { ...(r.referencias ?? {}), X: { tipo: 'edificio', id: 'renovacion_convencional', fraccion } };
+  r.restricciones.unshift({ metrica: 'costo.capex_uf', op: '==', relativo_a: 'X', factor: 1, tol: r.tolerancia_presupuesto ?? 0.02, nota: `X = ${Math.round(fraccion * 100)} % del costo de reposición del edificio (m² construidos × 7,34 UF/m² hormigón o 6,42 UF/m² albañilería, tabla MINVU Res. Ex. 2016/2025 cat. 3): supuesto editable` });
+  if (!r.texto_original || /sin superar el presupuesto|^optimizar edificios/.test(r.texto_original)) r.texto_original = fraccion === 0.1 ? TEXTO_EDIFICIO : TEXTO_EDIFICIO.replace('10 %', `${Math.round(fraccion * 100)} %`);
+  r.notas = [...(r.notas ?? []), `presupuesto del edificio: ${Math.round(fraccion * 100)} % de su costo de reposición (decisión del coordinador; editable en el texto)`];
   return r;
 }
 

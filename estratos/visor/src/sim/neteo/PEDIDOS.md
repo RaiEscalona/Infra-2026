@@ -759,3 +759,15 @@ Arreglado en el motor; falta que el panel pase el foco:
 - Torre `bld:8162eaa7…` (78,5 m, Huérfanos/Miraflores): la recomendada **solo cambia el techo** (`intervenciones` = ['techo']); ninguna
   fachada, con avisos "PV descontado por sombra de vecinos". Tal vez el presupuesto X o las fachadas expuestas desde la altura del vecino dejan
   sin caras disponibles. ¿Lo revisas?
+
+## Para U, D y coordinador — de A · motor: la torre de Huérfanos ahora cambia fachadas (escena viva real)
+- Causa: no faltaban vecinos ni alturas (la escena viva los trae; la torre tiene ~9.200 m² de fachada expuesta). El presupuesto por defecto de
+  escena_viva en Optimizar es **≤ 1.500 UF**, y fachadas completas cuestan 16.700 UF (trepadoras) a 74.000 UF (fachada verde); el PV del techo rinde
+  más carbono por UF, así que el escalamiento dejaba las fachadas en 0–8 % de altura.
+- Arreglo: con foco y `fachadas` mutable, el motor exige fachadas **visibles en las 2 orientaciones con más fachada expuesta, ≥ 9 m (3 pisos)** de
+  altura cubierta; si con la tipología elegida no cabe, usa trepadoras con cables (la más barata, 1,8 UF/m²); el resto del presupuesto va al techo.
+  Si ni eso cabe, aviso: "fachadas visibles en 2 orientaciones … cuestan ≈ N UF; el presupuesto es M UF". Se apaga con `fachadas_visibles: false`.
+- Torre de 78,5 m con 1.500 UF: trepadoras N y E de 4 a 13 m + FV en 19 % del techo (1.497 UF). Brise-soleil o fachada verde en 2 orientaciones
+  necesitan ≈ 3.400 a 4.900 UF: **U**, si el encargo dice "mismo presupuesto que renovar el edificio", X ≈ 10 % del costo de reposición y entran.
+  `visor/scripts/recorrido_edificio.mjs` pasa completo (5/5) con un vite recién levantado.
+- Escena volcada para pruebas: `scripts/neteo/pruebas/escena_viva_torre_huerfanos.json` (regenerar con `scripts/neteo/pruebas/volcar_escena_torre.mjs`).

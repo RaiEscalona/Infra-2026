@@ -58,7 +58,7 @@ export interface EscenaInmersion {
   sucio: () => void;
   salir: () => void;
   /** Ubica los ojos del observador (m, x este / z −norte) y el rumbo de la calle. Desbloquea el descenso del mapa. */
-  ojoEn: (x: number, z: number, rumbo?: number) => void;
+  ojoEn: (x: number, z: number, rumbo?: number, alto?: number) => void;   // alto: altura de los ojos (m); 1,7 por defecto, ~30 en vista dron
   /** Resuelve cuando el mapa llegó al punto y sus teselas (edificios, calles) están cargadas. */
   teselas: () => Promise<void>;
   /** Cede el hilo al navegador entre trozos de trabajo (requestIdleCallback con plazo), para que el vuelo no se trabe. */
@@ -147,7 +147,7 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   activa?.();
   const map = op.map;
   (window as any).__visor?.sims?.pausarMapa?.(false); // por si quedó pausado de una entrada anterior
-  const ojo = op.ojo ?? 1.7;
+  let ojo = op.ojo ?? 1.7;
   const R = op.rapido ? 0.25 : 1;
   const vistaMapa = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
   const pj = proyLocal(op.lon, op.lat);
@@ -231,15 +231,19 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   const esc: EscenaInmersion = {
     THREE, scene, camera, renderer, ui, lon: op.lon, lat: op.lat, pj, mirada,
     progreso: () => prog, alCuadro: (cb) => cbs.push(cb), sucio: () => { sucio = true; }, salir: () => salirFn(),
-    ojoEn: (x, z, r) => { ojoPos.x = x; ojoPos.z = z; if (r != null) { rumbo = r; fin.az = op.miradaFinal?.az ?? r; } ojoListo(); },
+    ojoEn: (x, z, r, alto) => { if (alto != null) ojo = alto; ojoPos.x = x; ojoPos.z = z; if (r != null) { rumbo = r; fin.az = op.miradaFinal?.az ?? r; } ojoListo(); },
     teselas: () => teselasP, ceder,
     aviso: (txt) => { if (txt == null) { aviso.style.opacity = '0'; return; } aviso.textContent = txt; aviso.style.opacity = '1'; },
-    fotorreal: (ms = 40000) => (frP ??= (async () => {
+    fotorreal: (ms = 120000) => (frP ??= (async () => {
       if (op.fotorreal === false || location.search.includes('sinfotorreal')) return null;
       // Medido 04:50 (capturas/render/google_intento): con esperarDetalle = true la vista a los ojos salió vacía (Ñuñoa) o con
       // la malla derretida de baja resolución (Providencia). Hasta que R2 lo resuelva, la malla en primera persona se activa
       // solo con globalThis.__fotorrealInmersion = true o ?inmgoogle; por defecto, el respaldo verificado (procedural/R3).
-      if (!((globalThis as any).__fotorrealInmersion === true || location.search.includes('inmgoogle'))) return null;
+      // por defecto cuando el MAPA está en modo Fotorrealista (la malla ya existe y se reutiliza su caché); fuera de ese modo, solo
+      // con globalThis.__fotorrealInmersion = true o ?inmgoogle
+      const F0 = await import('../render/fotorreal').catch(() => null);
+      const enModoFoto = !!(F0?.fotorrealActivo?.() || (window as any).__fotorreal || document.body.classList.contains('modo-foto') || /(^|[?&])base=foto/.test(location.search));
+      if (!(enModoFoto || (globalThis as any).__fotorrealInmersion === true || location.search.includes('inmgoogle'))) return null;
       const F = await import('../render/fotorreal').catch(() => null); if (!F?.fuenteFotorreal?.()) return null;
       const t0 = performance.now();
       // el bucle de dibujo del motor aún no corre en la preparación: precargarZona mueve cámaras virtuales (ojos y cenit) en el
@@ -253,7 +257,13 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
       if (!r) { avisoRespaldo(); return null; }
       // progreso REAL de la carga en el aviso mientras se espera el detalle
       const tick = setInterval(() => { try { const f = r.fr.progreso().fraccion; esc.aviso(`preparando la ciudad real · ${Math.round(100 * Math.min(1, f))} %`); } catch { /* */ } }, 200);
-      const ok = await r.fr.esperarDetalle(Math.max(1000, ms - (performance.now() - t0))).catch(() => false);
+      // esperarDetalle puede dar true con solo la raíz cargada (medido: 8 teselas, 1 visible): se exige además malla real a la vista
+      let ok = false;
+      while (!ok && performance.now() - t0 < ms) {
+        ok = await r.fr.esperarDetalle(Math.max(1000, ms - (performance.now() - t0))).catch(() => false);
+        const q = r.fr.calidad?.(), pr = r.fr.progreso?.();
+        if (ok && !(q && q.visibles >= 20 && q.gruesas === 0 && (pr?.fraccion ?? 0) >= 0.95)) { ok = false; await new Promise((res) => setTimeout(res, 500)); }
+      }
       clearInterval(tick); esc.aviso(null); pararPre();
       g().fotorreal = { ok, ms: Math.round(performance.now() - t0), progreso: r.fr.progreso?.(), calidad: r.fr.calidad?.() };
       if (!ok) { r.quitar(); avisoRespaldo(); return null; }

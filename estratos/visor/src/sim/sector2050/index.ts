@@ -254,7 +254,8 @@ function resumen(el: HTMLElement) {
     try {
       const fj = await (await fetch(dataG('sim/sector2050/web/fondos.json'))).json();
       const r = await enCola(() => valorFondos(C!.entrada, motorWorker, C!.frente!, { adapt: s.adapt, mitig: s.mitig }, fj.fondos as FondoDef[], undefined, s));
-      o.innerHTML = r.fondos.map(f => `<div><b>${esc(f.id)}</b> (p = ${f.p}, S): si gana, sombra ${f.delta_adapt >= 0 ? '+' : ''}${fmt(f.delta_adapt, 0)} y energía ${f.delta_mitig >= 0 ? '+' : ''}$${fmt(f.delta_mitig)} M/año con ${f.si_gana.acciones_fondo} acciones financiadas; <b>postular vale ${fmt(f.esperado_adapt, 0)} h·m de sombra esperadas</b></div>`).join('') + `<div style="opacity:.7">Respaldo del §8.5: cada fondo como llave determinista con monto (tope) y demora; el plan propio no depende de ningún fondo. Probabilidades sin datos (S).</div>`;
+      const o2 = el.querySelector<HTMLElement>('#s50-fondos-o') ?? o;   // el panel pudo redibujarse mientras resolvía
+      o2.innerHTML = r.fondos.map(f => `<div><b>${esc(f.id)}</b> (p = ${f.p}, S): si gana, sombra ${f.delta_adapt >= 0 ? '+' : ''}${fmt(f.delta_adapt, 0)} y energía ${f.delta_mitig >= 0 ? '+' : ''}$${fmt(f.delta_mitig)} M/año con ${f.si_gana.acciones_fondo} acciones financiadas; <b>postular vale ${fmt(f.esperado_adapt, 0)} h·m de sombra esperadas</b></div>`).join('') + `<div style="opacity:.7">Respaldo del §8.5: cada fondo como llave determinista con monto (tope) y demora; el plan propio no depende de ningún fondo. Probabilidades sin datos (S).</div>`;
     } catch (err) { o.textContent = 'error: ' + String((err as Error).message ?? err); }
   };
   $('s50-obs-b').onclick = async () => {

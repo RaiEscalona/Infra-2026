@@ -2,7 +2,7 @@
 // (empaqueta con el esbuild de visor/node_modules y ejecuta en Node; sale con código ≠ 0 si alguna falla).
 import { readFileSync } from 'node:fs';
 import { intervenidos, intervieneFoco, preparar, crearCorrida, mapElites, materializar, evaluar, genomaVacio, plano, aptitud, elegirFinalistas, COEF_PROTOTIPO, TECHOS, FACHADAS, SUELOS, type Genoma } from '../../../visor/src/sim/neteo/motor/motor';
-import { parsearRestricciones, OBJETIVOS_PROTOTIPO, violaciones, cota } from '../../../visor/src/sim/neteo/motor/restricciones';
+import { presupuestoEdificio, TEXTO_EDIFICIO, parsearRestricciones, OBJETIVOS_PROTOTIPO, violaciones, cota } from '../../../visor/src/sim/neteo/motor/restricciones';
 import { evaluarCompleto, indexarCoeficientes, creditoRed30, feRed } from '../../../visor/src/sim/neteo/motor/evaluador';
 import { cargaTechoMax, restriccionesPorDefecto, chequearNormas, registrarNormas, quitarEnHumedales } from '../../../visor/src/sim/neteo/motor/restricciones';
 import { registrarViabilidad, viabilidadDe, viabilidadYNormas } from '../../../visor/src/sim/neteo/motor/viabilidad';
@@ -281,6 +281,34 @@ for (const id of ['m1-cerro-navia', 'm2-ifc', 'stgo-centro']) {
   ok(!!vr && Math.abs(vr.m2_util / vr.m2_util_original - 1) <= 0.02 && vr.niveles.length >= 2, 'con presupuesto para volumen (120.000 UF), una finalista cambia el volumen con la superficie útil a ±2 %', vr ? `${vr.tipo}: ${vr.m2_util} vs ${vr.m2_util_original} m², altura ${vr.altura_m} m` : 'ninguna');
   const b = caso('optimizar el edificio: solo fachadas y techos, sin cambiar el volumen, presupuesto 0 UF');
   ok(!b.fin.some(f => f.nombre === 'recomendada') && (b.res.avisos ?? []).some(x => /edificio seleccionado/.test(x)), 'si no se puede cambiar el edificio, lo dice en vez de devolver árboles', (b.res.avisos ?? [])[0]);
+}
+// ---------- escena viva REAL (torre de Huérfanos, 78,5 m; volcada del navegador con volcar_escena_torre.mjs) ----------
+{
+  const dv = leer('scripts/neteo/pruebas/escena_viva_torre_huerfanos.json'); const escT = dv.base as EscenaNeteo; const R = dv.R as RestriccionesNeteo;
+  const p = preparar(escT, R); aplicarSombra(p, escT); const c = crearCorrida(p, R, C, { iter: 20000, semilla: 7, escena: escT }); c.paso(20000);
+  const res = c.resultado(); const fin = elegirFinalistas(res, 5); const rec = fin.find(f => f.nombre === 'recomendada'); const i = p.foco[0];
+  const m = rec ? materializar(escT, p, rec.e.g, rec.e.m, C) : null; const eF = m?.edificios[i];
+  const ori = new Set((eF?.fachadas ?? []).filter(f => f.z_hasta - f.z_desde >= 8.9).map(f => f.orientacion));
+  ok(!!rec && ori.size >= 2 && !!eF?.techo?.tipo, 'escena viva real (torre de Huérfanos, ≤ 1.500 UF): la recomendada cambia fachadas visibles en ≥ 2 orientaciones y el techo',
+    `${R.mutable.join(',')}, carga ${R.carga_techo_max_kg_m2}; fachadas ${[...new Set((eF?.fachadas ?? []).map(f => `${f.tipo} ${f.orientacion} ${f.z_desde}–${f.z_hasta} m`))].join('; ')}; techo ${eF?.techo?.tipo} ${eF?.techo?.fraccion}; capex ${Math.round(rec?.e.m.costo_uf ?? 0)} UF`);
+  const R2 = structuredClone(R); R2.restricciones = R2.restricciones.map(x => ('metrica' in x && x.metrica === 'costo.capex_uf' ? { ...x, valor: 500 } : x)) as any;
+  const p2 = preparar(escT, R2); const c2 = crearCorrida(p2, R2, C, { iter: 3000, semilla: 7, escena: escT }); c2.paso(3000); const r2 = c2.resultado();
+  ok((r2.avisos ?? []).some(x => /fachadas visibles en 2 orientaciones/.test(x)), 'con 500 UF no alcanza para fachadas visibles: el aviso lo explica con el costo', (r2.avisos ?? []).find(x => /fachadas visibles/.test(x)));
+}
+// ---------- torre de Huérfanos con el presupuesto por defecto del edificio (decisión del coordinador) ----------
+{
+  const dv = leer('scripts/neteo/pruebas/escena_viva_torre_huerfanos.json'); const escT = dv.base as EscenaNeteo;
+  const R = presupuestoEdificio(dv.R as RestriccionesNeteo);
+  const capex = R.restricciones.find(x => 'metrica' in x && x.metrica === 'costo.capex_uf') as any;
+  ok(R.texto_original === TEXTO_EDIFICIO && capex?.relativo_a === 'X' && (R.referencias as any).X.tipo === 'edificio', 'con foco, el presupuesto por defecto es "mismo presupuesto que renovar el edificio" y el texto lo dice', R.texto_original);
+  const Rp = parsearRestricciones(R.texto_original!.replace('10 %', '15 %'), 'optimizar', R);
+  ok((Rp.referencias as any)?.X?.fraccion === 0.15, 'el usuario lo edita en el texto ("15 % de su costo de reposición")', JSON.stringify((Rp.referencias as any)?.X));
+  const p = preparar(escT, R); aplicarSombra(p, escT); const c = crearCorrida(p, R, C, { iter: 20000, semilla: 7, escena: escT }); c.paso(20000);
+  const res = c.resultado(); const rec = elegirFinalistas(res, 5).find(f => f.nombre === 'recomendada'); const i = p.foco[0];
+  const eF = rec ? materializar(escT, p, rec.e.g, rec.e.m, C).edificios[i] : undefined;
+  const vis = new Set((eF?.fachadas ?? []).filter(f => ['brise_jardinera', 'fachada_verde'].includes(f.tipo) && f.z_hasta - f.z_desde >= 8.9).map(f => f.orientacion));
+  ok(!!rec && vis.size >= 2, 'con el presupuesto del edificio la recomendada usa brise-soleil o fachada verde (no trepadoras) en ≥ 2 orientaciones',
+    `X ${Math.round(res.refs.X['costo.capex_uf'])} UF, capex ${Math.round(rec?.e.m.costo_uf ?? 0)} UF; ${[...new Set((eF?.fachadas ?? []).map(f => `${f.tipo} ${f.orientacion} ${f.z_desde}–${f.z_hasta} m`))].join('; ')}; techo ${eF?.techo?.tipo} ${eF?.techo?.fraccion}`);
 }
 void cota; void violaciones; void plano; void evaluar;
 // ---------- M6 · Zero Extra Budget: coeficientes fusionados, carga por cubierta, viabilidad, tramitación y normas nuevas ----------

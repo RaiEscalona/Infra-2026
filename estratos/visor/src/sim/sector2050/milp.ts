@@ -672,7 +672,9 @@ export async function resolverFinal(m: Modelo, motor: Motor, fr: Frente, elegido
   for (let i = 0; i < costo.length; i++) if (i !== t) costo[i] = -1e-3 * (m.vA[i] / rA + m.vM[i] / rM);
   const r = await motor.correr({ sentido: 'min', costo, enteras: m.zIdx, filas: [...filaLex(m, fr.holgura_min), { i: fr.wz!.fa, lo: p.adapt / rA, hi: Infinity }, { i: fr.wz!.fm, lo: p.mitig / rM, hi: Infinity }], arranque: x0, ...lim(m, 'final') });
   const sf = leer(m, r);
-  return sf.x && sf.adapt + sf.mitig >= elegido.adapt + elegido.mitig - 1e-9 ? sf : elegido;
+  const k = (x: Solucion) => x.elegidas.map(e => `${e.candidato_id}@${e.tramo}`).join(',');
+  const mejor = sf.x && (sf.indicadores.total.residentes_ruido ?? 0) >= (elegido.indicadores.total.residentes_ruido ?? 0) && sf.adapt + sf.mitig >= elegido.adapt + elegido.mitig - 1e-9;
+  return mejor && k(sf) !== k(elegido) ? sf : elegido;   // solo se cambia el plan si es otro y no peor
 }
 
 /** Un solo objetivo (criterio 6): maximizar ADAPT con las metas lexicográficas. */

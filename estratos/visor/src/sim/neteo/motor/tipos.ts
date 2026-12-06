@@ -148,6 +148,8 @@ export interface RestriccionesNeteo {
   foco?: { edificios?: string[]; lonlat?: [number, number] };
   /** Con foco: true permite además intervenir el entorno (suelo, calles); por defecto solo el edificio. */
   entorno?: boolean;
+  /** Con foco: false desactiva el mínimo de fachadas visibles (2 orientaciones, ≥ 9 m de altura cubierta). */
+  fachadas_visibles?: boolean;
   carga_techo_max_kg_m2?: number;                   // tope explícito; sin cálculo estructural no puede superar el de la cubierta (133 en existente, ZEB-C)
   carga_con_calculo?: boolean;                      // "con cálculo estructural": el tope sube y las propuestas quedan como trámite (calculista)
   obra?: Obra;                                      // etapa (ZEB-C); manda sobre escena.obra

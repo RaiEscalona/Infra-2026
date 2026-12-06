@@ -293,6 +293,9 @@ function panelProtagonista() {
 /** Lee todos los módulos para la selección y dibuja columna(s) + sondaje. En zona: un pilar por comuna (máx. 12). */
 export async function sondear(sel: Seleccion, comunas?: { cut: string; feature?: any; punto?: [number, number] }[]) {
   const my = ++token;
+  // R1 (bug «siempre al mismo sitio»): la última selección vale DESDE YA, no recién cuando terminan de leerse los estratos
+  // (si la lectura fallaba o tardaba, «Mirar…» usaba la selección anterior)
+  ultimaSel = sel; renderEntrar();
   const sd = document.getElementById('sondaje')!;
   sd.classList.remove('hidden'); sd.innerHTML = '<div class="note">Leyendo estratos…</div>';
   document.getElementById('info-panel')!.classList.remove('hidden');

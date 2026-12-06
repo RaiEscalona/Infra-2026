@@ -2,6 +2,7 @@
 // con un solo motor de objetivos y restricciones (DISENO §2b). Este archivo es del agente C · visor y conecta lo que exportan
 // los demás: motor/worker.ts (A), capa3d.ts (D), inmersion.ts (E) e ifc/* (G). Si alguno aún no existe, el panel funciona con
 // las corridas precalculadas de data/neteo/ y lo dice en pantalla.
+import { presupuestoEdificio } from './motor/restricciones';
 import './estilos.css';
 import type { ModuloSim, Contexto, Seleccion, Lectura } from '../contrato';
 import { MUTABLE_POR_MODO, type DelWorker, type AlWorker, type EscenaNeteo, type ModoNeteo, type RestriccionesNeteo, type Restriccion, type PiezaPrograma } from './motor/tipos';
@@ -210,7 +211,7 @@ async function usarEscena(modo: ModoNeteo, r: { escena: EscenaNeteo; lineaBase?:
   const R = r.restriccionesPorDefecto ?? presetR(modo, ESCENAS[modo].texto);
   // Edificio → Optimizar: el motor concentra el cambio en el edificio (A); volumen solo si el usuario lo marca
   focoViva = r.foco ? { foco: r.foco, ...(r.existente !== false ? { carga_techo_max_kg_m2: 133 } : {}) } : null;
-  if (focoViva) Object.assign(R, focoViva, { mutable: ['fachadas', 'techos'] });
+  if (focoViva) { Object.assign(R, focoViva, { mutable: ['fachadas', 'techos'] }); Object.assign(R, presupuestoEdificio(R)); }   // A: presupuesto del edificio (10 % de reposición), editable en el texto
   S.R = R; S.texto = R.texto_original ?? ESCENAS[modo].texto; S.sinInterpretar = [];
   const ll = (r.escena as any)?.origen?.lonlat as [number, number] | undefined;
   const X = (R as any)?.referencias?.X?.valores?.['costo.capex_uf'];
