@@ -15,7 +15,7 @@ console.log('edificio', JSON.stringify(ed));
 for (const med of ['paneles', 'verde']) {
   await p.evaluate((med) => window.__visor.abrirBim({ medida: med }), med); await p.waitForSelector('#zeb-visor canvas', { timeout: 60000 }); await p.waitForTimeout(3000);
   await p.evaluate(() => { const d = document.querySelector('#zeb-visor [role=slider], #zeb-visor .divisor, #zeb-div'); });
-  console.log(med, '60 %:', (await p.textContent('#zeb-ficha label[for=op-fr]')).replace(/\s+/g, ' ').trim(), '|', (await p.textContent('#zeb-ficha .res li')).replace(/\s+/g, ' ').trim());
+  console.log(med, '60 %:', (await p.textContent('#zeb-ficha label[for=op-fr]')).replace(/\s+/g, ' ').trim(), '|', (await p.textContent('#zeb-ficha .kpis')).replace(/\s+/g, ' ').trim());
   await p.screenshot({ path: `capturas/sim-zeb-mapa-techo-${med}.png` });
   await p.locator('#op-fr').fill('30'); await p.locator('#op-fr').dispatchEvent('change'); await p.waitForTimeout(800);
   console.log(med, '30 %:', (await p.textContent('#zeb-ficha label[for=op-fr]')).replace(/\s+/g, ' ').trim());

@@ -8,6 +8,7 @@ import type { EdificioSel } from '../../edificio_sel';
 import { ORIENT_TXT, azimut, orientDe, ejePrincipal, grillaAlineada } from './volumetria';
 
 export type Medida = 'trepadoras' | 'paneles' | 'verde';
+export const MEDIDA_CORTO: Record<Medida, string> = { paneles: 'Paneles solares', verde: 'Plantas', trepadoras: 'Enredaderas' };
 export const MEDIDA_TXT: Record<Medida, string> = { trepadoras: 'Fachada con trepadoras', paneles: 'Paneles solares', verde: 'Plantas en la cubierta' };
 export interface Variante { medida: Medida; orient?: string; fraccion?: number }   // fraccion: parte del espacio útil libre de la cubierta (por defecto 0,6)
 export const FRACCION_DEFECTO = 0.6;
@@ -73,6 +74,32 @@ export function evaluar(d: DatosEdificio, cat: Catalogo, v: Variante): Evaluacio
         ['CO₂e de instalar', `+${fmtKg(area * tv.co2_m2.valor)} (supuesto); no se compensa con captura`]] : [['Pendiente', `${Math.round(d.pendienteTecho)}°: sobre ${tv.pendiente_max_grados}° un techo verde extensivo no se sostiene`]] });
   }
   return out;
+}
+
+export interface Kpi { k: string; v: string; nota?: string; clase?: 'neg' | 'pos' | '' }
+/** Impacto de la medida elegida: inversión, carbono neto a 30 años y el indicador propio de cada medida. Usa el conteo real del visor si existe. */
+export function kpis(d: DatosEdificio, cat: Catalogo, v: Variante, red: number[]): Kpi[] {
+  const fr = v.fraccion ?? FRACCION_DEFECTO, geo = d.geo?.medida === v.medida ? d.geo : null, sg = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmtKg(Math.abs(x))}`;
+  if (v.medida === 'paneles' && cat.fotovoltaica) {
+    const fv = cat.fotovoltaica, kwp = geo ? geo.n * 0.4 : (fr * d.areaTecho * fv.fraccion_techo_util.valor) / fv.m2_por_kwp.valor;
+    const kwh1 = kwp * fv.rendimiento.valor * fv.factor_orientacion.valor, inst = kwp * fv.co2_kwp.valor;
+    const evit = red.reduce((s, f, a) => s + kwh1 * Math.pow(1 - fv.degradacion_anual.valor, a) * f, 0), neto = inst - evit;
+    let acc = inst, anio = 0; for (let a = 0; a < red.length && !anio; a++) { acc -= kwh1 * Math.pow(1 - fv.degradacion_anual.valor, a) * red[a]; if (acc <= 0) anio = a + 1; }
+    return [{ k: 'Inversión', v: fmtCLP(kwp * fv.costo_kwp.valor), nota: 'instalado, programa Casa Solar' },
+      { k: 'Carbono a 30 años', v: sg(neto), nota: `instalar ${sg(inst)} · evita ${sg(-evit)}`, clase: neto < 0 ? 'neg' : 'pos' },
+      { k: 'Energía', v: `${Math.round(kwh1).toLocaleString('es-CL')} kWh/año`, nota: `${(Math.round(kwp * 10) / 10).toLocaleString('es-CL')} kWp` },
+      { k: 'Se netea', v: anio ? `año ${anio}` : 'después de 30 años', nota: 'el carbono de fabricarlos' }];
+  }
+  if (v.medida === 'verde' && cat.techo_verde) {
+    const tv = cat.techo_verde, area = geo ? geo.n * JARDINERA_M2 : fr * d.areaTecho * 0.8 * (JARDINERA_M2 / (2.1 * 1.8));
+    return [{ k: 'Inversión', v: fmtCLP(area * tv.costo_m2.valor), nota: 'precio estimado, sin cotización' },
+      { k: 'Carbono a 30 años', v: sg(area * tv.co2_m2.valor), nota: 'instalar; la captura de las plantas no lo compensa', clase: 'pos' },
+      { k: 'Superficie plantada', v: `${Math.round(area).toLocaleString('es-CL')} m²`, nota: geo ? `${geo.n} jardineras` : '' },
+      { k: 'Agua', v: `${Math.round((area * tv.riego_mm.valor) / 1000).toLocaleString('es-CL')} m³/año de riego`, nota: `retiene ~${Math.round(tv.retencion.valor * 100)} % de la lluvia que cae en ellas` }];
+  }
+  const a = d.caras.filter((c) => c.orient === v.orient).reduce((s, c) => s + c.ancho * c.alto, 0);
+  return [{ k: 'Inversión', v: 'Requiere datos', nota: 'sin precio chileno verificado de fachada vegetada' }, { k: 'Carbono a 30 años', v: 'Requiere datos', nota: 'falta especie, riego y soporte' },
+    { k: 'Fachada cubierta', v: `${Math.round(a).toLocaleString('es-CL')} m²`, nota: `lado ${ORIENT_TXT[v.orient ?? ''] ?? v.orient ?? ''}, sin las ventanas` }, { k: 'Efecto', v: 'menos calor en el muro', nota: 'mayor en lados al norte y poniente' }];
 }
 
 export function tarjetaHTML(e: Evaluacion, esc: (s: unknown) => string, opc: { boton?: boolean; abierta?: boolean } = {}) {

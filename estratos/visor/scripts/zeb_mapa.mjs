@@ -20,7 +20,7 @@ for (const [nom, P] of casos) {
   console.log('visor:', (await p.textContent('#zeb-visor header')).replace(/\s+/g, ' ').trim().slice(0, 160));
   console.log('ficha:', (await p.textContent('#zeb-ficha')).replace(/\s+/g, ' ').trim().slice(0, 180));
   await p.screenshot({ path: `capturas/sim-zeb-mapa-${nom}-bim.png` });
-  await p.selectOption('#op-med', 'verde'); await p.waitForTimeout(800); await p.screenshot({ path: `capturas/sim-zeb-mapa-${nom}-verde.png` });
+  await p.click('[data-med=verde]'); await p.waitForTimeout(800); await p.screenshot({ path: `capturas/sim-zeb-mapa-${nom}-verde.png` });
   await p.click('#zeb-cerrar'); await p.waitForTimeout(500);
   console.log('al cerrar: mismo edificio', (await p.evaluate(() => window.__visor.edificioSel()?.id)) === id, '· mapa quieto', cam0 === (await p.evaluate(() => window.__visor.map.getCenter().toArray().map((x) => x.toFixed(5)).join(','))));
   await p.click('#op-cerrar'); await p.waitForTimeout(300);

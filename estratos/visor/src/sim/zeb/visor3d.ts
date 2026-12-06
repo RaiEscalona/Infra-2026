@@ -5,8 +5,8 @@ import { cargarThree } from '../../inmersion/motor';
 import type { MallaIfc } from '../neteo/ifc/malla';
 import { triangulosElemento } from './malla_util';
 import { NIVELES, NIVEL_COLOR, NIVEL_TXT, cuentaElemento, fmtCLP, fmtKg, opcionElegida, type Catalogo, type Elemento, type Nivel, type Resultado } from './calculo';
-import { CSS_OP, FRACCION_DEFECTO, MEDIDA_TXT, carasDe, evaluar, orientaciones, propuesta, tarjetaHTML, type DatosEdificio, type Medida, type Variante } from './oportunidades';
-import { CONTEXTO_DEFECTO, ETAPA_TXT, exportar, planificar, type Candidato, type ContextoObra, type Etapa, type Plan, type Restricciones } from './plan';
+import { CSS_OP, FRACCION_DEFECTO, MEDIDA_CORTO, MEDIDA_TXT, kpis, carasDe, evaluar, orientaciones, propuesta, tarjetaHTML, type DatosEdificio, type Medida, type Variante } from './oportunidades';
+import { CONTEXTO_DEFECTO, ETAPA_TXT, exportar, planificar, redAnual, type Candidato, type ContextoObra, type Etapa, type Plan, type Restricciones } from './plan';
 
 type Modo = 'carbono' | 'cambios' | 'materiales';
 interface Rango { elem: Elemento | null; guid: string; malla: 0 | 1; ini: number; n: number; color: [number, number, number, number] }
@@ -55,6 +55,7 @@ const CSS = `
 #zeb-ficha .ef{margin:4px 0 0;padding:0 0 0 2px;list-style:none}#zeb-ficha .ef li{margin:2px 0}
 #zeb-ficha .ef b{color:#8b949e;font-weight:600}
 #zeb-ficha .g{display:grid;grid-template-columns:20px 1fr;gap:2px 6px;margin:4px 0}
+#zeb-ficha .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}#zeb-ficha .kpi{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:2px}#zeb-ficha .kpi b{font-size:16px}
 #zeb-ficha .si{margin:4px 0;color:#c9d1d9}
 #zeb-ficha .btn.mini{padding:3px 8px;min-height:24px;font-size:12px;margin-left:6px}
 #zeb-ficha .seg{margin:4px 0 6px}
@@ -85,14 +86,19 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   document.getElementById('zeb-visor')?.remove();
   const raiz = document.createElement('div'); raiz.id = 'zeb-visor'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', `Antes y después: ${res.nombre}`);
   raiz.innerHTML = `
-    <header>
+    <header>${opc.oportunidad ? `
+      <h2>${esc(opc.oportunidad.datos.ed ? 'Edificio seleccionado' : res.nombre)}</h2>
+      <div class="seg" role="group" aria-label="Medida">${(Object.keys(MEDIDA_CORTO) as Medida[]).map((m) => `<button data-med="${m}">${MEDIDA_CORTO[m]}</button>`).join('')}</div>
+      ${opc.etiqueta ? `<small style="color:#8b949e">${esc(opc.etiqueta)}</small>` : ''}
+      <span style="flex:1"></span><button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button>
+    </header>` : `
       <h2>${esc(res.nombre)}</h2>${opc.etiqueta ? `<span class="tag" style="background:#f0b429;color:#0d1117;padding:3px 8px;border-radius:8px;font-weight:600">${esc(opc.etiqueta)}</span>` : ''}
       <div class="seg" role="group" aria-label="Hasta dónde se permite cambiar">${NIVELES.map((n) => `<button data-n="${n}">${NIVEL_TXT[n]}</button>`).join('')}</div>
       <div class="seg" role="group" aria-label="Color de los elementos"><button data-m="carbono">Carbono</button><button data-m="cambios">Cambios</button><button data-m="materiales">Materiales IFC</button></div>
       <span style="flex:1"></span><button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button>
-    </header>
+    </header>`}
     <div id="zeb-lienzo" tabindex="0" aria-label="Modelo 3D. Flechas para girar, + y − para acercar, [ y ] para mover el divisor. La ficha lateral resume los mismos datos en texto.">
-      <span class="et" style="left:10px">Antes · proyecto original</span><span class="et" style="right:10px">Después · mismo presupuesto</span>
+      <span class="et" style="left:10px">${opc.oportunidad ? 'Antes · edificio actual' : 'Antes · proyecto original'}</span><span class="et" style="right:10px">${opc.oportunidad ? 'Después · con la medida' : 'Después · mismo presupuesto'}</span>
       <div id="zeb-div" role="slider" tabindex="0" aria-label="Divisor antes/después" aria-valuemin="0" aria-valuemax="100"><span>⇔</span></div>
       <div id="zeb-leyenda"></div><div id="zeb-info" aria-live="polite"></div>
     </div>
@@ -270,6 +276,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     for (const lado of [0, 1]) for (const m of [0, 1]) colores[lado][m].needsUpdate = true;
     raiz.querySelectorAll<HTMLButtonElement>('[data-n]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.n === nivel)));
     raiz.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === modo)));
+    if (op) raiz.querySelectorAll<HTMLButtonElement>('[data-med]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.med === op.variante.medida)));
     leyenda.innerHTML = modo === 'carbono'
       ? `<b>Carbono incorporado por m³ de elemento</b> (A1-A3)<div class="ramp" style="background:linear-gradient(90deg,${RAMPA.map((c) => `rgb(${c.map((x) => Math.round(x * 255))})`).join(',')})"></div>
          <div style="display:flex;justify-content:space-between"><small>${INT_MIN} kg/m³</small><small>escala log.</small><small>${INT_MAX}+ kg/m³</small></div><span class="sw" style="background:#6e7681;margin-left:0"></span><small>sin partida en el catálogo</small>`
@@ -286,18 +293,21 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const os = orientaciones(d.caras); if (!v.orient || !os.includes(v.orient)) v.orient = os[0];
     const ev = evaluar(d, cat, v).find((x) => x.medidas.includes(v.medida))!;
     const lado = v.medida === 'trepadoras';
+    const K = kpis(d, cat, v, redAnual(cat));
     ficha.innerHTML = `
-      ${d.ed ? `<p><small>Edificio <b>${esc(d.ed.id)}</b> · ${esc(d.ed.fuente)} · altura ${d.ed.altura_m != null ? Math.round(d.ed.altura_m) + ' m' : 'sin dato'} (${esc(d.ed.alturaFuente)}, confianza ${d.ed.confianza})</small></p>` : ''}
-      <p><small>${res.nombre === 'Modelo aproximado del mapa' ? 'Ventanas y equipos de techo <b>supuestos por regla</b> (25 % de vidrio por fachada, un piso cada 2,6 m en vivienda o 3,5 m en oficinas; equipos en ~20 % de la cubierta): paneles y plantas los evitan. ' : ''}Base de comparación: seguir usando y manteniendo el edificio desde hoy. A la izquierda el edificio actual; a la derecha la propuesta, con ${lado ? 'el lado' : 'la cubierta'} intervenido en naranjo.</small></p>
-      <label>Medida <select id="op-med">${(Object.keys(MEDIDA_TXT) as Medida[]).map((m) => `<option value="${m}" ${m === v.medida ? 'selected' : ''}>${esc(MEDIDA_TXT[m])}</option>`).join('')}</select></label>
-      ${lado ? `<label style="margin-left:8px">Lado <select id="op-lado">${os.map((o) => `<option value="${o}" ${o === v.orient ? 'selected' : ''}>${o}</option>`).join('')}</select></label>` : ''}
+      <h3 style="margin-top:0">Impacto · ${esc(MEDIDA_CORTO[v.medida])}</h3>
+      <div class="kpis">${K.map((x) => `<div class="kpi"><small>${esc(x.k)}</small><b class="${x.clase ?? ''}">${esc(x.v)}</b>${x.nota ? `<small>${esc(x.nota)}</small>` : ''}</div>`).join('')}</div>
       ${v.medida === 'paneles' || v.medida === 'verde' ? `<p><label for="op-fr">${v.medida === 'paneles' ? 'Paneles' : 'Jardineras'}: <b id="op-fr-txt">${Math.round((v.fraccion ?? FRACCION_DEFECTO) * 100)} %</b> del espacio útil libre${d.geo ? ` <small>(${d.geo.n} de ${d.geo.total})</small>` : ''}</label><br>
-        <input id="op-fr" type="range" min="0" max="100" step="5" value="${Math.round((v.fraccion ?? FRACCION_DEFECTO) * 100)}" style="width:100%" aria-label="Porcentaje del espacio útil libre de la cubierta"></p>` : ''}
-      ${tarjetaHTML(ev, esc, { abierta: true })}
-      
-      ${op!.alCargarIfc ? `<p><label class="zb">Cargar un IFC para este edificio <input id="op-ifc" type="file" accept=".ifc" style="display:none"></label></p>` : ''}`;
+        <input id="op-fr" type="range" min="0" max="100" step="5" value="${Math.round((v.fraccion ?? FRACCION_DEFECTO) * 100)}" style="width:100%" aria-label="Porcentaje del espacio útil libre de la cubierta"></p>`
+        : `<p><label>Lado <select id="op-lado">${os.map((o) => `<option value="${o}" ${o === v.orient ? 'selected' : ''}>${o}</option>`).join('')}</select></label></p>`}
+      ${tarjetaHTML(ev, esc, { abierta: false })}
+      <details class="op"><summary><b>Detalles del edificio y supuestos</b></summary>
+        ${d.ed ? `<p><small>Edificio <b>${esc(d.ed.id)}</b> · ${esc(d.ed.fuente)} · altura ${d.ed.altura_m != null ? Math.round(d.ed.altura_m) + ' m' : 'sin dato'} (${esc(d.ed.alturaFuente)}, confianza ${d.ed.confianza})</small></p>` : ''}
+        ${opc.etiqueta ? `<p><small>${esc(opc.etiqueta)}</small></p>` : ''}
+        <p><small>${res.nombre === 'Modelo aproximado del mapa' ? 'Ventanas y equipos de techo <b>supuestos por regla</b> (25 % de vidrio por fachada, un piso cada 2,6 m en vivienda o 3,5 m en oficinas; equipos en ~20 % de la cubierta): paneles y plantas los evitan. ' : ''}Base de comparación: seguir usando y manteniendo el edificio desde hoy. A la izquierda el edificio actual; a la derecha la propuesta, con ${lado ? 'el lado' : 'la cubierta'} intervenido en naranjo.</small></p>
+        ${op!.alCargarIfc ? `<p><label class="zb">Cargar un IFC para este edificio <input id="op-ifc" type="file" accept=".ifc" style="display:none"></label></p>` : ''}
+      </details>`;
     const re = () => { ponerOportunidad(); pintar(); };
-    ficha.querySelector<HTMLSelectElement>('#op-med')!.onchange = (e) => { v.medida = (e.target as HTMLSelectElement).value as Medida; re(); };
     const fr = ficha.querySelector<HTMLInputElement>('#op-fr');
     if (fr) { fr.oninput = () => { v.fraccion = +fr.value / 100; ficha.querySelector('#op-fr-txt')!.textContent = `${fr.value} %`; ponerOportunidad(); pedir(); };
       fr.onchange = () => { const y = ficha.scrollTop; renderFicha(); ficha.scrollTop = y; ficha.querySelector<HTMLInputElement>('#op-fr')?.focus(); }; }
@@ -448,6 +458,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   raiz.querySelectorAll<HTMLButtonElement>('[data-n]').forEach((b) => (b.onclick = () => { nivel = b.dataset.n as Nivel; recalcular(); }));
   raiz.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => (b.onclick = () => { modo = b.dataset.m as Modo; pintar(); }));
   raiz.querySelector<HTMLButtonElement>('#zeb-cerrar')!.onclick = () => cerrar();
+  raiz.querySelectorAll<HTMLButtonElement>('[data-med]').forEach((b) => (b.onclick = () => { if (!op) return; op.variante.medida = b.dataset.med as Medida; ponerOportunidad(); pintar(); }));
 
   function cerrar() {
     if (!vivo) return; vivo = false;
