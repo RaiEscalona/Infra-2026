@@ -17,11 +17,14 @@ import type { EscenaNeteo, P } from './motor/tipos';
 import type { Escenario } from '../contrato';
 import { instancias as instVeg, tiemposFases, type AMundo, type Instancias } from './vegetacion';
 import { instancias as instFach } from './fachadas';
+import { instancias as instInterv } from './intervenciones3d';   // MV: intervenciones de edificio del plan (estanque, BIPV, DVH…)
 import { materialEscaneo, SOL, DESFASE_ESCANEO } from './shaders';
 import { calibrarEscena, contornos, etiquetasEstimado, type Calibracion } from './calibrar';
 
 export interface Capa3d {
   id: string;
+  /** Escena de Three (depuración: ocultar grupos uno por uno). */
+  readonly escena3?: any;
   reproducir(): void;
   saltar(): void;
   ponerT(t: number): void;                 // congela la animación en t (capturas, depuración)
@@ -131,7 +134,7 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
   const construirRanura = (e: EscenaNeteo): RanuraPlan => {
     const tc = performance.now(); const am = e === escena ? aMundo : aMundoDe(e);
     const cal = calibrar(e); const ec = cal.escena;
-    const ps: Instancias[] = [instFach(THREE, ec, am, { mes: mesAct }), instVeg(THREE, ec, am, { mes: mesAct }), contornos(THREE, ec, am)];
+    const ps: Instancias[] = [instFach(THREE, ec, am, { mes: mesAct }), instVeg(THREE, ec, am, { mes: mesAct }), contornos(THREE, ec, am), instInterv(THREE, ec, am)];
     const grupo = new THREE.Group(); for (const p of ps) for (const o of p.objetos) grupo.add(o);
     grupo.visible = false; escena3.add(grupo);
     const r: RanuraPlan = { clave: clavePlan(e), partes: ps, grupo, duracion: Math.max(...ps.map((p) => p.duracion ?? 16)), ms: Math.round(performance.now() - tc), usado: performance.now(), escena: e, cal };
@@ -276,9 +279,12 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
   map.on('webglcontextrestored', alRestaurar); map.on('style.load', alRestaurar);
   const vigilante = setInterval(() => { if (!quitada && !(window as any).__visor?.mapaPausado) { try { if (map.style && !map.getLayer(id)) agregar(); } catch { /* estilo cargando */ } recalibrar(); } }, 1000);
   /** F3: si cambió lo que se ve (Fotorrealista encendido/apagado, o la malla quedó nítida) se recalibra el plan activo. */
+  let remedidas = 0, tickRemedir = 0;
   function recalibrar() {
     if (!frObj) pedirFr();
-    const k = claveAhora(); if (k === activa.cal.clave) return;
+    const k = claveAhora();
+    // FIN: con la malla "pendiente" se vuelve a medir cada 3 s (máx. 12 veces) mientras haya edificios dibujados al dato sin medir
+    if (k === activa.cal.clave) { if (!(activa.cal.remedir && frObj && remedidas < 12 && ++tickRemedir % 3 === 0)) return; remedidas++; }
     const e = activa.escena; for (const r of [...ranuras.values()]) if (r !== activa) liberarRanura(r);
     const vieja = activa; const nueva = construirRanura(e); (nueva as any).mes = mesAct;
     activar(nueva, mesAct); escena3.remove(vieja.grupo); for (const p of vieja.partes) p.liberar?.();
@@ -384,6 +390,7 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       if (o.animar === false) map.jumpTo(dest); else map.easeTo({ ...dest, duration: 1600, essential: true });
     },
     calibracion: () => activa.cal.informe,
+    get escena3() { return escena3; },   // FIN: depuración (ocultar grupos uno por uno)
     estado: () => ({ t, mostrar, reproduciendo, enMapa: (() => { try { return !!map.getLayer(id); } catch { return false; } })(), realce: realceActivo }),
     stats: () => ({
       llamadas: renderer?.info.render.calls ?? 0, triangulos: renderer?.info.render.triangles ?? 0,

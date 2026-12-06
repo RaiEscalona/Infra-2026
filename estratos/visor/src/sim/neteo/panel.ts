@@ -207,7 +207,34 @@ function cifrasDe(f: FinVista, objs: Objetivo[]): string[] {
 /** Etiquetas cortas para las tarjetas (QA6 B14); la ficha usa el nombre largo. */
 const CORTO: Record<string, string> = { 'acceso.personas': 'Personas con ruta', 'calor.utci_vereda_c': 'Calor vereda (UTCI)', 'calor.dlst_c': 'Temp. superficie (LST)',
   'calor.dt_c': 'Temp. superficie (LST)', 'carbono.neto_30a_t': 'Carbono 30 años', 'calor.sombra_vereda_frac': 'Vereda en sombra', 'agua.riego_verano_m3': 'Riego verano' };
+/** FIN · cifras de la tarjeta con plan del edificio (Edificio → Optimizar): las de la estrategia del plan de MV, nunca métricas de
+ *  calle (calor de vereda, personas con ruta) que no aplican a un edificio, y nunca una cifra en 0. Orden según la estrategia. */
+function cifrasPlan(p: any): string {
+  const t = p?.totales ?? {}; const items: any[] = p?.items ?? [];
+  const n = (x: number, d = 0) => x.toLocaleString('es-CL', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+  const kwh = (t.kwh_e ?? 0) + (t.kwh_t ?? 0); const dT = Math.max(0, ...items.map((x) => Number(x.dT_c) || 0));
+  const c: Record<string, [string, string, string] | null> = {
+    carbono: Math.abs(t.co2_30a_t ?? 0) >= 0.05 ? [`${t.co2_30a_t <= 0 ? '−' : '+'}${n(Math.abs(t.co2_30a_t), Math.abs(t.co2_30a_t) < 10 ? 1 : 0)}`, 'Carbono 30 años · t CO₂e', 'Emisiones evitadas en 30 años, incluido el carbono de la obra'] : null,
+    energia: kwh >= 50 ? [n(Math.round(kwh / 10) * 10), 'Energía · kWh/año', 'Electricidad generada o ahorrada más calor ahorrado, por año'] : null,
+    agua: (t.agua_m3 ?? 0) >= 1 ? [n(t.agua_m3), 'Agua · m³/año', 'Agua de red ahorrada o lluvia retenida por año'] : null,
+    temp: dT >= 0.5 ? [`−${n(dT, 0)}`, 'Superficie más fresca · °C', 'Baja de temperatura de la fachada o del techo intervenido en verano'] : null,
+    verde: (t.verde_m2 ?? 0) >= 1 ? [n(t.verde_m2), 'Verde nuevo · m²', 'Superficie vegetal nueva en techo, fachada o vereda'] : null,
+  };
+  const orden: Record<string, string[]> = { energia: ['energia', 'carbono', 'temp', 'agua', 'verde'], envolvente: ['energia', 'temp', 'carbono', 'agua', 'verde'],
+    clima_verde: ['temp', 'verde', 'carbono', 'agua', 'energia'], agua_calle: ['agua', 'verde', 'temp', 'carbono', 'energia'], bajo_costo: ['energia', 'carbono', 'temp', 'agua', 'verde'] };
+  return (orden[p?.estrategia] ?? orden.energia).map((k) => c[k]).filter((x): x is [string, string, string] => !!x).slice(0, 3)
+    .map(([v, l, tt]) => `<div title="${esc(tt)}"><b>${v}</b><small>${esc(l)}</small></div>`).join('');
+}
 function tarjetaHTML(f: FinVista, i: number, s: EstadoNeteo): string {
+  const plan: any = (f as any).plan;
+  if (plan?.items?.length) {
+    const capexP = f.ev?.metricas?.['costo.capex_uf']?.propuesta.central ?? f.sus['costo.capex_uf'] ?? plan.totales?.costo_uf;
+    return `<button class="ne-card ${i === s.elegida ? 'on' : ''}" data-elegir="${i}" aria-pressed="${i === s.elegida}">
+    <div class="ne-card-h"><span>${LETRA[i]} · ${esc(plan.nombre ?? f.etiqueta)}</span>${capexP != null ? `<span class="ne-capex">${fmtUF(capexP)} UF</span>` : ''}</div>
+    ${plan.lema ? `<div class="ne-card-lema">${esc(plan.lema)}</div>` : ''}
+    <div class="ne-cifras">${cifrasPlan(plan)}</div>
+    <div class="ne-card-p">${f.cumple ? '<span class="ok">✓ Cumple el encargo</span>' : '<span class="no">✕ No cumple</span>'}<span class="ne-dim">${plan.items.length} intervenciones</span><span class="ne-ver">Ficha ›</span></div></button>`;
+  }
   const ids = cifrasDe(f, s.R.objetivos);
   // R3: las mismas cifras que la ficha (evaluador completo); si no hay, se rotula "estimación rápida"
   const evm = f.ev?.metricas ?? {};
@@ -224,7 +251,7 @@ function tarjetaHTML(f: FinVista, i: number, s: EstadoNeteo): string {
   const rapida = ids.some((id) => !evm[id]);
   const capex = evm['costo.capex_uf']?.propuesta.central ?? f.sus['costo.capex_uf'];
   return `<button class="ne-card ${i === s.elegida ? 'on' : ''}" data-elegir="${i}" aria-pressed="${i === s.elegida}">
-    <div class="ne-card-h"><span class="mono">${LETRA[i]} · ${esc(f.etiqueta.toUpperCase())}</span>${capex != null ? `<span class="mono ne-capex">${fmtUF(capex)} UF</span>` : ''}</div>
+    <div class="ne-card-h"><span>${LETRA[i]} · ${esc(f.etiqueta.replace(/_/g, ' ').replace(/^./, (c: string) => c.toUpperCase()))}</span>${capex != null ? `<span class="ne-capex">${fmtUF(capex)} UF</span>` : ''}</div>
     <div class="ne-cifras">${cif}</div>
     <div class="ne-card-p">${f.cumple ? '<span class="ok">✓ Cumple el encargo</span>' : '<span class="no">✕ No cumple</span>'}${rapida ? '<span class="ne-rapida" title="Cifras del sustituto rápido; la ficha trae el evaluador completo">· cifra rápida: abre la ficha para la final</span>' : ''}<span class="ne-ver">Ficha ›</span></div></button>`;
 }
@@ -377,6 +404,13 @@ function enlazar(root: HTMLElement, s: EstadoNeteo, a: Acciones) {
   if (ta) {
     ta.onchange = () => a.interpretar(ta.value);
     ta.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); s.texto = ta.value; a.interpretar(ta.value); a.netear(); } };
+    // ISS2 (#3): el blur del encargo dispara «change» → interpretar → repinta el panel en el mousedown, y el click se perdía
+    // (mousedown y mouseup en nodos distintos). El botón no le quita el foco y, al clic, hace lo mismo que Ctrl+Enter.
+    const nb = root.querySelector<HTMLButtonElement>('.ne-netear');
+    if (nb) {
+      nb.onmousedown = (e) => e.preventDefault();
+      nb.onclick = () => { if (ta.value !== s.texto) { s.texto = ta.value; a.interpretar(ta.value); } a.netear(); };
+    }
   }
   $$('[data-ran]').forEach((b) => (b.onclick = () => {
     const r = b.dataset.ran as Ranura; const m = new Set(s.R.mutable); m.has(r) ? m.delete(r) : m.add(r); s.R.mutable = RANURAS.filter((x) => m.has(x)); a.cambio();

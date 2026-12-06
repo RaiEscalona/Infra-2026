@@ -9,7 +9,7 @@
 // hoja con el color de follaje de la especie y la flor con su color de floración del mes (o la vuelve hoja fuera de temporada).
 // Coordenadas: x este, y arriba, z −norte.
 import { especie, silueta, rng, type Especie, type Silueta } from '../sim/neteo/vegetacion';
-import { SOL } from '../sim/neteo/shaders';
+import { SOL, GLSL_DIV } from '../sim/neteo/shaders';
 
 export interface ArbolEntrada { x: number; y: number; z: number; especie: string; altura: number; copa: number; semilla?: number }
 export interface ArbolesRealistas {
@@ -254,7 +254,9 @@ function materialTarjetas(THREE: any, U: any) {
       ${GLSL_COMUN}
       varying vec2 vUv; varying vec3 vTinte; varying vec4 vFlor; varying vec3 vN; varying float vAO; varying float vCelda; varying vec3 vVista;
       #include <fog_pars_fragment>
+      ${GLSL_DIV}
       void main() {
+        if (ladoAntes()) discard;   // ISS2 (#5): en Comparar los árboles nuevos no se ven del lado «Antes»
         vec4 t = texture2D(uAtlas, celdaUV(vCelda, vUv));
         float a = clamp((t.a - 0.4) / max(fwidth(t.a), 1e-4) + 0.5, 0.0, 1.0);
         if (a < 0.02) discard;
@@ -294,7 +296,9 @@ function materialSiluetas(THREE: any) {
       ${GLSL_COMUN}
       varying vec2 vUv; varying vec3 vTinte; varying vec4 vFlor; varying float vCerca; varying float vCelda; varying float vY;
       #include <fog_pars_fragment>
+      ${GLSL_DIV}
       void main() {
+        if (ladoAntes()) discard;   // ISS2 (#5): en Comparar los árboles nuevos no se ven del lado «Antes»
         vec4 t = texture2D(uAtlas, celdaUV(vCelda, vUv));
         float a = clamp((t.a - 0.45) / max(fwidth(t.a), 1e-4) + 0.5, 0.0, 1.0);
         if (a < 0.02) discard;
@@ -322,7 +326,8 @@ function materialSombra(THREE: any) {
     fragmentShader: /* glsl */ `
       varying vec2 vUv;
       #include <fog_pars_fragment>
-      void main() { float r = length(vUv - 0.5) * 2.0; float a = (1.0 - smoothstep(0.15, 1.0, r)) * 0.5;
+      ${GLSL_DIV}
+      void main() { if (ladoAntes()) discard; float r = length(vUv - 0.5) * 2.0; float a = (1.0 - smoothstep(0.15, 1.0, r)) * 0.5;
         gl_FragColor = vec4(0.02, 0.03, 0.015, a);
         #include <fog_fragment>
       }`,
@@ -351,12 +356,14 @@ function colorMes(THREE: any, e: Especie, mes: number) {
   return c;
 }
 
-export function arbolesRealistas(THREE: any, arboles: ArbolEntrada[], opc: { mes?: number } = {}): ArbolesRealistas {
+/** `div`: uniformes del divisor Antes|Después (uDiv, uAncho) de la capa NETEO; sin ellos el corte queda apagado (uDiv = -1). */
+export function arbolesRealistas(THREE: any, arboles: ArbolEntrada[], opc: { mes?: number; div?: { uDiv: { value: number }; uAncho: { value: number } } } = {}): ArbolesRealistas {
   const atlas = atlasArboles(THREE);
   const U: Record<string, { value: any }> = {
     uAtlas: { value: atlas.tex }, uTiempo: { value: 0 }, uLod: { value: 110 }, uMostrar: { value: 1 },
     uSol: { value: new THREE.Vector3(SOL[0], SOL[1], SOL[2]) }, uLuzSol: { value: new THREE.Color(1.0, 0.93, 0.8).multiplyScalar(1.25) },
     uLuzCielo: { value: new THREE.Color(0.55, 0.65, 0.8) }, uLuzSuelo: { value: new THREE.Color(0.28, 0.27, 0.2) },
+    uDiv: opc.div?.uDiv ?? { value: -1 }, uAncho: opc.div?.uAncho ?? { value: 1 },
   };
   const info = arboles.map((a, i) => { const e = especie(a.especie, 'arbol'); const s = silueta(e); return { a, e, s, f: forma(s, a.altura, a.copa), R: rng((a.semilla ?? i * 7919 + 13) >>> 0) }; });
   const N = info.length; const nCards = info.reduce((s, x) => s + x.f.n, 0);
@@ -417,7 +424,7 @@ export function arbolesRealistas(THREE: any, arboles: ArbolEntrada[], opc: { mes
   const sS = new Float32Array(N * 4);
   info.forEach(({ a, f }, i) => { const d = f.cy * 0.35; sS[i * 4] = a.x - SOL[0] * d; sS[i * 4 + 1] = a.y; sS[i * 4 + 2] = a.z - SOL[2] * d; sS[i * 4 + 3] = f.rx * 2.3; });
   gS.setAttribute('aS', new THREE.InstancedBufferAttribute(sS, 4)); gS.instanceCount = N;
-  const mS = materialSombra(THREE); mS.uniforms.uMostrar = U.uMostrar;
+  const mS = materialSombra(THREE); mS.uniforms.uMostrar = U.uMostrar; mS.uniforms.uDiv = U.uDiv; mS.uniforms.uAncho = U.uAncho;
   const sombras = new THREE.Mesh(gS, mS); sombras.frustumCulled = false; sombras.renderOrder = 1; sombras.name = 'r2-arboles-sombras';
 
   // tiempo para el viento si nadie lo maneja

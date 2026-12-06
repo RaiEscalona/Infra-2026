@@ -72,12 +72,12 @@ export async function montarSelector(el: HTMLElement, data: Data) {
   const lista = await edificios(data);
   el.innerHTML = `
     <p style="margin:0 0 8px"><b>Edificios nuevos (proyecto).</b> Mismo proyecto, mismo presupuesto, menos carbono: abre el BIM de un proyecto y compáralo antes y después, con las alertas normativas de su ubicación. Para edificios existentes usa el clic derecho en el mapa.</p>
-    <div class="zeb-lista">${lista.map((e) => `<button class="zeb-abrir" data-id="${e.id}" style="display:block;width:100%;text-align:left;margin:4px 0;padding:10px 12px;background:#15121f;color:#ece9f5;border:1px solid #2a2540;border-radius:10px;cursor:pointer;font:inherit">
+    <div class="zeb-lista">${lista.map((e) => `<button class="zeb-abrir" data-id="${e.id}" style="display:block;width:100%;text-align:left;margin:4px 0;padding:10px 12px;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:10px;cursor:pointer;font:inherit">
       <b>${e.nombre}</b><br><small>${e.elementos} elementos${e.ubicacion ? ' · ' + e.ubicacion : ''}${e.licencia ? ' · ' + e.licencia.replace(/\s*\(uso como gu[ií]a, citar\)/i, '') : ''}</small></button>`).join('') || '<small>No hay edificios procesados (scripts/zeb/procesar.py).</small>'}</div>
-    <label style="display:block;margin-top:10px">Comuna del proyecto (si el IFC no trae coordenadas):<br><input list="zeb-comunas" class="zeb-comuna" placeholder="p. ej. Ñuñoa" style="background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:5px;width:260px"></label>
+    <label style="display:block;margin-top:10px">Comuna del proyecto (si el IFC no trae coordenadas):<br><input list="zeb-comunas" class="zeb-comuna" placeholder="p. ej. Ñuñoa" style="background:#fff;color:#202124;border:1px solid #80868b;border-radius:8px;padding:6px 8px;width:260px"></label>
     <datalist id="zeb-comunas"></datalist>
     <label style="display:block;margin-top:8px">Subir el IFC del proyecto (se calcula en el navegador):<br><input type="file" accept=".ifc" class="zeb-archivo"></label>
-    <p class="zeb-estado" role="status" aria-live="polite" style="min-height:1.4em;color:#8b949e"></p>`;
+    <p class="zeb-estado" role="status" aria-live="polite" style="min-height:1.4em;color:#5f6368"></p>`;
   const estado = el.querySelector<HTMLElement>('.zeb-estado')!;
   const aviso = (t: string) => (estado.textContent = t);
   const fallo = (e: unknown) => { console.error('[zeb]', e); aviso(`No se pudo abrir: ${(e as any)?.message ?? e}`); };
@@ -135,7 +135,7 @@ async function abrirEnBimInterno(data: Data, ed: EdificioSel, variante: Variante
   const reabrir = (nv: Variante) => abrirEnBim(data, ed, nv, map, aviso, alCerrar).catch((e) => aviso(`No se pudo abrir el visor: ${e?.message ?? e}`));
   // cargar un IFC para este edificio: se guarda en este navegador con el ID del edificio y se reabre el mismo visor sobre él
   const alCargarIfc = async (f: File) => {
-    try { aviso(`Guardando ${f.name} para el edificio ${ed.id}…`); await guardarIfcLocal(ed.id, f); }
+    try { aviso(`Guardando ${f.name} para este edificio…`); await guardarIfcLocal(ed.id, f); }
     catch (e: any) { aviso(`No se pudo guardar en el navegador (${e?.message ?? e}); se abre solo en esta sesión`); }
     reabrir(v);
   };
@@ -155,7 +155,7 @@ async function abrirEnBimInterno(data: Data, ed: EdificioSel, variante: Variante
     const [res, buf] = await Promise.all([fetch(data(vin.e.resultado)).then((r) => r.json() as Promise<Resultado>), fetch(data(vin.e.ifc)).then((r) => r.arrayBuffer())]);
     const malla = await mallaIfc(buf, vin.e.id + '.ifc'); res.origen_calculo = 'python'; aviso('');
     conTecho(malla, 'caras superiores de la cubierta del IFC');
-    const etiqueta = `IFC vinculado al edificio ${ed.id}${vin.v.tipo === 'bloque_tipo' ? ' (bloque tipo, correspondencia declarada)' : ''}`;
+    const etiqueta = `IFC vinculado a este edificio${vin.v.tipo === 'bloque_tipo' ? ' (bloque tipo, correspondencia declarada)' : ''}`;
     return abrirVisor(malla, res, cat, { etiqueta, alCerrar, ...(variante ? { oportunidad: { variante: v, datos, alCargarIfc } } : {}) });
   }
   aviso('Armando el modelo aproximado del mapa…');
@@ -171,8 +171,8 @@ export async function abrirOportunidades(data: Data, ed: EdificioSel, map: MLMap
   datos.caras = carasDe(lados.map((l) => ({ guid: l.guid, normal: [Math.sin((l.azimut * Math.PI) / 180), 0, -Math.cos((l.azimut * Math.PI) / 180)], ancho: l.largo, alto: l.alto })));
   const os = orientaciones(datos.caras); const v: Variante = { medida: 'trepadoras', orient: os[0] };
   if (!document.getElementById('zeb-op-css')) { const s = document.createElement('style'); s.id = 'zeb-op-css'; s.textContent = CSS_OP +
-    `#zeb-op{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:1900;background:#0d1117;color:#e6edf3;font:13px/1.45 system-ui,sans-serif;overflow:auto;padding:12px 14px;border-left:1px solid #30363d;box-shadow:-8px 0 24px #0008}
-     #zeb-op h2{font-size:15px;margin:0 0 4px}#zeb-op small{color:#8b949e}#zeb-op select{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:4px}`; document.head.appendChild(s); }
+    `#zeb-op{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:1900;background:#fff;color:#202124;font:14px/1.45 Inter,system-ui,sans-serif;overflow:auto;padding:16px;border-left:1px solid #e8eaed;box-shadow:0 2px 8px rgba(60,64,67,.3)}
+     #zeb-op h2{font-size:15px;margin:0 0 4px}#zeb-op small{color:#5f6368}#zeb-op select{background:#fff;color:#202124;border:1px solid #80868b;border-radius:8px;padding:4px}`; document.head.appendChild(s); }
   if (!document.getElementById('zeb-tema-op')) { const s = document.createElement('style'); s.id = 'zeb-tema-op'; s.textContent = TEMA; document.head.appendChild(s); }
   document.getElementById('zeb-op')?.remove();
   const el = document.createElement('aside'); el.id = 'zeb-op'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Probar oportunidades'); document.body.appendChild(el);
@@ -182,9 +182,9 @@ export async function abrirOportunidades(data: Data, ed: EdificioSel, map: MLMap
   document.addEventListener('keydown', tecla);
   const pintar = () => {
     el.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px"><h2>Probar oportunidades</h2><button class="zb" id="op-cerrar" aria-label="Cerrar oportunidades">Cerrar ✕</button></div>
-      <p><small>Edificio <b>${escH(ed.id)}</b>${ed.idEstable ? '' : ' (ID derivado de la huella: la fuente no entrega uno estable)'} · ${escH(ed.fuente)}<br>
+      <p><small>Fuente: ${escH(String(ed.fuente).replace(/_buildings$/, '').replace(/_/g, ' ').replace(/^./, (c: string) => c.toUpperCase()))}<br>
         ${Math.round(ed.area_m2).toLocaleString('es-CL')} m² de planta · altura ${ed.altura_m != null ? Math.round(ed.altura_m) + ' m' : 'sin dato'} (${escH(ed.alturaFuente)}, confianza ${ed.confianza})
-        ${ed.contiene ? '' : `<br><b style="color:#f0b429">Edificio más cercano al clic (a ${ed.distancia_m} m): confirma en el mapa que es el que quieres evaluar.</b>`}</small></p>
+        ${ed.contiene ? '' : `<br><b style="color:#b06000">Edificio más cercano al clic (a ${ed.distancia_m} m): confirma en el mapa que es el que quieres evaluar.</b>`}</small></p>
       <p><small>Evaluación preliminar desde la geometría y los datos públicos. Base de comparación: seguir usando y manteniendo el edificio desde hoy.</small></p>
       <label>Lado a estudiar <select id="op-lado">${os.map((o) => `<option value="${o}" ${o === v.orient ? 'selected' : ''}>${o} · ${Math.round(datos.caras.filter((c) => c.orient === o).reduce((s, c) => s + c.ancho * c.alto, 0))} m²</option>`).join('')}</select></label>
       ${evaluar(datos, cat, v).map((e) => tarjetaHTML(e, escH, { boton: true })).join('')}

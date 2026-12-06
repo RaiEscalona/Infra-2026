@@ -164,7 +164,7 @@ function bienvenida() {
 }
 /** Muestra la bienvenida cuando no hay lugar elegido y nadie la cerró. */
 function syncBienv() {
-  const on = document.body.classList.contains('modo-neteo') && paso === '' && !bienvCerrada;
+  const on = document.body.classList.contains('modo-neteo') && paso === '' && !bienvCerrada && !sel;   // UI3: con un lugar elegido nunca se ve la bienvenida
   document.body.classList.toggle('ds-bienv', on);
   if (on) $('info-panel').classList.remove('hidden');
 }
@@ -176,8 +176,12 @@ function cerrarBienvenida() {
 export function abrirBienvenida() { bienvCerrada = false; syncBienv(); }
 
 // ---------------------------------------------------------------- Esc (QA6 C3): cierra lo que esté encima, de a uno
+let escDeCapa = false;
+// se mira antes que nadie (captura en window): si al apretar Esc había una capa encima, ese Esc es de la capa
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') escDeCapa = !!(document.getElementById('zeb-visor') || document.getElementById('zeb-op') || document.querySelector('dialog[open]')); }, true);
 function teclaEsc(e: KeyboardEvent) {
   if (e.key !== 'Escape' || document.body.classList.contains('inmersion') || !document.body.classList.contains('modo-neteo')) return;
+  if (escDeCapa) { escDeCapa = false; return; }   // UI3: Esc cierra solo la capa de arriba (BIM 3D, paleta), no también el panel
   const ej = $('nt-ej-m');
   if (ej.classList.contains('on')) { ej.classList.remove('on'); $('nt-ej-b').setAttribute('aria-expanded', 'false'); $('nt-ej-b').focus(); return; }
   if ($('nt-foto-m').classList.contains('on')) { $('nt-foto-m').classList.remove('on'); $('nt-foto').focus(); return; }
@@ -237,6 +241,7 @@ function modoExplorar(on: boolean) {
   syncBienv(); dsRender();
   if (on) $('info-panel').classList.remove('hidden');
   else $('info-panel').classList.toggle('hidden', !paso);
+  $('info-panel').scrollTop = 0;   // UI3: al cambiar de espacio el panel parte arriba, con su encabezado
   map?.resize?.();
 }
 export function herramienta(t: string, forzar = false) {
@@ -286,7 +291,7 @@ function menu() {
   $('nt-menu').querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => (b.onclick = () => accion(b.dataset.m as Modo)));
   $('nt-menu').querySelector<HTMLButtonElement>('[data-plan]')!.onclick = planMunicipal;
   // BIM 06-12: «Abrir en BIM 3D» y «Oportunidades» viven en este mismo menú (antes el clic derecho abría otro menú que quedaba tapado)
-  $('nt-menu').querySelectorAll<HTMLButtonElement>('[data-bim]').forEach((b) => (b.onclick = () => { $('nt-menu').classList.remove('on'); b.dataset.bim === 'ver' ? V()?.abrirBim?.(null) : V()?.probarOportunidades?.(); }));
+  $('nt-menu').querySelectorAll<HTMLButtonElement>('[data-bim]').forEach((b) => (b.onclick = () => { b.dataset.bim === 'ver' ? V()?.abrirBim?.(null) : V()?.probarOportunidades?.(); }));
   posicionarMenu();
 }
 /** DS (regla 6 de Grass): el menú vive en el panel de selección, ya no flota junto a la selección. */
@@ -532,7 +537,7 @@ function renderCabecera() {
   const sub = ifcN ? `${ifcN}${edIfc ? ` · ${Math.round(edIfc.altura_m)} m de alto${edIfc.pisos ? ` · ${edIfc.pisos} piso${edIfc.pisos === 1 ? '' : 's'}` : ''}` : ''}` : subSel;
   const kicker = paso === 'plan' ? 'Plan municipal' : modo ? ({ reestructurar: 'Reestructurar', optimizar: 'Optimizar edificio', armar: 'Armar' } as Record<Modo, string>)[modo] : 'Tu selección';
   const html = `<div class="nl-t"><div><span class="k">${kicker}</span><b title="${t}">${t}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>
-      <div class="nl-iconos">${paso !== 'plan' && modo ? '<button class="nl-ico" id="nl-ir" title="Centrar la cámara en la selección" aria-label="Centrar la cámara en la selección">◎</button>' : ''}<button class="nl-ico" id="nl-x" title="Cerrar el panel (Esc)" aria-label="Cerrar el panel">✕</button></div></div>
+      <div class="nl-iconos">${paso !== 'plan' && modo ? '<button class="nl-ico" id="nl-ir" title="Centrar la cámara en la selección" aria-label="Centrar la cámara en la selección"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>' : ''}<button class="nl-ico" id="nl-x" title="Cerrar el panel (Esc)" aria-label="Cerrar el panel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
     ${modo && paso !== 'plan' ? `<div class="nl-modo"><button class="nx-link" id="nl-q" title="Reestructurar, Optimizar o Armar">Cambiar de modo</button></div>` : ''}
     <nav class="nl-steps" aria-label="Pasos" ${paso === 'plan' ? 'hidden' : ''}>${PASOS.map(([p, nn], i) => `<button data-p="${p}" class="${p === paso ? 'on' : i < idx ? 'hecho' : ''}" ${p === paso ? 'aria-current="step"' : ''} ${habilitado(p) ? '' : `aria-disabled="true" aria-describedby="nl-por-${p}" title="${porQue(p)}"`}><i>${i < idx && habilitado(p) ? '✓' : i + 1}</i><span>${nn}</span></button>`).join('')}</nav>
     ${paso === 'plan' ? '' : `<div hidden>${PASOS.filter(([p]) => !habilitado(p)).map(([p]) => `<span id="nl-por-${p}">${porQue(p)}</span>`).join('')}</div><div class="nl-por" id="nl-por" role="status" aria-live="polite" hidden></div>`}
@@ -578,13 +583,23 @@ const EJES: Eje[] = [
   { id: 'poblacion', n: 'Población y vulnerabilidad', color: '#f472b6', re: /manzanas_censo|comunas_pobreza_multi|establecimientos_salud/i },
 ];
 const capasDe = (eje: Eje) => [...(V()?.states?.values?.() ?? [])].filter((s: any) => eje.re.test(s.def.id) && s.def.cat !== 'cielo').slice(0, 3);
-const corto = (t: string) => t.replace(/\s*\(.*?\)\s*/g, ' ').replace(/ — .*/, '').replace(/^(PRMS|PRC RM)\s*/, '').trim().slice(0, 30);
+/** UI3: nombre de capa corto y legible, sin cortarlo a la mitad ni dejarlo en MAYÚSCULAS. */
+const corto = (t: string) => { const x = t.replace(/\s*\(.*?\)\s*/g, ' ').replace(/ — .*/, '').replace(/^(PRMS|PRC RM)\s*/, '').replace(/\s{2,}/g, ' ').trim();
+  return x === x.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{4}/.test(x) ? x.charAt(0) + x.slice(1).toLowerCase() : x; };
 function chips(eje: Eje, extra = '') {
   const html = capasDe(eje).map((s: any) => `<button class="nz-chip ${s.visible ? 'on' : ''}" data-capa="${esc(s.def.key)}" title="${esc([s.def.nombre, s.def.fuente].filter(Boolean).join(' · '))}">${esc(corto(s.def.nombre))}</button>`).join('');
-  return html || extra ? `<div class="nz-chips">${html}${extra}</div>` : '';
+  const n = capasDe(eje).length + (extra ? 1 : 0);
+  return html || extra ? `<details class="nz-capas"><summary>Ver en el mapa <span data-ui="insignia">${n}</span></summary><div class="nz-chips">${html}${extra}</div></details>` : '';
 }
+/** UI3: un eje con cifras muestra sus cifras y sus capas plegadas; sin cifras, va al bloque «Otras capas». */
 function eje(e: Eje, cifras: string, extra = '') {
-  return `<section class="nz-eje"><div class="nz-eje-h"><i style="background:${e.color}"></i>${e.n}</div>${cifras ? `<div class="nz-cifras">${cifras}</div>` : ''}${chips(e, extra)}</section>`;
+  if (!cifras) return '';
+  return `<section class="nz-eje"><div class="nz-eje-h">${e.n}</div><div class="nz-cifras">${cifras}</div>${chips(e, extra)}</section>`;
+}
+function otrosEjes(es: Eje[], extra: (e: Eje) => string = () => '') {
+  const html = es.map((e) => { const h = capasDe(e).map((s: any) => `<button class="nz-chip ${s.visible ? 'on' : ''}" data-capa="${esc(s.def.key)}" title="${esc([s.def.nombre, s.def.fuente].filter(Boolean).join(' · '))}">${esc(corto(s.def.nombre))}</button>`).join('') + extra(e);
+    return h ? `<span class="nz-sub">${e.n}</span><div class="nz-chips">${h}</div>` : ''; }).join('');
+  return html ? `<details class="nz-capas nz-otros"><summary>Otras capas en el mapa</summary>${html}</details>` : '';
 }
 let sidewalkOn = false;
 function renderDiagnostico() {
@@ -599,17 +614,16 @@ function renderDiagnostico() {
     eje(E.poblacion, cifra(nf(num(p.n_per)), '', 'personas', p.n_per) + cifra(nf(num(p.n_dificultad_mover)), '', 'con dificultad para moverse', p.n_dificultad_mover)),
     eje(E.acceso, (malas != null ? cifra(`${malas}/${totalMz}`, '', 'manzanas con vereda mala (2011)', v11) : '') + cifra(nf(num(vr.area_m2)), 'm²', 'de vereda', vr.area_m2), sw),
     eje(E.agua, cifra(nf(num(vd.impermeable_pct), 1), '%', 'suelo impermeable', vd.impermeable_pct)),
-    eje(E.transporte, ''), eje(E.normativa, ''), eje(E.riesgos, ''),
-  ].join('') : `<div class="nz-nota" style="margin-bottom:12px">Las cifras de la torre son de tu selección. Toca un eje para ver su capa en el mapa.</div>`
-    + EJES.map((e) => eje(e, '', e.id === 'acceso' ? sw : '')).join('');
+    otrosEjes([E.agua, E.transporte, E.normativa, E.riesgos].filter((e) => e.id !== 'agua' || !num(vd.impermeable_pct))),
+  ].join('') : otrosEjes(EJES, (e) => (e.id === 'acceso' ? sw : ''));
   const fuentes = lb ? [c.lst_verano_c, vd.copa_pct, p.n_per, v11, vr.area_m2].filter(Boolean).map((x: any) => `<li>${CONF[x.confianza] ?? ''} Fuente: ${esc(sinJerga(fuenteHumana(x.fuente)))}${x.nota ? ` — ${esc(x.nota)}` : ''}</li>`).join('') : '';
   const ICO: Record<string, string> = { ok: '●', estimado: '○', falta: '✕' };
   const cob = cobertura.length ? `<details class="nx-det nz-cob"><summary>Cobertura de datos · ${cobertura.filter((c) => c.estado === 'ok').length} medidos, ${cobertura.filter((c) => c.estado === 'estimado').length} estimados, ${cobertura.filter((c) => c.estado === 'falta').length} faltan</summary><ul class="nx-det-c nz-lista">${cobertura.map((c) => `<li class="${esc(c.estado)}">${ICO[c.estado] ?? ''} ${esc(supuestoHumano(`${c.dato}: ${c.detalle}`) ?? `${c.dato.charAt(0).toUpperCase()}${c.dato.slice(1)}: ${sinJerga(c.detalle)}`)}</li>`).join('')}</ul></details>` : '';
   const ej = lb && aviso ? `<div class="nz-nota" style="margin-bottom:10px">Línea base de la escena de ejemplo (${esc(modo ? MODOS[modo].ej : '')}).</div>` : '';
   const s2050 = sel?.zona ? `<div class="nz-chips" style="margin:0 0 12px"><button class="nz-chip ${diag2050 ? 'on' : ''}" data-s2050="1" title="Escena base sector 2050: objetos con ID estable, tipo, fuente y confianza (clic en un objeto para su ficha)">Objetos (diagnóstico)</button></div>` : '';
   const cargandoLB = !lb && !!vivaDiag && !sel?.ejemplo ? '<div class="nx-cargando" style="margin-bottom:16px"><i class="nx-spin"></i><span>Leyendo las cifras de tu selección…</span></div>' : '';
-  $('nt-diag').innerHTML = `${cabPaso('Así está hoy', 'Cifras de tu selección por tema. Toca una capa para verla en el mapa.')}${cargandoLB}${ej}${cob}${s2050}${cuerpo}${fuentes ? `<details class="nx-det"><summary>Método y fuentes</summary><ul class="nx-det-c nz-lista">${fuentes}</ul></details>` : ''}
-    <div class="nx-pie">${modo ? '<button class="nx-btn" id="nd-enc">Encargo →</button>' : '<button class="nx-btn" id="nd-q">Proponer algo aquí →</button>'}</div>`;
+  $('nt-diag').innerHTML = `${cabPaso('Así está hoy', 'Cifras de tu selección por tema.')}${cargandoLB}${ej}${cob}${s2050}${cuerpo}${fuentes ? `<details class="nx-det"><summary>Método y fuentes</summary><ul class="nx-det-c nz-lista">${fuentes}</ul></details>` : ''}
+    ${modo ? '<div class="nx-pie"><button class="nx-btn" id="nd-enc">Encargo →</button></div>' : ''}`;
   const el = $('nt-diag');
   el.querySelectorAll<HTMLButtonElement>('[data-capa]').forEach((b) => (b.onclick = async () => {
     b.classList.add('cargando'); const on = !b.classList.contains('on');

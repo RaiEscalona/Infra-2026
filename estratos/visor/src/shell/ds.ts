@@ -213,12 +213,23 @@ function pintarPaleta(q: string) {
 export function initDs() {
   const acc = $('ds-acc');
   if (acc && !acc.firstElementChild) {
+    // UI3: sin botón «Comandos» (los botones ya están a la vista); la paleta sigue con Ctrl K y se menciona en la ayuda «?»
     acc.innerHTML = `<div data-ui="barra-app" class="ds-acc-card">
       <span data-ui="marca" title="Lugar que estás mirando"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s-6-5.7-6-11a6 6 0 0 1 12 0c0 5.3-6 11-6 11Z"/><circle cx="12" cy="10" r="2"/></svg><span data-parte="lugar" id="ds-lugar">Santiago</span></span>
       <span class="ds-sep" aria-hidden="true"></span>
-      <button id="ds-cmd" data-ui="boton" data-variante="fantasma" type="button" title="Todas las funciones en una lista (Ctrl K)">Comandos <kbd>Ctrl K</kbd></button>
-      <button id="ds-ayuda-b" data-ui="boton" data-variante="icono" type="button" aria-label="Ayuda: qué se puede hacer" title="Ayuda: qué se puede hacer">?</button></div>`;
-    $('ds-cmd')!.onclick = abrirPaleta; $('ds-ayuda-b')!.onclick = abrirPaleta;
+      <button id="ds-ayuda-b" data-ui="boton" data-variante="icono" type="button" aria-label="Ayuda" title="Ayuda" aria-expanded="false" aria-controls="ds-ayuda-m">?</button></div>
+      <section id="ds-ayuda-m" data-ui="menu" aria-label="Ayuda" hidden>
+        <h3>Cómo se usa</h3>
+        <ol>
+          <li><b>Elige un lugar</b> con Punto, Zona, Radio o Edificio, o búscalo arriba a la izquierda.</li>
+          <li><b>Mira cómo está</b> en el panel de la derecha.</li>
+          <li><b>Propón una mejora</b>: reestructurar, optimizar, armar o plan municipal.</li>
+        </ol>
+        <p>Los <b>Estudios de datos</b> están arriba a la izquierda y el fondo del mapa en <b>Capas</b>, abajo.</p>
+        <button id="ds-cmd" data-ui="boton" data-variante="secundario" type="button">Todas las funciones <kbd>Ctrl K</kbd></button>
+      </section>`;
+    $('ds-cmd')!.onclick = () => { $('ds-ayuda-m')!.hidden = true; $('ds-ayuda-b')!.setAttribute('aria-expanded', 'false'); abrirPaleta(); };
+    popover($('ds-ayuda-b')!, $('ds-ayuda-m')!);
   }
   document.addEventListener('keydown', (ev) => {
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); if (paleta?.open) paleta.close(); else abrirPaleta(); }

@@ -533,12 +533,20 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
     : { dato: 'acceso (paquetes de ruta)', estado: 'falta', detalle: 'sin CESFAM a 1 km, paraderos ni plazas a 500 m: el eje acceso queda sin paquetes' });
 
   // ---------- escena ----------
+  // ISS2 (#7): todas las huellas del mapa (Overture, z16) que tocan la zona, para que el suelo plantable excluya construcciones reales
+  // aunque el corte de sector 2050 no las traiga (el motor les aplica un retranqueo)
+  const huellas_ocupadas: P[][] = [];
+  for (const f of fEd) {
+    const ring = anilloMayor(f.geom); if (!ring || ring.length < 4) continue;
+    if (!(ring as LonLat[]).some(ll => enZona(ll)) && !enZona(centroide(ring as P[]) as LonLat)) continue;
+    huellas_ocupadas.push(ring.map(loc).map(r2) as P[]);
+  }
   const escena: EscenaNeteo & Record<string, unknown> = {
     version: 'neteo-escena/0.1', id, entrada: modo === 'armar' ? 'terreno' : modo === 'optimizar' ? 'proyecto' : 'zona',
     nombre: `${mzs[0].comuna || 'RM'}: ${mzs.length} manzana${mzs.length > 1 ? 's' : ''} (escena en vivo)`,
     origen: { manzent: mzs[0].manzent, manzanas: mzs.map(m => m.manzent), cut: mzs[0].cut, comuna: mzs[0].comuna, crs_local: 'EPSG:32719 relativo a origen_utm',
       origen_utm: [redondo(cx), redondo(cy)], lonlat: [redondo(zc[0], 6), redondo(zc[1], 6)] } as any,
-    censo, parcelas, edificios, calles, veredas, superficies: [], vegetacion: [], rutas_accesibles: rutas,
+    censo, parcelas, edificios, huellas_ocupadas, calles, veredas, superficies: [], vegetacion: [], rutas_accesibles: rutas,
     ...(corte ? { sector2050: resumenCorte(corte) } : {}),
     fuentes: { manzanas: 'INE Censo 2024', edificios: corte ? `sector 2050 ${corte.snapshot_id} (Overture con ID estable bld:<id>)` : 'Overture (data/base/web/buildings.pmtiles, z16)', calles: 'Overture (data/base/web/roads.pmtiles, z15)',
       veredas: 'derivadas del borde de manzana; ancho supuesto por clase de calle (estimado)', normativa: 'PRC/PRMS RM (normativa_rm.pmtiles)', vegetacion: 'sin CHM en vivo' },

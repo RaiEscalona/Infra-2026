@@ -157,21 +157,34 @@ function arbolesCalle(THREE: any, pts: [number, number][], y0: number) {
 }
 
 /** Prueba de sombras en una escena mínima fuera de pantalla: algunos GPU/controladores (medido: Chromium headless con ANGLE-Vulkan)
- *  no enlazan NINGÚN shader con sombras y dejan el lienzo negro. Si falla, el visor sigue realista (cielo, IBL, PBR) sin sombra arrojada. */
+ *  no enlazan NINGÚN shader con sombras y dejan el lienzo negro. Si falla, el visor sigue realista (cielo, IBL, PBR) sin sombra arrojada.
+ *  FIN 06-12: en ANGLE-Vulkan basta con correr un programa con sombras (aunque sea en otro contexto, aunque la prueba «pase») para que
+ *  todos los programas que se enlazan después fallen con VALIDATE_STATUS false y log vacío (PMREM, cielo, materiales de «Antes»):
+ *  la mitad «Antes» y el cielo salían negros. Es la misma causa que midió la inmersión (neteo/inmersion.ts: el pase de sombras tumba
+ *  el proceso GPU en ANGLE-Vulkan). Por eso en Vulkan no se prueba ni se activa la sombra; en otros backends la prueba corre en un
+ *  contexto propio y desechable, para que un enlace fallido nunca toque el contexto del visor. `__zebSombras = true/false` fuerza. */
 let sombrasOk: boolean | null = null;
 function sombrasFuncionan(THREE: any, renderer: any): boolean {
   if (sombrasOk != null) return sombrasOk;
-  let fallo = false; const antes = renderer.debug.onShaderError; renderer.debug.onShaderError = () => { fallo = true; };
-  const s = new THREE.Scene(), l = new THREE.DirectionalLight(0xffffff, 1), cam = new THREE.PerspectiveCamera(50, 1, 0.1, 50), rt = new THREE.WebGLRenderTarget(4, 4);
+  const forzar = (window as any).__zebSombras; if (typeof forzar === 'boolean') return forzar;
+  try { const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+    if (/vulkan/i.test(String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) { (window as any).__zebSinSombra = true; return (sombrasOk = false); }
+  } catch { /* sin información del backend: se prueba */ }
+  let fallo = false, r: any = null;
+  const s = new THREE.Scene(), l = new THREE.DirectionalLight(0xffffff, 1), cam = new THREE.PerspectiveCamera(50, 1, 0.1, 50);
   l.castShadow = true; l.shadow.mapSize.set(16, 16); l.position.set(2, 5, 1); s.add(l);
   // con textura: el fallo medido es la mezcla de sampler2D (map) y sampler2DShadow en el mismo programa
   const tx = new THREE.DataTexture(new Uint8Array([200, 200, 200, 255]), 1, 1); tx.needsUpdate = true;
   const caja = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map: tx })); caja.castShadow = caja.receiveShadow = true; s.add(caja);
   cam.position.set(2, 2, 2); cam.lookAt(0, 0, 0);
-  renderer.shadowMap.enabled = true;
-  try { renderer.render(s, cam); renderer.setRenderTarget(rt); renderer.render(s, cam); } catch { fallo = true; } finally { renderer.setRenderTarget(null); }
-  renderer.debug.onShaderError = antes; rt.dispose(); tx.dispose(); caja.geometry.dispose(); caja.material.dispose(); l.shadow.map?.dispose(); l.dispose?.();
-  renderer.getContext().getError(); renderer.resetState();
+  try {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 4;
+    r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); r.debug.onShaderError = () => { fallo = true; };   // mismos atributos que el visor
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.render(s, cam);
+  } catch { fallo = true; }
+  tx.dispose(); caja.geometry.dispose(); caja.material.dispose(); l.shadow.map?.dispose(); l.dispose?.();
+  if (r) r.dispose();
   if (fallo) (window as any).__zebSinSombra = true;
   return (sombrasOk = !fallo);
 }

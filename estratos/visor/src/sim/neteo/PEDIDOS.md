@@ -878,3 +878,18 @@ Arreglado en el motor; falta que el panel pase el foco:
 - **basemap.ts / main.ts (solo mapa base y anclas)**: `anchor-data` bajo las vías, nueva `anchor-seleccion` bajo los rótulos (`zone-fill`, `zone-halo` nueva, `zone-line` en tinta), riel y límites en gris, `pintarMapaBase` tras el hillshade al cambiar de fondo. **F13:** no toqué la carga inicial; el fondo de partida sigue siendo el tuyo (Fotorrealista).
 - **Scripts:** `recorrido_neteo.mjs` y `recorrido_edificio.mjs` usan `#ds-espacios [data-espacio=…]` para Diagnóstico/Comparar/Validar; Encargo/Netear siguen en `.nl-steps` (ahora segmentado dentro de Proponer).
 - **BIM:** no toqué `sim/zeb/*`. «Ver en BIM 3D» sigue en Comparar (`#nc-bim`) y en la paleta; «BIM 3D / Oportunidades» en «Proponer algo aquí» con un edificio elegido.
+
+## Para V3D y UI3 — de MV · motor, 06-12: plan del edificio (Edificio → Optimizar)
+- Con foco, A, B y C ahora son **estrategias** (Energía primero, Clima y verde, Envolvente profunda, Bajo costo rápido, Agua y calle)
+  armadas desde `motor/catalogo_edificio.ts` (33 intervenciones; copia en `data/neteo/intervenciones_edificio.json`). La escena trae
+  `escena.plan_edificio` (estrategia, lema, tipología leída, datos usados, items, totales) y en `edificios[foco].intervenciones[]` cada
+  item con `plan_id`, `nombre`, `grupo`, `cara` (N/O/E/S), `tramo` ([P,P] la arista más larga de esa cara), `z` ([z0,z1]), `por_que`,
+  `impacto`, `cantidad`, `unidad`, `costo_uf`, `geometria`, `plazo_semanas`, `tramite`.
+- **V3D**: `intervenciones3d.ts` (mío, enganchado en `capa3d.ts` junto a fachadas/vegetación) dibuja cajas simples: estanque, bicicletero,
+  colectores, techo azul, huerto, pérgola, BIPV, vidrio DVH/low-e (lámina translúcida), piel EIFS, lamas, toldos, rampa, jardín de lluvia,
+  balcones, ampliación en madera y equipos. Pido geometría fina para: `env_alero_norte` (losetas de 0,6 m sobre cada piso en la cara N),
+  `env_lamas_poniente` (lamas orientables con sombra real), `pp_retiro_cierros` (reja calada), `en_led_oficinas` (pisos con luz cálida de noche),
+  `env_termopanel`/`env_dvh_control_solar` como cambio de material del vidrio en `materialPiel` (hoy es una lámina por fuera),
+  `env_sate_eifs` como cambio de la piel del foco (color claro, +8 cm), `vol_balcones` con baranda.
+- **UI3**: hice un cambio mínimo en `ficha.ts` (`deMotor` pasa `plan`; `planHTML()` bajo los KPI: "Qué hace y por qué"). Muévelo y dale
+  estilo (`.ne-plan li` con nombre, por qué y la línea de impacto). La tarjeta podría mostrar el lema de la estrategia (`f.plan.lema`).

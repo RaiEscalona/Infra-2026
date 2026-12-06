@@ -45,7 +45,10 @@ const map = new maplibregl.Map({
   maxPitch: 85,
   hash: true,
   attributionControl: false,
-  canvasContextAttributes: { antialias: !params.has('sinaa') },
+  // MSAA solo en pantallas de baja densidad (issue #2): con DPR ≥ 1,5 el buffer ya es ≥ 2,25× y el MSAA casi no se nota pero
+  // multiplica el costo de GPU. Las capas three.js comparten este contexto, así que esto decide el antialias de todo el mapa.
+  // ?aa lo fuerza y ?sinaa lo apaga (para comparar). Se fija al crear el contexto: cambiar de monitor requiere recargar.
+  canvasContextAttributes: { antialias: params.has('aa') || (!params.has('sinaa') && (window.devicePixelRatio || 1) < 1.5) },
 } as any);
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
 map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
@@ -74,6 +77,8 @@ map.on('load', async () => {
   map.addLayer({ id: 'zone-fill', type: 'fill', source: 'zone', paint: { 'fill-color': SELECCION.tinta, 'fill-opacity': 0.08 } }, 'anchor-seleccion');
   map.addLayer({ id: 'zone-halo', type: 'line', source: 'zone', paint: { ...SELECCION.lineaHalo } as any }, 'anchor-seleccion');
   map.addLayer({ id: 'zone-line', type: 'line', source: 'zone', paint: { ...SELECCION.lineaTinta } as any }, 'anchor-seleccion');
+  // SEL 06-12: con Fotorrealista la selección se dibuja anclada a la malla (render/seleccion3d.ts); sin él, estas capas 2D
+  import('./render/seleccion3d').then((m) => m.instalarSeleccion3d(map)).catch((e) => console.warn('[sel3d]', e));
   map.addSource('draw', { type: 'geojson', data: EMPTY });
   map.addLayer({ id: 'draw-fill', type: 'fill', source: 'draw', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': SELECCION.tinta, 'fill-opacity': 0.12 } }, 'anchor-overlay');
   map.addLayer({ id: 'draw-line', type: 'line', source: 'draw', paint: { 'line-color': '#fff', 'line-width': 1.5, 'line-dasharray': [2, 1.5] } }, 'anchor-overlay');
@@ -150,7 +155,7 @@ map.on('movestart', (e: any) => {
   vistas.push(v); if (vistas.length > 3) vistas.shift();
   $('#btn-volver').classList.remove('hidden');
 });
-document.body.insertAdjacentHTML('beforeend', '<button id="btn-volver" class="hidden mono" title="Vuelve a la vista anterior">↶ volver a mi vista</button>');
+document.body.insertAdjacentHTML('beforeend', '<button id="btn-volver" class="hidden" title="Vuelve a la vista anterior">Volver a mi vista</button>');
 $('#btn-volver').addEventListener('click', () => {
   const v = vistas.pop(); if (!v) return;
   restaurando = true; map.easeTo({ ...v, duration: 900 }); map.once('moveend', () => (restaurando = false));
@@ -211,8 +216,8 @@ function avisoR3(on: boolean) {
   if (!d) {
     if (!on) return;
     d = document.createElement('div'); d.id = 'r3-aviso'; d.setAttribute('role', 'status');
-    d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:50;pointer-events:none;padding:4px 12px;border-radius:999px;' +
-      'background:rgba(12,15,21,.72);color:#e8ecf3;font:500 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.02em;transition:opacity .4s ease';
+    // UI3: aviso como toast abajo al centro (Grass), nunca entre las herramientas
+    d.setAttribute('data-ui', 'toast'); d.className = 'ds-toast';
     d.textContent = 'Cargando ciudad real…'; document.body.appendChild(d);
   }
   d.style.opacity = on ? '1' : '0';
@@ -297,7 +302,7 @@ function pintarAtrib() {
   let g = document.getElementById('atrib-google');
   if (!g) {
     g = document.createElement('div'); g.id = 'atrib-google'; g.setAttribute('aria-label', 'Google');
-    g.style.cssText = 'position:fixed;left:12px;bottom:32px;z-index:6;pointer-events:none;display:none;filter:drop-shadow(0 1px 2px #000a)';
+    g.style.cssText = 'position:fixed;z-index:6;pointer-events:none;display:none;filter:drop-shadow(0 1px 2px #000a)';
     document.body.appendChild(g);
   }
   const logos: string[] = atrib3d ? ((window as any).__fotorreal?.__logos ?? []) : [];
@@ -369,7 +374,7 @@ function renderLayerPanel() {
     const activas = ls.filter((s) => s.visible).length;
     const items = ls.map((s) => `
       <div class="layer" data-key="${esc(s.def.key)}" title="${esc([s.def.descripcion, s.def.fuente].filter(Boolean).join(' · ') || s.def.url.split('/').pop())}">
-        <label class="row"><input type="checkbox" ${s.visible ? 'checked' : ''}/> <span class="nm">${esc(s.def.nombre)}</span></label>
+        <label class="row"><input type="checkbox" ${s.visible ? 'checked' : ''}/> <span class="nm">${esc(s.def.nombre.replace(/\s*\(multi-capa:[^)]*\)/, '').replace(/_/g, ' '))}</span></label>
         <div class="ctl ${s.visible ? '' : 'hidden'}"><input type="range" min="0" max="1" step="0.05" value="${s.opacity}" aria-label="opacidad"/></div>
         <div class="legend">${s.added && s.visible ? legendHtml(s) : ''}</div>
       </div>`).join('');
@@ -438,9 +443,9 @@ async function selectComuna(cut: string) {
 
 // ---------------------------------------------------------------- herramientas
 const toolSeg = $('#tool-seg');
-toolSeg.querySelector('[data-tool=navegar]')!.textContent = 'Explorar';
+toolSeg.querySelector('[data-tool=navegar]')!.textContent = 'Mover';
 (toolSeg.querySelector('[data-tool=navegar]') as HTMLElement).dataset.tool = 'explorar';
-toolSeg.querySelector('[data-tool=seleccionar]')!.textContent = 'Sondear';
+toolSeg.querySelector('[data-tool=seleccionar]')!.textContent = 'Punto';
 (toolSeg.querySelector('[data-tool=seleccionar]') as HTMLElement).title = 'Clic en cualquier punto: columna de estratos de la roca a las estrellas';
 (toolSeg.querySelector('[data-tool=seleccionar]') as HTMLElement).dataset.tool = 'sondear';
 toolSeg.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) setTool(b.dataset.tool as Tool); });
@@ -549,7 +554,7 @@ async function sondearPunto(p: [number, number]) {
   } else if (map.getZoom() < 12) hint('Acércate para más detalle: algunos estratos usan los edificios cercanos', 3500);
   const cut = await cutAt(p);
   const com = comunasIndex.find((c) => c.cut === cut);
-  openInfo('SONDAJE', `<div class="note">${p[1].toFixed(5)}, ${p[0].toFixed(5)}${com ? ' · ' + esc(com.nombre) : ''}</div>`);
+  openInfo(com ? `Punto en ${com.nombre}` : 'Punto', `<div class="note ds-coord">${p[1].toFixed(5)}, ${p[0].toFixed(5)}</div>`);
   (map.getSource('zone') as GeoJSONSource).setData(EMPTY);
   sondear({ tipo: 'punto', punto: p, cut });
   avisarSeleccion({ tipo: 'punto', punto: p, cut, titulo: com ? `Punto en ${com.nombre}` : 'Punto' });
@@ -569,7 +574,7 @@ async function setZone(f: Zone, titulo: string, sub?: string, cut?: string, opts
   const neteoSel = document.body.classList.contains('modo-neteo');
   if (neteoSel) avisarSeleccion({ tipo: 'zona', punto: turf.centroid(f as any).geometry.coordinates as [number, number], zona: f as any, cut, titulo, sub, edificio: !!(f as any).properties?._edificio });
   if (opts.encuadrar) encuadrarSiHaceFalta(turf.bbox(f as any));
-  openInfo(titulo.toUpperCase(), `<div class="note">${esc(sub ?? '')}</div><div class="note">Calculando indicadores…</div>`);
+  openInfo(titulo, `<div class="note">${esc(sub ?? '')}</div><div class="note">Calculando indicadores…</div>`);
   comunasGeo ??= await (await fetch('/fallback/comunas.geojson')).json();
   const coms = comunasGeo.features.filter((c: any) => turf.booleanIntersects(c, f)).map((c: any) => ({ cut: c.properties.cut, feature: c }));
   // en NETEO la torre aparece en la selección (un solo pilar); el explorador pone un pilar por pedazo corte ∩ comuna
@@ -647,7 +652,7 @@ function renderZone() {
   }
   if (capasHtml) html += `<details class="metodo"><summary>Capas de datos en la zona</summary>${capasHtml}</details>`;
   html += `<div class="ctlrow" style="margin-top:12px"><button class="btn" id="z-proj">Simular un proyecto aquí</button><button class="btn sec2" id="z-geo">Descargar GeoJSON</button></div>`;
-  openInfo(zone.titulo.toUpperCase(), html);
+  openInfo(zone.titulo, html);
   $('#z-proj').onclick = () => { setTool('proyecto'); placeProject(turf.centroid(f as any).geometry.coordinates as [number, number]); };
   $('#z-geo').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: 'application/geo+json' })); a.download = 'zona.geojson'; a.click(); };
 }

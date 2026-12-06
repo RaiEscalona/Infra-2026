@@ -19,7 +19,7 @@ export interface InformeEdificio {
   id: string; modo: ModoCalib; hDato: number; hRef: number | null; hDibujada: number | null; inset: number | null;
   contorno: boolean; estimado: boolean; motivo: string; queSeHizo: string; muestras: number; validas: number; aleroMax_m: number | null; centro: [number, number];
 }
-export interface Calibracion { escena: EscenaNeteo; informe: InformeEdificio[]; modo: ModoCalib; lista: boolean; clave: string }
+export interface Calibracion { escena: EscenaNeteo; informe: InformeEdificio[]; modo: ModoCalib; lista: boolean; clave: string; /** FIN: hay edificios dibujados al dato sin medir (malla pendiente): reintentar */ remedir?: boolean }
 
 const INSETS = [0.3, 0.8, 1.5, 2.5];
 const TOL = 2.0;   // m: un punto del techo "es el mismo techo" si está a ±2 m de la mediana
@@ -86,6 +86,23 @@ function muestreadorMapa(map: MLMap, bbox: [number, number, number, number]): ((
   };
 }
 
+/** Mediana de la altura del techo medida sobre la malla (m sobre el suelo real), o null si hay pocos impactos o el techo es disperso. */
+function medirMalla(fr: any, a: P[], aLonLat: (x: number, y: number) => [number, number]): number | null {
+  try {
+    const loc = (q: P) => fr.local(aLonLat(q[0], q[1])) as [number, number];
+    const suelos: number[] = [];
+    for (const q of borde(desplazar(a, 5))) { const [x, z] = loc(q); const y = fr.alturaEn(x, z, 'techo'); if (y != null) suelos.push(y); }
+    if (suelos.length < 4) return null;
+    const g = pct(suelos, 0.15);
+    const pts = interiores(a); const hs: number[] = [];
+    for (const q of pts) { const [x, z] = loc(q); const y = fr.alturaEn(x, z, 'techo'); if (y != null) hs.push(y - g); }
+    const altos = hs.filter((h) => h > 2.5);
+    if (altos.length < Math.max(3, pts.length * 0.3)) return null;
+    // p70 de los impactos altos (mismo criterio que la selección 3D): con un techo con niveles queda sobre casi todo
+    return pct(altos, 0.7);
+  } catch { return null; }
+}
+
 /**
  * Devuelve una copia de la escena con las alturas y huellas de lo intervenido ajustadas a lo que se ve, y un informe por edificio.
  * `fr`: el Fotorreal ya creado (o null). `malla`: true si el modo Fotorrealista está encendido.
@@ -125,7 +142,14 @@ export function calibrarEscena(map: MLMap, escena: EscenaNeteo, aLonLat: (x: num
     const a = limpiarAnillo(b.huella[0]); if (a.length < 3) continue;
     const inf: InformeEdificio = { id: b.id, modo, hDato: b.altura_m, hRef: null, hDibujada: null, inset: null, contorno: false, estimado: false, motivo: '', queSeHizo: queSeHizo(b), muestras: 0, validas: 0, aleroMax_m: null, centro: (() => { const c = centroide(a); return aLonLat(c[0], c[1]); })() };
     informe.push(inf);
-    if (!lista) { aContorno(b, inf, motivoGlobal); continue; }
+    if (!lista) {
+      // FIN: con la malla aún "cargando" o sin nitidez igual se intenta medir (el mismo raycast que usa la selección 3D). Si la
+      // medida es confiable el edificio sigue en modo estimado, pero recortado a lo que se ve: sin techos ni bloques por encima.
+      const hM = malla && fr ? medirMalla(fr, a, aLonLat) : null;
+      if (hM != null) { inf.hRef = +hM.toFixed(2); }
+      aContorno(b, inf, motivoGlobal, hM);
+      continue;
+    }
     // muestreador de altura (m sobre el suelo) en coordenadas locales de la escena
     let hEn: (q: P) => number | null;
     if (malla) {
@@ -163,7 +187,8 @@ export function calibrarEscena(map: MLMap, escena: EscenaNeteo, aLonLat: (x: num
     } else inf.motivo = 'calza';
   }
   const clave = `${modo}:${lista ? 'ok' : 'pend'}`;
-  return { escena: e, informe, modo, lista, clave };
+  const remedir = malla && !lista && informe.some((i) => i.estimado && i.hRef == null);
+  return { escena: e, informe, modo, lista, clave, remedir };
 }
 
 /** Contorno resaltado en el suelo (cinta de 0,8 m hacia adentro) para los edificios que no se pudieron calibrar. */

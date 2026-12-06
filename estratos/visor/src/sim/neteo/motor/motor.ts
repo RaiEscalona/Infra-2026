@@ -911,7 +911,14 @@ export function materializar(escena: EscenaNeteo, p0: Prep, g: Genoma, m: Metric
   });
   const parcelas = p.anillosParcelas?.length ? p.anillosParcelas : [p.anilloManzana];
   const bb = parcelas.flat().reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])], [1e9, 1e9, -1e9, -1e9]);
-  const libre = (q: P) => parcelas.some(a => puntoEnPoligono(q, a)) && !p.edificios.some(e => e.anillo.length > 2 && puntoEnPoligono(q, e.anillo));
+  // ISS2 (#7): además de las huellas de la escena, excluye las del mapa (Overture) con un retranqueo de 2 m: si al catastro le
+  // falta una construcción o su huella es más chica, el árbol de suelo no queda «parado» dentro de un edificio real
+  const ocupadas = (escena.huellas_ocupadas ?? []).filter(h => h.length > 2);
+  const RETRANQUEO = 2;
+  const cercaDe = (q: P, h: P[]) => { for (let i = 0, j = h.length - 1; i < h.length; j = i++) { const [ax, ay] = h[j], [bx, by] = h[i]; const dx = bx - ax, dy = by - ay; const L = dx * dx + dy * dy;
+    const t = L > 0 ? Math.max(0, Math.min(1, ((q[0] - ax) * dx + (q[1] - ay) * dy) / L)) : 0; if (Math.hypot(q[0] - ax - t * dx, q[1] - ay - t * dy) < RETRANQUEO) return true; } return false; };
+  const libre = (q: P) => parcelas.some(a => puntoEnPoligono(q, a)) && !p.edificios.some(e => e.anillo.length > 2 && puntoEnPoligono(q, e.anillo))
+    && !ocupadas.some(h => puntoEnPoligono(q, h) || cercaDe(q, h));
   // lo existente (árboles del CHM, superficies existentes) se conserva siempre: es fijo y suma a la sombra en base y propuesta
   out.vegetacion = (escena.vegetacion ?? []).filter(v => v.existente).map(v => ({ ...v }));
   out.superficies = (escena.superficies ?? []).filter(x => x.existente).map(x => ({ ...x }));

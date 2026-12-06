@@ -37,7 +37,7 @@
 .ne-ran { background: none; border: 1px solid var(--line-2); color: var(--tx-3); border-radius: 6px; padding: 3px 8px; font: 11px var(--mono); cursor: pointer; }
 .ne-ran.on { color: var(--tx-1); border-color: rgba(32, 33, 36,.6); background: rgba(32, 33, 36,.14); }
 .ne-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.ne-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line-2); border-radius: 99px; padding: 4px 6px 4px 10px; font-size: 12px; color: var(--tx); background: rgba(32, 33, 36, .03); }
+.ne-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line-2); border-radius: 8px; padding: 4px 6px 4px 10px; font-size: 12px; color: var(--tx); background: rgba(32, 33, 36, .03); }
 .ne-chip.duro { border-color: rgba(255,255,255,.28); }
 .ne-chip.fijo { padding-right: 10px; }
 .ne-chip.gris { color: var(--tx-3); border-style: dashed; padding-right: 10px; }
@@ -256,11 +256,11 @@ body.modo-neteo #entrar-slot { display: none !important; }        /* "Mirar desd
 .ne-ifc { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s3); flex-wrap: wrap; }
 .ne-ifc .ne-dim { flex: 1 1 160px; }
 .ne-rans { gap: var(--s2); }
-.ne-ran { display: inline-flex; align-items: center; gap: 6px; min-height: var(--ne-tactil); padding: 0 var(--s3); border-radius: 999px; font: 500 13px var(--sans);
+.ne-ran { display: inline-flex; align-items: center; gap: 6px; min-height: var(--ne-tactil); padding: 0 var(--s3); border-radius: 8px; font: 500 13px var(--sans);
   border: 1px dashed var(--line-2); color: var(--tx-3); background: transparent; transition: background .15s, border-color .15s, color .15s; }
 .ne-ran i { font-style: normal; font-size: 11px; width: 14px; text-align: center; opacity: .7; }
 .ne-ran:hover { color: var(--tx); border-color: rgba(32, 33, 36, .6); }
-.ne-ran.on { border-style: solid; color: var(--tx-1); border-color: var(--sel); background: rgba(32, 33, 36, .18); }
+.ne-ran.on { border-style: solid; color: var(--tx-1); border-color: var(--ink); background: var(--sf-3); }
 .ne-ran.on i { color: var(--sel); opacity: 1; font-weight: 700; }
 .ne-chips { gap: var(--s2); }
 .ne-chip { min-height: var(--ne-tactil); box-sizing: border-box; padding: 0 4px 0 var(--s3); border-radius: 10px; font: 13px var(--sans); gap: 6px; background: rgba(32, 33, 36, .03); border-color: var(--line-2); }
@@ -311,7 +311,7 @@ body.modo-neteo #entrar-slot { display: none !important; }        /* "Mirar desd
 .ne-card-p .ne-rapida { font: 11px var(--sans); letter-spacing: 0; color: var(--tx-3); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 /* encargos de ejemplo (Reestructurar, Armar): chips, no una caja */
 .neteo > .ne-encargos { background: none; border: 0; padding: 0; backdrop-filter: none; margin: 0 0 var(--s6); }
-.neteo > .ne-encargos button { min-height: var(--ne-tactil); padding: 0 var(--s3); border: 1px solid var(--line-2); border-radius: 999px; font-size: 13px; }
+.neteo > .ne-encargos button { min-height: var(--ne-tactil); padding: 0 var(--s3); border: 1px solid var(--line-2); border-radius: 8px; font-size: 13px; }
 .neteo > .ne-encargos button.on { border-color: var(--sel); }
 
 /* ---------------------------------------------------------------- F6: asamblea por encargo (ficha y Validar) */
@@ -342,3 +342,22 @@ body.modo-neteo #entrar-slot { display: none !important; }        /* "Mirar desd
 .ne-frente { background: rgba(32, 33, 36, .04); border-left: 2px solid var(--line-2); color: var(--tx); font-size: 13px; }
 .ne-frente b { font: 600 13px var(--mono); color: var(--tx-1); margin: 0; }
 .ne-pre { color: var(--tx-2); border-color: var(--line-2); }
+/* FIN · plan del edificio (Edificio → Optimizar): lema en la tarjeta y "Qué hace y por qué" arriba de la ficha */
+.ne-card-lema { font-size: 12px; line-height: 1.35; color: var(--tx-2); margin: 4px 0 2px; text-align: left; }
+.ne-plan-box { margin: 10px 0 14px; padding: 12px 14px; border: 1px solid var(--bd-1, rgba(0,0,0,.12)); border-radius: 10px; background: var(--sf-2, rgba(0,0,0,.03)); }
+.ne-plan-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ne-plan-h span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--tx-3); }
+.ne-plan-h b { font-size: 13px; color: var(--sel); }
+.ne-plan-lema { margin: 6px 0 10px; font-size: 14px; line-height: 1.4; color: var(--tx-1); }
+.ne-plan-lema small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--tx-3); }
+ol.ne-plan { list-style: none; margin: 0; padding: 0; counter-reset: pl; display: grid; gap: 10px; }
+ol.ne-plan li { counter-increment: pl; position: relative; padding: 0 0 10px 26px; border-bottom: 1px solid var(--bd-1, rgba(0,0,0,.08)); }
+ol.ne-plan li:last-child { border-bottom: 0; padding-bottom: 0; }
+ol.ne-plan li::before { content: counter(pl); position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 50%; background: var(--sel); color: var(--sf-1, #fff); font: 600 11px/18px var(--mono, monospace); text-align: center; }
+.ne-plan-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.ne-plan-t b { font-size: 13px; color: var(--tx-1); }
+.ne-plan-t em { font-style: normal; font-size: 11px; color: var(--tx-2); padding: 1px 6px; border-radius: 999px; background: var(--sf-3, rgba(0,0,0,.06)); }
+.ne-plan-t em.sup { color: var(--tx-3); }
+ol.ne-plan p { margin: 3px 0 5px; font-size: 12.5px; line-height: 1.4; color: var(--tx-2); }
+.ne-plan-imp { display: flex; flex-wrap: wrap; gap: 4px; }
+.ne-plan-imp span { font: 500 11px/1.3 var(--mono, monospace); color: var(--tx-1); padding: 2px 6px; border-radius: 6px; background: var(--sf-1, #fff); border: 1px solid var(--bd-1, rgba(0,0,0,.1)); }

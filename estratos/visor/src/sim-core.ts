@@ -59,10 +59,9 @@ const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(
 function buildUi() {
   const sims = document.createElement('section');
   sims.id = 'sims';
-  sims.innerHTML = `<div class="acc-h mono"><span>Simulaciones</span><span class="n" id="sims-n">0</span><button class="ghost" id="sims-plegar" type="button" title="Plegar o desplegar la lista" aria-label="Plegar o desplegar la lista">‹</button></div><div id="sims-list"><div class="empty">Cargando módulos…</div></div>`;
+  // UI3: la lista va directo bajo el encabezado «Estudios ✕» (sin contador suelto ni botón de plegar)
+  sims.innerHTML = `<div id="sims-list"><div class="empty">Cargando estudios…</div></div>`;
   document.getElementById('sims-slot')!.appendChild(sims);
-  // F12 (V5 §7): la lista se pliega a nombres cortos para no tapar el mapa
-  document.getElementById('sims-plegar')!.onclick = () => plegarLista(!document.body.classList.contains('sims-plegado'));
   // móvil (QA5 B1): #layers-panel se oculta bajo 900 px; un botón abre la lista como cajón
   const bm = document.createElement('button'); bm.id = 'sims-movil'; bm.className = 'mono'; bm.textContent = 'Simulaciones ▾';
   bm.onclick = () => document.body.classList.toggle('sims-abierto');
@@ -119,23 +118,19 @@ const PREG_CORTA: Record<string, string> = {
   sector2050: 'Qué obras conviene hacer primero', materia: 'Cuánto material pesa lo construido', normativa: 'Qué se puede construir aquí',
   asamblea: 'Qué opinarían los vecinos',
 };
-function plegarLista(on: boolean) {
-  document.body.classList.toggle('sims-plegado', on);
-  const b = document.getElementById('sims-plegar'); if (b) b.textContent = on ? '›' : '‹';
-}
+/** UI3: con un estudio activo la lista se compacta (solo nombres, sin cortar); la pregunta se ve en el activo. */
+function plegarLista(on: boolean) { document.body.classList.toggle('sims-compacta', on); }
 function renderList() {
   const list = document.getElementById('sims-list')!;
-  document.getElementById('sims-n')!.textContent = String(regs.filter((r) => r.ok).length);
   if (!regs.length) { list.innerHTML = '<div class="empty">Sin módulos de simulación.</div>'; return; }
   // se construye una vez; después solo se actualizan clases (no se pierde scroll ni foco)
   if (list.dataset.n !== String(regs.length)) {
     list.dataset.n = String(regs.length);
     list.innerHTML = regs.map((r) => {
-      const dots = r.mod.estratos.map((e) => `<i style="background:${EST.get(e)?.color}" title="${EST.get(e)?.nombre}"></i>`).join('');
       return `<button class="sim ${r.ok ? '' : 'err'}" data-id="${esc(r.mod.id)}">
-        <span class="sim-h"><span class="dots">${dots}</span><b>${esc(r.mod.nombre)}</b></span>
+        <span class="sim-h"><b>${esc(r.mod.nombre)}</b></span>
         <span class="sim-q">${esc(r.error ? 'No cargó: ' + r.error : PREG_CORTA[r.mod.id] ?? r.mod.pregunta)}</span></button>`;
-    }).join('') + '<div class="empty" id="sims-vacio">Elige una simulación para verla en el mapa.</div>';
+    }).join('') + '<p class="empty" id="sims-vacio">Elige un estudio para verlo en el mapa.</p>';
     list.querySelectorAll<HTMLElement>('.sim').forEach((el) => (el.onclick = () => activar(el.dataset.id!)));
   }
   list.querySelectorAll<HTMLElement>('.sim').forEach((el) => el.classList.toggle('on', el.dataset.id === protagonista));
@@ -451,55 +446,33 @@ export function pausarMapa(on: boolean) {
 }
 export const salirInmersion = () => saliendo?.();
 
-const corta = (t: string, n: number) => (t.length > n ? t.slice(0, Math.max(4, n - 1)) + '…' : t);
 // QA5 M3: un solo formato de números (coma decimal es-CL)
 const fv = (v: number | string) => (typeof v === 'number' ? num(v, Math.abs(v) < 10 ? 2 : 1) : v);
 const val = (l: Lectura) => `${fv(l.valor)}${l.unidad ? ' ' + l.unidad : ''}`;
+/** UI3: valores en lenguaje humano (sin snake_case ni minúscula inicial): «residencial_mixto» → «Residencial mixto». */
+export function humano(t: string): string {
+  const x = String(t).replace(/_/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  return /^[a-záéíóúñ]/.test(x) ? x[0].toUpperCase() + x.slice(1) : x;
+}
+/** Glifo de cada estrato (09_estilo_visual.md §3): el color nunca va solo. */
+const GLIFO: Record<string, string> = { roca: '▰', agua: '≈', suelo: '▤', ciudad: '▦', aire: '≋', luz: '✷', cielo: '☾', gente: '◍', norma: '§' };
+const NOMBRE_CORTO: Record<string, string> = { roca: 'Roca', agua: 'Agua', suelo: 'Suelo', ciudad: 'Ciudad', aire: 'Aire', luz: 'Luz', cielo: 'Cielo', gente: 'Gente', norma: 'Norma' };
+const CONF_G: Record<string, string> = { medido: '●', modelado: '◐', estimado: '○' };
+/** UI3: el sondaje es una lista clara agrupada por estrato (de arriba hacia la roca), 1–2 cifras por estrato y el resto en «Ver todo».
+ *  Sin SVG oscuro, sin tooltips nativos y sin truncar: las etiquetas largas hacen salto de línea. */
 function renderSondaje(ls: (Lectura & { _mod?: string })[]) {
   const sd = document.getElementById('sondaje')!;
-  if (!ls.length) { sd.innerHTML = '<div class="note">Los módulos no devolvieron lecturas para este punto.</div>'; return; }
-  // franja vertical: roca abajo, gente arriba; cada estrato es una banda con sus lecturas
-  const W = 330, bandH = 40, top = 8;
+  if (!ls.length) { sd.innerHTML = '<p class="sd-vacio">Los estudios no devolvieron datos para este lugar.</p>'; return; }
   const estr = [...ESTRATOS].reverse();
-  const H = top + estr.length * bandH + 8;
-  const groundY = top + estr.findIndex((e) => e.bajoTierra) * bandH;
-  let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" id="sondaje-svg">
-    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset="1" stop-color="#0a0a0e"/></linearGradient>
-    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1410"/><stop offset="1" stop-color="#2a130a"/></linearGradient></defs>
-    <rect x="0" y="0" width="${W}" height="${groundY}" fill="url(#sky)"/><rect x="0" y="${groundY}" width="${W}" height="${H - groundY}" fill="url(#rock)"/>
-    <line x1="0" x2="${W}" y1="${groundY}" y2="${groundY}" stroke="#84cc16" stroke-dasharray="3 3" stroke-opacity=".6"/>
-    <text x="${W - 4}" y="${groundY - 3}" fill="#6b6878" font-size="8.5" text-anchor="end">superficie</text>`;
-  for (let i = 0; i < 26; i++) svg += `<circle cx="${(i * 97) % W}" cy="${4 + ((i * 37) % 30)}" r="${i % 5 ? 0.6 : 1}" fill="#fff" opacity=".6"/>`;
-  estr.forEach((e, i) => {
-    const y = top + i * bandH; const mine = ls.filter((l) => l.estrato === e.id);
-    svg += `<g class="lec" data-k="${e.id}"><rect x="40" y="${y + 2}" width="10" height="${bandH - 4}" rx="2" fill="${e.color}" opacity="${mine.length ? 0.95 : 0.15}"/></g>`;
-    svg += `<text x="34" y="${y + bandH / 2 + 3}" fill="${mine.length ? e.color : '#4b4858'}" font-size="8.5" text-anchor="end" font-family="IBM Plex Mono">${e.id.toUpperCase()}</text>`;
-    mine.slice(0, 2).forEach((l, j) => {
-      const k = l.estrato; const bw = Math.max(3, 90 * Math.max(0, Math.min(1, l.nivel)));
-      const yy = y + 6 + j * 17;
-      svg += `<g class="lec" data-k="${k}"><title>${esc(l.etiqueta)}: ${esc(val(l))}</title><rect x="56" y="${yy - 4}" width="${W - 58}" height="16" fill="transparent"/>
-        <rect x="58" y="${yy + 6}" width="${bw}" height="3" rx="1.5" fill="${e.color}"/>
-        <text x="58" y="${yy + 3}" fill="#e7e5ee" font-size="9.5">${esc(corta(l.etiqueta, 40 - Math.min(18, val(l).length)))}</text>
-        <text x="${W - 4}" y="${yy + 3}" fill="#fff" font-size="9.5" text-anchor="end" font-family="IBM Plex Mono">${esc(corta(val(l), 18))}</text></g>`;
-    });
-    if (mine.length > 2) svg += `<text x="${W - 4}" y="${y + bandH - 2}" fill="#6b6878" font-size="8" text-anchor="end">+${mine.length - 2} más</text>`;
-  });
-  svg += '</svg>';
-  // 1) 3–4 cifras grandes: del módulo protagonista si hay; si no, la lectura de mayor nivel de estratos distintos
-  const prot = regs.find((r) => r.mod.id === protagonista)?.mod.nombre;
-  const cand = (prot ? ls.filter((l) => l._mod === prot) : []).concat([...ls].sort((a, b) => b.nivel - a.nivel));
-  const destac: typeof ls = []; const vistos = new Set<string>();
-  for (const l of cand) { if (destac.length >= 4) break; const k = prot && l._mod === prot ? l.etiqueta : l.estrato; if (vistos.has(k) || typeof l.valor === 'string' && l.valor.length > 14) continue; vistos.add(k); destac.push(l); }
-  const chip = (c: string) => `<span class="chip ${c}">${c}</span>`;
-  const enZona = !!document.querySelector('#info-body .kpis');
-  const kpis = enZona ? '' : `<div class="kpis">${destac.map((l) => `<div class="kpi lec" data-k="${l.estrato}"><div class="v${typeof l.valor === 'string' ? ' txt' : ''}" style="color:${EST.get(l.estrato)?.color}">${esc(corta(String(fv(l.valor)), 12))}${l.unidad ? `<small> ${esc(l.unidad)}</small>` : ''}</div><div class="l">${esc(corta(l.etiqueta, 42))} ${chip(l.confianza)}</div></div>`).join('')}</div>`;
-  // 2) lista compacta (una línea por lectura) y 3) método y fuentes colapsado
-  const rows = ls.map((l) => `<li class="lec" data-k="${l.estrato}" title="${esc(l.detalle ?? '')}"><span><i class="sw" style="background:${EST.get(l.estrato)?.color}"></i>${esc(corta(l.etiqueta, 38))}</span>
-      <b>${esc(corta(val(l), 22))}</b></li>`).join('');
-  const fuentes = ls.map((l) => `<li><b style="color:${EST.get(l.estrato)?.color}">${esc(l.etiqueta)}</b> — ${esc(l.confianza)} · Fuente: ${esc(fuenteHumana(l.fuente))}${l._mod ? ' · ' + esc(l._mod) : ''}${l.detalle ? '. ' + esc(l.detalle) : ''}</li>`).join('');
-  sd.innerHTML = `${kpis}<div class="sec">Sondaje · de la roca a las estrellas</div>${svg}
-    <details class="metodo"><summary>Todas las lecturas (${ls.length})</summary><ul class="lst sond">${rows}</ul></details>
-    <details class="metodo"><summary>ⓘ Método y fuentes</summary><ul class="lst">${fuentes}</ul></details>`;
+  const fila = (l: Lectura) => `<li class="sd-l"><span class="sd-e">${esc(l.etiqueta)}</span><span class="sd-v">${esc(humano(String(fv(l.valor))))}${l.unidad ? ` <small>${esc(l.unidad)}</small>` : ''}</span></li>`;
+  const grupos = estr.map((e) => ({ e, mine: ls.filter((l) => l.estrato === e.id) })).filter((g) => g.mine.length);
+  const glifo = (id: string) => `<span class="sd-g" data-ui="estrato" data-estrato="${id}" aria-hidden="true">${GLIFO[id] ?? '•'}</span>`;
+  const resumen = grupos.map(({ e, mine }) => `<li class="sd-est lec" data-k="${e.id}">${glifo(e.id)}<div><b class="sd-n">${NOMBRE_CORTO[e.id] ?? esc(e.nombre)}</b><ul>${mine.slice(0, 2).map(fila).join('')}</ul></div></li>`).join('');
+  const todo = grupos.map(({ e, mine }) => `<li class="sd-est lec" data-k="${e.id}">${glifo(e.id)}<div><b class="sd-n">${esc(e.nombre)}</b><ul>${mine.map((l) => `<li class="sd-l"><span class="sd-e">${esc(l.etiqueta)}<small class="sd-f">${CONF_G[l.confianza] ?? ''} ${esc(l.confianza)} · ${esc(fuenteHumana(l.fuente))}</small></span><span class="sd-v">${esc(humano(String(fv(l.valor))))}${l.unidad ? ` <small>${esc(l.unidad)}</small>` : ''}</span></li>`).join('')}</ul></div></li>`).join('');
+  sd.innerHTML = `<div class="sd-h"><h3>Cómo está este lugar</h3><span>del cielo a la roca</span></div>
+    <ul class="sd-lista">${resumen}</ul>
+    <details class="sd-todo"><summary>Ver todo <span data-ui="insignia">${ls.length}</span></summary><ul class="sd-lista">${todo}</ul>
+      <p class="sd-conf"><span>● medido</span><span>◐ modelado</span><span>○ estimado</span></p></details>`;
   sd.querySelectorAll<HTMLElement>('.lec').forEach((el) => {
     el.onmouseenter = () => resaltar(el.dataset.k!); el.onmouseleave = () => resaltar('');
   });

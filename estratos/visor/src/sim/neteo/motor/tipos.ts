@@ -65,6 +65,9 @@ export interface EscenaNeteo {
   censo?: Record<string, number>;
   parcelas: ParcelaNeteo[];
   edificios: EdificioNeteo[];
+  /** ISS2 (#7): huellas de TODAS las construcciones del mapa (Overture) en la zona, en metros locales: el suelo plantable las excluye
+   *  aunque el catastro de la escena no las traiga. */
+  huellas_ocupadas?: P[][];
   calles: CalleNeteo[];
   superficies?: SuperficieNeteo[];
   vegetacion?: VegetacionNeteo[];

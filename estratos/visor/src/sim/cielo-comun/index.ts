@@ -466,7 +466,7 @@ function estilo() {
   .cc-ab th{color:#c4b5fd;font-family:'IBM Plex Mono',monospace}
   .dsn{list-style:none;padding:0;margin:4px 0}.dsn li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11.5px;align-items:flex-start}
   .dsn li .ok{width:18px;flex:none;text-align:center;font-weight:700}.dsn li small{display:block;color:#8f8a9e;font-size:10.5px}
-  .dsn input{width:62px;background:#15131c;border:1px solid #3b3550;color:#eee;border-radius:4px;padding:1px 4px;font:inherit}
+  .dsn input{width:62px;background:#fff;border:1px solid #80868b;color:#202124;border-radius:4px;padding:1px 4px;font:inherit}
   .dsn .si{color:#4ade80}.dsn .no{color:#f87171}.dsn .na{color:#6b6878}`;
   document.head.appendChild(s);
 }

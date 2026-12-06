@@ -303,23 +303,23 @@ function renderPronto() { if (!tRender) tRender = window.setTimeout(() => { tRen
 
 const ESTILO = `<style>
 .asm .k2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0}
-.asm .k2 div{background:rgba(244,114,182,.06);border:1px solid rgba(244,114,182,.18);border-radius:6px;padding:5px 7px}
-.asm .k2 b{display:block;font:600 15px var(--mono);color:#fce7f3}.asm .k2 small{color:var(--tx-3);font-size:10.5px}
-.asm textarea{width:100%;min-height:92px;background:#0d0a10;border:1px solid var(--line-2);border-radius:6px;color:var(--tx);font:12px/1.45 var(--sans);padding:7px;resize:vertical}
-.asm textarea:focus{outline:none;border-color:${ROSA}}
-.asm .go{width:100%;margin:6px 0;padding:8px;border-radius:7px;border:1px solid ${ROSA};background:rgba(244,114,182,.14);color:#fce7f3;font:600 12.5px var(--sans);cursor:pointer;transition:background .3s}
-.asm .go:hover{background:rgba(244,114,182,.28)}.asm .go:disabled{opacity:.45;cursor:default}
-.asm .sec2{font:600 10.5px var(--mono);letter-spacing:.08em;color:${ROSA};margin:12px 0 4px;text-transform:uppercase}
-.asm .bar3{display:flex;height:12px;border-radius:3px;overflow:hidden;background:#1a1218}.asm .bar3 i{display:block;height:100%;transition:width .5s ease-out}
+.asm .k2 div{background:#f1f3f4;border:0;border-radius:10px;padding:8px 10px}
+.asm .k2 b{display:block;font:600 16px Inter,system-ui,sans-serif;color:#202124}.asm .k2 small{color:#5f6368;font-size:12px}
+.asm textarea{width:100%;min-height:92px;background:#fff;border:1px solid #80868b;border-radius:6px;color:var(--tx);font:12px/1.45 var(--sans);padding:7px;resize:vertical}
+.asm textarea:focus{outline:2px solid #202124;border-color:#202124}
+.asm .go{width:100%;min-height:44px;margin:8px 0;padding:8px;border-radius:8px;border:0;background:var(--acc);color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;transition:background .3s}
+.asm .go:hover{background:var(--acc-hover)}.asm .go:disabled{opacity:.45;cursor:default}
+.asm .sec2{font:600 13px Inter,system-ui,sans-serif;color:#202124;margin:16px 0 6px}
+.asm .bar3{display:flex;height:12px;border-radius:3px;overflow:hidden;background:#e8eaed}.asm .bar3 i{display:block;height:100%;transition:width .5s ease-out}
 .asm .ab{display:grid;grid-template-columns:22px 1fr 44px;gap:6px;align-items:center;margin:3px 0;font:11.5px var(--mono)}
 .asm table{width:100%;border-collapse:collapse;font-size:11px}.asm td{padding:2px 3px;border-bottom:1px solid var(--line)}
-.asm td.n{font-family:var(--mono);text-align:right;white-space:nowrap}.asm .up{color:#f9a8d4}.asm .dn{color:#be185d}
-.asm .voz{border-left:2px solid ${ROSA};padding:3px 8px;margin:5px 0;color:#e9d5e0;font-size:11.5px;font-style:italic}
+.asm td.n{font-family:var(--mono);text-align:right;white-space:nowrap}.asm .up{color:#9d174d}.asm .dn{color:#be185d}
+.asm .voz{border-left:2px solid ${ROSA};padding:3px 8px;margin:5px 0;color:#202124;font-size:11.5px;font-style:italic}
 .asm .voz.c{border-color:#9d174d}.asm .voz small{display:block;font-style:normal;color:var(--tx-3);font-size:10px}
-.asm .chips{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}.asm .chip{font-size:11px;padding:3px 7px;border-radius:12px;border:1px solid var(--line-2);cursor:pointer;background:none;color:var(--tx-2)}
-.asm .chip.on{border-color:${ROSA};color:#fce7f3;background:rgba(244,114,182,.15)}
+.asm .chips{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}.asm .chip{font-size:12px;padding:4px 8px;border-radius:8px;border:1px solid var(--line-2);cursor:pointer;background:none;color:var(--tx-2)}
+.asm .chip.on{border-color:#202124;color:#202124;background:#e8eaed}
 .asm .seg2{display:inline-flex;border:1px solid var(--line-2);border-radius:6px;overflow:hidden}.asm .seg2 button{background:none;border:0;color:var(--tx-2);padding:3px 10px;cursor:pointer;font:600 11px var(--mono)}
-.asm .seg2 button.on{background:${ROSA};color:#1a0612}
+.asm .seg2 button.on{background:#e8eaed;color:#202124;box-shadow:inset 0 0 0 1px #202124}
 .asm .estado{font:11px var(--mono);color:var(--tx-2);display:flex;gap:6px;align-items:center}.asm .estado i{width:7px;height:7px;border-radius:50%;background:${ROSA};box-shadow:0 0 8px ${ROSA}}
 .asm .estado i.off{background:#4b4858;box-shadow:none}.asm .pulse{animation:asmp 1.4s ease-in-out infinite}@keyframes asmp{50%{opacity:.35}}
 .asm .ctl{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--tx-2);margin:4px 0}.asm .ctl input[type=range]{flex:1;accent-color:${ROSA}}

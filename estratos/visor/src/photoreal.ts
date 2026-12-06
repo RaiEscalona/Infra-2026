@@ -79,13 +79,13 @@ function velo() {
   d.id = 'r2-velo';
   d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
   d.style.cssText = 'position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;' +
-    'background:radial-gradient(120% 90% at 50% 40%,#1b2230 0%,#0c0f15 70%);color:#e8ecf3;font:500 15px/1.4 Inter,system-ui,sans-serif;' +
+    'background:#f3f2ee;color:#202124;font:500 15px/1.4 Inter,system-ui,sans-serif;' +
     'letter-spacing:.02em;transition:opacity .9s ease;';
-  d.innerHTML = '<div style="font-size:13px;letter-spacing:.32em;opacity:.55">NETEO</div>' +
+  d.innerHTML = '<div style="font:600 15px/1 Inter,system-ui,sans-serif;letter-spacing:.02em">NETEO</div>' +
     '<div id="r2-velo-t">Cargando Santiago 3D… 0 %</div>' +
-    '<div style="width:min(320px,70vw);height:2px;background:#ffffff1f;border-radius:2px;overflow:hidden">' +
-    '<div id="r2-velo-b" style="height:100%;width:0;background:linear-gradient(90deg,#9b8cff,#c9b8ff);transition:width .4s ease"></div></div>' +
-    '<div id="r2-velo-e" style="font-size:12px;opacity:.45">Preparando el visor</div>';
+    '<div style="width:min(320px,70vw);height:3px;background:#e8eaed;border-radius:2px;overflow:hidden">' +
+    '<div id="r2-velo-b" style="height:100%;width:0;background:#202124;transition:width .4s ease"></div></div>' +
+    '<div id="r2-velo-e" style="font-size:12px;color:#5f6368">Preparando el visor</div>';
   document.body.appendChild(d);
   let mostrado = 0;
   return {
@@ -104,14 +104,13 @@ function avisoFallo(motivo: string) {
   document.getElementById('r2-aviso')?.remove();
   const d = document.createElement('div');
   d.id = 'r2-aviso'; d.setAttribute('role', 'alert');
-  d.style.cssText = 'position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:8000;display:flex;gap:10px;align-items:center;' +
-    'max-width:calc(100vw - 32px);padding:8px 10px 8px 14px;border-radius:10px;background:rgba(15,18,26,.92);border:1px solid rgba(167,139,250,.45);' +
-    'color:#e8ecf3;font:500 12.5px/1.35 Inter,system-ui,sans-serif;box-shadow:0 6px 24px #0008';
+  // UI3: toast de Grass (bloque oscuro único, abajo al centro del área visible)
+  d.setAttribute('data-ui', 'toast'); d.className = 'ds-toast ds-toast-acc';
   const t = document.createElement('span'); t.textContent = 'No se pudo activar Fotorrealista.'; t.title = motivo;
   const r = document.createElement('button'); r.textContent = 'Reintentar';
-  r.style.cssText = 'font:inherit;color:#0c0f15;background:#c9b8ff;border:0;border-radius:7px;padding:5px 10px;cursor:pointer';
+
   const x = document.createElement('button'); x.textContent = '×'; x.setAttribute('aria-label', 'Cerrar aviso');
-  x.style.cssText = 'font:inherit;font-size:16px;color:#e8ecf3;background:none;border:0;cursor:pointer;padding:0 4px';
+
   r.onclick = async () => {
     r.disabled = true; t.textContent = 'Activando Fotorrealista…';
     let ok: boolean;

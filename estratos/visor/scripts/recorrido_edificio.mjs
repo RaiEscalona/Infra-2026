@@ -30,11 +30,37 @@ try {
   await shot('e2-torre-encargo');
   await paso('netear'); await page.waitForFunction(() => window.__neteo.S.fins.length > 0 || window.__neteo.S.corrida?.fin, null, { timeout: 60000 }).catch(() => {});
   await page.waitForFunction(() => !!window.__neteo.S.escenaRes, null, { timeout: 30000 }).catch(() => {}); await page.waitForTimeout(5000); await idle();
-  await check('la recomendada cambia fachadas y techo del edificio foco', () => {
+  // FIN: con el plan del edificio (MV) cada alternativa es una estrategia; la recomendada tiene que cambiar el edificio de forma
+  // visible según su estrategia (energía: techo o fachada norte; envolvente: fachadas; agua: estanque o techo azul; etc.), no
+  // necesariamente fachadas Y techo a la vez.
+  await check('la recomendada cambia visiblemente el edificio según su estrategia', () => {
     const S = window.__neteo.S; const f = S.fins[S.elegida]; const e = (S.escenaRes?.edificios ?? []).find((x) => x.foco);
-    const el = new Set((e?.intervenciones ?? []).map((i) => i.elemento));
-    return (!!f && f.nombre !== 'sin_recomendada' && el.has('fachada') && el.has('techo')) || JSON.stringify({ fin: f?.nombre, foco: !!e, el: [...el], avisos: S.avisos?.slice(0, 3) });
+    const plan = S.escenaRes?.plan_edificio; const its = (e?.intervenciones ?? []).filter((i) => i.plan_id);
+    const conGeo = its.filter((i) => !/sin geometría/.test(i.geometria ?? ''));
+    const techo = e?.techo?.tipo && e.techo.tipo !== 'plano'; const fach = (e?.fachadas?.length ?? 0) > 0;
+    const esperado = { energia: /techo|fachada|en_/, envolvente: /env_|fachada/, clima_verde: /verde|techo|fachada/, agua_calle: /agua|pp_|techo_azul/, bajo_costo: /./ }[plan?.estrategia] ?? /./;
+    const casa = conGeo.some((i) => esperado.test(`${i.plan_id} ${i.elemento}`));
+    return (!!f && f.nombre !== 'sin_recomendada' && !!plan && conGeo.length > 0 && (techo || fach || conGeo.length > 0) && casa)
+      || JSON.stringify({ fin: f?.nombre, est: plan?.estrategia, its: its.map((i) => i.plan_id), techo, fach, avisos: S.avisos?.slice(0, 3) });
   });
+  await check('el 3D dibuja algo del plan sobre el foco (techo, fachada o intervenciones)', () => {
+    const c = window.__neteo3d; const e3 = c?.escena3; if (!e3) return 'sin escena3';
+    let n = 0; e3.traverse((o) => { if (/^neteo-(interv|techos|fv|fachadas|lamas|muros)/.test(o.name) && (o.count ?? 1) > 0 && o.visible !== false) n++; }); return n > 0 || 'nada visible';
+  });
+  await check('tarjetas: métricas del plan, sin calle y sin ceros', () => {
+    const t = [...document.querySelectorAll('#info-panel .ne-card')].map((c) => c.innerText).join('\n');
+    return (!!t && !/Calor vereda|Personas con ruta/.test(t) && !/(^|\n)[−+]?0(\n|$)/.test(t) && /kWh|m³|CO₂|°C|m²/.test(t)) || t.slice(0, 400);
+  });
+  await page.evaluate(() => { window.__neteo.acciones.elegir(window.__neteo.S.elegida); window.__neteo.acciones.vista('detalle'); }); await page.waitForTimeout(1500);
+  await check('ficha: «Qué hace y por qué» arriba, con lema e ítems con por qué e impacto', () => {
+    const box = document.querySelector('#info-panel .ne-plan-box'); const k = document.querySelector('#info-panel .ne-kpis');
+    if (!box) return 'sin plan en la ficha';
+    const arriba = !k || (box.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING) > 0;
+    const li = [...box.querySelectorAll('ol.ne-plan li')]; const ok = li.length > 0 && li.every((x) => x.querySelector('p')?.textContent.length > 20 && x.querySelector('.ne-plan-imp span'));
+    return (arriba && ok && box.querySelector('.ne-plan-lema').textContent.length > 10) || JSON.stringify({ arriba, n: li.length });
+  });
+  await shot('e3b-torre-ficha');
+  await page.evaluate(() => window.__neteo.acciones.vista('alternativas')); await page.waitForTimeout(800);
   await check('capa 3D en el mapa', () => !!window.__neteo.capa?.estado?.().enMapa);
   await shot('e3-torre-netear');
   await paso('comparar'); await page.waitForTimeout(2000);

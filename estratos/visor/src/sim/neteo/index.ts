@@ -295,7 +295,10 @@ async function usarEscena(modo: ModoNeteo, r: { escena: EscenaNeteo; lineaBase?:
   datos[modo] = undefined;   // la escena de ejemplo del modo se vuelve a leer si se elige un ejemplo
   capa?.quitar?.(); capa = null; realce?.quitarRealce(ctxG?.map);
   repintar();
-  await cargarEnMotor(r.escena, r.paquetesAcceso ? { paquetesAcceso: r.paquetesAcceso } : {});
+  // MV: LST y NDVI de la línea base en vivo para el plan del edificio (por qué de cada intervención)
+  const lbC = (r.lineaBase as any)?.calor?.lst_verano_c, lbN = (r.lineaBase as any)?.verde?.ndvi ?? (r.lineaBase as any)?.calor?.ndvi;
+  const numLB = (x: any): number | null => (x == null ? null : typeof x === 'number' ? x : numLB(x.central ?? x.valor ?? x.media ?? x.v));
+  await cargarEnMotor(r.escena, { ...(r.paquetesAcceso ? { paquetesAcceso: r.paquetesAcceso } : {}), clima: { lst: numLB(lbC), ndvi: numLB(lbN) } });
 }
 function avisoNorma(b: EscenaNeteo | null): string | undefined {
   const n: any = b?.parcelas?.[0]?.normativa; if (!n) return undefined;

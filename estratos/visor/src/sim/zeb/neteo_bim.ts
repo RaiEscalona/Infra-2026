@@ -80,7 +80,7 @@ export async function abrirResultadoNeteo(data: Data, a: { escena: EscenaNeteo; 
     const veg = (a.escena.vegetacion ?? []).filter((v) => { const [x, y] = v.pos; return xs.some(() => true) && x > Math.min(...xs) - 25 && x < Math.max(...xs) + 25 && -y > Math.min(...ys) - 25 && -y < Math.max(...ys) + 25; });
     const sub: EscenaNeteo = { ...a.escena, edificios: [{ ...e, foco: true }], vegetacion: veg, superficies: [], calles: [], obras_acceso: [], rutas_accesibles: [] } as EscenaNeteo;
     const v = await abrirVisor(vol.malla, vol.res, cat, {
-      etiqueta: `Resultado de Optimizar · ${e.id}`, alCerrar: a.alCerrar, neteo: bloqueNeteo(a.fin, e, a.alternativa ?? a.fin?.etiqueta ?? 'alternativa elegida'),
+      etiqueta: `Alternativa: ${String(a.alternativa ?? a.fin?.etiqueta ?? 'elegida').replace(/_/g, ' ')}`, alCerrar: a.alCerrar, neteo: bloqueNeteo(a.fin, e, a.alternativa ?? a.fin?.etiqueta ?? 'alternativa elegida'),
       oportunidad: { variante, datos, sinGeometria: true },
       alAmbiente: (_amb, escenas) => {
         // después = constructores de NETEO (techos, fachadas, jardineras y plantas), mismo look que el mapa y la inmersión

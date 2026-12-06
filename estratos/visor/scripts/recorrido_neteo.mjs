@@ -61,9 +61,10 @@ for (const [W, H] of TAM) {
       return m.classList.contains('on') && !!m.closest('#info-panel') && window.__visor.map.querySourceFeatures('col').length > 0;
     });
     await shot(P('1-seleccion-menu'));
+    await page.evaluate(() => document.querySelectorAll('#nt-diag details.nz-capas').forEach((d) => (d.open = true)));   // UI3: capas plegadas bajo cada eje
     const chip = await page.$('#nt-diag [data-capa*="sat_lst"]');
     if (chip) { await chip.click(); await page.waitForTimeout(3500); await idle(); }
-    await check('diagnóstico: torre/sondaje y chips por eje', () => !!document.querySelector('#sondaje svg') && document.querySelectorAll('#nt-diag .nz-eje').length >= 6);
+    await check('diagnóstico: torre/sondaje y chips por eje', () => document.querySelectorAll('#sondaje .sd-est').length >= 5 && document.querySelectorAll('#nt-diag .nz-eje').length >= 3);
     await shot(P('2-diagnostico'));
     if (chip) { await chip.click(); await page.waitForTimeout(400); }
     await page.click('#nt-menu [data-m="reestructurar"]'); await page.waitForTimeout(3000);

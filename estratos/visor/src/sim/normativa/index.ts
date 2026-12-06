@@ -152,12 +152,12 @@ function precedentesHtml(cut?: string) {
   if (!ps.length) return `<div class="note">Sin dictámenes ni fallos urbanos geolocalizados en esta comuna${S.prec.length ? '' : ' (capa aún no generada)'}.</div>`;
   const tag = (f: string) => (f === 'contraloria' ? 'CGR' : f === 'pjud_cs' ? 'C. Suprema' : 'C. Apelaciones');
   return `<ul class="lst norma-prec">${ps.map((p) => `<li><span><i class="sw" style="background:${ROJO}"></i>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.titulo.slice(0, 120))}</a>` : esc(p.titulo.slice(0, 120))}
-    <small>${esc(tag(p.fuente))} · ${esc(p.fecha ?? '')}${p.resultado ? ' · ' + esc(p.resultado) : ''}${p.ref ? ' · ' + esc(p.ref) : ''}${p.temas?.length ? ' · ' + esc(p.temas.join(', ')) : ''}</small></span></li>`).join('')}</ul>`;
+    <small>${esc(tag(p.fuente))} · ${esc(p.fecha ?? '')}${p.resultado ? ' · ' + esc(p.resultado) : ''}${p.ref ? ' · ' + esc(p.ref) : ''}${p.temas?.length ? ' · ' + esc(p.temas.map((t) => t.replace(/_/g, ' ')).join(', ')) : ''}</small></span></li>`).join('')}</ul>`;
 }
 
 function corpusHtml() {
   if (!S.corpus) return '';
-  return `<details class="norma-corpus"><summary class="mono">Corpus normativo urbano (${S.corpus.temas.reduce((s, t) => s + t.articulos.length, 0)} artículos, Ley Chile)</summary>
+  return `<details class="norma-corpus"><summary>Corpus normativo urbano (${S.corpus.temas.reduce((s, t) => s + t.articulos.length, 0)} artículos, Ley Chile)</summary>
     ${S.corpus.temas.map((t) => `<div class="sec">${esc(t.titulo)}</div><ul class="lst">${t.articulos.map((a) => `<li><span><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.norma)} art. ${esc(a.articulo)}</a>
       <small>${esc(a.porque)}</small></span></li>`).join('')}</ul>`).join('')}</details>`;
 }
@@ -179,12 +179,12 @@ const ESTILO = `
 .norma-tl{position:relative;margin:6px 0 10px 4px;border-left:2px solid ${ROJO}55;padding-left:12px}
 .norma-tl .nt{display:flex;gap:8px;margin:0 0 7px;transition:opacity .4s ease-out}
 .norma-tl .nt.off{opacity:.38}
-.norma-tl .nt i{flex:none;width:18px;height:18px;margin-left:-22px;border-radius:50%;background:#160a0a;border:1.5px solid ${ROJO};color:#fca5a5;font:600 9.5px/15px 'IBM Plex Mono',monospace;text-align:center;font-style:normal;box-shadow:0 0 8px ${ROJO}66}
-.norma-tl b{display:block;color:#fecaca;font-size:11.5px}.norma-tl span{display:block;font-size:11.5px;color:#e7e5ee}
-.norma-tl small{display:block;color:#8b8798;font-size:10px}.norma-tl a,.norma-prec a,.norma-corpus a{color:#fca5a5;text-decoration:none;border-bottom:1px dotted #fca5a588}
-.norma-kpi{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.norma-kpi div{flex:1 1 30%;background:#1a0c0e;border:1px solid ${ROJO}33;border-radius:6px;padding:5px 7px}
-.norma-kpi b{display:block;color:#fff;font:600 14px 'IBM Plex Mono',monospace}.norma-kpi small{color:#a8a3b5;font-size:9.5px}
-.norma-corpus summary{cursor:pointer;color:#fca5a5;font-size:11px;margin:8px 0}`;
+.norma-tl .nt i{flex:none;width:18px;height:18px;margin-left:-22px;border-radius:50%;background:#fff;border:1.5px solid ${ROJO};color:${ROJO};font:600 9.5px/15px 'IBM Plex Mono',monospace;text-align:center;font-style:normal;box-shadow:0 0 8px ${ROJO}66}
+.norma-tl b{display:block;color:#202124;font-size:13px}.norma-tl span{display:block;font-size:13px;color:#5f6368}
+.norma-tl small{display:block;color:#6b6f75;font-size:12px}.norma-tl a,.norma-prec a,.norma-corpus a{color:#202124;text-decoration:underline;text-decoration-color:#80868b;text-underline-offset:3px}
+.norma-kpi{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.norma-kpi div{flex:1 1 30%;background:#f1f3f4;border:0;border-radius:10px;padding:8px 10px}
+.norma-kpi b{display:block;color:#202124;font:600 16px Inter,system-ui,sans-serif}.norma-kpi small{color:#5f6368;font-size:12px}
+.norma-corpus summary,.norma-precs summary{cursor:pointer;color:#202124;font:500 13px Inter,system-ui,sans-serif;margin:8px 0}`;
 
 // ---------------------------------------------------------------- módulo
 const mod: ModuloSim = {
@@ -275,7 +275,7 @@ const mod: ModuloSim = {
     el.innerHTML = `${intro()}<div class="norma-kpi"><div style="border-color:${uz?.c ?? '#444'}"><b>${esc(zona?.zona ?? '–')}</b><small>${uz ? esc(uz.t) : 'zona PRC (sin capa aquí)'}</small></div><div style="border-color:${alt?.altura_max_m ? ALT_COL[altIdx(alt.altura_max_m)] : '#444'}"><b>${alt?.altura_max_m ? num(alt.altura_max_m, 0) + ' m' : '–'}</b><small>altura máxima (≈2010)</small></div>
       <div><b>${conf ? num(conf.n_dictamenes + conf.n_fallos, 0) : 0}</b><small>dictámenes y fallos en la comuna</small></div></div>
       <div class="sec">Camino del permiso</div>${camino({ patrimonio, zonaPrc: zona ? `zona ${zona.zona}` : undefined, proyecto: !!sel.proyecto, lum: lumTxt })}
-      <div class="sec">Precedentes en ${esc(conf?.comuna ?? lum?.comuna ?? 'la comuna')}</div>${precedentesHtml(cut)}${corpusHtml()}`;
+      <details class="norma-precs"><summary>Precedentes en ${esc(conf?.comuna ?? lum?.comuna ?? 'la comuna')}</summary>${precedentesHtml(cut)}</details>${corpusHtml()}`;
     envolvente(ctx.map, sel.proyecto?.poligono as any, alt?.altura_max_m, sel.proyecto?.altura);
     enlazarModo(el, ctx);
     return out;

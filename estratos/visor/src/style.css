@@ -2,8 +2,6 @@
   --bg: #000;
   --panel: var(--sf-1);
   --panel-solid: var(--sf-1);
-  --line: rgba(255, 255, 255, 0.09);
-  --line-2: rgba(255, 255, 255, 0.16);
   --tx: #e7e5ee;
   --tx-2: #9b98a8;
   --tx-3: #8a869a;   /* F6: 5,6:1 sobre el panel (antes #6b6878, 3,6:1) */
@@ -22,17 +20,9 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--tx); f
 #map { position: absolute; inset: 0; }
 .maplibregl-ctrl-group { background: var(--panel) !important; border: 1px solid var(--line) !important; }
 .maplibregl-ctrl-group button + button { border-top: 1px solid var(--line) !important; }
-.maplibregl-ctrl-group button span { filter: invert(1) brightness(0.9); }
 .maplibregl-ctrl-attrib { display: none; }
 .maplibregl-ctrl-bottom-right { bottom: 26px; }
 
-#topbar { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; z-index: 5; pointer-events: none; }
-#topbar > * { pointer-events: auto; }
-.brand { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); padding: 8px 12px; border-radius: 8px;  white-space: nowrap; }
-.brand .mono { letter-spacing: .08em; font-size: 13px; }
-.brand b { color: var(--sel); font-weight: 600; }
-.brand .sub { color: var(--tx-3); font-size: 11px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sel); box-shadow: 0 0 10px var(--sel); }
 #search-wrap { position: relative; flex: 1; max-width: 420px; min-width: 160px; }
 #search { width: 100%; background: var(--panel); border: 1px solid var(--line); color: var(--tx); padding: 9px 12px; border-radius: 8px; font: 13px var(--sans); outline: none;  }
 #search:focus { border-color: var(--sel); }
@@ -48,7 +38,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--tx); f
 .seg button:disabled { opacity: .35; cursor: not-allowed; }
 #tool-seg { margin-left: auto; }
 
-.panel { position: absolute; top: 64px; bottom: 34px; width: 300px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; z-index: 4; overflow-y: auto;  scrollbar-width: thin; scrollbar-color: #333 transparent; }
+.panel { position: absolute; top: 64px; bottom: 34px; width: 300px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; z-index: 4; overflow-y: auto;  scrollbar-width: thin; scrollbar-color: #dadce0 transparent; }
 #layers-panel { left: 12px; }
 #info-panel { right: 12px; width: 360px; }
 .panel-h { position: sticky; top: 0; background: var(--panel-solid); display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; font-size: 11px; letter-spacing: .14em; color: var(--tx-2); border-bottom: 1px solid var(--line); z-index: 1; }
@@ -113,7 +103,6 @@ input[type=range] { accent-color: var(--sel); width: 110px; }
   #layers-panel { display: none; }
 }
 .maplibregl-ctrl-bottom-left { bottom: 26px; left: 330px; }
-.maplibregl-ctrl-scale { background: rgba(0,0,0,.6); color: var(--tx-2); border-color: var(--tx-3); font: 10px var(--mono); }
 
 /* --- simulaciones / estratos --- */
 .sim { border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; margin: 5px 0; cursor: pointer; transition: border-color .2s, background .2s; }
@@ -123,7 +112,6 @@ input[type=range] { accent-color: var(--sel); width: 110px; }
 .sim-h { display: flex; align-items: center; gap: 7px; }
 .sim-h b { font-weight: 600; font-size: 12.5px; }
 .sim-q { color: var(--tx-3); font-size: 11.5px; margin-top: 2px; }
-.dots { display: inline-flex; gap: 2px; } .dots i { width: 6px; height: 6px; border-radius: 50%; display: block; }
 #globalbar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 32px; z-index: 5; display: flex; gap: 16px; align-items: center;
   background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px;  font-size: 11px; color: var(--tx-2); }
 #globalbar label { display: flex; align-items: center; gap: 6px; }
@@ -132,10 +120,6 @@ input[type=range] { accent-color: var(--sel); width: 110px; }
 #globalbar .seg { padding: 2px; } #globalbar .seg button { padding: 3px 9px; font-family: var(--mono); }
 #hint { bottom: 80px; }
 #sim-host { padding: 0 14px; }
-#sondaje .chart { border-radius: 8px; border: 1px solid var(--line); }
-#sondaje .lec { cursor: default; transition: opacity .2s; }
-#sondaje .lec.hl, #sondaje li.lec.hl { background: rgba(32, 33, 36, .06); }
-#sondaje svg .lec.hl text { fill: #fff; font-weight: 600; }
 .lst.sond li small { display: block; color: var(--tx-3); font-size: 10.5px; }
 .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
 body.sim-activo .layer .legend { opacity: .5; }
@@ -157,8 +141,6 @@ body.sim-activo .layer .legend { opacity: .5; }
 .sim:focus-visible { outline: 1px solid var(--sel); }
 .sim-h { display: flex; align-items: center; gap: var(--s2); }
 .sim-h b { font-weight: 500; font-size: var(--lt-texto); color: var(--tx); }
-.sim-q { display: block; color: var(--tx-3); font-size: var(--lt-meta); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sim:hover .sim-q, .sim.on .sim-q { white-space: normal; }
 .sim.err { opacity: .45; }
 #sims-vacio { padding: var(--s2) var(--s3); }
 .acc { border-top: 1px solid var(--line); margin-top: var(--s2); }
@@ -203,15 +185,9 @@ details.metodo .lst li { display: block; }
 #onboarding .steps b { font-weight: 500; font-size: var(--lt-texto); }
 #onboarding .steps span { color: var(--tx-3); font-size: var(--lt-meta); }
 .btn-entrar { width: 100%; padding: var(--s3); font-size: 14px; margin: var(--s2) 0 var(--s2); background: linear-gradient(90deg, rgba(32, 33, 36,.35), rgba(56,189,248,.25)); border-color: rgba(32, 33, 36,.8); }
-#sondaje .lst.sond li { align-items: baseline; }
-#sondaje .lst.sond li span { font-size: 12.5px; }
-#sondaje .lst.sond li small { display: none; }
 #globalbar { bottom: 34px; gap: var(--s4); padding: var(--s2) var(--s4); border: 0; border-radius: 12px; background: var(--sf-1); }
-#btn-volver { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 6; background: var(--sf-1); color: var(--tx); border: 1px solid rgba(32, 33, 36,.5); border-radius: 99px; padding: 6px 14px; font-size: 12px; cursor: pointer; }
 #hint { bottom: 92px; }
 .sim-panel { font-size: var(--lt-meta); }
-.sim-panel .note { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.sim-panel details[open] .note { display: block; -webkit-line-clamp: unset; }
 body.inmersion #topbar, body.inmersion .panel, body.inmersion #globalbar, body.inmersion #status, body.inmersion #btn-volver, body.inmersion #hint, body.inmersion .maplibregl-control-container { display: none !important; }
 @media (min-width: 1800px) { #info-panel { width: 400px; } #layers-panel { width: 300px; } }
 .linkbtn { background: none; border: 0; color: var(--tx-3); font: 10.5px var(--mono); cursor: pointer; padding: 0; } .linkbtn:hover { color: var(--sel); }
@@ -222,15 +198,6 @@ body.inmersion #topbar, body.inmersion .panel, body.inmersion #globalbar, body.i
 #layers-panel { width: 248px; }
 #info-panel { width: 320px; }
 @media (min-width: 1800px) { #info-panel { width: 360px; } #layers-panel { width: 264px; } }
-#sims .acc-h { gap: 8px; } #sims .acc-h .n { margin-left: auto; }
-#sims-plegar { padding: 0 7px; line-height: 18px; }
-body.modo-explorar #leyenda-sim { left: 272px; width: 264px; }
-body.sims-plegado #layers-panel { width: 184px; }
-body.sims-plegado #capas-acc, body.sims-plegado .sim-q, body.sims-plegado #sims-vacio { display: none; }
-body.sims-plegado .sim { padding: 6px 8px; }
-body.sims-plegado .sim-h { min-width: 0; }
-body.sims-plegado .sim-h b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body.sims-plegado.modo-explorar #leyenda-sim { left: 208px; }
 /* F12 (V5 §0): en Explorar los controles de zoom no quedan detrás del panel derecho */
 body.modo-explorar:has(#info-panel:not(.hidden)) .maplibregl-ctrl-bottom-right { right: 336px; }
 @media (min-width: 1800px) { body.modo-explorar:has(#info-panel:not(.hidden)) .maplibregl-ctrl-bottom-right { right: 376px; } }

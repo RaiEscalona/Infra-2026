@@ -10,6 +10,7 @@ import { aplicarSombra } from './sombra';
 import { cargarReglasAcceso } from './accesibilidad';
 import { cargarAcceso, registrarPaquetesDeEscena } from './acceso';
 import { disponerPrograma as disponerProgramaEstatico } from './programa';
+import { finalistasDePlan, type ClimaLocal } from './plan_worker';
 
 const ctx = self as unknown as { postMessage: (m: DelWorker, t?: Transferable[]) => void; onmessage: ((ev: MessageEvent<AlWorker>) => void) | null };
 const enviar = (m: DelWorker, t?: Transferable[]) => ctx.postMessage(m, t);
@@ -20,6 +21,8 @@ let K: CoefCompletos | null = null;
 let corridaActual = '';
 let reglasAcceso: unknown = null;
 let especiesCargadas = false;
+let clima: ClimaLocal = {};   // MV: LST y NDVI de la escena en vivo (extras.clima) para el plan del edificio
+const planEscenas = new Map<string, EscenaNeteo>();   // MV: escenas de las alternativas del plan por celda
 const corridas = new Map<string, { prep: Prep; R: RestriccionesNeteo; archivo: Map<string, Elite> }>();
 
 // programa.ts (agente A2) es opcional: si existe, se registra; si no, el modo 3 lo avisa.
@@ -32,7 +35,7 @@ ctx.onmessage = async (ev) => {
   const msg = ev.data;
   try {
     if (msg.tipo === 'cargar') {
-      escena = msg.escena;
+      escena = msg.escena; clima = ((msg.extras as any)?.clima ?? {}) as ClimaLocal;
       if (msg.coef) C = msg.coef as Coef;
       K = K ?? (await cargarCoeficientes().catch(() => null));
       if (!reglasAcceso) reglasAcceso = await cargarReglasAcceso().catch(() => null);
@@ -55,6 +58,8 @@ ctx.onmessage = async (ev) => {
       await optimizar(presupuestoEdificio(msg.restricciones), msg.iter ?? 20000, msg.semilla ?? 7, msg.idCorrida);   // con foco: presupuesto del edificio si no viene uno explícito
     } else if (msg.tipo === 'materializar') {
       const c = corridas.get(msg.idCorrida); if (!c || !escena) throw new Error('corrida desconocida');
+      const ep = planEscenas.get(`${msg.idCorrida}|${msg.celda.join(',')}`);
+      if (ep) { const b = buffers(ep); enviar({ tipo: 'escena', idCorrida: msg.idCorrida, celda: msg.celda, escena: ep, buffers: b }, [b.pv.buffer, b.fachadas.buffer, b.plantas.buffer]); return; }
       const e = c.archivo.get(msg.celda.join(',')); if (!e) throw new Error('celda vacía');
       const esc = materializar(escena, c.prep, e.g, e.m, C);
       viabilidadYNormas(esc, c.R, C.techos as any);   // anota viabilidad y tramitación en cada intervención
@@ -98,6 +103,16 @@ async function optimizar(R: RestriccionesNeteo, iter: number, semilla: number, i
     enviar({ tipo: 'error', idCorrida: id, mensaje: `ninguna propuesta cumple las restricciones duras: ${mot}` }); return;
   }
   if (c.descartadas) avisos.push(`${c.descartadas} de ${c.evals} propuestas descartadas por restricciones duras (${c.motivos().slice(0, 2).map(([m]) => m).join('; ')})`);
+  // MV: con edificio en foco, A, B y C son estrategias distintas armadas con el catálogo de edificio (plan_edificio.ts)
+  if (prep.foco.length) {
+    const pl = finalistasDePlan(escena!, prep, R, C, K, res, clima, semilla);
+    if (pl.lista.length) {
+      planEscenas.clear(); for (const x of pl.escenas) planEscenas.set(`${id}|${x.celda.join(',')}`, x.escena);
+      avisos.push(...pl.avisos, ...(res.avisos ?? []).filter(a => !/fachadas visibles|brise-soleil/.test(a)));
+      enviar({ tipo: 'finalistas', idCorrida: id, lista: pl.lista, pareto: res.pareto.map(e => e.celda), evals: res.evals, ms: Math.round(performance.now() - t0), referencias: res.refs, descartadas: res.descartadas, avisos });
+      return;
+    }
+  }
   const fin = elegirFinalistas(res, 5);
   avisos.push(...(res.avisos ?? []));
   const lista: Finalista[] = fin.map(f => {

@@ -330,14 +330,14 @@ function estilos() {
   const st = document.createElement('style'); st.id = 'bov-css';
   st.textContent = `.bov-fila{padding:4px 6px;border-radius:6px;cursor:pointer;margin:1px 0}.bov-fila:hover,.bov-fila.on{background:rgba(167,139,250,.1)}
   .bov-n{display:flex;justify-content:space-between;font-size:12px}.bov-n b{font:600 12px var(--mono)}
-  .bov-b{position:relative;height:7px;background:#16151c;border-radius:4px;margin-top:3px}
+  .bov-b{position:relative;height:7px;background:#e8eaed;border-radius:4px;margin-top:3px}
   .bov-b i{position:absolute;left:0;top:0;height:100%;border-radius:4px;transition:width .5s ease-out}
   .bov-b i.band{background:rgba(251,191,36,.18);border-radius:2px}
   .bov-b u{position:absolute;top:-3px;width:2px;height:13px;background:#fff;opacity:.85}
   .bov-vars{flex-wrap:wrap;margin:6px 0}.bov-vars button{padding:4px 7px;font-size:11px}
   .bov-btn{background:rgba(167,139,250,.12);color:var(--tx);border:1px solid rgba(167,139,250,.55);border-radius:99px;padding:4px 12px;font:11px var(--mono);cursor:pointer}
   .bov-btn:hover{background:rgba(167,139,250,.26)}
-  .bov-pop .maplibregl-popup-content{background:rgba(9,9,13,.94);color:var(--tx);border:1px solid rgba(251,191,36,.45);border-radius:8px;padding:7px 10px}
+  .bov-pop .maplibregl-popup-content{background:#fff;color:#202124;border:0;box-shadow:0 2px 8px rgba(60,64,67,.3);border-radius:8px;padding:7px 10px}
   .bov-pop .maplibregl-popup-tip{display:none}`;
   document.head.appendChild(st);
 }

@@ -12,7 +12,8 @@
 //    (enredadera_cables), que suben piso por piso. Materiales y colores de data/neteo/intervenciones.json (forma_3d.materiales).
 // Las plantas de techos y jardineras las pone vegetacion.ts (mismas siluetas, misma llamada de dibujo).
 import type { EscenaNeteo, P } from './motor/tipos';
-import { uniformesAnim, parchear, materialMuro, materialFantasma, materialPiel } from './shaders';
+import { uniformesAnim, parchear, materialMuro, materialFantasma, materialPiel, materialLama, materialPanel, materialSombraMuro } from './shaders';
+import { atlasArboles } from '../../render/fotorreal_arboles';
 import { limpiarAnillo, centroide, desplazar, dentro, areaFirmada, marcoFachada, nivelesJardinera, tiemposFases, rng, TECHO_VERDE, parcheTecho, maceterosTecho, zBase, type AMundo, type Instancias } from './vegetacion';
 
 const MAT = { corten: '#8a4b2a', hormigon: '#c9c4bb', madera: '#9c7a54', maderaClara: '#d2ab78', aluminio: '#e4e1da', jardinera: '#ece6da', cable: '#b9bec4', fv: '#1f3552', marco: '#cfd3d8', sustrato: '#6b5440', gravilla: '#a39b8b', membrana: '#e9e0cf', pretil: '#d6cdbd', sedum: '#6f8f46' };
@@ -23,6 +24,10 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
   const o = new THREE.Object3D();
   const pie = (anillo: P[]) => { const c = centroide(anillo); return aMundo(c[0], c[1])[1]; };
   const cajas: { pos: number[]; rotY: number; esc: number[]; col: string; t0: number; d: number }[] = [];
+  // V3D: lamas de sección real (5 × 25 cm, canto redondeado) en su propia malla con madera PBR; rotX ≠ 0 = lama horizontal
+  const lamas: { pos: number[]; rotY: number; largo: number; horiz: boolean; t0: number; d: number }[] = [];
+  // V3D: sombras de contacto bajo aleros (banda en el muro): p, aUV, aNac
+  const sp: number[] = [], suv: number[] = [], snac: number[] = [];
 
   // ---------------- fantasmas ----------------
   const objetivos = new Set(escena.animacion?.fases.find((f) => f.fase === 'desconstruir')?.objetivos
@@ -77,7 +82,12 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
       if (tipo === 'techo_frio' || tipo === 'techo_frio_alto_albedo') { losa(a, Yt + 0.06, MAT.membrana, t0, d, 0.06); continue; }
       const parche = parcheTecho(e);
       losa(desplazar(parche, 0.45), Yt + 0.05, MAT.gravilla, t0, d, 0.1);
-      losa(parche, Yt + 0.09, TECHO_VERDE.has(tipo) ? (tipo === 'biosolar' ? '#6d8a45' : MAT.sedum) : MAT.gravilla, t0 + 0.15, d, 0.35);
+      // FIN: techo verde con espesor real (sustrato 15–40 cm: extensivo ≈ 0,18 m, intensivo o parque ≈ 0,35 m), al ras del techo
+      // calibrado; el canto de sustrato se ve desde la calle y la cubierta vegetal queda sobre él (nunca un bloque).
+      const verde = TECHO_VERDE.has(tipo); const esp = verde ? (/intensivo|parque|huerto/.test(tipo) ? 0.35 : 0.18) : 0.09;
+      if (verde) { const Wp = parche.map((q) => aMundo(q[0], q[1])); for (let i = 0; i < Wp.length; i++) { const A = Wp[i], B = Wp[(i + 1) % Wp.length]; const dx = B[0] - A[0], dz = B[2] - A[2]; const L = Math.hypot(dx, dz); if (L < 0.4) continue;
+        cajas.push({ pos: [(A[0] + B[0]) / 2, Yt + 0.05, (A[2] + B[2]) / 2], rotY: Math.atan2(-dz, dx), esc: [L + 0.06, esp - 0.04, 0.1], col: MAT.sustrato, t0: t0 + 0.1, d: 0.4 }); } }
+      losa(parche, Yt + esp + 0.01, verde ? (tipo === 'biosolar' ? '#6d8a45' : MAT.sedum) : MAT.gravilla, t0 + 0.15, d, 0.35);
       for (const q of maceterosTecho(e)) { const Q = aMundo(q[0], q[1]); cajas.push({ pos: [Q[0], Yt + 0.05, Q[2]], rotY: 0.3, esc: [1.5, 0.7, 1.5], col: MAT.corten, t0: F.techos.t0 + F.techos.dur * 0.7, d: 0.4 }); }
     }
     if (p.length) {
@@ -114,8 +124,10 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
       }
     }
     if (pan.length) {
-      const g = new THREE.BoxGeometry(1.7, 0.05, 1.0);
-      const mat = parchear(new THREE.MeshLambertMaterial({ color: MAT.fv, emissive: new THREE.Color('#0e2038') }), u, { modo: 'escala' });
+      // V3D: módulo con marco de aluminio y celdas (textura en la cara superior; cantos con el color del marco), vidrio con reflejo
+      const g = new THREE.BoxGeometry(1.7, 0.045, 1.0); const uvs = g.attributes.uv;
+      for (let f = 0; f < 6; f++) if (f !== 2) for (let v = 0; v < 4; v++) uvs.setXY(f * 4 + v, 0.004, 0.004);   // cara 2 = +Y
+      const mat = materialPanel(THREE, u);
       const m = new THREE.InstancedMesh(g, mat, pan.length); const nac = new Float32Array(pan.length * 2);
       pan.forEach((q, i) => { o.position.set(q.X, q.Y, q.Z); o.rotation.set(-20 * Math.PI / 180, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); nac[i * 2] = q.t0; nac[i * 2 + 1] = 0.45; });
       g.setAttribute('aNac', new THREE.InstancedBufferAttribute(nac, 2)); m.frustumCulled = false; m.name = 'neteo-fv';
@@ -132,7 +144,7 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
   const mp: number[] = [], mn: number[] = [], muv: number[] = [], mnac: number[] = [], mmuro: number[] = [];
   let kf = 0;
   piel(THREE, escena, aMundo, u, F, objetos, (n) => { tris += n; });
-  for (const e of escena.edificios) for (const f of e.fachadas) {
+  for (const e of escena.edificios) for (let f of e.fachadas) {
     const M = marcoFachada(e, f, aMundo); const rotY = Math.atan2(M.t[0], M.t[2]) - Math.PI / 2;
     const at = (s: number, off: number, z: number) => [M.W0[0] + M.t[0] * s + M.n[0] * off, M.Y0 + z, M.W0[2] + M.t[2] * s + M.n[2] * off];
     const zb = zBase(f); const alt = Math.max(1, f.z_hasta - zb); const t0f = F.fachadas.t0 + (kf++ % 5) * 0.15; const df = F.fachadas.dur * 0.8;
@@ -149,10 +161,17 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
         // G19 (doc 19 §3.2, fuente 3): la lama sigue la orientación de la cara (dato del motor), no un patrón fijo.
         // N: sol alto de mediodía → lamas horizontales (3 por piso). O: sol bajo de la tarde → verticales cada 0,7 m.
         // E (y S, si llegara): sol bajo de la mañana, menos carga → verticales cada 1,2 m.
-        if (brise && f.orientacion === 'N') for (const dz of [0.95, 1.55, 2.15]) {
-          cajas.push({ pos: at(M.L / 2, 0.62, z + dz), rotY, esc: [M.L - 0.2, 0.07, 0.62], col: MAT.maderaClara, t0: tz + 0.15 + dz * 0.05, d: 0.4 });
-        } else if (brise) for (let s = 0.5, paso = f.orientacion === 'O' ? 0.7 : 1.2; s < M.L - 0.2; s += paso) {
-          cajas.push({ pos: at(s, 0.5, z + 0.55), rotY, esc: [0.13, 2.4, 0.85], col: MAT.maderaClara, t0: tz + 0.15, d: 0.4 });
+        // V3D: sección real 5 × 25 cm, por el borde exterior de la jardinera, de la jardinera al alero del piso de arriba (continuas)
+        const niv = nivelesJardinera(f); const arriba = niv.includes(z + 3) ? z + 2.88 : Math.min(z + 2.6, f.z_hasta);
+        if (brise && f.orientacion === 'N') for (let dz = 1.0; dz < arriba - z - 0.15; dz += 0.32) {
+          for (let s = 0.15; s < M.L - 0.3; s += 3.0) { const largo = Math.min(2.9, M.L - 0.15 - s); if (largo < 0.5) continue;
+            lamas.push({ pos: at(s, 0.82, z + dz), rotY, largo, horiz: true, t0: tz + 0.15 + dz * 0.06, d: 0.4 }); }
+        } else if (brise) for (let s = 0.3, paso = f.orientacion === 'O' ? 0.55 : 0.7; s < M.L - 0.2; s += paso) {
+          lamas.push({ pos: at(s, 0.82, z + 0.56), rotY, largo: arriba - z - 0.56, horiz: false, t0: tz + 0.15, d: 0.5 });
+        }
+        { // sombra de contacto del alero sobre el muro (banda de 0,9 m que se desvanece hacia abajo)
+          const o = 0.235, y0 = z - 0.12, y1 = z - 1.0; const A0 = at(0.05, o, y0), A1 = at(M.L - 0.05, o, y0), B1 = at(M.L - 0.05, o, y1), B0 = at(0.05, o, y1);
+          for (const [Q, uy] of [[A0, 0], [A1, 0], [B1, 1], [A0, 0], [B1, 1], [B0, 1]] as const) { sp.push(Q[0], Q[1], Q[2]); suv.push(0.5, uy); snac.push(tz, 0.4); }
         }
         // cortina de follaje (2 triángulos, shader de muro modo 2) por delante del canto
         const s0 = 0.15, s1 = M.L - 0.15, off = 0.97, zt = z + 0.85, zc = z - 2.1;
@@ -163,6 +182,7 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
       }
     } else if (f.tipo === 'fachada_verde' || f.tipo === 'enredadera_cables' || f.tipo.startsWith('fachada_')) {
       const cables = f.tipo === 'enredadera_cables';
+      f = { ...f, z_hasta: Math.min(f.z_hasta, e.altura_m) };   // V3D: el muro vivo no sobresale del techo dibujado
       const s0 = 0.3, s1 = M.L - 0.3; const off = cables ? 0.34 : 0.3;   // D2: por fuera de la piel del foco (0,22 m)
       const A0 = at(s0, off, zb), A1 = at(s1, off, zb), B1 = at(s1, off, f.z_hasta), B0 = at(s0, off, f.z_hasta);
       const sem = (kf * 7.31) % 50;
@@ -201,8 +221,37 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(mp, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(mn, 3));
     g.setAttribute('aUV', new THREE.Float32BufferAttribute(muv, 2)); g.setAttribute('aNac', new THREE.Float32BufferAttribute(mnac, 2)); g.setAttribute('aMuro', new THREE.Float32BufferAttribute(mmuro, 4));
-    matMuro = materialMuro(THREE, u); const m = new THREE.Mesh(g, matMuro); m.frustumCulled = false; m.name = 'neteo-muros-vivos';
+    matMuro = materialMuro(THREE, u); matMuro.uniforms.uAtlas.value = atlasArboles(THREE).tex;
+    const m = new THREE.Mesh(g, matMuro); m.frustumCulled = false; m.name = 'neteo-muros-vivos';
     objetos.push(m); tris += mp.length / 9;
+  }
+  if (lamas.length) {
+    // sección redondeada 5 × 25 cm (radio 1,2 cm): el canto biselado capta luz y la lama deja de ser un palo plano
+    const sh = new THREE.Shape(); const a = 0.025, b = 0.125, r = 0.012;
+    sh.moveTo(-a + r, -b); sh.lineTo(a - r, -b); sh.quadraticCurveTo(a, -b, a, -b + r); sh.lineTo(a, b - r); sh.quadraticCurveTo(a, b, a - r, b);
+    sh.lineTo(-a + r, b); sh.quadraticCurveTo(-a, b, -a, b - r); sh.lineTo(-a, -b + r); sh.quadraticCurveTo(-a, -b, -a + r, -b);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false, curveSegments: 2 }); g.rotateX(-Math.PI / 2);   // largo en +Y, 0..1
+    { // UV: u alrededor de la sección (veta), v a lo largo
+      const P = g.attributes.position, U = g.attributes.uv;
+      for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), zz = P.getZ(i); U.setXY(i, (x / a) * 0.15 + (zz / b) * 0.6 + 0.5, y * 1.8); }
+      U.needsUpdate = true; g.computeVertexNormals();
+    }
+    const mat = materialLama(THREE, u);
+    const m = new THREE.InstancedMesh(g, mat, lamas.length); const nac = new Float32Array(lamas.length * 2);
+    lamas.forEach((q, i) => {
+      o.position.set(q.pos[0], q.pos[1], q.pos[2]);
+      if (q.horiz) { o.rotation.set(0, q.rotY, -Math.PI / 2, 'YXZ'); o.scale.set(1, q.largo, 1); } else { o.rotation.set(0, q.rotY, 0); o.scale.set(1, q.largo, 1); }
+      o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, new THREE.Color(1, 1, 1).multiplyScalar(0.86 + R() * 0.22)); nac[i * 2] = q.t0; nac[i * 2 + 1] = q.d;
+    });
+    o.rotation.set(0, 0, 0, 'XYZ');
+    g.setAttribute('aNac', new THREE.InstancedBufferAttribute(nac, 2)); m.frustumCulled = false; m.name = 'neteo-lamas';
+    objetos.push(m); tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * lamas.length;
+  }
+  if (sp.length) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); g.setAttribute('aUV', new THREE.Float32BufferAttribute(suv, 2)); g.setAttribute('aNac', new THREE.Float32BufferAttribute(snac, 2));
+    const m = new THREE.Mesh(g, materialSombraMuro(THREE, u)); m.frustumCulled = false; m.renderOrder = 2; m.name = 'neteo-sombras-muro';
+    objetos.push(m); tris += sp.length / 9;
   }
 
   const ponerMes = (mes: number) => {
@@ -223,7 +272,7 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
     ponerMes,
     ponerRealce: (f: number) => { u.uRealce.value = f; },
     liberar: () => { for (const ob of objetos) { ob.geometry?.dispose(); ob.material?.dispose(); } },
-    stats: { instancias: cajas.length, mallas: objetos.length, triangulos: Math.round(tris) },
+    stats: { instancias: cajas.length + lamas.length, mallas: objetos.length, triangulos: Math.round(tris) },
   };
 }
 

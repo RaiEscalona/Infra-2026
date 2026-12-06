@@ -177,7 +177,7 @@ function ficha(o: Objeto, ctx: boolean): string {
 function leyenda(map: MLMap): HTMLDivElement {
   const d = document.createElement('div');
   d.className = 's2050-diag-leyenda';
-  d.style.cssText = 'position:absolute;left:10px;bottom:28px;z-index:5;background:rgba(15,15,20,.88);color:#eee;' +
+  d.style.cssText = 'position:absolute;left:10px;bottom:28px;z-index:5;background:#fff;color:#202124;box-shadow:0 2px 8px rgba(60,64,67,.3);' +
     'font:11px/1.4 system-ui,sans-serif;padding:8px 10px;border-radius:6px;pointer-events:none;max-width:200px';
   const tipos = (Object.keys(COLOR) as TipoObjeto[]).map((t) =>
     `<div><span style="display:inline-block;width:10px;height:10px;background:${COLOR[t]};margin-right:6px;vertical-align:-1px"></span>${t}</div>`).join('');

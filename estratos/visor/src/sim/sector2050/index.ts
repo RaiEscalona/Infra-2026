@@ -19,7 +19,7 @@ import { compilar, aplicar, mostrarPlanNativo, ponerAnio, quitarPlan, rangoAnios
 import { leyenda, tooltip, num } from '../../leyenda';
 import { area as turfArea } from '../../geo';
 import { manifiesto, runId, cadena, descargar, hashDe, VERSION_MILP, type Manifiesto, type Versiones } from './traza';
-import { HIGHS_VERSION } from './milp.worker';
+import { HIGHS_VERSION } from './highs_version';
 
 // ── Solver en Worker ─────────────────────────────────────────────────────────────────────────────
 let worker: Worker | null = null; let wid = 0;
@@ -198,7 +198,7 @@ function pinesObras(map: MLMap, on: boolean) {
   quitarPines();
   if (!on || !C?.plan) return;
   if (!document.getElementById('s50-pin-css')) { const st = document.createElement('style'); st.id = 's50-pin-css';
-    st.textContent = `.s50-pin{pointer-events:none;display:flex;flex-direction:column;align-items:center}.s50-pin .et{background:rgba(9,9,13,.92);border:1px solid var(--c);color:#fff;font:11px/1.3 'IBM Plex Mono',monospace;padding:3px 8px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+    st.textContent = `.s50-pin{pointer-events:none;display:flex;flex-direction:column;align-items:center}.s50-pin .et{background:#fff;border:1px solid var(--c);color:#202124;font:11px/1.3 'IBM Plex Mono',monospace;padding:3px 8px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .s50-pin .et b{color:var(--c)}.s50-pin .pt{width:16px;height:16px;border-radius:50%;border:3px solid #fff;background:var(--c);margin-top:3px;box-shadow:0 0 0 4px rgba(255,255,255,.2),0 0 16px var(--c)}
 body.inmersion .s50-pin,body.modo-neteo .s50-pin{display:none!important}`; document.head.appendChild(st); }
   // un pin por obra (hasta 25); si hay más, uno por tipo de obra con su cantidad. La posición sale del objeto sobre el que actúa la obra.
@@ -501,7 +501,7 @@ export function montarPlan(el: HTMLElement, sel: Seleccion, ctx: Partial<Context
     el.innerHTML = `
       <style>.s50 button{margin:2px 4px 2px 0}.s50-pt{display:block;width:100%;text-align:left;font-size:12px}.s50-t{font-size:11px;border-collapse:collapse}.s50-t td,.s50-t th{padding:1px 4px;border-bottom:1px solid #8884}#s50-estado{font-size:11px;opacity:.85;max-height:180px;overflow:auto}
         .s50 .s50-f{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin:8px 0;font-size:12.5px;color:#d8d5e0}
-        .s50 select,.s50 input[type=number],.s50 textarea{background:#15141c;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:4px 6px;font:12px Inter,system-ui,sans-serif}
+        .s50 select,.s50 input[type=number],.s50 textarea{background:#fff;color:#202124;border:1px solid #80868b;border-radius:6px;padding:4px 6px;font:12px Inter,system-ui,sans-serif}
         .s50 button{background:#1c1b25;color:#e7e5ee;border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:4px 9px;font:12px Inter,system-ui,sans-serif;cursor:pointer}
         .s50 button:hover{border-color:#a78bfa}
         .s50 #s50-run{display:block;width:100%;margin:8px 0;padding:9px 12px;background:#7c3aed;border-color:#7c3aed;color:#fff;font-weight:600;font-size:13px}

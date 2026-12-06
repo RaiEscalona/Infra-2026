@@ -15,6 +15,7 @@ const check = async (nombre, fn) => { const ok = await page.evaluate(fn).catch((
 try {
   await page.goto(`${BASE}/?t=${Date.now()}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__visor?.ready && window.__visor?.sims?.regs?.length > 0 && window.__visor?.shell, null, { timeout: 120000 }); await idle();
+  await page.waitForFunction(() => !document.getElementById('r2-velo'), null, { timeout: 90000 }).catch(() => {});   // velo de carga del fotorrealista
   await page.evaluate(() => window.__visor.map.jumpTo({ center: [-70.6506, -33.4378], zoom: 16.4, pitch: 50, bearing: -20 })); await idle(); await page.waitForTimeout(800);
   // polígono de ~200 × 180 m en Santiago centro
   await page.click('#nt-herr [data-tool="poligono"]');

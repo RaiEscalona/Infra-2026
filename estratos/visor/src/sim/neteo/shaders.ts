@@ -38,6 +38,7 @@ export interface OpcionesParche {
   modo: 'escala' | 'ejeY' | 'barrido';   // escala: crece desde el pie con rebote; ejeY: solo sube; barrido: aparece por un frente (aBarr 0..1)
   arbol?: boolean;                         // color por parte (tronco / follaje = instanceColor / flor = aFlor)
   tronco?: [number, number, number];       // color lineal del tronco
+  realce?: number;                         // V3D: intensidad del halo lila (por defecto 0,22; madera y vidrio usan menos)
 }
 
 /**
@@ -78,7 +79,7 @@ vColor *= aParte < 0.5 ? uTronco : (aParte < 1.5 ? fol : mix(fol, aFlor.rgb, aFl
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nuniform float uRealce; varying float vNuevo;\n${GLSL_DIV}`)
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vNuevo > 0.5 && ladoAntes()) discard;')
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(${LILA.join(', ')}) * uRealce * vNuevo * 0.22;`);
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(${LILA.join(', ')}) * uRealce * vNuevo * ${(op.realce ?? 0.22).toFixed(3)};`);
     if (op.modo === 'barrido') {
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>\nvarying float vBarr; varying float vProg; varying vec3 vPosB; varying float vTipo;\n${GLSL_CRECER}`)
@@ -110,6 +111,7 @@ export function materialMuro(THREE: any, u: UniformesAnim) {
       uSol: { value: new THREE.Vector3(...SOL) },
       uV1: { value: new THREE.Color('#2e5a28') }, uV2: { value: new THREE.Color('#4f8c38') }, uV3: { value: new THREE.Color('#9cc659') },
       uFlor: { value: new THREE.Color('#e0662a') }, uFlorA: { value: 0.0 },
+      uAtlas: { value: null }, uLod: { value: 170 },   // V3D: atlas de hojas (lo pone fachadas.ts) y distancia de relevo con las tarjetas
     },
     vertexShader: /* glsl */ `
 uniform float uT; uniform float uMostrar;
@@ -125,10 +127,17 @@ void main() {
     fragmentShader: /* glsl */ `
 ${GLSL_DIV}
 uniform float uRealce; uniform vec3 uSol; uniform vec3 uV1; uniform vec3 uV2; uniform vec3 uV3; uniform vec3 uFlor; uniform float uFlorA;
+uniform sampler2D uAtlas; uniform float uLod;
 varying vec2 vUV; varying vec4 vMuro; varying float vProg; varying vec3 vN; varying vec3 vP;
 ${GLSL_CRECER}
+vec2 celdaHoja(vec2 uv) { return vec2((0.0 + uv.x) / 4.0, 1.0 - (2.0 + 1.0 - uv.y) / 3.0); }   // celda 8 del atlas: racimo ancho
 void main() {
   if (ladoAntes()) discard;
+  // V3D · LOD: de cerca las tarjetas de follaje (follaje_fachada.ts) reemplazan la cortina y las trepadoras; el muro vivo queda
+  // como fondo en sombra. Relevo con tramado (sin costura) entre 0,55 y 0,8 · uLod.
+  float dCam = distance(cameraPosition, vP);
+  float cerca = 1.0 - smoothstep(uLod * 0.5, uLod * 0.78, dCam);
+  if (vMuro.z > 0.5 && hash13(vec3(floor(gl_FragCoord.xy), 3.0)) < cerca) discard;
   float semilla = vMuro.w;
   vec3 q = vec3(vUV * 1.6, semilla);
   float n = fbm3(q);
@@ -156,14 +165,25 @@ void main() {
   float hoja = fbm3(q * 3.1 + 11.0);
   vec3 c = mix(uV1, uV2, smoothstep(0.35, 0.65, n));
   c = mix(c, uV3, smoothstep(0.62, 0.85, hoja) * 0.7);
+  // textura de hojas (dos capas del racimo del atlas a escalas distintas): de lejos se lee follaje, no manchas de ruido
+  vec4 h1 = texture2D(uAtlas, celdaHoja(fract(vUV / 0.9 + vec2(semilla * 0.13, 0.0))));
+  vec4 h2 = texture2D(uAtlas, celdaHoja(fract(vUV.yx / 0.65 + vec2(0.37, semilla * 0.07))));
+  float lh = max(h1.g * step(0.35, h1.a), h2.g * step(0.35, h2.a)); float ah = max(step(0.35, h1.a), step(0.35, h2.a));
+  c *= mix(0.45, 0.7 + 0.6 * lh, ah);
+  // de lejos: matas de 2–5 m más claras y más oscuras, y la sombra de cada losa (cada 3 m): volumen, no un plano pintado
+  float big = fbm3(vec3(vUV * 0.3, semilla + 5.0));
+  c *= 0.62 + 0.62 * big;
+  c *= 0.8 + 0.2 * smoothstep(0.0, 0.7, mod(vUV.y, 3.0));
   c *= 0.72 + 0.28 * smoothstep(0.42, 0.8, cob);         // sombra interna de las matas
   float flor = step(0.86, fbm3(q * 5.3 + 2.0)) * uFlorA;
   c = mix(c, uFlor, flor);
   float dif = max(dot(normalize(vN), uSol), 0.0);
   c *= 0.72 + 0.5 * dif;
   c *= 0.85 + 0.15 * smoothstep(0.0, 0.08, frente);        // borde de crecimiento más oscuro
+  if (vMuro.z < 0.5) c *= mix(1.0, 0.5, cerca);             // fondo en sombra detrás de las tarjetas
   c += vec3(0.62, 0.52, 1.0) * uRealce * 0.12;
   gl_FragColor = vec4(c, 1.0);
+  #include <colorspace_fragment>
 }`,
     side: THREE.DoubleSide,
   });
@@ -281,11 +301,30 @@ void main() {
   } else {
     float zp = mod(vUV.y, 3.0);                       // piso de 3 m
     float xm = mod(vUV.x, 1.5);                       // módulo de ventana de 1,5 m
-    bool vano = zp > 1.0 && zp < 2.6 && xm > 0.3 && xm < 1.35 && vUV.y > 3.0 && vUV.y < alto - 1.2;
+    bool piso = vUV.y > 3.0 && vUV.y < alto - 1.2;
+    bool vano = zp > 1.0 && zp < 2.6 && xm > 0.3 && xm < 1.35 && piso;
     c = zp < 0.95 ? uAntepecho : uMuro;
+    // V3D · relieve pintado (normal procedural): juntas del antepecho prefabricado, losa marcada, alféizar con su sombra
+    float aa = max(fwidth(vUV.x), fwidth(vUV.y)) * 1.2;
+    if (zp < 0.95) c *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, 0.02 + aa, abs(xm - 0.04)));
+    c *= 1.0 - 0.12 * (1.0 - smoothstep(0.0, 0.03 + aa, abs(zp - 0.0)));
+    bool alf = piso && xm > 0.24 && xm < 1.41 && zp > 0.92 && zp < 1.0;
+    if (alf) c = uMontante * 1.08;
+    if (piso && xm > 0.24 && xm < 1.41 && zp > 0.82 && zp <= 0.92) c *= 0.72 + 0.28 * smoothstep(0.82, 0.92, zp);   // sombra bajo el alféizar
     if (vano) {
       float cielo = 0.55 + 0.45 * (zp - 0.95) / 1.8;   // reflejo del cielo más claro arriba
       c = mix(uVidrio, vec3(0.62, 0.72, 0.8), 0.4 * cielo);
+      // reflejo de los vecinos: bandas oscuras suaves que cambian por ventana
+      c *= 0.86 + 0.18 * ruido3(vec3(floor(vUV.x / 1.5) * 1.7, floor(vUV.y / 3.0), 4.0));
+      // marco de aluminio (5 cm), montante central y travesaño de la ventana proyectante
+      float mx = min(xm - 0.3, 1.35 - xm), mz = min(zp - 1.0, 2.6 - zp);
+      float marco = 1.0 - smoothstep(0.05, 0.05 + aa, min(mx, mz));
+      float mont = 1.0 - smoothstep(0.025, 0.025 + aa, abs(xm - 0.825));
+      float trav = 1.0 - smoothstep(0.022, 0.022 + aa, abs(zp - 2.1));
+      // derrame: el vidrio está 12 cm adentro; el sol de la tarde (NO) deja sombra en el borde superior y en un costado
+      float derr = (1.0 - smoothstep(0.0, 0.16, 2.6 - zp)) * 0.45 + (1.0 - smoothstep(0.0, 0.1, xm - 0.3)) * 0.3;
+      c *= 1.0 - derr;
+      c = mix(c, uMontante * 0.82, max(marco, max(mont, trav)));
     }
     c *= 0.93 + 0.1 * ruido3(vec3(floor(vUV.x / 1.5), floor(vUV.y / 3.0), 1.0));
   }
@@ -300,5 +339,82 @@ void main() {
   }
 }`,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+  });
+}
+
+// ============================== V3D · materiales de lamas, paneles y sombras de contacto ==============================
+let TEX_MADERA: any = null, TEX_PANEL: any = null;
+/** Madera termotratada (pino o eucalipto) con veta a lo largo: canvas 64 × 512 pintado una vez por sesión. */
+export function texturaMadera(THREE: any) {
+  if (TEX_MADERA) return TEX_MADERA;
+  const c = document.createElement('canvas'); c.width = 64; c.height = 512; const g = c.getContext('2d')!;
+  g.fillStyle = '#b98a5a'; g.fillRect(0, 0, 64, 512);
+  let s = 7; const R = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < 46; i++) {      // vetas: líneas casi verticales que ondulan
+    const x0 = R() * 64, w = 0.6 + R() * 2.2, osc = R() * 2.5, f = 0.01 + R() * 0.02, L = R();
+    g.strokeStyle = L < 0.55 ? `rgba(96,60,32,${0.14 + R() * 0.24})` : `rgba(222,184,140,${0.12 + R() * 0.25})`; g.lineWidth = w;
+    g.beginPath(); for (let y = 0; y <= 512; y += 8) { const x = x0 + Math.sin(y * f + i) * osc; if (y === 0) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke();
+  }
+  for (let i = 0; i < 3; i++) { const y = R() * 512, x = R() * 64; const gr = g.createRadialGradient(x, y, 0, x, y, 5); gr.addColorStop(0, 'rgba(60,34,16,0.6)'); gr.addColorStop(1, 'rgba(60,34,16,0)'); g.fillStyle = gr; g.fillRect(x - 6, y - 10, 12, 20); }   // nudos
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  return (TEX_MADERA = t);
+}
+/** Módulo FV monocristalino: marco de aluminio, 6 × 10 celdas azul noche con separación plateada y busbars finos. u = largo (1,7 m). */
+export function texturaPanel(THREE: any) {
+  if (TEX_PANEL) return TEX_PANEL;
+  const W = 680, H = 400; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!;
+  g.fillStyle = '#c9ced3'; g.fillRect(0, 0, W, H);                         // marco
+  const m = 14; g.fillStyle = '#8e99a6'; g.fillRect(m, m, W - 2 * m, H - 2 * m);   // fondo blanco-gris entre celdas
+  const nx = 10, ny = 6, gap = 3; const cw = (W - 2 * m - gap * (nx + 1)) / nx, ch = (H - 2 * m - gap * (ny + 1)) / ny;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const x = m + gap + i * (cw + gap), y = m + gap + j * (ch + gap);
+    const gr = g.createLinearGradient(x, y, x + cw, y + ch); gr.addColorStop(0, '#1b2c4e'); gr.addColorStop(1, '#0f1a32');
+    g.fillStyle = gr; g.fillRect(x, y, cw, ch);
+    g.fillStyle = 'rgba(160,172,188,0.55)'; for (const f of [0.2, 0.4, 0.6, 0.8]) g.fillRect(x + cw * f - 0.5, y, 1, ch);   // busbars
+    g.fillStyle = '#8e99a6'; for (const [cx, cy] of [[x, y], [x + cw, y], [x, y + ch], [x + cw, y + ch]]) { g.beginPath(); g.arc(cx, cy, 3.2, 0, 6.29); g.fill(); }   // esquinas recortadas
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return (TEX_PANEL = t);
+}
+/** Lamas de madera: PBR (roughness 0,6) con veta; crecen a lo largo (ejeY). Color por instancia ±10 %. */
+export function materialLama(THREE: any, u: UniformesAnim, aluminio = false) {
+  const m = aluminio ? new THREE.MeshStandardMaterial({ color: 0xd9dcdf, roughness: 0.38, metalness: 0.6 })
+    : new THREE.MeshStandardMaterial({ map: texturaMadera(THREE), roughness: 0.7, metalness: 0.0, emissive: new THREE.Color('#2a1a0e') });
+  parchear(m, u, { modo: 'ejeY', realce: 0.05 }); m.customProgramCacheKey = () => `neteo-lama-${aluminio ? 1 : 0}`;
+  return m;
+}
+/** Paneles FV: vidrio templado (roughness 0,18), reflejo de cielo con Fresnel (sin mapa de entorno en el mapa) y brillo del sol. */
+export function materialPanel(THREE: any, u: UniformesAnim) {
+  const m = new THREE.MeshStandardMaterial({ map: texturaPanel(THREE), roughness: 0.2, metalness: 0.25 });
+  parchear(m, u, { modo: 'escala', realce: 0.04 });
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh: any) => {
+    prev(sh);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+      { vec3 Vv = normalize(vViewPosition); float fr = pow(1.0 - max(0.0, dot(normalize(normal), Vv)), 4.0);
+        float celda = smoothstep(0.08, 0.16, 0.3 - diffuseColor.r);   // solo el vidrio sobre las celdas (el marco es claro)
+        outgoingLight += mix(vec3(0.05, 0.08, 0.13), vec3(0.55, 0.66, 0.82), 0.25 + 0.75 * fr) * (0.35 + 0.65 * fr) * celda; }
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'neteo-panel';
+  return m;
+}
+/** Sombra de contacto sobre el muro bajo aleros y jardineras: banda oscura con caída suave. aUV.y = 0 arriba .. 1 abajo. */
+export function materialSombraMuro(THREE: any, u: UniformesAnim) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uT: u.uT, uMostrar: u.uMostrar, uDiv: u.uDiv, uAncho: u.uAncho },
+    vertexShader: /* glsl */ `
+uniform float uT; uniform float uMostrar; attribute vec2 aUV; attribute vec2 aNac; varying vec2 vUV; varying float vProg;
+${GLSL_CRECER}
+void main() { vUV = aUV; vProg = progreso(uT, aNac.x, aNac.y) * uMostrar; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `
+${GLSL_DIV}
+varying vec2 vUV; varying float vProg;
+void main() {
+  if (ladoAntes() || vProg <= 0.0) discard;
+  float a = pow(1.0 - clamp(vUV.y, 0.0, 1.0), 2.2) * 0.42 * vProg;
+  gl_FragColor = vec4(0.03, 0.03, 0.04, a);
+}`,
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6,
   });
 }

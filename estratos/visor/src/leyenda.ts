@@ -46,36 +46,37 @@ const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', 
 // Escritorio: tarjeta a la derecha de la lista de simulaciones. Móvil (≤ 900 px): chip «Leyenda ▾» abajo, sobre la barra
 // inferior, plegado por defecto; nunca encima de la barra de herramientas, el selector de fondo ni el buscador.
 const ESTILO = `
-#leyenda-sim{position:absolute;left:312px;top:64px;z-index:6;width:300px;max-height:min(46vh, calc(100% - 210px));overflow:auto;background:rgba(9,9,13,.92);
-  border:1px solid rgba(167,139,250,.3);border-radius:12px;padding:12px 14px;color:#e7e5ee;font:12px/1.4 Inter,system-ui,sans-serif;
-  backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.35);transition:opacity .25s ease-out}
+#leyenda-sim{position:absolute;left:312px;top:64px;z-index:6;width:300px;max-height:min(52vh, calc(100% - 210px));overflow:auto;background:#fff;
+  border:0;border-radius:12px;padding:12px 16px;color:#202124;font:13px/1.45 Inter,system-ui,sans-serif;
+  box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15);transition:opacity .25s ease-out;scrollbar-width:thin;scrollbar-color:#dadce0 transparent}
 #leyenda-sim.hidden{display:none}
-#leyenda-sim .lg-min{float:right;margin:-4px -6px 0 8px;width:24px;height:24px;border-radius:6px;border:1px solid rgba(167,139,250,.35);background:transparent;color:#c4b5fd;font:600 13px/1 'IBM Plex Mono',monospace;cursor:pointer}
-#leyenda-sim .lg-min:hover{background:rgba(167,139,250,.18)}
-#leyenda-sim.plegada{max-height:none;overflow:visible;padding:8px 12px}
+#leyenda-sim .lg-min{float:right;margin:-4px -8px 0 8px;width:32px;height:32px;border-radius:8px;border:0;background:transparent;color:#5f6368;font:500 18px/1 Inter,system-ui,sans-serif;cursor:pointer}
+#leyenda-sim .lg-min:hover{background:#f1f3f4;color:#202124}
+#leyenda-sim.plegada{max-height:none;overflow:visible;padding:8px 16px}
 #leyenda-sim.plegada .lg-t{margin-bottom:0}
 #leyenda-sim.plegada .lg-cuerpo > :not(.lg-t):not(.lg-sel){display:none}
 #leyenda-sim.plegada .lg-sel{margin:6px 0 0}
 #leyenda-sim .lg-chip{display:none}
-#leyenda-sim .lg-t{font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#c4b5fd;margin-bottom:4px}
-#leyenda-sim .lg-x{color:#c9c5d4;font-size:12px;margin-bottom:8px}
-#leyenda-sim .lg-sel{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:rgba(255,255,255,.05);border-radius:8px;padding:6px 8px;margin-bottom:8px;border-left:3px solid var(--c,#a78bfa)}
-#leyenda-sim .lg-sel small{color:#a8a3b5;font-size:11px}#leyenda-sim .lg-sel b{font:600 15px 'IBM Plex Mono',monospace;color:#fff;text-align:right}
-#leyenda-sim .lg-selh{background:rgba(255,255,255,.05);border-radius:8px;padding:6px 8px;margin:8px 0 4px;border-left:3px solid #a78bfa;font:12px 'IBM Plex Mono',monospace;color:#fff}
-#leyenda-sim .lg-selh b{color:#c4b5fd}
-#leyenda-sim .lg-i{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12px}
-#leyenda-sim .lg-i.off{opacity:.45}#leyenda-sim .lg-i.on{font-weight:600;color:#fff}
+#leyenda-sim .lg-t{font:600 14px/20px Inter,system-ui,sans-serif;color:#202124;margin:2px 0 4px}
+#leyenda-sim .lg-x{color:#5f6368;font-size:13px;margin-bottom:8px}
+#leyenda-sim .lg-sel{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:#f1f3f4;border-radius:8px;padding:6px 10px;margin-bottom:8px;border-left:3px solid #202124}
+#leyenda-sim .lg-sel small{color:#5f6368;font-size:12px}#leyenda-sim .lg-sel b{font:600 16px Inter,system-ui,sans-serif;color:#202124;text-align:right;font-variant-numeric:tabular-nums}
+#leyenda-sim .lg-selh{background:#f1f3f4;border-radius:8px;padding:6px 10px;margin:8px 0 4px;border-left:3px solid #202124;font:13px Inter,system-ui,sans-serif;color:#202124}
+#leyenda-sim .lg-selh b{color:#202124}
+#leyenda-sim .lg-i{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
+#leyenda-sim .lg-i.off{opacity:.45}#leyenda-sim .lg-i.on{font-weight:600;color:#202124}
 #leyenda-sim .lg-i i{flex:none;width:12px;height:12px;border-radius:3px}
 #leyenda-sim .lg-i i.punto{border-radius:50%}#leyenda-sim .lg-i i.linea{height:3px;border-radius:2px}
 #leyenda-sim .lg-i i.anillo{border-radius:50%;background:none!important;border:2px solid var(--c)}
-#leyenda-sim .lg-i span{flex:1}#leyenda-sim .lg-i em{font-style:normal;color:#8b8798;font:11px 'IBM Plex Mono',monospace}
+#leyenda-sim .lg-i span{flex:1}#leyenda-sim .lg-i em{font-style:normal;color:#5f6368;font:12px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #leyenda-sim .lg-esc{margin:4px 0 2px}#leyenda-sim .lg-esc .bar{position:relative;height:10px;border-radius:5px}
-#leyenda-sim .lg-esc .bar b{position:absolute;top:-4px;width:3px;height:18px;margin-left:-1.5px;background:#fff;border-radius:2px;box-shadow:0 0 0 1.5px #000}
-#leyenda-sim .lg-esc .ends{display:flex;justify-content:space-between;color:#a8a3b5;font:11px 'IBM Plex Mono',monospace;margin-top:3px}
-#leyenda-sim .lg-n{color:#8b8798;font-size:11px;margin-top:6px}
-#leyenda-sim .lg-acc button,#leyenda-sim .lg-selh button{margin:6px 6px 0 0;background:rgba(167,139,250,.14);color:#e7e5ee;border:1px solid rgba(167,139,250,.55);border-radius:99px;padding:3px 11px;font:11px 'IBM Plex Mono',monospace;cursor:pointer}
-#leyenda-sim .lg-acc button:hover,#leyenda-sim .lg-selh button:hover{background:rgba(167,139,250,.28)}
-#leyenda-sim label.lg-m{display:flex;gap:6px;align-items:center;margin-top:8px;color:#c9c5d4;font-size:11.5px;cursor:pointer}
+#leyenda-sim .lg-esc .bar b{position:absolute;top:-4px;width:3px;height:18px;margin-left:-1.5px;background:#202124;border-radius:2px;box-shadow:0 0 0 1.5px #fff}
+#leyenda-sim .lg-esc .ends{display:flex;justify-content:space-between;color:#5f6368;font:12px Inter,system-ui,sans-serif;margin-top:3px}
+#leyenda-sim .lg-n{color:#5f6368;font-size:12px;margin-top:6px}
+#leyenda-sim .lg-acc button,#leyenda-sim .lg-selh button{margin:6px 6px 0 0;background:#fff;color:#202124;border:1px solid #80868b;border-radius:8px;padding:4px 10px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+#leyenda-sim .lg-acc button:hover,#leyenda-sim .lg-selh button:hover{background:#f1f3f4}
+#leyenda-sim label.lg-m{display:flex;gap:6px;align-items:center;margin-top:8px;color:#5f6368;font-size:12px;cursor:pointer}
+#leyenda-sim label.lg-m input{accent-color:#202124}
 body.inmersion #leyenda-sim,body.modo-neteo #leyenda-sim,body.sims-abierto #leyenda-sim{display:none!important}
 @media (max-width: 900px){
   #leyenda-sim .lg-min{display:none}
@@ -89,8 +90,8 @@ body.inmersion #leyenda-sim,body.modo-neteo #leyenda-sim,body.sims-abierto #leye
     background:rgba(9,9,13,.96);border:1px solid rgba(167,139,250,.35);border-radius:12px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
   body.con-leyenda #info-panel{bottom:calc(var(--ley-bottom,110px) + 38px)!important;max-height:min(42vh, calc(100vh - var(--ley-bottom,110px) - 230px))!important}
 }
-.tt-sim .maplibregl-popup-content{background:rgba(9,9,13,.94);color:#e7e5ee;border-radius:8px;padding:7px 10px;font:12px/1.4 Inter,system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4)}
-.tt-sim .maplibregl-popup-tip{display:none}.tt-sim b{color:#fff}.tt-sim small{color:#a8a3b5}`;
+.tt-sim .maplibregl-popup-content{background:#303134;color:#fff;border-radius:8px;padding:7px 10px;font:12px/1.4 Inter,system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+.tt-sim .maplibregl-popup-tip{display:none}.tt-sim b{color:#fff}.tt-sim small{color:#dadce0}`;
 
 let el: HTMLDivElement | null = null;
 let quiereMalla = true;

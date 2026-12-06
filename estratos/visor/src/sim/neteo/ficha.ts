@@ -100,6 +100,7 @@ export interface FinVista {
   origen: 'motor' | 'precalculado';
   confianza: Confianza; fuente: string;  // fuente por defecto de las cifras sin Metrica
   genoma?: Record<string, Record<string, number>>;
+  plan?: unknown;                        // MV: plan del edificio (estrategia, intervenciones con por qué e impacto)
   escena?: EscenaNeteo;                  // propuesta materializada (si viene con el resultado)
   viabilidad?: SemaforoViabilidad;       // ZEB-C: semáforo y trámite por tipo de intervención (motor M6)
   normas?: ResultadoNorma[];             // normas nuevas (térmica DS 15, humedales, lumínica, SEIA)
@@ -116,7 +117,7 @@ export function deMotor(f: Finalista, refBase?: Record<string, number>, origen: 
   const sus = { ...f.sustituto }; delete sus.gasto_vertical;
   return {
     nombre: f.nombre, etiqueta: etiquetaDe(f.nombre) !== f.nombre ? etiquetaDe(f.nombre) : (f.etiqueta || f.nombre), celda: f.celda, aptitud: f.aptitud, sus,
-    base, ev, cumple: f.cumple, avisos: f.avisos ?? [], origen, escena: (f as any).escena ?? undefined, viabilidad: f.viabilidad, normas: f.normas,
+    base, ev, cumple: f.cumple, avisos: f.avisos ?? [], origen, escena: (f as any).escena ?? undefined, viabilidad: f.viabilidad, normas: f.normas, plan: (f as any).plan,
     confianza: ev ? 'modelado' : 'estimado', fuente: ev ? 'motor NETEO · evaluador completo · data/neteo/coeficientes.json' : 'motor NETEO · sustituto rápido · data/neteo/coeficientes.json',
   };
 }
@@ -309,7 +310,9 @@ function humano(a: string): string {
 
 export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef: TablaCoef | null; objetivos: IdObjetivo[]; titulo: string; asamblea?: string }): string {
   const fs = filas(f).sort((a, b) => (ORDEN.indexOf(a.id) + 1 || 99) - (ORDEN.indexOf(b.id) + 1 || 99));
-  const hero = [...fs.filter((x) => x.delta && x.delta.central !== 0 && x.id !== 'costo.capex_uf'), ...fs.filter((x) => x.delta && x.delta.central === 0 && x.id !== 'costo.capex_uf')].slice(0, 4);
+  // FIN: con plan del edificio, solo cifras que cambian (una métrica de calle en 0 no aplica a un edificio)
+  const conPlan = !!(f as any).plan?.items?.length;
+  const hero = [...fs.filter((x) => x.delta && x.delta.central !== 0 && x.id !== 'costo.capex_uf'), ...(conPlan ? [] : fs.filter((x) => x.delta && x.delta.central === 0 && x.id !== 'costo.capex_uf'))].slice(0, 4);
   const sinBanda = fs.some((x) => x.delta && !Number.isFinite(x.delta.p10));
   const bueno = (x: Fila) => !x.delta || x.delta.central === 0 ? '' : (x.delta.central > 0) === (x.mejorEs === 'mayor') ? 'mejor' : 'peor';
   const heroH = hero.map((x) => `<div class="kpi ne-kpi ${bueno(x)}"><div class="v">${fmtM(x.id, x.delta!.central, true)}<small> ${esc(x.unidad === '%' ? 'pp' : x.unidad)}</small></div>
@@ -335,6 +338,7 @@ export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef:
   return `<div class="ne-ficha">
     <div class="ne-ficha-h"><b>${esc(opc.titulo)}</b>${f.origen === 'precalculado' ? '<span class="ne-pre" title="Corrida grabada del motor: las cifras no cambian entre ensayos">grabada</span>' : ''}</div>
     ${frente ? `<div class="ne-frente">${frenteTexto(frente)}</div>` : ''}
+    ${planHTML((f as any).plan)}
     <div class="kpis ne-kpis">${heroH}</div>
     ${sinBanda ? '<div class="ne-nota">Sin banda p10–p90: estas cifras son del prototipo; el evaluador con Monte Carlo (M2) las reemplaza.</div>' : ''}
     ${avisos.length ? `<ul class="ne-avisos">${avisos.slice(0, 4).map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
@@ -350,4 +354,17 @@ export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef:
     ${normasHTML(f)}
     <details class="metodo"><summary>ⓘ Fuentes de cada cifra</summary><ul class="lst">${fuentesH}${tecnicos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>
   </div>`;
+}
+
+/** MV · plan del edificio (Edificio → Optimizar): qué hace la alternativa, por qué (dato del edificio o del lugar) y su impacto. */
+function planHTML(p: any): string {
+  if (!p?.items?.length) return '';
+  const CARA: Record<string, string> = { N: 'norte', O: 'poniente', E: 'oriente', S: 'sur' };
+  const li = p.items.map((x: any) => {
+    const chips = String(x.impacto ?? '').split(' · ').filter(Boolean).map((c) => `<span>${esc(c)}</span>`).join('');
+    return `<li><div class="ne-plan-t"><b>${esc(x.nombre)}</b>${x.cara ? `<em>cara ${esc(CARA[x.cara] ?? x.cara)}</em>` : ''}${x.supuestos ? '<em class="sup" title="Alguna cifra usa un supuesto (ver fuentes)">con supuestos</em>' : ''}</div>`
+      + `<p>${esc(x.por_que)}</p><div class="ne-plan-imp">${chips}</div></li>`;
+  }).join('');
+  return `<section class="ne-plan-box" aria-label="Qué hace y por qué"><div class="ne-plan-h"><span>Qué hace y por qué</span><b>${esc(p.nombre)}</b></div>`
+    + `<p class="ne-plan-lema">${esc(p.lema)}${p.tipologia_txt ? `<small>Leído como ${esc(p.tipologia_txt)}.</small>` : ''}</p><ol class="ne-plan">${li}</ol></section>`;
 }

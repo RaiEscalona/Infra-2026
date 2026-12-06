@@ -520,7 +520,7 @@ function pintarPanel(sel: Seleccion, el: HTMLElement) {
         html += `<div class="mat-big" style="font:600 22px ui-monospace,monospace;color:#d9f99d">${fmtT(cur.masa[1])}</div>
           <div class="note">de materiales (rango ${fmtT(cur.masa[0])}–${fmtT(cur.masa[2])}) · ${fmt(cur.sup)} m² · ${esc(st.mi.tipos[cur.tipo].nombre)} · modelado</div>
           <div style="margin:8px 0">${cur.mats.filter((m) => m[1] > 0.5).map(([k, v]) => `<div style="display:flex;gap:6px;align-items:center;font-size:12px">
-            <span style="width:70px">${MAT_ES[k]}</span><span style="flex:1;height:7px;background:#1a2e05;border-radius:4px"><span style="display:block;height:7px;border-radius:4px;width:${(100 * v) / max}%;background:#84cc16"></span></span>
+            <span style="width:70px">${MAT_ES[k]}</span><span style="flex:1;height:7px;background:#e8eaed;border-radius:4px"><span style="display:block;height:7px;border-radius:4px;width:${(100 * v) / max}%;background:#84cc16"></span></span>
             <span style="width:72px;text-align:right">${fmtT(v)}</span></div>`).join('')}</div>
           <div><b>${fmt(cur.camiones)}</b> camiones de ${CAMION_T} t de áridos · CO₂e ≈ <b>${fmtT(cur.co2[1])}</b> (${fmt(cur.co2[0])}–${fmt(cur.co2[2])}, estimado)</div>
           ${cur.fuente ? `<div class="note">Pozo más cercano: ${esc(cur.fuente.nombre || 'sin nombre')} a ${fmt(cur.fuente.dist, 1)} km en línea recta (≈ ${fmt(cur.camiones * cur.fuente.dist * 2)} km-camión ida y vuelta).</div>` : ''}`;
@@ -541,7 +541,7 @@ function pintarPanel(sel: Seleccion, el: HTMLElement) {
       if (cur) {
         const max = cur.mats[0][1];
         html += `<div style="margin:8px 0">${cur.mats.filter((m) => m[1] > 0.5).map(([k, x]) => `<div style="display:flex;gap:6px;align-items:center;font-size:12px">
-            <span style="width:70px">${MAT_ES[k]}</span><span style="flex:1;height:7px;background:#1a2e05;border-radius:4px"><span style="display:block;height:7px;border-radius:4px;width:${(100 * x) / max}%;background:#84cc16"></span></span>
+            <span style="width:70px">${MAT_ES[k]}</span><span style="flex:1;height:7px;background:#e8eaed;border-radius:4px"><span style="display:block;height:7px;border-radius:4px;width:${(100 * x) / max}%;background:#84cc16"></span></span>
             <span style="width:72px;text-align:right">${fmtT(x)}</span></div>`).join('')}</div>`;
       }
       const com = sel.cut ? st.com[sel.cut] : null;

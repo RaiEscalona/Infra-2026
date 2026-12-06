@@ -15,6 +15,7 @@
 import type { EscenaNeteo, EdificioNeteo, FachadaNeteo, P } from './motor/tipos';
 import { uniformesAnim, parchear, texturaSombra, DESFASE_ESCANEO, SOL, type UniformesAnim } from './shaders';
 import { arbolesRealistas, type ArbolesRealistas, type ArbolEntrada } from '../../render/fotorreal_arboles';
+import { follajeFachada, ruido2, fbm2, CELDA, type Tarjeta } from './follaje_fachada';
 
 /** (x, y) en metros locales de la escena → [X, Y, Z] en el mundo de Three (Y arriba; Y = cota del suelo en ese punto). */
 export type AMundo = (x: number, y: number) => [number, number, number];
@@ -466,40 +467,58 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
     });
   }
 
-  // 2c) trepadoras con volumen: matas aplanadas contra el muro, en bandas (cables) o en manchas (muro vivo), más densas abajo
+  // 2c + 3) V3D · follaje de fachada (trepadoras, muro vivo y jardineras) con tarjetas de racimo de hojas del atlas de los árboles
+  // (follaje_fachada.ts): reemplaza las matas low-poly (prismas grises) y las bandas onduladas. Una sola llamada de dibujo.
+  const tarjetas: Tarjeta[] = []; const espFach: Especie[] = []; const idxEsp = new Map<string, number>();
+  const iEsp = (e: Especie) => { let i = idxEsp.get(e.id); if (i === undefined) { i = espFach.length; espFach.push(e); idxEsp.set(e.id, i); } return i; };
   for (const ed of escena.edificios) for (const f of ed.fachadas) {
     const cables = f.tipo === 'enredadera_cables'; if (!cables && f.tipo !== 'fachada_verde') continue;
     const ESP_TREP = (TREP_ORIENT[f.orientacion] ?? TREP_ORIENT.E).map((id) => POR_ID.get(id)!).filter(Boolean);
-    const M = marcoFachada(ed, f, aMundo); const rot = Math.atan2(M.n[0], M.n[2]); const z0 = zBase(f); const alt = Math.max(1, f.z_hasta - z0);
-    const pasoS = cables ? 1.3 : 0.9;
-    for (let s0 = 0.6; s0 < M.L - 0.4; s0 += pasoS) {
-      const e = ESP_TREP[Math.floor(hash3(s0, M.W0[0], M.W0[2]) * ESP_TREP.length)];
-      for (let z = z0 + 0.2; z < f.z_hasta - 0.2; z += 0.85) {
-        const h = (z - z0) / alt; if (R() > (cables ? 0.95 - 0.5 * h : 0.85)) continue;
-        const ss = s0 + (R() - 0.5) * (cables ? 0.3 : 0.6);
-        const t0 = F.fachadas.t0 + 0.2 + h * F.fachadas.dur * 0.8;
-        plantas.push({ sil: 'arbusto', esp: e, X: M.W0[0] + M.t[0] * ss + M.n[0] * 0.5, Y: M.Y0 + z - 0.3, Z: M.W0[2] + M.t[2] * ss + M.n[2] * 0.5,
-          alto: 1.0 + R() * 0.4, ancho: (cables ? 0.9 : 1.1) + R() * 0.3, prof: 0.45, rot, inc: 0, t0, dur: 0.6, jit: [R(), R(), R()], sombra: false });
+    const M = marcoFachada(ed, f, aMundo); const z0 = zBase(f); const alt = Math.max(1, Math.min(f.z_hasta, ed.altura_m) - z0);
+    const sem = hash3(M.W0[0], M.W0[2], 5) * 50; const paso = cables ? 0.4 : 0.34;
+    for (let s0 = 0.35; s0 < M.L - 0.35; s0 += paso) {
+      // cada columna de cable (o franja del muro) tiene su especie y su altura alcanzada: el borde superior queda irregular
+      const e = ESP_TREP[Math.floor(ruido2(s0 * 0.35, 0.5, sem) * ESP_TREP.length * 0.999)]; const ie = iEsp(e);
+      const techo = cables ? alt * (0.72 + 0.28 * ruido2(s0 * 0.9, 3.3, sem)) : alt;
+      for (let z = z0 + 0.15; z < z0 + techo - 0.1; z += paso) {
+        const s = s0 + (R() - 0.5) * paso * 0.9, zz = z + (R() - 0.5) * paso * 0.9; const h = (zz - z0) / alt;
+        const c = fbm2(s * 0.45, zz * 0.32, sem);
+        if (cables ? c < 0.3 + 0.28 * Math.pow(h, 1.4) : c < 0.24) continue;   // claros: malla irregular, no bandas
+        const off = (cables ? 0.36 : 0.3) + R() * 0.32; const ao = Math.min(1, 0.25 + (off - 0.3) * 1.6 + (c - 0.4) * 0.8);
+        const fl = e.flor && R() < 0.16 ? CELDA.flor : R() < 0.22 ? CELDA.fino : CELDA.ancho;
+        tarjetas.push({ x: M.W0[0] + M.t[0] * s + M.n[0] * off, y: M.Y0 + zz, z: M.W0[2] + M.t[2] * s + M.n[2] * off, nx: M.n[0], nz: M.n[2],
+          tam: (cables ? 0.5 : 0.46) + R() * 0.3, rot: R() * 6.283, ao, t0: F.fachadas.t0 + 0.2 + h * F.fachadas.dur * 0.8 + R() * 0.15, dur: 0.6, celda: fl, esp: ie });
       }
     }
   }
-
-  // 3) jardineras de fachada: plantas colgantes cada ~0,9 m, especies alternadas por piso (ritmo sin monotonía)
   for (const ed of escena.edificios) for (const f of ed.fachadas) {
     if (f.tipo !== 'brise_jardinera' && f.tipo !== 'fachada_jardineras_balcon') continue;
     const ESP_JARD = (JARD_ORIENT[f.orientacion] ?? JARD_ORIENT.E).map((id) => POR_ID.get(id)!).filter(Boolean);
-    const M = marcoFachada(ed, f, aMundo); const niv = nivelesJardinera(f); const rot = Math.atan2(M.n[0], M.n[2]);
+    const M = marcoFachada(ed, f, aMundo); const niv = nivelesJardinera(f); const sem = hash3(M.W0[0], M.W0[2], 7) * 50;
+    const at = (s: number, off: number, y: number) => [M.W0[0] + M.t[0] * s + M.n[0] * off, M.Y0 + y, M.W0[2] + M.t[2] * s + M.n[2] * off];
     niv.forEach((z, k) => {
-      const nPl = Math.max(1, Math.floor((M.L - 0.8) / 0.9));
-      for (let i = 0; i < nPl; i++) {
-        const s = (i + 0.5) / nPl * (M.L - 0.8) + 0.4;
-        const e = ESP_JARD[(k * 2 + Math.floor(i / 4)) % ESP_JARD.length];
-        const alto = 1.05 + R() * 0.5;   // D2: matas que desbordan la jardinera de 0,9 m de vuelo
-        agregar(e, 'colgante', M.W0[0] + M.t[0] * s + M.n[0] * 0.62, M.Y0 + z + 0.55, M.W0[2] + M.t[2] * s + M.n[2] * 0.62, alto, 1.15 + R() * 0.35,
-          F.fachadas.t0 + 0.3 + ((z - f.z_desde) / Math.max(1, f.z_hasta - f.z_desde)) * F.fachadas.dur * 0.75 + R() * 0.2, 0.6, rot + (R() - 0.5) * 0.5, 0);
+      const tz = F.fachadas.t0 + 0.3 + ((z - f.z_desde) / Math.max(1, f.z_hasta - f.z_desde)) * F.fachadas.dur * 0.75;
+      for (let s = 0.3; s < M.L - 0.3; s += 0.26) {
+        // manchas de 3–4 m de una especie por piso (ritmo sin monotonía)
+        const e = ESP_JARD[(k * 2 + Math.floor(s / 3.4)) % ESP_JARD.length]; const ie = iEsp(e);
+        // mata sobre el borde de la jardinera (sustrato a z + 0,55)
+        for (let j = 0; j < 2; j++) {
+          const off = 0.4 + R() * 0.5; const P0 = at(s + (R() - 0.5) * 0.2, off, z + 0.62 + R() * 0.38);
+          tarjetas.push({ x: P0[0], y: P0[1], z: P0[2], nx: M.n[0], nz: M.n[2], tam: 0.55 + R() * 0.3, rot: R() * 6.283, ao: 0.45 + off * 0.5 + R() * 0.15,
+            t0: tz + R() * 0.2, dur: 0.6, celda: e.flor && R() < 0.3 ? CELDA.flor : CELDA.ancho, esp: ie });
+        }
+        // cascada: cae por delante del canto 0,4–2,2 m (largo con ruido: borde inferior irregular); algunas posiciones sin cascada
+        const largo = 0.35 + 1.85 * Math.pow(fbm2(s * 0.8, z * 0.37, sem), 1.6) * (R() < 0.18 ? 0.3 : 1);
+        const sc = s + (R() - 0.5) * 0.12;
+        for (let y = 0; y < largo; y += 0.17) {
+          const q = y / Math.max(0.3, largo); const P0 = at(sc + Math.sin(y * 3 + s) * 0.04, 0.99 + y * 0.05 + R() * 0.06, z + 0.5 - y);
+          tarjetas.push({ x: P0[0], y: P0[1], z: P0[2], nx: M.n[0], nz: M.n[2], tam: 0.44 - 0.14 * q + R() * 0.08, rot: R() * 6.283, ao: 0.85 - 0.25 * q,
+            t0: tz + 0.25 + y * 0.12, dur: 0.5, celda: CELDA.fino, esp: ie, cuelga: 1 });
+        }
       }
     });
   }
+  const follaje = follajeFachada(THREE, u, tarjetas);
 
   // 4) suelos
   const suelo = construirSuelos(THREE, escena, aMundo, u, F, plantas, R);
@@ -520,7 +539,7 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
     plantas.splice(i, 1);
   }
   const realE = lisExist.length ? arbolesRealistas(THREE, lisExist, { mes: opciones.mes }) : null;
-  const realN = lisNuevos.length ? arbolesRealistas(THREE, lisNuevos, { mes: opciones.mes }) : null;
+  const realN = lisNuevos.length ? arbolesRealistas(THREE, lisNuevos, { mes: opciones.mes, div: u }) : null;   // ISS2 (#5): solo los nuevos se cortan en Comparar
   for (const r of [realE, realN]) if (r) for (const ob of r.objetos) { ob.userData.realista = true; ob.frustumCulled = false; }
   // crecimiento de los nuevos: todos juntos entre el primer y el último t0 (el realista tiene un solo uMostrar por conjunto)
   let tAct = 1e9, mostrarAct = 1;
@@ -528,7 +547,7 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
 
   // ---------- mallas instanciadas por silueta ----------
   const grupos = new Map<Silueta, Planta[]>(); for (const p of plantas) { if (!grupos.has(p.sil)) grupos.set(p.sil, []); grupos.get(p.sil)!.push(p); }
-  const objetos: any[] = [...suelo.objetos, ...(realE?.objetos ?? []), ...(realN?.objetos ?? [])]; let tris = suelo.triangulos; const mallas: { m: any; ps: Planta[]; lods: any[] | null }[] = [];
+  const objetos: any[] = [...suelo.objetos, ...(realE?.objetos ?? []), ...(realN?.objetos ?? []), ...(follaje?.objetos ?? [])]; let tris = suelo.triangulos + (follaje?.tris ?? 0); const mallas: { m: any; ps: Planta[]; lods: any[] | null }[] = [];
   const o = new THREE.Object3D();
   for (const [sil, ps] of grupos) {
     const geo = moldear(THREE, sil, 0); const geo1 = ESTRATO_ARBOL.has(sil) ? moldear(THREE, sil, 1) : null;
@@ -575,6 +594,10 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
       m.instanceColor.needsUpdate = true; fl.needsUpdate = true;
     }
     suelo.ponerMes(mm); realE?.ponerMes(mm); realN?.ponerMes(mm);
+    // follaje de fachada: tinte por especie (con algo de verde: las xerófitas gris azulado se leían como piedras)
+    const verde = new THREE.Color('#4f7a34');
+    follaje?.tintar(espFach.map((e) => colorFollaje(THREE, e, mm, [0.5, 0.5, 0.5]).lerp(verde, 0.3)),
+      espFach.map((e) => { const c = new THREE.Color(e.flor ?? e.follaje); return { r: c.r, g: c.g, b: c.b, a: e.flor && e.floracion.includes(mm) ? 1 : 0 }; }));
   };
   ponerMes(opciones.mes ?? 1);
 
@@ -587,8 +610,8 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
     ponerDetalle: (n: number) => { for (const x of mallas) if (x.lods) x.m.geometry = x.lods[Math.min(1, Math.max(0, n))]; realE?.ponerDetalle(n); realN?.ponerDetalle(n); },
     realistas: { existentes: realE, nuevos: realN },
     ponerRealce: (f: number) => { u.uRealce.value = f; },
-    liberar: () => { realE?.liberar(); realN?.liberar(); for (const ob of objetos) { if (ob.userData?.realista) continue; ob.geometry?.dispose(); ob.material?.alphaMap?.dispose(); ob.material?.map?.dispose(); ob.material?.dispose(); } },
-    stats: { instancias: plantas.length + lisExist.length + lisNuevos.length, mallas: objetos.length, triangulos: Math.round(tris), arbolesRealistas: lisExist.length + lisNuevos.length } as any,
+    liberar: () => { realE?.liberar(); realN?.liberar(); follaje?.liberar(); for (const ob of objetos) { if (ob.userData?.realista || ob.name === 'neteo-follaje-fachada') continue; ob.geometry?.dispose(); ob.material?.alphaMap?.dispose(); ob.material?.map?.dispose(); ob.material?.dispose(); } },
+    stats: { instancias: plantas.length + lisExist.length + lisNuevos.length + tarjetas.length, mallas: objetos.length, triangulos: Math.round(tris), arbolesRealistas: lisExist.length + lisNuevos.length } as any,
   };
 }
 

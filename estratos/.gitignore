@@ -8,3 +8,4 @@ __pycache__/
 *.pid
 *.log
 .env*
+data/neteo/techos/techos_santiago.parquet

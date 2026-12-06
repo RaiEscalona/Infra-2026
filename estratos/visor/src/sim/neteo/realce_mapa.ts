@@ -46,7 +46,9 @@ export function pintarIntervenidos(map: MLMap, escena: EscenaNeteo, op: { oculta
   for (const e of escena.edificios ?? []) {
     if (!intervenido(e)) continue; const an = e.huella?.[0]; if (!an || an.length < 3) continue;
     const ring = an.map((q) => f(q as P)); if (ring[0][0] !== ring[ring.length - 1][0] || ring[0][1] !== ring[ring.length - 1][1]) ring.push(ring[0]);
-    feats.push({ type: 'Feature', properties: { k: 'ed', color: colorDe(e), nuevo: e.nuevo ? 1 : 0, alto: Math.max(2.5, e.altura_m ?? 6) }, geometry: { type: 'Polygon', coordinates: [ring] } });
+    // FIN: el edificio en foco (Optimizar) no lleva volumen de color: lo dibuja capa3d (piel del foco y techo al ras del techo
+    // calibrado). El volumen plano a la altura del dato tapaba el techo y, con la malla, salía como un bloque verde gigante encima.
+    if (!e.foco) feats.push({ type: 'Feature', properties: { k: 'ed', color: colorDe(e), nuevo: e.nuevo ? 1 : 0, alto: Math.max(2.5, e.altura_m ?? 6) }, geometry: { type: 'Polygon', coordinates: [ring] } });
     if (!e.nuevo) { let sx = 0, sy = 0; for (const q of an) { sx += q[0]; sy += q[1]; } centros.push(f([sx / an.length, sy / an.length])); }
   }
   for (const s of (escena.superficies ?? []) as any[]) {

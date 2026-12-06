@@ -4,7 +4,7 @@
 //   { id, op: 'correr', c }         → { id, ok, r: ResCorrida }   (r.x se transfiere)
 //   { id, op: 'iis', cols? }        → { id, ok, r: { filas, cols } | null }
 import { crearMotorLocal, type Motor } from './motor_highs';
-export const HIGHS_VERSION = '1.15.4';
+import { HIGHS_VERSION } from './highs_version';
 const BASE_CDN = `https://cdn.jsdelivr.net/npm/highs@${HIGHS_VERSION}/build/`;
 // producción: copia local en /vendor (sin depender de jsDelivr); el CDN queda solo de respaldo. La ruta se arma en tiempo de
 // ejecución para que vite (dev) no la intercepte como import de /public.
@@ -14,8 +14,13 @@ const cargarDe = (base: string) => import(/* @vite-ignore */ base + 'highs.mjs')
 let mp: Promise<Motor> | null = null;
 const motor = () => (mp ??= cargarDe(BASE_LOCAL).catch(() => cargarDe(BASE_CDN)).then(crearMotorLocal));
 
-self.onmessage = async (ev: MessageEvent) => {
-  const { id, op } = ev.data as { id: number; op: string };
+const OPS = new Set(['cargar', 'correr', 'iis']);
+// Solo dentro de un Worker dedicado: si este módulo llegara a evaluarse en la página, self sería window y el catch de abajo
+// se respondería a sí mismo con window.postMessage (bucle infinito de cargas de highs.wasm, issue #1).
+const enWorker = typeof (globalThis as any).WorkerGlobalScope !== 'undefined' && typeof (globalThis as any).document === 'undefined';
+if (enWorker) self.onmessage = async (ev: MessageEvent) => {
+  const { id, op } = (ev.data ?? {}) as { id: number; op: string };
+  if (typeof id !== 'number' || !OPS.has(op)) return;   // mensajes ajenos: se ignoran (sin cargar HiGHS ni responder)
   try {
     const M = await motor();
     if (op === 'cargar') { await M.cargar(ev.data.md, ev.data.clave); (self as any).postMessage({ id, ok: true }); return; }
