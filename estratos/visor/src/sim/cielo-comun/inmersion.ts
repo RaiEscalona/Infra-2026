@@ -134,7 +134,7 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
   let salir: () => void = () => {};
   let frQuitar: () => void = () => {};
   salir = await entrarInmersion({
-    map, lon, lat, ojo: OJO, rumbo, miradaFinal: { alt: 48 }, duracionMirada: 4.3, rapido: op.sinTransicion,
+    map, lon, lat, ojo: OJO, rumbo: (op as any).rumbo ?? rumbo, miradaFinal: { alt: (op as any).alt ?? 48 }, duracionMirada: 4.3, rapido: op.sinTransicion,
     alSalir: () => { (window as any).__inmersion.estado = null; frQuitar(); },
     construir: async (e: EscenaInmersion) => {
       const { THREE, scene } = e;
@@ -177,7 +177,7 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
       const gUrb = horizonte(indexar(obs), ox, oy, 360, RADIO, OJO);
       // de los dos sentidos de la calle, el de horizonte más bajo
       if (rumboCalle != null) { const sum = (az: number) => { let t = 0; for (let k = -6; k <= 6; k++) t += gUrb[(Math.round(az) + k + 360) % 360]; return t; }; if (sum(rumboCalle + 180) < sum(rumboCalle)) rumboCalle = (rumboCalle + 180) % 360; }
-      e.ojoEn(ox, -oy, rumboCalle ?? rumbo);   // el mapa ya puede bajar a la pose de entrega
+      e.ojoEn(ox, -oy, (op as any).rumbo ?? rumboCalle ?? rumbo);   // el mapa ya puede bajar a la pose de entrega
       await e.ceder();
       const mEd = mallaEdificios(THREE, eds); scene.add(mEd);
       scene.add(ca.grupo);
@@ -191,13 +191,13 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
           // la pose final (suelo ≈ 0 del marco calibrado y nada encima); si no, buscarCalle, y si tampoco, sin malla (respaldo)
           const segura = (x: number, z: number) => { const s0 = fr.fr.alturaEn?.(x, z, 'suelo'), t0 = fr.fr.alturaEn?.(x, z, 'techo'); return s0 != null && Math.abs(s0) < 1.2 && (t0 == null || t0 - s0 < 0.6); };
           let okPose = segura(ox, -oy);
-          if (!okPose) { const c = fr.fr.buscarCalle?.(ox, -oy, 30); if (c && segura(c.x, c.z)) { ox = c.x; oy = -c.z; e.ojoEn(ox, -oy, rumboCalle ?? rumbo); okPose = true; } }
+          if (!okPose) { const c = fr.fr.buscarCalle?.(ox, -oy, 30); if (c && segura(c.x, c.z)) { ox = c.x; oy = -c.z; e.ojoEn(ox, -oy, (op as any).rumbo ?? rumboCalle ?? rumbo); okPose = true; } }
           // si a nivel de calle no es seguro: VISTA DRON, 25–40 m sobre la azotea o la plaza, mirando al cielo (con la malla real)
           let altoDron: number | null = null;
           if (!okPose) {
             // sobre la altura de los vecinos: h_max a 150 m + 15 m (mín. 28 m); el cielo se mira desde ahí sin nada encima
             const hmax = Math.max(0, ...eds.filter((b) => { const c = b.ring[0]; return Math.hypot(c[0] - ox, c[1] - oy) < 150; }).map((b) => b.h));
-            const t = fr.fr.alturaEn?.(ox, -oy, 'techo'); altoDron = Math.max(28, hmax + 15, (t ?? 0) + 15); e.ojoEn(ox, -oy, rumboCalle ?? rumbo, altoDron);
+            const t = fr.fr.alturaEn?.(ox, -oy, 'techo'); altoDron = Math.max(28, hmax + 15, (t ?? 0) + 15); e.ojoEn(ox, -oy, (op as any).rumbo ?? rumboCalle ?? rumbo, altoDron);
           }
           (window as any).__inmersion.cieloPose = { segura: okPose, dron: altoDron };
           e.camera.near = 0.5; e.camera.updateProjectionMatrix();   // nunca ver el interior de la malla de cerca
@@ -205,7 +205,7 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
           const noche = new THREE.Color(0.15, 0.16, 0.23);
           const teñir = () => fr.fr.raiz.traverse((o: any) => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) if (m.isMeshBasicMaterial && !m.userData.r1Noche) { m.userData.r1Color = m.color.getHex(); m.color.copy(noche); m.userData.r1Noche = true; } });
           teñir(); const off = fr.fr.alCambiar(teñir);
-          const c = fr.fr.buscarCalle?.(ox, -oy, 20); if (c) { ox = c.x; oy = -c.z; e.ojoEn(ox, -oy, rumboCalle ?? rumbo); }
+          const c = fr.fr.buscarCalle?.(ox, -oy, 20); if (c) { ox = c.x; oy = -c.z; e.ojoEn(ox, -oy, (op as any).rumbo ?? rumboCalle ?? rumbo); }
           const q0 = (window as any).__inmersion; if (q0) q0.cieloFotorreal = true;
           const prevSalir = (window as any).__inmersion?.alSalirFr; void prevSalir; frQuitar = () => { off(); fr.fr.raiz.traverse((o: any) => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) if (m.userData?.r1Noche) { m.color.setHex(m.userData.r1Color ?? 0xffffff); delete m.userData.r1Noche; } }); fr.fr.raiz.visible = true; };   // el mapa recupera la malla de día y visible
         } catch (err) { if (String(err).includes('pose-insegura')) { mEd.visible = true; sue.visible = true; } else console.warn('[cielo] fotorreal', err); }
@@ -462,7 +462,7 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
       (window as any).__inmersion.estado = {
         get modo() { return modo; }, ponerModo, get n() { return { hoy: nHoy, natural: nNat, proyecto: nProy, naturalProyecto: nNatProy }; },
         luz, sqmCenit: nlAMag(natZ + artHoy), sqmModelo: nlAMag(natZ + artModelo), usaGan, nelmHoy: nelm(nlAMag(natZ + artHoy)), ganMed, nGan: cercanos.length,
-        observador: [ox, oy], zoomsEdif: post.zooms, horizonteUrbano: Array.from(gUrb, (x) => x / DEG), horizonteProyecto: Array.from(gProy, (x) => x / DEG), edificios: eds.length, fuenteEdif: post.edificios.length ? post.fuente : pre.fuente, relieve: rel.ok, luminarias: ca.nLuminarias, rumbo: rumboCalle ?? rumbo,
+        observador: [ox, oy], zoomsEdif: post.zooms, horizonteUrbano: Array.from(gUrb, (x) => x / DEG), horizonteProyecto: Array.from(gProy, (x) => x / DEG), edificios: eds.length, fuenteEdif: post.edificios.length ? post.fuente : pre.fuente, relieve: rel.ok, luminarias: ca.nLuminarias, rumbo: (op as any).rumbo ?? rumboCalle ?? rumbo,
         ponerHora: (h: number) => { hora = h < 12 ? h + 24 : h; rango.value = String(hora); actualizarTiempo(); },
         constelaciones: (on: boolean) => { constel = on; pintarCifra(); },
         mirar: (alt: number, az: number, fov?: number) => { e.mirada.alt = alt; e.mirada.az = az; if (fov) e.mirada.fov = fov; },

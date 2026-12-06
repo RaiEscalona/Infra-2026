@@ -9,7 +9,7 @@ for (let i = 0; i < 1200; i++) { const tr = await p.evaluate(() => window.__demo
 for (let k = 0; k < 16; k++) {
   console.log(JSON.stringify(await p.evaluate(() => { const g = window.__inmersion ?? {}; const raices = [...document.querySelectorAll('body > div')].filter((d) => d.querySelector('canvas') && d !== document.getElementById('map')).map((d) => ({ id: d.id || d.className?.slice?.(0, 30), op: getComputedStyle(d).opacity, vis: getComputedStyle(d).visibility, z: getComputedStyle(d).zIndex }));
     return { t: Math.round(window.__demo.estado().t), fase: g.fase, activa: g.activa, salir: !!g.salir, escena: !!g.escena, cerrar: g.cerrarAlEntrar, estado: !!g.estado, neteoInm: !!window.__neteoInm, raices }; })));
-  if (k === 12) await p.screenshot({ path: process.argv[3] ?? '/tmp/c.png' });
-  await p.waitForTimeout(1000);
+  if (k >= 4 && k <= 9) await p.screenshot({ path: (process.argv[3] ?? '/tmp/c') + k + '.png' });
+  await p.waitForTimeout(k < 10 ? 450 : 1000);
 }
 await b.close();

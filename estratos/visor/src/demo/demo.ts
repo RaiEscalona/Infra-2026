@@ -30,6 +30,8 @@ let activa = false, pausa = false, saltar = false, salir = false;
 let iTramo = 0; let tTramo = 0; let tTotal = 0;
 const marcas: { id: string; ms: number }[] = [];
 let datos: any = null; let vecinos: any = null; const ocultasNeteo: string[] = [];
+/** Jean: al volver del dron la escena del edificio se re-ancla a la malla y se veía volando; desde la salida del dron la vista es de barrio. */
+function ocultarEscenaNeteo() { try { const m0 = map(); for (const l of m0.getStyle().layers ?? []) if (l.id.startsWith('neteo-3d') && !ocultasNeteo.includes(l.id)) { m0.setLayoutProperty(l.id, 'visibility', 'none'); ocultasNeteo.push(l.id); } } catch { /* nada */ } }
 let limpiezas: (() => void)[] = [];
 
 // ---------------------------------------------------------------- tiempo (pausable y saltable)
@@ -222,11 +224,8 @@ const TRAMOS: Tramo[] = [
     titulo('Vista dron', 'El edificio desde el aire', '');
     if (dron) { await Promise.race([dron.subir(), esperar(2000)]); void dron.orbitar?.(4000, 30); }
     await esperar(1200);
-  }, fin: () => { document.body.classList.remove('demo-arriba'); ocultarExtruidos(true); salirInm(); } },
+  }, fin: () => { document.body.classList.remove('demo-arriba'); ocultarExtruidos(true); ocultarEscenaNeteo(); salirInm(); } },
   { id: 'vecinos', dur: 8500, run: async () => {
-    // Jean: al volver del dron la escena del edificio se re-ancla a la malla y se veía volando unos segundos. Desde aquí la
-    // vista es de barrio: la escena NETEO se oculta hasta que termine la demo.
-    try { const m0 = map(); for (const l of m0.getStyle().layers ?? []) if (l.id.startsWith('neteo-3d')) { m0.setLayoutProperty(l.id, 'visibility', 'none'); ocultasNeteo.push(l.id); } } catch { /* nada */ }
     await hasta(() => !document.body.classList.contains('inmersion') && !(window as any).__neteoInm, 5000);   // Jean: la vista dron no puede quedar abierta encima
     // Jean: los vecinos simulados en el mapa, coloreados por postura (grabación real de What If Chile, 200 agentes de Ñuñoa y
     // Providencia, caso «edificio escalonado»), con leyenda; la tarjeta con el % y dos frases a un lado
@@ -291,16 +290,17 @@ const TRAMOS: Tramo[] = [
     try { void V().sims?.sondear?.({ tipo: 'punto', punto: [lon, lat], cut: CUT }); } catch { /* nada */ }
     await esperar(2300);
     const inm = (window as any).__inmersion;
-    const pSalir = inm?.entrar?.(lon, lat, { hora: 20, fecha: '2026-12-15', modo: 'hoy', constelaciones: false, sinTransicion: true });
+    const o = altAz(5.6, -1.2, new Date('2026-12-16T04:00:00Z'), lat, lon);   // Orión (cinturón) a la 01:00 de Santiago
+    const azO = o.az - 60;   // Jean: girado hacia el lado sin el edificio vecino (tapaba la mitad del cuadro); Orión queda a la derecha
+    const pSalir = inm?.entrar?.(lon, lat, { hora: 20, fecha: '2026-12-15', modo: 'hoy', constelaciones: false, sinTransicion: true, rumbo: azO, alt: 15 } as any);   // Jean: abre ya mirando hacia allá (sin salto)
     // la salida se registra YA (aunque la entrada no haya terminado): si se salta el tramo, el cielo se cierra igual al resolver
     const pr = Promise.resolve(pSalir).catch(() => null); limpiezas.push(() => { void pr.then((f: any) => { try { f?.(); } catch { /* nada */ } }); });
     await hasta(() => !!inm?.estado, 4000);
     // Jean (producción): con red lenta la primera persona tardaba > 6 s en abrirse y el tramo corría mostrando el mapa. El reloj
     // del tramo parte recién cuando el cielo está a la vista (tope 12 s).
-    { const tc = performance.now(); while (!['primera-persona', 'libre'].includes((window as any).__inmersion?.fase) && performance.now() - tc < 12000) { if (salir || saltar) throw new Saltar(); await new Promise((r) => setTimeout(r, 80)); } tTramo = 2300; }
-    const o = altAz(5.6, -1.2, new Date('2026-12-16T04:00:00Z'), lat, lon);   // Orión (cinturón) a la 01:00 de Santiago
+    // Jean: sin salto: la cámara de la inmersión mira desde el primer cuadro hacia donde termina
+    { const tc = performance.now(); while (!['primera-persona', 'libre'].includes((window as any).__inmersion?.fase) && performance.now() - tc < 12000) { try { inm?.estado?.mirar?.(15, azO); } catch { /* nada */ } if (salir || saltar) throw new Saltar(); await new Promise((r) => setTimeout(r, 80)); } tTramo = 2300; }
     const altO = Math.max(62, Math.min(80, o.alt + 25));   // Jean: mirar más arriba, con más cielo y menos muros (Orión sigue en cuadro)
-    const azO = o.az - 60;   // Jean: girado hacia el lado sin el edificio vecino (tapaba la mitad del cuadro); Orión queda a la izquierda
     const st = () => inm?.estado;
     const hh = (h: number) => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
     await animar(2600, (u) => { const h = 20 + 5 * suave(u); st()?.ponerHora?.(h >= 24 ? h - 24 : h); st()?.mirar?.(15 + (altO - 15) * suave(u), azO); $('demo-p').textContent = `15 de diciembre · ${hh(h)}`; });
