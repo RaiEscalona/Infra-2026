@@ -297,8 +297,9 @@ const TRAMOS: Tramo[] = [
     st()?.constelaciones?.(true);
     titulo('Orión', 'Orión, sobre Providencia', 'Lo que nos estamos perdiendo.');
     await animar(4600, (u) => st()?.mirar?.(altO, o.az - 4 + 8 * u));
-  }, fin: () => { $('demo-estrellas').classList.remove('on'); document.body.classList.remove('demo-sinleyenda', 'demo-arriba'); salirInm(); try { V().toggleNight?.(false); } catch { /* nada */ } } },
+  }, fin: () => { $('demo-estrellas').classList.remove('on'); document.body.classList.remove('demo-arriba'); salirInm(); try { V().toggleNight?.(false); } catch { /* nada */ } } },
   { id: 'estudios', dur: ESTUDIOS.length * DUR_ESTUDIO + 600, run: async () => {
+    document.body.classList.remove('demo-sinleyenda');
     const p = punto();
     for (const e of ESTUDIOS) {
       titulo(e.k, e.h, e.p);
@@ -308,7 +309,7 @@ const TRAMOS: Tramo[] = [
       for (const ms of [200, 700, 1500]) setTimeout(() => document.getElementById('leyenda-sim')?.classList.remove('plegada'), ms);   // leyenda siempre desplegada
       await esperar(DUR_ESTUDIO);
     }
-  } },
+  }, fin: () => document.body.classList.add('demo-sinleyenda') },
   { id: 'cierre', dur: 9000, run: async () => {
     activarEstudio('neteo');
     const m = map(); m.flyTo({ ...CAM_EDIFICIO, center: punto(), offset: [0, -190], zoom: 18.1, duration: 2400, essential: true });
@@ -320,7 +321,7 @@ const TRAMOS: Tramo[] = [
       <div class="c1"><b>−${fmt(co2)} t</b><span>CO₂ en 30 años</span></div>
       <div class="c2"><b>${fmt(kwh)} kWh</b><span>de energía ahorrada al año</span></div>
       <div class="c3"><b>${fmt(verde)} m²</b><span>de verde nuevo en techo y fachadas</span></div></div>`;
-    $('demo-cierre').classList.add('on');
+    $('demo-cierre').classList.add('on'); $('demo-titulo').classList.remove('on');   // la tarjeta final no se monta sobre el título
     await esperar(7000);
   } },
 ];
@@ -340,7 +341,7 @@ export async function iniciarDemo() {
   if (!(V()?.ready && V()?.shell && V()?.sims)) { setTimeout(iniciarDemo, 400); return; }
   activa = true; pausa = false; saltar = false; salir = false; iTramo = 0; tTotal = 0; marcas.length = 0;
   (window as any).__demoActiva = true;
-  document.body.classList.add('demo');
+  document.body.classList.add('demo', 'demo-sinleyenda');   // la leyenda solo se ve en la pasada por los estudios
   montarUI();
   window.addEventListener('keydown', tecla, true);
   ultimo = performance.now(); requestAnimationFrame(reloj);
