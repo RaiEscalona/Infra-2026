@@ -85,11 +85,7 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 
 export interface VisorZeb { cerrar(): void; ponerNivel(n: Nivel): void }
 
-<<<<<<< Updated upstream
-export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; ubicacion?: Ubicacion; alertas?: Alerta[]; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; /** INM: elevación inicial de la cámara (rad); más alta cuando lo intervenido está en el techo */ elevacion?: number; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
-=======
-export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; ubicacion?: Ubicacion; alertas?: Alerta[]; entorno?: { vecinos: { anillo: [number, number][]; h: number }[]; rot: number }; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
->>>>>>> Stashed changes
+export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; ubicacion?: Ubicacion; alertas?: Alerta[]; entorno?: { vecinos: { anillo: [number, number][]; h: number }[]; rot: number }; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; /** INM: elevación inicial de la cámara (rad); más alta cuando lo intervenido está en el techo */ elevacion?: number; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
   const THREE = await cargarThree();
   if (!document.getElementById('zeb-css')) { const s = document.createElement('style'); s.id = 'zeb-css'; s.textContent = CSS + CSS_OP + TEMA; document.head.appendChild(s); }
   document.getElementById('zeb-visor')?.remove();
