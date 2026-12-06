@@ -1,0 +1,14 @@
+Eres el AGENTE Z11 — OPORTUNIDADES ADICIONALES, TECNOLOGÍAS EMERGENTES Y COMPETIDORES.
+
+Lee del repo: estratos/docs/neteo/DISENO.md, _borrador_sota.md y accesschile/reportes/09-competidores.md (método de comparación).
+
+MISIÓN: encontrar lo que las otras 11 áreas probablemente no cubren y que pueda diferenciar el producto:
+- Competidores y herramientas de carbono en edificación: One Click LCA, EC3, Preoptima, cove.tool, Tally, Sefaira, Archistar, Autodesk Forma, TestFit, Spacemaker, Giraffe, Carbon Designer, Arup, consultoras chilenas de sustentabilidad y ACV (por ejemplo las acreditadas CES), y si alguien ya ofrece "mismo presupuesto, menos carbono". Precio, clientes, cobertura en Chile, limitaciones.
+- Economía circular: bancos y mercados de materiales reutilizados (Chile y mundo), pasaportes de materiales (Madaster), diseño para desmontaje, demoliciones como fuente de materiales.
+- Financiamiento: créditos hipotecarios verdes en Chile (bancos que los ofrecen y condiciones), bonos verdes, taxonomía verde chilena, mercados de carbono y por qué no aplican a reducciones de un edificio, seguros, valorización inmobiliaria verde (plusvalía con evidencia).
+- Biomateriales y materiales emergentes con presencia en Chile: tierra, paja, cáñamo, micelio, hormigón con captura de CO2 (CarbonCure), cementos LC3, hormigones geopoliméricos, madera de pino radiata en altura.
+- Tecnologías: diseño generativo, IA para ACV, gemelos digitales, lectura de planos con visión, verificación en obra con fotos.
+- Fuentes de información poco convencionales (permisos de edificación con superficie y destino, avalúos, catálogos de proveedores, declaraciones de impacto ambiental del SEIA con cubicaciones, licitaciones con itemizado).
+- 15 funcionalidades diferenciadoras candidatas, cada una evaluada con notas 1-10 y Score = Impacto×0,35 + Creatividad×0,25 + Funcionalidad×0,25 + Implementación técnica×0,15, en tabla ordenada.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z11-oportunidades.md y /home/rai_escalona/proyectos/hackathon/research-zeb/data/competitors_carbon_tools.json y /home/rai_escalona/proyectos/hackathon/research-zeb/data/feature_candidates_scored.json. Auxiliares en /home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z11/.

@@ -1,0 +1,5432 @@
+{
+ "dataset": "viability_schema",
+ "version": "0.1",
+ "generado": "2026-12-05",
+ "agente": "Z16",
+ "descripcion": "Esquema neteo-viabilidad/0.1 (evaluación de viabilidad de un cambio en cinco dimensiones, compatible con neteo-restricciones/0.2), matriz elemento x dimensión, reglas de ejemplo y evaluación de cinco cambios sobre un edificio sintético de 8 pisos de muros de hormigón en Santiago con permiso aprobado.",
+ "campos": {
+  "esquema_evaluacion": "JSON Schema 2020-12 de neteo-viabilidad/0.1: una evaluación por cambio, compatible con neteo-restricciones/0.2",
+  "esquema_regla": "JSON Schema de neteo-regla/0.1: regla normativa computable con fuente, vigencia, predicados, expresión y pruebas de oro",
+  "evidencias": "Catálogo de evidencias con clase A-E (briefing). Las evaluaciones las citan por id",
+  "matriz_elemento_dimension": "Nivel mínimo por defecto al proponer tocar un tipo de elemento, por dimensión (juicio de diseño de Z16; reconciliar con Z13-Z15)",
+  "reglas_ejemplo": "Reglas del ejemplo en el DSL neteo-regla/0.1; verificada_contra_texto_oficial indica que Z16 contrastó el texto",
+  "registros": "Las 5 evaluaciones del edificio EJ-01 (sintético). Cada una valida contra esquema_evaluacion",
+  "paquete": "Escenarios de presupuesto y carbono con interacciones entre cambios",
+  "politicas_anti_alucinacion": "Invariantes que debe hacer cumplir el evaluador",
+  "dialogo": "Preguntas de intención y orden de la conversación con el arquitecto",
+  "niveles": "automatico < condicionado_revision < requiere_tramite < no_viable (severidad creciente)",
+  "equivalencias_niveles": "Z13 N0/N1 ≈ automatico o condicionado_revision; Z13 N2 ≈ requiere_tramite o condicionado_revision (valida el arquitecto); Z13 N3 ≈ no_viable para la IA. Z14 permitir ≈ automatico; permitir con chequeo ≈ condicionado_revision; solo con ingeniero ≈ requiere_tramite; bloquear ≈ no_viable. Z15 sin trámite ≈ automatico; variación menor con la recepción (OC-04) ≈ condicionado_revision; modificación (OC-01/OC-05) ≈ requiere_tramite; supera norma urbanística (D10) ≈ no_viable. Si discrepan, gana la más restrictiva y se registra el conflicto.",
+  "convenciones": "En SUB-01 los p10/p90 del CAPEX son las cotas de tres fuentes, no percentiles. p10/p90 de las métricas con simulación son percentiles de una simulación triangular (mínimo, moda, máximo supuestos), no intervalos de confianza; rango_absoluto_uf da las cotas. Delta negativo = reduce o ahorra. Moneda: UF; 1 UF = 41.474,35 CLP (2026-12-05, repo)."
+ },
+ "niveles": [
+  "automatico",
+  "condicionado_revision",
+  "requiere_tramite",
+  "no_viable"
+ ],
+ "dimensiones": [
+  "arquitectonica",
+  "estructural",
+  "normativa",
+  "economica",
+  "ambiental"
+ ],
+ "esquema_evaluacion": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "neteo-viabilidad/0.1",
+  "title": "Evaluación de viabilidad de un cambio propuesto (cinco dimensiones)",
+  "description": "Un objeto por cambio. Compatible con neteo-restricciones/0.2: las restricciones del cambio se expresan con el mismo vocabulario (metrica/op/valor/relativo_a/factor/tol y reglas con nombre) y las ranuras mutables usan los mismos nombres.",
+  "type": "object",
+  "required": [
+   "version",
+   "compatible_con",
+   "id_evaluacion",
+   "proyecto_ref",
+   "cambio",
+   "dimensiones",
+   "veredicto",
+   "presupuesto",
+   "presentacion",
+   "trazabilidad"
+  ],
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "const": "neteo-viabilidad/0.1"
+   },
+   "compatible_con": {
+    "const": "neteo-restricciones/0.2"
+   },
+   "id_evaluacion": {
+    "type": "string"
+   },
+   "fecha": {
+    "type": "string"
+   },
+   "proyecto_ref": {
+    "type": "object",
+    "required": [
+     "id",
+     "etapa"
+    ],
+    "additionalProperties": true,
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "etapa": {
+      "enum": [
+       "anteproyecto",
+       "permiso_aprobado",
+       "en_construccion",
+       "recepcionado"
+      ]
+     },
+     "regimen_normativo": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "escena_ref": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   },
+   "cambio": {
+    "type": "object",
+    "required": [
+     "id",
+     "nombre",
+     "categoria",
+     "ranura_0_2",
+     "descripcion",
+     "elementos_afectados",
+     "restricciones_0_2"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "nombre": {
+      "type": "string"
+     },
+     "intervencion_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "id en data/neteo/intervenciones.json si existe"
+     },
+     "categoria": {
+      "enum": [
+       "material",
+       "volumen",
+       "techo",
+       "fachada",
+       "envolvente",
+       "programa",
+       "suelo"
+      ]
+     },
+     "ranura_0_2": {
+      "enum": [
+       "calles",
+       "edificios",
+       "fachadas",
+       "techos",
+       "suelo",
+       "programa"
+      ],
+      "description": "mutable de neteo-restricciones/0.2 al que corresponde el cambio"
+     },
+     "ranura_extension_0_3": {
+      "enum": [
+       "especificaciones",
+       "subterraneo",
+       null
+      ],
+      "description": "propuesta aditiva: cambios de material sin forma y de subsuelo no caben limpio en 0.2"
+     },
+     "descripcion": {
+      "type": "string"
+     },
+     "parametros": {
+      "type": "object"
+     },
+     "elementos_afectados": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id_grafo",
+        "tipo",
+        "rol_estructural",
+        "intencion"
+       ],
+       "properties": {
+        "id_grafo": {
+         "type": "string"
+        },
+        "tipo": {
+         "type": "string"
+        },
+        "ifc_clase": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "ifc_guid": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "rol_estructural": {
+         "enum": [
+          "portante",
+          "contencion",
+          "fundacion",
+          "diafragma",
+          "no_estructural",
+          "desconocido"
+         ]
+        },
+        "intencion": {
+         "enum": [
+          "fija",
+          "flexible",
+          "desconocida"
+         ],
+         "description": "Respuesta del arquitecto sobre si el elemento sostiene el partido"
+        }
+       }
+      }
+     },
+     "restricciones_0_2": {
+      "type": "array",
+      "items": {
+       "oneOf": [
+        {
+         "type": "object",
+         "required": [
+          "metrica",
+          "op"
+         ],
+         "additionalProperties": false,
+         "properties": {
+          "metrica": {
+           "type": "string"
+          },
+          "op": {
+           "enum": [
+            "<=",
+            ">=",
+            "==",
+            "entre"
+           ]
+          },
+          "valor": {
+           "type": "number"
+          },
+          "min": {
+           "type": "number"
+          },
+          "max": {
+           "type": "number"
+          },
+          "relativo_a": {
+           "type": "string"
+          },
+          "factor": {
+           "type": "number"
+          },
+          "tol": {
+           "type": "number"
+          }
+         }
+        },
+        {
+         "type": "object",
+         "required": [
+          "regla"
+         ],
+         "additionalProperties": false,
+         "properties": {
+          "regla": {
+           "type": "string"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "restricciones_evaluadas": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "restriccion",
+        "estado"
+       ],
+       "properties": {
+        "restriccion": {
+         "oneOf": [
+          {
+           "type": "object",
+           "required": [
+            "metrica",
+            "op"
+           ],
+           "additionalProperties": false,
+           "properties": {
+            "metrica": {
+             "type": "string"
+            },
+            "op": {
+             "enum": [
+              "<=",
+              ">=",
+              "==",
+              "entre"
+             ]
+            },
+            "valor": {
+             "type": "number"
+            },
+            "min": {
+             "type": "number"
+            },
+            "max": {
+             "type": "number"
+            },
+            "relativo_a": {
+             "type": "string"
+            },
+            "factor": {
+             "type": "number"
+            },
+            "tol": {
+             "type": "number"
+            }
+           }
+          },
+          {
+           "type": "object",
+           "required": [
+            "regla"
+           ],
+           "additionalProperties": false,
+           "properties": {
+            "regla": {
+             "type": "string"
+            }
+           }
+          }
+         ]
+        },
+        "estado": {
+         "enum": [
+          "cumple",
+          "no_cumple",
+          "desconocido"
+         ]
+        },
+        "valor_base": {
+         "type": [
+          "number",
+          "string",
+          "null"
+         ]
+        },
+        "valor_propuesta": {
+         "type": [
+          "number",
+          "string",
+          "null"
+         ]
+        },
+        "nota": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   },
+   "dimensiones": {
+    "type": "object",
+    "required": [
+     "arquitectonica",
+     "estructural",
+     "normativa",
+     "economica",
+     "ambiental"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "arquitectonica": {
+      "$ref": "#/$defs/dimension"
+     },
+     "estructural": {
+      "$ref": "#/$defs/dimension"
+     },
+     "normativa": {
+      "$ref": "#/$defs/dimension"
+     },
+     "economica": {
+      "$ref": "#/$defs/dimension"
+     },
+     "ambiental": {
+      "$ref": "#/$defs/dimension"
+     }
+    }
+   },
+   "veredicto": {
+    "type": "object",
+    "required": [
+     "decision",
+     "nivel_global",
+     "razon_principal",
+     "condiciones",
+     "prioridad"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "decision": {
+      "enum": [
+       "proponer",
+       "proponer_con_condiciones",
+       "reformular",
+       "descartar"
+      ]
+     },
+     "nivel_global": {
+      "enum": [
+       "automatico",
+       "condicionado_revision",
+       "requiere_tramite",
+       "no_viable"
+      ],
+      "description": "máximo de severidad entre las cinco dimensiones (no_viable > requiere_tramite > condicionado_revision > automatico)"
+     },
+     "razon_principal": {
+      "type": "string"
+     },
+     "condiciones": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "texto",
+        "responsable",
+        "bloqueante"
+       ],
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "texto": {
+         "type": "string"
+        },
+        "responsable": {
+         "enum": [
+          "arquitecto_proyectista",
+          "calculista",
+          "revisor_calculo",
+          "revisor_independiente",
+          "dom",
+          "mandante",
+          "constructor_ito",
+          "asamblea_copropietarios",
+          "evaluador_energetico",
+          "seremi_minvu",
+          "cmn",
+          "municipalidad_bnup",
+          "paisajista",
+          "mecanica_suelos",
+          "otro"
+         ]
+        },
+        "bloqueante": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "alternativa_sugerida": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "reevaluar_si": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "prioridad": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "1 = proponer primero"
+     }
+    }
+   },
+   "presupuesto": {
+    "type": "object",
+    "required": [
+     "delta_capex_uf",
+     "estado",
+     "financiado_por",
+     "beneficios_aparte"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "delta_capex_uf": {
+      "oneOf": [
+       {
+        "type": "object",
+        "required": [
+         "central",
+         "p10",
+         "p90"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "central": {
+          "type": "number"
+         },
+         "p10": {
+          "type": "number"
+         },
+         "p90": {
+          "type": "number"
+         }
+        }
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "positivo = cuesta; negativo = ahorra. Solo CAPEX."
+     },
+     "rango_absoluto_uf": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "estado": {
+      "enum": [
+       "cumple",
+       "depende_de_cotizacion",
+       "no_cumple_sin_financiamiento"
+      ],
+      "description": "Zero Extra Budget: capex <= base. Los ahorros operacionales NO cuentan."
+     },
+     "financiado_por": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "beneficios_aparte": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "ahorros operacionales o ingresos: se reportan, nunca se usan para cerrar el presupuesto"
+     }
+    }
+   },
+   "interacciones": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "con",
+      "efecto"
+     ],
+     "properties": {
+      "con": {
+       "type": "string"
+      },
+      "efecto": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "presentacion": {
+    "type": "object",
+    "required": [
+     "que_cambia",
+     "por_que_es_viable",
+     "quien_debe_aprobar",
+     "cuanto_ahorra_o_cuesta",
+     "que_reduce",
+     "supuestos_clave",
+     "riesgos_residuales",
+     "siguiente_paso"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "que_cambia": {
+      "type": "string"
+     },
+     "por_que_es_viable": {
+      "type": "string"
+     },
+     "quien_debe_aprobar": {
+      "type": "string"
+     },
+     "cuanto_ahorra_o_cuesta": {
+      "type": "string"
+     },
+     "que_reduce": {
+      "type": "string"
+     },
+     "supuestos_clave": {
+      "type": "string"
+     },
+     "riesgos_residuales": {
+      "type": "string"
+     },
+     "siguiente_paso": {
+      "type": "string"
+     }
+    }
+   },
+   "trazabilidad": {
+    "type": "object",
+    "required": [
+     "evaluador",
+     "llm",
+     "decisiones_humanas",
+     "firma_ia",
+     "aviso_responsabilidad"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "evaluador": {
+      "type": "object"
+     },
+     "entrada_hash": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "llm": {
+      "type": "object",
+      "required": [
+       "usado",
+       "roles"
+      ],
+      "properties": {
+       "usado": {
+        "type": "boolean"
+       },
+       "roles": {
+        "type": "array",
+        "items": {
+         "enum": [
+          "extraccion",
+          "explicacion",
+          "dialogo"
+         ]
+        }
+       },
+       "modelo": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "validaciones": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "decisiones_humanas": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "rol",
+        "accion",
+        "estado"
+       ],
+       "properties": {
+        "rol": {
+         "enum": [
+          "arquitecto_proyectista",
+          "calculista",
+          "revisor_calculo",
+          "revisor_independiente",
+          "dom",
+          "mandante",
+          "constructor_ito",
+          "asamblea_copropietarios",
+          "evaluador_energetico",
+          "seremi_minvu",
+          "cmn",
+          "municipalidad_bnup",
+          "paisajista",
+          "mecanica_suelos",
+          "otro"
+         ]
+        },
+        "accion": {
+         "type": "string"
+        },
+        "estado": {
+         "enum": [
+          "pendiente",
+          "aprobado",
+          "rechazado"
+         ]
+        },
+        "fecha": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "firma_ia": {
+      "const": false
+     },
+     "aviso_responsabilidad": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "$defs": {
+   "dist": {
+    "type": "object",
+    "required": [
+     "central",
+     "p10",
+     "p90"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "central": {
+      "type": "number"
+     },
+     "p10": {
+      "type": "number"
+     },
+     "p90": {
+      "type": "number"
+     }
+    }
+   },
+   "fuente": {
+    "type": "object",
+    "required": [
+     "norma",
+     "clase"
+    ],
+    "properties": {
+     "norma": {
+      "type": "string"
+     },
+     "articulo": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "url": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "vigencia": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "fecha_consulta": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "clase": {
+      "enum": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ]
+     }
+    }
+   },
+   "regla_eval": {
+    "type": "object",
+    "required": [
+     "regla_id",
+     "tipo",
+     "resultado"
+    ],
+    "properties": {
+     "regla_id": {
+      "type": "string"
+     },
+     "tipo": {
+      "enum": [
+       "determinista",
+       "tabla",
+       "calculo_modelo",
+       "extraccion_llm_validada",
+       "juicio_profesional"
+      ]
+     },
+     "fuente": {
+      "$ref": "#/$defs/fuente"
+     },
+     "entrada": {
+      "type": "object"
+     },
+     "umbral": {},
+     "valor": {},
+     "resultado": {
+      "enum": [
+       "cumple",
+       "no_cumple",
+       "no_aplica",
+       "indeterminado",
+       "requiere_juicio_profesional"
+      ]
+     },
+     "nota": {
+      "type": "string"
+     }
+    }
+   },
+   "metrica": {
+    "type": "object",
+    "required": [
+     "id",
+     "nombre",
+     "unidad",
+     "delta",
+     "tipo_dato",
+     "confianza",
+     "categoria"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "nombre": {
+      "type": "string"
+     },
+     "unidad": {
+      "type": "string"
+     },
+     "base": {
+      "oneOf": [
+       {
+        "type": "object",
+        "required": [
+         "central",
+         "p10",
+         "p90"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "central": {
+          "type": "number"
+         },
+         "p10": {
+          "type": "number"
+         },
+         "p90": {
+          "type": "number"
+         }
+        }
+       },
+       {
+        "type": "null"
+       },
+       {
+        "type": "number"
+       }
+      ]
+     },
+     "propuesta": {
+      "oneOf": [
+       {
+        "type": "object",
+        "required": [
+         "central",
+         "p10",
+         "p90"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "central": {
+          "type": "number"
+         },
+         "p10": {
+          "type": "number"
+         },
+         "p90": {
+          "type": "number"
+         }
+        }
+       },
+       {
+        "type": "null"
+       },
+       {
+        "type": "number"
+       }
+      ]
+     },
+     "delta": {
+      "oneOf": [
+       {
+        "type": "object",
+        "required": [
+         "central",
+         "p10",
+         "p90"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "central": {
+          "type": "number"
+         },
+         "p10": {
+          "type": "number"
+         },
+         "p90": {
+          "type": "number"
+         }
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "tipo_dato": {
+      "enum": [
+       "medido",
+       "oficial",
+       "cotizacion",
+       "literatura",
+       "estimado",
+       "supuesto"
+      ]
+     },
+     "confianza": {
+      "enum": [
+       "alta",
+       "media",
+       "baja"
+      ]
+     },
+     "categoria": {
+      "enum": [
+       "capex",
+       "beneficio_operacional_aparte",
+       "ingreso_aparte",
+       "ambiental"
+      ]
+     },
+     "horizonte_anios": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "evidencia_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "nota": {
+      "type": "string"
+     }
+    }
+   },
+   "aprobador": {
+    "type": "object",
+    "required": [
+     "rol",
+     "accion"
+    ],
+    "properties": {
+     "rol": {
+      "enum": [
+       "arquitecto_proyectista",
+       "calculista",
+       "revisor_calculo",
+       "revisor_independiente",
+       "dom",
+       "mandante",
+       "constructor_ito",
+       "asamblea_copropietarios",
+       "evaluador_energetico",
+       "seremi_minvu",
+       "cmn",
+       "municipalidad_bnup",
+       "paisajista",
+       "mecanica_suelos",
+       "otro"
+      ]
+     },
+     "accion": {
+      "enum": [
+       "aprobar",
+       "firmar",
+       "informar",
+       "autorizar",
+       "cotizar",
+       "revisar"
+      ]
+     },
+     "obligatorio_por": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "motivo": {
+      "type": "string"
+     }
+    }
+   },
+   "dimension": {
+    "type": "object",
+    "required": [
+     "nivel",
+     "estado_datos",
+     "metodo",
+     "confianza",
+     "resumen"
+    ],
+    "properties": {
+     "nivel": {
+      "enum": [
+       "automatico",
+       "condicionado_revision",
+       "requiere_tramite",
+       "no_viable"
+      ]
+     },
+     "estado_datos": {
+      "enum": [
+       "completo",
+       "parcial",
+       "insuficiente"
+      ],
+      "description": "automatico exige completo"
+     },
+     "metodo": {
+      "enum": [
+       "determinista",
+       "modelo_calibrado",
+       "estimacion_literatura",
+       "juicio_profesional_pendiente",
+       "mixto"
+      ]
+     },
+     "confianza": {
+      "enum": [
+       "alta",
+       "media",
+       "baja"
+      ]
+     },
+     "resumen": {
+      "type": "string"
+     },
+     "reglas": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/regla_eval"
+      }
+     },
+     "metricas": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/metrica"
+      }
+     },
+     "aprobadores": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/aprobador"
+      }
+     },
+     "evidencia_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "supuestos": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "datos_faltantes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "preguntas_al_arquitecto": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "conflictos": {
+      "type": "array",
+      "description": "Fuentes que discrepan; se adopta la más restrictiva y se muestra el conflicto",
+      "items": {
+       "type": "object",
+       "required": [
+        "tema",
+        "fuentes",
+        "resolucion"
+       ],
+       "properties": {
+        "tema": {
+         "type": "string"
+        },
+        "fuentes": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "id",
+           "afirmacion"
+          ],
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "afirmacion": {
+            "type": "string"
+           }
+          }
+         }
+        },
+        "resolucion": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "esquema_regla": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "neteo-regla/0.1",
+  "type": "object",
+  "required": [
+   "id",
+   "version",
+   "fuente",
+   "aplica_si",
+   "calcula",
+   "comparador",
+   "umbral",
+   "si_cumple",
+   "si_no_cumple",
+   "si_indeterminado",
+   "estado_curacion",
+   "pruebas_oro"
+  ],
+  "properties": {
+   "id": {
+    "type": "string"
+   },
+   "version": {
+    "type": "string"
+   },
+   "fuente": {
+    "type": "object",
+    "required": [
+     "norma",
+     "articulo",
+     "url",
+     "vigencia_desde",
+     "clase"
+    ],
+    "properties": {
+     "norma": {
+      "type": "string"
+     },
+     "articulo": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "vigencia_desde": {
+      "type": "string"
+     },
+     "vigencia_hasta": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "clase": {
+      "enum": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ]
+     },
+     "cita_literal": {
+      "type": "string"
+     },
+     "fecha_consulta": {
+      "type": "string"
+     }
+    }
+   },
+   "aplica_si": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "description": "predicados sobre el grafo del proyecto y el régimen normativo"
+   },
+   "calcula": {
+    "type": "object",
+    "required": [
+     "entradas",
+     "expresion"
+    ],
+    "properties": {
+     "entradas": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "nombre",
+        "de"
+       ],
+       "properties": {
+        "nombre": {
+         "type": "string"
+        },
+        "de": {
+         "enum": [
+          "ifc",
+          "pset",
+          "usuario",
+          "prc",
+          "tabla",
+          "documento"
+         ]
+        },
+        "ruta": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "expresion": {
+      "type": "string"
+     }
+    }
+   },
+   "comparador": {
+    "enum": [
+     "<=",
+     ">=",
+     "==",
+     "en_tabla",
+     "existe",
+     "exige_analisis"
+    ]
+   },
+   "umbral": {},
+   "excepciones": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "si_cumple": {
+    "enum": [
+     "automatico",
+     "condicionado_revision",
+     "requiere_tramite",
+     "no_viable"
+    ]
+   },
+   "si_no_cumple": {
+    "enum": [
+     "automatico",
+     "condicionado_revision",
+     "requiere_tramite",
+     "no_viable"
+    ]
+   },
+   "si_indeterminado": {
+    "enum": [
+     "automatico",
+     "condicionado_revision",
+     "requiere_tramite",
+     "no_viable"
+    ]
+   },
+   "estado_curacion": {
+    "enum": [
+     "verificada_contra_texto_oficial",
+     "borrador_extraido_por_llm",
+     "pendiente_firma_humana"
+    ]
+   },
+   "curado_por": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "pruebas_oro": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "entrada",
+      "esperado"
+     ],
+     "properties": {
+      "entrada": {
+       "type": "object"
+      },
+      "esperado": {}
+     }
+    }
+   }
+  }
+ },
+ "evidencias": [
+  {
+   "id": "E-OGUC-5.1.17",
+   "cita": "OGUC art. 5.1.17 (modificación de proyecto antes de la recepción): lista de antecedentes, firma del arquitecto y del propietario, Revisor de Cálculo si corresponde, certificado IMIV si corresponde",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+   "clase": "B",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Texto leído en PDF MINVU (Feb-May 2026), pp. 414-416 del PDF"
+  },
+  {
+   "id": "E-OGUC-5.1.18",
+   "cita": "OGUC art. 5.1.18: el propietario puede acogerse a normas nuevas o modificar con las mismas normas del permiso si no aumenta superficie > 5 %",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+   "clase": "B",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  {
+   "id": "E-OGUC-5.1.25",
+   "cita": "OGUC art. 5.1.25 n.4: conjuntos de viviendas de 3 o más pisos no sociales requieren Revisor de Proyecto de Cálculo Estructural",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+   "clase": "B",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  {
+   "id": "E-OGUC-2.4.1",
+   "cita": "OGUC art. 2.4.1: dotación mínima de estacionamientos la fija el IPT; rebaja hasta la mitad a < 300 m de estación de tranvía o ferrocarril urbano si el IPT no lo prohíbe",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+   "clase": "B",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": "La ficha BCN muestra además una modificación D.S. 68 (D.O. 02-10-2026) al mismo artículo; no leída en detalle (pendiente Z15)"
+  },
+  {
+   "id": "E-PRCS-39",
+   "cita": "PRC Santiago, texto refundido jun-2026, art. 39 y cuadro de estándares: vivienda 0-100 m2 = 1 plaza cada 2 viviendas (zonas A, B, D, E, H); proyectos de densificación +15 % de visitas dentro del predio",
+   "url": "https://documentos.munistgo.cl/wp-content/uploads/2026/06/Texto-refundido-PRCS-JUNIO-2026.pdf",
+   "clase": "B",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Ambigüedad: \"15 % adicional\" puede leerse sobre la cuota (37) o sobre las unidades (42)"
+  },
+  {
+   "id": "E-LEY21442-60",
+   "cita": "Ley 21.442 art. 60: la cuota mínima obligatoria de estacionamientos solo se enajena a compradores de unidades; visitas son bien común; lo que excede es de libre enajenación",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1174663",
+   "clase": "B",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Texto tomado de scratch/Z15/ley21442.txt (BCN), solo lectura"
+  },
+  {
+   "id": "E-OGUC-4.1.10-T3",
+   "cita": "OGUC art. 4.1.10 Tabla 3 (D.S. 15/2024, D.O. 27-05-2024, vigente 28-11-2025): % máximo de ventanas por orientación y U, zona térmica D",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+   "clase": "B",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Valores de ZT D contrastados con la diapositiva MINVU DITEC (RM = ZT D, ex ZT 3)"
+  },
+  {
+   "id": "E-MINVU-DITEC-RT",
+   "cita": "MINVU DITEC, \"Actualización de la reglamentación térmica\": RM es ZT D (ex ZT 3); RT 2007: 80 % (U<=2,4), 60 % (2,4<U<=3,6), 25 % vidrio monolítico",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/11/Actualizacion-RT_DITEC.pdf",
+   "clase": "B",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  {
+   "id": "E-NCH433-7.2.5",
+   "cita": "NCh433 (refundida con D.S. 61/2011) 7.2.5: el nivel basal se considera en la base de las fundaciones; otra posición se justifica con un análisis",
+   "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf",
+   "clase": "C",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Copia no oficial del texto; el D.S. 61 oficial está en minvu.gob.cl/elementos-tecnicos/decretos/d-s-n-61-v-y-u-2011/"
+  },
+  {
+   "id": "E-NCH170-15.2.1",
+   "cita": "NCh170:2016 15.2.1: desmolde de paramentos verticales cuando alcanza >= 2 MPa (≈12 h a > 10 °C); losas: 13 MPa para retirar moldaje de fondo (manual Polpaico)",
+   "url": "https://manualdelconstructor.polpaico.cl/3-el-hormigon/3-11-desmolde-y-descimbre/",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  {
+   "id": "E-POLPAICO-HORMIECO",
+   "cita": "Polpaico HormiEco: >= 30 % menos CO2e vs referencia nacional 320 kgCO2e/m3 (Inventario Chile GBC 2026); primera solución con DAP: 179 kgCO2e/m3; existen variantes de desmolde temprano (HormiEco-DT) y resistencia temprana (-RT)",
+   "url": "https://www.polpaico.cl/hormigones/hormieco/",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Declaración de fabricante respaldada por DAP (ISO 14025/EN 15804); precio no publicado"
+  },
+  {
+   "id": "E-EMB-HBI",
+   "cita": "Revista EMB (12-05-2026): Polpaico HormiHBI, -39 % de emisiones vs referencia nacional; DAP del GN35.0(10)20/10: 179 kgCO2e/m3",
+   "url": "https://www.emb.cl/construccion/noticia.mvc?ni=polpaico-obtiene-certificacion-ambiental-clave-para-su-hormigon-y-lanza-solucion-con-39-menos-emisiones&nid=20260512w1",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  {
+   "id": "E-FICEM-2050",
+   "cita": "FICEM/ICH Hoja de Ruta 2050 Chile: meta 2030 de -25 % CO2 por m3 de hormigón; 354 kg de cemento por m3 hoy",
+   "url": "https://blog.ficem.org/wp-content/uploads/2025/11/Hoja-de-Ruta-2050-Chile_Revision-Final_1.pdf",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Es el coeficiente ahorro_cemento_bajo_carbono (0,25) del repo"
+  },
+  {
+   "id": "E-VALORTOTAL-PLAZA",
+   "cita": "valortotal.cl: mediana de 1.049 edificios nuevos, estacionamiento vendido aparte = 350 UF (IQR 288-385), bodega 80 UF (compraventas informadas al SII)",
+   "url": "https://valortotal.cl/articulos/estacionamiento-bodega-departamento-nuevo",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  {
+   "id": "E-CRUZAT-650",
+   "cita": "R. Cruzat (LinkedIn, 26-08-2026): construir un estacionamiento subterráneo cuesta ~650 UF y se vende en torno a 350 UF",
+   "url": "https://es.linkedin.com/posts/raimundocruzat_2-estacionamientos-m%C3%ADnimos-construir-un-activity-7498505186232074241-rtye",
+   "clase": "C",
+   "tipo": "cotizacion",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Opinión de un actor del sector; no es dato medido"
+  },
+  {
+   "id": "E-DF-2015",
+   "cita": "Diario Financiero 05-05-2015: ~10 UF/m2 de construcción, 25 m2 por plaza con circulación, 357 UF/plaza con 30 % de terreno",
+   "url": "https://www.df.cl/opinion/columnistas/estacionamientos-gratuitos-y-limitacion-de-derechos-de-propiedad",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Cifra de 2015: debe reajustarse"
+  },
+  {
+   "id": "E-UCHILE-MAULE",
+   "cita": "UC Ingeniería: en 36 edificios de muros dañados en 2010, el daño se concentró en los dos primeros pisos y el primer subterráneo; hay variables de suelo y región asociadas",
+   "url": "https://www.ing.uc.cl/publicaciones/a-statistical-analysis-of-reinforced-concrete-wall-buildings-damaged-during-the-2010-chile-earthquake/",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  {
+   "id": "E-ZINCO-PESO",
+   "cita": "ZinCo Andina: cubierta extensiva ≈ 120 kg/m2 saturada; grava convencional 90-100 kg/m2; la capacidad máxima la define arquitecto o estructurista",
+   "url": "https://www.zinco-greenroof.cl/faq/capacidad-de-carga-y-grosor-cubiertas-techos-verdes",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Fabricante"
+  },
+  {
+   "id": "E-NCH3626",
+   "cita": "NCh3626:2020 Techos verdes (terminología, clasificación y requisitos), oficializada por D.E. 37 MINVU (29-07-2021)",
+   "url": "https://www.bcn.cl/leychile/Navegar?idNorma=1163051&idVersion=2021-07-29",
+   "clase": "B",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  {
+   "id": "E-UCENTRAL-TV",
+   "cita": "Manual de manejo de techos verdes extensivos con nativas de Chile central (FONDEF ID21I10028, U. Central, ene-2024)",
+   "url": "https://arquitecturadelpaisaje.ucentral.cl/pdf/manual_techos_verdes_.pdf",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  {
+   "id": "E-REPO-COSTOS-TV",
+   "cita": "Repo intervenciones.json techo_extensivo_sedum_nativas: 100.000-205.000 CLP/m2 (2,41-4,94 UF/m2), conversión de USD 10-20/ft2, sin precio chileno",
+   "url": null,
+   "clase": "D",
+   "tipo": "estimado",
+   "fecha_consulta": "2026-12-05",
+   "nota": "El propio repo lo marca estimado"
+  },
+  {
+   "id": "E-REPO-RETENCION",
+   "cita": "Repo coeficientes.json retencion_techo_verde_ext = 0,45 (0,25-0,60), Mentens et al. 2006; DMC normal 1991-2020 Quinta Normal 286,3 mm/año (data/neteo/clima/normales.json)",
+   "url": "https://doi.org/10.1016/j.landurbplan.2005.02.010",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Cita secundaria, climas húmedos"
+  },
+  {
+   "id": "E-CIRCULAR-ECOLOGY",
+   "cita": "Circular Ecology / Inspired Efficiency (2013): carbono incorporado por m2 de doble vidriado: madera 40, PVCu 52, aluminio 76 kgCO2e",
+   "url": "https://www.building.co.uk/focus/choosing-low-carbon-windows/5060079.article",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Datos del Reino Unido, 2013"
+  },
+  {
+   "id": "E-PRECIOS-VENTANAS",
+   "cita": "Guías de precios Chile 2026: PVC termopanel 120.000-280.000 CLP/m2 y aluminio termopanel 100.000-240.000 CLP/m2 (construccionchile.cl); catálogo Sodimac 25-11-2026 (energiafutura.cl)",
+   "url": "https://construccionchile.cl/guias/ventanas-pvc-aluminio-termopanel-precios",
+   "clase": "C",
+   "tipo": "cotizacion",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Rangos de retail y blogs; los de obra se cotizan por volumen"
+  },
+  {
+   "id": "E-BERLIN-FACHADA",
+   "cita": "Experimentos en tres fachadas de Berlín: muros con trepadoras hasta 15,5 °C más fríos en superficie; sin efecto detectable en el cañón de la calle; riego hasta 2,5 L/m2/día para sostener el efecto",
+   "url": "https://www.sciencedirect.com/science/article/abs/pii/S0378778815300761",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Clima oceánico templado; no Santiago"
+  },
+  {
+   "id": "E-VGS-REVIEW",
+   "cita": "Revisión de sistemas verdes verticales (Renewable and Sustainable Energy Reviews, 2014): gran potencial en períodos de enfriamiento; faltan datos de calefacción y de todo el año; concentrado en Europa y Asia",
+   "url": "https://doi.org/10.1016/j.rser.2014.07.055",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  {
+   "id": "E-ENGEL-2026",
+   "cita": "Engel y Kahler (Fire Technology 62, 2026): 8 ensayos a escala real; plantas vitales con propagación limitada, secas con propagación rápida y chispas; recomiendan distancias a combustibles, mantención y guías no combustibles",
+   "url": "https://link.springer.com/article/10.1007/s10694-025-01826-7",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  {
+   "id": "E-TROPAEOLUM",
+   "cita": "Tropaeolum tricolor (soldadito): trepadora tuberosa que permanece inactiva en verano y florece de invierno a primavera; alcanza 2-3 m",
+   "url": "https://es.wikipedia.org/wiki/Tropaeolum_tricolor",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Contrastado con RHS y vivero Pumahuida"
+  },
+  {
+   "id": "E-LEY21718",
+   "cita": "Ley 21.718 (BCN): LGUC art. 18 (responsabilidad del arquitecto, calculista y profesionales de suelo/entibación) y art. 116 (la DOM verifica normas urbanísticas y solo que se acompañen los demás antecedentes; el propietario y los profesionales responden por lo que suscriben)",
+   "url": "https://www.bcn.cl/leychile/Navegar?idNorma=1208743&idVersion=2025-07-11",
+   "clase": "B",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Texto leído en scratch/Z15/ley21718.txt (BCN), solo lectura"
+  },
+  {
+   "id": "E-COEF-FE",
+   "cita": "Repo coeficientes.json: fe_sen_2024 = 0,2017 tCO2e/MWh (Cochilco 2025), fe_sen_2050 = 0,03 (supuesto), fe_gas_natural = 0,202 kgCO2/kWh (IPCC 2006)",
+   "url": null,
+   "clase": "B",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  {
+   "id": "E-Z13",
+   "cita": "Z13 (data/element_modifiability_architecture.json): est_hormigon_mezcla N1; env_ventana_mismo_vano N1; env_cubierta_uso N2; prg_salas_tecnicas N2; imp_estacionamientos N3; est_fundaciones N3; leg_promesa_compraventa N3",
+   "url": null,
+   "clase": "D",
+   "tipo": "supuesto",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Niveles N0-N3 son un criterio propuesto por Z13; los umbrales numéricos están verificados por Z13"
+  },
+  {
+   "id": "E-Z14",
+   "cita": "Z14 (data/structural_constraints.json, reports/Z14): EST-07 bloquear reducción de subterráneos; EST-10 cemento con adiciones = permitir con chequeo; REGLA-02 reserva de cubierta (1,2·W <= 1,6·L); REGLA-03 fracción de peso sísmico; INT-01 techo verde 6/10/15 cm = 120/200/250 kg/m2; INT-11 anclaje de trepadoras en muro HA",
+   "url": null,
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Cifras de cargas de NCh1537 y manual UCentral verificadas por Z14"
+  },
+  {
+   "id": "E-Z15",
+   "cita": "Z15 (data/modification_permits_cl.json): OC-01 modificación de proyecto (25 días hábiles, 0,75 % del presupuesto prorrateado); OC-04 variaciones menores con la recepción; OC-05 sustituir material estructural incluye hormigón bajo carbono = modificación con cálculo modificado; RF-03 acreditar 4.1.10; NU-08 no bajar de la dotación mínima del PRC; D4 y D10",
+   "url": null,
+   "clase": "B",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Dataset de Z15 con artículo citado por registro; se contrastó 5.1.17 y 5.1.18 con el texto OGUC"
+  },
+  {
+   "id": "E-Z01",
+   "cita": "Z01: EPD de ventana PVC-U 80 kgCO2e/m2 y de aluminio 132 kgCO2e/m2 (diferencia 52); precio retail PVC termopanel 104.160 vs aluminio 106.243 CLP/m2 (-2 %); hormigón premezclado HN30 124.675 CLP/m3 en Gran Santiago",
+   "url": "https://www.deceuninck.com/content/dam/deceuninck/certificates/epd/epa-double/Deceuninck_EPD-EPPA-PVC-U-window-123-x-148-m-with-insulated-double-glazing-EPD-QKE-20220002-IBG1-EN-03-05-2022.pdf",
+   "clase": "B",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": "EPD del fabricante; precios retail"
+  },
+  {
+   "id": "E-Z02",
+   "cita": "Z02: subterráneo ≈ 20 UF/m2 (CChC), plaza subterránea ≈ 650 UF vs venta 350 UF (mediana de 1.049 edificios); carbono 4,5-6,8 tCO2e por plaza (estimado); DS 68 (D.O. 02-10-2026) bajo requerimiento ante el Tribunal Constitucional (Rol 18.201-26-CDS)",
+   "url": "https://www.camara.cl/verDoc.aspx?prmID=378532&prmTipo=DOCUMENTO_COMISION",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Costo CChC citado por Z02; no re-verificado por Z16"
+  },
+  {
+   "id": "E-DS68",
+   "cita": "D.S. 68/2026 MINVU (D.O. 02-10-2026): OGUC 2.4.1 permite rebajar hasta la mitad la dotación de estacionamientos a proyectos de vivienda a <= 600 m de estación de metro/tren/teleférico, o con acceso a <= 200 m de vía expresa o <= 100 m de vía troncal; excluye condominios de viviendas de interés público; permisos anteriores pueden acogerse por modificación 5.1.17 con aumento de superficie <= 20 %",
+   "url": "https://normacode.cl/blog/oguc-decreto-68-2026-que-cambia/",
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Resumen de un blog; fuente oficial: BCN idNorma=1228860 (no leída). Con requerimiento ante el TC al 23-11-2026 según Z02"
+  },
+  {
+   "id": "E-Z04",
+   "cita": "Z04 (reports/Z04-flora.md): medición PUC en 4 fachadas verdes de Santiago (hasta 8 °C menos y +30 % de humedad relativa en el día); no hay mediciones por especie de trepadoras nativas; recomienda exóticas no invasoras probadas (parra virgen, buganvilia, jazmín estrella) y piloto de 3-4 nativas",
+   "url": null,
+   "clase": "C",
+   "tipo": "literatura",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Cita de Z04 a Kaltsidi et al. 2023 y a la medición PUC"
+  },
+  {
+   "id": "E-Z15-AZOTEA",
+   "cita": "Z15: OGUC 2.6.3 admite vegetación, jardineras, terrazas y paneles solares en la azotea del último piso (vegetación sin pasar la mitad de la altura de la baranda; equipos hasta 25 % de la azotea); la OGUC no menciona techos verdes ni fachadas verdes",
+   "url": null,
+   "clase": "B",
+   "tipo": "oficial",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Leído por Z15 en la OGUC vigente"
+  },
+  {
+   "id": "E-SUPUESTO-EDIFICIO",
+   "cita": "Edificio EJ-01 sintético: parámetros de tamaño, plazas, volúmenes de hormigón y áreas son supuestos de Z16 (no es un proyecto real)",
+   "url": null,
+   "clase": "D",
+   "tipo": "supuesto",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  }
+ ],
+ "matriz_elemento_dimension": [
+  {
+   "elemento": "Muro estructural de hormigón (geometría: espesor, largo, posición)",
+   "ifc": "IfcWall / IfcWallStandardCase con LoadBearing=true",
+   "rol_estructural": "portante",
+   "regla_clave": "La IA no propone cambiar geometría de muros portantes; solo marca el elemento y lo bloquea (NCh433, LGUC art. 18).",
+   "arquitectonica": {
+    "nivel_defecto": "requiere_tramite",
+    "motivo": "Define distribución, aberturas y fachada del partido"
+   },
+   "estructural": {
+    "nivel_defecto": "no_viable",
+    "motivo": "Bloqueado para la IA: solo el calculista puede proponerlo"
+   },
+   "normativa": {
+    "nivel_defecto": "requiere_tramite",
+    "motivo": "Modificación de proyecto (OGUC 5.1.17) con Revisor de Cálculo (5.1.25)"
+   },
+   "economica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Afecta moldaje, enfierradura, hormigón y superficie útil"
+   },
+   "ambiental": {
+    "nivel_defecto": "automatico",
+    "motivo": "Carbono incorporado calculable por volumen"
+   }
+  },
+  {
+   "elemento": "Hormigón de muros y losas (especificación de material, sin cambiar geometría)",
+   "ifc": "IfcMaterial / IfcMaterialLayerSet",
+   "rol_estructural": "portante",
+   "regla_clave": "Cambio de dosificación con mismo f'c: el calculista acepta; sin obra de DOM si las ET no prescriben cemento.",
+   "arquitectonica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Solo si hay hormigón a la vista"
+   },
+   "estructural": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Resistencia temprana y desmolde (NCh170 15.2.1)"
+   },
+   "normativa": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "NCh148, NCh170; modificación solo si cambian las ET firmadas"
+   },
+   "economica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Sobreprecio sin cotización"
+   },
+   "ambiental": {
+    "nivel_defecto": "automatico",
+    "motivo": "Declaración ambiental de producto verificable"
+   }
+  },
+  {
+   "elemento": "Muro de contención / perimetral de subterráneo",
+   "ifc": "IfcWall (bajo rasante)",
+   "rol_estructural": "contencion",
+   "regla_clave": "Quitar o reducir subterráneos exige reanálisis y nivel basal justificado (NCh433 7.2.5).",
+   "arquitectonica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Programa de estacionamientos y bodegas"
+   },
+   "estructural": {
+    "nivel_defecto": "no_viable",
+    "motivo": "Bloqueado para la IA"
+   },
+   "normativa": {
+    "nivel_defecto": "requiere_tramite",
+    "motivo": "Modificación de proyecto; mínimo de estacionamientos del PRC"
+   },
+   "economica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Mayor palanca de CAPEX, pero con efecto comercial"
+   },
+   "ambiental": {
+    "nivel_defecto": "automatico",
+    "motivo": "Hormigón y movimiento de tierra"
+   }
+  },
+  {
+   "elemento": "Losa de entrepiso",
+   "ifc": "IfcSlab (PredefinedType FLOOR)",
+   "rol_estructural": "diafragma",
+   "regla_clave": "Diafragma rígido: no se adelgaza ni se perfora sin cálculo.",
+   "arquitectonica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Altura libre y cielos"
+   },
+   "estructural": {
+    "nivel_defecto": "no_viable",
+    "motivo": "Bloqueado para la IA"
+   },
+   "normativa": {
+    "nivel_defecto": "requiere_tramite",
+    "motivo": "Modificación de proyecto"
+   },
+   "economica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Partida de hormigón y moldaje"
+   },
+   "ambiental": {
+    "nivel_defecto": "automatico",
+    "motivo": "Volumen de hormigón"
+   }
+  },
+  {
+   "elemento": "Losa de azotea (acabado, capas sobre la losa)",
+   "ifc": "IfcSlab (PredefinedType ROOF) + IfcCovering",
+   "rol_estructural": "diafragma",
+   "regla_clave": "Cualquier carga nueva (techo verde, equipos) pasa por el calculista.",
+   "arquitectonica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Quinta fachada y pretiles"
+   },
+   "estructural": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Carga saturada vs carga de diseño"
+   },
+   "normativa": {
+    "nivel_defecto": "requiere_tramite",
+    "motivo": "Modificación; altura máxima"
+   },
+   "economica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Costo del sistema menos acabado evitado"
+   },
+   "ambiental": {
+    "nivel_defecto": "automatico",
+    "motivo": "Retención de lluvia, calor, carbono incorporado"
+   }
+  },
+  {
+   "elemento": "Fundación",
+   "ifc": "IfcFooting / IfcPile",
+   "rol_estructural": "fundacion",
+   "regla_clave": "Depende del estudio de suelos; la IA no la toca.",
+   "arquitectonica": {
+    "nivel_defecto": "automatico",
+    "motivo": "Invisible"
+   },
+   "estructural": {
+    "nivel_defecto": "no_viable",
+    "motivo": "Bloqueado para la IA"
+   },
+   "normativa": {
+    "nivel_defecto": "requiere_tramite",
+    "motivo": "Modificación y mecánica de suelos"
+   },
+   "economica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Partida de excavación y hormigón"
+   },
+   "ambiental": {
+    "nivel_defecto": "automatico",
+    "motivo": "Hormigón"
+   }
+  },
+  {
+   "elemento": "Tabique no estructural interior",
+   "ifc": "IfcWall con LoadBearing=false",
+   "rol_estructural": "no_estructural",
+   "regla_clave": "Cambio de distribución exige al arquitecto; revisar fuego entre unidades.",
+   "arquitectonica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Distribución y habitabilidad"
+   },
+   "estructural": {
+    "nivel_defecto": "automatico",
+    "motivo": "No portante (verificar el pset)"
+   },
+   "normativa": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Separación entre unidades: OGUC 4.3 y acústica (a verificar con Z15)"
+   },
+   "economica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Partida de tabiquería"
+   },
+   "ambiental": {
+    "nivel_defecto": "automatico",
+    "motivo": "Material"
+   }
+  },
+  {
+   "elemento": "Ventana con el mismo vano",
+   "ifc": "IfcWindow",
+   "rol_estructural": "no_estructural",
+   "regla_clave": "% de ventanas por orientación y U (OGUC 4.1.10 Tabla 3) es regla determinista.",
+   "arquitectonica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Perfiles, color, apertura"
+   },
+   "estructural": {
+    "nivel_defecto": "automatico",
+    "motivo": "Mismo vano"
+   },
+   "normativa": {
+    "nivel_defecto": "requiere_tramite",
+    "motivo": "Cambia elevaciones y ET; verificar tabla térmica"
+   },
+   "economica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Se solapan PVC y aluminio"
+   },
+   "ambiental": {
+    "nivel_defecto": "automatico",
+    "motivo": "Carbono incorporado y calefacción (aparte)"
+   }
+  },
+  {
+   "elemento": "Revestimiento y acabado de fachada",
+   "ifc": "IfcCovering (CLADDING)",
+   "rol_estructural": "no_estructural",
+   "regla_clave": "Cambios visibles son decisión del arquitecto.",
+   "arquitectonica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Expresión del edificio"
+   },
+   "estructural": {
+    "nivel_defecto": "automatico",
+    "motivo": "No portante; revisar anclajes si es pesado"
+   },
+   "normativa": {
+    "nivel_defecto": "requiere_tramite",
+    "motivo": "Elevaciones y ET"
+   },
+   "economica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Partida de terminaciones"
+   },
+   "ambiental": {
+    "nivel_defecto": "automatico",
+    "motivo": "Carbono y albedo"
+   }
+  },
+  {
+   "elemento": "Espacio de estacionamiento / bodega",
+   "ifc": "IfcSpace (ocupación ESTACIONAMIENTO)",
+   "rol_estructural": "no_estructural",
+   "regla_clave": "El conteo de plazas se hace sobre IfcSpace con validación cruzada contra el cuadro de superficies.",
+   "arquitectonica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Programa"
+   },
+   "estructural": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Depende de pilares y muros del nivel"
+   },
+   "normativa": {
+    "nivel_defecto": "no_viable",
+    "motivo": "No_viable si baja de la dotación mínima del PRC (regla determinista)"
+   },
+   "economica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Ingreso por venta de plazas"
+   },
+   "ambiental": {
+    "nivel_defecto": "automatico",
+    "motivo": "Hormigón del nivel"
+   }
+  },
+  {
+   "elemento": "Sala técnica y núcleo de circulación vertical",
+   "ifc": "IfcSpace / IfcTransportElement",
+   "rol_estructural": "no_estructural",
+   "regla_clave": "Reubicar salas técnicas arrastra instalaciones y estructura.",
+   "arquitectonica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Circulación y accesibilidad"
+   },
+   "estructural": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Muros del núcleo suelen ser portantes"
+   },
+   "normativa": {
+    "nivel_defecto": "requiere_tramite",
+    "motivo": "Modificación; ascensores (OGUC 5.9.5)"
+   },
+   "economica": {
+    "nivel_defecto": "condicionado_revision",
+    "motivo": "Instalaciones"
+   },
+   "ambiental": {
+    "nivel_defecto": "automatico",
+    "motivo": "Equipos"
+   }
+  }
+ ],
+ "reglas_ejemplo": [
+  {
+   "id": "PRCS-39-ESTACIONAMIENTOS",
+   "version": "2026-06",
+   "fuente": {
+    "norma": "PRC Santiago, texto refundido jun-2026",
+    "articulo": "art. 39 y cuadro de estándares",
+    "url": "https://documentos.munistgo.cl/wp-content/uploads/2026/06/Texto-refundido-PRCS-JUNIO-2026.pdf",
+    "vigencia_desde": "2026-06",
+    "vigencia_hasta": null,
+    "clase": "B",
+    "cita_literal": "de 0 a 100 m2 1/2 viv; \"consultar un 15% adicional de estacionamientos de visitas\"",
+    "fecha_consulta": "2026-12-05"
+   },
+   "aplica_si": [
+    "proyecto.comuna == \"Santiago\"",
+    "proyecto.zona_PRCS in {A,B,D,E,H}",
+    "proyecto.tipo == \"densificacion_obra_nueva\""
+   ],
+   "calcula": {
+    "entradas": [
+     {
+      "nombre": "deptos_0_100",
+      "de": "ifc",
+      "ruta": "count(IfcSpace[ocupacion=VIVIENDA, area<=100])"
+     },
+     {
+      "nombre": "plazas",
+      "de": "ifc",
+      "ruta": "count(IfcSpace[ocupacion=ESTACIONAMIENTO])"
+     }
+    ],
+    "expresion": "plazas >= ceil(deptos/2) + ceil(0.15*ceil(deptos/2))  # lectura A; lectura B: + ceil(0.15*deptos)"
+   },
+   "comparador": ">=",
+   "umbral": "ver expresión",
+   "excepciones": [
+    "OGUC 2.4.1: rebaja hasta 50 % a < 300 m de estación de tranvía o ferrocarril urbano si el PRC no lo prohíbe",
+    "zonas F y G: no se aplica"
+   ],
+   "si_cumple": "automatico",
+   "si_no_cumple": "no_viable",
+   "si_indeterminado": "condicionado_revision",
+   "estado_curacion": "pendiente_firma_humana",
+   "curado_por": null,
+   "pruebas_oro": [
+    {
+     "entrada": {
+      "deptos": 10
+     },
+     "esperado": 6
+    },
+    {
+     "entrada": {
+      "deptos": 64
+     },
+     "esperado": 37
+    },
+    {
+     "entrada": {
+      "deptos": 100
+     },
+     "esperado": 58
+    }
+   ]
+  },
+  {
+   "id": "OGUC-4.1.10-T3-ZTD",
+   "version": "2025-11-28",
+   "fuente": {
+    "norma": "OGUC art. 4.1.10 Tabla 3 (D.S. 15/2024)",
+    "articulo": "A.5 complejo de ventanas, zona térmica D",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+    "vigencia_desde": "2025-11-28",
+    "vigencia_hasta": null,
+    "clase": "B",
+    "cita_literal": "porcentaje máximo permitido de superficie de ventanas según orientación y valor U",
+    "fecha_consulta": "2026-12-05"
+   },
+   "aplica_si": [
+    "proyecto.zona_termica == \"D\"",
+    "proyecto.fecha_solicitud_permiso >= 2025-11-28 OR proyecto.acoge_normas_nuevas == true",
+    "uso in {residencial, educacion, salud}"
+   ],
+   "calcula": {
+    "entradas": [
+     {
+      "nombre": "wwr",
+      "de": "ifc",
+      "ruta": "sum(area(IfcWindow))/sum(area(IfcWall.exterior)) por orientación"
+     },
+     {
+      "nombre": "Uw",
+      "de": "pset",
+      "ruta": "Pset_WindowCommon.ThermalTransmittance (mayor U por orientación)"
+     },
+     {
+      "nombre": "tabla",
+      "de": "tabla",
+      "ruta": "T3.ZT_D"
+     }
+    ],
+    "expresion": "wwr[o] <= T3.ZT_D[o][columna(Uw[o])]; si < 60 % de muros expuestos, solo OGT"
+   },
+   "comparador": "en_tabla",
+   "umbral": {
+    "columnas_U": [
+     0.6,
+     0.8,
+     1.2,
+     1.6,
+     2.0,
+     2.4,
+     2.8,
+     3.2,
+     3.6,
+     4.0,
+     4.4,
+     5.8
+    ],
+    "ZT_D": {
+     "N": [
+      94,
+      93,
+      91,
+      89,
+      87,
+      85,
+      83,
+      80,
+      77,
+      73,
+      69,
+      25
+     ],
+     "O-P": [
+      73,
+      72,
+      70,
+      68,
+      65,
+      63,
+      60,
+      57,
+      53,
+      49,
+      44,
+      15
+     ],
+     "S": [
+      62,
+      61,
+      59,
+      57,
+      54,
+      51,
+      48,
+      44,
+      40,
+      35,
+      29,
+      10
+     ],
+     "OGT": [
+      43,
+      42,
+      41,
+      40,
+      38,
+      37,
+      35,
+      33,
+      31,
+      28,
+      25,
+      10
+     ]
+    }
+   },
+   "excepciones": [
+    "PDA vigente: aplica el plan de descontaminación"
+   ],
+   "si_cumple": "automatico",
+   "si_no_cumple": "no_viable",
+   "si_indeterminado": "condicionado_revision",
+   "estado_curacion": "verificada_contra_texto_oficial",
+   "curado_por": "Z16 (contrastado con OGUC MINVU y diapositiva DITEC)",
+   "pruebas_oro": [
+    {
+     "entrada": {
+      "orient": "N",
+      "U": 2.4
+     },
+     "esperado": 85
+    },
+    {
+     "entrada": {
+      "orient": "O-P",
+      "U": 3.6
+     },
+     "esperado": 53
+    },
+    {
+     "entrada": {
+      "orient": "S",
+      "U": 1.8
+     },
+     "esperado": 54
+    },
+    {
+     "entrada": {
+      "orient": "OGT",
+      "U": 5.8
+     },
+     "esperado": 10
+    }
+   ]
+  },
+  {
+   "id": "RT2007-ZT3-VENTANAS",
+   "version": "2007",
+   "fuente": {
+    "norma": "OGUC art. 4.1.10 (texto 2007)",
+    "articulo": "ventanas, zona térmica 3",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/11/Actualizacion-RT_DITEC.pdf",
+    "vigencia_desde": "2007",
+    "vigencia_hasta": "2025-11-27",
+    "clase": "B",
+    "cita_literal": "ZT 3: 80 % (U<=2,4), 60 % (3,6>=U>2,4), 25 % vidrio monolítico (diapositiva MINVU DITEC)",
+    "fecha_consulta": "2026-12-05"
+   },
+   "aplica_si": [
+    "proyecto.fecha_solicitud_permiso < 2025-11-28",
+    "proyecto.acoge_normas_nuevas == false"
+   ],
+   "calcula": {
+    "entradas": [
+     {
+      "nombre": "wwr_total",
+      "de": "ifc",
+      "ruta": "sum(area(IfcWindow))/sum(area(muros perimetrales))"
+     },
+     {
+      "nombre": "Uw",
+      "de": "pset",
+      "ruta": "ThermalTransmittance"
+     }
+    ],
+    "expresion": "wwr_total <= {80 si Uw<=2.4; 60 si Uw<=3.6; 25 si no}"
+   },
+   "comparador": "<=",
+   "umbral": {
+    "80": "U<=2.4",
+    "60": "U<=3.6",
+    "25": "monolitico"
+   },
+   "excepciones": [],
+   "si_cumple": "automatico",
+   "si_no_cumple": "no_viable",
+   "si_indeterminado": "condicionado_revision",
+   "estado_curacion": "pendiente_firma_humana",
+   "curado_por": null,
+   "pruebas_oro": [
+    {
+     "entrada": {
+      "Uw": 1.8
+     },
+     "esperado": 80
+    },
+    {
+     "entrada": {
+      "Uw": 3.6
+     },
+     "esperado": 60
+    },
+    {
+     "entrada": {
+      "Uw": 5.8
+     },
+     "esperado": 25
+    }
+   ]
+  },
+  {
+   "id": "OGUC-5.1.17-MODIFICACION",
+   "version": "2026-02",
+   "fuente": {
+    "norma": "OGUC",
+    "articulo": "5.1.17",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+    "vigencia_desde": "2002-02-20",
+    "vigencia_hasta": null,
+    "clase": "B",
+    "cita_literal": "Si después de concedido un permiso y antes de la recepción de las obras, hubiere necesidad de modificar un proyecto aprobado...",
+    "fecha_consulta": "2026-12-05"
+   },
+   "aplica_si": [
+    "proyecto.etapa in {permiso_aprobado, en_construccion}",
+    "cambio.altera(plano OR especificacion_tecnica OR cuadro_superficies OR calculo)"
+   ],
+   "calcula": {
+    "entradas": [
+     {
+      "nombre": "cambia_plano_o_ET",
+      "de": "documento",
+      "ruta": "diff(grafo_aprobado, grafo_propuesto)"
+     }
+    ],
+    "expresion": "cambia_plano_o_ET == true"
+   },
+   "comparador": "==",
+   "umbral": true,
+   "excepciones": [
+    "Variaciones menores de detalles constructivos, instalaciones o terminaciones pueden aprobarse con la recepción (5.2.8): la DOM decide"
+   ],
+   "si_cumple": "requiere_tramite",
+   "si_no_cumple": "automatico",
+   "si_indeterminado": "condicionado_revision",
+   "estado_curacion": "verificada_contra_texto_oficial",
+   "curado_por": "Z16 (texto leído en PDF MINVU)",
+   "pruebas_oro": [
+    {
+     "entrada": {
+      "cambia_plano_o_ET": true
+     },
+     "esperado": "requiere_tramite"
+    },
+    {
+     "entrada": {
+      "cambia_plano_o_ET": false
+     },
+     "esperado": "automatico"
+    }
+   ]
+  },
+  {
+   "id": "OGUC-5.1.18-REGIMEN",
+   "version": "2026-02",
+   "fuente": {
+    "norma": "OGUC",
+    "articulo": "5.1.18",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+    "vigencia_desde": "2002-02-20",
+    "vigencia_hasta": null,
+    "clase": "B",
+    "cita_literal": "podrá modificar el proyecto en construcción en base a las mismas normas con que éste fue aprobado, siempre que la modificación no contemple un aumento de superficie edificada mayor al 5 %",
+    "fecha_consulta": "2026-12-05"
+   },
+   "aplica_si": [
+    "proyecto.normativa_cambio_entre_permiso_y_recepcion == true"
+   ],
+   "calcula": {
+    "entradas": [
+     {
+      "nombre": "aumento_sup_pct",
+      "de": "ifc",
+      "ruta": "100*(sup_nueva/sup_aprobada-1)"
+     }
+    ],
+    "expresion": "aumento_sup_pct <= 5"
+   },
+   "comparador": "<=",
+   "umbral": 5,
+   "excepciones": [
+    "No se admiten nuevos destinos no permitidos por la norma vigente al solicitar"
+   ],
+   "si_cumple": "automatico",
+   "si_no_cumple": "requiere_tramite",
+   "si_indeterminado": "condicionado_revision",
+   "estado_curacion": "verificada_contra_texto_oficial",
+   "curado_por": "Z16",
+   "pruebas_oro": [
+    {
+     "entrada": {
+      "aumento_sup_pct": 0
+     },
+     "esperado": "cumple"
+    },
+    {
+     "entrada": {
+      "aumento_sup_pct": 6
+     },
+     "esperado": "no_cumple"
+    }
+   ]
+  },
+  {
+   "id": "OGUC-5.1.25-REVISOR-CALCULO",
+   "version": "2026-02",
+   "fuente": {
+    "norma": "OGUC",
+    "articulo": "5.1.25 n.4",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+    "vigencia_desde": "2002-08-03",
+    "vigencia_hasta": null,
+    "clase": "B",
+    "cita_literal": "Conjuntos de viviendas de 3 o más pisos que no sean sociales",
+    "fecha_consulta": "2026-12-05"
+   },
+   "aplica_si": [
+    "proyecto.destino == \"vivienda\"",
+    "proyecto.pisos >= 3"
+   ],
+   "calcula": {
+    "entradas": [
+     {
+      "nombre": "pisos",
+      "de": "ifc",
+      "ruta": "count(IfcBuildingStorey sobre rasante)"
+     }
+    ],
+    "expresion": "pisos >= 3"
+   },
+   "comparador": ">=",
+   "umbral": 3,
+   "excepciones": [],
+   "si_cumple": "requiere_tramite",
+   "si_no_cumple": "automatico",
+   "si_indeterminado": "condicionado_revision",
+   "estado_curacion": "verificada_contra_texto_oficial",
+   "curado_por": "Z16",
+   "pruebas_oro": [
+    {
+     "entrada": {
+      "pisos": 8
+     },
+     "esperado": "revisor_obligatorio"
+    },
+    {
+     "entrada": {
+      "pisos": 2
+     },
+     "esperado": "no_obligatorio"
+    }
+   ]
+  },
+  {
+   "id": "NCH433-7.2.5-NIVEL-BASAL",
+   "version": "refundida-2011",
+   "fuente": {
+    "norma": "NCh433.Of1996 Mod.2009 + D.S. 61/2011",
+    "articulo": "7.2.5",
+    "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf",
+    "vigencia_desde": "2011-12-13",
+    "vigencia_hasta": null,
+    "clase": "C",
+    "cita_literal": "El nivel basal del edificio se debe considerar en la base de sus fundaciones. La consideración de otra posición del nivel basal se debe justificar mediante un análisis.",
+    "fecha_consulta": "2026-12-05"
+   },
+   "aplica_si": [
+    "cambio.altera(niveles_subterraneos OR fundacion)"
+   ],
+   "calcula": {
+    "entradas": [
+     {
+      "nombre": "niveles_sub_antes_despues",
+      "de": "ifc",
+      "ruta": "count(IfcBuildingStorey bajo rasante)"
+     }
+    ],
+    "expresion": "niveles_sub_antes != niveles_sub_despues"
+   },
+   "comparador": "exige_analisis",
+   "umbral": "análisis del calculista",
+   "excepciones": [],
+   "si_cumple": "requiere_tramite",
+   "si_no_cumple": "automatico",
+   "si_indeterminado": "condicionado_revision",
+   "estado_curacion": "pendiente_firma_humana",
+   "curado_por": null,
+   "pruebas_oro": [
+    {
+     "entrada": {
+      "antes": 2,
+      "despues": 1
+     },
+     "esperado": "exige_analisis"
+    },
+    {
+     "entrada": {
+      "antes": 2,
+      "despues": 2
+     },
+     "esperado": "no_aplica"
+    }
+   ]
+  },
+  {
+   "id": "NCH170-15.2.1-DESMOLDE-MUROS",
+   "version": "2016",
+   "fuente": {
+    "norma": "NCh170:2016",
+    "articulo": "15.2.1",
+    "url": "https://manualdelconstructor.polpaico.cl/3-el-hormigon/3-11-desmolde-y-descimbre/",
+    "vigencia_desde": "2016-05-25",
+    "vigencia_hasta": null,
+    "clase": "C",
+    "cita_literal": "Cuando el hormigón colocado alcance una resistencia mayor o igual que 2 MPa se puede iniciar el desmolde",
+    "fecha_consulta": "2026-12-05"
+   },
+   "aplica_si": [
+    "cambio.altera(dosificacion_hormigon)",
+    "elemento.tipo == \"muro\""
+   ],
+   "calcula": {
+    "entradas": [
+     {
+      "nombre": "fc_a_horas_de_desmolde",
+      "de": "documento",
+      "ruta": "ensayo de madurez"
+     }
+    ],
+    "expresion": "fc_a_horas_de_desmolde >= 2"
+   },
+   "comparador": ">=",
+   "umbral": 2,
+   "excepciones": [
+    "A menos que el proyecto estructural establezca algo diferente"
+   ],
+   "si_cumple": "condicionado_revision",
+   "si_no_cumple": "no_viable",
+   "si_indeterminado": "condicionado_revision",
+   "estado_curacion": "pendiente_firma_humana",
+   "curado_por": null,
+   "pruebas_oro": [
+    {
+     "entrada": {
+      "fc_MPa": 2.5
+     },
+     "esperado": "cumple"
+    },
+    {
+     "entrada": {
+      "fc_MPa": 1.2
+     },
+     "esperado": "no_cumple"
+    }
+   ]
+  }
+ ],
+ "politicas_anti_alucinacion": [
+  {
+   "id": "P1",
+   "texto": "Todo cumplimiento normativo computable lo decide una regla determinista versionada; el LLM nunca decide cumple/no cumple."
+  },
+  {
+   "id": "P2",
+   "texto": "La IA nunca marca \"automatico\" un cambio que toque un elemento con rol_estructural portante, contencion, fundacion o diafragma."
+  },
+  {
+   "id": "P3",
+   "texto": "nivel_global = máximo de severidad de las cinco dimensiones; una regla dura incumplida fuerza no_viable."
+  },
+  {
+   "id": "P4",
+   "texto": "En las dimensiones arquitectonica, estructural y normativa, \"automatico\" exige estado_datos = completo."
+  },
+  {
+   "id": "P5",
+   "texto": "Un dato extraído por LLM entra a una regla solo si coincide con una segunda fuente independiente (IFC, cuadro de superficies, planilla de presupuesto) o lo confirma una persona; si no, la regla queda indeterminada y el nivel sube a condicionado."
+  },
+  {
+   "id": "P6",
+   "texto": "Los ahorros operacionales (energía, agua, ingresos) se reportan aparte y nunca cierran el presupuesto."
+  },
+  {
+   "id": "P7",
+   "texto": "Todo texto generado se valida: cada cifra existe en el JSON y cada cita normativa resuelve a un id de regla y a una URL; si falla, se muestra la plantilla."
+  },
+  {
+   "id": "P8",
+   "texto": "firma_ia es siempre falso; el expediente de modificación lo firman arquitecto y propietario (OGUC 5.1.17) y los profesionales responden por lo que suscriben (LGUC arts. 18 y 116, Ley 21.718)."
+  }
+ ],
+ "dialogo": {
+  "preguntas_intencion": [
+   {
+    "id": "Q1",
+    "pregunta": "¿Qué del edificio no se puede cambiar sin perder el partido (volumen, fachada, relación con la calle, patio, azotea)?",
+    "alimenta": "intencion = fija en elementos del grafo"
+   },
+   {
+    "id": "Q2",
+    "pregunta": "¿Hay hormigón a la vista o terminaciones que dependan de su color y textura?",
+    "alimenta": "CAM-01 arquitectónica"
+   },
+   {
+    "id": "Q3",
+    "pregunta": "¿Qué parte del programa está prometida a compradores (plazas, bodegas, m2 de cada tipología)?",
+    "alimenta": "restricciones superficie.util_m2 y programa"
+   },
+   {
+    "id": "Q4",
+    "pregunta": "¿Cuándo se aprobó el permiso y se prefiere mantener las normas del permiso o acogerse a las nuevas (OGUC 5.1.18)?",
+    "alimenta": "régimen normativo"
+   },
+   {
+    "id": "Q5",
+    "pregunta": "¿Quién es el calculista y el revisor, y qué holguras dejaron (cargas de azotea, cuantías, resistencia de desmolde)?",
+    "alimenta": "dimensión estructural"
+   },
+   {
+    "id": "Q6",
+    "pregunta": "¿Qué ciclo de obra y qué proveedor de hormigón y ventanas hay hoy en el presupuesto?",
+    "alimenta": "dimensión económica"
+   },
+   {
+    "id": "Q7",
+    "pregunta": "¿Qué prefieres reducir primero: carbono incorporado, calor, agua o biodiversidad?",
+    "alimenta": "objetivos de neteo-restricciones/0.2"
+   },
+   {
+    "id": "Q8",
+    "pregunta": "¿Aceptas llevar varios cambios en una sola modificación de proyecto? ¿Con qué plazo?",
+    "alimenta": "agrupación de trámites"
+   },
+   {
+    "id": "Q9",
+    "pregunta": "¿Habrá mantención contratada para techo o fachada verde?",
+    "alimenta": "TV-01 y FAC-01"
+   }
+  ],
+  "orden": [
+   "entender (mostrar lo que se leyó del IFC y pedir confirmación)",
+   "capturar intención (Q1-Q9)",
+   "proponer (tarjeta por cambio)",
+   "condiciones y responsables",
+   "registro de decisiones",
+   "paquete de modificación (borrador para firma humana)"
+  ]
+ },
+ "registros": [
+  {
+   "version": "neteo-viabilidad/0.1",
+   "compatible_con": "neteo-restricciones/0.2",
+   "id_evaluacion": "EV-EJ01-CAM-01",
+   "fecha": "2026-12-05",
+   "proyecto_ref": {
+    "id": "EJ-01",
+    "etapa": "permiso_aprobado",
+    "escena_ref": null,
+    "regimen_normativo": {
+     "comuna": "Santiago",
+     "fecha_permiso": "2025-06-30",
+     "obra_iniciada": false,
+     "reglamentacion_termica_del_permiso": "RT 2007 (permiso anterior al 28-11-2025)",
+     "nota": "SUPUESTO: fecha del permiso inventada para el ejemplo"
+    }
+   },
+   "cambio": {
+    "id": "CAM-01",
+    "nombre": "Hormigón con cemento con adiciones (bajo clínker)",
+    "intervencion_id": "edificio_hormigon_bajo_carbono",
+    "categoria": "material",
+    "ranura_0_2": "edificios",
+    "ranura_extension_0_3": "especificaciones",
+    "descripcion": "Reemplazar el hormigón convencional por uno con cemento puzolánico/siderúrgico o aditivos de bajo carbono, misma resistencia especificada (G30 supuesto), en muros, losas, fundación y subterráneos.",
+    "parametros": {
+     "volumen_hormigon_m3": 3092,
+     "resistencia_especificada": "G30 (supuesto)",
+     "reduccion_A1_A3_pct": {
+      "central": 29.9,
+      "p10": 21.7,
+      "p90": 37.6
+     }
+    },
+    "elementos_afectados": [
+     {
+      "id_grafo": "mat:hormigon_G30",
+      "tipo": "especificacion_material",
+      "ifc_clase": "IfcMaterial",
+      "ifc_guid": null,
+      "rol_estructural": "portante",
+      "intencion": "flexible"
+     },
+     {
+      "id_grafo": "grp:muros_portantes",
+      "tipo": "conjunto",
+      "ifc_clase": "IfcWall",
+      "ifc_guid": null,
+      "rol_estructural": "portante",
+      "intencion": "fija"
+     },
+     {
+      "id_grafo": "grp:losas",
+      "tipo": "conjunto",
+      "ifc_clase": "IfcSlab",
+      "ifc_guid": null,
+      "rol_estructural": "diafragma",
+      "intencion": "fija"
+     }
+    ],
+    "restricciones_0_2": [
+     {
+      "metrica": "costo.capex_uf",
+      "op": "<=",
+      "relativo_a": "base",
+      "factor": 1.0
+     },
+     {
+      "metrica": "superficie.util_m2",
+      "op": ">=",
+      "relativo_a": "base",
+      "factor": 1.0
+     },
+     {
+      "regla": "normativa"
+     },
+     {
+      "regla": "estructura_no_empeora"
+     }
+    ],
+    "restricciones_evaluadas": [
+     {
+      "restriccion": {
+       "metrica": "costo.capex_uf",
+       "op": "<=",
+       "relativo_a": "base",
+       "factor": 1.0
+      },
+      "estado": "desconocido",
+      "valor_base": 0,
+      "valor_propuesta": 557.2,
+      "nota": "sobreprecio por m3 sin cotización (0-15.000 CLP/m3, estimado)"
+     },
+     {
+      "restriccion": {
+       "metrica": "superficie.util_m2",
+       "op": ">=",
+       "relativo_a": "base",
+       "factor": 1.0
+      },
+      "estado": "cumple",
+      "valor_base": 3600,
+      "valor_propuesta": 3600,
+      "nota": "sin cambio geométrico"
+     },
+     {
+      "restriccion": {
+       "regla": "estructura_no_empeora"
+      },
+      "estado": "desconocido",
+      "nota": "depende de la aceptación del calculista y del ciclo de desmolde"
+     }
+    ]
+   },
+   "dimensiones": {
+    "arquitectonica": {
+     "nivel": "condicionado_revision",
+     "estado_datos": "parcial",
+     "metodo": "juicio_profesional_pendiente",
+     "confianza": "media",
+     "resumen": "No cambia forma, distribución ni orientación. El único riesgo visible es el color y la textura si algún hormigón queda a la vista.",
+     "reglas": [
+      {
+       "regla_id": "ARQ-HORMIGON-VISTO",
+       "tipo": "determinista",
+       "entrada": {
+        "capas_IFC_con_acabado_sobre_hormigon": "inferido",
+        "hormigon_a_la_vista": "desconocido"
+       },
+       "umbral": "sin hormigón visto",
+       "valor": null,
+       "resultado": "indeterminado",
+       "nota": "El IFC no siempre declara el acabado; se pregunta"
+      }
+     ],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "arquitecto_proyectista",
+       "accion": "aprobar",
+       "obligatorio_por": null,
+       "motivo": "Confirmar que ningún elemento depende del aspecto del hormigón"
+      }
+     ],
+     "evidencia_ids": [
+      "E-SUPUESTO-EDIFICIO"
+     ],
+     "supuestos": [
+      "El proyecto no tiene hormigón a la vista en fachada (supuesto)"
+     ],
+     "datos_faltantes": [
+      "Acabado de muros de subterráneo, escalas y pretiles"
+     ],
+     "preguntas_al_arquitecto": [
+      "¿Hay hormigón a la vista (fachada, pretiles, subterráneos) o terminaciones que dependan de su color?"
+     ]
+    },
+    "estructural": {
+     "nivel": "condicionado_revision",
+     "estado_datos": "parcial",
+     "metodo": "juicio_profesional_pendiente",
+     "confianza": "media",
+     "resumen": "Mismo f'c y misma capacidad a 28 días, pero el cemento con adiciones gana resistencia más lento. Para muros con moldaje industrializado el límite es NCh170 15.2.1: desmoldar a ≥ 2 MPa (≈ 12 h a > 10 °C); fondos de losa 13 MPa o por plazo (Z14: 4 días). Z14 lo deja como \"permitir con chequeo\" (EST-10) con madurez NCh3565. El calculista debe aceptar la dosificación y el constructor probar el ciclo, sobre todo en invierno (< 10 °C).",
+     "reglas": [
+      {
+       "regla_id": "NCH170-DESMOLDE-MUROS",
+       "tipo": "determinista",
+       "entrada": {
+        "resistencia_a_las_12h_MPa": "sin ensayo"
+       },
+       "umbral": ">= 2 MPa para desmoldar paramentos verticales",
+       "valor": null,
+       "resultado": "indeterminado",
+       "nota": "Requiere ensayos de madurez de la dosificación propuesta",
+       "fuente": {
+        "norma": "NCh170:2016",
+        "articulo": "15.2.1",
+        "url": "https://manualdelconstructor.polpaico.cl/3-el-hormigon/3-11-desmolde-y-descimbre/",
+        "vigencia": "vigente",
+        "fecha_consulta": "2026-12-05",
+        "clase": "C"
+       }
+      },
+      {
+       "regla_id": "OGUC-5.1.25-REVISOR",
+       "tipo": "determinista",
+       "entrada": {
+        "uso": "vivienda",
+        "pisos": 8
+       },
+       "umbral": ">= 3 pisos",
+       "valor": 8,
+       "resultado": "cumple",
+       "nota": "Revisor de Cálculo obligatorio: debe conocer el cambio",
+       "fuente": {
+        "norma": "OGUC",
+        "articulo": "5.1.25 n.4",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+        "vigencia": "vigente",
+        "fecha_consulta": "2026-12-05",
+        "clase": "B"
+       }
+      }
+     ],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "calculista",
+       "accion": "firmar",
+       "obligatorio_por": "LGUC art. 18 (Ley 21.718)",
+       "motivo": "Acepta dosificación equivalente y especificaciones"
+      },
+      {
+       "rol": "revisor_calculo",
+       "accion": "informar",
+       "obligatorio_por": "OGUC 5.1.25",
+       "motivo": "Toma conocimiento si cambia la especificación del proyecto de cálculo"
+      },
+      {
+       "rol": "constructor_ito",
+       "accion": "revisar",
+       "obligatorio_por": null,
+       "motivo": "Prueba de dosificación y ciclo de moldaje"
+      }
+     ],
+     "evidencia_ids": [
+      "E-NCH170-15.2.1",
+      "E-POLPAICO-HORMIECO",
+      "E-OGUC-5.1.25",
+      "E-LEY21718"
+     ],
+     "supuestos": [
+      "Existen mezclas con adiciones del mismo grado y desmolde temprano (HormiEco-DT/RT, declaración del fabricante)"
+     ],
+     "datos_faltantes": [
+      "Especificaciones técnicas del proyecto de cálculo (tipo de cemento prescrito, f'c por elemento)",
+      "Ciclo de desmolde planificado por el constructor"
+     ],
+     "preguntas_al_arquitecto": [
+      "¿El calculista especificó solo resistencia y durabilidad, o un tipo de cemento?",
+      "¿Qué ciclo de piso planea el constructor y con qué resistencia de desmolde?"
+     ]
+    },
+    "normativa": {
+     "nivel": "requiere_tramite",
+     "estado_datos": "parcial",
+     "metodo": "determinista",
+     "confianza": "media",
+     "resumen": "Hay un conflicto entre fuentes. Z13 lo trata como especificación (N1, visto bueno del calculista) y Z15 (OC-05) como sustitución de material estructural: modificación de proyecto con cálculo modificado, no \"variación menor\". Se adopta la lectura más restrictiva. Mientras la obra no empiece y el permiso esté vigente, cualquier cambio es modificación (OGUC 5.1.17). Si la DOM acepta que solo cambia la dosificación y no las ET firmadas, bajaría a condicionado.",
+     "reglas": [
+      {
+       "regla_id": "OGUC-5.1.17-APLICA",
+       "tipo": "determinista",
+       "entrada": {
+        "cambia_ET_o_calculo": "si según Z15 OC-05",
+        "ET_prescribe_cemento": "desconocido"
+       },
+       "umbral": "cambio de ET firmadas o del cálculo = modificación",
+       "valor": true,
+       "resultado": "cumple",
+       "nota": "Aplica con la lectura de Z15; la DOM puede ser menos exigente",
+       "fuente": {
+        "norma": "OGUC",
+        "articulo": "5.1.17 n.7 y n.11",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+        "vigencia": "vigente",
+        "fecha_consulta": "2026-12-05",
+        "clase": "B"
+       }
+      }
+     ],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "dom",
+       "accion": "aprobar",
+       "obligatorio_por": "OGUC 5.1.17",
+       "motivo": "Modificación de proyecto, en el mismo ingreso que los demás cambios"
+      },
+      {
+       "rol": "calculista",
+       "accion": "firmar",
+       "obligatorio_por": "OGUC 5.1.17 n.11",
+       "motivo": "Firma del cálculo modificado"
+      }
+     ],
+     "evidencia_ids": [
+      "E-OGUC-5.1.17",
+      "E-OGUC-5.1.18",
+      "E-Z13",
+      "E-Z15"
+     ],
+     "supuestos": [
+      "La DOM no acepta la dosificación como decisión de obra"
+     ],
+     "datos_faltantes": [
+      "Texto de las especificaciones técnicas del permiso"
+     ],
+     "preguntas_al_arquitecto": [],
+     "conflictos": [
+      {
+       "tema": "Naturaleza del cambio de cemento",
+       "fuentes": [
+        {
+         "id": "Z13/est_hormigon_mezcla",
+         "afirmacion": "N1: especificación sustituible con equivalencia de desempeño y visto bueno del calculista"
+        },
+        {
+         "id": "Z15/OC-05",
+         "afirmacion": "Sustituir material estructural (incluye hormigón bajo carbono) = modificación con cálculo modificado; no es variación menor"
+        },
+        {
+         "id": "Z14/EST-10",
+         "afirmacion": "Cemento con adiciones: permitir con chequeo de descimbre"
+        }
+       ],
+       "resolucion": "Se toma el nivel más restrictivo (requiere_tramite) y se deja como consulta a la DOM"
+      }
+     ]
+    },
+    "economica": {
+     "nivel": "condicionado_revision",
+     "estado_datos": "parcial",
+     "metodo": "estimacion_literatura",
+     "confianza": "baja",
+     "resumen": "No hay precio publicado (Z02 y Z03 lo piden). El repo estima un sobrecosto de 0 a 15.000 CLP/m3 sobre un HN30 de ~124.675 CLP/m3 (Z01), es decir 0 a 12 %; con 3.092 m3 (base ~9.295 UF) son 0 a 1.118 UF (mediana de la simulación 557 UF). No cierra Zero Extra Budget por sí solo: necesita cotización de 2 proveedores y una fuente de ahorro. La mayoría de los cementos chilenos ya trae adiciones: el ahorro real depende del cemento que ya está en el presupuesto.",
+     "reglas": [],
+     "metricas": [
+      {
+       "id": "capex.delta_uf",
+       "nombre": "Sobrecosto de hormigón",
+       "unidad": "UF",
+       "delta": {
+        "central": 557.2,
+        "p10": 252.0,
+        "p90": 868.4
+       },
+       "tipo_dato": "estimado",
+       "confianza": "baja",
+       "categoria": "capex",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-SUPUESTO-EDIFICIO"
+       ],
+       "nota": "Simulación triangular (0; 7.500; 15.000 CLP/m3) x 3.092 m3. Rango absoluto 0-1.118 UF. Sin cotización."
+      }
+     ],
+     "aprobadores": [
+      {
+       "rol": "mandante",
+       "accion": "aprobar",
+       "obligatorio_por": null,
+       "motivo": "Decide si paga el sobrecosto o lo compensa"
+      },
+      {
+       "rol": "constructor_ito",
+       "accion": "cotizar",
+       "obligatorio_por": null,
+       "motivo": "Cotizar hormigón convencional vs bajo carbono, mismo grado y entrega"
+      }
+     ],
+     "evidencia_ids": [
+      "E-FICEM-2050"
+     ],
+     "supuestos": [],
+     "datos_faltantes": [
+      "Cotización vigente de dos plantas premezcladoras",
+      "Precio actual del hormigón en el presupuesto"
+     ],
+     "preguntas_al_arquitecto": [
+      "¿Qué proveedor y qué precio tiene hoy el hormigón en el presupuesto?"
+     ]
+    },
+    "ambiental": {
+     "nivel": "automatico",
+     "estado_datos": "completo",
+     "metodo": "modelo_calibrado",
+     "confianza": "media",
+     "resumen": "Con 3.092 m3 y una referencia de 320 kgCO2e/m3 el hormigón emite ~989 tCO2e (A1-A3). Una reducción de 15 % a 44 % evita 214 a 372 tCO2e; central 296. Excluye la armadura de acero.",
+     "reglas": [],
+     "metricas": [
+      {
+       "id": "carbono.incorporado_A1A3",
+       "nombre": "Carbono incorporado del hormigón",
+       "unidad": "tCO2e",
+       "delta": {
+        "central": -295.8,
+        "p10": -372.3,
+        "p90": -214.3
+       },
+       "tipo_dato": "estimado",
+       "confianza": "media",
+       "categoria": "ambiental",
+       "base": 989,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-POLPAICO-HORMIECO",
+        "E-EMB-HBI",
+        "E-FICEM-2050"
+       ],
+       "nota": "Reducción 15 % (mínimo del repo) - 30 % (\"al menos\" del fabricante) - 44 % (DAP 179 vs 320). Una vez, año 0.",
+       "horizonte_anios": 0
+      }
+     ],
+     "aprobadores": [],
+     "evidencia_ids": [
+      "E-POLPAICO-HORMIECO",
+      "E-EMB-HBI",
+      "E-FICEM-2050"
+     ],
+     "supuestos": [
+      "Referencia nacional 320 kgCO2e/m3 (GBC 2026, citada por Polpaico)",
+      "Volumen: 0,35 m3/m2 sobre rasante y 0,50 m3/m2 de subterráneo (supuestos)"
+     ],
+     "datos_faltantes": [],
+     "preguntas_al_arquitecto": []
+    }
+   },
+   "veredicto": {
+    "decision": "proponer_con_condiciones",
+    "nivel_global": "requiere_tramite",
+    "razon_principal": "Mayor reducción de carbono del paquete (≈296 tCO2e) sin tocar forma, programa ni superficie; depende de una cotización, de que el calculista firme la dosificación y de incluirlo en la modificación de proyecto (lectura conservadora de Z15).",
+    "condiciones": [
+     {
+      "id": "C1",
+      "texto": "Cotizar hormigón de bajo carbono del mismo grado con dos proveedores; el sobrecosto debe quedar financiado por otro ahorro del proyecto",
+      "responsable": "constructor_ito",
+      "bloqueante": true
+     },
+     {
+      "id": "C2",
+      "texto": "El calculista firma el cálculo y las especificaciones modificadas (f'c, módulo, retracción) y el Revisor de Cálculo emite su informe favorable",
+      "responsable": "calculista",
+      "bloqueante": true
+     },
+     {
+      "id": "C3",
+      "texto": "Prueba de madurez: ≥ 2 MPa para desmoldar muros según el ciclo de obra, incluido invierno",
+      "responsable": "constructor_ito",
+      "bloqueante": true
+     },
+     {
+      "id": "C4",
+      "texto": "Consultar a la DOM si la dosificación puede tratarse sin modificación; si no, incluirla en el ingreso único de modificación",
+      "responsable": "arquitecto_proyectista",
+      "bloqueante": false
+     }
+    ],
+    "alternativa_sugerida": null,
+    "reevaluar_si": [],
+    "prioridad": 1
+   },
+   "presupuesto": {
+    "delta_capex_uf": {
+     "central": 557.2,
+     "p10": 252.0,
+     "p90": 868.4
+    },
+    "rango_absoluto_uf": [
+     0,
+     1118
+    ],
+    "estado": "depende_de_cotizacion",
+    "financiado_por": [],
+    "beneficios_aparte": [
+     "Carbono evitado una sola vez (año 0): no es ahorro de dinero",
+     "Aporta a CES/LEED según declaración del fabricante (no verificado)"
+    ]
+   },
+   "interacciones": [
+    {
+     "con": "SUB-01",
+     "efecto": "Si se quita un subterráneo baja el volumen de hormigón de 3092 a 2442 m3 y el beneficio de CAM-01 baja de 296 a ~234 tCO2e"
+    }
+   ],
+   "presentacion": {
+    "que_cambia": "El hormigón se pide con cemento de bajo clínker (puzolana o escoria) manteniendo la resistencia especificada. No cambia la geometría ni los planos de arquitectura; sí la especificación del hormigón.",
+    "por_que_es_viable": "No toca forma, programa ni superficie. Las mezclas con adiciones están declaradas por fabricantes chilenos con DAP y hay variantes de desmolde temprano; falta cotización, firma del calculista y decidir cómo lo trata la DOM.",
+    "quien_debe_aprobar": "Calculista (firma el cálculo modificado), Revisor de Cálculo (informe favorable), constructor (prueba de obra) y DOM si se tramita como modificación, lo que Z15 considera lo normal.",
+    "cuanto_ahorra_o_cuesta": "Cuesta entre 0 y 1.118 UF según el sobreprecio por m3 (estimado, sin cotización); mediana 557 UF. No ahorra dinero.",
+    "que_reduce": "Entre 214 y 372 tCO2e de carbono incorporado del hormigón (A1-A3), una sola vez.",
+    "supuestos_clave": "Volumen 3.092 m3, referencia 320 kgCO2e/m3, ET sin cemento prescrito, desmolde viable en invierno.",
+    "riesgos_residuales": "Resistencia temprana lenta en invierno (retrasa el ciclo y encarece moldaje); la cifra de reducción viene de fabricantes.",
+    "siguiente_paso": "Pedir dos cotizaciones y enviar al calculista la ficha de dosificación con el ciclo de desmolde de obra."
+   },
+   "trazabilidad": {
+    "evaluador": {
+     "nombre": "neteo-viabilidad (diseño Z16, no implementado)",
+     "version": "0.1",
+     "reglas_version": "ejemplo-2026-12-05"
+    },
+    "entrada_hash": null,
+    "llm": {
+     "usado": true,
+     "roles": [
+      "extraccion",
+      "explicacion",
+      "dialogo"
+     ],
+     "modelo": null,
+     "validaciones": [
+      "toda cifra del texto existe en el JSON de la evaluación",
+      "toda cita normativa resuelve a un id de la base de reglas y a una URL",
+      "si falla, se muestra la plantilla sin texto libre",
+      "el volumen de hormigón viene de cubicación IFC/presupuesto, no del LLM"
+     ]
+    },
+    "decisiones_humanas": [
+     {
+      "rol": "calculista",
+      "accion": "aceptar dosificación",
+      "estado": "pendiente",
+      "fecha": null
+     },
+     {
+      "rol": "mandante",
+      "accion": "aprobar sobrecosto",
+      "estado": "pendiente",
+      "fecha": null
+     }
+    ],
+    "firma_ia": false,
+    "aviso_responsabilidad": "Esta evaluación es una ayuda de análisis. No reemplaza al arquitecto, calculista ni revisores, que responden por lo que suscriben (LGUC art. 18, modificado por Ley 21.718). La IA no firma ni presenta antecedentes ante la DOM."
+   }
+  },
+  {
+   "version": "neteo-viabilidad/0.1",
+   "compatible_con": "neteo-restricciones/0.2",
+   "id_evaluacion": "EV-EJ01-SUB-01",
+   "fecha": "2026-12-05",
+   "proyecto_ref": {
+    "id": "EJ-01",
+    "etapa": "permiso_aprobado",
+    "escena_ref": null,
+    "regimen_normativo": {
+     "comuna": "Santiago",
+     "fecha_permiso": "2025-06-30",
+     "obra_iniciada": false,
+     "reglamentacion_termica_del_permiso": "RT 2007 (permiso anterior al 28-11-2025)",
+     "nota": "SUPUESTO: fecha del permiso inventada para el ejemplo"
+    }
+   },
+   "cambio": {
+    "id": "SUB-01",
+    "nombre": "Eliminar un nivel de subterráneo (de 2 a 1)",
+    "intervencion_id": null,
+    "categoria": "volumen",
+    "ranura_0_2": "edificios",
+    "ranura_extension_0_3": "subterraneo",
+    "descripcion": "Suprimir el subterráneo 2 (1.300 m2: 32 plazas, 44 bodegas y 125 m2 de salas técnicas) y reubicar bodegas y salas técnicas en el subterráneo 1.",
+    "parametros": {
+     "sup_eliminada_m2": 1300,
+     "plazas_antes": 72,
+     "plazas_SS1": 40,
+     "salas_tecnicas_a_reubicar_m2": 125
+    },
+    "elementos_afectados": [
+     {
+      "id_grafo": "lvl:SS2",
+      "tipo": "nivel",
+      "ifc_clase": "IfcBuildingStorey",
+      "ifc_guid": null,
+      "rol_estructural": "contencion",
+      "intencion": "desconocida"
+     },
+     {
+      "id_grafo": "grp:muros_contencion_SS2",
+      "tipo": "conjunto",
+      "ifc_clase": "IfcWall",
+      "ifc_guid": null,
+      "rol_estructural": "contencion",
+      "intencion": "fija"
+     },
+     {
+      "id_grafo": "grp:fundacion",
+      "tipo": "conjunto",
+      "ifc_clase": "IfcFooting",
+      "ifc_guid": null,
+      "rol_estructural": "fundacion",
+      "intencion": "fija"
+     },
+     {
+      "id_grafo": "spc:estacionamientos",
+      "tipo": "espacios",
+      "ifc_clase": "IfcSpace",
+      "ifc_guid": null,
+      "rol_estructural": "no_estructural",
+      "intencion": "flexible"
+     }
+    ],
+    "restricciones_0_2": [
+     {
+      "metrica": "costo.capex_uf",
+      "op": "<=",
+      "relativo_a": "base",
+      "factor": 1.0
+     },
+     {
+      "metrica": "superficie.util_m2",
+      "op": ">=",
+      "relativo_a": "base",
+      "factor": 1.0
+     },
+     {
+      "metrica": "programa.estacionamientos",
+      "op": ">=",
+      "valor": 37
+     },
+     {
+      "regla": "normativa"
+     },
+     {
+      "regla": "estructura_no_empeora"
+     }
+    ],
+    "restricciones_evaluadas": [
+     {
+      "restriccion": {
+       "metrica": "programa.estacionamientos",
+       "op": ">=",
+       "valor": 37
+      },
+      "estado": "no_cumple",
+      "valor_base": 72,
+      "valor_propuesta": 35,
+      "nota": "SS1 40 plazas - 5 por reubicar salas técnicas = 35 < 37 (PRCS art. 39); con la otra lectura de \"15 % adicional\" la exigencia sería 42"
+     },
+     {
+      "restriccion": {
+       "metrica": "costo.capex_uf",
+       "op": "<=",
+       "relativo_a": "base",
+       "factor": 1.0
+      },
+      "estado": "cumple",
+      "valor_base": 0,
+      "valor_propuesta": -20800.0,
+      "nota": "ahorro de CAPEX estimado de dos fuentes; no se usa porque la regla de plazas falla"
+     },
+     {
+      "restriccion": {
+       "regla": "estructura_no_empeora"
+      },
+      "estado": "desconocido",
+      "nota": "requiere reanálisis completo (nivel basal NCh433 7.2.5)"
+     }
+    ]
+   },
+   "dimensiones": {
+    "arquitectonica": {
+     "nivel": "requiere_tramite",
+     "estado_datos": "parcial",
+     "metodo": "juicio_profesional_pendiente",
+     "confianza": "media",
+     "resumen": "Cambia el programa: 72 plazas bajan a 35-40, 64 bodegas y las salas técnicas (bombas, estanques) deben caber en un solo nivel, y cambian rampa, núcleo de circulación vertical y accesibilidad. Es una decisión de programa del mandante, no solo de diseño.",
+     "reglas": [],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "arquitecto_proyectista",
+       "accion": "firmar",
+       "obligatorio_por": "OGUC 5.1.17 n.1, n.4, n.5",
+       "motivo": "Planos y lista de modificaciones"
+      },
+      {
+       "rol": "mandante",
+       "accion": "aprobar",
+       "obligatorio_por": null,
+       "motivo": "Programa comercial y pre-ventas"
+      }
+     ],
+     "evidencia_ids": [
+      "E-OGUC-5.1.17",
+      "E-SUPUESTO-EDIFICIO"
+     ],
+     "supuestos": [
+      "Reparto de plazas, bodegas y salas técnicas entre SS1 y SS2 (supuesto)"
+     ],
+     "datos_faltantes": [
+      "Planos de subterráneos",
+      "Pre-ventas y promesas de estacionamientos y bodegas"
+     ],
+     "preguntas_al_arquitecto": [
+      "¿Qué plazas y bodegas están prometidas a compradores?",
+      "¿Dónde pueden ir las salas técnicas si no es en el subterráneo?"
+     ]
+    },
+    "estructural": {
+     "nivel": "requiere_tramite",
+     "estado_datos": "insuficiente",
+     "metodo": "juicio_profesional_pendiente",
+     "confianza": "baja",
+     "resumen": "La IA no puede decidir esto y Z14 lo bloquea (EST-07). NCh433 7.2.5 fija el nivel basal en la base de las fundaciones, así que quitar un nivel cambia altura sobre el nivel basal, períodos, esfuerzo de corte basal y los muros perimetrales que arriostran el edificio. Además, sin el nivel enterrado sube la presión neta sobre el suelo (se pierde la cimentación compensada) y cambian los asentamientos. En 2010 el daño se concentró en los dos primeros pisos y el primer subterráneo (UC). Exige calculista, mecánica de suelos y entibación nuevos y Revisor de Cálculo.",
+     "reglas": [
+      {
+       "regla_id": "NCH433-NIVEL-BASAL",
+       "tipo": "juicio_profesional",
+       "entrada": {
+        "subterraneos_antes": 2,
+        "subterraneos_despues": 1
+       },
+       "umbral": "justificar con análisis",
+       "valor": null,
+       "resultado": "requiere_juicio_profesional",
+       "nota": "La IA marca el elemento y bloquea la presentación como cambio automático",
+       "fuente": {
+        "norma": "NCh433 refundida",
+        "articulo": "7.2.5",
+        "url": "https://ingenieria-civil.github.io/chile/normas/00-NCh-433-Of-1996-Mod-2009-DS-61-2011-refundido.pdf",
+        "vigencia": "vigente",
+        "fecha_consulta": "2026-12-05",
+        "clase": "C"
+       }
+      }
+     ],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "calculista",
+       "accion": "firmar",
+       "obligatorio_por": "LGUC art. 18 (Ley 21.718)",
+       "motivo": "Nuevo proyecto de cálculo"
+      },
+      {
+       "rol": "revisor_calculo",
+       "accion": "firmar",
+       "obligatorio_por": "OGUC 5.1.17 n.11 y 5.1.25",
+       "motivo": "Nuevo informe favorable"
+      },
+      {
+       "rol": "mecanica_suelos",
+       "accion": "firmar",
+       "obligatorio_por": "LGUC art. 18",
+       "motivo": "Estudio de suelos y entibación/socalzado"
+      }
+     ],
+     "evidencia_ids": [
+      "E-NCH433-7.2.5",
+      "E-UCHILE-MAULE",
+      "E-LEY21718",
+      "E-Z14",
+      "E-Z13"
+     ],
+     "supuestos": [],
+     "datos_faltantes": [
+      "Modelo de cálculo",
+      "Estudio de mecánica de suelos y proyecto de entibación",
+      "Napa freática"
+     ],
+     "preguntas_al_arquitecto": [
+      "¿Quién es el calculista y puede rehacer el análisis con un subterráneo menos?"
+     ]
+    },
+    "normativa": {
+     "nivel": "no_viable",
+     "estado_datos": "completo",
+     "metodo": "determinista",
+     "confianza": "media",
+     "resumen": "Regla dura: el PRC de Santiago exige 1 plaza cada 2 viviendas más 15 % de visitas = 37 plazas (42 con la otra lectura). Con un subterráneo quedan 35. Incumple por 2. Z15 (NU-08, D10) y Z13 (imp_estacionamientos N3) coinciden: no se puede bajar de la dotación mínima; hay que descartar o reformular. La salida legal está en el D.S. 68/2026, que permite rebajar hasta la mitad cerca de estaciones o vías expresas/troncales, pero está bajo requerimiento ante el Tribunal Constitucional. Además requeriría modificación de proyecto (5.1.17) con Revisor de Cálculo y, si el permiso tenía IMIV, su certificado.",
+     "reglas": [
+      {
+       "regla_id": "PRCS-39-ESTACIONAMIENTOS",
+       "tipo": "tabla",
+       "entrada": {
+        "deptos": 64,
+        "sup_depto_max_m2": 100,
+        "plazas_retenidas": 35
+       },
+       "umbral": 37,
+       "valor": 35,
+       "resultado": "no_cumple",
+       "nota": "ceil(64/2)=32 + ceil(32*0.15)=5; lectura alternativa 32+10=42",
+       "fuente": {
+        "norma": "PRC Santiago, texto refundido",
+        "articulo": "art. 39 y cuadro de estándares",
+        "url": "https://documentos.munistgo.cl/wp-content/uploads/2026/06/Texto-refundido-PRCS-JUNIO-2026.pdf",
+        "vigencia": "jun-2026",
+        "fecha_consulta": "2026-12-05",
+        "clase": "B"
+       }
+      },
+      {
+       "regla_id": "OGUC-2.4.1-REBAJA-DS68",
+       "tipo": "determinista",
+       "entrada": {
+        "distancia_estacion_m": "desconocida",
+        "distancia_via_expresa_m": "desconocida",
+        "distancia_via_troncal_m": "desconocida"
+       },
+       "umbral": "hasta -50 % si <= 600 m de estación, o <= 200 m de vía expresa, o <= 100 m de vía troncal",
+       "valor": null,
+       "resultado": "indeterminado",
+       "nota": "Si aplica y el TC no lo anula, la exigencia bajaría a ~19 plazas y los 35 plazas retenidos cumplirían. Es una regla con riesgo jurídico: el sistema no puede apoyar un cambio solo en ella",
+       "fuente": {
+        "norma": "OGUC 2.4.1 con D.S. 68/2026",
+        "articulo": "art. 2.4.1 (D.O. 02-10-2026)",
+        "url": "https://normacode.cl/blog/oguc-decreto-68-2026-que-cambia/",
+        "vigencia": "publicado 2026-10-02; requerimiento ante el TC pendiente",
+        "fecha_consulta": "2026-12-05",
+        "clase": "C"
+       }
+      },
+      {
+       "regla_id": "OGUC-2.4.1-REBAJA-TRANVIA",
+       "tipo": "determinista",
+       "entrada": {
+        "distancia_estacion_m": "desconocida"
+       },
+       "umbral": "< 300 m de estación de tranvía o ferrocarril urbano: hasta -50 %",
+       "valor": null,
+       "resultado": "indeterminado",
+       "nota": "Regla anterior al D.S. 68; el PRC no la prohíbe en el texto revisado; \"ferrocarril urbano\" debe confirmarse para Metro",
+       "fuente": {
+        "norma": "OGUC (texto MINVU feb-may 2026)",
+        "articulo": "2.4.1 inc. 3",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+        "vigencia": "vigente",
+        "fecha_consulta": "2026-12-05",
+        "clase": "B"
+       }
+      },
+      {
+       "regla_id": "LEY21442-60-CUOTA",
+       "tipo": "determinista",
+       "entrada": {
+        "cuota_minima": 37
+       },
+       "umbral": "cuota mínima solo a compradores de unidades",
+       "valor": null,
+       "resultado": "no_aplica",
+       "nota": "Informa qué plazas pueden venderse libremente: solo las que exceden la cuota",
+       "fuente": {
+        "norma": "Ley 21.442",
+        "articulo": "art. 60",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1174663",
+        "vigencia": "vigente",
+        "fecha_consulta": "2026-12-05",
+        "clase": "B"
+       }
+      },
+      {
+       "regla_id": "OGUC-5.1.17-APLICA",
+       "tipo": "determinista",
+       "entrada": {
+        "cambia_programa": true,
+        "cambia_calculo": true
+       },
+       "umbral": "modificación de proyecto",
+       "valor": true,
+       "resultado": "cumple",
+       "nota": "Aplica: es una modificación con Revisor de Cálculo",
+       "fuente": {
+        "norma": "OGUC",
+        "articulo": "5.1.17 n.11-12",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+        "vigencia": "vigente",
+        "fecha_consulta": "2026-12-05",
+        "clase": "B"
+       }
+      }
+     ],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "dom",
+       "accion": "aprobar",
+       "obligatorio_por": "OGUC 5.1.17",
+       "motivo": "Resolución de modificación de proyecto"
+      }
+     ],
+     "evidencia_ids": [
+      "E-PRCS-39",
+      "E-OGUC-2.4.1",
+      "E-LEY21442-60",
+      "E-OGUC-5.1.17",
+      "E-DS68",
+      "E-Z15",
+      "E-Z13",
+      "E-Z02"
+     ],
+     "supuestos": [
+      "Zona del PRCS con estándar 1/2 para vivienda de 0 a 100 m2 (A, B, D, E, H)",
+      "Interpretación A de \"15 % adicional\" (sobre la cuota)"
+     ],
+     "datos_faltantes": [
+      "Distancia a estación de Metro, vía expresa y vía troncal",
+      "Sentencia del TC sobre el D.S. 68",
+      "IMIV del permiso",
+      "Promesas de compraventa (Z13: leg_promesa_compraventa N3)"
+     ],
+     "preguntas_al_arquitecto": []
+    },
+    "economica": {
+     "nivel": "condicionado_revision",
+     "estado_datos": "parcial",
+     "metodo": "estimacion_literatura",
+     "confianza": "baja",
+     "resumen": "Ahorro de CAPEX entre 13.000 y 26.000 UF según la fuente: 10 UF/m2 (2015), 650 UF por plaza (2026, Z02: 32 plazas = 20.800 UF) y 20 UF/m2 (CChC, subterráneos complejos). Pero salen del programa 35 plazas que hoy se venderían a ~350 UF: ingreso aparte de -12.250 UF; según Z02 cada plaza pierde ~300 UF que hoy pagan los departamentos. El balance comercial no lo decide la IA.",
+     "reglas": [],
+     "metricas": [
+      {
+       "id": "capex.delta_uf",
+       "nombre": "Ahorro de construcción del subterráneo 2",
+       "unidad": "UF",
+       "delta": {
+        "central": -20800.0,
+        "p10": -26000.0,
+        "p90": -13000.0
+       },
+       "tipo_dato": "estimado",
+       "confianza": "baja",
+       "categoria": "capex",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-DF-2015",
+        "E-CRUZAT-650",
+        "E-Z02"
+       ],
+       "nota": "Cotas y central de tres fuentes: 1.300 m2 x 10 UF/m2 (DF 2015), 32 plazas x 650 UF (Cruzat 2026, Z02) y 1.300 m2 x 20 UF/m2 (CChC vía Z02). p10 y p90 son las cotas, no percentiles."
+      },
+      {
+       "id": "ingreso.plazas_uf",
+       "nombre": "Ingreso de plazas que salen del programa",
+       "unidad": "UF",
+       "delta": {
+        "central": -12250.0,
+        "p10": -13475.0,
+        "p90": -11025.0
+       },
+       "tipo_dato": "estimado",
+       "confianza": "baja",
+       "categoria": "ingreso_aparte",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-VALORTOTAL-PLAZA",
+        "E-LEY21442-60"
+       ],
+       "nota": "35 plazas x 350 UF (mediana de 1.049 edificios); no es CAPEX. Las plazas de visitas (5) son bien común y no se venden."
+      }
+     ],
+     "aprobadores": [
+      {
+       "rol": "mandante",
+       "accion": "aprobar",
+       "obligatorio_por": null,
+       "motivo": "Decide el programa y el efecto comercial"
+      },
+      {
+       "rol": "constructor_ito",
+       "accion": "cotizar",
+       "obligatorio_por": null,
+       "motivo": "Costo real de excavación, entibación y muros de contención"
+      }
+     ],
+     "evidencia_ids": [
+      "E-DF-2015",
+      "E-CRUZAT-650",
+      "E-VALORTOTAL-PLAZA"
+     ],
+     "supuestos": [],
+     "datos_faltantes": [
+      "Partidas de subterráneo del presupuesto del proyecto",
+      "Precio de venta de plazas del proyecto"
+     ],
+     "preguntas_al_arquitecto": []
+    },
+    "ambiental": {
+     "nivel": "automatico",
+     "estado_datos": "parcial",
+     "metodo": "modelo_calibrado",
+     "confianza": "baja",
+     "resumen": "Evita ~208 tCO2e de hormigón del subterráneo 2 (650 m3 x 320 kg/m3), más movimiento de tierra y armadura no contados (Z02 estima 4,5-6,8 tCO2e por plaza con acero: 144-218 t para 32 plazas). Es la mayor reducción de carbono físico, pero no es viable tal como se propone.",
+     "reglas": [],
+     "metricas": [
+      {
+       "id": "carbono.incorporado_A1A3",
+       "nombre": "Hormigón del subterráneo 2",
+       "unidad": "tCO2e",
+       "delta": {
+        "central": -208.2,
+        "p10": -231.2,
+        "p90": -185.4
+       },
+       "tipo_dato": "estimado",
+       "confianza": "baja",
+       "categoria": "ambiental",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-POLPAICO-HORMIECO",
+        "E-SUPUESTO-EDIFICIO"
+       ],
+       "nota": "Excluye acero y excavación",
+       "horizonte_anios": 0
+      }
+     ],
+     "aprobadores": [],
+     "evidencia_ids": [
+      "E-POLPAICO-HORMIECO"
+     ],
+     "supuestos": [
+      "0,50 m3/m2 de hormigón en subterráneo (supuesto)"
+     ],
+     "datos_faltantes": [],
+     "preguntas_al_arquitecto": []
+    }
+   },
+   "veredicto": {
+    "decision": "reformular",
+    "nivel_global": "no_viable",
+    "razon_principal": "Incumple una regla dura (PRCS art. 39: 35 plazas contra 37 exigidas) y además toca la estructura y el programa. No se presenta como propuesta ejecutable.",
+    "condiciones": [
+     {
+      "id": "S1",
+      "texto": "Reformular para conservar ≥ 37 plazas (≥ 42 si la DOM lee el 15 % sobre las unidades): sacar salas técnicas y bodegas de SS1 o ganar 2 plazas rediseñando SS1",
+      "responsable": "arquitecto_proyectista",
+      "bloqueante": true
+     },
+     {
+      "id": "S2",
+      "texto": "Reanálisis estructural completo con nivel basal justificado (NCh433 7.2.5), nueva mecánica de suelos y entibación",
+      "responsable": "calculista",
+      "bloqueante": true
+     },
+     {
+      "id": "S3",
+      "texto": "Decisión del mandante sobre plazas y bodegas prometidas y su efecto comercial",
+      "responsable": "mandante",
+      "bloqueante": true
+     },
+     {
+      "id": "S4",
+      "texto": "Modificación de proyecto 5.1.17 con Revisor de Cálculo",
+      "responsable": "dom",
+      "bloqueante": true
+     }
+    ],
+    "alternativa_sugerida": "SUB-01R: un solo subterráneo con ≥ 37 plazas. Pasa a \"requiere_tramite\". Segunda vía: si el predio está a ≤ 600 m de una estación (o cerca de vía expresa o troncal) y el TC no anula el D.S. 68, la exigencia bajaría a ~19 y las 35 plazas retenidas cumplirían; aun así quedan el reanálisis estructural y la decisión comercial.",
+    "reevaluar_si": [
+     "el TC rechaza el requerimiento contra el D.S. 68 y el predio califica por distancia",
+     "hay layout de SS1 con ≥ 37 plazas y salas técnicas fuera",
+     "el calculista entrega análisis con un subterráneo",
+     "el mandante acepta el programa reducido"
+    ],
+    "prioridad": 2
+   },
+   "presupuesto": {
+    "delta_capex_uf": {
+     "central": -20800.0,
+     "p10": -26000.0,
+     "p90": -13000.0
+    },
+    "rango_absoluto_uf": [
+     -26000.0,
+     -13000.0
+    ],
+    "estado": "depende_de_cotizacion",
+    "financiado_por": [],
+    "beneficios_aparte": [
+     "Ingreso comercial perdido ≈ 12.250 UF (plazas); no es CAPEX",
+     "Menos excavación y camiones de escombro (no cuantificado)"
+    ]
+   },
+   "interacciones": [
+    {
+     "con": "CAM-01",
+     "efecto": "Reduce el volumen de hormigón y por tanto el beneficio de CAM-01"
+    },
+    {
+     "con": "TV-01",
+     "efecto": "Si se reformula y ahorra, es la única fuente grande que podría financiar TV-01 y FAC-01"
+    }
+   ],
+   "presentacion": {
+    "que_cambia": "Un subterráneo menos: salen 1.300 m2, 32 plazas, 44 bodegas y las salas técnicas deberían reubicarse.",
+    "por_que_es_viable": "Como está planteado no lo es: quedarían 35 plazas y el PRC de Santiago exige 37. Puede reformularse, y el D.S. 68/2026 (hoy bajo requerimiento ante el TC) podría rebajar la exigencia cerca de estaciones.",
+    "quien_debe_aprobar": "Calculista, Revisor de Cálculo, mecánica de suelos, arquitecto, mandante y DOM (modificación de proyecto).",
+    "cuanto_ahorra_o_cuesta": "Ahorraría entre 13.000 y 26.000 UF de construcción (tres fuentes que no coinciden), pero dejaría de ingresar ~12.250 UF por plazas.",
+    "que_reduce": "~208 tCO2e de hormigón del subterráneo 2, sin contar acero ni excavación.",
+    "supuestos_clave": "Reparto de 40/32 plazas, 125 m2 de salas técnicas, zona PRCS con 1 plaza cada 2 viviendas, lectura de \"15 % adicional\" sobre la cuota.",
+    "riesgos_residuales": "Cambio estructural, geotécnico y comercial grande; el ahorro de CAPEX depende de tres fuentes distintas; el D.S. 68 puede ser anulado.",
+    "siguiente_paso": "Pedir al arquitecto un layout de SS1 con ≥ 37 plazas y consultar a la DOM la lectura del 15 % y la rebaja cerca de estación."
+   },
+   "trazabilidad": {
+    "evaluador": {
+     "nombre": "neteo-viabilidad (diseño Z16, no implementado)",
+     "version": "0.1",
+     "reglas_version": "ejemplo-2026-12-05"
+    },
+    "entrada_hash": null,
+    "llm": {
+     "usado": true,
+     "roles": [
+      "extraccion",
+      "explicacion",
+      "dialogo"
+     ],
+     "modelo": null,
+     "validaciones": [
+      "toda cifra del texto existe en el JSON de la evaluación",
+      "toda cita normativa resuelve a un id de la base de reglas y a una URL",
+      "si falla, se muestra la plantilla sin texto libre",
+      "el conteo de plazas viene de IfcSpace, no del LLM",
+      "la regla PRCS-39 está en la base con pruebas de oro (10, 64 y 100 deptos)"
+     ]
+    },
+    "decisiones_humanas": [
+     {
+      "rol": "arquitecto_proyectista",
+      "accion": "layout SS1",
+      "estado": "pendiente",
+      "fecha": null
+     },
+     {
+      "rol": "calculista",
+      "accion": "reanálisis",
+      "estado": "pendiente",
+      "fecha": null
+     },
+     {
+      "rol": "mandante",
+      "accion": "decidir programa",
+      "estado": "pendiente",
+      "fecha": null
+     }
+    ],
+    "firma_ia": false,
+    "aviso_responsabilidad": "Esta evaluación es una ayuda de análisis. No reemplaza al arquitecto, calculista ni revisores, que responden por lo que suscriben (LGUC art. 18, modificado por Ley 21.718). La IA no firma ni presenta antecedentes ante la DOM."
+   }
+  },
+  {
+   "version": "neteo-viabilidad/0.1",
+   "compatible_con": "neteo-restricciones/0.2",
+   "id_evaluacion": "EV-EJ01-VEN-01",
+   "fecha": "2026-12-05",
+   "proyecto_ref": {
+    "id": "EJ-01",
+    "etapa": "permiso_aprobado",
+    "escena_ref": null,
+    "regimen_normativo": {
+     "comuna": "Santiago",
+     "fecha_permiso": "2025-06-30",
+     "obra_iniciada": false,
+     "reglamentacion_termica_del_permiso": "RT 2007 (permiso anterior al 28-11-2025)",
+     "nota": "SUPUESTO: fecha del permiso inventada para el ejemplo"
+    }
+   },
+   "cambio": {
+    "id": "VEN-01",
+    "nombre": "Ventanas de PVC con doble vidriado hermético Low-E en lugar de aluminio",
+    "intervencion_id": null,
+    "categoria": "envolvente",
+    "ranura_0_2": "fachadas",
+    "ranura_extension_0_3": null,
+    "descripcion": "Cambiar 600 m2 de ventanas de aluminio con DVH sin rotura de puente térmico (Uw 3,6 W/m2K, supuesto) por PVC con DVH Low-E (Uw 1,8), mismos vanos y misma ubicación.",
+    "parametros": {
+     "area_ventanas_m2": 600,
+     "U_base": 3.6,
+     "U_propuesta": 1.8,
+     "wwr_pct": {
+      "N": 30,
+      "O-P": 32,
+      "S": 25
+     }
+    },
+    "elementos_afectados": [
+     {
+      "id_grafo": "grp:ventanas",
+      "tipo": "conjunto",
+      "ifc_clase": "IfcWindow",
+      "ifc_guid": null,
+      "rol_estructural": "no_estructural",
+      "intencion": "flexible"
+     }
+    ],
+    "restricciones_0_2": [
+     {
+      "metrica": "costo.capex_uf",
+      "op": "<=",
+      "relativo_a": "base",
+      "factor": 1.0
+     },
+     {
+      "metrica": "superficie.util_m2",
+      "op": ">=",
+      "relativo_a": "base",
+      "factor": 1.0
+     },
+     {
+      "regla": "normativa"
+     }
+    ],
+    "restricciones_evaluadas": [
+     {
+      "restriccion": {
+       "metrica": "costo.capex_uf",
+       "op": "<=",
+       "relativo_a": "base",
+       "factor": 1.0
+      },
+      "estado": "desconocido",
+      "valor_base": 0,
+      "valor_propuesta": 118.4,
+      "nota": "el signo depende de la cotización: PVC y aluminio con termopanel se solapan en precio"
+     },
+     {
+      "restriccion": {
+       "regla": "normativa"
+      },
+      "estado": "cumple",
+      "nota": "cumple RT 2007 y también la tabla 3 vigente desde 28-11-2025"
+     }
+    ]
+   },
+   "dimensiones": {
+    "arquitectonica": {
+     "nivel": "condicionado_revision",
+     "estado_datos": "parcial",
+     "metodo": "juicio_profesional_pendiente",
+     "confianza": "media",
+     "resumen": "Mismos vanos, pero cambian perfiles, color, espesor de marco y a veces el sistema de apertura: es lo que se ve en la fachada aprobada. También afecta la luz natural (el marco de PVC es más ancho) y la ventilación.",
+     "reglas": [],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "arquitecto_proyectista",
+       "accion": "aprobar",
+       "obligatorio_por": null,
+       "motivo": "Proporción de marcos, color y apertura de la fachada"
+      }
+     ],
+     "evidencia_ids": [
+      "E-PRECIOS-VENTANAS"
+     ],
+     "supuestos": [],
+     "datos_faltantes": [
+      "Elevaciones y detalle de carpinterías del permiso"
+     ],
+     "preguntas_al_arquitecto": [
+      "¿El color y la delgadez del marco son parte de la expresión de la fachada?",
+      "¿Hay ventanas con apertura o ventilación definidas en el proyecto?"
+     ]
+    },
+    "estructural": {
+     "nivel": "automatico",
+     "estado_datos": "completo",
+     "metodo": "determinista",
+     "confianza": "alta",
+     "resumen": "No toca muros ni dinteles: mismos vanos y anclajes sobre premarcos. El peso del vidriado cambia poco.",
+     "reglas": [
+      {
+       "regla_id": "EST-VANOS-IGUALES",
+       "tipo": "determinista",
+       "entrada": {
+        "vanos_modificados": 0,
+        "elementos_portantes_tocados": 0
+       },
+       "umbral": "0 elementos portantes tocados",
+       "valor": 0,
+       "resultado": "cumple",
+       "nota": "Verificable en el grafo: IfcWindow con IfcOpeningElement sin cambios"
+      }
+     ],
+     "metricas": [],
+     "aprobadores": [],
+     "evidencia_ids": [
+      "E-SUPUESTO-EDIFICIO"
+     ],
+     "supuestos": [
+      "Mismos vanos y mismos anclajes"
+     ],
+     "datos_faltantes": [],
+     "preguntas_al_arquitecto": []
+    },
+    "normativa": {
+     "nivel": "requiere_tramite",
+     "estado_datos": "parcial",
+     "metodo": "determinista",
+     "confianza": "media",
+     "resumen": "No es un cambio forzado por norma: la base y la propuesta cumplen. RT 2007 (ZT 3): % de ventanas promedio 29 % contra 60 % (U ≤ 3,6) u 80 % (U ≤ 2,4). Tabla 3 vigente (ZT D): N 30 % contra 77 %/87 %, O-P 32 % contra 53 %/65 %, S 25 % contra 40 %/54 %. Cambian elevaciones y especificaciones: modificación 5.1.17 (Z15 D4: con permiso vigente sin recepción todo cambio lo es; Z13 lo ubica en N1 si el vano es el mismo y la apariencia equivalente; Z15 OC-04 permitiría llevarlo como variación menor con la recepción, pero en duda trata como OC-01). Z15 RF-03 exige además acreditar el 4.1.10 con ensayo, listado oficial o memoria. El permiso es anterior al 28-11-2025, por lo que el propietario puede mantener las normas del permiso (5.1.18 inc. 2) o acogerse a las nuevas, solo para lo que modifica (inc. 1).",
+     "reglas": [
+      {
+       "regla_id": "OGUC-4.1.10-T3-ZTD",
+       "tipo": "tabla",
+       "entrada": {
+        "orientaciones": [
+         {
+          "orient": "N",
+          "wwr": 30,
+          "lim_nueva_U_base": 77,
+          "lim_nueva_U_prop": 87
+         },
+         {
+          "orient": "O-P",
+          "wwr": 32,
+          "lim_nueva_U_base": 53,
+          "lim_nueva_U_prop": 65
+         },
+         {
+          "orient": "S",
+          "wwr": 25,
+          "lim_nueva_U_base": 40,
+          "lim_nueva_U_prop": 54
+         }
+        ],
+        "U_propuesta": 1.8
+       },
+       "umbral": "wwr <= límite por orientación y U",
+       "valor": [
+        87,
+        65,
+        54
+       ],
+       "resultado": "cumple",
+       "nota": "Verificado con diapositiva MINVU DITEC. Valores de ejemplo para N, O-P y S",
+       "fuente": {
+        "norma": "OGUC 4.1.10 Tabla 3 (D.S. 15/2024)",
+        "articulo": "zona térmica D",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+        "vigencia": "vigente desde 28-11-2025",
+        "fecha_consulta": "2026-12-05",
+        "clase": "B"
+       }
+      },
+      {
+       "regla_id": "RT2007-ZT3",
+       "tipo": "tabla",
+       "entrada": {
+        "wwr_prom_pct": 29.0,
+        "U_propuesta": 1.8
+       },
+       "umbral": 80,
+       "valor": 29.0,
+       "resultado": "cumple",
+       "nota": "Según DITEC: 80 % si U ≤ 2,4",
+       "fuente": {
+        "norma": "OGUC 4.1.10 (texto 2007)",
+        "articulo": "zona térmica 3",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2025/11/Actualizacion-RT_DITEC.pdf",
+        "vigencia": "régimen del permiso",
+        "fecha_consulta": "2026-12-05",
+        "clase": "B"
+       }
+      },
+      {
+       "regla_id": "OGUC-5.1.18-REGIMEN",
+       "tipo": "determinista",
+       "entrada": {
+        "fecha_permiso": "2025-06-30",
+        "aumento_superficie_pct": 0
+       },
+       "umbral": "aumento <= 5 % para mantener normas del permiso",
+       "valor": 0,
+       "resultado": "cumple",
+       "nota": "Punto de decisión del propietario: normas del permiso o nuevas",
+       "fuente": {
+        "norma": "OGUC",
+        "articulo": "5.1.18",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+        "vigencia": "vigente",
+        "fecha_consulta": "2026-12-05",
+        "clase": "B"
+       }
+      },
+      {
+       "regla_id": "OGUC-5.1.17-APLICA",
+       "tipo": "determinista",
+       "entrada": {
+        "cambia_elevaciones_ET": true
+       },
+       "umbral": "cambio de plano o ET aprobados",
+       "valor": true,
+       "resultado": "cumple",
+       "nota": "Puede ir en el mismo ingreso que otros cambios",
+       "fuente": {
+        "norma": "OGUC",
+        "articulo": "5.1.17",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+        "vigencia": "vigente",
+        "fecha_consulta": "2026-12-05",
+        "clase": "B"
+       }
+      }
+     ],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "dom",
+       "accion": "aprobar",
+       "obligatorio_por": "OGUC 5.1.17",
+       "motivo": "Modificación de proyecto"
+      },
+      {
+       "rol": "evaluador_energetico",
+       "accion": "informar",
+       "obligatorio_por": null,
+       "motivo": "Si el proyecto tenía precalificación o CES, actualizar Uw"
+      }
+     ],
+     "evidencia_ids": [
+      "E-OGUC-4.1.10-T3",
+      "E-MINVU-DITEC-RT",
+      "E-OGUC-5.1.17",
+      "E-OGUC-5.1.18",
+      "E-Z13",
+      "E-Z15"
+     ],
+     "supuestos": [
+      "Permiso del 30-06-2025 (anterior a la RT nueva)",
+      "Porcentajes de ventana por orientación 30/32/25 %"
+     ],
+     "datos_faltantes": [
+      "Cuadro térmico y % de ventanas reales por unidad",
+      "Exigencias de aislación acústica de fachada si el proyecto las declaró"
+     ],
+     "preguntas_al_arquitecto": []
+    },
+    "economica": {
+     "nivel": "condicionado_revision",
+     "estado_datos": "parcial",
+     "metodo": "estimacion_literatura",
+     "confianza": "baja",
+     "resumen": "Los precios de PVC y aluminio con termopanel se solapan (PVC 120-280 mil CLP/m2, aluminio 100-240 mil; en el catálogo retail que usa Z01 el PVC cuesta 2 % menos). Con 600 m2 y una base de ~2.340 UF, el cambio va de -138 a +374 UF: el signo lo decide la cotización.",
+     "reglas": [],
+     "metricas": [
+      {
+       "id": "capex.delta_uf",
+       "nombre": "Diferencia de costo de ventanas",
+       "unidad": "UF",
+       "delta": {
+        "central": 118.4,
+        "p10": -138.4,
+        "p90": 373.8
+       },
+       "tipo_dato": "estimado",
+       "confianza": "baja",
+       "categoria": "capex",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-PRECIOS-VENTANAS"
+       ],
+       "nota": "Base 3,9 UF/m2 (supuesto) x 600 m2 x (-15 %; +5 %; +25 %). Precios de retail y blogs, no de obra."
+      }
+     ],
+     "aprobadores": [
+      {
+       "rol": "constructor_ito",
+       "accion": "cotizar",
+       "obligatorio_por": null,
+       "motivo": "Dos cotizaciones por volumen con Uw certificado"
+      },
+      {
+       "rol": "mandante",
+       "accion": "aprobar",
+       "obligatorio_por": null,
+       "motivo": ""
+      }
+     ],
+     "evidencia_ids": [
+      "E-PRECIOS-VENTANAS",
+      "E-Z01"
+     ],
+     "supuestos": [],
+     "datos_faltantes": [
+      "Partida de ventanas del presupuesto",
+      "Cotización de obra"
+     ],
+     "preguntas_al_arquitecto": []
+    },
+    "ambiental": {
+     "nivel": "automatico",
+     "estado_datos": "parcial",
+     "metodo": "modelo_calibrado",
+     "confianza": "baja",
+     "resumen": "Carbono incorporado: -26 tCO2e (EPD: aluminio 132 contra PVC-U 80 kgCO2e/m2 de ventana = 52, Z01; datos UK de 2013 dan solo 24). Operacional: ΔU 1,8 W/m2K x 600 m2 x 1.189 grados-día x factor de realización 0,3-0,8 = ~16.381 kWh/año de calefacción y -78 tCO2e en 30 años con la red descarbonizándose. Es beneficio operacional: se informa aparte.",
+     "reglas": [],
+     "metricas": [
+      {
+       "id": "carbono.incorporado",
+       "nombre": "Carbono incorporado de ventanas",
+       "unidad": "tCO2e",
+       "delta": {
+        "central": -26.3,
+        "p10": -30.3,
+        "p90": -19.7
+       },
+       "tipo_dato": "literatura",
+       "confianza": "media",
+       "categoria": "ambiental",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-CIRCULAR-ECOLOGY",
+        "E-Z01"
+       ],
+       "nota": "24 kgCO2e/m2 (Circular Ecology 2013, UK) a 52 (EPD de PVC-U 80 y aluminio 132, Z01); cota alta = EPD",
+       "horizonte_anios": 0
+      },
+      {
+       "id": "energia.calefaccion_ahorrada",
+       "nombre": "Energía de calefacción ahorrada",
+       "unidad": "kWh/año",
+       "delta": {
+        "central": 16381.0,
+        "p10": 12228.0,
+        "p90": 21429.0
+       },
+       "tipo_dato": "estimado",
+       "confianza": "baja",
+       "categoria": "beneficio_operacional_aparte",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-COEF-FE"
+       ],
+       "nota": "Sin ganancias solares ni infiltración; HDD18 de temperaturas medias mensuales DMC 1991-2020 (1.111; rango 1.000-1.500)"
+      },
+      {
+       "id": "carbono.operacional_30a",
+       "nombre": "Carbono operacional evitado a 30 años",
+       "unidad": "tCO2e",
+       "delta": {
+        "central": -77.7,
+        "p10": -105.4,
+        "p90": -56.1
+       },
+       "tipo_dato": "estimado",
+       "confianza": "baja",
+       "categoria": "beneficio_operacional_aparte",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-COEF-FE"
+       ],
+       "nota": "Factor 0,116-0,202 kgCO2e/kWh (mezcla de red decreciente y gas)",
+       "horizonte_anios": 30
+      }
+     ],
+     "aprobadores": [],
+     "evidencia_ids": [
+      "E-CIRCULAR-ECOLOGY",
+      "E-COEF-FE",
+      "E-Z01"
+     ],
+     "supuestos": [
+      "Uw 3,6 → 1,8 (supuestos; Z06 reporta marcos de aluminio sin RPT con U 5,7-7,0 y PVC 1,3-1,8, así que la mejora real podría ser mayor)",
+      "Realización 0,3-0,8 del ahorro teórico"
+     ],
+     "datos_faltantes": [],
+     "preguntas_al_arquitecto": []
+    }
+   },
+   "veredicto": {
+    "decision": "proponer_con_condiciones",
+    "nivel_global": "requiere_tramite",
+    "razon_principal": "Cumple las dos reglas térmicas y no toca estructura; mejora el desempeño y probablemente cuesta poco, pero hay que cotizar y modificar el proyecto.",
+    "condiciones": [
+     {
+      "id": "V1",
+      "texto": "Dos cotizaciones por volumen con Uw certificado; el cambio debe costar ≤ la partida actual",
+      "responsable": "constructor_ito",
+      "bloqueante": true
+     },
+     {
+      "id": "V2",
+      "texto": "El arquitecto aprueba perfiles, color y aperturas",
+      "responsable": "arquitecto_proyectista",
+      "bloqueante": true
+     },
+     {
+      "id": "V3",
+      "texto": "Verificar ventilación y condensación (ventanas más herméticas); la RT nueva las exige en proyectos nuevos",
+      "responsable": "evaluador_energetico",
+      "bloqueante": false
+     },
+     {
+      "id": "V4",
+      "texto": "Decidir si se mantienen las normas del permiso o se acoge a las nuevas (5.1.18)",
+      "responsable": "mandante",
+      "bloqueante": false
+     }
+    ],
+    "alternativa_sugerida": null,
+    "reevaluar_si": [],
+    "prioridad": 2
+   },
+   "presupuesto": {
+    "delta_capex_uf": {
+     "central": 118.4,
+     "p10": -138.4,
+     "p90": 373.8
+    },
+    "rango_absoluto_uf": [
+     -350,
+     585
+    ],
+    "estado": "depende_de_cotizacion",
+    "financiado_por": [],
+    "beneficios_aparte": [
+     "Ahorro de calefacción ~16.381 kWh/año: beneficio de los habitantes, no del presupuesto",
+     "Mejor confort y menos condensación en vidrio"
+    ]
+   },
+   "interacciones": [
+    {
+     "con": "FAC-01",
+     "efecto": "Las trepadoras sombrean ventanas del poniente: no sumar ambos efectos térmicos sin un modelo conjunto; guías a ≥ distancia segura de ventanas por fuego"
+    }
+   ],
+   "presentacion": {
+    "que_cambia": "Las 600 m2 de ventanas pasan de aluminio con termopanel simple a PVC con termopanel Low-E, mismos vanos.",
+    "por_que_es_viable": "No toca estructura y cumple tanto la norma térmica del permiso como la vigente desde noviembre de 2025. Falta confirmar costo y aprobación de la fachada.",
+    "quien_debe_aprobar": "Arquitecto (fachada) y DOM (modificación de proyecto, en un solo ingreso con otros cambios); mandante por costo.",
+    "cuanto_ahorra_o_cuesta": "Entre -138 y +374 UF: puede ahorrar o costar; depende de la cotización.",
+    "que_reduce": "~26 tCO2e de carbono incorporado y ~16.381 kWh/año de calefacción (~78 tCO2e en 30 años), esto último como beneficio aparte.",
+    "supuestos_clave": "Uw 3,6 → 1,8; 600 m2; precios de retail; permiso anterior a la RT nueva.",
+    "riesgos_residuales": "Condensación si no hay ventilación; el marco de PVC es más grueso.",
+    "siguiente_paso": "Cotizar y enviar al arquitecto la comparación de perfiles."
+   },
+   "trazabilidad": {
+    "evaluador": {
+     "nombre": "neteo-viabilidad (diseño Z16, no implementado)",
+     "version": "0.1",
+     "reglas_version": "ejemplo-2026-12-05"
+    },
+    "entrada_hash": null,
+    "llm": {
+     "usado": true,
+     "roles": [
+      "extraccion",
+      "explicacion",
+      "dialogo"
+     ],
+     "modelo": null,
+     "validaciones": [
+      "toda cifra del texto existe en el JSON de la evaluación",
+      "toda cita normativa resuelve a un id de la base de reglas y a una URL",
+      "si falla, se muestra la plantilla sin texto libre",
+      "el % de ventanas se calcula desde IfcWindow/IfcWall, no desde el LLM",
+      "la tabla 3 se carga de la base de reglas con pruebas de oro (valores de ZT D contrastados)"
+     ]
+    },
+    "decisiones_humanas": [
+     {
+      "rol": "arquitecto_proyectista",
+      "accion": "aprobar fachada",
+      "estado": "pendiente",
+      "fecha": null
+     },
+     {
+      "rol": "dom",
+      "accion": "modificación de proyecto",
+      "estado": "pendiente",
+      "fecha": null
+     }
+    ],
+    "firma_ia": false,
+    "aviso_responsabilidad": "Esta evaluación es una ayuda de análisis. No reemplaza al arquitecto, calculista ni revisores, que responden por lo que suscriben (LGUC art. 18, modificado por Ley 21.718). La IA no firma ni presenta antecedentes ante la DOM."
+   }
+  },
+  {
+   "version": "neteo-viabilidad/0.1",
+   "compatible_con": "neteo-restricciones/0.2",
+   "id_evaluacion": "EV-EJ01-TV-01",
+   "fecha": "2026-12-05",
+   "proyecto_ref": {
+    "id": "EJ-01",
+    "etapa": "permiso_aprobado",
+    "escena_ref": null,
+    "regimen_normativo": {
+     "comuna": "Santiago",
+     "fecha_permiso": "2025-06-30",
+     "obra_iniciada": false,
+     "reglamentacion_termica_del_permiso": "RT 2007 (permiso anterior al 28-11-2025)",
+     "nota": "SUPUESTO: fecha del permiso inventada para el ejemplo"
+    }
+   },
+   "cambio": {
+    "id": "TV-01",
+    "nombre": "Techo verde extensivo en la azotea",
+    "intervencion_id": "techo_extensivo_sedum_nativas",
+    "categoria": "techo",
+    "ranura_0_2": "techos",
+    "ranura_extension_0_3": null,
+    "descripcion": "Sustrato mineral de 6 cm con suculentas y nativas sobre 450 m2 de la azotea (70 % de 640 m2), sin acceso, con riego de rescate. Con 10 cm (200 kg/m2) o 15 cm (250) no cabe en una cubierta de mantención (Z14).",
+    "parametros": {
+     "area_m2": 450,
+     "sustrato_cm": 6,
+     "carga_saturada_kgf_m2": 120,
+     "carga_10cm_kgf_m2": 200
+    },
+    "elementos_afectados": [
+     {
+      "id_grafo": "slab:azotea",
+      "tipo": "losa_techo",
+      "ifc_clase": "IfcSlab",
+      "ifc_guid": null,
+      "rol_estructural": "diafragma",
+      "intencion": "flexible"
+     },
+     {
+      "id_grafo": "rf:pretil",
+      "tipo": "pretil",
+      "ifc_clase": "IfcRailing",
+      "ifc_guid": null,
+      "rol_estructural": "no_estructural",
+      "intencion": "desconocida"
+     }
+    ],
+    "restricciones_0_2": [
+     {
+      "metrica": "costo.capex_uf",
+      "op": "<=",
+      "relativo_a": "base",
+      "factor": 1.0
+     },
+     {
+      "metrica": "agua.riego_verano_m3",
+      "op": "<=",
+      "valor": 800
+     },
+     {
+      "regla": "normativa"
+     },
+     {
+      "regla": "solo_nativas"
+     }
+    ],
+    "restricciones_evaluadas": [
+     {
+      "restriccion": {
+       "metrica": "costo.capex_uf",
+       "op": "<=",
+       "relativo_a": "base",
+       "factor": 1.0
+      },
+      "estado": "no_cumple",
+      "valor_base": 0,
+      "valor_propuesta": 1340.6,
+      "nota": "costo estimado por conversión de USD; cumple solo si lo financia otro ahorro"
+     },
+     {
+      "restriccion": {
+       "metrica": "agua.riego_verano_m3",
+       "op": "<=",
+       "valor": 800
+      },
+      "estado": "cumple",
+      "valor_base": 0,
+      "valor_propuesta": 45.0,
+      "nota": "riego de rescate estimado por el repo (0,05-0,15 m3/m2/año)"
+     }
+    ]
+   },
+   "dimensiones": {
+    "arquitectonica": {
+     "nivel": "condicionado_revision",
+     "estado_datos": "parcial",
+     "metodo": "juicio_profesional_pendiente",
+     "confianza": "media",
+     "resumen": "Cambia el acabado de la azotea y lo que se ve desde pisos altos y edificios vecinos. Hay que revisar pretiles, acceso de mantención, altura final respecto del máximo del PRC (el sustrato suma 8-12 cm) y sombras sobre equipos.",
+     "reglas": [],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "arquitecto_proyectista",
+       "accion": "aprobar",
+       "obligatorio_por": null,
+       "motivo": "Composición de la quinta fachada, pretiles y acceso de mantención"
+      }
+     ],
+     "evidencia_ids": [
+      "E-UCENTRAL-TV",
+      "E-NCH3626"
+     ],
+     "supuestos": [],
+     "datos_faltantes": [
+      "Plano de azotea: equipos, claraboyas, pretiles, altura de coronamiento vs máxima del PRC"
+     ],
+     "preguntas_al_arquitecto": [
+      "¿La azotea se ve desde otros edificios o es parte del partido?",
+      "¿Qué margen hay entre la altura final y la máxima permitida?"
+     ]
+    },
+    "estructural": {
+     "nivel": "condicionado_revision",
+     "estado_datos": "parcial",
+     "metodo": "juicio_profesional_pendiente",
+     "confianza": "media",
+     "resumen": "Tamizaje con la regla R-A de Z14 (REGLA-02): 1,2·W ≤ 1,6·L. Si la azotea se diseñó solo para mantención (L = 100 kg/m2), W máximo ≈ 133 kg/m2: cabe el sustrato de 6 cm (120) y no el de 10 cm (200) ni el de 15 (250) (manual UCentral, Z14). El peso agregado es ~1.08-1.44 % del peso sísmico (REGLA-03), lejos del 10 % que en la SEC exige memoria para FV. La IA no certifica: lo firma el calculista con la carga de diseño real.",
+     "reglas": [
+      {
+       "regla_id": "EST-TECHO-RESERVA-REGLA02",
+       "tipo": "determinista",
+       "entrada": {
+        "W_kgf_m2": 120,
+        "L_diseno_kgf_m2": "supuesto 100"
+       },
+       "umbral": 133,
+       "valor": 120,
+       "resultado": "cumple",
+       "nota": "Condicionado a que L de diseño sea realmente 100 kgf/m2; con 10 cm (200) daría no_cumple",
+       "fuente": {
+        "norma": "Z14 REGLA-02 sobre NCh1537 y NCh3171",
+        "articulo": "1,2·W <= 1,6·L",
+        "url": null,
+        "vigencia": "regla de producto",
+        "fecha_consulta": "2026-12-05",
+        "clase": "C"
+       }
+      },
+      {
+       "regla_id": "EST-TECHO-PESO-SISMICO-REGLA03",
+       "tipo": "determinista",
+       "entrada": {
+        "area_verde_m2": 450,
+        "huella_m2": 640,
+        "pisos": 8
+       },
+       "umbral": "< 10 % (referencia SEC para FV)",
+       "valor": [
+        1.08,
+        1.44
+       ],
+       "resultado": "cumple",
+       "nota": "Informativo",
+       "fuente": {
+        "norma": "Z14 REGLA-03",
+        "articulo": "ΔW / (N·(D+0,25L))",
+        "url": null,
+        "vigencia": "regla de producto",
+        "fecha_consulta": "2026-12-05",
+        "clase": "C"
+       }
+      },
+      {
+       "regla_id": "EST-TECHO-CALCULISTA",
+       "tipo": "juicio_profesional",
+       "entrada": {
+        "carga_de_diseno_techo": "desconocida"
+       },
+       "umbral": "visto bueno del calculista",
+       "valor": null,
+       "resultado": "requiere_juicio_profesional",
+       "nota": "La IA solo hace tamizaje"
+      }
+     ],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "calculista",
+       "accion": "firmar",
+       "obligatorio_por": "LGUC art. 18 (Ley 21.718)",
+       "motivo": "Verifica la losa de azotea y la masa sísmica"
+      },
+      {
+       "rol": "revisor_calculo",
+       "accion": "informar",
+       "obligatorio_por": "OGUC 5.1.17 n.11",
+       "motivo": "Si cambia el proyecto de cálculo"
+      }
+     ],
+     "evidencia_ids": [
+      "E-ZINCO-PESO",
+      "E-LEY21718",
+      "E-Z14",
+      "E-UCENTRAL-TV"
+     ],
+     "supuestos": [],
+     "datos_faltantes": [
+      "Sobrecarga de diseño de la azotea",
+      "Estado de la impermeabilización prevista"
+     ],
+     "preguntas_al_arquitecto": [
+      "¿Para qué carga calculó la azotea y cuánta holgura dejó?"
+     ]
+    },
+    "normativa": {
+     "nivel": "requiere_tramite",
+     "estado_datos": "parcial",
+     "metodo": "determinista",
+     "confianza": "media",
+     "resumen": "Cambia planos de techumbre y especificaciones firmadas por el arquitecto: es modificación de proyecto (OGUC 5.1.17), que puede ir en el mismo ingreso que los otros cambios. NCh3626:2020 es la norma técnica de referencia, pero no la impone el permiso.",
+     "reglas": [
+      {
+       "regla_id": "OGUC-5.1.17-APLICA",
+       "tipo": "determinista",
+       "entrada": {
+        "cambia_plano_techumbre": true,
+        "cambia_ET": true
+       },
+       "umbral": "cambio de plano o ET aprobados",
+       "valor": true,
+       "resultado": "cumple",
+       "nota": "Aplica; la DOM podría tratarlo como variación menor solo hacia la recepción (5.2.8), a confirmar",
+       "fuente": {
+        "norma": "OGUC",
+        "articulo": "5.1.17",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+        "vigencia": "vigente",
+        "fecha_consulta": "2026-12-05",
+        "clase": "B"
+       }
+      },
+      {
+       "regla_id": "ALTURA-MAX-PRC",
+       "tipo": "determinista",
+       "entrada": {
+        "altura_final_m": "desconocida",
+        "altura_max_PRC_m": "desconocida"
+       },
+       "umbral": "altura final <= máxima",
+       "valor": null,
+       "resultado": "indeterminado",
+       "nota": "Dato faltante; podría bloquear si el edificio está en el máximo"
+      }
+     ],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "dom",
+       "accion": "aprobar",
+       "obligatorio_por": "OGUC 5.1.17",
+       "motivo": "Modificación de proyecto"
+      },
+      {
+       "rol": "arquitecto_proyectista",
+       "accion": "firmar",
+       "obligatorio_por": "OGUC 5.1.17 n.1, n.4, n.5",
+       "motivo": "Lista de modificaciones por plano"
+      }
+     ],
+     "evidencia_ids": [
+      "E-OGUC-5.1.17",
+      "E-NCH3626",
+      "E-Z15-AZOTEA"
+     ],
+     "supuestos": [
+      "La OGUC 2.6.3 admite vegetación en la azotea del último piso (Z15), pero no regula techos verdes; el trámite depende de si toca estructura",
+      "No hay copropietarios aún (preventa): no se requiere asamblea; después de la recepción sí (Ley 21.442)"
+     ],
+     "datos_faltantes": [
+      "Altura de coronamiento vs máxima del PRC"
+     ],
+     "preguntas_al_arquitecto": []
+    },
+    "economica": {
+     "nivel": "condicionado_revision",
+     "estado_datos": "parcial",
+     "metodo": "estimacion_literatura",
+     "confianza": "baja",
+     "resumen": "El repo estima 2,4-4,9 UF/m2 por conversión de USD (sin precio chileno). Sobre 450 m2 y restando un acabado convencional evitado, cuesta ~1.341 UF. No cierra Zero Extra Budget por sí solo.",
+     "reglas": [],
+     "metricas": [
+      {
+       "id": "capex.delta_uf",
+       "nombre": "Sobrecosto de techo verde",
+       "unidad": "UF",
+       "delta": {
+        "central": 1340.6,
+        "p10": 1016.2,
+        "p90": 1662.3
+       },
+       "tipo_dato": "estimado",
+       "confianza": "baja",
+       "categoria": "capex",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-REPO-COSTOS-TV"
+       ],
+       "nota": "450 m2 x (2,41-4,94 UF/m2 menos crédito de 0,4-1,0 UF/m2 de acabado evitado, supuesto). Mantención no incluida."
+      }
+     ],
+     "aprobadores": [
+      {
+       "rol": "mandante",
+       "accion": "aprobar",
+       "obligatorio_por": null,
+       "motivo": "Financiamiento"
+      },
+      {
+       "rol": "constructor_ito",
+       "accion": "cotizar",
+       "obligatorio_por": null,
+       "motivo": "Cotizar sistema completo (membrana antiraíz, drenaje, sustrato, plantas, riego)"
+      }
+     ],
+     "evidencia_ids": [
+      "E-REPO-COSTOS-TV"
+     ],
+     "supuestos": [],
+     "datos_faltantes": [
+      "Cotización chilena (ZinCo u otros)",
+      "Partida actual de acabado de azotea"
+     ],
+     "preguntas_al_arquitecto": []
+    },
+    "ambiental": {
+     "nivel": "automatico",
+     "estado_datos": "parcial",
+     "metodo": "modelo_calibrado",
+     "confianza": "baja",
+     "resumen": "No reduce carbono: agrega ~12 tCO2e de materiales y ahorra solo ~5 tCO2e en 30 años en el último piso (neto +8). Sí retiene ~56 m3/año de lluvia (45 % de 286 mm), baja la temperatura de superficie y suma factor de biotopo; gasta ~45 m3/año de riego de rescate en verano.",
+     "reglas": [],
+     "metricas": [
+      {
+       "id": "carbono.neto_30a",
+       "nombre": "Carbono neto a 30 años",
+       "unidad": "tCO2e",
+       "delta": {
+        "central": 7.8,
+        "p10": 2.9,
+        "p90": 12.8
+       },
+       "tipo_dato": "estimado",
+       "confianza": "baja",
+       "categoria": "ambiental",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-REPO-RETENCION",
+        "E-COEF-FE"
+       ],
+       "nota": "Incorporado 25 kgCO2e/m2 (supuesto del repo) menos 5 % del consumo del último piso x factor de red decreciente",
+       "horizonte_anios": 30
+      },
+      {
+       "id": "agua.retencion_lluvia",
+       "nombre": "Lluvia retenida",
+       "unidad": "m3/año",
+       "delta": {
+        "central": 56.4,
+        "p10": 43.1,
+        "p90": 68.1
+       },
+       "tipo_dato": "estimado",
+       "confianza": "media",
+       "categoria": "ambiental",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-REPO-RETENCION"
+       ],
+       "nota": "286,3 mm/año (DMC 1991-2020) x 450 m2 x 25-60 %; invierno"
+      },
+      {
+       "id": "agua.riego_verano",
+       "nombre": "Riego de rescate",
+       "unidad": "m3/año",
+       "delta": {
+        "central": 45.0,
+        "p10": 32.6,
+        "p90": 57.5
+       },
+       "tipo_dato": "estimado",
+       "confianza": "baja",
+       "categoria": "ambiental",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-REPO-COSTOS-TV"
+       ],
+       "nota": "0,05-0,15 m3/m2/año, estimado del repo; es verano, no se netea con la retención"
+      }
+     ],
+     "aprobadores": [],
+     "evidencia_ids": [
+      "E-REPO-RETENCION",
+      "E-COEF-FE",
+      "E-UCENTRAL-TV"
+     ],
+     "supuestos": [
+      "Consumo del último piso 20-80 kWh/m2/año (supuesto)"
+     ],
+     "datos_faltantes": [],
+     "preguntas_al_arquitecto": []
+    }
+   },
+   "veredicto": {
+    "decision": "proponer_con_condiciones",
+    "nivel_global": "requiere_tramite",
+    "razon_principal": "Viable técnicamente con revisión del calculista y modificación de proyecto, pero no reduce carbono y no cabe en Zero Extra Budget sin otra fuente de ahorro.",
+    "condiciones": [
+     {
+      "id": "T1",
+      "texto": "El calculista confirma la carga saturada (≈120 kgf/m2 con 6 cm; no más de 133 si la azotea es de mantención) en la losa de azotea",
+      "responsable": "calculista",
+      "bloqueante": true
+     },
+     {
+      "id": "T2",
+      "texto": "Hay una fuente de ahorro de CAPEX que financie ~1.300 UF (p.ej. SUB-01 reformulado)",
+      "responsable": "mandante",
+      "bloqueante": true
+     },
+     {
+      "id": "T3",
+      "texto": "Altura final ≤ máxima del PRC y pretiles adecuados",
+      "responsable": "arquitecto_proyectista",
+      "bloqueante": true
+     },
+     {
+      "id": "T4",
+      "texto": "Contrato de mantención y riego de rescate",
+      "responsable": "mandante",
+      "bloqueante": false
+     }
+    ],
+    "alternativa_sugerida": null,
+    "reevaluar_si": [
+     "aparece una cotización chilena inferior a 2 UF/m2"
+    ],
+    "prioridad": 4
+   },
+   "presupuesto": {
+    "delta_capex_uf": {
+     "central": 1340.6,
+     "p10": 1016.2,
+     "p90": 1662.3
+    },
+    "rango_absoluto_uf": [
+     635,
+     2044
+    ],
+    "estado": "no_cumple_sin_financiamiento",
+    "financiado_por": [],
+    "beneficios_aparte": [
+     "Retención de lluvia y reducción de temperatura de la azotea: beneficio ambiental, no ahorro de CAPEX",
+     "Ahorro de energía del último piso: del orden de 0,1 tCO2e/año; no se usa para pagar el cambio"
+    ]
+   },
+   "interacciones": [
+    {
+     "con": "SUB-01",
+     "efecto": "Sería financiado por el ahorro de SUB-01 reformulado"
+    },
+    {
+     "con": "CAM-01",
+     "efecto": "Ninguno directo; compiten por el mismo presupuesto"
+    }
+   ],
+   "presentacion": {
+    "que_cambia": "La azotea pasa de acabado convencional a un techo verde extensivo de 450 m2, sin uso y con poco riego.",
+    "por_que_es_viable": "Con 6 cm de sustrato pesa ≈120 kg/m2 saturada (cabe en los 133 kg/m2 de reserva de una cubierta de mantención; 10 cm no cabe) y hay norma técnica chilena (NCh3626). Requiere que el calculista confirme la losa y una modificación de proyecto.",
+    "quien_debe_aprobar": "Calculista (firma), arquitecto (firma), DOM (modificación) y mandante (presupuesto).",
+    "cuanto_ahorra_o_cuesta": "Cuesta unas 1.341 UF (rango 635-2.044, estimado por conversión de USD, sin cotización chilena).",
+    "que_reduce": "No reduce carbono neto a 30 años (+8 tCO2e). Retiene ~56 m3/año de lluvia y enfría la azotea.",
+    "supuestos_clave": "Área 450 m2, 0,4-1,0 UF/m2 de acabado evitado, retención 25-60 %, altura final dentro del máximo.",
+    "riesgos_residuales": "Costo sin cotización chilena; filtración si falla la membrana; riego en verano.",
+    "siguiente_paso": "Pedir cotización de sistema completo y la carga de diseño de la azotea al calculista."
+   },
+   "trazabilidad": {
+    "evaluador": {
+     "nombre": "neteo-viabilidad (diseño Z16, no implementado)",
+     "version": "0.1",
+     "reglas_version": "ejemplo-2026-12-05"
+    },
+    "entrada_hash": null,
+    "llm": {
+     "usado": true,
+     "roles": [
+      "explicacion",
+      "dialogo"
+     ],
+     "modelo": null,
+     "validaciones": [
+      "toda cifra del texto existe en el JSON de la evaluación",
+      "toda cita normativa resuelve a un id de la base de reglas y a una URL",
+      "si falla, se muestra la plantilla sin texto libre"
+     ]
+    },
+    "decisiones_humanas": [
+     {
+      "rol": "calculista",
+      "accion": "verificar losa",
+      "estado": "pendiente",
+      "fecha": null
+     },
+     {
+      "rol": "dom",
+      "accion": "modificación de proyecto",
+      "estado": "pendiente",
+      "fecha": null
+     }
+    ],
+    "firma_ia": false,
+    "aviso_responsabilidad": "Esta evaluación es una ayuda de análisis. No reemplaza al arquitecto, calculista ni revisores, que responden por lo que suscriben (LGUC art. 18, modificado por Ley 21.718). La IA no firma ni presenta antecedentes ante la DOM."
+   }
+  },
+  {
+   "version": "neteo-viabilidad/0.1",
+   "compatible_con": "neteo-restricciones/0.2",
+   "id_evaluacion": "EV-EJ01-FAC-01",
+   "fecha": "2026-12-05",
+   "proyecto_ref": {
+    "id": "EJ-01",
+    "etapa": "permiso_aprobado",
+    "escena_ref": null,
+    "regimen_normativo": {
+     "comuna": "Santiago",
+     "fecha_permiso": "2025-06-30",
+     "obra_iniciada": false,
+     "reglamentacion_termica_del_permiso": "RT 2007 (permiso anterior al 28-11-2025)",
+     "nota": "SUPUESTO: fecha del permiso inventada para el ejemplo"
+    }
+   },
+   "cambio": {
+    "id": "FAC-01",
+    "nombre": "Fachada poniente con trepadoras sobre cables",
+    "intervencion_id": "fachada_trepadora_cables",
+    "categoria": "fachada",
+    "ranura_0_2": "fachadas",
+    "ranura_extension_0_3": null,
+    "descripcion": "Cables de acero inoxidable a 15 cm del muro y jardinera al pie en la fachada poniente que da a un distanciamiento interior del predio; cobertura 55 % hasta 15 m (264 m2).",
+    "parametros": {
+     "area_cubierta_m2": 264,
+     "altura_m": 15,
+     "orientacion": "O-P",
+     "especies_repo": [
+      "soldadito",
+      "clavel_del_campo",
+      "voqui",
+      "hardenbergia",
+      "parthenocissus"
+     ]
+    },
+    "elementos_afectados": [
+     {
+      "id_grafo": "grp:fachada_poniente",
+      "tipo": "fachada",
+      "ifc_clase": "IfcWall",
+      "ifc_guid": null,
+      "rol_estructural": "portante",
+      "intencion": "fija"
+     },
+     {
+      "id_grafo": "grp:ventanas_poniente",
+      "tipo": "conjunto",
+      "ifc_clase": "IfcWindow",
+      "ifc_guid": null,
+      "rol_estructural": "no_estructural",
+      "intencion": "flexible"
+     }
+    ],
+    "restricciones_0_2": [
+     {
+      "metrica": "costo.capex_uf",
+      "op": "<=",
+      "relativo_a": "base",
+      "factor": 1.0
+     },
+     {
+      "metrica": "agua.riego_verano_m3",
+      "op": "<=",
+      "valor": 800
+     },
+     {
+      "regla": "solo_nativas"
+     },
+     {
+      "regla": "normativa"
+     }
+    ],
+    "restricciones_evaluadas": [
+     {
+      "restriccion": {
+       "metrica": "costo.capex_uf",
+       "op": "<=",
+       "relativo_a": "base",
+       "factor": 1.0
+      },
+      "estado": "no_cumple",
+      "valor_base": 0,
+      "valor_propuesta": 526.7,
+      "nota": "más mantención ~35 UF/año"
+     },
+     {
+      "restriccion": {
+       "regla": "solo_nativas"
+      },
+      "estado": "no_cumple",
+      "nota": "las nativas del repo (soldadito) están inactivas en verano y miden 2-3 m; la que cubre 15 m (parra virgen) es exótica"
+     }
+    ]
+   },
+   "dimensiones": {
+    "arquitectonica": {
+     "nivel": "condicionado_revision",
+     "estado_datos": "parcial",
+     "metodo": "juicio_profesional_pendiente",
+     "confianza": "media",
+     "resumen": "Cambia la expresión de la fachada poniente: bandas verdes alternadas con muro visible, cambio estacional, cables y jardinera al pie. Puede sombrear ventanas del poniente y exige acceso de mantención.",
+     "reglas": [],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "arquitecto_proyectista",
+       "accion": "aprobar",
+       "obligatorio_por": null,
+       "motivo": "Expresión de fachada, relación con ventanas y acceso de mantención"
+      },
+      {
+       "rol": "paisajista",
+       "accion": "revisar",
+       "obligatorio_por": null,
+       "motivo": "Especies, cobertura real y mantención"
+      }
+     ],
+     "evidencia_ids": [
+      "E-TROPAEOLUM"
+     ],
+     "supuestos": [],
+     "datos_faltantes": [
+      "Plano de elevación poniente",
+      "Planta de distanciamiento (espacio disponible para jardinera)"
+     ],
+     "preguntas_al_arquitecto": [
+      "¿La fachada poniente es parte del partido o es secundaria?",
+      "¿Hay espacio en el suelo (≥ 0,6 m) para jardinera sin afectar circulación ni accesibilidad?"
+     ]
+    },
+    "estructural": {
+     "nivel": "condicionado_revision",
+     "estado_datos": "parcial",
+     "metodo": "juicio_profesional_pendiente",
+     "confianza": "media",
+     "resumen": "La carga es pequeña pero el anclaje de cables perfora muros portantes de 20 cm: hay que evitar la armadura y verificar viento y peso de la planta madura. El calculista debe visar el detalle de anclaje.",
+     "reglas": [
+      {
+       "regla_id": "EST-ANCLAJES-MURO",
+       "tipo": "juicio_profesional",
+       "entrada": {
+        "muro": "portante",
+        "perforaciones": "si"
+       },
+       "umbral": "detalle visado por calculista",
+       "valor": null,
+       "resultado": "requiere_juicio_profesional",
+       "nota": "La IA no verifica anclajes"
+      }
+     ],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "calculista",
+       "accion": "firmar",
+       "obligatorio_por": "LGUC art. 18 (Ley 21.718)",
+       "motivo": "Detalle de anclaje en muro portante o en losas"
+      }
+     ],
+     "evidencia_ids": [
+      "E-LEY21718"
+     ],
+     "supuestos": [],
+     "datos_faltantes": [
+      "Posición de armaduras en muros de borde"
+     ],
+     "preguntas_al_arquitecto": []
+    },
+    "normativa": {
+     "nivel": "requiere_tramite",
+     "estado_datos": "parcial",
+     "metodo": "determinista",
+     "confianza": "baja",
+     "resumen": "Cambia elevaciones y especificaciones: modificación 5.1.17 mientras haya permiso vigente sin recepción (Z15 D4; después de la recepción sería EE-07, obra no estructural). Z13 (N2) pide verificar anclaje en la capa aislante, altura ≤ 15 m y que no cubra vanos. Si ningún elemento sale del predio no hay permiso de espacio público. No encontré en la OGUC vigente una norma específica sobre fachadas vegetales y fuego: se evalúa con el criterio general de evitar propagación (OGUC 4.3.1) y con la evidencia de ensayos (Engel y Kahler 2026), que exige guías no combustibles, distancia a combustibles y mantención. El Estudio de Seguridad no se evaluó.",
+     "reglas": [
+      {
+       "regla_id": "OGUC-5.1.17-APLICA",
+       "tipo": "determinista",
+       "entrada": {
+        "cambia_elevaciones_ET": true
+       },
+       "umbral": "cambio de plano o ET aprobados",
+       "valor": true,
+       "resultado": "cumple",
+       "nota": "Aplica",
+       "fuente": {
+        "norma": "OGUC",
+        "articulo": "5.1.17",
+        "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/05/OGUC-Mayo-2026-D.S.-N5-D.O.-22-05-2026-rev-15.09.2026.pdf",
+        "vigencia": "vigente",
+        "fecha_consulta": "2026-12-05",
+        "clase": "B"
+       }
+      },
+      {
+       "regla_id": "INCENDIO-FACHADA-VEGETAL",
+       "tipo": "juicio_profesional",
+       "entrada": {
+        "guias": "acero inoxidable",
+        "distancia_a_ventanas_m": "desconocida",
+        "plan_de_mantencion": "no definido"
+       },
+       "umbral": "guías no combustibles, distancia a combustibles y mantención",
+       "valor": null,
+       "resultado": "requiere_juicio_profesional",
+       "nota": "No hay norma chilena específica encontrada: consultar a la DOM y al especialista en incendio",
+       "fuente": {
+        "norma": "Engel y Kahler 2026 (no es norma chilena)",
+        "articulo": "conclusiones",
+        "url": "https://link.springer.com/article/10.1007/s10694-025-01826-7",
+        "vigencia": "2026",
+        "fecha_consulta": "2026-12-05",
+        "clase": "C"
+       }
+      },
+      {
+       "regla_id": "REGLA-SOLO-NATIVAS",
+       "tipo": "determinista",
+       "entrada": {
+        "especie_que_cubre_15_m": "parra virgen (exótica)"
+       },
+       "umbral": "solo nativas = verdadero",
+       "valor": "exótica",
+       "resultado": "no_cumple",
+       "nota": "Conflicto entre la restricción 0.2 \"solo_nativas\" y la función de sombra en verano"
+      }
+     ],
+     "metricas": [],
+     "aprobadores": [
+      {
+       "rol": "dom",
+       "accion": "aprobar",
+       "obligatorio_por": "OGUC 5.1.17",
+       "motivo": "Modificación de proyecto"
+      },
+      {
+       "rol": "revisor_independiente",
+       "accion": "informar",
+       "obligatorio_por": null,
+       "motivo": "Si el proyecto lo contrató"
+      }
+     ],
+     "evidencia_ids": [
+      "E-OGUC-5.1.17",
+      "E-ENGEL-2026",
+      "E-TROPAEOLUM",
+      "E-Z15",
+      "E-Z13",
+      "E-Z14"
+     ],
+     "supuestos": [
+      "La fachada poniente da a un distanciamiento propio, no a espacio público"
+     ],
+     "datos_faltantes": [
+      "Distancia entre cables y ventanas",
+      "Norma o criterio de incendio de la DOM para fachadas vegetales"
+     ],
+     "preguntas_al_arquitecto": []
+    },
+    "economica": {
+     "nivel": "condicionado_revision",
+     "estado_datos": "parcial",
+     "metodo": "estimacion_literatura",
+     "confianza": "baja",
+     "resumen": "El repo estima 1,1-2,9 UF/m2 cubierto (45-120 mil CLP) sin cotización: unas 527 UF para 264 m2, más ~35 UF/año de poda y guiado. No cierra Zero Extra Budget.",
+     "reglas": [],
+     "metricas": [
+      {
+       "id": "capex.delta_uf",
+       "nombre": "Sobrecosto de fachada con trepadoras",
+       "unidad": "UF",
+       "delta": {
+        "central": 526.7,
+        "p10": 396.6,
+        "p90": 658.8
+       },
+       "tipo_dato": "estimado",
+       "confianza": "baja",
+       "categoria": "capex",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-SUPUESTO-EDIFICIO"
+       ],
+       "nota": "264 m2 x 1,085-2,893 UF/m2 (repo, estimado). Sin cotización."
+      },
+      {
+       "id": "mantencion.uf_anio",
+       "nombre": "Mantención",
+       "unidad": "UF/año",
+       "delta": {
+        "central": 35.1,
+        "p10": 26.2,
+        "p90": 43.9
+       },
+       "tipo_dato": "estimado",
+       "confianza": "baja",
+       "categoria": "beneficio_operacional_aparte",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [],
+       "nota": "3.000-8.000 CLP/m2/año (repo)"
+      }
+     ],
+     "aprobadores": [
+      {
+       "rol": "mandante",
+       "accion": "aprobar",
+       "obligatorio_por": null,
+       "motivo": "Costo y mantención"
+      },
+      {
+       "rol": "paisajista",
+       "accion": "cotizar",
+       "obligatorio_por": null,
+       "motivo": ""
+      }
+     ],
+     "evidencia_ids": [
+      "E-SUPUESTO-EDIFICIO"
+     ],
+     "supuestos": [],
+     "datos_faltantes": [
+      "Cotización"
+     ],
+     "preguntas_al_arquitecto": []
+    },
+    "ambiental": {
+     "nivel": "condicionado_revision",
+     "estado_datos": "parcial",
+     "metodo": "estimacion_literatura",
+     "confianza": "baja",
+     "resumen": "Los ensayos muestran paredes hasta 15,5 °C más frías en superficie, pero sin efecto detectable en la calle (Berlín) y con riego de hasta 2,5 L/m2/día. Eso daría ~79 m3/año en 264 m2, contra ~16 que supone el repo: el repo subestima el agua si se quiere el efecto. En Santiago, las nativas del repo no sombrean en verano (soldadito está inactivo) y la que cubre 15 m es exótica.",
+     "reglas": [],
+     "metricas": [
+      {
+       "id": "agua.riego_verano",
+       "nombre": "Riego para sostener el efecto de enfriamiento",
+       "unidad": "m3/año",
+       "delta": {
+        "central": 79.0,
+        "p10": 57.2,
+        "p90": 101.3
+       },
+       "tipo_dato": "literatura",
+       "confianza": "baja",
+       "categoria": "ambiental",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-BERLIN-FACHADA"
+       ],
+       "nota": "0,15-0,45 m3/m2/año derivado de 2,5 L/m2/día x 60-180 días (cota alta de la medición de Berlín); el repo supone 0-0,12"
+      },
+      {
+       "id": "calor.dT_superficie_muro",
+       "nombre": "Reducción de temperatura de superficie del muro",
+       "unidad": "°C",
+       "delta": {
+        "central": -8,
+        "p10": -15.5,
+        "p90": -3.5
+       },
+       "tipo_dato": "literatura",
+       "confianza": "baja",
+       "categoria": "ambiental",
+       "base": null,
+       "propuesta": null,
+       "evidencia_ids": [
+        "E-BERLIN-FACHADA",
+        "E-VGS-REVIEW"
+       ],
+       "nota": "Máximo medido 15,5 °C; revisión: 3,5 °C promedio; no es temperatura del aire ni de la calle"
+      }
+     ],
+     "aprobadores": [],
+     "evidencia_ids": [
+      "E-BERLIN-FACHADA",
+      "E-VGS-REVIEW",
+      "E-TROPAEOLUM",
+      "E-Z04"
+     ],
+     "supuestos": [
+      "Las cifras térmicas de Berlín y de revisiones vienen de otros climas; la única medición local citada por Z04 (PUC, 4 fachadas de Santiago) da hasta 8 °C menos, coherente con el rango usado; Z04 recomienda exóticas no invasoras y piloto de nativas, lo que choca con solo_nativas"
+     ],
+     "datos_faltantes": [
+      "Especie perenne nativa que cubra ≥ 10 m en Santiago (Z04)"
+     ],
+     "preguntas_al_arquitecto": []
+    }
+   },
+   "veredicto": {
+    "decision": "descartar",
+    "nivel_global": "requiere_tramite",
+    "razon_principal": "Cuesta (≈527 UF + 35 UF/año), usa agua en un clima con déficit de verano, su beneficio térmico está medido solo en otros climas y las nativas disponibles no cumplen la función; no cabe en Zero Extra Budget sin otra fuente de ahorro.",
+    "condiciones": [],
+    "alternativa_sugerida": "Brise-soleil o ventanas con control solar en el poniente (la reducción de carga de enfriamiento sin riego) o trepadora solo en el subterráneo/patio, a evaluar con Z04 y Z06.",
+    "reevaluar_si": [
+     "hay holgura de presupuesto liberada por SUB-01 reformulado",
+     "un paisajista confirma una especie perenne nativa que cubra ≥ 10 m",
+     "la DOM confirma el criterio de incendio"
+    ],
+    "prioridad": 5
+   },
+   "presupuesto": {
+    "delta_capex_uf": {
+     "central": 526.7,
+     "p10": 396.6,
+     "p90": 658.8
+    },
+    "rango_absoluto_uf": [
+     287,
+     764
+    ],
+    "estado": "no_cumple_sin_financiamiento",
+    "financiado_por": [],
+    "beneficios_aparte": [
+     "Biodiversidad y confort visual: no cuantificados",
+     "Mantención ≈ 35 UF/año es costo operacional, aparte"
+    ]
+   },
+   "interacciones": [
+    {
+     "con": "VEN-01",
+     "efecto": "Comparten fachada poniente; el control solar de la ventana nueva ya reduce parte del beneficio"
+    }
+   ],
+   "presentacion": {
+    "que_cambia": "Una trama de cables con enredaderas cubriría 264 m2 de la fachada poniente.",
+    "por_que_es_viable": "Técnicamente se puede (cables inox, anclaje en muro, jardinera al pie), pero hoy no es una buena propuesta para este proyecto.",
+    "quien_debe_aprobar": "Arquitecto, calculista (anclajes), DOM (modificación) y paisajista; sin norma de incendio específica, consultar a la DOM.",
+    "cuanto_ahorra_o_cuesta": "Cuesta ~527 UF (rango 287-764) más ~35 UF/año de mantención.",
+    "que_reduce": "No reduce carbono. Enfría la superficie del muro (hasta 15,5 °C medido en Berlín) pero no la calle; usa ~79 m3/año de agua si se riega para sostener el efecto.",
+    "supuestos_clave": "Fachada poniente a un distanciamiento propio; costo del repo sin cotización; datos térmicos de otros climas.",
+    "riesgos_residuales": "Fuego si la planta se seca; agua; especies nativas que no sombrean en verano.",
+    "siguiente_paso": "No avanzar ahora. Reevaluar cuando haya presupuesto liberado y una especie confirmada."
+   },
+   "trazabilidad": {
+    "evaluador": {
+     "nombre": "neteo-viabilidad (diseño Z16, no implementado)",
+     "version": "0.1",
+     "reglas_version": "ejemplo-2026-12-05"
+    },
+    "entrada_hash": null,
+    "llm": {
+     "usado": true,
+     "roles": [
+      "explicacion",
+      "dialogo"
+     ],
+     "modelo": null,
+     "validaciones": [
+      "toda cifra del texto existe en el JSON de la evaluación",
+      "toda cita normativa resuelve a un id de la base de reglas y a una URL",
+      "si falla, se muestra la plantilla sin texto libre",
+      "la comparación de agua (repo vs Berlín) se muestra como incertidumbre, no se resuelve con el LLM"
+     ]
+    },
+    "decisiones_humanas": [
+     {
+      "rol": "arquitecto_proyectista",
+      "accion": "confirmar descarte",
+      "estado": "pendiente",
+      "fecha": null
+     }
+    ],
+    "firma_ia": false,
+    "aviso_responsabilidad": "Esta evaluación es una ayuda de análisis. No reemplaza al arquitecto, calculista ni revisores, que responden por lo que suscriben (LGUC art. 18, modificado por Ley 21.718). La IA no firma ni presenta antecedentes ante la DOM."
+   }
+  }
+ ],
+ "paquete": {
+  "edificio_ejemplo": {
+   "id": "EJ-01",
+   "comuna": "Santiago",
+   "etapa": "permiso_aprobado",
+   "fecha_permiso": "2025-06-30",
+   "obra_iniciada": false,
+   "pisos_sobre_rasante": 8,
+   "deptos": 64,
+   "huella_m2": 640,
+   "sup_sobre_rasante_m2": 5120,
+   "sup_util_m2": 3600,
+   "subterraneos": 2,
+   "sup_subterraneo_m2": 1300,
+   "plazas": {
+    "SS1": 40,
+    "SS2": 32
+   },
+   "bodegas": {
+    "SS1": 20,
+    "SS2": 44
+   },
+   "salas_tecnicas_SS2_m2": 125,
+   "m2_por_plaza": 25,
+   "m3_hormigon_m2_sobre": 0.35,
+   "m3_hormigon_m2_sub": 0.5,
+   "area_ventanas_m2": 600,
+   "area_techo_verde_m2": 450,
+   "area_trepadoras_m2": 264,
+   "supuestos": "TODO el edificio es sintético (supuesto de Z16): 8 pisos de muros de hormigón armado, 64 departamentos de 0-100 m2, 2 subterráneos, comuna de Santiago, permiso aprobado el 30-06-2025 y obra sin iniciar."
+  },
+  "hormigon_linea_base_tCO2e": 989,
+  "escenarios": [
+   {
+    "id": "A",
+    "nombre": "Solo lo que hoy es proponible: CAM-01 + VEN-01",
+    "cambios": [
+     "CAM-01",
+     "VEN-01"
+    ],
+    "delta_capex_uf": {
+     "central": 675.4,
+     "p10": 294.6,
+     "p90": 1061.2
+    },
+    "prob_capex_le_0": 0.008,
+    "carbono_incorporado_tCO2e": -322.0,
+    "pct_del_hormigon_base": 33.0,
+    "lectura": "No cierra Zero Extra Budget por sí solo: faltan entre ~300 y ~1.060 UF de otra fuente (p10-p90)."
+   },
+   {
+    "id": "B",
+    "nombre": "A + TV-01 + FAC-01 sin ninguna fuente de ahorro",
+    "cambios": [
+     "CAM-01",
+     "VEN-01",
+     "TV-01",
+     "FAC-01"
+    ],
+    "delta_capex_uf": {
+     "central": 2542.9,
+     "p10": 2035.5,
+     "p90": 3050.6
+    },
+    "prob_capex_le_0": 0.0,
+    "carbono_incorporado_tCO2e": -314.0,
+    "lectura": "Inviable: +~2.500 UF sin financiamiento. FAC-01 ya fue descartado por otras razones."
+   },
+   {
+    "id": "C",
+    "nombre": "SUB-01 reformulado (SUB-01R) financia CAM-01 + VEN-01 + TV-01",
+    "cambios": [
+     "SUB-01R",
+     "CAM-01",
+     "VEN-01",
+     "TV-01"
+    ],
+    "delta_capex_uf": {
+     "central": -18053.9,
+     "p10": -21376.8,
+     "p90": -14079.9
+    },
+    "carbono_incorporado_tCO2e": -461.0,
+    "pct_del_hormigon_base": 47.0,
+    "lectura": "Solo existe si SUB-01R supera el mínimo de plazas, el reanálisis estructural y la decisión comercial. Muestra por qué reformular SUB-01 es la palanca del paquete. No incluye los costos de rediseño ni el ingreso de plazas perdido (~12.250 UF).",
+    "nota_calculo": "TV-01 + CAM-01 + VEN-01 menos el ahorro de SUB-01R (13.000-20.800 UF); simulación conjunta; FAC-01 excluido por descartado"
+   }
+  ],
+  "orden_recomendado": [
+   "CAM-01",
+   "VEN-01",
+   "SUB-01 (reformulado)",
+   "TV-01",
+   "FAC-01 (diferido)"
+  ],
+  "ingresos_a_dom": {
+   "modificacion_5_1_17_unica": [
+    "CAM-01",
+    "VEN-01",
+    "TV-01",
+    "SUB-01R (si procede)",
+    "FAC-01 (si se reactiva)"
+   ],
+   "plazo_dom_dias_habiles": 25,
+   "plazo_con_revisor_independiente_dias_habiles": 15,
+   "derechos_pct_presupuesto": 0.75,
+   "nota": "Con permiso vigente sin recepción todo cambio es modificación (Z15 D4, OC-01). Se agrupan en un solo ingreso: un juego de firmas y de revisión. Plazo y derechos según Z15 (LGUC 118 y 130; derechos prorrateados a la superficie cuya estructura se modifica). Si la DOM aceptara CAM-01 como decisión de obra quedaría fuera."
+  },
+  "interacciones": [
+   {
+    "entre": [
+     "CAM-01",
+     "SUB-01"
+    ],
+    "efecto": "El beneficio de CAM-01 baja de 296 a 234 tCO2e si se quita un subterráneo"
+   },
+   {
+    "entre": [
+     "VEN-01",
+     "FAC-01"
+    ],
+    "efecto": "Comparten fachada poniente; no sumar beneficios térmicos sin modelo conjunto"
+   },
+   {
+    "entre": [
+     "SUB-01",
+     "TV-01"
+    ],
+    "efecto": "SUB-01R es la única fuente de ahorro grande que podría financiar TV-01"
+   },
+   {
+    "entre": [
+     "CAM-01",
+     "TV-01"
+    ],
+    "efecto": "Ninguna técnica; compiten por el presupuesto"
+   }
+  ]
+ },
+ "no_verificado": [
+  "Todo el edificio EJ-01 es supuesto (tamaño, plazas, volúmenes, fecha de permiso, porcentajes de ventana).",
+  "Volúmenes de hormigón por m2 (0,35 y 0,50 m3/m2): supuestos; Z14 puede entregar valores medidos.",
+  "Sobrecosto del hormigón bajo carbono: sin cotización (rango del repo, estimado).",
+  "Costo del subterráneo: dos fuentes que difieren (DF 2015 y una opinión de 2026).",
+  "Costo chileno de techo verde y de trepadoras: conversión del repo, sin cotización.",
+  "HDD18 de 1.111 K·día por temperaturas medias mensuales (subestima; el rango 1.000-1.500 es un supuesto).",
+  "Uw de ventanas base y propuesta (3,6 y 1,8) y factor de realización 0,3-0,8: supuestos.",
+  "Interpretación de \"15 % adicional\" de visitas en el PRCS; D.S. 68 (D.O. 02-10-2026) sobre OGUC 2.4.1: leído solo en snippet.",
+  "No hay norma chilena específica de fachadas vegetales y fuego en la OGUC revisada; no se consultó a la DOM."
+ ]
+}

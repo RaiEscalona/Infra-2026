@@ -1,0 +1,38 @@
+Too noisy; let me see the API tutorial text only.
+
+Meanwhile, search nurseries.
+
+Terminé el catálogo y el informe. Dejé 123 especies (las 59 de `especies.json` más 64 nuevas), todas con fuente por atributo o marcadas `no verificado`.
+
+## Archivos
+- `reports/Z04-flora.md`: informe con las 12 secciones del briefing y notas para otros agentes.
+- `data/species_cl_verified.json`: 123 registros. Cada atributo lleva fuente, URL, tipo y confianza.
+- `data/species_cl_verified.csv`: 36 columnas, una fila por especie. Incluye `vs_especies_json` (confirma, corrige, refuta, sin contraste o nueva) con su detalle.
+- `data/species_cl_nursery_prices.csv`: 106 cotizaciones con URL y fecha.
+- `scratch/Z04/`: scripts y datos crudos.
+
+## Hallazgos clave
+1. **Precios de planta nativa.** En tiendas de tres viveros (Vivero del Maipo, Vivero Los Chungungos y Oriente Garden) más extractos de otros siete, obtuve 106 cotizaciones de 61 especies. Las 12 especies con ensayo de techo y precio tienen una mediana de **$3.000 CLP por planta** (rango $2.000–7.000). El mismo colliguay o quilo cuesta unas 4 veces más en retail (colliguay $15.990 vs $4.000; quilo $15.990 vs $3.600).
+2. **Riego de techo.** El Manual de la Universidad Central usa 7–14, 17–20 y 10–12 L/m²/semana en primavera, verano y otoño. Eso da **442–598 mm/año**, entre 1,8 y 4,8 veces los 125–250 mm del repo. El total anual lo calculé yo, con 13 semanas por estación.
+3. **Conservación.** La palma chilena está En Peligro (DS 16/2020), no Vulnerable como dice el repo. Al repo le faltaba la categoría de patagua, naranjillo, chañar, lingue y canelo, todas con categoría en la nómina RCE de octubre de 2026. El copihue no tiene categoría RCE, pero el D.S. 129/1971 protege la planta silvestre (dato de fuente secundaria, no leí el decreto).
+4. **Evidencia en techos.** La mejor evidencia es el ensayo de la Universidad Central en una azotea de Santiago: 18 de 27 especies recomendadas, 88,75 % de supervivencia media y 8 con 100 %. Usé sus tres asociaciones (Todo Terreno, Cordillera, Costa) como paletas.
+5. **Sustrato y peso.** El Manual pide 120, 200 y 250 kg/m² para 6, 10 y 15 cm de sustrato. Con 5 cm el sustrato llegó a 54 °C, contra 38 °C a 10 cm y 27 °C a 20 cm (PUC), así que propongo 10 cm como mínimo (supuesto mío).
+6. **Contraste con el repo (59 especies).** 41 confirma, 10 corrige, 1 refuta, 7 sin contraste. Lo que se refuta es la toxicidad del látex del colliguay: Fundación Philippi dice que no es tóxico y que la semilla sí lo es.
+7. **Alergias y polen.** El plátano oriental aporta el 61,8 % del polen de Santiago (PLOS One 2015), lo que respalda "evitar". El litre causa dermatitis de contacto por litreol, confirmado en la literatura.
+8. **Prueba GBIF.** De 30 especies consultadas, 26 tienen al menos 50 registros en un rectángulo que aproxima la RM. Las excepciones son *Encelia canescens* (0), *Lapageria rosea* (15), *Cissus striata* (19) y *Glandularia berteroi* (26).
+9. **Invasoras.** No hay nómina oficial bajo la Ley 21.600; el reglamento (DS 48/2025) seguía en trámite de firma al 10-dic-2025. Usé el catálogo MMA de 2017 y los puntajes de Fuentes et al. (2014), con zarzamora en 28, tojo en 21 y aromo en 19 (alto). Marqué 11 especies como "evitar".
+
+## No verificado
+- Requerimiento hídrico en mm/año por especie, captura de carbono y área foliar: no hay dato por especie.
+- La densidad de 6–9 plantas/m² usada para estimar el costo de plantas es supuesto mío. Está solo en las recomendaciones del informe.
+- Toxicidad: solo verificada en litre, palqui y colliguay. Alergia con dato de polen: solo en 5 árboles.
+- La Tabla 6 de Kaltsidi et al. (39 especies para fachada) es una imagen y no se extrajo. No hay mediciones en Chile de fachadas con trepadoras nativas por especie.
+- Los precios de siete viveros salen de extractos del buscador, sin abrir la ficha.
+- Los conteos GBIF mezclan plantas cultivadas con silvestres.
+
+## Fallas de herramientas
+- Croma MCP y Firecrawl no estaban disponibles; usé `web_search`, `webfetch`, `curl` y `python3`.
+- MDPI devolvió 403; leí el artículo vía `r.jina.ai`.
+- WUCOLS oficial devolvió 403 y la API de herbariodigital.cl también; solo confirmé *Quillaja* y *Jubaea* en listas municipales de California.
+- Vivero Los Chungungos devolvió 406 hasta que usé un User-Agent de navegador.
+- `webfetch` falló con la tesis de Talca en dspace.utalca.cl.

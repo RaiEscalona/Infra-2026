@@ -1,0 +1,40 @@
+Empiezo leyendo el briefing.
+
+Terminé el informe y los dos datasets. Ambos JSON validan con Python.
+
+## Archivos escritos
+- `reports/Z11-oportunidades.md`: informe de 364 líneas con las 12 secciones del briefing y las notas para otros agentes.
+- `data/competitors_carbon_tools.json`: 28 registros (herramientas, ecosistema chileno y evidencia), con precio, cobertura en Chile, limitaciones y si ofrecen «mismo presupuesto, menos carbono».
+- `data/feature_candidates_scored.json`: 15 funcionalidades con notas, Score y fuentes.
+- `scratch/Z11/`: PDF y texto extraídos, los scripts que generan los JSON y `notas_Z11.md`.
+
+## Hallazgos clave
+1. **No encontré ninguna herramienta que aplique «CAPEX ≤ presupuesto base» a todo el proyecto con precios chilenos.** Lo más cercano es Structural PANDA, solo para estructura y en el Reino Unido; declara hasta −70% de carbono y −20% de costo en un caso. «No encontré» no equivale a «no existe».
+2. **Corrijo el borrador SOTA:** el plan Power Pack AI de One Click LCA incluye diseño generativo y «Sustainable Planner» (isla de calor, verde y agua a escala de sitio). El hueco de NETEO es optimizar eso junto con el carbono incorporado bajo un tope de presupuesto.
+3. **Mayor riesgo de «ya existe»: Huella Construcción**, de la CChC, CDT, EBP e Instituto de la Construcción. Es una calculadora gratuita con piloto en 50 proyectos CES, con línea base nacional apuntada a 2027. Mide pero no optimiza, así que conviene posicionar NETEO como la capa de decisión sobre esa medición.
+4. **Evidencia de «mismo presupuesto, menos carbono»:** RMI/Skanska reporta −19% a −46% con menos de 1% de sobrecosto en 3 edificios de EE. UU. En Chile hay una sola tesis: −13,86% de GEI con +0,61% de costo del ítem. La contraevidencia chilena es un estudio UNAB que halló el CLT 10,2% más caro que el hormigón.
+5. **Los hipotecarios verdes premian la CEV (energía operacional), no el carbono incorporado.** Son 7 instituciones, y ninguna pide carbono incorporado. La taxonomía T-MAS (Hacienda, 2025) pide para vivienda nueva CEV B o mejor y EPD A1-A3 de 2 materiales estructurales y 2 de otros (o maquinaria de baja emisión). Un software puede verificar eso.
+6. **Plusvalía verde:** +3% a +7% (Transsa, Chile); ~4,2-4,3% en metaanálisis internacionales. Va en la columna de beneficios, nunca como pago del CAPEX.
+7. **Mercados de carbono:** el sistema chileno solo sirve a contribuyentes del impuesto verde y exige adicionalidad y metodologías aprobadas. Que no apliquen a un edificio es inferencia mía.
+8. **Materiales emergentes:** hormigón con adiciones y CarbonCure (Polpaico) ya están en el mercado. LC3 no tiene oferta comercial localizada, la tierra cruda no tiene norma para obra nueva, el cáñamo requiere autorización del SAG y el micelio es de investigación.
+9. **Economía circular:** los residuos de construcción y demolición superan 7 Mt/año solo por vivienda, con meta de valorizar 70% al 2035. Hay iniciativas en marcha (Red ECC, REM Circular, Pasaporte P+), todavía incipientes.
+10. **Mejores funcionalidades (Score):** motor de sustituciones presupuesto-neutro 8,05; prueba de neutralidad con probabilidad 7,85; itemizado→carbono con IA y revisión 7,60; libro de dos columnas 7,55; informe de elegibilidad T-MAS/CEV/CES Inmobiliario 7,50.
+
+## No verificado
+- **Precios de proveedores:** One Click LCA, cove, Preoptima, Structural PANDA, Tangible y Sefaira no publican monto, o no lo encontré. Los precios de Forma Site Design, Giraffe y Beam AI vienen de reseñas de terceros.
+- **Cifras de desempeño:** las de PANDA, Preoptima y EC3 son declaraciones de los proveedores.
+- **Datos que no pude confirmar:**
+  - cuántas EPD chilenas hay en EC3 y One Click LCA;
+  - si ÁBACO-Chile sigue vivo (su portal dice 2018);
+  - cuánto reduce CarbonCure por m³ y su sobrecosto;
+  - el descuento real de tasa de los bancos;
+  - que la CEV sea obligatoria desde octubre de 2025 (sale de un artículo de prensa; queda para Z08).
+- **Lectura del repo:** solo revisé `DISENO.md`, `_borrador_sota.md` y `09-competidores.md`.
+
+## Fallas de herramientas
+- El MCP de Croma no estaba configurado («Server croma not found»). Usé `web_search`, `webfetch`, `curl` y `pypdf`.
+- `webfetch` devuelve los PDF como binario; usé `curl` y `pypdf` para extraerlos.
+- Los PDF de Chile GBC y de la Res. 2.016 del Diario Oficial devolvieron HTML: el primero por una URL mal escrita, el segundo hasta que agregué User-Agent y Referer.
+- El MapServer de SEIA respondió HTTP 500 dos veces.
+- La página de descargas OCDS de ChileCompra carga con JavaScript, sin enlaces visibles.
+- No probé la API de Mercado Público ni la de EC3 porque exigen registro.

@@ -1,0 +1,46 @@
+Mientras descarga, busco costos de refuerzo y casos chilenos.
+
+Texto completo de la NCh1537:2009 disponible. Extraigo las tablas clave.
+
+Dejé el informe, el dataset (JSON y CSV) y los auxiliares. No modifiqué el repo `Infra-2026`.
+
+## Archivos
+- `reports/Z14-viabilidad-estructural.md`: informe con las 12 secciones del briefing y las notas para otros agentes.
+- `data/structural_constraints.json` y `.csv`: 65 registros que indican, por intervención o elemento, el efecto estructural, la norma, el umbral o regla, si el software lo puede chequear, cuándo exige ingeniero y la fuente. Validé el JSON con python. El chequeo es "sí" en 27 registros, "parcial" en 23 y "no" en 15.
+- `scratch/Z14/`: scripts de la prueba IFC y de los cálculos, resultados en JSON, los 3 IFC descargados y los PDF y textos de fuentes.
+
+## Hallazgos clave
+1. **El flag `LoadBearing` del IFC no es confiable.** En el IFC real Duplex (Revit) los 57 muros declaran el flag, pero solo 7 (12 %) son `True`: son los muros de fundación. Los muros exteriores de bloque y los medianeros salen `False`. Además 20 de 21 losas son `True` aunque Revit las marca `Structural=False`. Conviene tratar `False` como "desconocido".
+2. **Los IFC probados no permiten verificar capacidad.** `IfcStructuralAnalysisModel` es 0 en Duplex y en el ejemplo de web-ifc. Solo el IFC exportado desde ETABS lo trae, y ese archivo no tiene ningún muro ni losa.
+3. **Cargas de techo verde mayores que las del repo.** El manual chileno (U. Central, 2024) da 120 kg/m² a 6 cm de sustrato, 200 a 10 cm y 250 a 15 cm; el repo tenía 80–150. Una cubierta diseñada solo para mantención (1,0 kPa en NCh1537) admite unos 133 kg/m² agregados sin refuerzo. Ese límite sale de un cálculo propio, que compara la carga agregada mayorada con la reserva de sobrecarga.
+4. **Bosquete sobre podio.** 1 m de suelo húmedo pesa 1.500–2.200 kg/m², contra el rango de 1.000–1.500 del repo. La sobrecarga de estacionamiento es 300 kg/m² (valor leído de diapositivas universitarias, no del texto oficial).
+5. **Jardinera de borde en balcón.** Con un balcón de 1,2 m y 3,0 kPa de sobrecarga, la jardinera consume entre 81 % y 152 % del momento de diseño (cálculo propio).
+6. **Paneles solares lastrados.** Pesan 30–100 kg/m² (fuentes extranjeras), no 15–25. La norma SEC de 2024 exige memoria de cálculo si el panel pesa al menos 10 % del peso sísmico del edificio.
+7. **Bajar el grado del hormigón puede romper el límite axial.** El DS 60 limita la carga axial a 0,35·f'c·Ag. Pasar de G30 a G25 exige que el muro esté hoy en 0,29 o menos. Este cálculo es de confianza baja.
+8. **Marco normativo en transición.**
+   - NCh433:2026 es oficial desde agosto de 2026 y rige desde unos 6 meses después (≈10-feb-2027).
+   - NCh430:2026 fue aprobada por el INN en septiembre de 2026.
+   - NCh432:2025 (viento) ya es oficial.
+   - Hoy rigen todavía NCh433 de 1996 modificada en 2009 más DS 61, y el DS 60.
+9. **Por qué casi no se tocan los muros.** Un mismo muro carga, resiste el sismo y separa unidades. En 2010 el daño se concentró en el primer piso y el primer subterráneo, cerca de muros discontinuos. La densidad de muros típica es 1,5–3,5 %.
+10. **Costos de reparar.**
+    - Reparar un edificio de muros costó cerca del 33 % del edificio nuevo.
+    - Un copropietario pagó 360,92 UF por demoler un muro estructural en Las Condes.
+    - Las reparaciones tras 2010 costaron 1.200 millones de pesos por 9 edificios (Limonares) y unos 600 millones por 30 departamentos (Hipólito Salas).
+
+## No verificado
+- **NCh1537:2009:** no pude abrir su Tabla 4 completa ni sus anexos. Usé las diapositivas y el texto de la edición de 1986.
+- **DS 60:** el PDF oficial es una imagen y no hay OCR; la regla de 0,35 f'c·Ag la confirmé con un paper y un OCR de terceros.
+- **NCh430:2026:** no verifiqué si fue oficializada por decreto.
+- **Revisor independiente:** no confirmé si la exigencia (OGUC 5.1.25) aplica a modificaciones de un edificio ya recibido; eso queda para Z15.
+- **Cifras del repo sin fuente externa:** muro vivo, trepadoras y techo frío.
+- **CLT en 8 pisos:** el repo lo da por viable; solo confirmé marco-plataforma hasta 6 pisos.
+- **Costos de refuerzo por m²:** no hay datos públicos verificables.
+- **Prueba IFC:** cubre solo 3 archivos, ninguno chileno ni de muros de hormigón en altura.
+
+## Fallas de herramientas
+- **Croma MCP:** no estaba disponible; solo había Playwright y linear. Usé `web_search`, `webfetch` y `curl`.
+- **Páginas bloqueadas:** studylib y WCEE 2017 devolvieron 403, y la página BCN del decreto 28/2026 no cargó.
+- **Red:** hubo fallas de DNS intermitentes que resolví reintentando.
+- **PDF y textos truncados:** el PDF del DS 60 es una imagen y la vista previa de NCh1537:2009 llegó truncada.
+- **Corrección al briefing:** NCh2123 es albañilería confinada; la armada es NCh1928.

@@ -1,0 +1,15 @@
+Eres el AGENTE Z07 — IMPACTO AMBIENTAL: BIODIVERSIDAD, POLINIZADORES, TEMPERATURA, AGUA Y AIRE.
+
+Lee del repo: estratos/docs/neteo/metricas.md §2 a §6 y data/neteo/coeficientes.json, en especial los de confianza baja: baf_*, castigo_monocultivo, meta_frac_nativas, dutci_sombra_arbol, dt_fachada_verde_superficie, c_pm25_eeuu_ref, c_escorrentia_techo_verde_ext, c_escorrentia_jardin_lluvia, pd10_santiago_mm, et0_anual_santiago_mm, et0_enero_santiago_mm_dia, precipitacion_efectiva_frac, icu_lst_a_taire.
+
+MISIÓN: verificar y completar con fuentes (de preferencia chilenas o de clima mediterráneo) los coeficientes que traducen intervenciones en impacto ambiental medible:
+- Temperatura: efecto medido de árboles, techos y fachadas verdes, techos fríos y pavimentos en temperatura superficial, del aire y UTCI; estudios en Santiago y ciudades mediterráneas.
+- Agua: precipitación de diseño de Santiago y otras ciudades (DGA, DMC, CR2), evapotranspiración de referencia ET0 (CIREN, INIA, agroclima), coeficientes de escorrentía de techos verdes y jardines de lluvia, consumo de riego por tipo de vegetación (L/m²·año), reúso de aguas grises (normativa Ley 21.075).
+- Biodiversidad y polinizadores: abejas nativas y otros polinizadores urbanos de Chile, qué especies vegetales los sostienen, métricas de biodiversidad urbana (Índice de Singapur CBI, factor de biotopo, Shannon), estudios chilenos de aves y polinizadores en áreas verdes.
+- Aire: captura de MP2,5 por vegetación con evidencia (y sus límites), ozono y COV biogénicos.
+- Adaptación al cambio climático: proyecciones climáticas para Chile (ARClim del MMA: olas de calor, sequía), riesgo que reduce cada intervención.
+Por coeficiente: valor recomendado, rango, unidad, contexto de validez, fuente primaria, confianza.
+
+PRUEBA: consulta datos reales (por ejemplo ARClim, explorador climático CR2, DMC o estaciones agroclimáticas) para Santiago y anota valores.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z07-impacto.md y /home/rai_escalona/proyectos/hackathon/research-zeb/data/impact_coefficients_verified.json (+ .csv), con el id del coeficiente del repo cuando corresponda y veredicto confirma, corrige o refuta. Auxiliares en /home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z07/.

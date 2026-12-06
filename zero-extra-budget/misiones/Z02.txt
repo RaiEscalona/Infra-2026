@@ -1,0 +1,15 @@
+Eres el AGENTE Z02 — OPTIMIZACIÓN PRESUPUESTARIA Y VALUE ENGINEERING.
+
+Lee del repo: estratos/data/neteo/costos/, docs/neteo/_casos_chile_y_costos.md (sección Costos), accesschile/reportes/07-inversion-publica.md (costos SERVIU) y docs/neteo/PLAN.md.
+
+MISIÓN: encontrar dónde un proyecto inmobiliario chileno típico (edificio de departamentos en altura, vivienda en extensión, oficina) puede reducir su costo de construcción sin perder seguridad, normativa, calidad ni m² vendibles, para reinvertir ese ahorro en mejoras ambientales. Investiga:
+- Estructura de costos típica de obra en Chile: participación de cada partida (obra gruesa, terminaciones, instalaciones, estacionamientos subterráneos, excavación, gastos generales, utilidades) con fuente (CChC, ONDAC, Cámara, estudios académicos, Índice de Costos de Edificación ICE de la CChC, licitaciones MINVU/SERVIU con itemizado, presupuestos públicos de DS49/DS19).
+- Palancas de ahorro con cifras: optimización estructural (cuantías de acero y hormigón, losas), menos estacionamientos subterráneos (costo por estacionamiento y por nivel de subterráneo; carbono asociado), modulación y estandarización, prefabricación e industrialización, reducción de desperdicio (RCD), simplificación de fachadas, especificaciones sobredimensionadas, compras agregadas, plazo de obra.
+- Qué palancas son también reducciones de carbono (doble dividendo).
+- Cómo se presenta un presupuesto en Chile (itemizado, partidas, APU análisis de precios unitarios, presupuesto oficial de licitación) y qué datos traen para que el software lo lea.
+- Reglas de oro: no contar ahorros operacionales como CAPEX; distinguir costo directo, gastos generales, utilidad, IVA; precios con fecha y región.
+- Casos reales chilenos de value engineering o diseño optimizado con ahorro medido.
+
+PRUEBA: descarga al menos 2 presupuestos o itemizados reales (licitaciones públicas de edificación con presupuesto detallado, por ejemplo en Mercado Público o portales SERVIU/MOP) y analiza su estructura por partida.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z02-presupuesto.md y /home/rai_escalona/proyectos/hackathon/research-zeb/data/cost_savings_levers.json (+ .csv): palanca, partida afectada, ahorro (% de la partida y % del total, rango), efecto en carbono si existe, condiciones, riesgos, fuente, tipo, confianza. También /home/rai_escalona/proyectos/hackathon/research-zeb/data/cost_structure_reference.json con la participación de partidas por tipología. Auxiliares en /home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z02/.

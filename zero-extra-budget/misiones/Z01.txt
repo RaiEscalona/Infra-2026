@@ -1,0 +1,16 @@
+Eres el AGENTE Z01 — MATERIALES DE MENOR HUELLA Y MENOR O IGUAL COSTO.
+
+Lee del repo: estratos/data/neteo/emisiones/factores.json, data/neteo/coeficientes.json (los ei_* de confianza baja: ei_m2_albanileria, ei_m2_acero, ei_demolicion, ei_pv, etc.), data/neteo/costos/, data/sim/materia/ (intensidades RASMI) y docs/neteo/metricas.md §1a.
+
+MISIÓN: identificar alternativas constructivas con menor carbono incorporado que cuesten lo mismo o menos que la solución convencional en Chile, con proveedores, precios y disponibilidad regional.
+- Hormigón y cemento: cementos chilenos con adiciones (puzolánicos, siderúrgicos, con escoria o ceniza; Melón, Polpaico, Cementos Bío Bío, Inacesa), grados de cemento, reducción de resistencia sobreespecificada, hormigón premezclado por resistencia (G20 vs G30), áridos reciclados, DAP/EPD chilenas publicadas.
+- Acero: acero de refuerzo chileno (CAP/AZA: AZA usa horno eléctrico con chatarra), factor de emisión y precio.
+- Madera: madera estructural, CLT/madera masiva (Arauco, CMPC, Lignum/Infor), entramado de madera vs albañilería y hormigón en vivienda; precio por m².
+- Albañilería: ladrillo cerámico, bloque de hormigón, ladrillo hueco; tierra (adobe, tapial, BTC) con su normativa sísmica.
+- Aislación (lana mineral, poliestireno expandido, lana de oveja, celulosa, fibra de madera), ventanas (PVC, aluminio, termopanel), revestimientos, pinturas.
+- Materiales reutilizados o reciclados disponibles en Chile.
+Por cada alternativa: unidad funcional comparable, factor de emisión (kgCO2e/unidad) con fuente y módulos A1-A3, precio en Chile (CLP o UF con fecha y fuente: listas de proveedores, ONDAC, Sodimac/Easy/Construmart, licitaciones con precios unitarios), diferencia de costo vs convencional, disponibilidad regional, restricciones técnicas y normativas (NCh, sismo, fuego, térmica).
+
+PRUEBA: consulta fuentes reales de precios y EPD (EPD International, ECO Platform, base ICE de Bath, EC3, ÖKOBAUDAT como respaldo internacional, más DAP chilenas si existen) y anota los valores reales.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z01-materiales.md (formato del briefing) y /home/rai_escalona/proyectos/hackathon/research-zeb/data/materials_lowcarbon.json (+ .csv): una fila por par convencional→alternativa con factor de emisión de ambas, precio de ambas, delta de costo, delta de carbono por unidad funcional, región, fuentes, tipo y confianza. Apunta a 30+ registros. Auxiliares en /home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z01/.

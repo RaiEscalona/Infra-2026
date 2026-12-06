@@ -1,0 +1,36 @@
+Mientras descarga, busco más fuentes.
+
+Terminé el informe y el dataset de normativa ambiental, con 65 registros (la meta era 40+). No modifiqué la aplicación ni archivos de otros agentes.
+
+## Archivos escritos
+- `/home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z08-normativa-ambiental.md`: informe con las 12 secciones del BRIEFING y notas para otros agentes.
+- `/home/rai_escalona/proyectos/hackathon/research-zeb/data/env_regulations_cl.json` y `.csv`: 65 registros. De ellos, 30 son computables, 16 parciales y 19 no. El JSON también trae las tablas de referencia (U por zona térmica, % de ventanas, fórmulas de cesión) y se validó con Python.
+- `/home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z08/`: textos BCN en XML y TXT, PDF descargados, imágenes de tablas OGUC y los scripts.
+
+## Hallazgos clave
+1. **Reglamentación térmica vigente.** El art. 4.1.10 de la OGUC (DS 15/2024) rige desde 2025-11-28 y define 9 zonas térmicas. En Santiago (zona D): muro ≤0,80, techo ≤0,38 y piso ventilado ≤0,60 W/m²K. Las 27 U por zona coinciden con el dataset de Z06.
+2. **Calificación energética obligatoria.** La CEV es exigida a toda vivienda nueva de constructoras e inmobiliarias desde 2025-10-05 (DS 5/2024). Ingevec la estima en 3,04% del costo de la vivienda; es el dato de una sola constructora.
+3. **Constructibilidad por sostenibilidad.** El PRC de Providencia (Mod. 7 Aguilucho, 2025) da +30% de constructibilidad por Certificación de Vivienda Sustentable (CVS). También da +20% de densidad por ≥50% de techo verde o ≥20% de área libre plantada a nivel. Lo Barnechea tiene un incentivo CVS cuyos valores no leí. Es la vía más concreta para financiar mejoras sin subir el presupuesto.
+4. **Aporte al espacio público.** El porcentaje a ceder es densidad × 11/2.000, con tope de 44%. La ley permite pagarlo en obras por el mismo valor del avalúo fiscal, en vez de dinero.
+5. **Umbrales de evaluación ambiental (SEIA).** Entra con ≥80 viviendas (≥160 si son sociales) en zonas sin plan regulador evaluado estratégicamente. En zonas saturadas o latentes el umbral es ≥300 viviendas o ≥7 ha.
+6. **Aguas grises obligatorias.** La OGUC 4.1.17 las exige en edificios no residenciales de ≥5.000 m² o sobre cierta carga de ocupación. En vivienda es optativa.
+7. **Incentivos que no aplican a obra nueva privada.** La franquicia solar térmica (Ley 20.365) venció con recepción posterior al 2020-12-31. El DS 27 es para viviendas existentes (151–578 UF; solar térmico 59 UF, fotovoltaico 75 UF). El impuesto verde (US$5/tCO₂, desde 25.000 tCO₂/año) no toca proyectos inmobiliarios.
+8. **Lo que parece norma y no lo es.** El Plan Sectorial de Mitigación del MINVU (DS 40/2024) fue retirado de Contraloría el 2026-03-27. La Estrategia Nacional de Construcción Sustentable 2026-2050 es anteproyecto. Hoy no existe exigencia de carbono incorporado.
+9. **Certificaciones.** El arancel de CES va de 20 a 550 UF según superficie, más honorarios de asesor de 84 a 885 UF. La CVS 2025 usa niveles de 15–39,5 / 40–79,5 / ≥80 puntos. La taxonomía verde T-MAS fija el umbral computable en CEV B o mejor, o CVS, EDGE Advanced o LEED Silver.
+10. **Corrección al repo.** `DISENO.md` y `RESUMEN.md` atribuyen a la Ley 21.770 un plazo de "18 a 24 meses" para planes reguladores. Esa ley es la de autorizaciones sectoriales; los plazos de planificación están en la Ley 21.807 (3 años máximo entre inicio y consulta pública).
+
+## No verificado
+- Contenido de NCh 3626 (techos verdes), NCh 1079 y NCh 853, que son normas de pago. No puedo afirmar cargas, fuego ni mantención de techos verdes.
+- Conteo de proyectos EDGE en Chile y tarifas de LEED. Los costos de EDGE vienen de una consultora.
+- Los 11 planes de descontaminación atmosférica con estándar térmico propio: dato de un tercero; solo leí el de O'Higgins.
+- Valores del incentivo de Lo Barnechea.
+- Resolución de demanda de energía para 2027.
+- Decreto de escasez hídrica de RM y Valparaíso (abril 2026): solo una nota de prensa.
+- Fecha de exigibilidad de la OGUC 4.1.17 (~2025-05-04): es un cálculo mío a partir de dos plazos de 180 días.
+- Los textos completos de DS 40/2024 MINSAL, DS 15/2020 MMA, DS 58/2019 y Papudo: leí extractos de búsqueda.
+
+## Fallas de herramientas
+- **Croma MCP no estaba disponible** en esta sesión (solo `linear` y `Playwright`). No pude consultar dictámenes de Contraloría ni usar la búsqueda de artículos de BCN.
+- Lo sustituí con la exportación XML de BCN vía `curl`. Devuelve 401 sin User-Agent de navegador y a veces con límite de tasa, así que usé reintentos con pausa.
+- Las tablas de la OGUC y del Diario Oficial son imágenes: las leí visualmente.
+- El informe de Chile GBC es casi todo gráfico y no entregó cifras de EDGE.

@@ -1,0 +1,14 @@
+Eres el AGENTE Z12 — CASOS CHILENOS Y SOBRECOSTO REAL DE LA CONSTRUCCIÓN SUSTENTABLE.
+
+Lee del repo: estratos/docs/neteo/_casos_chile_y_costos.md (casos de parques y espacio público ya cubiertos: no los repitas).
+
+MISIÓN: reunir evidencia cuantitativa de proyectos de EDIFICACIÓN en Chile (vivienda, oficinas, educación, salud) que redujeron impacto ambiental, con su costo real, para validar o refutar la promesa "mismo presupuesto, menor impacto".
+- Edificios con CES, CVS, LEED, EDGE, Passivhaus en Chile: lista, tipología, año, superficie, ahorro medido, sobrecosto declarado o medido.
+- Estudios chilenos de sobrecosto verde (CDT, CChC, Instituto de la Construcción, Chile GBC, universidades, MINVU sobre la reglamentación térmica y el estándar de vivienda social sustentable, IFC EDGE para Chile).
+- Vivienda social y pública: estándares térmicos del DS 49/DS 19, Programa de Protección del Patrimonio Familiar, viviendas con mejoras térmicas: costo adicional por m² y ahorro medido.
+- Proyectos chilenos en madera (por ejemplo edificios de Lignum, Peñuelas, proyectos MINVU en madera) y prefabricados: costo y plazo vs convencional.
+- Casos de reducción de estacionamientos o de subterráneos, reutilización adaptativa de edificios, recuperación de materiales.
+- Cifras de la CChC sobre productividad, desperdicio y RCD.
+Por caso: nombre, ubicación, tipología, año, superficie, medida, resultado ambiental medido, costo o sobrecosto (con moneda, año y si es medido o declarado), fuente.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z12-casos-chile.md (con una conclusión explícita: qué dice la evidencia chilena sobre el sobrecosto verde y qué medidas resultaron neutras o negativas en costo) y /home/rai_escalona/proyectos/hackathon/research-zeb/data/cl_green_building_cases.json (+ .csv), 25+ casos. Auxiliares en /home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z12/.

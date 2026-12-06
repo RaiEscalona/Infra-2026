@@ -1,0 +1,1408 @@
+{
+  "dataset": "competitors_carbon_tools",
+  "version": "1.0",
+  "generado": "2026-12-05",
+  "agente": "Z11",
+  "descripcion": "Herramientas, servicios y evidencia relacionados con carbono incorporado y ACV en edificación, diseño generativo, circularidad y ecosistema chileno, comparados contra la propuesta Zero Extra Budget (mismo presupuesto, menor carbono). Cada registro indica precio publicado (o su ausencia), cobertura en Chile, limitaciones, traslape con ZEB y si ofrece 'mismo presupuesto, menos carbono'. Los precios son de lista consultados en la web el 2026-12-05; ninguno fue cotizado con el proveedor.",
+  "campos": {
+    "id": "identificador corto",
+    "nombre": "producto, organización o evidencia",
+    "categoria": "tipo de herramienta o evidencia",
+    "pais_origen": "país del proveedor",
+    "que_hace": "descripción verificada en fuentes",
+    "precio": "objeto: publicado (bool), valor, unidad, moneda_original, anio_dato, region, fuente, url, fecha_consulta, tipo (cotizacion|oficial|literatura|estimado|supuesto), confianza, supuestos, nota, equiv_clp, tipo_cambio_usado",
+    "clientes_o_traccion": "clientes o cifras de uso declaradas",
+    "cobertura_chile": "estado de cobertura o presencia en Chile",
+    "limitaciones": "límites para el caso ZEB",
+    "traslape_con_zeb": "alto|medio|bajo: cuánto compite con la propuesta ZEB",
+    "mismo_presupuesto_menos_carbono": "si|parcial|no|no_verificado: si ofrece o demuestra reducir carbono sin subir el presupuesto",
+    "como_competir_o_integrar": "recomendación para NETEO-ZEB",
+    "fuentes": "lista de {nombre, url, clasificacion A-E, fecha_consulta}"
+  },
+  "tipo_cambio_usado_en_equiv_clp": "USD/CLP 1.026,1 y EUR/CLP 1.109,66 (dólar observado y euro del ticker de El Diario Inmobiliario, 2026-12-05)",
+  "nota_metodologica": "Clasificación de fuentes: A oficial estructurado directo, B oficial que requiere extracción, C abierto no oficial o declaración del proveedor, D estimado o inferido, E inaccesible o incompleto. Las cifras de desempeño de productos son declaraciones del proveedor salvo que se indique otra cosa. 'no' en mismo_presupuesto_menos_carbono significa que no encontré evidencia de que lo ofrezca, no que se haya probado que no lo hace.",
+  "registros": [
+    {
+      "id": "oneclicklca",
+      "nombre": "One Click LCA (Carbon Designer 3D, Planetary, Sustainable Planner)",
+      "categoria": "ACV/carbono de edificación (comercial)",
+      "pais_origen": "Finlandia",
+      "que_hace": "ACV de edificios e infraestructura en la nube con integración a BIM (20+ integraciones), base de datos EPD declarada como la mayor del mundo, módulos de cumplimiento local (LEED, BREEAM, etc.). Carbon Designer 3D arma un modelo de carbono antes del BIM (formas estándar, dibujo libre o IFC) y, en el plan Power Pack AI, diseño generativo de alternativas estructurales. Expert Pack AI suma costo de ciclo de vida (LCC) en las mismas fichas de material y circularidad de edificio. Power Pack AI suma 'Sustainable Planner' (isla de calor urbana, área verde y agua a escala de sitio/masterplan) y 'Data Factory'. Importa Excel/cubicación con mapeo por IA (BoM AI Import) que entrega un archivo de revisión, no un ACV final. Planetary es gratis pero limitado (10 materiales, A1-A3).",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": "One Click LCA pricing + Hedgehog (leído 22-nov-2026)",
+        "url": "https://oneclicklca.com/pricing/design-and-construction-pricing",
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "Sin precio público: todos los planes dicen 'Request a quote'. Business (antes Designer): hasta 5 proyectos por usuario al año; Expert Pack AI: hasta 20; Power Pack AI: sin límite; Enterprise. Prueba gratis de 14 días; Planetary gratis (10 materiales, A1-A3); licencias gratis para estudiantes.",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Casos publicados: AECOM (Montréal, comparó dos conceptos con Carbon Designer 3D, 'cut carbon and cost' según el proveedor) y Buro Happold (flujo LLM + Materials API para mapear partidas de plan de costos a EPD; dice que un WLCA toma 3 a 6 semanas). Consultora chilena B-green declara usarlo.",
+      "cobertura_chile": "Parcial. Alianza con Chile GBC (sept-2024) para adaptar herramientas al contexto chileno; el estudio piloto de MINVU lo recomendó como software de más fácil implementación en Chile (incluye información global 'incluyendo Chile'). Cuántas EPD chilenas hay en su base: no verificado.",
+      "limitaciones": "Precio opaco y por cotización; licencia por proyectos; el carbono es medición/benchmark, no una restricción de presupuesto; LCC es de ciclo de vida (incluye operación), no CAPEX con tope; el generativo es estructural y está en el plan más caro; Sustainable Planner descrito como 'assess and improve', no como optimizador multiobjetivo con tope de CAPEX (según la página).",
+      "traslape_con_zeb": "alto",
+      "mismo_presupuesto_menos_carbono": "parcial",
+      "como_competir_o_integrar": "Competidor más completo en medición. Integrar, no competir: aceptar su Excel/cubicación y EPD como entrada; NETEO-ZEB agrega la restricción dura 'CAPEX ≤ base' con precios chilenos y el lazo de decisión que ellos no publican. Corrige el borrador SOTA: Sustainable Planner sí cubre calor/verde/agua a nivel de evaluación.",
+      "fuentes": [
+        {
+          "nombre": "One Click LCA pricing",
+          "url": "https://oneclicklca.com/pricing/design-and-construction-pricing",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Early design decarbonization (Carbon Designer 3D)",
+          "url": "https://oneclicklca.com/software/design-construction/early-design-decarbonization",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Release notes junio 2025 (generative design)",
+          "url": "https://community.oneclicklca.com/t/whats-new-in-one-click-lca-in-june-2025/2356",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Alianza con Chile GBC",
+          "url": "https://oneclicklca.com/en/resources/press-release/one-click-lca-chilegbc-partner-to-advance-sustainable-construction",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Caso Buro Happold",
+          "url": "https://oneclicklca.com/en/resources/case-studies/how-buro-happold-is-scaling-whole-life-carbon-assessments-with-ai",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "BoM AI Import (ayuda)",
+          "url": "https://help.oneclicklca.com/en/articles/754530-bill-of-materials-ai-import",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Planetary (gratis)",
+          "url": "https://oneclicklca.com/resources/planetary",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "ec3",
+      "nombre": "EC3 (Embodied Carbon in Construction Calculator) — Building Transparency",
+      "categoria": "Base abierta de EPD + calculadora de carbono incorporado",
+      "pais_origen": "EE. UU. (ONG)",
+      "que_hace": "Herramienta gratuita y de acceso abierto para buscar y comparar materiales por EPD, planificar el carbono de un edificio (cantidades desde BIM, estimaciones o as-built) y fijar metas de reducción. API usada por otros (p. ej. cove, Huella Construcción). Declara 'target specifications for low or zero added material cost'.",
+      "precio": {
+        "publicado": true,
+        "valor": 0,
+        "unidad": "USD/año",
+        "moneda_original": "USD",
+        "anio_dato": 2026,
+        "region": "Global",
+        "fuente": "Building Transparency",
+        "url": "https://www.buildingtransparency.org/tools/ec3/",
+        "fecha_consulta": "2026-12-05",
+        "tipo": "oficial",
+        "confianza": "alta",
+        "supuestos": "Gratis para el usuario; el modelo de negocio es de la ONG y de fabricantes que publican EPD.",
+        "nota": "Registro obligatorio (no hecho).",
+        "equiv_clp": 0,
+        "tipo_cambio_usado": 1026.1
+      },
+      "clientes_o_traccion": "Nov-2024: 52.000+ usuarios en 76+ países, 14.500+ proyectos, 157.000+ EPD digitalizadas, 5.300+ empresas activas (el sitio actual habla de 50.000+ EPD válidas alojadas). Building Transparency afirma reducciones de 30%+ donde hay datos EPD.",
+      "cobertura_chile": "Plataforma global; la cobertura de EPD chilenas no se verificó (requiere cuenta/API con registro). El International EPD System tiene EPD de empresas chilenas (Hub EPD Latin America). La herramienta 'Huella Construcción' de la CChC anuncia integración por API con EC3.",
+      "limitaciones": "Precisión depende de que existan EPD del proveedor local; sin optimización automática ni restricción de presupuesto; flujo de trabajo manual de partidas; sin precios.",
+      "traslape_con_zeb": "medio",
+      "mismo_presupuesto_menos_carbono": "parcial",
+      "como_competir_o_integrar": "Usar como fuente de datos (API) cuando haya EPD aplicable y como formato de salida. No hay riesgo de competencia directa: es una base de datos, no un optimizador.",
+      "fuentes": [
+        {
+          "nombre": "EC3 tool",
+          "url": "https://www.buildingtransparency.org/tools/ec3/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Cinco años de EC3",
+          "url": "https://www.buildingtransparency.org/happy-birthday-were-celebrating-five-years-of-ec3/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "EC3 key features (PDF)",
+          "url": "https://www.buildingtransparency.org/wp-content/uploads/2024/08/ec3-key_features.pdf",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "tally",
+      "nombre": "Tally (tallyLCA)",
+      "categoria": "ACV en Revit",
+      "pais_origen": "EE. UU. (KieranTimberlake → Building Transparency → C.Scale)",
+      "que_hace": "Plugin de Revit que relaciona elementos BIM con materiales de su base y calcula ACV 'bajo demanda'; exporta lista de materiales a EC3. Tally 2.0 en desarrollo.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": "Autodesk App Store",
+        "url": "https://apps.autodesk.com/RVT/en/Detail/Index?appLang=en&id=3841858388457011756&os=Win64",
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "Prueba gratis de 10 días en Autodesk App Store, luego licencia de pago; precio no publicado en lo consultado.",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "~3.500 usuarios (C.Scale, abril 2026). C.Scale adquirió Tally de Building Transparency el 7-abr-2026; compatible con Revit 2021-2026.",
+      "cobertura_chile": "No verificada; base de datos pensada para EE. UU. (supuesto; no confirmado con fuente).",
+      "limitaciones": "Solo Revit; requiere modelo BIM con buena materialidad (la mayoría de los proyectos chilenos pequeños no tiene BIM: ver piloto MINVU); sin optimización ni presupuesto.",
+      "traslape_con_zeb": "medio",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "No competir en medición BIM; NETEO entra por IFC/itemizado, que sirve a quien no usa Revit-Tally.",
+      "fuentes": [
+        {
+          "nombre": "C.Scale adquiere Tally",
+          "url": "https://www.buildingtransparency.org/c-scale-acquires-tally/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "FAQ Tally 2.0",
+          "url": "https://www.cscale.io/insights/faqs-on-c-scale-tally-integration",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Tally en Autodesk App Store",
+          "url": "https://apps.autodesk.com/RVT/en/Detail/Index?appLang=en&id=3841858388457011756&os=Win64",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "cscale",
+      "nombre": "C.Scale",
+      "categoria": "Carbono temprano (ML) + Tally",
+      "pais_origen": "EE. UU. (PBC)",
+      "que_hace": "Línea base y tres escenarios de descarbonización en 10 minutos con 6 parámetros (nombre, año, ubicación, uso, niveles, área), modelos de ML sobre datos regionales; luego ensambles y productos con EPD; carbono incorporado, operacional y de paisaje; ahora dueña de Tally.",
+      "precio": {
+        "publicado": true,
+        "valor": 0,
+        "unidad": "USD/año",
+        "moneda_original": "USD",
+        "anio_dato": 2026,
+        "region": "EE. UU. y global",
+        "fuente": "C.Scale (LinkedIn, Earth Day 2025)",
+        "url": "https://www.linkedin.com/posts/c-scale_earthday-decarbonization-wholelifecarbon-activity-7320431319304318976-lSSs",
+        "fecha_consulta": "2026-12-05",
+        "tipo": "oficial",
+        "confianza": "baja",
+        "supuestos": "Existe una 'cuenta gratuita para toda la organización' con funciones premium; los planes de pago no se verificaron.",
+        "nota": "Dato de abril 2025; puede haber cambiado.",
+        "equiv_clp": 0,
+        "tipo_cambio_usado": 1026.1
+      },
+      "clientes_o_traccion": "300+ firmas de diseño e ingeniería; 800M pies² modelados (según el proveedor).",
+      "cobertura_chile": "No verificada; datos 'específicos de región' pero el foco es EE. UU.",
+      "limitaciones": "Carbono sin restricción de presupuesto; sin precios locales; sin IFC/itemizado chileno.",
+      "traslape_con_zeb": "medio",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "Referente de UX (baseline + 3 escenarios en 10 min). NETEO puede igualar esa promesa de velocidad con presupuesto como restricción.",
+      "fuentes": [
+        {
+          "nombre": "C.Scale",
+          "url": "https://www.cscale.io/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Predict early-stage embodied carbon",
+          "url": "https://www.cscale.io/predict-whole-life-carbon",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Docs C.Scale",
+          "url": "https://docs.cscale.io/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "preoptima",
+      "nombre": "Preoptima (CONCEPT, BUILDING, PACER)",
+      "categoria": "Carbono temprano con diseño generativo",
+      "pais_origen": "Reino Unido",
+      "que_hace": "CONCEPT: aplicación web y API para optioneering de carbono de ciclo completo desde RIBA etapa 1 (altura, masa, estructura, materiales) con cálculos estructurales no lineales (si el edificio pasa de 5 a 10 pisos recalcula el marco), cantidades automáticas desde OBJ de SketchUp/Rhino/Revit, comparación retención/retrofit/reconstrucción de edificio existente. PACER: plataforma para autoridades de planificación. BUILDING (hasta etapa 6) en desarrollo.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": null,
+        "url": null,
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "Precio no encontrado en lo consultado.",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Premio ASBP 2024; dicen >85% de precisión frente a evaluaciones de etapa tardía y 'más de 2.000 tCO2e evitadas en un solo proyecto' (declaración del proveedor); caso Maccreanor Lavington; recomendado en UKGBC.",
+      "cobertura_chile": "No: datos y normas del Reino Unido (supuesto por foco geográfico; no verificado).",
+      "limitaciones": "Sin presupuesto como restricción (según su página); datos de cantidades y carbono del Reino Unido; sin agua/calor/biodiversidad.",
+      "traslape_con_zeb": "alto",
+      "mismo_presupuesto_menos_carbono": "no_verificado",
+      "como_competir_o_integrar": "Es el competidor conceptual más cercano en 'generar alternativas bajas en carbono antes del BIM', y trae retención vs demolición. Diferenciar con: restricción de CAPEX, precios chilenos, entradas (itemizado/IFC) y la dimensión urbana.",
+      "fuentes": [
+        {
+          "nombre": "Preoptima CONCEPT",
+          "url": "https://www.preoptima.com/concept",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "FAQ Preoptima",
+          "url": "https://www.preoptima.com/faqs",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "UKGBC",
+          "url": "https://ukgbc.org/resources/real-time-carbon-assessments-and-design-exploration-for-early-stage-building-projects/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "ASBP Awards 2024",
+          "url": "https://asbp.org.uk/wp-content/uploads/2024/03/Preoptima-ASBP-Awards-24.pdf",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "covetool",
+      "nombre": "cove.tool (cove)",
+      "categoria": "Energía/luz/costo + carbono",
+      "pais_origen": "EE. UU.",
+      "que_hace": "analysis.tool: energía, luz natural, costo vs desempeño (optimización paramétrica de paquetes de envolvente/HVAC contra sobrecosto), carbono incorporado con EC3 (selección automática de EPD, estimación de cantidades) y operacional. Plugins Revit/Rhino/SketchUp, API REST.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": "BIM Tools Hub / AEC Hub",
+        "url": "https://bimtoolshub.com/cove-tool",
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "Cotización a medida; sin versión de prueba salvo licencias educativas (la empresa se renombró 'cove' en enero 2025).",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "No cuantificada en lo consultado. Tiene servicios de consultoría integrados.",
+      "cobertura_chile": "No verificada; clima y tarifas por ubicación pero con foco EE. UU.",
+      "limitaciones": "La optimización costo-desempeño es de energía; el carbono incorporado va por separado (no hay optimización conjunta con tope de CAPEX según lo consultado).",
+      "traslape_con_zeb": "alto",
+      "mismo_presupuesto_menos_carbono": "parcial",
+      "como_competir_o_integrar": "Su 'cost vs performance' valida la idea de optimizar bajo costo; NETEO-ZEB lo lleva a carbono incorporado con CAPEX fijo y precios chilenos.",
+      "fuentes": [
+        {
+          "nombre": "cove embodied carbon",
+          "url": "https://cove.inc/products/embodied-carbon/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "cove.tool en BIM Tools Hub",
+          "url": "https://bimtoolshub.com/cove-tool",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "cove.tool en AEC Hub",
+          "url": "https://www.aechub.org/tools/cove-tool",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "sefaira",
+      "nombre": "Sefaira (Trimble)",
+      "categoria": "Energía/luz temprana",
+      "pais_origen": "Reino Unido/EE. UU. (Trimble)",
+      "que_hace": "Simulación anual de energía y luz natural (EnergyPlus y Radiance) sobre geometría de SketchUp o Revit; HVAC, ventilación natural y confort térmico. 'Carbono' = emisiones de energía de operación.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": "Trimble",
+        "url": "https://sketchup.trimble.com/en/products/sefaira/buy",
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "Suscripción anual separada de SketchUp; precio no obtenido (la página no lo mostró).",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "No cuantificada.",
+      "cobertura_chile": "Motores genéricos de energía; sin datos locales de carbono ni costos.",
+      "limitaciones": "Sin carbono incorporado, sin presupuesto, sin urbano.",
+      "traslape_con_zeb": "bajo",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "No es competidor en carbono incorporado.",
+      "fuentes": [
+        {
+          "nombre": "Sefaira Trimble",
+          "url": "https://sketchup.trimble.com/en/products/sefaira",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Sefaira en ayuda de SketchUp",
+          "url": "https://help.sketchup.com/en/extending-sketchup/sefaira",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "forma",
+      "nombre": "Autodesk Forma (Site Design, Building Design; ex Spacemaker)",
+      "categoria": "Diseño temprano de sitio/edificio con análisis",
+      "pais_origen": "Noruega/EE. UU. (Autodesk)",
+      "que_hace": "Site Design: masas, sol, luz natural, viento, ruido, microclima y carbono (incorporado + operacional). Building Design (lanzado 7-abr-2026): fachadas, plantas y unidades hasta LOD 200, orientado a residencial/mixto grande con repetición.",
+      "precio": {
+        "publicado": true,
+        "valor": 1000,
+        "unidad": "USD/año (Forma for Buildings)",
+        "moneda_original": "USD",
+        "anio_dato": 2026,
+        "region": "EE. UU. (lista)",
+        "fuente": "Autodesk AEC Collection + ArchiGen (10-oct-2026)",
+        "url": "https://www.autodesk.com/collections/architecture-engineering-construction/architects",
+        "fecha_consulta": "2026-12-05",
+        "tipo": "cotizacion",
+        "confianza": "media",
+        "supuestos": "Forma Site Design US$700/año (US$85/mes); Forma for Buildings US$1.000/año (US$125/mes; US$2.995 por 3 años); AEC Collection US$3.675/año (US$460/mes). Las páginas oficiales de compra muestran variables sin resolver; los US$1.000 y US$3.675 salen del extracto oficial y los demás de una reseña independiente.",
+        "nota": "Precio de lista EE. UU.; en Chile puede variar por distribuidor/IVA.",
+        "equiv_clp": 1026100,
+        "tipo_cambio_usado": 1026.1
+      },
+      "clientes_o_traccion": "Incluido en suscripciones Revit y AEC Collection; base instalada grande (no cuantificada aquí).",
+      "cobertura_chile": "No verificada (disponibilidad de datos de carbono/contexto por país no confirmada). Disponible como suscripción global.",
+      "limitaciones": "El usuario dibuja y Forma evalúa; no hay (según lo consultado) optimización con restricción de presupuesto; sin biodiversidad ni agua lluvia como variable.",
+      "traslape_con_zeb": "medio",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "Complementario: exportar resultados a Forma/Revit; competir en el eje 'optimizar con CAPEX fijo' y en el barrio.",
+      "fuentes": [
+        {
+          "nombre": "Autodesk AEC Collection (precios)",
+          "url": "https://www.autodesk.com/collections/architecture-engineering-construction/architects",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Reseña de precios Forma (ArchiGen)",
+          "url": "https://archigenai.com/autodesk-forma-ai-architects-2026.html",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Forma for Buildings",
+          "url": "https://www.autodesk.com/products/forma-for-buildings/buy",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "testfit",
+      "nombre": "TestFit",
+      "categoria": "Factibilidad inmobiliaria generativa",
+      "pais_origen": "EE. UU.",
+      "que_hace": "Genera miles de soluciones de cabida y rentabilidad según FAR, estacionamientos, yield on cost y zonificación; generative design solo en el plan Site Solver; pro forma y datos de sitio como complementos; conexión MCP para asistentes de IA.",
+      "precio": {
+        "publicado": true,
+        "valor": 15000,
+        "unidad": "USD/año por organización (Site Solver, desde)",
+        "moneda_original": "USD",
+        "anio_dato": 2026,
+        "region": "EE. UU. (lista)",
+        "fuente": "TestFit pricing",
+        "url": "https://www.testfit.io/pricing",
+        "fecha_consulta": "2026-12-05",
+        "tipo": "cotizacion",
+        "confianza": "alta",
+        "supuestos": "Urban Planner US$75/mes por usuario; Parking Solver US$195/mes; Site Solver desde US$15.000/año; Portfolio desde US$20.000/año; complementos Site Intelligence +US$150/mes, Pro Forma +US$170/mes, MCP +US$100/mes.",
+        "nota": "Precio de lista; cambió a por-usuario en nov-2026.",
+        "equiv_clp": 15391500,
+        "tipo_cambio_usado": 1026.1
+      },
+      "clientes_o_traccion": "Sin cifras verificadas aquí.",
+      "cobertura_chile": "No: reglas de zonificación y datos orientados a EE. UU. (no verificado país por país).",
+      "limitaciones": "Optimiza rendimiento financiero y cabida, no huella ambiental (no verificado si trae carbono).",
+      "traslape_con_zeb": "bajo",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "Referente para el modo 3 (terreno): la inmobiliaria ya piensa en yield; ZEB agrega carbono.",
+      "fuentes": [
+        {
+          "nombre": "TestFit pricing",
+          "url": "https://www.testfit.io/pricing",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Historial de precios TestFit",
+          "url": "https://pricingsaas.com/companies/testfit",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "giraffe",
+      "nombre": "Giraffe",
+      "categoria": "Diseño urbano temprano/gemelo digital con finanzas",
+      "pais_origen": "Australia",
+      "que_hace": "Mapa + 3D + finanzas + API; automatizaciones de layout con IA 'que se pueden revisar'; exporta IFC/DXF/PDF.",
+      "precio": {
+        "publicado": true,
+        "valor": 45,
+        "unidad": "USD/mes (Core)",
+        "moneda_original": "USD",
+        "anio_dato": 2026,
+        "region": "Global (lista)",
+        "fuente": "Archipractica (reseña, 5-nov-2026)",
+        "url": "https://archipractica.ai/tools/ai-masterplan-generators/",
+        "fecha_consulta": "2026-12-05",
+        "tipo": "cotizacion",
+        "confianza": "media",
+        "supuestos": "Core US$45/mes; Teams US$1.500 por usuario/año en la página de precios y US$2.250 por usuario/año en la FAQ de la portada (para ≤5 empleados): inconsistente entre fuentes.",
+        "nota": "Fuente secundaria.",
+        "equiv_clp": 46174,
+        "tipo_cambio_usado": 1026.1
+      },
+      "clientes_o_traccion": "Usado en el servicio e-Planning de NSW (borrador SOTA).",
+      "cobertura_chile": "No verificada.",
+      "limitaciones": "Analítica de cabida/finanzas; no verifiqué carbono incorporado.",
+      "traslape_con_zeb": "bajo",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "Exportar GeoJSON/IFC compatible.",
+      "fuentes": [
+        {
+          "nombre": "Archipractica: AI masterplan generators",
+          "url": "https://archipractica.ai/tools/ai-masterplan-generators/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "archistar",
+      "nombre": "Archistar",
+      "categoria": "Cumplimiento normativo + diseño generativo",
+      "pais_origen": "Australia",
+      "que_hace": "Plataforma de propiedad (zonas, 3D, peligros, diseño generativo 3D) y AI PreCheck de cumplimiento regla por regla.",
+      "precio": {
+        "publicado": true,
+        "valor": 95,
+        "unidad": "AUD/mes (Basic)",
+        "moneda_original": "AUD",
+        "anio_dato": 2026,
+        "region": "Australia",
+        "fuente": "Archistar pricing",
+        "url": "https://www.archistar.ai/pricing/",
+        "fecha_consulta": "2026-12-05",
+        "tipo": "cotizacion",
+        "confianza": "alta",
+        "supuestos": "Free; Basic A$95/mes (A$950/año); Professional A$345/mes (A$3.450/año); National A$595/mes (A$5.950/año).",
+        "nota": "Moneda AUD: no convertida (no hay tipo de cambio AUD/CLP verificado).",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Reconstrucción post-incendios de Los Ángeles (borrador SOTA).",
+      "cobertura_chile": "No: la plataforma dice 'currently Australia datasets only'.",
+      "limitaciones": "Fuerte en norma, no en desempeño ambiental; solo datos de Australia en la plataforma de propiedad.",
+      "traslape_con_zeb": "bajo",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "Referente para el chequeo normativo automático (OGUC/PRC) en el modo 3.",
+      "fuentes": [
+        {
+          "nombre": "Archistar pricing",
+          "url": "https://www.archistar.ai/pricing/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "arup_act",
+      "nombre": "Arup Carbon Tool (ACT) y PECC",
+      "categoria": "Carbono desde BIM (código abierto) / planilla interna",
+      "pais_origen": "Reino Unido (Arup)",
+      "que_hace": "ACT: aplicación web de código abierto (GPL-3.0) que estima carbono incorporado desde modelos BIM vía Speckle, con mapa de colores de elementos; en 10 minutos si existe BIM. PECC: planilla interna para etapas 0-2 con benchmarks WRAP/RICS. Veracity|db: base de datos de impactos.",
+      "precio": {
+        "publicado": true,
+        "valor": 0,
+        "unidad": "USD",
+        "moneda_original": "USD",
+        "anio_dato": 2026,
+        "region": "Global",
+        "fuente": "OSArch Wiki / Arup",
+        "url": "https://wiki.osarch.org/a-carbon-tool-act/",
+        "fecha_consulta": "2026-12-05",
+        "tipo": "oficial",
+        "confianza": "media",
+        "supuestos": "ACT es de código abierto con licencia GPL-3.0 (copyleft): reutilizar código obliga a liberar derivados.",
+        "nota": "Estado de mantenimiento: la ficha de OSArch es de 2022 ('Maturity: ?').",
+        "equiv_clp": 0,
+        "tipo_cambio_usado": 1026.1
+      },
+      "clientes_o_traccion": "Arup se comprometió en COP26 a hacer ACV de todos sus proyectos; la herramienta se liberó para todo el sector.",
+      "cobertura_chile": "No específica; factores genéricos.",
+      "limitaciones": "Requiere BIM y Speckle; sin optimización ni presupuesto.",
+      "traslape_con_zeb": "bajo",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "Referencia de método abierto; ojo con la licencia GPL-3.0 si se reutiliza código.",
+      "fuentes": [
+        {
+          "nombre": "OSArch Wiki: ACT",
+          "url": "https://wiki.osarch.org/a-carbon-tool-act/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "RIBA Journal (Arup)",
+          "url": "https://www.ribaj.com/spec/technology-tools-to-help-cut-embodied-carbon-conor-hayes-arup/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Arup digital news",
+          "url": "https://medium.com/arup-digital-news/building-the-right-tools-for-a-more-sustainable-future-268ae6935c51",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "structural_panda",
+      "nombre": "Structural PANDA",
+      "categoria": "Optimización estructural costo-carbono (generativa)",
+      "pais_origen": "Reino Unido (Cambridge; fundada 2022, 5 personas)",
+      "que_hace": "Genera miles de esquemas estructurales (acero, mixto, CLT, madera blanda, prefabricado, losas de hormigón) que cumplen Eurocódigos, con diseño de fundaciones, y los grafica en costo vs carbono; modelo de costos validado por un QS (Gardiner & Theobald, sur de Inglaterra); carbono con ICE v3 / IStructE.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": "Structural Panda",
+        "url": "https://www.structuralpanda.co.uk/software/",
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "Precio no publicado; prueba gratuita de 2 semanas.",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Caso Innovate UK (post de LinkedIn de la empresa, 16-nov-2026): edificio de laboratorio de 4 pisos con marco de hormigón: 'cut carbon up to 70%, lower project costs by 20%' (declaración del proveedor, alcance solo estructura).",
+      "cobertura_chile": "No: Eurocódigos, ICE v3 y costos del Reino Unido.",
+      "limitaciones": "Solo estructura; datos de costo y carbono del Reino Unido; normas no chilenas (NCh 433, NCh 430).",
+      "traslape_con_zeb": "alto",
+      "mismo_presupuesto_menos_carbono": "si",
+      "como_competir_o_integrar": "Es la prueba más clara de que 'menos carbono Y menos costo' es vendible, pero solo en estructura y fuera de Chile. Diferenciar con proyecto completo, normativa y precios chilenos; su gráfico costo-carbono es buen patrón de UX.",
+      "fuentes": [
+        {
+          "nombre": "Structural PANDA: software",
+          "url": "https://www.structuralpanda.co.uk/software/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Structural PANDA en LinkedIn",
+          "url": "https://linkedin.com/company/structural-panda",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "iStructE CPD (Trimble)",
+          "url": "https://www.istructe.org/sitefiles/handlers/downloadfile.ashx?productid=10607",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "vitru",
+      "nombre": "Vitru",
+      "categoria": "Optimización de elementos estructurales costo-carbono",
+      "pais_origen": "Australia (precios en AUD)",
+      "que_hace": "Frente de Pareto de costo vs carbono incorporado para elementos (ej. viga de hormigón de 180 kNm: 7 soluciones Pareto de 32 candidatas) con verificación normativa y descripción del problema en lenguaje natural.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": null,
+        "url": null,
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "Precio no encontrado.",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "No cuantificada.",
+      "cobertura_chile": "No.",
+      "limitaciones": "Escala elemento, no edificio; normas y precios de Australia.",
+      "traslape_con_zeb": "medio",
+      "mismo_presupuesto_menos_carbono": "parcial",
+      "como_competir_o_integrar": "Patrón de interacción (lenguaje natural + Pareto) que NETEO ya planea.",
+      "fuentes": [
+        {
+          "nombre": "Vitru",
+          "url": "https://vitru.app/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "tangible",
+      "nombre": "Tangible",
+      "categoria": "Cubicación con IA + carbono + costo",
+      "pais_origen": "EE. UU. (fundada 2021, ~20 personas, US$8,8 M levantados)",
+      "que_hace": "Lee un modelo Revit o un PDF, extrae cantidades con IA, las clasifica (MasterFormat/Uniformat), las mapea a EPD verificadas y calcula carbono A1-A5, B y C; cantidades, costo y carbono en la misma pantalla con trazabilidad a la geometría; se integra a Autodesk Construction Cloud.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": null,
+        "url": null,
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "Precio no encontrado.",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Cobertura de prensa (yespress); sin cifras de clientes verificadas.",
+      "cobertura_chile": "No.",
+      "limitaciones": "Taxonomías y EPD de EE. UU.; no hay evidencia de optimización automática bajo tope de presupuesto.",
+      "traslape_con_zeb": "alto",
+      "mismo_presupuesto_menos_carbono": "parcial",
+      "como_competir_o_integrar": "Valida el patrón 'leer plano → cantidades → carbono → costo'. NETEO lo hace con taxonomía chilena y decide sustituciones.",
+      "fuentes": [
+        {
+          "nombre": "Tangible (YesPress)",
+          "url": "https://yespress.io/tangible",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "madaster",
+      "nombre": "Madaster",
+      "categoria": "Pasaporte de materiales y circularidad",
+      "pais_origen": "Países Bajos",
+      "que_hace": "Registro de materiales y productos de un edificio (pasaporte), ACV de edificio, visor 3D, análisis de circularidad, 'rapid material scan', integraciones y reportes de portafolio.",
+      "precio": {
+        "publicado": true,
+        "valor": 3500,
+        "unidad": "EUR/año (Starter: 2 usuarios, 1 activo)",
+        "moneda_original": "EUR",
+        "anio_dato": 2026,
+        "region": "Países Bajos/Bélgica (lista)",
+        "fuente": "Madaster pricing",
+        "url": "https://madaster.com/pricing/",
+        "fecha_consulta": "2026-12-05",
+        "tipo": "cotizacion",
+        "confianza": "alta",
+        "supuestos": "Starter €3.500/año (€292/mes) más €800 de incorporación; Medium €7.500/año (4 usuarios, 5 activos); Premium €15.000/año (8 usuarios, 15 activos). Antiguo esquema de socios: €1.000 (PURE) a €8.500/año.",
+        "nota": "Precio de lista; no cotizado para Chile.",
+        "equiv_clp": 3883810,
+        "tipo_cambio_usado": 1109.66
+      },
+      "clientes_o_traccion": "No cuantificada en lo consultado.",
+      "cobertura_chile": "No localizado; en Chile coexiste con 'Pasaporte de Materiales P+' (Chile GBC + CTEC).",
+      "limitaciones": "Precio alto por activo para una inmobiliaria con un edificio; orientado a edificio existente o terminado.",
+      "traslape_con_zeb": "bajo",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "Exportar un pasaporte mínimo (JSON/CSV) compatible en lugar de competir.",
+      "fuentes": [
+        {
+          "nombre": "Madaster pricing",
+          "url": "https://madaster.com/pricing/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Madaster Bélgica: paquetes",
+          "url": "https://madaster.be/pakketen/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "reuse_eu",
+      "nombre": "Mercados de materiales reutilizados (Excess Materials Exchange, Salvoweb, Material Reuse Portal, HTS Stockmatcher, Rotor DC)",
+      "categoria": "Reuso/marketplace",
+      "pais_origen": "Países Bajos/Reino Unido/Bélgica",
+      "que_hace": "EME: plataforma B2B con IA para listar productos y proyectos de deconstrucción (suscripción requerida); Salvoweb: directorio de salvamento y listados de demoliciones próximas; Material Reuse Portal (ReLondon): agrega mercados del Reino Unido; HTS Stockmatcher: selector gratuito de acero recuperado; Rotor y otros 'material scouts' hacen el emparejamiento oferta-demanda.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": null,
+        "url": null,
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "EME exige suscripción (precio no encontrado); Stockmatcher gratuito; Salvo gratuito para consulta.",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Estudio de 2025: 50 plataformas digitales analizadas en el noroeste de Europa; cuatro tipologías (gestores de activos, corredores, vendedores, portales).",
+      "cobertura_chile": "No.",
+      "limitaciones": "Caso Meridian Water (Londres): reuso de acero de 8 galpones, 1.100 t de acero, 720 t reutilizables estimadas, se estimó improbable por mayor tiempo y costo de demolición y porque parte del acero es anterior a 1970 y no cumple el protocolo P427.",
+      "traslape_con_zeb": "bajo",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "Referencia de modelo; en Chile el equivalente incipiente es REM Circular.",
+      "fuentes": [
+        {
+          "nombre": "ASBP: plataformas de reuso",
+          "url": "https://asbp.org.uk/article/reuse-digital-platforms-and-physical-hubs",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Material Reuse Portal",
+          "url": "https://materialreuseportal.com/Marketplace-Providers",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "ASBP caso Meridian Water",
+          "url": "https://asbp.org.uk/case-studies/meridian-water",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Matchmaking services (IOP 2025)",
+          "url": "https://iopscience.iop.org/article/10.1088/1755-1315/1554/1/012024/meta",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "rem_circular",
+      "nombre": "REM Circular (REM Construction AI)",
+      "categoria": "Reuso/marketplace con visión (Chile)",
+      "pais_origen": "Chile",
+      "que_hace": "Plataforma SaaS con IA: un trabajador toma una foto y la visión computacional clasifica y cuantifica materiales sobrantes; algoritmo de 'smart matching' los conecta con demanda local y entrega trazabilidad B2B para ESG y Ley REP. Caso de éxito en la Red ECC (BID).",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": null,
+        "url": null,
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "Precio no encontrado.",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Ganador Editor's Choice del Green Product Award; postulación a Circular Awards 2026; parte del piloto Red ECC en la Región Metropolitana.",
+      "cobertura_chile": "Sí (Región Metropolitana).",
+      "limitaciones": "Se enfoca en excedentes de obra y residuos, no en diseño; volumen de transacciones no verificado.",
+      "traslape_con_zeb": "bajo",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "Socio natural para el módulo de reuso/RCD (plan PGRCD) en vez de construir un marketplace propio.",
+      "fuentes": [
+        {
+          "nombre": "Red ECC",
+          "url": "https://www.redecc.cl/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Green Product Award",
+          "url": "https://www.gp-award.com/es/projects/REMCircular-Construction-AI",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Circular Awards 2026",
+          "url": "https://circularawards.desafiocircular.cl/postulaciones/rem-plataforma-saas-con-ia-para-la-valorizacion-y-trazabilidad-de-excedentes-de-construccion/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "pasaporte_p_plus",
+      "nombre": "Pasaporte de Materiales y Activos Sostenibles P+ (Chile GBC + CTEC)",
+      "categoria": "Pasaporte de materiales (Chile)",
+      "pais_origen": "Chile",
+      "que_hace": "Plataforma para registrar, validar y gestionar información ambiental, de circularidad y de toxicidad de productos en cinco partidas (obra gruesa, envolvente/cristales, tabiquería, techos, terminaciones); proyectado un 'Sello de Productos'.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": null,
+        "url": null,
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "Precio no encontrado.",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Piloto con Falabella, Aceros AZA y Volcán (lanzamiento 31-may-2023).",
+      "cobertura_chile": "Sí; el sitio de CTEC la lista como 'En desarrollo / Por validar' y las métricas de uso están pendientes.",
+      "limitaciones": "Estado y adopción no verificados; no hay API pública conocida.",
+      "traslape_con_zeb": "bajo",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "Alinear el pasaporte exportable de NETEO a sus cinco partidas.",
+      "fuentes": [
+        {
+          "nombre": "Pasaporte de Materiales P+",
+          "url": "https://pasaportemateriales.cl/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "CTEC: plataforma",
+          "url": "https://ctecinnovacion.cl/proyectos-parque-innovacion/plataforma-pasaporte-de-materiales/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Chile GBC: lanzamiento",
+          "url": "https://www.chilegbc.cl/index.php?idnoticia=380&sec=noticias-detalle",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "huella_construccion",
+      "nombre": "Huella Construcción (CDT/CChC, EBP Chile, Instituto de la Construcción-CES; cofinancia Corfo Araucanía)",
+      "categoria": "Calculadora pública de carbono de ciclo de vida (Chile)",
+      "pais_origen": "Chile",
+      "que_hace": "Herramienta abierta y gratuita para estimar carbono de ciclo de vida completo (incorporado y operacional) de edificaciones e infraestructura y construir líneas base nacionales; estima con lo que haya (p. ej. solo estructura) y normaliza cubicaciones e itemizados de distintos proyectos a un estándar; integración técnica con Ábaco y, por API, con EC3; datos migrables a la Global Building Database Initiative (Austria).",
+      "precio": {
+        "publicado": true,
+        "valor": 0,
+        "unidad": "CLP",
+        "moneda_original": "CLP",
+        "anio_dato": 2026,
+        "region": "Chile",
+        "fuente": "Instituto de la Construcción",
+        "url": "https://www.iconstruccion.cl/2026/11/10/huella-construccion-presento-en-edifica-2026-sus-avances-para-ampliar-la-medicion-del-carbono-en-edificaciones/",
+        "fecha_consulta": "2026-12-05",
+        "tipo": "oficial",
+        "confianza": "media",
+        "supuestos": "Anunciada como 'libre acceso' y 'simplificada, pública y gratuita'.",
+        "nota": "Aún no disponible públicamente según lo consultado (en etapa final de desarrollo en nov-2026).",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Piloto con 50 proyectos CES de La Araucanía; resultados preliminares muestran la relevancia del carbono incorporado en edificios ya eficientes en operación. Lanzada el 14-abr-2026; desarrollo termina en 2026 y luego transferencia y capacitación. Línea base nacional de carbono apuntada a 2027 (Hoja de Ruta de Huella de Carbono 2030).",
+      "cobertura_chile": "Sí (piloto regional, proyección nacional).",
+      "limitaciones": "Solo mide y construye líneas base; no propone ni optimiza rediseños bajo presupuesto; piloto regional; sin fecha pública de apertura nacional.",
+      "traslape_con_zeb": "alto",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "Es el mejor aliado y a la vez el mayor riesgo de 'ya existe': la CChC (organizadora de la hackathon) ya financia el 'medir'. Posicionar NETEO-ZEB como la capa de decisión/optimización que consume su estándar de cubicación y sus líneas base, y no como otra calculadora.",
+      "fuentes": [
+        {
+          "nombre": "Instituto de la Construcción: Huella Construcción en Edifica 2026",
+          "url": "https://www.iconstruccion.cl/2026/11/10/huella-construccion-presento-en-edifica-2026-sus-avances-para-ampliar-la-medicion-del-carbono-en-edificaciones/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Construye2025: lanzamiento",
+          "url": "https://construye2025.cl/2026/04/17/presentan-herramienta-para-medir-la-huella-de-carbono-en-la-construccion/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Edifica: Huella Construcción",
+          "url": "https://edifica.cl/huella-construccion-llega-a-edifica-con-una-herramienta-para-ampliar-la-medicion-del-carbono-en-edificaciones/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "CES: entrevista a K. Martínez",
+          "url": "https://www.certificacionsustentable.cl/katherine-martinez-huella-construccion-busca-facilitar-la-medicion-para-empresas/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "abaco_chile",
+      "nombre": "ÁBACO-Chile (UBB, Corfo, MOP, MDS)",
+      "categoria": "Banco público de costos e indicadores ambientales (Chile)",
+      "pais_origen": "Chile",
+      "que_hace": "Plataforma web pública, de libre acceso, con banco paramétrico de costos y parámetros ambientales (energía incorporada y huella de carbono, primera base ambiental sitio-específica de Chile) por partida, con enlace a objetos BIM; pensada para evaluar proyectos públicos y privados. Un estudio con la herramienta comparó muro estructural de pino radiata y muro de hormigón armado.",
+      "precio": {
+        "publicado": true,
+        "valor": 0,
+        "unidad": "CLP",
+        "moneda_original": "CLP",
+        "anio_dato": 2026,
+        "region": "Chile",
+        "fuente": "Ábaco Chile",
+        "url": "https://abacochile.cl/",
+        "fecha_consulta": "2026-12-05",
+        "tipo": "oficial",
+        "confianza": "media",
+        "supuestos": "Anunciada como gratuita y de libre acceso.",
+        "nota": "La portada indica 'Ábaco Chile 2018' y las noticias llegan hasta 2018: estado actual del banco de datos no verificado.",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Mandantes: MOP-Dirección de Arquitectura y MDS. Estudio ÁBACO (2020): los indicadores ambientales del muro de hormigón armado superan 'casi 70 veces' los del muro de pino radiata (comparación muro contra muro; la magnitud parece inflada y no se verificó el método).",
+      "cobertura_chile": "Sí.",
+      "limitaciones": "Actualización dudosa; base de datos propia; sin optimización.",
+      "traslape_con_zeb": "medio",
+      "mismo_presupuesto_menos_carbono": "parcial",
+      "como_competir_o_integrar": "Posible fuente chilena de costo+carbono por partida: verificar si se puede descargar el banco; Huella Construcción dice integrarse con Ábaco.",
+      "fuentes": [
+        {
+          "nombre": "Ábaco Chile",
+          "url": "https://abacochile.cl/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Construye2025: Ábaco",
+          "url": "https://construye2025.cl/2021/09/29/abaco-chile-herramienta-de-ecoeficiencia-para-el-diseno-y-ejecucion-de-proyectos-de-construccion-sustentable/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Eco-efficiency Tool ÁBACO-Chile (IOP 2020)",
+          "url": "https://doi.org/10.1088/1755-1315/503/1/012013",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "ces",
+      "nombre": "CES (Certificación Edificio Sustentable) y CES Inmobiliario",
+      "categoria": "Certificación nacional + vía de financiamiento verde (Chile)",
+      "pais_origen": "Chile (Instituto de la Construcción, CChC, MOP, MINVU, etc.)",
+      "que_hace": "CES v1.1 cuantifica reducción de emisiones operacionales frente a un edificio de referencia; el alcance de ciclo de vida completo está en desarrollo (primero CES Aeropuertos). CES Inmobiliario (anunciada dic-2025; Manual v1.0 presentado en ENAMAC 30-jul-2026) para proyectos residenciales y mixtos privados: etapa de Registro para dar antecedentes al sector financiero (elegibilidad de crédito verde), categorías nuevas Resiliencia (incluye reducción de isla de calor) y Emisiones (huella de carbono contenida y en operación, voluntaria), plan de gestión de residuos obligatorio. Trabaja con BancoEstado para calibrar créditos de construcción verdes con mejor tasa.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": "CES",
+        "url": "https://www.certificacionsustentable.cl/aranceles-2/",
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "Aranceles de CES publicados en su sitio (no extraídos en esta pasada).",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Certificación con más proyectos registrados y en proceso en Chile; 88 Limitada, EBP Chile y Ecosustenta concentran 70% de las evaluaciones desde dic-2014 (294, 114 y 103 procesos respectivamente). Hasta 2025 solo 3-4 proyectos de inmobiliarias privadas. Aporte de DA MOP a la emisión de bonos verdes soberanos 2021: 38% de los ~US$4.250 M (según CES).",
+      "cobertura_chile": "Sí.",
+      "limitaciones": "El carbono incorporado es opcional/voluntario; CES Inmobiliario sin cifras de adopción; la rebaja de tasa para constructoras no está cuantificada públicamente.",
+      "traslape_con_zeb": "medio",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "No compite: NETEO-ZEB puede mapear sus resultados a créditos CES Inmobiliario (Emisiones, Resiliencia/isla de calor, residuos).",
+      "fuentes": [
+        {
+          "nombre": "CES y bonos verdes",
+          "url": "https://www.certificacionsustentable.cl/ces-y-la-contribucion-a-los-bonos-verdes/",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Las tres evaluadoras de CES",
+          "url": "https://www.certificacionsustentable.cl/las-tres-evaluadoras-que-han-marcado-la-pauta-en-los-10-anos-de-ces/",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "CES Inmobiliario (ago-2026)",
+          "url": "https://www.certificacionsustentable.cl/ces-inmobiliario-una-version-ajustada-al-sector-y-conectada-con-financiamiento-verde/",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "CES presentó Manual en ENAMAC",
+          "url": "https://www.certificacionsustentable.cl/certificacion-edificio-sustentable-presento-manual-ces-inmobiliario-en-enamac-2026/",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Entrevista a H. Madrid (EDI)",
+          "url": "https://eldiarioinmobiliario.cl/destacadas/financiamiento-verde-inmobiliario-certificacion-ces/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "consultoras_chile",
+      "nombre": "Consultoras chilenas de sustentabilidad y ACV (88 Limitada, EBP Chile, Ecosustenta, B-green, Applus+, Wiche Sustentabilidad)",
+      "categoria": "Servicios de consultoría (Chile)",
+      "pais_origen": "Chile",
+      "que_hace": "88 Limitada, EBP Chile y Ecosustenta son las evaluadoras CES más activas. EBP ofrece WbLCA para LEED, HdC y asesoría en política pública; B-green ofrece ACV A1-D con One Click LCA y modelación energética IES-VE; Applus+ ofrece ACV (SimaPro u One Click LCA); Wiche Sustentabilidad ofrece huella de carbono y ACV ISO 14044.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": null,
+        "url": null,
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "Sin tarifas públicas; el ACV de edificio se cotiza por proyecto (no encontré cifras en CLP/UF).",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Evaluaciones CES: 88 Limitada 294 (251 precert. + 43 cert.), EBP Chile 114 (97+17), Ecosustenta 103 (64+39).",
+      "cobertura_chile": "Sí.",
+      "limitaciones": "Servicio manual por proyecto, tarda semanas (referencia internacional: 3-6 semanas por WLCA según Buro Happold); no proponen rediseños con tope de CAPEX como producto.",
+      "traslape_con_zeb": "medio",
+      "mismo_presupuesto_menos_carbono": "no_verificado",
+      "como_competir_o_integrar": "Canal y aliado: son quienes harán la validación/auditoría; NETEO les ahorra la etapa de levantamiento y comparación de variantes.",
+      "fuentes": [
+        {
+          "nombre": "Evaluadoras CES",
+          "url": "https://www.certificacionsustentable.cl/entidades-evaluadoras/",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "B-green: ACV",
+          "url": "https://www.b-green.cl/consultoria/analisis-del-ciclo-de-vida-",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "EBP: huella de carbono",
+          "url": "https://www.ebp.global/cl-es/especialidades/entorno-construido-sustentable/huella-de-carbono",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Applus+ ACV",
+          "url": "https://www.applus.com/cl/es/what-we-do/service-sheet/an%C3%A1lisis-del-ciclo-de-vida-(acv)",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "takeoff_ia",
+      "nombre": "Cubicación con IA desde planos (Togal.AI, Kreo, Beam AI)",
+      "categoria": "Lectura de planos / takeoff IA",
+      "pais_origen": "EE. UU./Reino Unido",
+      "que_hace": "Leen PDF/CAD de planos y miden o cuentan elementos (salas, muros, puertas, símbolos); el estimador sigue clasificando y poniendo precio.",
+      "precio": {
+        "publicado": true,
+        "valor": 299,
+        "unidad": "USD/asiento/mes facturado anual (Togal Growth)",
+        "moneda_original": "USD",
+        "anio_dato": 2026,
+        "region": "EE. UU. (lista)",
+        "fuente": "Togal (blog)",
+        "url": "https://www.togal.ai/blog/best-estimating-software-for-construction-takeoffs",
+        "fecha_consulta": "2026-12-05",
+        "tipo": "cotizacion",
+        "confianza": "media",
+        "supuestos": "Togal Growth US$299 por asiento/mes; Beam AI desde US$8.000/año por oficio (autoservicio) y desde US$25.000 (hecho por ellos) según una comparación de terceros (Pilars); Kreo publica precio por asiento (monto no capturado).",
+        "nota": "Precios de proveedor/terceros; no cotizados.",
+        "equiv_clp": 306804,
+        "tipo_cambio_usado": 1026.1
+      },
+      "clientes_o_traccion": "Categoría madura en EE. UU.",
+      "cobertura_chile": "No localizada; trabajan sobre geometría 2D con convenciones anglosajonas (supuesto).",
+      "limitaciones": "Entregan cantidades, no carbono ni costos chilenos; fallan con convenciones locales.",
+      "traslape_con_zeb": "medio",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "Demuestra que la lectura de planos es viable; en el MVP conviene priorizar itemizado/IFC y dejar PDF como etapa posterior.",
+      "fuentes": [
+        {
+          "nombre": "Togal: mejores takeoff 2026",
+          "url": "https://www.togal.ai/blog/best-estimating-software-for-construction-takeoffs",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Pilars: precios de takeoff",
+          "url": "https://pilars.ai/how-much-does-takeoff-software-cost",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "SkillMammoth: AI estimating",
+          "url": "https://skillmammoth.com/blog/ai-estimating-software",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "verificacion_obra",
+      "nombre": "Verificación en obra por imágenes (OpenSpace, Buildots)",
+      "categoria": "Captura 360/IA de avance",
+      "pais_origen": "EE. UU./Israel",
+      "que_hace": "OpenSpace: captura 360 mapeada a planos, comparación por fechas, seguimiento de avance con revisión humana; Buildots: cámara en casco que compara lo instalado con BIM y cronograma.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": null,
+        "url": null,
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "Ambos por cotización; sin tarifa pública.",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Sin cifras verificadas.",
+      "cobertura_chile": "No verificada.",
+      "limitaciones": "Verifican avance físico, no el carbono ni la especificación de materiales (ej. mezcla de hormigón).",
+      "traslape_con_zeb": "bajo",
+      "mismo_presupuesto_menos_carbono": "no",
+      "como_competir_o_integrar": "Idea de nicho: verificar con fotos/OCR la guía de despacho y el certificado del hormigón para convertir el 'carbono diseñado' en 'carbono as-built'.",
+      "fuentes": [
+        {
+          "nombre": "OpenSpace pricing",
+          "url": "https://www.openspace.ai/pricing/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Buildots vs OpenSpace (4Analytics)",
+          "url": "https://www.4analytics.com/compare/buildots-vs-openspace/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "ev_rmi",
+      "nombre": "Evidencia: RMI + Skanska (2021), 3 casos del Noroeste del Pacífico de EE. UU.",
+      "categoria": "Evidencia mismo presupuesto, menos carbono",
+      "pais_origen": "EE. UU.",
+      "que_hace": "Reducción de carbono incorporado de 19%-46% con sobrecosto <1% en oficina de mediana altura, multifamiliar y tilt-up, sustituyendo y especificando materiales de menor carbono (dosificación de hormigón, acabados, aislación).",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": null,
+        "url": null,
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "No aplica (informe).",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Tres edificios reales de Skanska; RMI los llama 'evidencia anecdótica fuerte', no concluyente para todo el mercado. La página del CLF resume 24%-46% (el informe completo dice 19%-46%: inconsistencia entre fuentes).",
+      "cobertura_chile": "No: mercado, costos y mezclas de EE. UU.",
+      "limitaciones": "Tres casos en una región; costos de EE. UU.; no hay equivalente chileno publicado con itemizado abierto.",
+      "traslape_con_zeb": "alto",
+      "mismo_presupuesto_menos_carbono": "si",
+      "como_competir_o_integrar": "Citar como respaldo de la tesis ZEB, siempre con la advertencia de que hay que replicarlo con datos chilenos.",
+      "fuentes": [
+        {
+          "nombre": "RMI: Reducing Embodied Carbon in Buildings (PDF)",
+          "url": "https://rmi.org/app/uploads/dlm_uploads/2021/08/Embodied_Carbon_full_report.pdf",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "RMI: resumen",
+          "url": "https://rmi.org/resources/low-cost-high-value-opportunities-to-reduce-embodied-carbon-in-buildings/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "CLF: resumen",
+          "url": "https://carbonleadershipforum.org/rmi-reducing-embodied-carbon-in-buildings/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "ev_echeverria",
+      "nombre": "Evidencia: tesis U. de Chile sobre Echeverría Izquierdo (2024)",
+      "categoria": "Evidencia mismo presupuesto, menos carbono",
+      "pais_origen": "Chile",
+      "que_hace": "Política de compra de materiales con un indicador que pondera costo y emisiones: reduce GEI 13,86% con un costo de 0,61% del ítem estudiado; TIR del proyecto mayor que la tasa marginal de la empresa.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": null,
+        "url": null,
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "No aplica (tesis).",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Caso de una inmobiliaria-constructora de Santiago; memoria de título (repositorio U. de Chile). No es revisión por pares.",
+      "cobertura_chile": "Sí (único caso chileno encontrado con cifra conjunta de carbono y costo).",
+      "limitaciones": "Un solo proyecto y un solo ítem de compra; método GHG Protocol corporativo, no ACV de edificio.",
+      "traslape_con_zeb": "alto",
+      "mismo_presupuesto_menos_carbono": "parcial",
+      "como_competir_o_integrar": "Mejor dato chileno disponible para ilustrar 'casi cero costo' (+0,61%); ojo: no es exactamente costo cero, y el propio ZEB exige ≤ 0.",
+      "fuentes": [
+        {
+          "nombre": "Repositorio U. de Chile",
+          "url": "https://repositorio.uchile.cl/handle/2250/204059",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "id": "ev_otros",
+      "nombre": "Evidencia complementaria: CLF-BC Surrey, Cenamad losas, Structural PANDA, EC3, y contraevidencia (CLT, reuso de acero)",
+      "categoria": "Evidencia mismo presupuesto, menos carbono",
+      "pais_origen": "Canadá/Chile/Reino Unido",
+      "que_hace": "CLF-BC (Surrey, proyecto cancelado): análisis direccional con EC3 estimó -14,1% en carbono del hormigón. Cenamad (FONDEF ID20I10312): losas industrializables de madera y hormigón-madera con -40% de peso, -10% de masa sísmica, -10% a -15% de costo de obra gruesa y hasta -50% de residuos (anuncio del proyecto). Structural PANDA: -70% de carbono y -20% de costo en caso de estructura (proveedor). EC3: 'target specifications for low or zero added material cost'.",
+      "precio": {
+        "publicado": false,
+        "valor": null,
+        "unidad": null,
+        "moneda_original": null,
+        "anio_dato": 2026,
+        "region": null,
+        "fuente": null,
+        "url": null,
+        "fecha_consulta": "2026-12-05",
+        "tipo": null,
+        "confianza": null,
+        "supuestos": null,
+        "nota": "No aplica.",
+        "equiv_clp": null,
+        "tipo_cambio_usado": null
+      },
+      "clientes_o_traccion": "Declaraciones de proyecto o proveedor, no auditadas.",
+      "cobertura_chile": "Solo Cenamad es chileno.",
+      "limitaciones": "Contraevidencia chilena: una tesis UNAB (2019) halló hormigón armado 10,2% más barato que CLT en un edificio de 6 pisos aunque CLT acorte un mes de plazo; otra tesis (UdeC 2025) planteó la hipótesis de +25% de costo y -40% de plazo para CLT (resultado no capturado). El reuso de acero en Meridian Water se descartó por costo y plazo.",
+      "traslape_con_zeb": "alto",
+      "mismo_presupuesto_menos_carbono": "parcial",
+      "como_competir_o_integrar": "La madera masiva NO es automáticamente neutral en presupuesto en Chile; las losas híbridas y la optimización de hormigón sí aparecen como candidatas.",
+      "fuentes": [
+        {
+          "nombre": "CLF-BC: estrategias costo-neutrales",
+          "url": "https://clfbritishcolumbia.com/cost-neutral-embodied-carbon-reduction-strategies-for-residential-and-commercial-buildings/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Cenamad: losas industrializables",
+          "url": "https://cenamad.cl/proyecto-de-losas-industrializables-de-baja-huella-de-carbono-cerrara-con-evento-online/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "UNAB 2019: CLT vs hormigón",
+          "url": "https://repositorio.unab.cl/items/e4cacf82-7823-4ba2-af8c-04c9591b8f5d",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "UdeC 2025: CLT vs hormigón",
+          "url": "https://doi.org/10.29393/tmudec-64sf1cc64",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        }
+      ]
+    }
+  ]
+}

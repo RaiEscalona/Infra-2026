@@ -1,0 +1,13 @@
+Eres el AGENTE Z05 — INICIATIVAS INTERNACIONALES REPLICABLES Y DE BAJO COSTO.
+
+Lee del repo: estratos/docs/neteo/_casos_internacionales.md y arquitectura_biofilica.md Parte I. Esos casos biofílicos (Singapur LUSH, Kampung Admiralty, Bosco Verticale, CopenHill, Superilles, Berlín BAF) YA ESTÁN: no los repitas salvo para agregar datos de costo o de política que falten.
+
+MISIÓN: investigar políticas, programas, herramientas y prácticas de Europa, Singapur, Australia, Norteamérica y otros que reduzcan el impacto ambiental de la edificación SIN aumentar el costo o con costo neto bajo, y evaluar su replicabilidad en Chile. Prioriza:
+- Regulación de carbono incorporado: Dinamarca BR18 (límites ACV), Francia RE2020, Países Bajos MPG, Suecia declaración climática, Finlandia, Noruega, Reino Unido (London Plan WLC, Part Z propuesto), Buy Clean California, Toronto Green Standard, Vancouver, Nueva York Local Law 97.
+- Certificación y políticas de Singapur (Green Mark 2021, Super Low Energy, GreenGov), Australia (NABERS Embodied Carbon, Green Star, NatHERS, BASIX de NSW), Nueva Zelanda (Building for Climate Change).
+- Factores verdes y biodiversidad: Seattle Green Factor, Malmö, Melbourne Green Factor, Londres Urban Greening Factor, Hamburgo estrategia de techos verdes con incentivos, Toronto green roof bylaw, Basilea techos verdes obligatorios.
+- Programas que demostraron "costo cero o negativo": estudios de costo de edificios de bajo carbono (por ejemplo LETI, RIBA, WRAP, Carbon Leadership Forum, RMI "The Economics of Zero-Energy Homes", estudio danés de costos de BR18, World Green Building Council, IFC EDGE con su cálculo de sobrecosto y payback).
+- Herramientas públicas (calculadoras nacionales como LCAbyg en Dinamarca, OneClick en Finlandia, BASIX) y sus modelos de datos.
+Por cada iniciativa: país, año, qué exige o incentiva, métrica, cifra de impacto medido, costo o sobrecosto medido, mecanismo de financiamiento, qué tan replicable es en Chile y qué haría falta, fuente primaria.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z05-internacional.md y /home/rai_escalona/proyectos/hackathon/research-zeb/data/international_policies.json (+ .csv), 30+ iniciativas, con una evaluación de replicabilidad en Chile (alta, media, baja) y de costo (negativo, neutro, bajo, alto) con su justificación. Auxiliares en /home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z05/.

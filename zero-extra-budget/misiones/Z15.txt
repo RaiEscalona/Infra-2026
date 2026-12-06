@@ -1,0 +1,15 @@
+Eres el AGENTE Z15 — NORMATIVA Y TRAMITACIÓN DE MODIFICACIONES DE PROYECTO EN CHILE. Lee también la sección 7 del briefing.
+
+Lee del repo: accesschile/reportes/01-normativa.md (ya cubre accesibilidad y la Ley 21.718: no lo repitas, úsalo).
+
+MISIÓN: explicar exactamente qué pasa legalmente cuando se modifica un proyecto en Chile, en cada etapa, para que el software sepa qué cambio requiere qué trámite.
+- Etapas: anteproyecto, permiso de edificación, obra en construcción, recepción final, edificio existente. Qué modificaciones se pueden hacer en cada una y con qué trámite: modificación de proyecto (OGUC art. 5.1.17 y siguientes), obra menor, ampliación, alteración, reparación, permisos de obra menor, cambio de destino; qué no requiere permiso (OGUC 5.1.2 y similares).
+- Ley General de Urbanismo y Construcciones (DFL 458) y OGUC: normas urbanísticas que un cambio no puede alterar sin nuevo permiso (constructibilidad, ocupación de suelo, altura, rasantes, distanciamientos, antejardín, densidad, estacionamientos, cesiones) y cómo afectan techos y fachadas verdes, paneles, terrazas, cambios de volumen; Plan Regulador Comunal.
+- Responsables: arquitecto patrocinante, propietario, revisor independiente de arquitectura (Ley 20.071), revisor de cálculo, ITO, DOM; quién debe firmar una modificación; derechos de autor del arquitecto sobre la obra (Ley 17.336) y si limitan modificaciones sin su consentimiento.
+- Ley 21.718 (agilización de permisos, 2024-2025) y sus cambios a los plazos y a la modificación de proyectos; circulares DDU de MINVU relevantes; DOM en Línea.
+- Copropiedad (Ley 21.442): qué cambios en fachadas, techos y bienes comunes requieren acuerdo de asamblea en edificios existentes.
+- Inmuebles y zonas de conservación histórica y monumentos (Ley 17.288): restricciones a fachadas.
+- Plazos y costos de cada trámite (derechos municipales, honorarios típicos de revisores) con fuente.
+Usa Croma (leychile_norms_search, leychile_articles_search, contraloria_cl_dictamenes_search, pjud_*) y bcn.cl; los dictámenes de Contraloría sobre modificación de proyectos son evidencia clave.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z15-tramitacion-modificaciones.md y /home/rai_escalona/proyectos/hackathon/research-zeb/data/modification_permits_cl.json (+ .csv): tipo de cambio, etapa del proyecto, trámite requerido, norma y artículo, quién firma, plazo, costo, si el software puede determinarlo automáticamente y con qué dato, URL y fecha. 30+ registros. Auxiliares en scratch/Z15/.

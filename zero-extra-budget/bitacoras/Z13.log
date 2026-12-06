@@ -1,0 +1,42 @@
+Empiezo leyendo el briefing y los archivos del repo.
+
+Funciona. Listo los documentos con sus nombres.
+
+"1. Planos de Arquitectura.pdf" (13,5 MB): exactamente lo que busco.
+
+Ahora parcheo el informe con las correcciones detectadas en la revisión.
+
+Terminé el informe de Z13 y el dataset de modificabilidad. Obtuve láminas reales de un permiso de edificación chileno y un IFC abierto.
+
+## Archivos escritos
+- `reports/Z13-viabilidad-arquitectonica.md`: informe con las 12 secciones del briefing y notas para otros agentes.
+- `data/element_modifiability_architecture.json` y `.csv`: 66 elementos con nivel, criterio de diseño que los protege, dato necesario, cómo se ven en IFC y en plano, fuente y confianza. El JSON incluye 22 fuentes y el mapeo de las 49 intervenciones de NETEO.
+- Auxiliares en `scratch/Z13/`: el expediente del SEIA, el texto de las láminas, los scripts de análisis del IFC y `build_dataset.py`, que regenera el dataset.
+
+## Hallazgos clave
+1. **El permiso no guarda la intención del arquitecto.** El art. 5.1.6 de la OGUC pide planos, cuadro de superficies y especificaciones técnicas. No exige memoria de diseño; solo la memoria de accesibilidad.
+2. **Expediente real: Edificio Prat-Lira (Santiago, 409 departamentos).** Son 12 láminas de arquitectura de la DIA en el SEIA, con texto vectorial extraíble. La DIA dice que concuerdan con lo ingresado a la DOM, no con un permiso aprobado.
+3. **Dos holguras que ninguna lectura geométrica detecta.** La altura libre es 2,35 m contra un mínimo de 2,30 m (OGUC 4.1.1): quedan 5 cm para cualquier capa nueva de piso o cielo. La superficie común es 19,86 % de la útil contra un tope de 20 %: quedan 22,4 m².
+4. **El IFC Duplex no trae intención.** Tiene 0 objetos de restricción, documento, clasificación o zona. `LoadBearing = True` figura en 20 de 20 losas con ese dato, incluidos 14 pisos terminados, y la ubicación geográfica es Chicago. Z14 encontró lo mismo por su cuenta.
+5. **IFC sí tiene dónde guardar la intención.** Verifiqué con el esquema que `IfcObjective` admite `DESIGNINTENT` en IFC2X3, IFC4 e IFC4X3. NETEO podría escribir esa marca al devolver el modelo.
+6. **Taxonomía de 66 elementos:** 1 libre (N0), 16 con equivalencia de desempeño (N1), 20 con validación del arquitecto (N2) y 29 no modificables (N3).
+7. **De las 49 intervenciones de NETEO:**
+   - Solo 6 son N1 dentro de un predio con permiso (techo frío, hormigón bajo en clínker, lecho seco, desellado, jardín xerófito, pradera nativa).
+   - 18 son N2: necesitan que el arquitecto las acepte.
+   - 7 caen en espacio libre del predio, 11 en espacio público y 7 solo caben en anteproyecto u obra nueva.
+   - En total, 16 de las 49 tocan o deben verificar estructura.
+8. **El veto del arquitecto no es absoluto.** La Ley 17.336 art. 71 G permite al propietario modificar la obra. Para unidades ya prometidas sí pesa la protección del consumidor: el caso SERNAC con Constructora Santa Beatriz declaró abusiva la modificación unilateral de planos.
+9. **Evidencia sobre value engineering, solo extranjera y débil.** En Nairobi (N = 288), 70 % de los proyectos lo usan como recorte de costos. El estudio de UCL tiene n = 14. No encontré estudio chileno.
+
+## Lo que no pude verificar
+- **Un solo caso real.** No obtuve un permiso aprobado de una DOM ni especificaciones técnicas completas; la materialidad de Prat-Lira sale solo de la DIA.
+- **Los niveles N0 a N3 son mi criterio.** Los umbrales numéricos sí están verificados contra su fuente.
+- **No decodifiqué las siglas "TDA", "R", "L" y "V/F"** de las plantas.
+- **Prat-Lira como vivienda económica es inferencia mía.** El expediente no lo declara.
+- **No cuadran algunas cifras del expediente.** La suma de departamentos da 16.595 m² contra 16.304 m² declarados (1,8 %), y la DIA habla de un terreno de 4.612,6 m² contra 4.964,04 m² en la lámina A-10.
+- **Sin cobertura:** vistas, privacidad y proporción de fachada (sin fuente cuantitativa), ordenanzas municipales de arbolado, copropiedad y la carpeta `accesschile/` del repo.
+
+## Fallas de herramientas
+- **El servidor Croma del briefing no estaba disponible** (solo Playwright y linear). Usé `web_search`, `webfetch`, `curl` y `uv run`.
+- **`pypdf` falló** con el PDF de arquitectura (`LimitReachedError`); usé `pymupdf`.
+- **`webfetch` devolvió binario** al leer un PDF; lo reemplacé por `curl` más `pymupdf`.

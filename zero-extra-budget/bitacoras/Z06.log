@@ -1,0 +1,83 @@
+Empiezo leyendo el briefing y los archivos que indica la misión.
+
+Croma no está configurado en esta sesión, así que uso `web_search` y `webfetch` nativos. Empiezo con la zonificación térmica y la nueva reglamentación.
+
+Fuentes primarias oficiales. Voy a buscar el texto completo del Decreto 15 (tablas de U, ventanas, infiltración).
+
+Ruido de PHP en esa página; filtro el texto útil del archivo de desborde.
+
+Tengo datos oficiales sólidos (DS 15, CES, índice de precios Minenergía). Ahora busco solar térmico/netbilling, clima real y evidencia de medidas pasivas en paralelo.
+
+Ahora clima real: busco el EPW de Santiago, PVGIS para FV y el valor de la UF.
+
+Texto oficial completo del DS 15 obtenido. Extraigo tablas de U, ventanas y demás.
+
+Tengo los requisitos oficiales y las fuentes de costos. Ahora escribo el modelo de simulación horaria (balance RC de una zona con clima EPW real) para las variantes y el barrido por zona.
+
+Ahora la prueba concreta: 2 variantes (más una referencia histórica) del mismo edificio en Santiago con UA, grados-día y CAPEX diferencial.
+
+Los datos están embebidos en el HTML. Los extraigo.
+
+Hay una tabla oficial comuna→zona térmica. La descargo y extraigo.
+
+Ahora el informe principal.
+
+Terminé el informe y los tres datasets de Z06; los valores absolutos de demanda del modelo son orientativos (±30–40 %), y los efectos relativos son lo confiable.
+
+Los archivos están en `/home/rai_escalona/proyectos/hackathon/research-zeb/`:
+- `reports/Z06-diseno-pasivo.md`: informe con las 12 secciones del briefing, más la sección "Notas para otros agentes".
+- `data/passive_measures_cl.json` y `.csv`: 220 registros medida × zona.
+- `data/thermal_zones_cl.json` y `.csv`: 648 registros de requisitos por zona, más una tabla de 410 comunas con su zona térmica.
+- `scratch/Z06/`: el modelo y los scripts de simulación, los EPW descargados y los PDF fuente.
+
+Los JSON se validaron con `json.load`. Todos los registros tienen fuente, URL, fecha, tipo, confianza y supuestos.
+
+## Hallazgos clave
+1. **La línea base es el DS 15 MINVU, no el estándar de 2007.**
+   - Rige desde el 28-nov-2025 y define 9 zonas, de A a I.
+   - Santiago es la zona D: techo U ≤ 0,38, muro ≤ 0,80 (antes 1,9) y piso ventilado ≤ 0,60 W/m²K.
+   - Exige hermeticidad ≤ 5 ach50 en la provincia de Santiago.
+2. **Prueba en Santiago** (bloque de 4 pisos, 1.440 m², clima real del EPW). Todas las cifras son kWh/m²·año de calefacción más enfriamiento.
+
+   | Variante | Total | Qué es |
+   |---|---|---|
+   | Mínimo DS 15 | 51,2 | caso base |
+   | Pack de diseño costo neutro | 34,1 (−33 %) | menos vidrio y mejor distribuido, alero, ventilación cruzada, techo claro |
+   | Pack pasivo con costo | 8,1 (−84 %) | pack neutro más aislación, ventana Low-E, hermeticidad y recuperador |
+
+   - La UA de la envolvente baja de 1.724 a 1.640 W/K (pack neutro) y a 742 W/K (pasivo).
+   - Los grados-día de Santiago (Quinta Normal) son 843 con base 15 °C y 1.469 con base 18 °C.
+3. **Orientación:** poner las fachadas largas al norte y sur en vez de oriente y poniente ahorra 20,7 kWh/m²·año (40 %) en Santiago. Cuesta cero.
+4. **Costo del pack neutro en Santiago:**
+   - Va de −36 a +147 UF (−0,03 a +0,10 UF/m²), con precios MINVU DS 27 RM 2025.
+   - Cambiar 1 m² de vidrio por muro ahorra entre 0,78 y 1,88 UF.
+   - El extremo alto supone un alero adicional completo y pintura reflectante en el techo.
+5. **Las medidas de diseño cambian de signo según la zona.** Alero, techo claro y menos vidrio ahorran en las zonas A y D, pero aumentan la demanda en las zonas G e I. Fuera de A y D el pack gratis se reduce a mover el vidrio al norte, con 1,7 a 3,2 kWh/m²·año de ahorro.
+6. **Pack pasivo con costo:** en Santiago cuesta 489 UF con fuente (0,34 UF/m²), sin contar hermeticidad ni recuperador. La literatura chilena da −85 % a −93 % de calefacción con +37 % a +40 % de CAPEX, así que no es neutro.
+7. **Tabla 3 del DS 15 como palanca de presupuesto.**
+   - Reducir vidrio y usar la ventana más barata que cumple ahorra 274 a 566 UF en las zonas F a I.
+   - En esas zonas la demanda sube entre 2 y 16 kWh/m²·año.
+   - Es un dato para el optimizador, no una recomendación general.
+8. **Premisa corregida:** la Ley 20.365 no es una obligación, es una franquicia tributaria que ya terminó. Lo obligatorio es la calificación energética de viviendas (Ley 21.305), desde octubre de 2025, y no exige una letra mínima.
+
+## Coeficientes del repo
+- **Se confirman:** `pv_rendimiento_santiago` (1.510 en el Explorador Solar vs 1.500 del repo) y `ahorro_envolvente_pasiva` (0,70, aunque el rango superior debería llegar a 0,93).
+- **Se corrigen de alcance:** `dem_calef_casa` y `dem_calef_depto` (152/85) son un ejemplo ilustrativo del folleto de 2018 para Santiago con estándar 2007. Resuelvo la zona: es Santiago (zona 3 antigua, hoy D).
+- **Plausibles, ahora con fuente:** `ahorro_techo_verde_energia` (5 %), `ahorro_sombra_arbol_enfriamiento` (10 %) y `ahorro_envolvente_mejorada` (0,35, que hay que declarar con su base).
+- **Sin verificar bien:** `dem_elec_no_residencial` (120) solo tiene una estimación no oficial de unos 140.
+
+## Lo no verificado
+- Los costos de hermeticidad, recuperador de calor, cortasol y corte de puentes térmicos quedaron sin cotización chilena.
+- La prima de la ventana Low-E (+25 %) y de la triple (+60 %) es un supuesto.
+- No hay precio por m² de muro de hormigón armado; el cálculo usa albañilería armada.
+- Las tablas del DS 15 las transcribí de láminas del MINVU, porque el texto oficial las trae como imagen. Conviene cotejarlas con el Diario Oficial.
+- No accedí a la NCh1079:2019 (norma de pago) ni a las zonas B y H (no simuladas).
+- El sobrecosto de 0,11 a 4,47 UF/m² de la nueva reglamentación es de segunda mano (CDT-CChC 2025 vía una entrevista).
+- No sé si el plan de descontaminación de la Región Metropolitana modifica el DS 15 en Santiago.
+
+## Fallas de herramientas
+- El servidor Croma no está configurado, así que usé `web_search`, `webfetch` y `curl`.
+- MDPI devolvió 403: los dos artículos de Passivhaus en Chile (Sustainability) y el estudio paramétrico de 2025 (Buildings) quedaron solo con extractos. El de Applied Sciences sí lo leí completo desde UCL.
+- La norma en BCN dio 401. Usé la exportación `leychile` del texto, que trae las tablas como imagen.
+- sst.minenergia.cl bloqueó con captcha.
+- No hay acceso masivo a la base de datos de la calificación energética: el listado AJAX devolvió vacío y el formulario es ASP.NET. La estadística real disponible es la de 2014, leída de un gráfico.

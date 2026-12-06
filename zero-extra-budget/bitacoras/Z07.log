@@ -1,0 +1,41 @@
+Empiezo leyendo el briefing.
+
+Mientras descarga, sigo con otras búsquedas.
+
+Mientras corre, lanzo búsquedas de biodiversidad y el BAF oficial.
+
+Funciona con `annual` en minúscula. Descargo los indicadores clave para toda la RM.
+
+Mientras tanto, leyes y polinizadores.warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+Terminé el informe y el dataset de Z07. El JSON se validó con Python (103 registros, ids únicos) y el CSV tiene el mismo número de filas. No toqué el repo `Infra-2026`.
+
+**Archivos**
+- `/home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z07-impacto.md` (12 secciones, más notas para otros agentes)
+- `/home/rai_escalona/proyectos/hackathon/research-zeb/data/impact_coefficients_verified.json` y `.csv`
+- Auxiliares en `/home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z07/`: los scripts de balance de riego y UTCI, los datos de ARClim y Open-Meteo, y el PDF del manual SERVIU.
+
+**Resultado:** de 35 coeficientes revisados, 22 se confirman, 13 se corrigen y ninguno se refuta de forma estricta. El jardín de lluvia (C 0,1 a 0,3) y el peso del césped en el BAF (1,0 a 0,5) son los que más se acercan.
+
+**Hallazgos clave**
+1. **ET0 de Santiago:** el repo decía 1.250 mm/año y 5,5 mm/día en enero. CORFO-INNOVA 2014 da 1.322 y 6,0; Open-Meteo 2015-24 da 1.405 y 6,5. Recomendado: 1.320 y 6,0.
+2. **Riego:** un balance diario da 37-59 L/m²·año netos para ks=0,1 y 889-931 para césped. La fórmula anual del repo daba 0 para ks=0,1. El césped coincide con los 1.000 L/m²·año de la U. de Chile.
+3. **PD10 = 80 mm se confirma:** en el mapa de isoyetas DGA del manual SERVIU el área urbana cae entre 70 y 90 mm.
+4. **BAF:** el repo mezclaba la tabla antigua de Berlín con valores de memoria. Con la norma vigente (enero 2022), el césped cortado vale 0,5 y la meta de 0,6 solo aplica a predios de ocupación ≤0,37.
+5. **MP2,5:** la referencia de EE.UU. sube de 8 a 10 µg/m³ (EPA 2010). Santiago está en 22 µg/m³ (SMA, promedio 2023-25), así que la remoción por m² de copa baja de 0,84 a 0,62 g/m²·año.
+6. **Jardín de lluvia:** el meta-análisis de campo de 2025 da −63 % de volumen y −74 % de punta, o sea C efectivo ≈ 0,3, no 0,1.
+7. **Techo verde extensivo:** C=0,5 sirve para volumen anual, pero para la tormenta T=10 el valor estimado es 0,75. Ese 0,75 es un cálculo mío, no una medición.
+8. **UTCI:** la pendiente del polinomio es 0,25 °C por K de Tmrt (el repo suponía 0,2). La sombra de árbol da −5 °C de UTCI, coherente con el −6 del repo.
+9. **ARClim (API abierta):** en la comuna de Santiago los días >30 °C pasan de 63 a 123 con SSP5-8.5, la lluvia baja 11 % y el riego neto subiría 17-32 %.
+10. **Biodiversidad chilena:** solo 14 % de los árboles de Santiago son nativos y las exóticas emiten hasta 78 veces más COV biogénicos. Chile tiene unas 450 especies de abejas nativas. El Jardín Botánico Chagual registró 46.
+
+**No verificado o con fallas**
+- El MCP Croma del briefing no estaba disponible; usé búsqueda web, `webfetch`, `curl` y `uv`.
+- Zenodo devolvió 403, así que no pude bajar el dataset de César Osorio (UTCI medido en 4 barrios de Santiago). El ΔUTCI queda calculado, no medido en Santiago.
+- curvasidf.cl no respondió. Quedan sin ver las curvas IDF de alta resolución.
+- Hay 403 también en `fs.usda.gov`, MDPI, UC Davis y la versión en inglés de Berlín; usé extractos del buscador o versiones alternativas.
+- El balance de riego usa lluvia de ERA5-Land, que sobreestima 20-35 % frente al normal DMC. El riego real sería algo mayor.
+- `icu_lst_a_taire` sigue siendo un supuesto, y el −25 K de Tmrt es un juicio mío entre fuentes.
+- No verifiqué los coeficientes `si_*`, `regla_10_20_30`, `eficiencia_riego_goteo` ni los C de escorrentía por superficie, salvo los coeficientes de frecuencia y duración.
+- Los costos de los reemplazos que propongo para mantener presupuesto neutro (césped por pradera, pavimento permeable) quedan para validar con Z02 y Z12.

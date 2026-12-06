@@ -1,0 +1,39 @@
+Terminé la investigación. Entregué el informe en 12 secciones y un dataset con 30 pares convencional→alternativa, que validé como JSON (30 registros con todos los campos del briefing; el CSV también tiene 30 filas). Quince de los 30 pares bajan carbono sin subir el costo con datos de precio. Otros dos lo hacen solo si se asume el mismo precio.
+
+## Archivos
+- `reports/Z01-materiales.md`
+- `data/materials_lowcarbon.json` y `data/materials_lowcarbon.csv`
+- `scratch/Z01/`: script `build_dataset.py` que regenera ambos, PDF y texto extraído de las EPD, y `impacto_por_m2.json`.
+
+## Hallazgos clave
+1. **Acero de refuerzo:** la EPD de AZA (horno eléctrico con chatarra) declara 287 kg CO2e/t y la de CAP Acero (alto horno) 2.550 kg/t. Huachipato no produce acero desde sep-2024. En un edificio de hormigón la diferencia es de unos 100-111 kg CO2e/m². Asumí precio igual entre ambos porque nadie publica precio por marca.
+2. **Hormigón:** Polpaico publicó en mayo 2026 la primera DAP de hormigón de Chile, con 179 kg CO2e/m³ frente a una línea base nacional de 320 (−44%). No publica precio de ese hormigón, solo cotiza.
+3. **Bajar un grado de resistencia sobreespecificada** (G30→G25→G20) reduce el cemento un 5% y el precio entre −2,4% (listas de planta) y −6,6% (tabla MINVU DS27 2026).
+4. **Aislación, el mejor par:** lana de vidrio en vez de lana mineral, ambas de Volcán y con la misma R y clase A1. Baja el carbono 77% (4,81→1,09 kg/m²) y el precio 49% ($4.521→$2.298/m²), con EPD de ambos productos.
+5. **Tabiques y entrepiso:** pino en vez de perfil galvanizado baja el carbono un 92% y el precio entre 50% (tabique) y 78% (entrepiso) según MINVU. El −78% del entrepiso suena anómalo y conviene validarlo.
+6. **Ventanas:** PVC en vez de aluminio con termopanel baja el carbono 39% (132→80 kg/m²) y el precio 2% en Sodimac. Con precios instalados de portales, el PVC sale 18% más caro.
+7. **Madera masiva (CLT):** baja el A1-A3 un 44% (162→90 kg/m², Felmer 2022) pero cuesta entre +10% y +22% según estudios chilenos, así que no cumple presupuesto neutro. El entramado ligero de 1-2 pisos sí cuesta igual o menos que la albañilería (−0,3% a −6%).
+8. **Negativos útiles:** cambiar de marca de cemento no baja carbono (Polpaico 585 vs Cbb 588 kg/t, 2023). La celulosa cuesta unas 3,5 veces la lana de vidrio. En tierra (adobe, saco de tierra) no hay norma de diseño para obra nueva.
+9. **Paquete ilustrativo** para un edificio de hormigón de 5+ pisos: barras AZA + hormigón de 179 kg/m³, frente a barras importadas + línea base, baja de 295 a 137 kg CO2e/m² (−54%). Depende de la cotización del hormigón.
+
+## Correcciones al repo
+- El factor de 0,69 tCO2/t para acero de horno eléctrico sobreestima al AZA unas 2,4 veces.
+- `ef_hormigon_cl` (270) subestima la media nacional publicada (320).
+- `ei_m2_acero` (420) solo vale si el acero es de alto horno; con acero de AZA da cerca de 117.
+- Las cifras de Felmer (167 y 101 kg/m²) son A1-A5 de un edificio modelado, no medido.
+
+## No verificado
+- **Precios sin dato:** el precio del hormigón de bajo carbono (Z01-008/009) y el de lana de oveja quedan sin precio. Los pares de acero asumen precio igual.
+- **Factores derivados:** los de hormigón por grado, albañilería, tabiques, entrepiso y cubierta son derivados o supuestos, marcados con confianza baja. G30 en sacos es extrapolación.
+- **Cifras de fabricante:** HormiHBI (−39%) y la huella del CLT de Arauco vienen de comunicados, no de EPD que pudiera leer.
+- **EPD sin cifra:** no obtuve el GWP de la EPD de Cintac Metalcon. La búsqueda dio la ficha, pero el enlace al documento devolvió una imagen en vez de un PDF.
+- **Bases internacionales:** ICE, EC3, ECO Platform y ÖKOBAUDAT no se consultaron como bases completas, solo valores secundarios.
+- **Normas:** no se contrastaron en LeyChile; las NCh vienen de fichas y estudios.
+
+## Fallas de herramientas
+- El servidor Croma del briefing no existe en esta sesión (solo Playwright y linear). Usé `web_search`, `webfetch` y `curl` con `pypdf`.
+- Easy y el portal de proveedores de Cbb devolvieron 403.
+- El listado del buscador DAP de Chile GBC es dinámico y no se pudo leer.
+- El PDF de Arauco "Beneficios CLT" no tiene texto extraíble; usé el extracto del buscador.
+
+Al final del informe dejé "Notas para otros agentes" y las preguntas pendientes, con la cotización de hormigón y de barras como las más urgentes.

@@ -1,0 +1,47 @@
+Empiezo leyendo el briefing y el estado del repo.
+
+Mientras descarga, sigo con otras búsquedas.
+
+Terminé los dos entregables: el informe de Z16 y el esquema JSON con los cinco cambios evaluados. El JSON valida contra su esquema (JSON Schema 2020-12) sin errores. Todo el edificio de ejemplo es sintético y sus cifras son supuestos de Z16, no un proyecto real.
+
+## Archivos
+- `reports/Z16-cinco-dimensiones.md`: informe en los 12 apartados del briefing, más notas para otros agentes.
+- `data/viability_schema.json`: esquema `neteo-viabilidad/0.1`, compatible con `neteo-restricciones/0.2`. Incluye la matriz elemento × dimensión, 8 reglas con pruebas de oro, 37 evidencias, las 5 evaluaciones y 3 escenarios de paquete.
+- `scratch/Z16/`: scripts que calculan y validan las cifras, y los textos oficiales descargados (OGUC, PRC de Santiago, D.S. 15, NCh433).
+
+## Hallazgos clave
+1. **El diseño separa reglas deterministas de LLM.** Un grafo del proyecto y un evaluador por dimensión dan cuatro niveles (`automatico`, `condicionado_revision`, `requiere_tramite`, `no_viable`). El LLM solo extrae datos (con segunda fuente), conversa y redacta; nunca decide ni firma.
+2. **Errores reportados de los LLM.**
+   - Norma a LegalRuleML: F1 de 53 a 71 % (GPT-3.5, pocos ejemplos).
+   - Lectura de planos: 0,40 a 0,55 de exactitud contando puertas y ventanas.
+   - Diseño de una viga de hormigón con un solo prompt: 37 % de aciertos de punta a punta (88-90 % con prompt estructurado).
+   - Tres pasos al 97 % encadenados dan 91 %; tres al 90 %, 73 %.
+3. **Estado del arte.** El Model Checker de CORENET X hoy hace solo chequeo de esquema y de calidad del modelo; el chequeo regulatorio es "progresivo". IDS 1.0 es estándar final (2024), pero valida datos, no calcula. mvdXML está en retirada.
+4. **SUB-01 (un subterráneo menos) resulta `no_viable` tal como se propone.**
+   - El PRC de Santiago (texto de junio de 2026, art. 39) exige 37 plazas (1 cada 2 viviendas + 15 % de visitas).
+   - Con un subterráneo y las salas técnicas reubicadas quedan 35.
+   - La salida legal es el D.S. 68/2026 (rebaja hasta la mitad cerca de estaciones). Está bajo requerimiento ante el Tribunal Constitucional, según Z02 y un blog (no leí el decreto oficial), así que el sistema no puede apoyarse solo en él.
+5. **El presupuesto no cierra con lo que hoy es proponible.**
+   - Cemento con adiciones + ventanas: +675 UF (p10-p90: 295 a 1.061); evitan unos 322 tCO2e, el 33 % del carbono del hormigón.
+   - Con el subterráneo reformulado, el paquete cemento + ventanas + techo verde quedaría en −18.000 UF y −461 tCO2e. Es un escenario hipotético que depende de que esa reformulación exista.
+6. **El techo verde no baja el carbono neto a 30 años (+8 t).** Con 6 cm de sustrato (120 kg/m²) cabe en una azotea de mantención; con 10 cm (200 kg/m²) no.
+7. **Fachada con trepadoras: la dejé en "descartar por ahora".**
+   - Cuesta unos 527 UF más ~35 UF/año de mantención.
+   - El soldadito del repo está inactivo en verano y llega a 2-3 m.
+   - El agua necesaria es hasta 5 veces la que supone el repo.
+8. **Las fuentes discrepan y el sistema lo registra.** Para el hormigón bajo carbono, Z13 lo ve como especificación, Z14 como "permitir con chequeo" y Z15 como modificación con cálculo modificado; adopté la más restrictiva. Con permiso vigente y obra sin iniciar, los cuatro cambios que sobreviven caben en un solo ingreso de modificación de proyecto.
+
+## Sin verificar
+- **Supuestos sin fuente.** Tamaño y fecha del edificio, volúmenes de hormigón por m², porcentajes de ventana, Uw base y propuesta, y factor de realización del ahorro de calefacción.
+- **Costos sin cotización.** Sobrecosto del hormigón bajo carbono, techo verde y trepadoras; el costo del subterráneo difiere hasta al doble entre tres fuentes.
+- **Normativa.**
+  - La lectura del "15 % adicional" de visitas del PRC no está confirmada con la DOM.
+  - No encontré norma chilena específica de fuego para fachadas vegetales.
+  - El texto oficial del D.S. 68 no lo leí.
+- **Errores de LLM.** Los benchmarks citados son de otros países; no hay medición sobre normas chilenas.
+- **Rangos.** Los p10-p90 de las métricas son percentiles de una simulación triangular con mínimo, moda y máximo supuestos, no intervalos de confianza.
+
+## Fallas de herramientas
+- **Croma MCP** no estuvo disponible (solo había `linear` y `Playwright`); usé búsqueda web, `webfetch` y `curl`.
+- La ficha de BCN no cargó (requiere JavaScript); leí la OGUC desde el PDF del MINVU.
+- Las dos URL de MDPI dieron 403 por bloqueo a bots; las vi solo en el buscador.

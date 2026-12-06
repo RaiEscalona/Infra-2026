@@ -1,0 +1,3498 @@
+{
+ "dataset": "element_modifiability_architecture",
+ "version": "1.0",
+ "generado": "2026-12-05",
+ "agente": "Z13",
+ "descripcion": "Taxonomía de elementos de un edificio de vivienda en Chile con su nivel de modificabilidad arquitectónica para una IA que propone cambios sin romper la intención de diseño, la estructura ni la aprobación. Incluye el mapeo de las 49 intervenciones de NETEO al nivel mínimo de aprobación que requieren. Los niveles son un criterio propuesto por Z13 (tipo supuesto razonado); los umbrales numéricos están verificados contra la fuente indicada.",
+ "niveles": {
+  "N0": {
+   "nombre": "libre",
+   "definicion": "Sin efecto sobre intención, seguridad ni normativa: se registra el cambio y se revisa el presupuesto."
+  },
+  "N1": {
+   "nombre": "equivalencia_desempeno",
+   "definicion": "Elemento de especificación: sustituible por otro con desempeño medible igual o superior (ficha, ensayo o listado oficial) y apariencia equivalente si es visible; se actualizan EETT."
+  },
+  "N2": {
+   "nombre": "validacion_arquitecto",
+   "definicion": "Toca intención de diseño, composición, programa vendido o requiere modificación del proyecto aprobado: la IA propone, el arquitecto del proyecto decide y firma."
+  },
+  "N3": {
+   "nombre": "no_modificable",
+   "definicion": "Estructura, seguridad, límites normativos, programa contractual o intención no negociable: fuera del alcance de Zero Extra Budget sin rediseño completo y nueva tramitación."
+  }
+ },
+ "campos": {
+  "id": "Identificador del elemento",
+  "grupo": "Grupo temático",
+  "elemento": "Elemento del edificio",
+  "nivel": "N0 libre | N1 equivalencia de desempeño | N2 validación del arquitecto | N3 no modificable",
+  "nivel_nombre": "Nombre del nivel",
+  "capa": "intencion | especificacion | normativo | seguridad | estructural | comercial | mixto",
+  "criterio_diseno_que_lo_protege": "Criterio arquitectónico o normativo que lo protege",
+  "por_que": "Razonamiento",
+  "dato_necesario_para_evaluarlo": "Dato que la IA necesita para decidir",
+  "como_se_ve_en_ifc": "Clase IFC, Psets/atributos y confiabilidad típica",
+  "como_se_ve_en_plano_dwg_pdf": "Cómo aparece en láminas",
+  "criterio_de_equivalencia": "Para N1: condiciones medibles de equivalencia",
+  "umbrales": "Cifras verificadas con valor, unidad, año, fuente, tipo y confianza",
+  "fuente": "IDs de fuentes (ver fuentes)",
+  "tipo": "oficial | literatura | medido | estimado | supuesto (del criterio completo)",
+  "confianza": "alta | media | baja",
+  "nota": "Observaciones",
+  "intervenciones_neteo_que_lo_modifican": "ids de intervenciones.json que cambian este elemento",
+  "intervenciones_neteo_que_deben_verificarlo": "ids de intervenciones.json que deben respetarlo o verificarlo sin cambiarlo"
+ },
+ "resumen": {
+  "elementos": 66,
+  "por_nivel": {
+   "N3": 29,
+   "N2": 20,
+   "N1": 16,
+   "N0": 1
+  },
+  "intervenciones": 49,
+  "intervenciones_por_nivel_de_aprobacion": {
+   "N2": 25,
+   "N3": 6,
+   "N1": 18
+  }
+ },
+ "fuentes": {
+  "S01": {
+   "id": "S01",
+   "nombre": "OGUC Título 4 Cap. 1 (arts. 4.1.1 a 4.1.17), versión BCN 02-10-2026",
+   "organismo": "MINVU / BCN (texto sincronizado, leído vía modulor.cl)",
+   "url": "https://modulor.cl/oguc/titulo-4/capitulo-1/de-las-condiciones-de-habitabilidad/ ; https://www.bcn.cl/leychile/navegar?idNorma=8201",
+   "clasificacion": "B",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Espejo no oficial del texto BCN; BCN confirma la versión y las anotaciones."
+  },
+  "S02": {
+   "id": "S02",
+   "nombre": "Formato Tipo 15-1 Informe Favorable de Revisor Independiente (permiso o DJ), julio 2026: checklist de Cap. 1-3 del Título 4 OGUC con \"antecedente de verificación (N° lámina, EETT)\"",
+   "organismo": "MINVU",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/07/15-1-Solicitud-de-Permiso-o-DJ_JULIO-2026.pdf",
+   "clasificacion": "B",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  "S03": {
+   "id": "S03",
+   "nombre": "OGUC arts. 5.1.5 (anteproyecto) y 5.1.6 (permiso de obra nueva): documentos y planos exigidos",
+   "organismo": "MINVU / BCN (vía modulor.cl)",
+   "url": "https://modulor.cl/oguc/titulo-5/capitulo-1/disposiciones-generales-y-permisos-de-edificacion/",
+   "clasificacion": "B",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  "S04": {
+   "id": "S04",
+   "nombre": "SEIA, DIA \"Edificio Prat - Lira\" (expediente 2141091964): Anexo 3 Planos de Arquitectura (12 láminas A-01 a A-12, 11-06-2018) y Descripción del Proyecto",
+   "organismo": "Servicio de Evaluación Ambiental / Inmobiliaria Paz SpA",
+   "url": "http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=2141091964&modo=ficha ; http://seia.sea.gob.cl/archivos/2018/07/30/Anexo_N_3_Planos.rar ; http://seia.sea.gob.cl/archivos/2018/07/30/Descripcion_Del_Proyecto_O_Actividad.pdf",
+   "clasificacion": "B",
+   "fecha_consulta": "2026-12-05",
+   "nota": "La DIA declara que los planos son concordantes con el expediente ingresado a la DOM de Santiago el 13-06-2018."
+  },
+  "S05": {
+   "id": "S05",
+   "nombre": "OGUC Título 6 Cap. 1, arts. 6.1.2 y 6.1.5 (vivienda económica; superficie común < 20 % de la útil) y DDU 110",
+   "organismo": "MINVU",
+   "url": "https://modulor.cl/oguc/titulo-6/capitulo-1/disposiciones-generales-y-definiciones/ ; https://www.minvu.gob.cl/wp-content/uploads/2019/06/Cir110.pdf",
+   "clasificacion": "B",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  "S06": {
+   "id": "S06",
+   "nombre": "DFL 2 de 1959, arts. 1 y 14 (viviendas económicas ≤ 140 m²; exención de impuesto territorial 10-20 años)",
+   "organismo": "Min. Hacienda / BCN",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=3483",
+   "clasificacion": "A",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  "S07": {
+   "id": "S07",
+   "nombre": "Ley 17.336 de Propiedad Intelectual, arts. 14 y 71 G (derecho moral de integridad y excepción para obras de arquitectura)",
+   "organismo": "WIPO Lex / BCN",
+   "url": "https://www.wipo.int/wipolex/es/legislation/details/18880",
+   "clasificacion": "B",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Tesis Molina Necul (U. de Chile, 2016) https://repositorio.uchile.cl/handle/2250/146466: la excepción del 71 G no es absoluta frente a la mutilación o deformación."
+  },
+  "S08": {
+   "id": "S08",
+   "nombre": "Cuadro Normativo Abreviado, Fondo Solidario de Elección de Vivienda D.S. 49 (V. y U.) 2011 (versión publicada 2026)",
+   "organismo": "MINVU",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/08/Cuadro-Normativo-Abreviado-Llamado.pdf",
+   "clasificacion": "B",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Aplica a proyectos subsidiados; para un proyecto privado solo sirve como referencia de habitabilidad mínima."
+  },
+  "S09": {
+   "id": "S09",
+   "nombre": "Estándares de Construcción Sustentable para Viviendas de Chile, Tomo II Energía, §2.2.1 Asoleamiento",
+   "organismo": "MINVU (Div. Técnica de Estudio y Fomento Habitacional)",
+   "url": "https://csustentable.minvu.gob.cl/wp-content/uploads/2018/03/EST%C3%81NDARES-DE-CONSTRUCCI%C3%93N-SUSTENTABLE-PARA-VIVIENDAS-DE-CHILE-TOMO-II-ENERGIA.pdf",
+   "clasificacion": "B",
+   "fecha_consulta": "2026-12-05",
+   "nota": "No verifiqué su obligatoriedad: se usa como criterio de diseño pasivo reconocido por el Estado."
+  },
+  "S10": {
+   "id": "S10",
+   "nombre": "buildingSMART Community Sample Test Files, \"Duplex Apartment\" (Duplex_A_20110907.ifc, IFC2X3, Revit Architecture 2011, CC BY 4.0)",
+   "organismo": "buildingSMART International (comunidad)",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment",
+   "clasificacion": "C",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Descargado de media.githubusercontent.com; SHA-256 b347a2c8...c606ed (idéntico al de Z10 y Z14)."
+  },
+  "S11": {
+   "id": "S11",
+   "nombre": "Planbim: Estándar BIM para Proyectos Públicos y Matriz de Información de Entidades (IFC4 ISO 16739-1:2018); revisor IFC Studio",
+   "organismo": "CORFO / Planbim",
+   "url": "https://planbim.gitbook.io/matriz-de-informacion-de-entidades-bim ; https://revisionifc.ifcstudio.cl/",
+   "clasificacion": "B",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  "S12": {
+   "id": "S12",
+   "nombre": "Chen, Lyu y Pitt (2026), \"A BIM-Enabled Framework for Design Continuity and Lifecycle Decision-Making\", Knowledge and Decision Systems with Applications 2:588-616",
+   "organismo": "UCL Bartlett",
+   "url": "https://discovery.ucl.ac.uk/id/eprint/10226567/7/Lyu_Paper16.pdf",
+   "clasificacion": "C",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Encuesta a solo 14 profesionales (8 arquitectos); define intención arquitectónica en tres dimensiones: distribución, materialidad y funcionalidad."
+  },
+  "S13": {
+   "id": "S13",
+   "nombre": "Wyke, Jensen y Svidt, \"Design rationale documentation and exchange in the Danish AEC industry\"",
+   "organismo": "Aalborg University",
+   "url": "https://vbn.aau.dk/ws/portalfiles/portal/465953393/Design_rationale_documentation_and_exchange_in_the_Danish.pdf",
+   "clasificacion": "C",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  "S14": {
+   "id": "S14",
+   "nombre": "Molavi, McCall y Songer (2003) J. Archit. Eng. 9(2):62; Conklin y Yakemovic (1991) Human-Computer Interaction (IBIS); Regli et al. (1997) A Survey of Design Rationale Systems",
+   "organismo": "ASCE / ACM / U. Drexel",
+   "url": "https://ascelibrary.com/doi/10.1061/%28ASCE%291076-0431%282003%299%3A2%2862%29 ; https://dl.acm.org/doi/10.1207/s15327051hci0603%25264_6 ; https://www.eng.tau.ac.il/~yoram/courses/km/drc/regli_drc_survey.pdf",
+   "clasificacion": "C",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  "S15": {
+   "id": "S15",
+   "nombre": "AIA-MBA Joint Committee, Best Practices Guide, Bidding C-6 Substitutions",
+   "organismo": "AIA / MBA (EE. UU.)",
+   "url": "https://aiambajointcommittee.org/bidding/",
+   "clasificacion": "C",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Sustituciones posteriores a la licitación se tratan como value engineering; desaconseja \"o equivalente\" sin definir qué es equivalente."
+  },
+  "S16": {
+   "id": "S16",
+   "nombre": "Value engineering en la práctica: Nairobi (N=288; 70 % de los proyectos lo usa como recorte de costos) y arquitectos sudafricanos (VM guiado por minimizar costo)",
+   "organismo": "Revistas académicas",
+   "url": "https://doi.org/10.66563/k5401c12 ; https://doi.org/10.1108/14714171011037192",
+   "clasificacion": "C",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Evidencia de otros países; no hay estudio chileno verificado."
+  },
+  "S17": {
+   "id": "S17",
+   "nombre": "Enriquecimiento semántico de IFC: GNN para función de IfcSpace (Energies 2022, 15(8):2937); STS + LLM multilingüe (J. Build. Eng. 2024, doi 10.1016/j.jobe.2024.110312); clasificación de recintos con LLM/VLM (tesis TUM 2026); grafos de conocimiento + LLM para apartamentos (eCAADe 2025)",
+   "organismo": "MDPI / Elsevier / TUM / eCAADe",
+   "url": "https://www.mdpi.com/1996-1073/15/8/2937 ; https://doi.org/10.1016/j.jobe.2024.110312 ; https://mediatum.ub.tum.de/doc/1859322/document.pdf ; https://conf.dap.tuwien.ac.at/preprints/ecaade2025/ecaade2025_382.pdf",
+   "clasificacion": "C",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Cifras citadas en el informe son las que reportan los autores en los resúmenes; no las reproduje."
+  },
+  "S18": {
+   "id": "S18",
+   "nombre": "Mercado: CChC Informe Nacional Inmobiliario 2T2025 (52 % de la oferta de departamentos < 50 m²); BDO Multifamily 52 4T2025 (superficie promedio 41,5 m²; 1D1B 47,8 %); Colliers 4T2025 (1D1B 24 % y 2D2B 23 % del stock)",
+   "organismo": "CChC / BDO / Colliers",
+   "url": "https://cchc.cl/documents/431409/539255/Informe%2BNacional%2BInmobiliario%2BINI%2B2do%2Btrimestre%2B2025%2B-%2BOrlando%2BRobles.pdf/5d9834be-97b3-11e6-cb03-a8e45c7be330?t=1756830164249 ; https://marketrends.cl/Portals/0/ThemePluginPro/uploads/2026/2/2/BDO-MULTIFAMILY-52_compressed.pdf ; https://eldiarioinmobiliario.cl/destacadas/ventas-viviendas-gran-santiago-cuarto-trimestre-2025/",
+   "clasificacion": "C",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  "S19": {
+   "id": "S19",
+   "nombre": "Venta en verde: SERNAC Circular Interpretativa RE 495 (26-07-2023); caso SERNAC con Constructora Santa Beatriz (cláusula de modificación unilateral abusiva), Morales y Gatica 2021; texto LGUC (D. 458/1975): lo ofrecido en la publicidad se incorpora al contrato",
+   "organismo": "SERNAC / Rev. Derecho (Valdivia) / MINVU",
+   "url": "https://www.sernac.cl/portal/618/articles-84778_archivo_01.pdf ; https://doi.org/10.21703/issn0717-0599/2021.n38-08",
+   "clasificacion": "B",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  "S20": {
+   "id": "S20",
+   "nombre": "Decreto 28/2015 MINVU (considerandos sobre altura mínima libre) y DDU 503 (2024) sobre art. 4.1.1",
+   "organismo": "MINVU / BCN",
+   "url": "https://www.bcn.cl/leychile/Navegar?idNorma=1078876 ; https://www.minvu.gob.cl/wp-content/uploads/2019/06/DDU-503.pdf",
+   "clasificacion": "B",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  },
+  "S21": {
+   "id": "S21",
+   "nombre": "Análisis propio sobre Duplex_A_20110907.ifc con ifcopenshell (scratch/Z13/ifc_inventory.py, ifc_intent.py, ifc_windows.py) y plantillas Pset IFC4 de ifcopenshell.util.pset",
+   "organismo": "Z13",
+   "url": "scratch/Z13/",
+   "clasificacion": "C",
+   "fecha_consulta": "2026-12-05",
+   "nota": "Reproducible; resultados en ifc_duplex_intent.json y ifc_duplex_windows_by_space.json."
+  },
+  "S22": {
+   "id": "S22",
+   "nombre": "Repo Infra-2026: docs/neteo/_borrador_ingesta.md, arquitectura_sistema.md, data/neteo/intervenciones.json",
+   "organismo": "Equipo NETEO",
+   "url": "/home/rai_escalona/proyectos/hackathon/Infra-2026/estratos/",
+   "clasificacion": "A",
+   "fecha_consulta": "2026-12-05",
+   "nota": ""
+  }
+ },
+ "registros": [
+  {
+   "id": "imp_volumen_altura",
+   "grupo": "Implantación y contexto",
+   "elemento": "Volumen, altura total y número de pisos",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Normas urbanísticas del PRC (altura, constructibilidad, rasantes) y relación con la calle y el contexto.",
+   "por_que": "El permiso y el negocio inmobiliario se calculan sobre este volumen; cambiarlo exige nuevo anteproyecto o modificación de permiso y altera los m² vendibles.",
+   "dato_necesario_para_evaluarlo": "Certificado de Informaciones Previas, cuadro de superficies, cortes y elevaciones con cotas de nivel.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcBuilding / IfcBuildingStorey",
+    "atributos_o_psets": "IfcBuildingStorey.Elevation; geometría de losas y cubierta; Pset_BuildingCommon.NumberOfStoreys; Pset_SiteCommon.BuildingHeightLimit y FloorAreaRatio (existen en IFC4 pero casi nunca vienen llenos).",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Elevaciones y cortes con cotas (Prat-Lira: +0,00 a +25,00 m, 9 pisos más azotea, lám. A-07 a A-09).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [
+    {
+     "valor": 9,
+     "unidad": "pisos",
+     "descripcion": "Edificio Prat-Lira sobre terreno",
+     "anio_dato": 2018,
+     "ambito": "Chile",
+     "fuente": "SEIA, DIA \"Edificio Prat - Lira\" (expediente 2141091964): Anexo 3 Planos de Arquitectura (12 láminas A-01 a A-",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "medido",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S04"
+     ],
+     "url": "http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=2141091964&modo=ficha ; http://seia.sea.gob.cl/archivos/2018/07/30/Anexo_N_3_Planos.rar ; http://seia.sea.gob.cl/archivos/2018/07/30/Descripcion_Del_Proyecto_O_Actividad.pdf"
+    }
+   ],
+   "fuente": [
+    "S03",
+    "S04",
+    "S02"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "edificio_terrazas_cielo",
+    "edificio_podio_escalonado"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "imp_huella_ocupacion",
+   "grupo": "Implantación y contexto",
+   "elemento": "Huella, ocupación de suelo, distanciamientos y rasantes",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Ocupación de suelo, adosamientos, antejardín y rasantes del PRC; asoleamiento de vecinos.",
+   "por_que": "Son límites duros de la norma urbanística; el plano de emplazamiento acota sus puntos de aplicación.",
+   "dato_necesario_para_evaluarlo": "Plano de emplazamiento, deslindes, líneas oficial y de edificación, CIP.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSite / IfcSlab (losa de primer piso) / IfcBuilding",
+    "atributos_o_psets": "Huella por proyección de la geometría; IfcSite.Representation; Pset_SiteCommon.SiteCoverageRatio (raro).",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Lámina de emplazamiento con deslindes, \"línea de edificación proyectada\" y franjas afectas a utilidad pública (Prat-Lira lám. A-02).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S03",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "edificio_podio_escalonado",
+    "edificio_patio_bioclimatico"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "fachada_celosia_trepadora",
+    "fachada_parasol_fotovoltaico",
+    "calle_pergola_sombra"
+   ]
+  },
+  {
+   "id": "imp_orientacion",
+   "grupo": "Implantación y contexto",
+   "elemento": "Orientación y rotación del edificio en el predio",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Orientación y asoleamiento, vistas, relación con la calle.",
+   "por_que": "Fija qué fachadas reciben sol y vistas; no se corrige sin reimplantar el edificio. Para la IA es dato de entrada, no variable.",
+   "dato_necesario_para_evaluarlo": "Norte verdadero y rotación de la planta respecto del norte; georreferencia confiable.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcGeometricRepresentationContext / IfcSite / IfcMapConversion",
+    "atributos_o_psets": "TrueNorth en el contexto geométrico; IfcMapConversion + IfcProjectedCRS en IFC4. En el Duplex TrueNorth = (0,1,0) y la latitud/longitud es Chicago (41°52' N, 87°38' O): sin georreferencia útil.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Flecha de norte en cada lámina (Prat-Lira trae norte en el rótulo).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S10",
+    "S04",
+    "S21"
+   ],
+   "tipo": "medido",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "imp_acceso_calle",
+   "grupo": "Implantación y contexto",
+   "elemento": "Ubicación y tratamiento de accesos peatonales y vehiculares",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Relación con la calle, jerarquía de accesos, seguridad y control; accesibilidad universal.",
+   "por_que": "Define dónde y cómo se entra; afecta rampas, ruta accesible, pasillos de evacuación y a veces la patente municipal. Se puede ajustar el tratamiento (material, vegetación) pero no la posición sin el arquitecto.",
+   "dato_necesario_para_evaluarlo": "Plano de emplazamiento y planta de primer piso, ruta accesible (lám. de accesibilidad), vialidad del CIP.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcDoor / IfcRamp / IfcSpace (hall)",
+    "atributos_o_psets": "IfcDoor con Pset_DoorCommon.IsExternal y HandicapAccessible; IfcSpace.PredefinedType; ruta accesible no se codifica en IFC.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Accesos acotados en emplazamiento; Prat-Lira: hall de doble altura con acceso controlado e ingreso independiente de bicicletas (DIA §A.2.3).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S03",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "edificio_primer_piso_permeable",
+    "calle_superilla_pacificada",
+    "parque_sendero_misterio"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "imp_cierros",
+   "grupo": "Implantación y contexto",
+   "elemento": "Cierros y relación con la calle (altura, transparencia)",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "mixto",
+   "criterio_diseno_que_lo_protege": "Relación con la calle y seguridad percibida; permeabilidad visual; privacidad de unidades de primer piso.",
+   "por_que": "El cierro es parte de la fachada urbana y puede estar regulado por el PRC; cambiar su opacidad altera seguridad y privacidad.",
+   "dato_necesario_para_evaluarlo": "Plano de cierro (art. 5.1.6 N° 7 f), PRC, nivel de unidades de primer piso.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcWall / IfcRailing (sin clase propia de cierro en IFC2X3)",
+    "atributos_o_psets": "Normalmente modelado como IfcWall o IfcBuildingElementProxy; sin Pset normativo.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira A-12: reja h = 1,40 m y cierro h = 1,80 m.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S03",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "suelo_muro_piedra_seca"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "imp_antejardin_veg",
+   "grupo": "Implantación y contexto",
+   "elemento": "Vegetación en antejardín y áreas verdes sobre suelo natural",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Paisaje, privacidad y sombra; fachada urbana.",
+   "por_que": "La especie es especificación mientras mantenga función (pantalla, sombra, altura final, estacionalidad) y no invada vereda, instalaciones ni visuales de seguridad.",
+   "dato_necesario_para_evaluarlo": "Plano de paisajismo (no es obligatorio en el permiso), tamaño final, hoja perenne o caduca, riego disponible, distancias a muros e instalaciones.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcGeographicElement / IfcSite (áreas) / IfcBuildingElementProxy",
+    "atributos_o_psets": "Vegetación casi nunca se modela; en IFC4 existe IfcGeographicElement (PredefinedType TREE). El Duplex no trae vegetación.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira: \"zonas de jardines exteriores\" y patio interior con áreas verdes (DIA); no aparecen especies en las láminas de arquitectura.",
+   "criterio_de_equivalencia": "Misma función (pantalla/sombra/privacidad), altura y follaje final comparables, riego igual o menor, sin raíces agresivas a menos de la distancia que fije el paisajista.",
+   "umbrales": [],
+   "fuente": [
+    "S04",
+    "S10"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "calle_arbol_copa_grande",
+    "calle_arbol_columnar",
+    "calle_suelo_estructural",
+    "calle_bandejon_miyawaki",
+    "calle_ciclovia_sombreada",
+    "parque_plaza_bolsillo",
+    "parque_bosque_esclerofilo",
+    "parque_jardin_polinizadores",
+    "parque_huerto_comunitario",
+    "parque_patio_escolar_oasis",
+    "agua_jardin_lluvia",
+    "agua_humedal_urbano",
+    "agua_renaturalizacion_cauce",
+    "agua_lecho_seco_piedra",
+    "suelo_jardin_seco_xerofito",
+    "suelo_pradera_nativa"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "fachada_trepadora_cables",
+    "suelo_muro_piedra_seca"
+   ]
+  },
+  {
+   "id": "imp_arbolado_existente",
+   "grupo": "Implantación y contexto",
+   "elemento": "Arbolado existente y elementos del contexto que se conservan",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Contexto, memoria del lugar y sombra ya existente.",
+   "por_que": "Un árbol maduro es un activo ambiental que no se repone; puede estar protegido por ordenanza municipal (no verificado en esta misión).",
+   "dato_necesario_para_evaluarlo": "Levantamiento topográfico con arbolado (art. 5.1.6 N° 12), ordenanza municipal de arbolado, informe de arborista.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcGeographicElement (si se modeló)",
+    "atributos_o_psets": "Rara vez presente.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Levantamiento topográfico y plano de emplazamiento.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S03"
+   ],
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "nota": "Pendiente: verificar ordenanzas municipales de arbolado (otra misión).",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "imp_pavimento_ext_no_ruta",
+   "grupo": "Implantación y contexto",
+   "elemento": "Pavimentos exteriores fuera de la ruta accesible",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Materialidad, permeabilidad y uso del suelo libre.",
+   "por_que": "El material del pavimento es especificación si mantiene resistencia al tránsito, antideslizamiento y niveles; un pavimento permeable es un cambio de especificación, no de intención.",
+   "dato_necesario_para_evaluarlo": "EETT de pavimentos, uso (peatonal, vehicular liviano, emergencia de bomberos), pendiente, acceso de camiones de bomberos (4.3.20 para 7 o más pisos).",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSlab (PredefinedType BASESLAB/FLOOR) o IfcCovering (FLOORING)",
+    "atributos_o_psets": "Material por IfcMaterialLayerSetUsage; en el Duplex \"150mm Exterior Slab on Grade\". Los acabados de piso a menudo se modelan como IfcSlab.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Leyenda de pavimentos o EETT; el plano de arquitectura suele solo rayar.",
+   "criterio_de_equivalencia": "Carga y desgaste iguales o mayores, coeficiente de fricción igual o mayor, mismas cotas de terminación (±5 mm en juntas de ruta accesible), color/albedo documentado.",
+   "umbrales": [],
+   "fuente": [
+    "S01",
+    "S02",
+    "S21"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "calle_suelo_estructural",
+    "calle_biozanja",
+    "calle_pavimento_permeable",
+    "parque_plaza_bolsillo",
+    "parque_patio_escolar_oasis",
+    "agua_lecho_seco_piedra",
+    "suelo_despavimentacion"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "imp_estacionamientos",
+   "grupo": "Implantación y contexto",
+   "elemento": "Dotación y ubicación de estacionamientos (vehículos y bicicletas)",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "comercial",
+   "criterio_diseno_que_lo_protege": "Programa inmobiliario (estacionamientos vendibles), norma de dotación mínima del PRC y circulación vehicular.",
+   "por_que": "Cada estacionamiento es un bien con precio en la promesa de compraventa; reducirlos o moverlos cambia el producto y puede incumplir la dotación mínima.",
+   "dato_necesario_para_evaluarlo": "Cuadro de estacionamientos (PRC), planos de subterráneos, promesas de compraventa.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSpace (PredefinedType PARKING) / IfcBuildingElementProxy",
+    "atributos_o_psets": "Se identifican por nombre de IfcSpace; Pset_SpaceCommon.PubliclyAccessible no basta.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira A-01/A-02: 204 estacionamientos vehiculares y 124 de bicicletas (DIA), numerados en planta de subterráneos.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [
+    {
+     "valor": 204,
+     "unidad": "estacionamientos",
+     "descripcion": "Estacionamientos vehiculares Prat-Lira",
+     "anio_dato": 2018,
+     "ambito": "Chile",
+     "fuente": "SEIA, DIA \"Edificio Prat - Lira\" (expediente 2141091964): Anexo 3 Planos de Arquitectura (12 láminas A-01 a A-",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "medido",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S04"
+     ],
+     "url": "http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=2141091964&modo=ficha ; http://seia.sea.gob.cl/archivos/2018/07/30/Anexo_N_3_Planos.rar ; http://seia.sea.gob.cl/archivos/2018/07/30/Descripcion_Del_Proyecto_O_Actividad.pdf"
+    },
+    {
+     "valor": 124,
+     "unidad": "estacionamientos",
+     "descripcion": "Estacionamientos de bicicleta Prat-Lira",
+     "anio_dato": 2018,
+     "ambito": "Chile",
+     "fuente": "SEIA, DIA \"Edificio Prat - Lira\" (expediente 2141091964): Anexo 3 Planos de Arquitectura (12 láminas A-01 a A-",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "medido",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S04"
+     ],
+     "url": "http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=2141091964&modo=ficha ; http://seia.sea.gob.cl/archivos/2018/07/30/Anexo_N_3_Planos.rar ; http://seia.sea.gob.cl/archivos/2018/07/30/Descripcion_Del_Proyecto_O_Actividad.pdf"
+    }
+   ],
+   "fuente": [
+    "S04",
+    "S19"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "edificio_primer_piso_permeable",
+    "calle_ciclovia_sombreada",
+    "agua_cosecha_lluvia",
+    "suelo_despavimentacion"
+   ]
+  },
+  {
+   "id": "imp_patrimonio",
+   "grupo": "Implantación y contexto",
+   "elemento": "Inmueble o zona de conservación histórica protegida",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Protección patrimonial (Ley 17.288 / zonas de conservación del PRC).",
+   "por_que": "Cualquier intervención en fachada o volumen exige autorización previa del Consejo de Monumentos Nacionales o de la DOM según el caso.",
+   "dato_necesario_para_evaluarlo": "CIP (indica zona y condición de inmueble de conservación), autorización del CMN.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcBuilding",
+    "atributos_o_psets": "Pset_BuildingCommon.IsLandmarked (booleano); el Duplex no lo trae lleno. IfcSpace en COBie trae \"HistoricPreservationZoneName\" con texto de plantilla.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "El formato 15-1 incluye casilla \"Autorización previa del Consejo de Monumentos Nacionales\".",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S02",
+    "S21"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "edificio_reuso_adaptativo"
+   ]
+  },
+  {
+   "id": "prg_mix_unidades",
+   "grupo": "Programa y distribución",
+   "elemento": "Cantidad, tipología y m² útil de cada unidad vendible",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "comercial",
+   "criterio_diseno_que_lo_protege": "Programa y ventas: mix de tipologías, m² vendibles y precio por unidad; si el proyecto se acoge a vivienda económica (DFL 2), tope de 140 m² por vivienda.",
+   "por_que": "La unidad es el producto: las promesas fijan superficie y distribución. Modificar metraje o distribución sin el comprador puede ser abusivo (caso Santa Beatriz) y cambia ingresos del proyecto, que es lo que Zero Extra Budget no puede tocar.",
+   "dato_necesario_para_evaluarlo": "Cuadro de superficies por departamento (útil, ½ terraza, total), promesas, listado de precios.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSpace / IfcZone",
+    "atributos_o_psets": "No existe objeto \"unidad\": se infiere agrupando IfcSpace por nombre (\"A101\"…) o por IfcZone (el Duplex tiene 0 IfcZone y 21 IfcSpace nombrados por código de unidad). Pset_SpaceCommon.NetPlannedArea.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Cuadro de superficies (Prat-Lira A-11): 409 departamentos, 24,0 a 50,0 m² útil, media 38,0 m²; 34 de ≤ 30 m², 261 de 30-40 m² y 114 de 40-50 m² (conteo propio sobre el texto de la lámina).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [
+    {
+     "valor": 409,
+     "unidad": "departamentos",
+     "descripcion": "Departamentos en Prat-Lira (cuadro de superficies coincide con la DIA)",
+     "anio_dato": 2018,
+     "ambito": "Chile",
+     "fuente": "SEIA, DIA \"Edificio Prat - Lira\" (expediente 2141091964): Anexo 3 Planos de Arquitectura (12 láminas A-01 a A-",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "medido",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S04"
+     ],
+     "url": "http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=2141091964&modo=ficha ; http://seia.sea.gob.cl/archivos/2018/07/30/Anexo_N_3_Planos.rar ; http://seia.sea.gob.cl/archivos/2018/07/30/Descripcion_Del_Proyecto_O_Actividad.pdf"
+    },
+    {
+     "valor": 52,
+     "unidad": "%",
+     "descripcion": "Oferta de departamentos con menos de 50 m² en Chile (INI 2T2025)",
+     "anio_dato": 2025,
+     "ambito": "Chile",
+     "fuente": "Mercado: CChC Informe Nacional Inmobiliario 2T2025 (52 % de la oferta de departamentos < 50 m²); BDO Multifami",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "media",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S18"
+     ],
+     "url": "https://cchc.cl/documents/431409/539255/Informe%2BNacional%2BInmobiliario%2BINI%2B2do%2Btrimestre%2B2025%2B-%2BOrlando%2BRobles.pdf/5d9834be-97b3-11e6-cb03-a8e45c7be330?t=1756830164249 ; https://marketrends.cl/Portals/0/ThemePluginPro/uploads/2026/2/2/BDO-MULTIFAMILY-52_compressed.pdf ; https://eldiarioinmobiliario.cl/destacadas/ventas-viviendas-gran-santiago-cuarto-trimestre-2025/"
+    },
+    {
+     "valor": 140,
+     "unidad": "m²",
+     "descripcion": "Tope de superficie edificada por vivienda económica (DFL 2)",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "DFL 2 de 1959, arts. 1 y 14 (viviendas económicas ≤ 140 m²; exención de impuesto territorial 10-20 años) ; OGUC Título 6 Cap. 1, arts. 6.1.2 y 6.1.5 (vivienda económica; superficie común < 20 % de la útil) y DDU 110",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S06",
+      "S05"
+     ],
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=3483 ; https://modulor.cl/oguc/titulo-6/capitulo-1/disposiciones-generales-y-definiciones/ ; https://www.minvu.gob.cl/wp-content/uploads/2019/06/Cir110.pdf"
+    }
+   ],
+   "fuente": [
+    "S04",
+    "S18",
+    "S19",
+    "S06"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "prg_layout_unidad",
+   "grupo": "Programa y distribución",
+   "elemento": "Distribución interior de la unidad (recintos, posición de tabiques, cocina y baño)",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Programa y distribución; privacidad entre dormitorios; relación cocina-estar; ventilación de baños y cocinas.",
+   "por_que": "Mover un tabique cambia iluminación y ventilación de recintos (4.1.2), ductos de 0,16 m² (4.1.3), aislación acústica entre unidades (4.1.6) y lo prometido al comprador.",
+   "dato_necesario_para_evaluarlo": "Planta de arquitectura a 1:50 o 1:100 con recintos acotados, mobiliario mínimo, ubicación de ductos y shafts, promesa de compraventa.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSpace / IfcWallStandardCase / IfcRelSpaceBoundary",
+    "atributos_o_psets": "IfcSpace.LongName + IfcRelSpaceBoundary (265 relaciones en el Duplex, pero solo 14 de 24 ventanas quedan asociadas a un recinto). El nombre del recinto es el único dato de función.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira A-05: plantas tipo con departamentos numerados \"309 al 909\"; cocinas integradas y extracción forzada (DIA).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [
+    {
+     "valor": 2.5,
+     "unidad": "m²",
+     "descripcion": "Baño mínimo sin lavadora (referencia DS 49)",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "Cuadro Normativo Abreviado, Fondo Solidario de Elección de Vivienda D.S. 49 (V. y U.) 2011 (versión publicada ",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "media",
+     "supuestos": "Solo referencia: DS 49 aplica a vivienda subsidiada.",
+     "nota": "",
+     "fuente_ids": [
+      "S08"
+     ],
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/08/Cuadro-Normativo-Abreviado-Llamado.pdf"
+    },
+    {
+     "valor": 9.4,
+     "unidad": "m²",
+     "descripcion": "Estar-comedor mínimo (referencia DS 49), ancho 2,10 m",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "Cuadro Normativo Abreviado, Fondo Solidario de Elección de Vivienda D.S. 49 (V. y U.) 2011 (versión publicada ",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "media",
+     "supuestos": "Solo referencia.",
+     "nota": "",
+     "fuente_ids": [
+      "S08"
+     ],
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/08/Cuadro-Normativo-Abreviado-Llamado.pdf"
+    }
+   ],
+   "fuente": [
+    "S01",
+    "S04",
+    "S08",
+    "S19",
+    "S21"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "edificio_reuso_adaptativo",
+    "edificio_patio_bioclimatico"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "edificio_primer_piso_permeable"
+   ]
+  },
+  {
+   "id": "prg_espacios_comunes",
+   "grupo": "Programa y distribución",
+   "elemento": "Programa de espacios comunes (gimnasio, lounge, quinchos, piscina, lavandería)",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "comercial",
+   "criterio_diseno_que_lo_protege": "Programa y propuesta de valor del proyecto (amenities vendidos); vida comunitaria.",
+   "por_que": "Son parte de la oferta comercial y de la identidad del conjunto; transformarlos (p. ej. quincho por jardín de lluvia) cambia el producto, aunque puede ser buena idea con el arquitecto.",
+   "dato_necesario_para_evaluarlo": "Planta de primer piso y de subterráneo, folleto de ventas, reglamento de copropiedad.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSpace",
+    "atributos_o_psets": "Nombre del recinto (\"GIMNASIO\", \"LAVANDERÍA\"); superficie en Qto_SpaceBaseQuantities.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira A-12: LOUNGE, GOURMET, GIMNASIO, LAVANDERÍA, 2 QUINCHOS y piscina; la DIA los cifra en ~1.500 m² (piscina de 5 x 10 m).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "edificio_primer_piso_permeable",
+    "parque_huerto_comunitario"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "prg_superficie_comun_total",
+   "grupo": "Programa y distribución",
+   "elemento": "Superficie común total frente al tope del 20 % de la útil (vivienda económica)",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Cómputo de constructibilidad (OGUC 6.1.5, vivienda económica): bajo 20 % la superficie común no cuenta; sobre ese porcentaje el exceso se prorratea y sí cuenta. El expediente de Prat-Lira usa ese tope pero no declara DFL 2 de forma expresa: es una inferencia de Z13.",
+   "por_que": "En Prat-Lira la superficie común propuesta es 19,86 % (3.238,54 m²) del tope 20 % (3.260,90 m²): quedan 22,4 m² de holgura. Agregar un recinto común (sala, circulación, escalera nueva) puede romper el tope y obligar a recalcular constructibilidad.",
+   "dato_necesario_para_evaluarlo": "Lámina de superficies (resumen), cálculo de útil y común, régimen DFL 2.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSpace",
+    "atributos_o_psets": "Se suma Qto_SpaceBaseQuantities.NetFloorArea por clase de uso; el IFC no distingue útil de común salvo por nombre o IfcZone.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira A-10: \"TOTAL ÚTIL HABITACIONAL PROYECTADA 16.304,50 m²; SUPERFICIE COMÚN MÁXIMA PERMITIDA (20 % ÚTIL MÁX.) 3.260,90 m²; SUPERFICIE COMÚN PROPUESTA 19,86 % = 3.238,54 m²\".",
+   "criterio_de_equivalencia": "",
+   "umbrales": [
+    {
+     "valor": 22.36,
+     "unidad": "m²",
+     "descripcion": "Holgura de superficie común bajo el tope del 20 % en Prat-Lira (3.260,90 - 3.238,54)",
+     "anio_dato": 2018,
+     "ambito": "Chile",
+     "fuente": "SEIA, DIA \"Edificio Prat - Lira\" (expediente 2141091964): Anexo 3 Planos de Arquitectura (12 láminas A-01 a A- ; OGUC Título 6 Cap. 1, arts. 6.1.2 y 6.1.5 (vivienda económica; superficie común < 20 % de la útil) y DDU 110",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "medido",
+     "confianza": "alta",
+     "supuestos": "Resta aritmética propia sobre cifras de la lámina A-10.",
+     "nota": "",
+     "fuente_ids": [
+      "S04",
+      "S05"
+     ],
+     "url": "http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=2141091964&modo=ficha ; http://seia.sea.gob.cl/archivos/2018/07/30/Anexo_N_3_Planos.rar ; http://seia.sea.gob.cl/archivos/2018/07/30/Descripcion_Del_Proyecto_O_Actividad.pdf ; https://modulor.cl/oguc/titulo-6/capitulo-1/disposiciones-generales-y-definiciones/ ; https://www.minvu.gob.cl/wp-content/uploads/2019/06/Cir110.pdf"
+    }
+   ],
+   "fuente": [
+    "S04",
+    "S05"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "Es el ejemplo real de una restricción que ninguna lectura geométrica del IFC detecta.",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "techo_intensivo_huerto"
+   ]
+  },
+  {
+   "id": "prg_cuadro_superficies",
+   "grupo": "Programa y distribución",
+   "elemento": "Cuadro de superficies municipales (útil, común, edificada por piso)",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Base de derechos municipales, constructibilidad, carga de ocupación y cesiones.",
+   "por_que": "Es el documento contra el que la DOM revisa; cualquier cambio de m² obliga a modificar el permiso (formato 15-2 de modificación de proyecto).",
+   "dato_necesario_para_evaluarlo": "Cuadro de superficies firmado por el arquitecto (art. 5.1.6 N° 8).",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSpace / IfcBuildingStorey",
+    "atributos_o_psets": "Qto_SpaceBaseQuantities y Qto_BuildingBaseQuantities (GrossFloorArea); en el Duplex solo hay 21 IfcElementQuantity.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Lámina A-11 (Prat-Lira): tabla por departamento y piso; A-10: polígonos de superficie.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S03",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "edificio_terrazas_cielo",
+    "edificio_podio_escalonado"
+   ]
+  },
+  {
+   "id": "prg_altura_libre",
+   "grupo": "Programa y distribución",
+   "elemento": "Altura libre de recintos habitables",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Habitabilidad (OGUC 4.1.1: mínimo 2,30 m en obra terminada, 2 m bajo vigas e instalaciones).",
+   "por_que": "Prat-Lira tiene piso a piso 2,50 m con losa de 0,15 m: libre 2,35 m, solo 5 cm sobre el mínimo. Cualquier capa nueva de piso o cielo (aislación térmica o acústica, piso flotante, cielo falso) está limitada a esos 5 cm.",
+   "dato_necesario_para_evaluarlo": "Cortes con cotas verticales y altura libre bajo vigas (exigido en 5.1.6 N° 7 d), espesores de losa y terminaciones.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSpace / IfcBuildingStorey",
+    "atributos_o_psets": "Unbounded Height (Revit) y diferencia de IfcBuildingStorey.Elevation; Pset_SpaceOccupancyRequirements.MinimumHeadroom (IFC4, poco usado). En el Duplex la altura de recintos es 2,6 m.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira A-09 (cortes): cotas \"235 | 15\" repetidas en cada piso; 2,50 m entre niveles.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [
+    {
+     "valor": 2.3,
+     "unidad": "m",
+     "descripcion": "Altura mínima piso a cielo en locales habitables (OGUC 4.1.1)",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "OGUC Título 4 Cap. 1 (arts. 4.1.1 a 4.1.17), versión BCN 02-10-2026 ; Decreto 28/2015 MINVU (considerandos sobre altura mínima libre) y DDU 503 (2024) sobre art. 4.1.1",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "Vigente desde 2002 según anotación BCN (D. 217/2002).",
+     "fuente_ids": [
+      "S01",
+      "S20"
+     ],
+     "url": "https://modulor.cl/oguc/titulo-4/capitulo-1/de-las-condiciones-de-habitabilidad/ ; https://www.bcn.cl/leychile/navegar?idNorma=8201 ; https://www.bcn.cl/leychile/Navegar?idNorma=1078876 ; https://www.minvu.gob.cl/wp-content/uploads/2019/06/DDU-503.pdf"
+    },
+    {
+     "valor": 2.35,
+     "unidad": "m",
+     "descripcion": "Altura libre proyectada en Prat-Lira",
+     "anio_dato": 2018,
+     "ambito": "Chile",
+     "fuente": "SEIA, DIA \"Edificio Prat - Lira\" (expediente 2141091964): Anexo 3 Planos de Arquitectura (12 láminas A-01 a A-",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "medido",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S04"
+     ],
+     "url": "http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=2141091964&modo=ficha ; http://seia.sea.gob.cl/archivos/2018/07/30/Anexo_N_3_Planos.rar ; http://seia.sea.gob.cl/archivos/2018/07/30/Descripcion_Del_Proyecto_O_Actividad.pdf"
+    },
+    {
+     "valor": 0.05,
+     "unidad": "m",
+     "descripcion": "Holgura vertical disponible para capas adicionales en Prat-Lira",
+     "anio_dato": 2018,
+     "ambito": "Chile",
+     "fuente": "OGUC Título 4 Cap. 1 (arts. 4.1.1 a 4.1.17), versión BCN 02-10-2026 ; SEIA, DIA \"Edificio Prat - Lira\" (expediente 2141091964): Anexo 3 Planos de Arquitectura (12 láminas A-01 a A-",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "medido",
+     "confianza": "alta",
+     "supuestos": "Resta propia 2,35 - 2,30.",
+     "nota": "",
+     "fuente_ids": [
+      "S01",
+      "S04"
+     ],
+     "url": "https://modulor.cl/oguc/titulo-4/capitulo-1/de-las-condiciones-de-habitabilidad/ ; https://www.bcn.cl/leychile/navegar?idNorma=8201 ; http://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=2141091964&modo=ficha ; http://seia.sea.gob.cl/archivos/2018/07/30/Anexo_N_3_Planos.rar ; http://seia.sea.gob.cl/archivos/2018/07/30/Descripcion_Del_Proyecto_O_Actividad.pdf"
+    }
+   ],
+   "fuente": [
+    "S01",
+    "S04",
+    "S20"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "prg_piso_a_piso",
+   "grupo": "Programa y distribución",
+   "elemento": "Altura piso a piso y espesores de entrepiso",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "estructural",
+   "criterio_diseno_que_lo_protege": "Modulación vertical; coherencia de fachada (ritmo de 2,50 m) y estructura.",
+   "por_que": "Fija la proporción de la fachada, la altura total y la altura libre; cambiarlo mueve todo el edificio.",
+   "dato_necesario_para_evaluarlo": "Cortes, cuadro de alturas, cálculo estructural.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcBuildingStorey / IfcSlab",
+    "atributos_o_psets": "IfcBuildingStorey.Elevation; Thickness en PSet_Revit_Dimensions.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira A-07/A-09: niveles cada 2,50 m.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S04"
+   ],
+   "tipo": "medido",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "prg_bodegas_locales",
+   "grupo": "Programa y distribución",
+   "elemento": "Bodegas, locales comerciales y destinos distintos de vivienda",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "comercial",
+   "criterio_diseno_que_lo_protege": "Programa mixto; cada destino tiene normas propias (carga de ocupación, ventilación 4.1.4).",
+   "por_que": "Cambiar el destino requiere autorización de cambio de destino (formato 15-1) y altera carga de ocupación y evacuación.",
+   "dato_necesario_para_evaluarlo": "Cuadro de superficies por destino, PRC (usos permitidos).",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSpace",
+    "atributos_o_psets": "Nombre y categoría OmniClass del recinto (Duplex: \"13-85 21 11: Stairway\").",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Plantas con rótulos \"BODEGA\", \"zona de bodegas\".",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S02",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "prg_salas_tecnicas",
+   "grupo": "Programa y distribución",
+   "elemento": "Ubicación de salas técnicas (calderas, grupo electrógeno, medidores, basura) respecto de unidades habitables",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Confort acústico y seguridad: las salas técnicas están en subterráneos \"de manera tal que no hay zonas ruidosas sobre unidades habitables\" (DIA).",
+   "por_que": "Una propuesta que lleve equipos a la azotea (calderas, bombas de calor, FV con inversores) contradice una intención declarada y exige reevaluar ruido, ductos y evacuación.",
+   "dato_necesario_para_evaluarlo": "Memoria o descripción del proyecto, planos de subterráneos y azotea, estudio acústico.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSpace / IfcFlowTerminal / IfcDistributionElement",
+    "atributos_o_psets": "Nombre del recinto; el IFC arquitectónico no incluye equipos MEP.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira A-01, A-02 y A-12: SALA DE CALDERAS, SALA ELÉCTRICA, SALIDA DE DUCTO DE GRUPO ELECTRÓGENO, SALAS DE BASURA y MEDIDORES en subterráneo y primer piso.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "techo_solar_fv",
+    "techo_biosolar",
+    "agua_reuso_aguas_grises"
+   ]
+  },
+  {
+   "id": "cir_nucleos",
+   "grupo": "Circulación y seguridad",
+   "elemento": "Núcleos de circulación vertical (escaleras, ascensores, shafts)",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Circulaciones y núcleos; evacuación; accesibilidad universal.",
+   "por_que": "Posición y dimensiones están acopladas a distancias de evacuación, zona vertical de seguridad, estructura y plantas repetitivas.",
+   "dato_necesario_para_evaluarlo": "Plantas, cálculo de carga de ocupación (4.2.4), carpeta de ascensores.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcStair / IfcStairFlight / IfcTransportElement / IfcSpace",
+    "atributos_o_psets": "IfcStair con Pset_StairCommon (NumberOfRiser, RiserHeight, TreadLength, FireExit); ascensores casi nunca modelados en arquitectura.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira: 2 núcleos con 3 ascensores cada uno y 4 escaleras (2 de 1,50 m y 2 de 1,40 m) calculadas por carga de ocupación (A-10).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S01",
+    "S02",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "edificio_patio_bioclimatico"
+   ]
+  },
+  {
+   "id": "cir_escalera_evacuacion",
+   "grupo": "Circulación y seguridad",
+   "elemento": "Escaleras de evacuación (ancho, peldaños, pasamanos, zona vertical de seguridad)",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "seguridad",
+   "criterio_diseno_que_lo_protege": "Seguridad contra incendio y evacuación (OGUC 4.2.10 a 4.2.15, 4.3.7).",
+   "por_que": "Huella ≥ 0,28 m, contrahuella 0,13-0,18 m, pasamanos 0,85-1,05 m; edificio de 7 o más pisos exige zona vertical de seguridad.",
+   "dato_necesario_para_evaluarlo": "Cálculo de ancho de escalera por carga de ocupación, planos de escaleras, estudio de evacuación si > 1.000 personas.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcStair / IfcStairFlight / IfcRailing",
+    "atributos_o_psets": "Pset_StairCommon (RiserHeight, TreadLength), Pset_StairFlightCommon; FireExit.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Planta tipo con cajas de escalera F-60 y presurización (Prat-Lira A-05).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [
+    {
+     "valor": 0.28,
+     "unidad": "m",
+     "descripcion": "Huella mínima de escalera de evacuación",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "Formato Tipo 15-1 Informe Favorable de Revisor Independiente (permiso o DJ), julio 2026: checklist de Cap. 1-3",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S02"
+     ],
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/07/15-1-Solicitud-de-Permiso-o-DJ_JULIO-2026.pdf"
+    },
+    {
+     "valor": 7,
+     "unidad": "pisos",
+     "descripcion": "Desde este número de pisos se exige zona vertical de seguridad",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "Formato Tipo 15-1 Informe Favorable de Revisor Independiente (permiso o DJ), julio 2026: checklist de Cap. 1-3",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S02"
+     ],
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/07/15-1-Solicitud-de-Permiso-o-DJ_JULIO-2026.pdf"
+    }
+   ],
+   "fuente": [
+    "S02",
+    "S01"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "techo_intensivo_huerto"
+   ]
+  },
+  {
+   "id": "cir_ascensores",
+   "grupo": "Circulación y seguridad",
+   "elemento": "Ascensores y cabinas",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Accesibilidad universal (4.1.7, 4.1.11) y capacidad para el tráfico del edificio.",
+   "por_que": "Dimensiones de cabina y área de espera se verifican contra la ruta accesible y la carpeta de ascensores.",
+   "dato_necesario_para_evaluarlo": "Plano general de ascensores, EETT por equipo, estudio de ascensores.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcTransportElement (PredefinedType ELEVATOR)",
+    "atributos_o_psets": "Suele no estar en el IFC de arquitectura.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira: cabinas rotuladas 135 x 140 cm y 160 x 140 cm (A-05, A-12).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S01",
+    "S03",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "cir_pasillos_evacuacion",
+   "grupo": "Circulación y seguridad",
+   "elemento": "Pasillos comunes y vías de evacuación",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "seguridad",
+   "criterio_diseno_que_lo_protege": "Evacuación (4.2.13: máx. 40 m de la puerta de la unidad a la escalera, 60 m con rociadores; 4.2.18: ancho 0,5 cm por persona, mínimo 1,10 m).",
+   "por_que": "Además de seguridad, los pasillos con luz natural son una decisión de diseño declarada en la DIA (\"aumentando considerablemente la calidad espacial\").",
+   "dato_necesario_para_evaluarlo": "Carga de ocupación, planos de evacuación, estudio de seguridad.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSpace (corredor) / IfcDoor",
+    "atributos_o_psets": "Nombre de IfcSpace (\"Hallway\"); no hay atributo de vía de evacuación en IfcSpace salvo Pset_SpaceFireSafetyRequirements.FireExit.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira A-05: cotas de distancia con \"cumplimiento Art. 4.3.27 O.G.U.C.\"; cálculo de ancho de pasillo en A-10 (124,9 personas por piso tipo → 1,10 m mínimo).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [
+    {
+     "valor": 40,
+     "unidad": "m",
+     "descripcion": "Distancia máxima puerta de unidad a escalera de evacuación (sin rociadores)",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "Formato Tipo 15-1 Informe Favorable de Revisor Independiente (permiso o DJ), julio 2026: checklist de Cap. 1-3",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S02"
+     ],
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/07/15-1-Solicitud-de-Permiso-o-DJ_JULIO-2026.pdf"
+    },
+    {
+     "valor": 1.1,
+     "unidad": "m",
+     "descripcion": "Ancho mínimo de pasillo de evacuación",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "Formato Tipo 15-1 Informe Favorable de Revisor Independiente (permiso o DJ), julio 2026: checklist de Cap. 1-3",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S02"
+     ],
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/07/15-1-Solicitud-de-Permiso-o-DJ_JULIO-2026.pdf"
+    }
+   ],
+   "fuente": [
+    "S02",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "cir_puertas_escape",
+   "grupo": "Circulación y seguridad",
+   "elemento": "Puertas de escape (ancho, sentido de apertura, dispositivo antipánico)",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "seguridad",
+   "criterio_diseno_que_lo_protege": "Evacuación (4.2.22 a 4.2.28).",
+   "por_que": "Hoja nominal ≥ 0,85 m (0,90 m en piso de salida), libre ≥ 0,80 m; abren en el sentido de la evacuación con más de 50 personas.",
+   "dato_necesario_para_evaluarlo": "Planilla de puertas, carga de ocupación por sector.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcDoor",
+    "atributos_o_psets": "OverallWidth/OverallHeight; Pset_DoorCommon.FireExit, SelfClosing, FireRating (en el Duplex, FireRating e IsFireExit traen el texto de plantilla, no un valor).",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Rótulos de puertas con tipos P11/P14 en plantas.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S02",
+    "S21"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "cir_barandas_geometria",
+   "grupo": "Circulación y seguridad",
+   "elemento": "Barandas y antepechos (altura y resistencia)",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "seguridad",
+   "criterio_diseno_que_lo_protege": "Seguridad de caída (4.2.7): ≥ 0,95 m en balcones y escaleras (0,85 m en tramos inclinados), sobrecarga horizontal ≥ 50 o 100 kg/m; borde resistente de 0,30 m.",
+   "por_que": "Altura y carga no se negocian; se puede cambiar el material solo si se mantienen.",
+   "dato_necesario_para_evaluarlo": "Planilla de barandas, detalle constructivo, cálculo de carga.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcRailing",
+    "atributos_o_psets": "Pset_RailingCommon.Height; en el Duplex hay 4 IfcRailing.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Elevaciones y detalles.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [
+    {
+     "valor": 0.95,
+     "unidad": "m",
+     "descripcion": "Altura mínima de baranda",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "Formato Tipo 15-1 Informe Favorable de Revisor Independiente (permiso o DJ), julio 2026: checklist de Cap. 1-3",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S02"
+     ],
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/07/15-1-Solicitud-de-Permiso-o-DJ_JULIO-2026.pdf"
+    }
+   ],
+   "fuente": [
+    "S02",
+    "S21"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "fachada_jardineras_balcon",
+    "techo_intensivo_huerto",
+    "parque_sendero_misterio"
+   ]
+  },
+  {
+   "id": "cir_baranda_acabado",
+   "grupo": "Circulación y seguridad",
+   "elemento": "Acabado y material de barandas (manteniendo altura, carga y transparencia)",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Materialidad; luz natural (la DIA presenta las \"barandas acristaladas\" como parte del diseño pasivo).",
+   "por_que": "El material es sustituible si se mantiene altura, resistencia, seguridad y la transparencia que el arquitecto buscó.",
+   "dato_necesario_para_evaluarlo": "EETT de barandas, ensayo o cálculo de carga, muestra de color.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcRailing + IfcMaterial",
+    "atributos_o_psets": "Material por IfcRelAssociatesMaterial; Pset_RailingCommon.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "EETT y elevaciones.",
+   "criterio_de_equivalencia": "Altura ≥ 0,95 m, sobrecarga ≥ 100 kg/m, misma transparencia (LRV y opacidad) y color; ensayo o certificado.",
+   "umbrales": [],
+   "fuente": [
+    "S04",
+    "S02"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "cir_ruta_accesible",
+   "grupo": "Circulación y seguridad",
+   "elemento": "Ruta accesible, rampas y pavimento táctil",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Accesibilidad universal (4.1.7): pasillos de atención al público 1,50 m, rampa 8 % hasta 9 m, giro de 1,50 m.",
+   "por_que": "Es proyecto aparte con memoria y plano de accesibilidad firmados por el arquitecto; los cambios de pavimento o nivel en la ruta pueden romperla.",
+   "dato_necesario_para_evaluarlo": "Plano y memoria de accesibilidad (art. 5.1.6).",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcRamp / IfcDoor / IfcSpace",
+    "atributos_o_psets": "Pset_RampCommon.HandicapAccessible, Pset_SpaceCommon.HandicapAccessible; la ruta como tal no se modela.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Lámina A-12 (Prat-Lira) \"Plantas Accesibilidad Universal\".",
+   "criterio_de_equivalencia": "",
+   "umbrales": [
+    {
+     "valor": 0.5,
+     "unidad": "cm",
+     "descripcion": "Desnivel máximo entre juntas de piso terminado en ruta accesible",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "OGUC Título 4 Cap. 1 (arts. 4.1.1 a 4.1.17), versión BCN 02-10-2026",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S01"
+     ],
+     "url": "https://modulor.cl/oguc/titulo-4/capitulo-1/de-las-condiciones-de-habitabilidad/ ; https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    }
+   ],
+   "fuente": [
+    "S01",
+    "S03",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "parque_sendero_misterio",
+    "agua_reuso_aguas_grises"
+   ]
+  },
+  {
+   "id": "seg_compartimentacion",
+   "grupo": "Circulación y seguridad",
+   "elemento": "Compartimentación contra incendio (muros cortafuego, caja de escalera, caja de ascensores, muros divisorios entre unidades)",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "seguridad",
+   "criterio_diseno_que_lo_protege": "Resistencia al fuego por tipo de edificio (tabla 4.3.3 y 4.3.4; 4.3.5 y 4.3.14).",
+   "por_que": "Posición, continuidad y prolongación (0,50 m sobre cubierta) son parte de la protección pasiva; la solución constructiva puede variar, el esquema no.",
+   "dato_necesario_para_evaluarlo": "Tabla de clasificación del proyecto (destino, superficie, pisos), planos con F-xx, estudio de carga combustible.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcWall / IfcWallStandardCase / IfcSlab",
+    "atributos_o_psets": "Pset_WallCommon.FireRating, Compartmentation, Combustible, SurfaceSpreadOfFlame.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira: rótulos F-30 y F-60 sobre muros en plantas (A-05, A-06).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S02",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "fachada_medianero_ciego_verde",
+    "edificio_madera_masiva"
+   ]
+  },
+  {
+   "id": "seg_solucion_fuego",
+   "grupo": "Circulación y seguridad",
+   "elemento": "Solución constructiva de elementos con resistencia al fuego exigida",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Seguridad contra incendio, con libertad de solución.",
+   "por_que": "El material es sustituible si el elemento certifica la misma clase F (listado oficial MINVU o ensayo); no cambia la intención.",
+   "dato_necesario_para_evaluarlo": "Clase F exigida por elemento, certificado de ensayo o ficha del Listado Oficial.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcWall / IfcSlab / IfcCovering",
+    "atributos_o_psets": "Pset_*Common.FireRating (texto o clase); IfcMaterialLayerSetUsage.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "EETT y rótulos F-xx.",
+   "criterio_de_equivalencia": "Clase F igual o superior certificada por laboratorio inscrito; mismo espesor o espesor compatible con la holgura vertical y horizontal.",
+   "umbrales": [],
+   "fuente": [
+    "S02"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "seg_ductos",
+   "grupo": "Circulación y seguridad",
+   "elemento": "Ductos de ventilación, shafts, ductos de basura y salidas sobre cubierta",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Ventilación de baños y cocinas sin ventana (4.1.3: ≥ 0,16 m², salida 1 m sobre cubierta y 3 m libres); ductos de basura (4.3.18).",
+   "por_que": "Atraviesan todos los pisos: moverlos cambia estructura, plantas y cubierta, y reduce superficie vendible.",
+   "dato_necesario_para_evaluarlo": "Planos de planta de arquitectura y de estructura donde \"deberán indicarse\" (4.1.3).",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSpace (shaft) / IfcBuildingElementProxy / IfcFlowSegment",
+    "atributos_o_psets": "Rara vez modelados; el nombre del IfcSpace (Duplex \"Utility\").",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Prat-Lira A-05/A-06: \"R.S./R.H.\" (red seca/húmeda), \"PRESURIZACIÓN\", shafts de basura 1 a 5.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [
+    {
+     "valor": 0.16,
+     "unidad": "m²",
+     "descripcion": "Sección libre mínima de ducto de ventilación",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "OGUC Título 4 Cap. 1 (arts. 4.1.1 a 4.1.17), versión BCN 02-10-2026",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S01"
+     ],
+     "url": "https://modulor.cl/oguc/titulo-4/capitulo-1/de-las-condiciones-de-habitabilidad/ ; https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    }
+   ],
+   "fuente": [
+    "S01",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "seg_acceso_bomberos",
+   "grupo": "Circulación y seguridad",
+   "elemento": "Acceso vehicular para ambulancias y bomberos (7 o más pisos)",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "seguridad",
+   "criterio_diseno_que_lo_protege": "Seguridad contra incendio (4.3.20).",
+   "por_que": "Condiciona el pavimento y el paisajismo del acceso y de la franja perimetral.",
+   "dato_necesario_para_evaluarlo": "Plano de emplazamiento y vialidad, resistencia del pavimento.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSite / IfcSlab",
+    "atributos_o_psets": "No codificado.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Emplazamiento.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S02"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "calle_pavimento_permeable",
+    "suelo_despavimentacion"
+   ]
+  },
+  {
+   "id": "env_aislacion",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Aislación térmica de la envolvente (EIFS u otra solución)",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Confort térmico y cumplimiento de la exigencia térmica de OGUC 4.1.10; la apariencia exterior se mantiene.",
+   "por_que": "Es la especificación típica sustituible: Prat-Lira usa EIFS de poliestireno expandido. Cambiar a otra aislación con igual R es equivalencia de desempeño (4.1.10 permite acreditarlo por solución del Listado Oficial, ensayo o memoria). Ojo con espesor, fuego y terminación visible.",
+   "dato_necesario_para_evaluarlo": "Zona térmica, U o R exigidos, EETT, clase de reacción al fuego de la capa exterior, espesor máximo según antepechos y vanos.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcWall + IfcMaterialLayerSetUsage / IfcCovering (CLADDING)",
+    "atributos_o_psets": "Capas con nombre de material y espesor (Duplex: \"Insulation / Thermal Barriers - Rigid insulation 50 mm\"); Pset_WallCommon.ThermalTransmittance (llena en otros IFC, en el Duplex no existe).",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "EETT y DIA (Prat-Lira: EIFS en toda la envolvente, ventanas PVC con termopanel).",
+   "criterio_de_equivalencia": "R total ≥ el proyectado y ≥ exigencia 4.1.10 de la zona; clase de fuego de la capa exterior equivalente; sin condensación intersticial; mismo espesor final (±5 mm) o ajuste de vanos aprobado.",
+   "umbrales": [],
+   "fuente": [
+    "S01",
+    "S04",
+    "S21"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "fachada_trepadora_cables",
+    "fachada_muro_vivo_modular",
+    "fachada_nidales_integrados"
+   ]
+  },
+  {
+   "id": "env_terminacion_equiv",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Revestimiento exterior con igual color, textura y despiece",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Materialidad; durabilidad; mantención.",
+   "por_que": "Si la apariencia visible no cambia (color medido, brillo, textura, junta), el material es sustituible; el arquitecto elige el aspecto, no la marca.",
+   "dato_necesario_para_evaluarlo": "Muestra o ficha técnica (LRV, color NCS/RAL, brillo), EETT, garantía y mantención.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcCovering (CLADDING) / IfcWall + material",
+    "atributos_o_psets": "Pset_CoveringCommon.Finish (en el Duplex \"Finish\" es texto de plantilla); material por nombre.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Elevaciones sin leyenda de materiales (Prat-Lira A-07/A-08 no indican revestimientos); la materialidad está en EETT.",
+   "criterio_de_equivalencia": "Color ΔE ≤ 2 a 3 y brillo/LRV similares, misma textura y despiece de juntas, durabilidad y mantención ≥ a la proyectada.",
+   "umbrales": [],
+   "fuente": [
+    "S04",
+    "S21"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "env_color_textura",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Cambio de color, textura o materialidad visible de fachada",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Materialidad, proporción de fachada y relación con el contexto; marca del proyecto.",
+   "por_que": "El aspecto es parte de la identidad aprobada y de lo ofrecido en la publicidad; un cambio de albedo para bajar la isla de calor es válido pero lo decide el arquitecto.",
+   "dato_necesario_para_evaluarlo": "Imágenes de venta, memoria de diseño, EETT, entorno inmediato.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcCovering / IfcSurfaceStyle",
+    "atributos_o_psets": "IfcSurfaceStyleRendering.SurfaceColour puede traer color; no trae intención.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Rendering de venta y EETT.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S04",
+    "S12",
+    "S19"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "fachada_trepadora_cables",
+    "fachada_muro_vivo_modular",
+    "fachada_nidales_integrados"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "env_ritmo_fachada",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Ritmo, modulación y despiece de fachada (alineación de vanos, repetición por piso)",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Modulación, grilla y proporción de fachada: la fachada de Prat-Lira se repite cada 2,50 m con pares de cotas 120 + 130 cm.",
+   "por_que": "El ritmo es lo que hace legible el edificio; quitar, agregar o descentrar elementos rompe la composición aunque cumpla todo lo demás.",
+   "dato_necesario_para_evaluarlo": "Elevaciones acotadas, planta tipo, grilla estructural (ejes).",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcWindow / IfcWall / IfcGrid",
+    "atributos_o_psets": "IfcGrid (ejes) casi no se exporta; el ritmo se deduce de las posiciones de IfcWindow.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Elevaciones Poniente y Sur (A-07) con niveles cada 2,50 m.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S04",
+    "S12"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "fachada_jardineras_balcon",
+    "fachada_muro_vivo_modular"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "fachada_trepadora_cables",
+    "fachada_celosia_trepadora",
+    "fachada_parasol_fotovoltaico"
+   ]
+  },
+  {
+   "id": "env_ventana_mismo_vano",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Ventana en el mismo vano: vidrio (DVH, low-e), perfil y herrajes",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Confort térmico y acústico; la dimensión y posición del vano no cambian.",
+   "por_que": "Con igual dimensión y posición, vidrio y perfil son especificación; la apariencia (proporción de marcos, reflectividad, color) debe ser equivalente.",
+   "dato_necesario_para_evaluarlo": "EETT de ventanas, U y factor solar, Rw, color de perfil, clase de permeabilidad al aire, FireRating si el vano es parte de una fachada con exigencia.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcWindow + IfcWindowStyle / IfcWindowLiningProperties",
+    "atributos_o_psets": "OverallWidth/OverallHeight; Pset_WindowCommon.ThermalTransmittance, GlazingAreaFraction, FireRating, AcousticRating, Infiltration (en el Duplex solo 2 de 24 ventanas traen material de marco, todas traen \"Glass\" genérico).",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Elevaciones y planilla de ventanas; Prat-Lira: PVC con termopanel (DIA).",
+   "criterio_de_equivalencia": "Mismo vano (±10 mm), U igual o menor, factor solar documentado, Rw igual o mayor, transmisión luminosa visible ≥ la proyectada, perfil de color y proporción visual equivalentes.",
+   "umbrales": [],
+   "fuente": [
+    "S04",
+    "S01",
+    "S21"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "env_ventana_cambio_vano",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Cambio de tamaño, posición o proporción de vanos",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Iluminación y ventilación de recintos (4.1.2), vistas, privacidad, orientación y proporción de fachada; distancias entre fachadas con vanos (4.1.13 y 4.1.14).",
+   "por_que": "Más vidrio no siempre es mejor: puede dar sobrecalentamiento al poniente (CES: vidrio oriente + poniente ≤ 50 % del norte) y rompe el ritmo. Si el muro es portante, además es N3 (Z14).",
+   "dato_necesario_para_evaluarlo": "Planta y elevación acotadas, orientación, cuadro de iluminación por recinto, estructura del muro, distancias a edificios vecinos y entre fachadas.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcWindow + IfcOpeningElement",
+    "atributos_o_psets": "IfcOpeningElement (50 en el Duplex) y relación VoidsElement; el vano de un muro portante se detecta cruzando con LoadBearing.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Elevaciones acotadas (Prat-Lira A-07/A-08).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [
+    {
+     "valor": 4,
+     "unidad": "m",
+     "descripcion": "Distancia libre mínima frente a vanos de recintos habitables hasta 3,5 m de altura entre edificios colectivos no contiguos (4.1.13); 6 m hasta 7 m; 8 m sobre 7 m",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "OGUC Título 4 Cap. 1 (arts. 4.1.1 a 4.1.17), versión BCN 02-10-2026",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S01"
+     ],
+     "url": "https://modulor.cl/oguc/titulo-4/capitulo-1/de-las-condiciones-de-habitabilidad/ ; https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    },
+    {
+     "valor": 50,
+     "unidad": "%",
+     "descripcion": "Tope CES: superficies vidriadas oriente + poniente respecto del vidrio norte",
+     "anio_dato": 2018,
+     "ambito": "Chile",
+     "fuente": "Estándares de Construcción Sustentable para Viviendas de Chile, Tomo II Energía, §2.2.1 Asoleamiento",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "media",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S09"
+     ],
+     "url": "https://csustentable.minvu.gob.cl/wp-content/uploads/2018/03/EST%C3%81NDARES-DE-CONSTRUCCI%C3%93N-SUSTENTABLE-PARA-VIVIENDAS-DE-CHILE-TOMO-II-ENERGIA.pdf"
+    }
+   ],
+   "fuente": [
+    "S01",
+    "S09",
+    "S04",
+    "S21"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "edificio_patio_bioclimatico"
+   ]
+  },
+  {
+   "id": "env_proteccion_solar",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Protecciones solares, aleros y lamas nuevos",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Fachada, orientación y proporción; control de asoleamiento.",
+   "por_que": "Agregar un elemento saliente cambia la silueta, puede invadir la línea de edificación o vereda, y exige fijaciones en la estructura.",
+   "dato_necesario_para_evaluarlo": "Elevación acotada, línea de edificación y rasantes, carga y anclaje, orientación.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcBuildingElementProxy / IfcMember / IfcShadingDevice (IFC4)",
+    "atributos_o_psets": "IfcShadingDevice existe en IFC4 pero no en IFC2X3.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Elevaciones y emplazamiento.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S09",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "fachada_celosia_trepadora",
+    "fachada_parasol_fotovoltaico",
+    "calle_pergola_sombra"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "env_balcones_terrazas",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Balcones y terrazas (posición, profundidad y voladizo)",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "comercial",
+   "criterio_diseno_que_lo_protege": "Programa y ventas (OGUC 5.1.11 y DDU 110: la superficie techada y abierta lateralmente se computa al 50 %) y estructura del voladizo.",
+   "por_que": "Prat-Lira computa \"1/2 terraza deptos\" en el cuadro de superficies (suma propia sobre el texto de la lámina: 789 m²); cambiar la profundidad altera m² vendibles, sombreado y la estructura.",
+   "dato_necesario_para_evaluarlo": "Cuadro de superficies, planta tipo, estructura de losas.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSlab / IfcRailing",
+    "atributos_o_psets": "IfcSlab con nombre; en IFC4 no hay predefinido de balcón; se infiere por IsExternal.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Cuadro de superficies A-11 columna \"1/2 terraza deptos\".",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S04",
+    "S05",
+    "S06"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "edificio_terrazas_cielo"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "fachada_jardineras_balcon"
+   ]
+  },
+  {
+   "id": "env_muro_cortina",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Muro cortina",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "seguridad",
+   "criterio_diseno_que_lo_protege": "Fachada y seguridad contra incendio (4.3.6): relleno F-60 entre muro cortina y entrepiso; dinteles y antepechos F-60 en edificios de 10 o más pisos.",
+   "por_que": "No aplica a Prat-Lira (muros de hormigón con ventanas); donde exista, el vidrio y el perfil son N1 pero el encuentro con losas es N3.",
+   "dato_necesario_para_evaluarlo": "Detalle de encuentro, clase F, estudio de seguridad.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcCurtainWall",
+    "atributos_o_psets": "Pset_CurtainWallCommon (FireRating, ThermalTransmittance).",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Detalles.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S02"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "env_medianero",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Muros medianeros ciegos",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Contexto y vecinos: el muro es propiedad del vecino o está sobre el deslinde.",
+   "por_que": "Cubrirlo con vegetación o paneles requiere permiso del propietario del muro; no se pueden empotrar elementos en muros cortafuego (4.3.14).",
+   "dato_necesario_para_evaluarlo": "Planta de emplazamiento (deslindes), título de propiedad, clase F del muro.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcWall",
+    "atributos_o_psets": "IsExternal, FireRating, Compartmentation.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Emplazamiento con adosamientos.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S02",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "fachada_medianero_ciego_verde"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "env_cubierta_membrana",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Terminación de cubierta (membrana, color, albedo)",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Impermeabilidad y durabilidad; la cubierta no es visible desde la calle.",
+   "por_que": "Una membrana de mayor reflectancia o un lastre claro es cambio de especificación si mantiene pendiente, estanqueidad y carga.",
+   "dato_necesario_para_evaluarlo": "EETT de cubierta, pendiente, accesibilidad, visibilidad desde pisos altos vecinos (deslumbramiento).",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcRoof / IfcSlab (ROOF) + IfcMaterialLayerSetUsage",
+    "atributos_o_psets": "Pset_RoofCommon (IsExternal: en el Duplex figura False aunque es cubierta: dato incorrecto); capas con espesor.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Planta de cubiertas (art. 5.1.6 N° 7 e).",
+   "criterio_de_equivalencia": "Estanqueidad, resistencia a UV y tránsito iguales o mayores; carga ≤ la proyectada; reflectancia solar documentada; garantía equivalente.",
+   "umbrales": [],
+   "fuente": [
+    "S03",
+    "S21"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "techo_extensivo_sedum_nativas",
+    "techo_frio_alto_albedo",
+    "techo_habitat_arido",
+    "techo_azul_retencion"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "env_techo_verde_existente",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Especies y sustrato de un techo verde ya proyectado",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Paisaje de cubierta; mantención.",
+   "por_que": "Si el techo verde ya existe en el proyecto, cambiar especies y sustrato dentro de la misma carga saturada es especificación.",
+   "dato_necesario_para_evaluarlo": "Carga saturada de diseño, profundidad de sustrato, riego, uso (accesible o no).",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcRoof + IfcMaterialLayerSetUsage",
+    "atributos_o_psets": "En el Duplex la cubierta \"Live Roof over Wood Joist Flat Roof\" tiene capa \"Site - Grass\" de 64 mm sobre EPDM y 76 mm de aislación: la vegetación es solo una capa de material, sin especie ni carga.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "EETT y planta de cubiertas.",
+   "criterio_de_equivalencia": "Carga saturada ≤ la de cálculo, mismo sistema de impermeabilización y drenaje, altura final y color estacional comparables.",
+   "umbrales": [],
+   "fuente": [
+    "S21",
+    "S03"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "env_cubierta_uso",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Nuevos usos de la cubierta (techo verde nuevo, huerto, paneles FV, terraza)",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Programa, estructura y relación con vecinos; la azotea de Prat-Lira tiene volúmenes técnicos y presurización.",
+   "por_que": "Agrega carga (80-1.500 kg/m² según intervención en intervenciones.json), mantención y acceso; además cambia lo que ven los vecinos de pisos altos y la volumetría sobre la altura máxima.",
+   "dato_necesario_para_evaluarlo": "Planta de azotea, cálculo estructural (Z14), accesos, baranda, estudio de sombra para paneles, normativa de generación distribuida.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcRoof / IfcSlab / IfcSpace (roof)",
+    "atributos_o_psets": "IfcSpace de la cubierta en el Duplex: \"Roof\", 145,7 m².",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Lámina de azotea (Prat-Lira A-06, escala 1:250).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S04",
+    "S22"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "techo_extensivo_sedum_nativas",
+    "techo_semiintensivo_pradera_nativa",
+    "techo_intensivo_huerto",
+    "techo_bosquete_podio",
+    "techo_solar_fv",
+    "techo_biosolar",
+    "techo_habitat_arido",
+    "techo_azul_retencion"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "env_cubierta_forma",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Forma, pendiente, parapetos y volúmenes sobre cubierta (casetas, remates)",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Altura máxima, rasantes y silueta del edificio; ductos con salida sobre cubierta.",
+   "por_que": "Los volúmenes sobre la cubierta cuentan para altura y chimeneas/ductos tienen reglas de altura (4.1.3, 4.3.14).",
+   "dato_necesario_para_evaluarlo": "Planta de cubiertas, cortes, PRC.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcRoof / IfcBuildingElementProxy",
+    "atributos_o_psets": "Geometría de cubierta.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Planta de cubiertas.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S01",
+    "S03"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "techo_solar_fv",
+    "techo_biosolar"
+   ]
+  },
+  {
+   "id": "env_antepecho",
+   "grupo": "Envolvente y cubierta",
+   "elemento": "Antepechos y altura de vano de ventanas",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "seguridad",
+   "criterio_diseno_que_lo_protege": "Seguridad de caída (4.2.7): se puede suprimir la baranda si la ventana abre ≤ 0,12 m y hay antepecho de ≥ 0,60 m.",
+   "por_que": "Bajar el antepecho para ganar luz exige baranda o límite de apertura.",
+   "dato_necesario_para_evaluarlo": "Planilla de ventanas con alféizar, apertura máxima.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcWindow",
+    "atributos_o_psets": "Sill Height (Revit: \"Sill Height\" en PSet_Revit_Constraints; 22 de 24 en el Duplex).",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Elevaciones (Prat-Lira: cotas 120/130 cm por piso).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [
+    {
+     "valor": 0.6,
+     "unidad": "m",
+     "descripcion": "Antepecho mínimo si la apertura de la ventana ≤ 0,12 m",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "Formato Tipo 15-1 Informe Favorable de Revisor Independiente (permiso o DJ), julio 2026: checklist de Cap. 1-3",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S02"
+     ],
+     "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/07/15-1-Solicitud-de-Permiso-o-DJ_JULIO-2026.pdf"
+    }
+   ],
+   "fuente": [
+    "S02",
+    "S21",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "est_muros_portantes",
+   "grupo": "Estructura (detalle en Z14)",
+   "elemento": "Muros portantes y pantallas",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "estructural",
+   "criterio_diseno_que_lo_protege": "Seguridad estructural; en Prat-Lira los muros de hormigón definen la planta de departamentos.",
+   "por_que": "Quitar, perforar o adelgazar un muro portante cambia la estructura aprobada por el calculista y el revisor.",
+   "dato_necesario_para_evaluarlo": "Planos y memoria de cálculo, informe del revisor estructural.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcWall / IfcWallStandardCase",
+    "atributos_o_psets": "Pset_WallCommon.LoadBearing (confiable en muros de fundación del Duplex, 7 de 7 True), pero en el mismo archivo 14 acabados de piso modelados como IfcSlab figuran LoadBearing = True: no usar el booleano sin verificar con el modelo estructural.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Planos de estructura (no incluidos en lámina de arquitectura).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S03",
+    "S21"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "edificio_madera_masiva"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "fachada_muro_vivo_modular",
+    "edificio_reuso_adaptativo"
+   ]
+  },
+  {
+   "id": "est_pilares_vigas",
+   "grupo": "Estructura (detalle en Z14)",
+   "elemento": "Pilares, vigas y ejes estructurales",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "estructural",
+   "criterio_diseno_que_lo_protege": "Seguridad estructural y grilla de modulación.",
+   "por_que": "Ver Z14.",
+   "dato_necesario_para_evaluarlo": "Planos de estructura.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcColumn / IfcBeam / IfcGrid",
+    "atributos_o_psets": "Pset_BeamCommon.LoadBearing; el Duplex tiene 8 vigas y 0 pilares.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Planos de estructura.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S21"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "edificio_primer_piso_permeable"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "est_losas",
+   "grupo": "Estructura (detalle en Z14)",
+   "elemento": "Losas y entrepisos",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "estructural",
+   "criterio_diseno_que_lo_protege": "Seguridad estructural; altura libre.",
+   "por_que": "Ver Z14. Espesor de losa en Prat-Lira: 0,15 m (cotas \"235 | 15\").",
+   "dato_necesario_para_evaluarlo": "Planos de estructura.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSlab",
+    "atributos_o_psets": "Pset_SlabCommon.LoadBearing (poco confiable, ver est_muros_portantes); Thickness.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Cortes (A-09).",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S04",
+    "S21"
+   ],
+   "tipo": "medido",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "techo_bosquete_podio",
+    "edificio_madera_masiva"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "fachada_jardineras_balcon",
+    "fachada_celosia_trepadora",
+    "fachada_parasol_fotovoltaico",
+    "techo_extensivo_sedum_nativas",
+    "techo_semiintensivo_pradera_nativa",
+    "techo_intensivo_huerto",
+    "techo_solar_fv",
+    "techo_biosolar",
+    "techo_habitat_arido",
+    "techo_azul_retencion"
+   ]
+  },
+  {
+   "id": "est_fundaciones",
+   "grupo": "Estructura (detalle en Z14)",
+   "elemento": "Fundaciones y muros de subterráneo",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "estructural",
+   "criterio_diseno_que_lo_protege": "Seguridad estructural y napa freática.",
+   "por_que": "Ver Z14. Prat-Lira incluye plano de profundidad de napa freática en el anexo.",
+   "dato_necesario_para_evaluarlo": "Mecánica de suelo, planos de cálculo.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcFooting / IfcWall (retaining)",
+    "atributos_o_psets": "IfcFooting (7 en el Duplex).",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Cortes.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S04",
+    "S21"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "techo_bosquete_podio"
+   ]
+  },
+  {
+   "id": "est_hormigon_mezcla",
+   "grupo": "Estructura (detalle en Z14)",
+   "elemento": "Mezcla del hormigón estructural oculto (tipo de cemento, adiciones)",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Resistencia, durabilidad y plazos de obra: no es visible.",
+   "por_que": "La mezcla es especificación si mantiene resistencia de diseño, durabilidad, tiempos de descimbre y trabajabilidad; requiere visto bueno del calculista (Z14).",
+   "dato_necesario_para_evaluarlo": "Resistencia característica, clase de exposición, plazos de descimbre, aprobación del calculista e ITO.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcMaterial / IfcMaterialLayer",
+    "atributos_o_psets": "Material \"Concrete - Cast In Situ\" sin resistencia (Duplex); Pset de resistencia ausente.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "EETT y planos de estructura.",
+   "criterio_de_equivalencia": "f'c igual o mayor a 28 días y a edades de descimbre, igual clase de exposición, ensayos de laboratorio; firma del calculista.",
+   "umbrales": [],
+   "fuente": [
+    "S21",
+    "S03"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "edificio_hormigon_bajo_carbono"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "est_hormigon_vista",
+   "grupo": "Estructura (detalle en Z14)",
+   "elemento": "Hormigón a la vista (textura, moldaje, color)",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Materialidad y expresión estructural.",
+   "por_que": "Si el hormigón es acabado final, su textura y color son intención.",
+   "dato_necesario_para_evaluarlo": "Imágenes, EETT de moldaje y terminación.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcWall / IfcSlab + IfcSurfaceStyle",
+    "atributos_o_psets": "Sin dato de visto o no visto.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "EETT.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S12"
+   ],
+   "tipo": "literatura",
+   "confianza": "baja",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "int_pavimento_unidad",
+   "grupo": "Terminaciones e instalaciones",
+   "elemento": "Pavimento interior de la unidad (cerámica, piso flotante, vinílico)",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Confort, acústica entre pisos y presupuesto.",
+   "por_que": "Es la partida clásica de sustitución; limitada por la acústica de entrepiso (4.1.6: ≤ 75 dB de impacto, ≥ 45 dB(A) de aislación) y por los 5 cm de holgura de altura libre en Prat-Lira.",
+   "dato_necesario_para_evaluarlo": "EETT, solución inscrita en el Listado Oficial de Aislamiento Acústico, espesor total.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcCovering (FLOORING) o IfcSlab con nombre \"Finish Floor\"",
+    "atributos_o_psets": "En el Duplex los pisos terminados son IfcSlab (14 de 21 losas), con material \"Finish Floor - Wood/Ceramic Tile\".",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "EETT y planilla de terminaciones.",
+   "criterio_de_equivalencia": "Aislación acústica de impacto y aérea iguales o mayores (solución del listado oficial MINVU o ensayo), espesor ≤ la holgura de altura libre, resbalamiento y mantención equivalentes.",
+   "umbrales": [
+    {
+     "valor": 75,
+     "unidad": "dB",
+     "descripcion": "Nivel de presión acústica de impacto normalizado máximo en entrepisos",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "OGUC Título 4 Cap. 1 (arts. 4.1.1 a 4.1.17), versión BCN 02-10-2026",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S01"
+     ],
+     "url": "https://modulor.cl/oguc/titulo-4/capitulo-1/de-las-condiciones-de-habitabilidad/ ; https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    },
+    {
+     "valor": 45,
+     "unidad": "dB(A)",
+     "descripcion": "Índice de reducción acústica mínimo en muros y losas entre unidades",
+     "anio_dato": 2026,
+     "ambito": "Chile",
+     "fuente": "OGUC Título 4 Cap. 1 (arts. 4.1.1 a 4.1.17), versión BCN 02-10-2026",
+     "fecha_consulta": "2026-12-05",
+     "tipo": "oficial",
+     "confianza": "alta",
+     "supuestos": "",
+     "nota": "",
+     "fuente_ids": [
+      "S01"
+     ],
+     "url": "https://modulor.cl/oguc/titulo-4/capitulo-1/de-las-condiciones-de-habitabilidad/ ; https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    }
+   ],
+   "fuente": [
+    "S01",
+    "S21"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "int_pintura_unidad",
+   "grupo": "Terminaciones e instalaciones",
+   "elemento": "Pintura y color interior de la unidad",
+   "nivel": "N0",
+   "nivel_nombre": "libre",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Preferencia del usuario final; no afecta seguridad ni normativa.",
+   "por_que": "Es libre mientras no cambie la oferta (el color está en el folleto) o el desempeño (pintura ignífuga en recintos que lo exijan).",
+   "dato_necesario_para_evaluarlo": "EETT de pintura; promesa de compraventa.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcCovering / IfcSpace.Pset_SpaceCommon",
+    "atributos_o_psets": "Pset_SpaceCommon.WallCovering solo trae texto de plantilla en el Duplex.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "EETT.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S21"
+   ],
+   "tipo": "supuesto",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "int_areas_comunes_imagen",
+   "grupo": "Terminaciones e instalaciones",
+   "elemento": "Color, iluminación y terminación de halls y pasillos comunes",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Imagen del proyecto y calidad espacial de los espacios compartidos.",
+   "por_que": "Es parte de lo vendido y de lo que el arquitecto diseñó (DIA destaca la calidad espacial de los pasillos).",
+   "dato_necesario_para_evaluarlo": "Imágenes de venta, EETT.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcCovering / IfcSpace",
+    "atributos_o_psets": "Sin intención.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "EETT.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S04"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "int_capas_entrepiso",
+   "grupo": "Terminaciones e instalaciones",
+   "elemento": "Capas adicionales en piso o cielo (cielo falso, trasdosado, aislación)",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Habitabilidad (altura libre) y confort acústico y térmico.",
+   "por_que": "Cada centímetro agregado reduce la altura libre; en Prat-Lira el tope total es 5 cm.",
+   "dato_necesario_para_evaluarlo": "Altura libre proyectada y mínima, espesor de la solución.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcCovering (CEILING, FLOORING)",
+    "atributos_o_psets": "Pset_CoveringCommon.TotalThickness (en el Duplex), pero no la altura libre resultante.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Cortes con cotas.",
+   "criterio_de_equivalencia": "Altura libre final ≥ 2,30 m en cada recinto habitable (2,0 m bajo vigas e instalaciones).",
+   "umbrales": [],
+   "fuente": [
+    "S01",
+    "S04",
+    "S21"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "int_sanitarios_griferia",
+   "grupo": "Terminaciones e instalaciones",
+   "elemento": "Artefactos sanitarios, griferías y accesorios de eficiencia hídrica",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Uso del agua, mantención y confort.",
+   "por_que": "Prat-Lira ya incluye WC de doble descarga y griferías con aireadores (DIA); sustituir por mejor eficiencia es especificación.",
+   "dato_necesario_para_evaluarlo": "Caudal y volumen por descarga, marca y modelo, compatibilidad con la red.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSanitaryTerminal / IfcFlowTerminal",
+    "atributos_o_psets": "En IFC arquitectónico suelen faltar.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "EETT de artefactos.",
+   "criterio_de_equivalencia": "Caudal y volumen de descarga iguales o menores; mismo espacio de instalación y compatibilidad con la grifería; calidad y garantía equivalentes.",
+   "umbrales": [],
+   "fuente": [
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "int_luminarias",
+   "grupo": "Terminaciones e instalaciones",
+   "elemento": "Luminarias y control (LED, sensores)",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Iluminación y confort; consumo común.",
+   "por_que": "Prat-Lira ya usa LED con sensores en pasillos (DIA).",
+   "dato_necesario_para_evaluarlo": "Flujo luminoso, temperatura de color, emergencia (4.3.10).",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcLamp / IfcLightFixture",
+    "atributos_o_psets": "No modelado en arquitectura.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Planos eléctricos.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "calle_luz_calida_rasante"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "int_mobiliario_cocina",
+   "grupo": "Terminaciones e instalaciones",
+   "elemento": "Mobiliario fijo y cocina",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Cabida del mobiliario mínimo y uso (DS 49 verifica que el mobiliario quepa).",
+   "por_que": "Es especificación mientras mantenga las áreas de uso y no consuma circulación.",
+   "dato_necesario_para_evaluarlo": "Planta de la unidad a 1:50, mobiliario tipo.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcFurnishingElement",
+    "atributos_o_psets": "61 IfcFurnishingElement en el Duplex.",
+    "confiabilidad_tipica_en_ifc": "media"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Plantas con mobiliario dibujado.",
+   "criterio_de_equivalencia": "Mismas dimensiones máximas y áreas de uso (mesa, circulación ≥ 0,80 m entre paramentos como referencia DS 49).",
+   "umbrales": [],
+   "fuente": [
+    "S08",
+    "S21"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "ins_equipos_interiores",
+   "grupo": "Terminaciones e instalaciones",
+   "elemento": "Equipos de calefacción, ACS y climatización dentro de la unidad o sala técnica",
+   "nivel": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "capa": "especificacion",
+   "criterio_diseno_que_lo_protege": "Confort y consumo; no cambia fachada ni programa.",
+   "por_que": "Prat-Lira usa convectores eléctricos y calderas en subterráneo; cambiar la tecnología es especificación si no cambia ubicación ni ruido.",
+   "dato_necesario_para_evaluarlo": "Carga térmica, espacio, ventilación, normativa del SEC.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSpaceHeater / IfcBoiler / IfcUnitaryEquipment",
+    "atributos_o_psets": "Fuera del IFC de arquitectura.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Planos de especialidades.",
+   "criterio_de_equivalencia": "Misma capacidad y confort, nivel de ruido igual o menor, ocupa el mismo espacio y evacuación de gases cumple la normativa.",
+   "umbrales": [],
+   "fuente": [
+    "S04"
+   ],
+   "tipo": "literatura",
+   "confianza": "media",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "ins_equipos_exteriores",
+   "grupo": "Terminaciones e instalaciones",
+   "elemento": "Unidades exteriores y equipos visibles en fachada o azotea",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Fachada y azotea limpias; ruido hacia unidades vecinas.",
+   "por_que": "Un condensador por departamento es visible y ruidoso; ya está en discusión en muchos reglamentos de copropiedad.",
+   "dato_necesario_para_evaluarlo": "Elevación, ubicación, reglamento de copropiedad.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcUnitaryEquipment",
+    "atributos_o_psets": "No modelado.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Elevaciones.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S04"
+   ],
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "ins_aguas_lluvias",
+   "grupo": "Terminaciones e instalaciones",
+   "elemento": "Evacuación de aguas lluvias de cubiertas, terrazas y patios",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Aguas lluvias (4.1.16): no derramar sobre el terreno vecino ni vía pública; proyecto de especialista.",
+   "por_que": "Retener agua en cubierta o jardín de lluvia requiere recalcular el sistema aprobado y el acceso a mantención.",
+   "dato_necesario_para_evaluarlo": "Proyecto de aguas lluvias (Prat-Lira: \"Proyecto de Aguas Lluvias\" en el anexo 3).",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcPipeSegment / IfcFlowSegment",
+    "atributos_o_psets": "No presente.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Plano de aguas lluvias.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S01",
+    "S04"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "techo_azul_retencion",
+    "calle_biozanja",
+    "agua_jardin_lluvia",
+    "agua_humedal_urbano",
+    "agua_cosecha_lluvia"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": [
+    "techo_extensivo_sedum_nativas",
+    "techo_semiintensivo_pradera_nativa",
+    "techo_bosquete_podio"
+   ]
+  },
+  {
+   "id": "ins_aguas_grises",
+   "grupo": "Terminaciones e instalaciones",
+   "elemento": "Reutilización de aguas grises",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Ley 21.075 y OGUC 4.1.17: obligatoria desde 5.000 m² (salvo vivienda, optativa).",
+   "por_que": "Un edificio de vivienda puede incorporarla como optativa; implica planta de tratamiento, ubicación y mantención.",
+   "dato_necesario_para_evaluarlo": "Reglamento de la ley, ubicación de planta de tratamiento (fuera de la ruta accesible).",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcSpace / IfcPipeSegment",
+    "atributos_o_psets": "No presente.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Plano sanitario.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S01"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [
+    "agua_reuso_aguas_grises"
+   ],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "leg_modificacion_proyecto",
+   "grupo": "Contexto legal",
+   "elemento": "Cualquier cambio al proyecto con permiso vigente",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "normativo",
+   "criterio_diseno_que_lo_protege": "Responsabilidad del arquitecto autor y de los profesionales que firman (OGUC 5.1.8) y aprobación de la DOM.",
+   "por_que": "Los cambios de planos o EETT que alteren lo aprobado se tramitan como modificación de proyecto (formato 15-2 de MINVU; OGUC 5.1.17 según el informe de Z15, que no verifiqué de forma independiente); el detalle lo cubre Z15.",
+   "dato_necesario_para_evaluarlo": "Permiso vigente, planos aprobados, listado de documentos.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcProject / IfcDocumentReference",
+    "atributos_o_psets": "Ninguna relación de documento en el Duplex (0 IfcRelAssociatesDocument).",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Rótulo y listado de planos.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S03",
+    "S02"
+   ],
+   "tipo": "oficial",
+   "confianza": "alta",
+   "nota": "",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "leg_derecho_autor",
+   "grupo": "Contexto legal",
+   "elemento": "Derecho de autor del arquitecto sobre el proyecto",
+   "nivel": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "capa": "intencion",
+   "criterio_diseno_que_lo_protege": "Ley 17.336 art. 14: el autor puede oponerse a deformación o mutilación de la obra; art. 71 G: no puede impedir las modificaciones que decida el propietario.",
+   "por_que": "En Chile el veto del arquitecto no es absoluto; el criterio de \"N2\" viene de responsabilidad profesional, tramitación y de la integridad de la obra, no de una prohibición legal general.",
+   "dato_necesario_para_evaluarlo": "Contrato de arquitectura, atribución de autoría.",
+   "como_se_ve_en_ifc": {
+    "clase": "IfcOwnerHistory / IfcActorRole",
+    "atributos_o_psets": "Autoría en OwnerHistory (no confiable).",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Rótulo con arquitecto y fecha.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S07"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "Matiz jurídico: confirmar con abogado; no es asesoría legal.",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  },
+  {
+   "id": "leg_promesa_compraventa",
+   "grupo": "Contexto legal",
+   "elemento": "Lo ofrecido al comprador en promesas y publicidad (superficies, planos, terminaciones)",
+   "nivel": "N3",
+   "nivel_nombre": "no_modificable",
+   "capa": "comercial",
+   "criterio_diseno_que_lo_protege": "Protección del consumidor: lo ofrecido en la publicidad se incorpora al contrato; cláusulas de modificación unilateral han sido declaradas abusivas.",
+   "por_que": "Cambiar metraje, distribución o terminaciones de unidades ya vendidas o prometidas exige consentimiento y puede ser inadmisible; el ahorro propuesto debe aplicarse solo a lo no ofrecido o a unidades sin promesa.",
+   "dato_necesario_para_evaluarlo": "Promesas firmadas, folleto, listado de unidades vendidas (dato que el software no recibirá si no se pide).",
+   "como_se_ve_en_ifc": {
+    "clase": "No representable en IFC",
+    "atributos_o_psets": "Ausente.",
+    "confiabilidad_tipica_en_ifc": "baja"
+   },
+   "como_se_ve_en_plano_dwg_pdf": "Fuera de los planos.",
+   "criterio_de_equivalencia": "",
+   "umbrales": [],
+   "fuente": [
+    "S19"
+   ],
+   "tipo": "oficial",
+   "confianza": "media",
+   "nota": "Dato comercial indispensable: unidades con promesa firmada.",
+   "intervenciones_neteo_que_lo_modifican": [],
+   "intervenciones_neteo_que_deben_verificarlo": []
+  }
+ ],
+ "mapeo_intervenciones": [
+  {
+   "intervencion": "fachada_trepadora_cables",
+   "nombre": "Fachada verde de trepadoras sobre cables",
+   "categoria": "fachada",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_color_textura"
+   ],
+   "elementos_a_verificar": [
+    "env_aislacion",
+    "env_ritmo_fachada",
+    "imp_antejardin_veg"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Cables a 15 cm del muro sobre EIFS: verificar anclaje en la capa aislante, altura ≤ 15 m y que no cubra vanos; cambia el aspecto de la fachada."
+  },
+  {
+   "intervencion": "fachada_medianero_ciego_verde",
+   "nombre": "Muro medianero ciego reverdecido",
+   "categoria": "fachada",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_medianero"
+   ],
+   "elementos_a_verificar": [
+    "seg_compartimentacion"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "normativa/seguridad",
+   "condiciones": "Requiere autorización del propietario del muro y no empotrar en muros cortafuego (4.3.14)."
+  },
+  {
+   "intervencion": "fachada_jardineras_balcon",
+   "nombre": "Jardineras lineales en antepechos",
+   "categoria": "fachada",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_ritmo_fachada"
+   ],
+   "elementos_a_verificar": [
+    "cir_barandas_geometria",
+    "est_losas",
+    "env_balcones_terrazas"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "150-300 kg/ml sobre baranda o antepecho: verificar estructura y 0,95 m; altera el ritmo de fachada y puede salir de la línea de edificación."
+  },
+  {
+   "intervencion": "fachada_muro_vivo_modular",
+   "nombre": "Muro vivo modular (jardín vertical hidropónico o con sustrato)",
+   "categoria": "fachada",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_color_textura",
+    "env_ritmo_fachada"
+   ],
+   "elementos_a_verificar": [
+    "env_aislacion",
+    "est_muros_portantes"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "60-120 kg/m² sobre la envolvente; riego con agua no potable y mantención contratada."
+  },
+  {
+   "intervencion": "fachada_celosia_trepadora",
+   "nombre": "Doble piel de celosía de madera o cobre con trepadoras caducas",
+   "categoria": "fachada",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_proteccion_solar"
+   ],
+   "elementos_a_verificar": [
+    "imp_huella_ocupacion",
+    "est_losas",
+    "env_ritmo_fachada"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "Elemento nuevo saliente: distanciamientos, rasantes y anclaje a losas."
+  },
+  {
+   "intervencion": "fachada_nidales_integrados",
+   "nombre": "Nidales y refugios integrados en fachada",
+   "categoria": "fachada",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_color_textura"
+   ],
+   "elementos_a_verificar": [
+    "env_aislacion"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Elemento pequeño pero visible; sobre EIFS requiere detalle de anclaje."
+  },
+  {
+   "intervencion": "fachada_parasol_fotovoltaico",
+   "nombre": "Parasoles fotovoltaicos en fachada",
+   "categoria": "fachada",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_proteccion_solar"
+   ],
+   "elementos_a_verificar": [
+    "imp_huella_ocupacion",
+    "est_losas",
+    "env_ritmo_fachada"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "Elemento saliente y fuente de energía: orientación norte, anclajes, instalación eléctrica y fuego."
+  },
+  {
+   "intervencion": "techo_extensivo_sedum_nativas",
+   "nombre": "Techo verde extensivo de suculentas y nativas",
+   "categoria": "techo",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_cubierta_uso",
+    "env_cubierta_membrana"
+   ],
+   "elementos_a_verificar": [
+    "est_losas",
+    "ins_aguas_lluvias"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "80-150 kg/m² saturado: calcular la losa existente; estanqueidad en buen estado; visual desde torres vecinas."
+  },
+  {
+   "intervencion": "techo_semiintensivo_pradera_nativa",
+   "nombre": "Techo pradera nativa (semi-intensivo)",
+   "categoria": "techo",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_cubierta_uso"
+   ],
+   "elementos_a_verificar": [
+    "est_losas",
+    "ins_aguas_lluvias"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "150-300 kg/m² saturado; riego y drenaje."
+  },
+  {
+   "intervencion": "techo_intensivo_huerto",
+   "nombre": "Techo huerto comunitario",
+   "categoria": "techo",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_cubierta_uso"
+   ],
+   "elementos_a_verificar": [
+    "est_losas",
+    "cir_barandas_geometria",
+    "cir_escalera_evacuacion",
+    "prg_superficie_comun_total"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "400-700 kg/m² y acceso común: agrega superficie común (en Prat-Lira la holgura bajo el tope del 20 % es 22,4 m²) y exige baranda de 1,1 m y evacuación."
+  },
+  {
+   "intervencion": "techo_bosquete_podio",
+   "nombre": "Bosquete sobre podio o estacionamiento subterráneo",
+   "categoria": "techo",
+   "aplica_a_proyecto_con_permiso": "no_solo_anteproyecto",
+   "elementos_que_modifica": [
+    "env_cubierta_uso",
+    "est_losas"
+   ],
+   "elementos_a_verificar": [
+    "est_fundaciones",
+    "ins_aguas_lluvias"
+   ],
+   "nivel_de_aprobacion_requerido": "N3",
+   "nivel_nombre": "no_modificable",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "1.000-1.500 kg/m²: diseño estructural; solo obra nueva."
+  },
+  {
+   "intervencion": "techo_frio_alto_albedo",
+   "nombre": "Techo frío de alta reflectancia",
+   "categoria": "techo",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_cubierta_membrana"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Solo cambio de terminación; evitar deslumbramiento hacia pisos altos vecinos."
+  },
+  {
+   "intervencion": "techo_solar_fv",
+   "nombre": "Techo solar fotovoltaico",
+   "categoria": "techo",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_cubierta_uso"
+   ],
+   "elementos_a_verificar": [
+    "prg_salas_tecnicas",
+    "est_losas",
+    "env_cubierta_forma"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "15-25 kg/m²; inversores y sala eléctrica no deben contradecir la intención de salas técnicas en subterráneo; sombra de volúmenes de azotea."
+  },
+  {
+   "intervencion": "techo_biosolar",
+   "nombre": "Techo biosolar (FV elevada sobre techo verde nativo)",
+   "categoria": "techo",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_cubierta_uso"
+   ],
+   "elementos_a_verificar": [
+    "prg_salas_tecnicas",
+    "est_losas",
+    "env_cubierta_forma"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "100-180 kg/m² saturado; combina techo verde y paneles."
+  },
+  {
+   "intervencion": "techo_habitat_arido",
+   "nombre": "Techo hábitat árido (grava, piedra y troncos)",
+   "categoria": "techo",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_cubierta_uso",
+    "env_cubierta_membrana"
+   ],
+   "elementos_a_verificar": [
+    "est_losas"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "60-150 kg/m²; menor carga y riego."
+  },
+  {
+   "intervencion": "techo_azul_retencion",
+   "nombre": "Techo azul de retención temporal",
+   "categoria": "techo",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "env_cubierta_uso",
+    "ins_aguas_lluvias",
+    "env_cubierta_membrana"
+   ],
+   "elementos_a_verificar": [
+    "est_losas"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "30-80 kg/m² y membrana nueva; recalcular aguas lluvias."
+  },
+  {
+   "intervencion": "edificio_reuso_adaptativo",
+   "nombre": "Rehabilitación y reuso adaptativo (no demoler)",
+   "categoria": "edificio_nuevo",
+   "aplica_a_proyecto_con_permiso": "no_solo_anteproyecto",
+   "elementos_que_modifica": [
+    "prg_layout_unidad"
+   ],
+   "elementos_a_verificar": [
+    "imp_patrimonio",
+    "est_muros_portantes"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "Aplica a edificio existente; zona de conservación suele exigirlo."
+  },
+  {
+   "intervencion": "edificio_madera_masiva",
+   "nombre": "Edificio de madera masiva (CLT) de mediana altura",
+   "categoria": "edificio_nuevo",
+   "aplica_a_proyecto_con_permiso": "no_solo_anteproyecto",
+   "elementos_que_modifica": [
+    "est_muros_portantes",
+    "est_losas"
+   ],
+   "elementos_a_verificar": [
+    "seg_compartimentacion"
+   ],
+   "nivel_de_aprobacion_requerido": "N3",
+   "nivel_nombre": "no_modificable",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "Cambia el sistema estructural completo."
+  },
+  {
+   "intervencion": "edificio_terrazas_cielo",
+   "nombre": "Torre con terrazas del cielo cada 4–5 pisos",
+   "categoria": "edificio_nuevo",
+   "aplica_a_proyecto_con_permiso": "no_solo_anteproyecto",
+   "elementos_que_modifica": [
+    "imp_volumen_altura",
+    "env_balcones_terrazas"
+   ],
+   "elementos_a_verificar": [
+    "prg_cuadro_superficies"
+   ],
+   "nivel_de_aprobacion_requerido": "N3",
+   "nivel_nombre": "no_modificable",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Cambia volumen y constructibilidad."
+  },
+  {
+   "intervencion": "edificio_podio_escalonado",
+   "nombre": "Edificio escalonado con parque comunitario en podio",
+   "categoria": "edificio_nuevo",
+   "aplica_a_proyecto_con_permiso": "no_solo_anteproyecto",
+   "elementos_que_modifica": [
+    "imp_volumen_altura",
+    "imp_huella_ocupacion"
+   ],
+   "elementos_a_verificar": [
+    "prg_cuadro_superficies"
+   ],
+   "nivel_de_aprobacion_requerido": "N3",
+   "nivel_nombre": "no_modificable",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Cambia volumen."
+  },
+  {
+   "intervencion": "edificio_patio_bioclimatico",
+   "nombre": "Bloque perimetral con patio arbolado",
+   "categoria": "edificio_nuevo",
+   "aplica_a_proyecto_con_permiso": "no_solo_anteproyecto",
+   "elementos_que_modifica": [
+    "imp_huella_ocupacion",
+    "prg_layout_unidad"
+   ],
+   "elementos_a_verificar": [
+    "cir_nucleos",
+    "env_ventana_cambio_vano"
+   ],
+   "nivel_de_aprobacion_requerido": "N3",
+   "nivel_nombre": "no_modificable",
+   "verificaciones_de_otras_dimensiones": "normativa/seguridad",
+   "condiciones": "Cambia forma y distribución."
+  },
+  {
+   "intervencion": "edificio_hormigon_bajo_carbono",
+   "nombre": "Hormigón bajo en clínker",
+   "categoria": "edificio_nuevo",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "est_hormigon_mezcla"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "Equivalencia de resistencia, descimbre y durabilidad con visto bueno del calculista; no cambia la arquitectura."
+  },
+  {
+   "intervencion": "edificio_primer_piso_permeable",
+   "nombre": "Primer piso permeable con galería-jardín",
+   "categoria": "edificio_nuevo",
+   "aplica_a_proyecto_con_permiso": "no_solo_anteproyecto",
+   "elementos_que_modifica": [
+    "imp_acceso_calle",
+    "prg_espacios_comunes",
+    "est_pilares_vigas"
+   ],
+   "elementos_a_verificar": [
+    "imp_estacionamientos",
+    "prg_layout_unidad"
+   ],
+   "nivel_de_aprobacion_requerido": "N3",
+   "nivel_nombre": "no_modificable",
+   "verificaciones_de_otras_dimensiones": "estructural (Z14)",
+   "condiciones": "Cambia el uso y la estructura del primer piso."
+  },
+  {
+   "intervencion": "calle_arbol_copa_grande",
+   "nombre": "Arbolado de calle de copa grande nativa",
+   "categoria": "calle",
+   "aplica_a_proyecto_con_permiso": "no_espacio_publico",
+   "elementos_que_modifica": [
+    "imp_antejardin_veg"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Vereda pública: decide el municipio."
+  },
+  {
+   "intervencion": "calle_arbol_columnar",
+   "nombre": "Arbolado de copa estrecha para cañones urbanos",
+   "categoria": "calle",
+   "aplica_a_proyecto_con_permiso": "no_espacio_publico",
+   "elementos_que_modifica": [
+    "imp_antejardin_veg"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Vereda pública: decide el municipio."
+  },
+  {
+   "intervencion": "calle_suelo_estructural",
+   "nombre": "Alcorque ampliado con suelo estructural",
+   "categoria": "calle",
+   "aplica_a_proyecto_con_permiso": "no_espacio_publico",
+   "elementos_que_modifica": [
+    "imp_pavimento_ext_no_ruta",
+    "imp_antejardin_veg"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Obra en espacio público."
+  },
+  {
+   "intervencion": "calle_bandejon_miyawaki",
+   "nombre": "Bandejón bosque denso de nativas (método Miyawaki adaptado)",
+   "categoria": "calle",
+   "aplica_a_proyecto_con_permiso": "no_espacio_publico",
+   "elementos_que_modifica": [
+    "imp_antejardin_veg"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Espacio público."
+  },
+  {
+   "intervencion": "calle_biozanja",
+   "nombre": "Biozanja / jardín de lluvia lineal en vereda",
+   "categoria": "calle",
+   "aplica_a_proyecto_con_permiso": "no_espacio_publico",
+   "elementos_que_modifica": [
+    "imp_pavimento_ext_no_ruta",
+    "ins_aguas_lluvias"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Espacio público; recalcular aguas lluvias."
+  },
+  {
+   "intervencion": "calle_pavimento_permeable",
+   "nombre": "Pavimento permeable de junta abierta",
+   "categoria": "calle",
+   "aplica_a_proyecto_con_permiso": "no_espacio_publico",
+   "elementos_que_modifica": [
+    "imp_pavimento_ext_no_ruta"
+   ],
+   "elementos_a_verificar": [
+    "seg_acceso_bomberos"
+   ],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "normativa/seguridad",
+   "condiciones": "Mantener resistencia para bomberos y ruta accesible."
+  },
+  {
+   "intervencion": "calle_superilla_pacificada",
+   "nombre": "Supermanzana pacificada con intersección verde",
+   "categoria": "calle",
+   "aplica_a_proyecto_con_permiso": "no_espacio_publico",
+   "elementos_que_modifica": [
+    "imp_acceso_calle"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Decisión urbana, no del edificio."
+  },
+  {
+   "intervencion": "calle_ciclovia_sombreada",
+   "nombre": "Corredor verde activo (ciclovía y vereda bajo dosel)",
+   "categoria": "calle",
+   "aplica_a_proyecto_con_permiso": "no_espacio_publico",
+   "elementos_que_modifica": [
+    "imp_antejardin_veg"
+   ],
+   "elementos_a_verificar": [
+    "imp_estacionamientos"
+   ],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Espacio público."
+  },
+  {
+   "intervencion": "calle_pergola_sombra",
+   "nombre": "Pérgola con trepadoras sobre vereda o paradero",
+   "categoria": "calle",
+   "aplica_a_proyecto_con_permiso": "no_espacio_publico",
+   "elementos_que_modifica": [
+    "env_proteccion_solar"
+   ],
+   "elementos_a_verificar": [
+    "imp_huella_ocupacion"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Elemento saliente en vía; decide el municipio."
+  },
+  {
+   "intervencion": "calle_luz_calida_rasante",
+   "nombre": "Iluminación cálida, baja y sin flujo al cielo",
+   "categoria": "calle",
+   "aplica_a_proyecto_con_permiso": "no_espacio_publico",
+   "elementos_que_modifica": [
+    "int_luminarias"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Especificación de iluminación pública."
+  },
+  {
+   "intervencion": "parque_plaza_bolsillo",
+   "nombre": "Plaza de bolsillo en sitio eriazo o esquina",
+   "categoria": "parque",
+   "aplica_a_proyecto_con_permiso": "si_en_espacio_libre_del_predio",
+   "elementos_que_modifica": [
+    "imp_antejardin_veg",
+    "imp_pavimento_ext_no_ruta"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Suelo libre del predio o sitio eriazo."
+  },
+  {
+   "intervencion": "parque_bosque_esclerofilo",
+   "nombre": "Bosque esclerófilo urbano restaurado",
+   "categoria": "parque",
+   "aplica_a_proyecto_con_permiso": "si_en_espacio_libre_del_predio",
+   "elementos_que_modifica": [
+    "imp_antejardin_veg"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Suelo natural libre."
+  },
+  {
+   "intervencion": "parque_jardin_polinizadores",
+   "nombre": "Corredor de polinizadores",
+   "categoria": "parque",
+   "aplica_a_proyecto_con_permiso": "si_en_espacio_libre_del_predio",
+   "elementos_que_modifica": [
+    "imp_antejardin_veg"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Suelo natural libre."
+  },
+  {
+   "intervencion": "parque_huerto_comunitario",
+   "nombre": "Huerto comunitario de barrio",
+   "categoria": "parque",
+   "aplica_a_proyecto_con_permiso": "si_en_espacio_libre_del_predio",
+   "elementos_que_modifica": [
+    "imp_antejardin_veg",
+    "prg_espacios_comunes"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Cambia el uso de un espacio común."
+  },
+  {
+   "intervencion": "parque_patio_escolar_oasis",
+   "nombre": "Patio escolar oasis",
+   "categoria": "parque",
+   "aplica_a_proyecto_con_permiso": "si_en_espacio_libre_del_predio",
+   "elementos_que_modifica": [
+    "imp_pavimento_ext_no_ruta",
+    "imp_antejardin_veg"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Equipamiento educacional: seguridad infantil."
+  },
+  {
+   "intervencion": "parque_sendero_misterio",
+   "nombre": "Sendero elevado entre copas y mirador",
+   "categoria": "parque",
+   "aplica_a_proyecto_con_permiso": "si_en_espacio_libre_del_predio",
+   "elementos_que_modifica": [
+    "imp_acceso_calle"
+   ],
+   "elementos_a_verificar": [
+    "cir_barandas_geometria",
+    "cir_ruta_accesible"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "normativa/seguridad",
+   "condiciones": "Sendero elevado: baranda y ruta accesible."
+  },
+  {
+   "intervencion": "agua_jardin_lluvia",
+   "nombre": "Jardín de lluvia",
+   "categoria": "agua",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "imp_antejardin_veg",
+    "ins_aguas_lluvias"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Recalcular aguas lluvias; distancia a muros y subterráneos."
+  },
+  {
+   "intervencion": "agua_humedal_urbano",
+   "nombre": "Humedal urbano construido",
+   "categoria": "agua",
+   "aplica_a_proyecto_con_permiso": "si_en_espacio_libre_del_predio",
+   "elementos_que_modifica": [
+    "imp_antejardin_veg",
+    "ins_aguas_lluvias"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Requiere espacio libre amplio."
+  },
+  {
+   "intervencion": "agua_renaturalizacion_cauce",
+   "nombre": "Renaturalización de canal o cauce",
+   "categoria": "agua",
+   "aplica_a_proyecto_con_permiso": "no_espacio_publico",
+   "elementos_que_modifica": [
+    "imp_antejardin_veg"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Autorización DGA/MOP."
+  },
+  {
+   "intervencion": "agua_cosecha_lluvia",
+   "nombre": "Cosecha de aguas lluvia en estanque",
+   "categoria": "agua",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "ins_aguas_lluvias"
+   ],
+   "elementos_a_verificar": [
+    "imp_estacionamientos"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Estanque en subterráneo o patio: espacio y estructura."
+  },
+  {
+   "intervencion": "agua_reuso_aguas_grises",
+   "nombre": "Reúso de aguas grises para riego",
+   "categoria": "agua",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "ins_aguas_grises"
+   ],
+   "elementos_a_verificar": [
+    "prg_salas_tecnicas",
+    "cir_ruta_accesible"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "normativa/seguridad",
+   "condiciones": "Planta de tratamiento fuera de la ruta accesible."
+  },
+  {
+   "intervencion": "agua_lecho_seco_piedra",
+   "nombre": "Lecho seco de piedra (agua evocada)",
+   "categoria": "agua",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "imp_pavimento_ext_no_ruta",
+    "imp_antejardin_veg"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Especificación de suelo libre."
+  },
+  {
+   "intervencion": "suelo_despavimentacion",
+   "nombre": "Desellado (despavimentar patios y estacionamientos)",
+   "categoria": "suelo",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "imp_pavimento_ext_no_ruta"
+   ],
+   "elementos_a_verificar": [
+    "seg_acceso_bomberos",
+    "imp_estacionamientos"
+   ],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "normativa/seguridad",
+   "condiciones": "Mantener estacionamientos exigidos y acceso de bomberos."
+  },
+  {
+   "intervencion": "suelo_jardin_seco_xerofito",
+   "nombre": "Jardín seco xerófito de alta textura",
+   "categoria": "suelo",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "imp_antejardin_veg"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Especificación vegetal."
+  },
+  {
+   "intervencion": "suelo_pradera_nativa",
+   "nombre": "Pradera nativa en reemplazo de césped",
+   "categoria": "suelo",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "imp_antejardin_veg"
+   ],
+   "elementos_a_verificar": [],
+   "nivel_de_aprobacion_requerido": "N1",
+   "nivel_nombre": "equivalencia_desempeno",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Especificación vegetal."
+  },
+  {
+   "intervencion": "suelo_muro_piedra_seca",
+   "nombre": "Muro de piedra seca y gaviones vegetados",
+   "categoria": "suelo",
+   "aplica_a_proyecto_con_permiso": "si",
+   "elementos_que_modifica": [
+    "imp_cierros"
+   ],
+   "elementos_a_verificar": [
+    "imp_antejardin_veg"
+   ],
+   "nivel_de_aprobacion_requerido": "N2",
+   "nivel_nombre": "validacion_arquitecto",
+   "verificaciones_de_otras_dimensiones": "",
+   "condiciones": "Si actúa como cierro o contención, ver cierros."
+  }
+ ]
+}

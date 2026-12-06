@@ -1,0 +1,708 @@
+{
+  "dataset": "feature_candidates_scored",
+  "version": "1.0",
+  "generado": "2026-12-05",
+  "agente": "Z11",
+  "descripcion": "15 funcionalidades candidatas para NETEO-ZEB (mismo proyecto, mismo presupuesto, menor impacto ambiental), con notas de 1 a 10 en los cuatro criterios del jurado y Score = Impacto×0,35 + Creatividad×0,25 + Funcionalidad×0,25 + Implementación técnica×0,15. Las notas son juicio del agente (tipo estimado, confianza baja a media) basado en las fuentes citadas; la columna 'tecnica' es facilidad de implementación (10 = muy fácil).",
+  "campos": {
+    "ranking": "posición por Score descendente",
+    "id": "F01..F15",
+    "nombre": "nombre de la funcionalidad",
+    "descripcion": "qué hace",
+    "como_encaja_en_zero_extra_budget": "cómo respeta la restricción de CAPEX",
+    "notas": "impacto, creatividad, funcionalidad, tecnica (1-10)",
+    "score": "puntaje ponderado (2 decimales)",
+    "justificacion_notas": "razón de cada nota",
+    "datos_necesarios": "insumos de datos",
+    "evidencia_y_fuentes": "fuentes con clasificación A-E",
+    "riesgos": "riesgos principales",
+    "diferencia_frente_a_competidores": "ver competitors_carbon_tools.json",
+    "complejidad_relativa": "baja|media|alta|muy alta",
+    "recomendacion_mvp": "sugerencia para el MVP"
+  },
+  "pesos": {
+    "impacto": 0.35,
+    "creatividad": 0.25,
+    "funcionalidad": 0.25,
+    "tecnica": 0.15
+  },
+  "tipo": "estimado",
+  "confianza": "baja",
+  "supuestos": "Las notas de Impacto consideran el eje del jurado (Impacto 35%); creatividad se juzga contra los competidores relevados al 2026-12-05; funcionalidad contra el flujo del jefe de proyecto de una inmobiliaria; implementación técnica contra un equipo pequeño en una hackathon y la disponibilidad de datos chilenos. No hay estimación de plazos.",
+  "registros": [
+    {
+      "id": "F01",
+      "nombre": "Motor de sustituciones con presupuesto neutro (swap engine)",
+      "descripcion": "Recibe la lista de partidas (itemizado/IFC) y propone sustituciones de especificación (dosificación de hormigón con adiciones, acero de refuerzo, aislación, terminaciones, losas más livianas) cuyo efecto total en CAPEX es ≤ 0 y cuyo carbono incorporado baja; resuelve como mochila con restricción dura y entrega el frente costo-carbono.",
+      "como_encaja_en_zero_extra_budget": "Es la propuesta de valor misma: CAPEX base como cota dura y el carbono como objetivo; cada sustitución lleva su Δ$ y su Δ tCO2e.",
+      "notas": {
+        "impacto": 9,
+        "creatividad": 7,
+        "funcionalidad": 9,
+        "tecnica": 6
+      },
+      "score": 8.05,
+      "justificacion_notas": {
+        "impacto": "Atiende la palanca grande (carbono incorporado) sin pedir plata; el RMI/Skanska reporta 19%-46% con <1% de sobrecosto y Echeverría Izquierdo 13,86% con +0,61%.",
+        "creatividad": "Structural PANDA y Vitru hacen costo-carbono solo para estructura/elementos y fuera de Chile; hacerlo sobre el proyecto completo con precios chilenos no está publicado.",
+        "funcionalidad": "Entrega acciones concretas y comparables para un jefe de proyecto.",
+        "tecnica": "Requiere catálogo de alternativas con precio chileno y factor de emisión confiables; ese dato es el cuello de botella (Z01/Z02/Z03)."
+      },
+      "datos_necesarios": [
+        "Itemizado o IFC con cantidades",
+        "Precios unitarios chilenos por partida y alternativa",
+        "Factores de emisión por material (EPD/ÁBACO/literatura) con rango"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "RMI: Reducing Embodied Carbon in Buildings",
+          "url": "https://rmi.org/app/uploads/dlm_uploads/2021/08/Embodied_Carbon_full_report.pdf",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Tesis U. de Chile (Echeverría Izquierdo)",
+          "url": "https://repositorio.uchile.cl/handle/2250/204059",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Structural PANDA",
+          "url": "https://www.structuralpanda.co.uk/software/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Si los precios de las alternativas son estimados, la 'neutralidad' no es defendible; sustituciones con aprobación estructural o de proveedor no disponible en la zona.",
+      "diferencia_frente_a_competidores": "One Click LCA/EC3/Tally miden; cove optimiza energía vs costo; PANDA solo estructura y UK. Nadie visto optimiza el proyecto completo con CAPEX ≤ base en Chile.",
+      "complejidad_relativa": "alta",
+      "recomendacion_mvp": "Núcleo del MVP.",
+      "ranking": 1
+    },
+    {
+      "id": "F04",
+      "nombre": "Prueba de neutralidad: auditoría de cada Δ$ y Δ tCO2e con probabilidad de presupuesto neutro",
+      "descripcion": "Reporte trazable que lista cada cambio con su fuente de precio y de factor, y corre Monte Carlo sobre incertidumbre de precios y factores para decir 'probabilidad de que el CAPEX no suba' y 'rango p10-p90 de carbono evitado'.",
+      "como_encaja_en_zero_extra_budget": "Convierte la promesa 'no cuesta más' en algo verificable por un jefe de finanzas, un banco o la CChC.",
+      "notas": {
+        "impacto": 8,
+        "creatividad": 8,
+        "funcionalidad": 8,
+        "tecnica": 7
+      },
+      "score": 7.85,
+      "justificacion_notas": {
+        "impacto": "El mayor riesgo del pitch es que 'cero costo' suene a marketing; esto lo ataca de frente.",
+        "creatividad": "No encontré competidor que publique una probabilidad de neutralidad presupuestaria.",
+        "funcionalidad": "Un número y un rango que se defienden.",
+        "tecnica": "Monte Carlo ya existe en el evaluador de NETEO; falta modelar incertidumbre de precios."
+      },
+      "datos_necesarios": [
+        "Rangos de precio por partida (cotizaciones, MINVU, Ábaco)",
+        "Rangos de factores por material"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "Repo del equipo: _borrador_sota.md §3 punto 10 y DISENO.md §9.2 (intervalos y confianza visibles)",
+          "url": "/home/rai_escalona/proyectos/hackathon/Infra-2026/estratos/docs/neteo/_borrador_sota.md",
+          "clasificacion": "D",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Si no hay datos de dispersión de precios, el Monte Carlo se apoya en supuestos; debe declararlo.",
+      "diferencia_frente_a_competidores": "Ningún competidor revisado publica incertidumbre de costo junto a la de carbono.",
+      "complejidad_relativa": "media",
+      "recomendacion_mvp": "MVP, porque diferencia y da credibilidad.",
+      "ranking": 2
+    },
+    {
+      "id": "F02",
+      "nombre": "Itemizado/cubicación a carbono con IA y revisión humana",
+      "descripcion": "Sube un Excel/CSV de presupuesto o cubicación chilena; un LLM normaliza descripciones y las mapea a categorías de material con factor de emisión; el resultado es un archivo de revisión con confianza por línea y flags, nunca un número final sin revisar.",
+      "como_encaja_en_zero_extra_budget": "Convierte el presupuesto existente (la entrada natural del proyecto 'normal') en la línea base de carbono sin pedir un BIM.",
+      "notas": {
+        "impacto": 8,
+        "creatividad": 6,
+        "funcionalidad": 9,
+        "tecnica": 7
+      },
+      "score": 7.6,
+      "justificacion_notas": {
+        "impacto": "Quita la barrera de entrada: la mayoría de los proyectos no tiene BIM (el piloto MINVU tampoco lo tuvo) pero sí presupuesto.",
+        "creatividad": "One Click LCA (BoM AI Import), Buro Happold y 2050 Materials ya lo hacen fuera de Chile; la novedad es la taxonomía y partidas chilenas.",
+        "funcionalidad": "Alta: es el paso que hoy toma semanas a un consultor.",
+        "tecnica": "Probado en la literatura pero con error: un LLM de 7B acertó 67,9% de los procesos exactos en un benchmark de 35 ítems (frente a 39,3% de un recuperador clásico); por eso se exige revisión y cálculo determinista."
+      },
+      "datos_necesarios": [
+        "Muestras reales de itemizados chilenos (partidas y unidades)",
+        "Estándar de nomenclatura de Huella Construcción/Ábaco si se publica",
+        "Tabla partida→material→factor"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "One Click LCA: BoM AI Import",
+          "url": "https://help.oneclicklca.com/en/articles/754530-bill-of-materials-ai-import",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Caso Buro Happold",
+          "url": "https://oneclicklca.com/en/resources/case-studies/how-buro-happold-is-scaling-whole-life-carbon-assessments-with-ai",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "LLM para cribado de carbono incorporado (Sust. Prod. Consum. 2026)",
+          "url": "https://doi.org/10.1016/j.spc.2026.11.008",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Huella Construcción en Edifica 2026",
+          "url": "https://www.iconstruccion.cl/2026/11/10/huella-construccion-presento-en-edifica-2026-sus-avances-para-ampliar-la-medicion-del-carbono-en-edificaciones/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Alucinaciones de mapeo; itemizados con partidas agregadas ('global'); dependencia de un LLM externo sin clave (usar modelo local o reglas).",
+      "diferencia_frente_a_competidores": "Huella Construcción trabaja la misma normalización pero como calculadora pública; NETEO se diferencia usando el resultado para decidir sustituciones.",
+      "complejidad_relativa": "media",
+      "recomendacion_mvp": "MVP: reglas + diccionario chileno con LLM opcional.",
+      "ranking": 3
+    },
+    {
+      "id": "F05",
+      "nombre": "Libro de dos columnas: CAPEX neutro por un lado, beneficios futuros por otro",
+      "descripcion": "La pantalla separa lo que paga el presupuesto inicial de los beneficios que no pueden financiarlo (energía/agua operacional, plusvalía, tasa de crédito, seguros), con una regla que impide usar la segunda columna para 'pagar' la primera.",
+      "como_encaja_en_zero_extra_budget": "Es la restricción dura del briefing hecha interfaz: evita el error de contar ahorros operacionales como ahorro de CAPEX.",
+      "notas": {
+        "impacto": 7,
+        "creatividad": 7,
+        "funcionalidad": 8,
+        "tecnica": 9
+      },
+      "score": 7.55,
+      "justificacion_notas": {
+        "impacto": "Credibilidad con jurado técnico y con inversionistas.",
+        "creatividad": "Poco común: la mayoría de las herramientas mezcla LCC con costo de obra.",
+        "funcionalidad": "Aclara el mensaje y evita discusiones sobre contabilidad.",
+        "tecnica": "Es lógica de UI y esquema de datos; sin dependencia externa."
+      },
+      "datos_necesarios": [
+        "Esquema de resultados con columnas separadas",
+        "Rangos de plusvalía: Transsa 3%-7%, metaanálisis ~4%"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "Transsa vía El Diario Inmobiliario",
+          "url": "https://eldiarioinmobiliario.cl/noticias/el-efecto-verde-que-impulsa-el-mercado-inmobiliario-viviendas-mas-valiosas-ventas-rapidas-y-creditos-preferenciales/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Meta-análisis green premium (Brown et al.)",
+          "url": "http://martinjohnbrown.net/wp-content/uploads/2016/02/green-premium-metaanalysis-2015-10-24-for-researchgate.pdf",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "La plusvalía chilena viene de CEV (operacional), no de carbono incorporado: mostrarla sin sugerir causalidad con el carbono incorporado.",
+      "diferencia_frente_a_competidores": "One Click LCA suma LCC, mezclando costos de ciclo de vida; aquí la separación es regla.",
+      "complejidad_relativa": "baja",
+      "recomendacion_mvp": "MVP.",
+      "ranking": 4
+    },
+    {
+      "id": "F06",
+      "nombre": "Elegibilidad financiera: informe T-MAS, CEV, hipotecario verde y CES Inmobiliario",
+      "descripcion": "Chequea automáticamente los criterios de la taxonomía chilena para vivienda nueva (CEV B o mejor o certificación equivalente, reporte A1-A3 de 2 materiales estructurales y 2 de otros, plan de residuos con SINADER, DAP o % de industrialización) y los requisitos de CEV de los siete bancos; genera un dossier para el banco y mapea créditos de CES Inmobiliario (Emisiones, Resiliencia/isla de calor, residuos).",
+      "como_encaja_en_zero_extra_budget": "No cambia el CAPEX; documenta beneficios financieros que se muestran en la columna de beneficios (F05).",
+      "notas": {
+        "impacto": 7,
+        "creatividad": 8,
+        "funcionalidad": 8,
+        "tecnica": 7
+      },
+      "score": 7.5,
+      "justificacion_notas": {
+        "impacto": "Conecta el diseño con el acceso a crédito verde en un mercado donde CES Inmobiliario promete mejores tasas de construcción, pero el efecto de las tasas no está cuantificado públicamente.",
+        "creatividad": "No encontré herramientas de diseño que verifiquen T-MAS.",
+        "funcionalidad": "Checklist concreto y verificable con documentos oficiales.",
+        "tecnica": "Reglas deterministas; el cálculo de letra CEV requiere el motor oficial y no se replica."
+      },
+      "datos_necesarios": [
+        "Texto de la T-MAS (Hacienda, 29-05-2025)",
+        "Tabla de requisitos por banco (Chile GBC, nov-2026)",
+        "Manual CES Inmobiliario v1.0 (preliminar)"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "T-MAS Chile (Hacienda)",
+          "url": "https://data.sbfnetwork.org/sites/default/files/2025-10/2025.05.29%20-%20Sistema%20de%20Clasificacion%20T-MAS%20VF%20%281%29.pdf",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Chile GBC: finanzas sostenibles en construcción",
+          "url": "https://www.chilegbc.cl/assets/images/documentos/Reporte%20Estado%20de%20finanzas%20sostenibles%20en%20construccion%20(Ch,%20Ar,%20Ur).pdf",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "CES Inmobiliario",
+          "url": "https://www.certificacionsustentable.cl/ces-inmobiliario-una-version-ajustada-al-sector-y-conectada-con-financiamiento-verde/",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Los bancos cambian condiciones; ningún crédito hipotecario verde exige carbono incorporado (todos usan CEV), por lo que la mejora de carbono no desbloquea tasa por sí sola.",
+      "diferencia_frente_a_competidores": "Nuevo: T-MAS fue publicada en 2025; ninguna herramienta revisada la menciona.",
+      "complejidad_relativa": "media",
+      "recomendacion_mvp": "Segunda prioridad: salida del reporte.",
+      "ranking": 5
+    },
+    {
+      "id": "F03",
+      "nombre": "IFC → cubicación → costo y carbono en el navegador",
+      "descripcion": "Lee el IFC con web-ifc, extrae volúmenes por elemento y material, los cruza con precios y factores, y compara contra el presupuesto declarado para detectar desvíos y partidas faltantes.",
+      "como_encaja_en_zero_extra_budget": "Cierra el lazo con el modo 2 de NETEO: el IFC entrega cantidades reales y el motor F01 las optimiza.",
+      "notas": {
+        "impacto": 8,
+        "creatividad": 5,
+        "funcionalidad": 8,
+        "tecnica": 7
+      },
+      "score": 7.1,
+      "justificacion_notas": {
+        "impacto": "Cantidades por elemento son lo más preciso disponible; sirve para proyectos con BIM.",
+        "creatividad": "Tally, ACT de Arup y Tangible lo hacen; no es nuevo.",
+        "funcionalidad": "Funciona si el IFC trae materiales bien asignados, lo que en la práctica falla seguido.",
+        "tecnica": "web-ifc 0.0.81 ya probado en el repo con IFC2X3 e IFC4."
+      },
+      "datos_necesarios": [
+        "IFC con QuantitySets o geometría",
+        "Mapa material IFC → partida"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "Arup ACT (OSArch)",
+          "url": "https://wiki.osarch.org/a-carbon-tool-act/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Tangible",
+          "url": "https://yespress.io/tangible",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Tally",
+          "url": "https://apps.autodesk.com/RVT/en/Detail/Index?appLang=en&id=3841858388457011756&os=Win64",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Calidad del IFC de entrada; georreferencia; licencia GPL-3.0 si se reutiliza código de ACT.",
+      "diferencia_frente_a_competidores": "Es paridad con competidores; el valor está en conectarlo a F01.",
+      "complejidad_relativa": "media",
+      "recomendacion_mvp": "Ya parcialmente cubierto por el repo; reutilizar.",
+      "ranking": 6
+    },
+    {
+      "id": "F07",
+      "nombre": "Solicitud de cotización de bajo carbono (RFQ) con precios reales",
+      "descripcion": "Genera un paquete de especificaciones (p. ej. hormigón con kg de cemento por m³ y adiciones, acero con EPD) y una solicitud de cotización para 3 proveedores, y reingresa las cotizaciones para fijar el Δ$ real.",
+      "como_encaja_en_zero_extra_budget": "Cierra la brecha de precio: la neutralidad se confirma con cotización, no con estimación.",
+      "notas": {
+        "impacto": 7,
+        "creatividad": 7,
+        "funcionalidad": 7,
+        "tecnica": 6
+      },
+      "score": 6.85,
+      "justificacion_notas": {
+        "impacto": "Convierte supuestos en cotizaciones; es el paso que falta en PANDA/Vitru (precios genéricos).",
+        "creatividad": "Poco visto en herramientas de carbono.",
+        "funcionalidad": "Útil, pero depende de que el usuario conteste a proveedores.",
+        "tecnica": "Plantillas de documento y formulario; sin API de proveedores."
+      },
+      "datos_necesarios": [
+        "Directorio de plantas de hormigón y proveedores con EPD",
+        "Plantilla de especificación"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "Polpaico y CarbonCure",
+          "url": "https://www.polpaicosoluciones.cl/noticia/polpaico-bsa-fue-protagonista-de-edifica-2022/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "DF: Polpaico CarbonCure",
+          "url": "https://www.df.cl/df-lab/sostenibilidad/polpaico-producira-hormigon-que-encapsula-carbono-para-reducir-sus",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Proveedores no responden; plazos; conflicto de interés si se promociona una marca.",
+      "diferencia_frente_a_competidores": "Ninguno visto lo integra al flujo de diseño.",
+      "complejidad_relativa": "media",
+      "recomendacion_mvp": "Demo con 1-2 cotizaciones simuladas, marcadas como tales.",
+      "ranking": 7
+    },
+    {
+      "id": "F14",
+      "nombre": "Semáforo de viabilidad de materiales emergentes",
+      "descripcion": "Para cada material emergente (LC3, cáñamo, micelio, paja/quincha, CLT, CarbonCure) muestra disponibilidad en Chile, norma/listado oficial, certificación (IDIEM, DAP), proveedor, y sobrecosto observado; solo los 'verdes' entran como opción presupuesto-neutra.",
+      "como_encaja_en_zero_extra_budget": "Impide recomendar materiales que suban el CAPEX o no tengan respaldo normativo.",
+      "notas": {
+        "impacto": 6,
+        "creatividad": 6,
+        "funcionalidad": 7,
+        "tecnica": 9
+      },
+      "score": 6.7,
+      "justificacion_notas": {
+        "impacto": "Evita greenwashing y respalda la credibilidad.",
+        "creatividad": "Poco común mostrar 'por qué no' a un material.",
+        "funcionalidad": "Tabla clara y filtrable.",
+        "tecnica": "Es una tabla curada."
+      },
+      "datos_necesarios": [
+        "Tabla curada (esta investigación y Z01)"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "E3: hormigón de bajo carbono en Chile",
+          "url": "https://www.e3ingenieria.cl/blog/posts/tendencias-en-hormigon-de-bajo-carbono-alternativas-al-cemento-portland-disponibles-en-chile",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "MINVU: quincha liviana",
+          "url": "https://csustentable.minvu.gob.cl/wp-content/uploads/2020/03/CONSTRUCCION_CON_QUINCHA_LIVIANA_1a_edicion.pdf",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Tesis UNAB: CLT vs hormigón",
+          "url": "https://repositorio.unab.cl/items/e4cacf82-7823-4ba2-af8c-04c9591b8f5d",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Datos de disponibilidad envejecen rápido.",
+      "diferencia_frente_a_competidores": "Honestidad sobre lo que NO se recomienda.",
+      "complejidad_relativa": "baja",
+      "recomendacion_mvp": "MVP barato.",
+      "ranking": 8
+    },
+    {
+      "id": "F08",
+      "nombre": "Stock existente y retrofit vs demolición con catastro SII",
+      "descripcion": "Para el modo 1 (zona existente), estima el carbono incorporado ya 'almacenado' en cada edificio con material estructural, calidad, año, superficie y pisos del catastro SII, y calcula el carbono evitado por no demoler.",
+      "como_encaja_en_zero_extra_budget": "Evitar demolición es la palanca más grande y no cuesta presupuesto (la construcción nueva sí).",
+      "notas": {
+        "impacto": 7,
+        "creatividad": 7,
+        "funcionalidad": 6,
+        "tecnica": 6
+      },
+      "score": 6.6,
+      "justificacion_notas": {
+        "impacto": "Respalda el principio 'no demoler' del diseño con datos abiertos.",
+        "creatividad": "Preoptima compara retención vs reconstrucción pero con datos del Reino Unido y modelos propios.",
+        "funcionalidad": "Con incertidumbre alta: códigos de material son gruesos.",
+        "tecnica": "El dato del SII es público pero en archivo de ancho fijo; terceros lo venden procesado (catastral.cl desde 0,5-1 UF por comuna)."
+      },
+      "datos_necesarios": [
+        "Detalle catastral SII (material, calidad, año, m², pisos, destino)",
+        "Intensidad de carbono por tipología (literatura)"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "SII: estructura de detalle catastral",
+          "url": "https://www.sii.cl/bbrr/descargas/estructura_detalle_catastral.pdf",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "catastral.cl (precios)",
+          "url": "https://catastral.cl/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Preoptima CONCEPT",
+          "url": "https://www.preoptima.com/concept",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Uso de dato procesado de terceros con licencia; códigos de material poco precisos; edificios con modificaciones no catastradas.",
+      "diferencia_frente_a_competidores": "Aprovecha un dato que ninguna herramienta extranjera tiene.",
+      "complejidad_relativa": "media",
+      "recomendacion_mvp": "Opcional para el modo 1.",
+      "ranking": 9
+    },
+    {
+      "id": "F13",
+      "nombre": "Optimizador generativo de luces, espesores y grilla estructural",
+      "descripcion": "Explora grillas de columnas, espesores de losas y esquemas estructurales dentro de reglas del m² vendible y la norma, reduciendo hormigón y acero sin cambiar el programa.",
+      "como_encaja_en_zero_extra_budget": "Ataca el mayor volumen de material, pero requiere diseño estructural validado.",
+      "notas": {
+        "impacto": 8,
+        "creatividad": 7,
+        "funcionalidad": 6,
+        "tecnica": 3
+      },
+      "score": 6.5,
+      "justificacion_notas": {
+        "impacto": "Estructura suele dominar el carbono incorporado; PANDA reclama hasta -70%/-20% costo en un caso.",
+        "creatividad": "Ya hecho en Reino Unido.",
+        "funcionalidad": "Sin cálculo sísmico (NCh 433) la propuesta no es construible.",
+        "tecnica": "Muy difícil en un hackathon; riesgo de seguridad."
+      },
+      "datos_necesarios": [
+        "Reglas NCh 433/430",
+        "Modelos estructurales simplificados"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "Structural PANDA",
+          "url": "https://www.structuralpanda.co.uk/software/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "NCh433 y madera (CIM UC)",
+          "url": "https://madera.uc.cl/noticias/cinco-claves-para-entender-la-nch433-y-su-actualizacion-para-la-construccion-en-madera",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Seguridad y responsabilidad profesional; no debe prometer cumplimiento sísmico.",
+      "diferencia_frente_a_competidores": "PANDA en UK; nada en Chile visto.",
+      "complejidad_relativa": "muy alta",
+      "recomendacion_mvp": "Fuera de alcance; proponer reglas heurísticas y derivar a ingeniero.",
+      "ranking": 10
+    },
+    {
+      "id": "F12",
+      "nombre": "Lectura de planos PDF con visión",
+      "descripcion": "Convierte un plano en PDF a cantidades aproximadas (muros, losas, aberturas) con visión por computador/VLM para proyectos sin IFC ni itemizado.",
+      "como_encaja_en_zero_extra_budget": "Amplía el alcance a proyectos pequeños; no aporta ahorro por sí mismo.",
+      "notas": {
+        "impacto": 8,
+        "creatividad": 6,
+        "funcionalidad": 6,
+        "tecnica": 4
+      },
+      "score": 6.4,
+      "justificacion_notas": {
+        "impacto": "Mayor alcance de usuarios: los proyectos sin BIM son mayoría.",
+        "creatividad": "Togal, Kreo y Beam ya lo hacen para takeoff.",
+        "funcionalidad": "Las cantidades 2D pierden alturas y espesores.",
+        "tecnica": "Alta incertidumbre y costo de desarrollo."
+      },
+      "datos_necesarios": [
+        "Planos tipo en PDF/DWG",
+        "Convenciones chilenas de dibujo"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "Togal.AI",
+          "url": "https://www.togal.ai/blog/best-estimating-software-for-construction-takeoffs",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Pilars: precios",
+          "url": "https://pilars.ai/how-much-does-takeoff-software-cost",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Errores de cantidad; riesgo de promesa excesiva.",
+      "diferencia_frente_a_competidores": "Paridad con takeoff; no diferencial.",
+      "complejidad_relativa": "alta",
+      "recomendacion_mvp": "No en MVP; usar F02.",
+      "ranking": 11
+    },
+    {
+      "id": "F15",
+      "nombre": "Benchmark en kgCO2e/m² con p10-p90 y exportación a Huella Construcción/EC3",
+      "descripcion": "Compara el proyecto contra líneas base (literatura hoy; Huella Construcción cuando publique) con intervalo, y exporta resultados en el formato de esas plataformas.",
+      "como_encaja_en_zero_extra_budget": "Muestra la reducción relativa sin tocar presupuesto y alimenta el ecosistema de la CChC.",
+      "notas": {
+        "impacto": 6,
+        "creatividad": 5,
+        "funcionalidad": 7,
+        "tecnica": 7
+      },
+      "score": 6.15,
+      "justificacion_notas": {
+        "impacto": "Da contexto, pero la línea base chilena aún no existe (meta 2027).",
+        "creatividad": "Estándar en C.Scale/One Click LCA.",
+        "funcionalidad": "Útil para licitaciones y certificación.",
+        "tecnica": "Formatos por confirmar."
+      },
+      "datos_necesarios": [
+        "Líneas base de literatura",
+        "Esquema de exportación de Huella Construcción/EC3"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "Huella Construcción",
+          "url": "https://www.iconstruccion.cl/2026/11/10/huella-construccion-presento-en-edifica-2026-sus-avances-para-ampliar-la-medicion-del-carbono-en-edificaciones/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "EC3",
+          "url": "https://www.buildingtransparency.org/tools/ec3/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Sin línea base nacional el benchmark es débil; no inventar valores.",
+      "diferencia_frente_a_competidores": "Paridad; la interoperabilidad con el ecosistema chileno suma.",
+      "complejidad_relativa": "media",
+      "recomendacion_mvp": "Post-MVP o simple.",
+      "ranking": 12
+    },
+    {
+      "id": "F11",
+      "nombre": "Verificación en obra con fotos y OCR de guías de despacho",
+      "descripcion": "Foto de la guía de despacho o del certificado del hormigón → OCR + visión extrae resistencia, tipo de cemento y volumen, y actualiza el 'carbono as-built' contra el diseñado.",
+      "como_encaja_en_zero_extra_budget": "Evita que la promesa de ZEB se pierda en obra (cambios de mezcla); el costo del control es bajo.",
+      "notas": {
+        "impacto": 6,
+        "creatividad": 8,
+        "funcionalidad": 5,
+        "tecnica": 5
+      },
+      "score": 6.1,
+      "justificacion_notas": {
+        "impacto": "Cierra el ciclo diseño-obra, pero un MVP de hackathon no lo necesita para ganar.",
+        "creatividad": "OpenSpace/Buildots verifican avance, no especificación; REM usa una foto para cuantificar excedentes.",
+        "funcionalidad": "Depende de formatos de guía heterogéneos.",
+        "tecnica": "OCR/VLM en el navegador o API; precisión por validar."
+      },
+      "datos_necesarios": [
+        "Muestras de guías de despacho chilenas",
+        "Certificados de hormigón"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "REM Circular",
+          "url": "https://www.gp-award.com/es/projects/REMCircular-Construction-AI",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "OpenSpace",
+          "url": "https://www.openspace.ai/pricing/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Privacidad de documentos; error de OCR.",
+      "diferencia_frente_a_competidores": "Nicho sin competidor visto.",
+      "complejidad_relativa": "media",
+      "recomendacion_mvp": "Post-MVP; mostrar como visión.",
+      "ranking": 13
+    },
+    {
+      "id": "F10",
+      "nombre": "Pasaporte de materiales exportable",
+      "descripcion": "Exporta el proyecto optimizado como pasaporte mínimo (JSON/CSV) con materiales, masas, factores y desmontabilidad, alineado a las cinco partidas de P+ y compatible con Madaster.",
+      "como_encaja_en_zero_extra_budget": "No cuesta CAPEX adicional si se genera de forma automática desde los datos que ya tiene el modelo.",
+      "notas": {
+        "impacto": 5,
+        "creatividad": 5,
+        "funcionalidad": 6,
+        "tecnica": 7
+      },
+      "score": 5.55,
+      "justificacion_notas": {
+        "impacto": "Útil para circularidad futura, pero el beneficio es de largo plazo.",
+        "creatividad": "Madaster y P+ ya existen.",
+        "funcionalidad": "Cuando ya se cuenta con BoM, es casi gratis.",
+        "tecnica": "Formato simple."
+      },
+      "datos_necesarios": [
+        "BoM con materiales y masas"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "Madaster precios",
+          "url": "https://madaster.com/pricing/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Pasaporte de Materiales P+",
+          "url": "https://pasaportemateriales.cl/",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Ausencia de estándar de intercambio con P+.",
+      "diferencia_frente_a_competidores": "Es 'madaster gratis' pero no es diferencial.",
+      "complejidad_relativa": "baja",
+      "recomendacion_mvp": "Bonus de exportación.",
+      "ranking": 14
+    },
+    {
+      "id": "F09",
+      "nombre": "Plan de demolición y banco de materiales recuperables (RCD)",
+      "descripcion": "Genera un inventario de materiales recuperables de lo que se demuele o descarta, un plan PGRCD con metas, y lo conecta con una plataforma local (REM Circular) o un listado manual de compradores.",
+      "como_encaja_en_zero_extra_budget": "Convierte un costo (disposición) en ingreso o ahorro cuando hay comprador cercano; hay que mostrarlo en la columna correcta.",
+      "notas": {
+        "impacto": 6,
+        "creatividad": 6,
+        "funcionalidad": 5,
+        "tecnica": 4
+      },
+      "score": 5.45,
+      "justificacion_notas": {
+        "impacto": "RCD ≈ 7 Mt/año solo en vivienda y 34% de los residuos sólidos; pero la T-MAS y el CES ya piden PGRCD.",
+        "creatividad": "Marketplaces de reuso existen en Europa y emergen en Chile.",
+        "funcionalidad": "Depende de que haya oferta y demanda cercanas; Meridian Water muestra que el costo y el tiempo pueden matar el reuso.",
+        "tecnica": "Sin API pública; inventario manual."
+      },
+      "datos_necesarios": [
+        "Inventario de elementos por demoler",
+        "Contactos de gestores y compradores",
+        "Precios de disposición y de materiales recuperados"
+      ],
+      "evidencia_y_fuentes": [
+        {
+          "nombre": "Hoja de Ruta RCD 2035 (MINVU)",
+          "url": "https://www.minvu.gob.cl/wp-content/uploads/2021/04/HOJA-DE-RUTA-RCD-ECONOMIA-CIRCULAR.pdf",
+          "clasificacion": "B",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "REM Circular (Green Product Award)",
+          "url": "https://www.gp-award.com/es/projects/REMCircular-Construction-AI",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        },
+        {
+          "nombre": "Caso Meridian Water",
+          "url": "https://asbp.org.uk/case-studies/meridian-water",
+          "clasificacion": "C",
+          "fecha_consulta": "2026-12-05"
+        }
+      ],
+      "riesgos": "Ahorro no garantizado; cuidado de no contar el reuso como 'ahorro' sin cotización.",
+      "diferencia_frente_a_competidores": "No es diferencial por sí solo; integrarse con REM.",
+      "complejidad_relativa": "alta",
+      "recomendacion_mvp": "Post-MVP; dejar como enlace.",
+      "ranking": 15
+    }
+  ]
+}

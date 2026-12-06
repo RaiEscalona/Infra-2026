@@ -1,0 +1,999 @@
+{
+ "dataset": "cost_savings_levers",
+ "version": "1.0",
+ "generado": "2026-12-05",
+ "agente": "Z02",
+ "descripcion": "Palancas de reducción de costo de construcción (CAPEX) de un proyecto inmobiliario chileno sin perder seguridad, normativa, calidad ni m² vendibles, con rango de ahorro, efecto en carbono, condiciones, riesgos y fuente. Los ahorros operacionales futuros están excluidos por regla. Moneda UF/CLP; UF 41.474,35 al 2026-12-05.",
+ "campos": {
+  "id": "Identificador",
+  "palanca": "Descripción",
+  "categoria": "Tipo de palanca",
+  "tipologias": "edificio_altura | vivienda_extension | oficina",
+  "partida_afectada": "Partida del presupuesto",
+  "ahorro_pct_partida": "{min,max,base}: % de ahorro sobre la partida (base explica el cálculo)",
+  "ahorro_pct_total": "{min,max,base}: % del costo directo de construcción",
+  "ahorro_uf": "Ahorro en UF u otra unidad con el caso fuente",
+  "carbono": "{efecto, valor_min, valor_max, unidad, supuestos}; costo de abatimiento negativo = ahorra dinero",
+  "doble_dividendo": "si / no / condicional / parcial",
+  "condiciones": "Condiciones de aplicación",
+  "riesgos": "Riesgos",
+  "como_lo_lee_el_software": "Qué dato del IFC o del presupuesto activa la palanca",
+  "fuente": "Nombre",
+  "url": "URL",
+  "fecha_consulta": "Fecha",
+  "tipo": "medido | oficial | cotizacion | literatura | estimado | supuesto",
+  "confianza": "alta | media | baja",
+  "anio_dato": "Año",
+  "region": "Ámbito",
+  "cuenta_como_ahorro_capex": "true en todas",
+  "nota": "Notas"
+ },
+ "bases_de_calculo": {
+  "costo_directo_construccion_UF_m2": {
+   "mercado_RM_vendible": 38.8,
+   "fuente_mercado": "CPP UC/ADI/TOCTOC 2019-22: materiales 24,8 + mano de obra 12,1 + subcontratos 1,9",
+   "social_5_pisos_madera": 12.3,
+   "fuente_social": "CIM/DECON UC/MINVU 2019"
+  },
+  "participacion_obra_gruesa": 0.454,
+  "participacion_terminaciones": 0.47,
+  "fuente_participacion": "CChC ICE Altura 2023",
+  "factor_carbono_hormigon_kgco2e_m3": 320,
+  "factor_carbono_acero_t_por_t": [
+   0.287,
+   0.767
+  ]
+ },
+ "exclusiones_no_son_capex": [
+  {
+   "concepto": "Ahorro de energía o agua en operación (envolvente, fotovoltaico, aguas grises)",
+   "motivo": "Es beneficio operacional; se reporta aparte y nunca paga una mejora de CAPEX."
+  },
+  {
+   "concepto": "Subsidios o incentivos (p. ej. DS 27 Cap. III: 191 UF acondicionamiento térmico y 59 UF eficiencia energética/hídrica; DS 49: 80 UF eficiencia higrotérmica y 80 UF construcción sustentable)",
+   "motivo": "Son fuentes de financiamiento, no reducciones de costo. Verificar con Z08."
+  },
+  {
+   "concepto": "Venta de estacionamientos (≈ 350 UF por cupo) o ingresos por menor plazo",
+   "motivo": "Son ingresos; el CAPEX evitado de un cupo (490-650 UF) y el ingreso perdido (350 UF) deben mostrarse separados."
+  },
+  {
+   "concepto": "Reducir gastos generales o utilidad del contratista sin cambiar el contrato",
+   "motivo": "Son precio de mercado; no se asumen como ahorro de diseño."
+  }
+ ],
+ "registros": [
+  {
+   "id": "L01",
+   "palanca": "Optimización estructural en anteproyecto (cubicación comparada de hormigón, acero y moldaje)",
+   "categoria": "diseño estructural",
+   "tipologias": [
+    "edificio_altura",
+    "oficina"
+   ],
+   "partida_afectada": "Obra gruesa: hormigón, acero de refuerzo y moldaje de la estructura",
+   "ahorro_pct_partida": {
+    "min": 1.1,
+    "max": 3.8,
+    "base": "0,186-0,214 UF/m² frente a una obra gruesa de 5,6 UF/m² (ICHA 2016) a 17,6 UF/m² (38,8 UF/m² CPP UC x 45,4 % ICE Altura); cálculo propio"
+   },
+   "ahorro_pct_total": {
+    "min": 0.5,
+    "max": 1.7,
+    "base": "0,186-0,214 UF/m² sobre costo directo de 38,8 UF/m² vendible (CPP UC 2019-22) a 12,3 UF/m² (CIM 2019); cálculo propio"
+   },
+   "ahorro_uf": {
+    "caso": "Canelo, La Florida, 13.667 m²",
+    "valor": 2843,
+    "unidad": "UF",
+    "uf_m2": 0.208,
+    "detalle": "-403 m³ hormigón y -71 t acero vs diseño original"
+   },
+   "casos": [
+    {
+     "nombre": "Proyecto Canelo (La Florida), 13.667 m²",
+     "ahorro_uf": 2843,
+     "hormigon_m3": -403,
+     "acero_t": -71,
+     "tco2e_evitadas": [
+      149.3,
+      183.4
+     ],
+     "kgco2e_m2": [
+      10.9,
+      13.4
+     ]
+    },
+    {
+     "nombre": "Proyecto Punta Brava (Quintay), 5.687 m²",
+     "ahorro_uf": 1057,
+     "hormigon_m3": -308.9,
+     "acero_t": -9.5,
+     "tco2e_evitadas": [
+      101.6,
+      106.1
+     ],
+     "kgco2e_m2": [
+      17.9,
+      18.7
+     ]
+    }
+   ],
+   "carbono": {
+    "efecto": "reduce",
+    "valor_min": 10.9,
+    "valor_max": 18.7,
+    "unidad": "kgCO2e/m² construido (A1-A3 hormigón y acero)",
+    "costo_abatimiento_UF_por_tCO2e": [
+     -19.0,
+     -10.0
+    ],
+    "supuestos": "320 kgCO2e/m³ de hormigón (Inventario Chile GBC 2026 citado por Polpaico) y 0,287 a 0,767 tCO2e/t de acero de barra (EPD AZA 2022; EPD Gerdau 2017). Costo de abatimiento negativo = ahorra dinero."
+   },
+   "doble_dividendo": "si",
+   "condiciones": "Intervenir en anteproyecto, antes de fijar el sistema estructural. Requiere modelo estructural comparable, revisor estructural independiente y cumplimiento de NCh433/NCh430 y DS 60/61.",
+   "riesgos": "Ahorro autorreportado por la consultora; solo cuenta materiales (2,65 UF/m³ de hormigón y $1.000/kg de acero, UF $40.000) y no moldaje ni mano de obra, por lo que es conservador. Cambios tardíos de arquitectura lo anulan. Los DS 60/61 de 2011 subieron acero y hormigón entre 10 % y 38 % en la muestra de la U. de Chile (2012): no sobrerreducir.",
+   "como_lo_lee_el_software": "Del IFC: volúmenes de muros, losas y pilares (IfcWall/IfcSlab/IfcColumn) y espesores; del presupuesto: partidas de hormigón, enfierradura y moldaje.",
+   "fuente": "INGAZ Ingeniería Estructural, sección OptimiZa 'Casos de éxito' (autorreportado)",
+   "url": "https://ingaz.cl/",
+   "tipo": "literatura",
+   "confianza": "media",
+   "anio_dato": 2026,
+   "region": "RM y Valparaíso (La Florida, Quintay)",
+   "nota": "Recomprobado: 403 x 2,65 + 71.000 x $1.000 / $40.000 = 2.843 UF (y 1.056 UF en Punta Brava).",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L02",
+   "palanca": "Losa de fundación en lugar de zapata corrida más radier (edificios de hasta 5 pisos)",
+   "categoria": "diseño estructural / plazo",
+   "tipologias": [
+    "edificio_altura"
+   ],
+   "partida_afectada": "Fundaciones (movimiento de tierra, zapatas, radier) y plazo de obra gruesa",
+   "ahorro_pct_partida": {
+    "min": null,
+    "max": null,
+    "base": "No publicado por partida"
+   },
+   "ahorro_pct_total": {
+    "min": 0.5,
+    "max": 1.7,
+    "base": "750 UF / 3.500 m² = 0,214 UF/m² sobre 38,8 a 12,3 UF/m²; cálculo propio"
+   },
+   "ahorro_uf": {
+    "caso": "Torre de 5 pisos de 700 m² por piso (Spoerer Ingenieros / Boetsch)",
+    "valor": 750,
+    "unidad": "UF por torre",
+    "uf_m2": 0.214,
+    "detalle": "Más fierro pero la obra se ejecuta en la mitad del tiempo: -15 días de plazo"
+   },
+   "carbono": {
+    "efecto": "desconocido",
+    "valor_min": null,
+    "valor_max": null,
+    "unidad": "kgCO2e/m²",
+    "supuestos": "Más acero y distinto volumen de hormigón; no cuantificado por la fuente. No contar como reducción de carbono sin cubicarlo."
+   },
+   "doble_dividendo": "no demostrado",
+   "condiciones": "Suelo con capacidad adecuada, edificios bajos y de planta regular; decisión de ingeniería con la constructora (integración temprana).",
+   "riesgos": "Ahorro explicado sobre todo por 15 días de plazo: depende de gastos generales por día. Caso de un solo proyecto DS19 (Las Uvas y El Viento 316, La Granja).",
+   "como_lo_lee_el_software": "Del IFC: IfcFooting vs IfcSlab de fundación; del presupuesto: partidas de excavación, cimientos, radier, y plazo.",
+   "fuente": "Construye2025 (29-08-2024), 'Boetsch y Spoerer Ingenieros: revelador caso de integración temprana'",
+   "url": "https://construye2025.cl/2024/08/29/boetsch-y-spoerer-ingenieros-revelador-caso-de-integracion-temprana-en-proyecto-habitacional-con-sistema-baumax/",
+   "tipo": "literatura",
+   "confianza": "media",
+   "anio_dato": 2024,
+   "region": "RM (La Granja)",
+   "nota": "",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L03",
+   "palanca": "Acero de refuerzo de alta resistencia (grados A700-520H y A730-550H de NCh 204:2022)",
+   "categoria": "materiales estructurales",
+   "tipologias": [
+    "edificio_altura",
+    "oficina"
+   ],
+   "partida_afectada": "Enfierradura (acero de refuerzo)",
+   "ahorro_pct_partida": {
+    "min": null,
+    "max": 11.0,
+    "base": "Hasta 24 % menos cuantía y hasta 11 % menos costo del acero instalado frente a A630-420H (proveedor); mínimo no informado"
+   },
+   "ahorro_pct_total": {
+    "min": 0.2,
+    "max": 1.2,
+    "base": "11 % x (20 a 32 kg/m² x $1.690/kg instalado = 0,81 a 1,30 UF/m²), sobre 38,8 a 12,3 UF/m²; cálculo propio"
+   },
+   "ahorro_uf": {
+    "caso": "Cálculo propio",
+    "valor": null,
+    "unidad": "UF/m²",
+    "uf_m2": [
+     0.09,
+     0.143
+    ],
+    "detalle": "0,09 a 0,143 UF/m² como máximo"
+   },
+   "carbono": {
+    "efecto": "condicional",
+    "valor_min": 1.4,
+    "valor_max": 2.2,
+    "unidad": "kgCO2e/m² evitados solo si el acero alternativo tiene el mismo factor que la barra de AZA (0,287 t/t)",
+    "supuestos": "-24 % de masa sobre 20-32 kg/m². La EPD de AZA compara su barra con la de CAP (ruta integrada) y dice ser 'alrededor de 80 % menor', es decir CAP emite ≈ 5 veces más por tonelada: si el acero de alta resistencia viene de ruta integrada, el carbono por m² puede AUMENTAR aunque baje la masa."
+   },
+   "doble_dividendo": "condicional",
+   "condiciones": "Proyectista debe usar los grados nuevos; revisor estructural; disponibilidad y precio por kg cotizados. NCh 430 está en actualización (ACI 318-19 ya admite estos aceros).",
+   "riesgos": "Cifras de un productor (Siderúrgica Huachipato) publicadas por la AICE; precio por kg mayor; verificar ruta de producción y EPD antes de declarar carbono.",
+   "como_lo_lee_el_software": "Del presupuesto: kg de enfierradura y precio $/kg; del IFC: IfcReinforcingBar si existe.",
+   "fuente": "AICE (Asociación de Ingenieros Civiles Estructurales), 'Aceros de alta resistencia y su influencia en la reducción de cuantías y costos' (11-12-2023); EPD AZA S-P-06700",
+   "url": "https://aice.cl/web/aceros-de-alta-resistencia-y-su-influencia-en-la-reduccion-de-cuantias-y-costos/",
+   "tipo": "cotizacion",
+   "confianza": "baja",
+   "anio_dato": 2023,
+   "region": "Chile",
+   "nota": "Supuesto de precio de $1.690/kg: itemizado oficial de Talca 2025.",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L04",
+   "palanca": "Revisar el grado de hormigón especificado (p. ej. G30 a G25) donde el cálculo lo permita",
+   "categoria": "especificación",
+   "tipologias": [
+    "edificio_altura",
+    "oficina"
+   ],
+   "partida_afectada": "Hormigón estructural",
+   "ahorro_pct_partida": {
+    "min": 2.0,
+    "max": 2.0,
+    "base": "HN30 $121.520/m³ vs HN25 $119.100/m³ (lista Gran Santiago, sep-2026): +2,0 % por escalón"
+   },
+   "ahorro_pct_total": {
+    "min": 0.1,
+    "max": 0.3,
+    "base": "2 % x (0,54 m³/m² x $121.520 = 1,6 UF/m²) sobre 38,8 a 12,3 UF/m²; cálculo propio con K=17 m³/t y 32 kg/m²"
+   },
+   "ahorro_uf": {
+    "caso": "Cálculo propio",
+    "valor": null,
+    "unidad": "UF/m²",
+    "uf_m2": 0.032,
+    "detalle": "0,032 UF/m² (muy pequeño en CLP)"
+   },
+   "carbono": {
+    "efecto": "reduce",
+    "valor_min": null,
+    "valor_max": null,
+    "unidad": "kgCO2e/m³",
+    "supuestos": "Menos cemento por escalón de resistencia; no hay DAP por grado de un proveedor chileno para cuantificarlo (pendiente)."
+   },
+   "doble_dividendo": "si, pero el ahorro en CLP es marginal",
+   "condiciones": "Solo si la memoria de cálculo lo permite (muros de corte y subterráneos suelen requerir G30 o más); el 73 % de los muros de 46 edificios chilenos 2000-2006 era H30.",
+   "riesgos": "Es una palanca de carbono más que de dinero. Riesgo de resistencia a edad temprana (desmolde) y de incumplir mínimos de NCh 430.",
+   "como_lo_lee_el_software": "Del presupuesto/EETT: grado de hormigón por elemento.",
+   "fuente": "Global GTC vía premezclado.com (precio de lista, 18-09-2026); U. de Chile, memoria 'Características de muros de hormigón armado diseñados en Chile' (edificios diseñados 1996-2006)",
+   "url": "https://premezclado.com/guias/cuanto-cuesta-el-hormigon-en-santiago",
+   "tipo": "cotizacion",
+   "confianza": "baja",
+   "anio_dato": 2026,
+   "region": "RM",
+   "nota": "",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L05",
+   "palanca": "Hormigón de bajo carbono (aditivos o áridos artificiales) con DAP",
+   "categoria": "materiales / carbono",
+   "tipologias": [
+    "edificio_altura",
+    "vivienda_extension",
+    "oficina"
+   ],
+   "partida_afectada": "Hormigón estructural premezclado",
+   "ahorro_pct_partida": {
+    "min": null,
+    "max": null,
+    "base": "Sin precio público de HormiEco; cotizar. Hipótesis de neutralidad (sobrecosto < 1 %) tomada de casos de EE. UU. (RMI 2021)"
+   },
+   "ahorro_pct_total": {
+    "min": 0.0,
+    "max": 0.0,
+    "base": "Se trata como costo neutro hasta tener cotización; 1 % del hormigón = 0,016 UF/m²"
+   },
+   "ahorro_uf": {
+    "caso": "No aplica",
+    "valor": null,
+    "unidad": "UF",
+    "detalle": "Palanca de carbono, no de ahorro"
+   },
+   "carbono": {
+    "efecto": "reduce",
+    "valor_min": 52,
+    "valor_max": 76,
+    "unidad": "kgCO2e/m² construido (96 a 141 kgCO2e/m³ x 0,54 m³/m²)",
+    "supuestos": "Línea base nacional 320 kgCO2e/m³ (Inventario Chile GBC 2026, según Polpaico); HormiEco: al menos -30 % y primera solución con DAP en 179 kgCO2e/m³. 0,54 m³/m² por K=17 m³/t y 32 kg/m² (edificios de 9-15 pisos); estimado."
+   },
+   "doble_dividendo": "no (carbono sí, CAPEX neutro por confirmar)",
+   "condiciones": "Cotizar con la planta; el árido artificial está disponible solo en la Región Metropolitana; exigir DAP vigente.",
+   "riesgos": "Precio, curva de resistencia y disponibilidad no verificados; es una declaración del fabricante.",
+   "como_lo_lee_el_software": "Del presupuesto: volumen total de hormigón por grado; el software propone reemplazar y pide cotización.",
+   "fuente": "Polpaico, línea HormiEco; RMI (2021) 'Embodied Carbon in Building Materials: 19-46 % less at < 1 % premium' (EE. UU.)",
+   "url": "https://www.polpaico.cl/hormigones/hormieco/",
+   "tipo": "literatura",
+   "confianza": "media",
+   "anio_dato": 2026,
+   "region": "RM",
+   "nota": "Confianza media para el carbono (DAP), baja para el costo.",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L06",
+   "palanca": "Prelosas, moldaje monolítico, hormigón autocompactante, mallas electrosoldadas y baños prefabricados",
+   "categoria": "industrialización parcial",
+   "tipologias": [
+    "edificio_altura"
+   ],
+   "partida_afectada": "Obra gruesa (moldaje, enfierradura, hormigonado) y baños",
+   "ahorro_pct_partida": {
+    "min": 3.0,
+    "max": 3.0,
+    "base": "Gasto en obra gruesa -3 % UF/m² vs promedio de 6 obras tradicionales"
+   },
+   "ahorro_pct_total": {
+    "min": 1.4,
+    "max": 1.4,
+    "base": "3 % x 45,4 % obra gruesa (ICE Altura 2023); cálculo propio"
+   },
+   "ahorro_uf": {
+    "caso": "Edificio Echeverría Izquierdo, Santiago: 2 torres de 14 pisos, 286 departamentos, 22.630 m², 2 subterráneos",
+    "valor": null,
+    "unidad": "UF/m²",
+    "detalle": "Productividad: enfierradura -24 % HD/m², moldaje -35 %, hormigonado -13 %, programa -11 % días/m²; escombros -8 % m³/m². Prelosas: 2,4 a 1,24 HH/m² (edificio Mind)."
+   },
+   "carbono": {
+    "efecto": "reduce (residuos)",
+    "valor_min": null,
+    "valor_max": null,
+    "unidad": "m³ de escombros",
+    "supuestos": "-8 % de escombros por m²; sin conversión a CO2e."
+   },
+   "doble_dividendo": "parcial (residuos)",
+   "condiciones": "Coordinación temprana inmobiliaria-constructora-calculista; modulación de baños compatible con moldaje monolítico; BIM.",
+   "riesgos": "Un caso con obra gruesa -3 % es poco; requiere repetición de módulos y torres de varios pisos.",
+   "como_lo_lee_el_software": "Del IFC: repetición de plantas tipo, módulos de baño, luces de losa.",
+   "fuente": "CCI (31-03-2020) 'Echeverría Izquierdo: colaboración para la industrialización e innovación'; CCI (19-06-2024) presentación Guía, edificio Mind",
+   "url": "https://construccionindustrializada.cl/2020/03/31/echeverria-izquierdo-colaboracion-para-la-industrializacion-e-innovacion/",
+   "tipo": "medido",
+   "confianza": "media",
+   "anio_dato": 2019,
+   "region": "RM (Santiago)",
+   "nota": "Comparado con el promedio de 6 obras tradicionales de la misma constructora (resultados sobre la media).",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L07",
+   "palanca": "Paneles prefabricados de hormigón para obra gruesa (sistema Baumax, con instalaciones eléctricas incluidas)",
+   "categoria": "industrialización",
+   "tipologias": [
+    "edificio_altura",
+    "vivienda_extension"
+   ],
+   "partida_afectada": "Obra gruesa (muros y losas)",
+   "ahorro_pct_partida": {
+    "min": null,
+    "max": null,
+    "base": "No publicado"
+   },
+   "ahorro_pct_total": {
+    "min": null,
+    "max": null,
+    "base": "No publicado"
+   },
+   "ahorro_uf": {
+    "caso": "Las Uvas y El Viento 316, La Granja (DS19): 6 de 9 torres con Baumax, 467 unidades",
+    "valor": null,
+    "unidad": "UF",
+    "detalle": "Productividad de montaje 69,3 vs 59,5 m²/día (+17 %); coronación en la semana 10 según programa; 'alto ahorro por terminar antes' sin cifra"
+   },
+   "carbono": {
+    "efecto": "desconocido",
+    "valor_min": null,
+    "valor_max": null,
+    "unidad": "kgCO2e/m²",
+    "supuestos": "Menos residuos y mermas pero mismo cemento y acero; sin cuantificar."
+   },
+   "doble_dividendo": "no demostrado",
+   "condiciones": "BIM obligatorio y mayor modelación previa; fábrica cercana; edificios repetitivos.",
+   "riesgos": "Comparación no equivalente: Baumax en torres de 5 pisos vs tradicional en torres de 10 pisos (fuente de prensa). Diseño de uniones entre paneles debe verificarse.",
+   "como_lo_lee_el_software": "Del IFC: geometría de muros y losas repetitiva.",
+   "fuente": "CCI, 'Caso de éxito 2: Implementación Baumax en 5 edificios, Boetsch' (PPT Spoerer, jul-2024); Construye2025 (29-08-2024)",
+   "url": "https://construccionindustrializada.cl/download/caso-de-exito-2-implementacion-baumax-en-5-edificios-empresa-boetsch/",
+   "tipo": "medido",
+   "confianza": "media",
+   "anio_dato": 2023,
+   "region": "RM (La Granja)",
+   "nota": "La presentación muestra 10 semanas de montaje entre el 29-05-2023 y la coronación del 12-09-2023.",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L08",
+   "palanca": "Integración temprana de especialidades con modelación de partidas de alta incidencia",
+   "categoria": "gestión de diseño",
+   "tipologias": [
+    "edificio_altura",
+    "vivienda_extension"
+   ],
+   "partida_afectada": "Seis a ocho partidas que concentran 22,6 % (altura) o 40 % (extensión) del presupuesto",
+   "ahorro_pct_partida": {
+    "min": 12.8,
+    "max": 18.1,
+    "base": "4,1/22,6 (altura) y 5,1/40 (extensión); cálculo propio"
+   },
+   "ahorro_pct_total": {
+    "min": 4.1,
+    "max": 5.1,
+    "base": "-4,1 % costo y -24 días (altura); -5,1 % y -11 días (extensión)"
+   },
+   "ahorro_uf": {
+    "caso": "CDT / CChC Suministros, Fase I (2016-2018)",
+    "valor": null,
+    "unidad": "% del presupuesto",
+    "detalle": "Modelo teórico; en la Fase II solo 4 de las 8 partidas de extensión eran aplicables y solo 3 soluciones se verificaron"
+   },
+   "carbono": {
+    "efecto": "desconocido",
+    "valor_min": null,
+    "valor_max": null,
+    "unidad": "",
+    "supuestos": "Algunas soluciones (cercha prefabricada, tabique prefabricado) reducen residuos; no cuantificado."
+   },
+   "doble_dividendo": "parcial",
+   "condiciones": "La constructora debe entrar en el diseño; en una encuesta citada por CCI, el 55 % dice que su participación en el diseño es nula o muy baja.",
+   "riesgos": "Cifra de un modelo teórico; la validación en obra fue parcial por la pandemia.",
+   "como_lo_lee_el_software": "Del presupuesto: las 6-8 partidas con mayor incidencia (Pareto) y alternativas industrializadas.",
+   "fuente": "CCI (25-06-2021) 'El impacto de la coordinación de especialidades y la integración temprana', estudio CDT",
+   "url": "https://construccionindustrializada.cl/2021/06/25/el-impacto-de-la-coordinacion-de-especialidades-y-la-integracion-temprana-en-la-construccion/",
+   "tipo": "literatura",
+   "confianza": "media",
+   "anio_dato": 2018,
+   "region": "Chile",
+   "nota": "Es el único dato chileno de ahorro total en % del presupuesto con metodología explícita.",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L09",
+   "palanca": "Modulación del diseño a placas estándar (1,20 / 0,90 / 0,30 m) y tabiques prefabricados en taller",
+   "categoria": "modulación y desperdicio",
+   "tipologias": [
+    "edificio_altura",
+    "vivienda_extension",
+    "oficina"
+   ],
+   "partida_afectada": "Tabiquería y revestimientos de placa (yeso-cartón, fibrocemento, OSB)",
+   "ahorro_pct_partida": {
+    "min": 17.7,
+    "max": 17.7,
+    "base": "Pérdida de tabiquería 24 % a 2 % con prefabricado: compra de placas 1,24 a 1,02 = -17,7 %; cálculo propio"
+   },
+   "ahorro_pct_total": {
+    "min": null,
+    "max": null,
+    "base": "Falta la incidencia de la partida en el presupuesto del proyecto; usar la del itemizado"
+   },
+   "ahorro_uf": {
+    "caso": "Volcán (departamento modulado) y Euro (tabique prefabricado)",
+    "valor": null,
+    "unidad": "",
+    "detalle": "-54 % residuos de obra en un departamento diseñado a módulo; pérdida de tabiquería 24 % a 2 %"
+   },
+   "carbono": {
+    "efecto": "reduce",
+    "valor_min": null,
+    "valor_max": null,
+    "unidad": "kg de placa no desperdiciada",
+    "supuestos": "Menos material comprado y menos RCD; factor por placa depende de la DAP del producto (Z01)."
+   },
+   "doble_dividendo": "si",
+   "condiciones": "Diseñar dimensiones de recinto como múltiplos del módulo; taller de preparación.",
+   "riesgos": "Dos casos de proveedores (Volcán, Euro) no auditados; la modulación puede chocar con la normativa de superficies mínimas.",
+   "como_lo_lee_el_software": "Del IFC: dimensiones de recintos y paños de tabique; del presupuesto: m² de placa.",
+   "fuente": "CCI (25-06-2021) charla de Volcán; Construye2025 (08-12-2024) Manual de Reducción de RCD, caso Euro",
+   "url": "https://construye2025.cl/2024/12/08/lanzan-manual-de-reduccion-de-residuos-de-construccion-y-demolicion/",
+   "tipo": "literatura",
+   "confianza": "media",
+   "anio_dato": 2024,
+   "region": "Chile",
+   "nota": "",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L10",
+   "palanca": "Acero cortado y doblado en fábrica (armaduras predimensionadas)",
+   "categoria": "desperdicio",
+   "tipologias": [
+    "edificio_altura",
+    "oficina"
+   ],
+   "partida_afectada": "Enfierradura",
+   "ahorro_pct_partida": {
+    "min": 5.6,
+    "max": 5.6,
+    "base": "Pérdida de fierro 8 % a 2 %: compra 1,08 a 1,02 = -5,6 %; cálculo propio"
+   },
+   "ahorro_pct_total": {
+    "min": 0.13,
+    "max": 0.63,
+    "base": "0,049 a 0,078 UF/m² (20-32 kg/m² x 6 % x $1.690/kg) sobre 38,8 a 12,3 UF/m²; cálculo propio"
+   },
+   "ahorro_uf": {
+    "caso": "Cálculo propio",
+    "valor": null,
+    "unidad": "UF/m²",
+    "uf_m2": [
+     0.049,
+     0.078
+    ],
+    "detalle": "1,2 a 1,9 kg de acero menos por m²"
+   },
+   "carbono": {
+    "efecto": "reduce",
+    "valor_min": 0.34,
+    "valor_max": 1.47,
+    "unidad": "kgCO2e/m² construido",
+    "supuestos": "1,2-1,9 kg/m² x 0,287-0,767 kgCO2e/kg."
+   },
+   "doble_dividendo": "si (pequeño)",
+   "condiciones": "Proveedor de corte y doblado; planos de despiece con BIM.",
+   "riesgos": "Dato del caso Euro (una constructora); impacto pequeño.",
+   "como_lo_lee_el_software": "Del presupuesto: kg de enfierradura.",
+   "fuente": "Construye2025 (08-12-2024), Lanzan Manual de Reducción de RCD (caso Euro)",
+   "url": "https://construye2025.cl/2024/12/08/lanzan-manual-de-reduccion-de-residuos-de-construccion-y-demolicion/",
+   "tipo": "literatura",
+   "confianza": "media",
+   "anio_dato": 2024,
+   "region": "Chile",
+   "nota": "",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L11",
+   "palanca": "Plan de gestión y reducción de residuos de construcción (RCD)",
+   "categoria": "desperdicio",
+   "tipologias": [
+    "edificio_altura",
+    "vivienda_extension",
+    "oficina"
+   ],
+   "partida_afectada": "Retiro y disposición de escombros; mermas de materiales",
+   "ahorro_pct_partida": {
+    "min": 8.0,
+    "max": 54.0,
+    "base": "Reducciones de residuos medidas en casos chilenos: -8 % (Echeverría Izquierdo) a -54 % (modulación Volcán)"
+   },
+   "ahorro_pct_total": {
+    "min": 0.1,
+    "max": 0.64,
+    "base": "1,19 % del presupuesto (Bravo 2019) x 8 % a 54 %; cálculo propio. Solo el costo de gestión, sin la merma del material"
+   },
+   "ahorro_uf": {
+    "caso": "Edificio de 21 pisos, 13.375 m² (estudio UC)",
+    "valor": null,
+    "unidad": "US$",
+    "detalle": "Gestión de RCD US$ 188.234 = 1,19 % del presupuesto; 0,186 m³/m²; US$ 75,47/m³ (línea base nacional 0,26 m³/m²)"
+   },
+   "carbono": {
+    "efecto": "reduce",
+    "valor_min": null,
+    "valor_max": null,
+    "unidad": "",
+    "supuestos": "Menos transporte y disposición y menos material desperdiciado; sin conversión a CO2e."
+   },
+   "doble_dividendo": "si",
+   "condiciones": "Medir m³/m² contra la línea base de 0,26 m³/m² (altura); Ley REP y planes de gestión.",
+   "riesgos": "El 1,19 % es un estudio teórico por método de acumulación; el ahorro real depende del costo de vertedero local.",
+   "como_lo_lee_el_software": "De la superficie construida: RCD esperado = 0,26 m³/m²; del presupuesto: partida de retiro de escombros.",
+   "fuente": "Bravo, Valderrama y Ossio (2019) Rev. Ing. Construcción; Matrix Consulting/CChC (2020)",
+   "url": "http://www.scielo.cl/scielo.php?pid=S0718-07642019000200085&script=sci_arttext",
+   "tipo": "medido",
+   "confianza": "media",
+   "anio_dato": 2019,
+   "region": "RM",
+   "nota": "",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L12",
+   "palanca": "Reducir cupos de estacionamiento subterráneo (DS 68 permite rebajar hasta la mitad cerca de transporte)",
+   "categoria": "programa / estacionamientos",
+   "tipologias": [
+    "edificio_altura",
+    "oficina"
+   ],
+   "partida_afectada": "Subterráneos: excavación, entibación, hormigón armado, ventilación, rampas",
+   "ahorro_pct_partida": {
+    "min": 50.0,
+    "max": 50.0,
+    "base": "Mitad de los cupos; proporcional a los m² de subterráneo si el diseño se compacta"
+   },
+   "ahorro_pct_total": {
+    "min": 5.7,
+    "max": 7.6,
+    "base": "0,25 cupos/depto evitados x 490 a 650 UF / (55,3 m² x 38,8 UF/m²); cálculo propio con 0,5 cupos/depto de promedio (CPP UC)"
+   },
+   "ahorro_uf": {
+    "caso": "Por cupo evitado",
+    "valor": [
+     490,
+     650
+    ],
+    "unidad": "UF por cupo (CAPEX evitado)",
+    "detalle": "20 UF/m² en subterráneos complejos (CChC) = 650 UF por cupo de 32,5 m². Por nivel: m² del nivel x 20 UF/m² (un nivel de 1.500 m² aloja ≈ 46 cupos ≈ 30.000 UF)."
+   },
+   "carbono": {
+    "efecto": "reduce",
+    "valor_min": 4.5,
+    "valor_max": 6.8,
+    "unidad": "tCO2e por cupo evitado (137-210 kgCO2e/m² x 32,5 m²)",
+    "supuestos": "Supuesto de 0,40-0,55 m³ de hormigón y 80 kg de acero por m² de subterráneo (losa, muros perimetrales y pilares); excluye excavación, entibación, transporte y ventilación. Un estudio de Eslovenia (2025) encuentra que el subterráneo puede ser hasta 52 % del carbono inicial de un edificio y que cada cupo subterráneo emite 10 veces más que uno en superficie."
+   },
+   "doble_dividendo": "si",
+   "condiciones": "Aplica solo a proyectos dentro de las condiciones del art. 2.1.22 de la OGUC (≤ 600 m de estación de metro/tren, ≤ 200 m de vía expresa o ≤ 100 m de troncal) y no a condominios de viviendas de interés público, que deben cumplir el art. 60 de la Ley 21.442 (la CChC lo describe como 1 cupo por vivienda; confirmar con Z08). Debe haber demanda acreditada.",
+   "riesgos": "(1) El DS 68 está bajo requerimiento ante el Tribunal Constitucional (admisible el 11-11-2026; sentencia hasta el 11-12 o 26-12-2026): estado no verificado. (2) Los cupos se venden aparte a ~350 UF: menos cupos = menos ingreso, y 'm² vendibles' del proyecto baja si los cupos eran vendibles. (3) El plan regulador manda; la rebaja no es automática.",
+   "como_lo_lee_el_software": "Del presupuesto: partida de excavación y obra gruesa de subterráneo; del IFC: IfcSpace de estacionamiento y niveles bajo cota 0. Preguntar al usuario por la dotación exigida por el PRC y la distancia a transporte.",
+   "fuente": "DS 68/2026 MINVU (Diario Oficial 02-10-2026) vía NormaCode y proyecto.cl; CChC a la Comisión de Vivienda (ene-2026); Cruzat (2026); CPP UC/ADI/TOCTOC (2024); Emol (23-11-2026)",
+   "url": "https://normacode.cl/blog/oguc-decreto-68-2026-que-cambia/",
+   "tipo": "estimado",
+   "confianza": "media",
+   "anio_dato": 2026,
+   "region": "RM y zonas urbanas con transporte",
+   "nota": "Es la palanca de mayor ahorro y mayor carbono por proyecto; un cupo de 650 UF se vende por 350 UF (SII): la pérdida de 300 UF por cupo la paga el precio de las viviendas.",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L13",
+   "palanca": "Compactar el layout del subterráneo (grilla de pilares múltiplo del módulo de cupo, rampas únicas, menos m² por cupo)",
+   "categoria": "diseño / estacionamientos",
+   "tipologias": [
+    "edificio_altura",
+    "oficina"
+   ],
+   "partida_afectada": "Subterráneos",
+   "ahorro_pct_partida": {
+    "min": 10.0,
+    "max": 10.0,
+    "base": "SUPUESTO: -10 % de m² por cupo (de 32,5 a ≈ 29 m²); sin fuente chilena"
+   },
+   "ahorro_pct_total": {
+    "min": 1.1,
+    "max": 1.5,
+    "base": "10 % x 11,4 % a 15,1 % de peso del estacionamiento en el costo de mercado; cálculo propio sobre supuesto"
+   },
+   "ahorro_uf": {
+    "caso": "Por cupo",
+    "valor": [
+     49,
+     65
+    ],
+    "unidad": "UF por cupo (10 % de 490-650 UF)",
+    "detalle": "Supuesto"
+   },
+   "carbono": {
+    "efecto": "reduce",
+    "valor_min": 0.45,
+    "valor_max": 0.68,
+    "unidad": "tCO2e por cupo (10 % de L12)",
+    "supuestos": "Proporcional a L12."
+   },
+   "doble_dividendo": "si",
+   "condiciones": "Cumplir dimensiones mínimas de cupo y rampas de la OGUC y del PRC; estudio de circulación.",
+   "riesgos": "Sin dato medido en Chile: tratar como hipótesis a verificar con el arquitecto. Cupos más justos bajan la comodidad.",
+   "como_lo_lee_el_software": "Del IFC: m² de subterráneo / número de cupos.",
+   "fuente": "Cálculo propio sobre CChC (20 UF/m²) y Cruzat (650 UF/cupo)",
+   "url": "https://www.camara.cl/verDoc.aspx?prmID=378532&prmTipo=DOCUMENTO_COMISION",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "anio_dato": 2026,
+   "region": "RM",
+   "nota": "Marcado supuesto: el 10 % es un parámetro de sensibilidad, no un hallazgo.",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L14",
+   "palanca": "Acortar el plazo de obra (cada mes menos reduce gastos generales)",
+   "categoria": "plazo",
+   "tipologias": [
+    "edificio_altura",
+    "vivienda_extension",
+    "oficina"
+   ],
+   "partida_afectada": "Gastos generales de obra (sueldos 40 %, maquinaria 32 %, operación 11 %)",
+   "ahorro_pct_partida": {
+    "min": null,
+    "max": null,
+    "base": "GG proporcionales al tiempo"
+   },
+   "ahorro_pct_total": {
+    "min": 1.1,
+    "max": 1.8,
+    "base": "Un mes menos = 295-301,5 UF de GG por edificio de 5 pisos = 1,07 % a 1,84 % del costo directo (CIM 2019)"
+   },
+   "ahorro_uf": {
+    "caso": "Edificio de 5 pisos, 1.332-2.183 m²",
+    "valor": [
+     295,
+     301.5
+    ],
+    "unidad": "UF por mes de plazo reducido",
+    "detalle": "Plazos modelados: 5,5 y 6,8 meses. Casos de reducción: -24 días (altura, CDT), -15 días (losa de fundación), -11 días (extensión)"
+   },
+   "carbono": {
+    "efecto": "neutro o muy pequeño",
+    "valor_min": null,
+    "valor_max": null,
+    "unidad": "",
+    "supuestos": "Combustibles son 1 % de los GG; el carbono de obra no cambia de forma material."
+   },
+   "doble_dividendo": "no",
+   "condiciones": "Los GG reales deben ser proporcionales al tiempo; no incluye costos financieros ni ingresos anticipados (que serían beneficio, no ahorro CAPEX).",
+   "riesgos": "Valores de una obra pequeña de madera; en edificios altos los GG por mes son mayores en UF pero el porcentaje no está publicado. Las tablas 2 y 5 del informe CIM están cruzadas.",
+   "como_lo_lee_el_software": "Del presupuesto: GG total y plazo contractual.",
+   "fuente": "CIM / DECON UC / MINVU (2019), Tablas 3 y 6",
+   "url": "https://www.disenamadera.cl/Documentos%20y%20Guias/Analisis%20costos%205%20pisos%20-%20Zona%20Central.pdf",
+   "tipo": "estimado",
+   "confianza": "media",
+   "anio_dato": 2019,
+   "region": "Zona Central",
+   "nota": "",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L15",
+   "palanca": "Benchmark de costos y licitación competitiva por partida (compras agregadas)",
+   "categoria": "compras",
+   "tipologias": [
+    "edificio_altura",
+    "vivienda_extension",
+    "oficina"
+   ],
+   "partida_afectada": "Moldajes, terminaciones y gastos generales de obra (partidas 'tácticas' según PMG); hormigón y acero",
+   "ahorro_pct_partida": {
+    "min": null,
+    "max": null,
+    "base": "No hay % de ahorro publicado; solo dispersión"
+   },
+   "ahorro_pct_total": {
+    "min": null,
+    "max": 38.0,
+    "base": "PMG: brechas de hasta 38 % en UF/m² entre empresas en 37 proyectos (23 en altura, 14 en extensión); es dispersión máxima, no ahorro garantizado"
+   },
+   "ahorro_uf": {
+    "caso": "Club Providencia: 3 ofertas para el mismo proyecto de remodelación",
+    "valor": null,
+    "unidad": "CLP",
+    "detalle": "Costo directo $84,0 M a $149,9 M (1,8 veces) entre 3 oferentes; en hormigón premezclado, el valor ONDAC con colocación ($147.502/m³) es 21-26 % mayor que el precio de lista en mixer ($116.650-121.520/m³): alcances distintos"
+   },
+   "carbono": {
+    "efecto": "neutro",
+    "valor_min": null,
+    "valor_max": null,
+    "unidad": "",
+    "supuestos": "Comprar mejor no cambia el carbono; sí permite exigir DAP en la misma licitación."
+   },
+   "doble_dividendo": "no",
+   "condiciones": "Cotizar con alcance homologado (grado, bomba, despacho mínimo, m³ faltante, IVA).",
+   "riesgos": "Precio de lista no es precio de obra; el hormigón premezclado subió 73,5 % entre dic-2020 y dic-2023 (IPMIC), por lo que los precios son volátiles.",
+   "como_lo_lee_el_software": "Del presupuesto: precios unitarios contra una tabla de precios de referencia con fecha y región.",
+   "fuente": "PMG (benchmark de 37 proyectos); Club Providencia (2025); premezclado.com (2026); SEREMI Desarrollo Social RM (2024) sobre IPMIC",
+   "url": "https://www.pmgchile.com/primer-benchmark-colaborativo-de-costos-habitacionales-evidencia-brechas-y-ruta-de-mejora-para-el-sector-construccion/",
+   "tipo": "literatura",
+   "confianza": "baja",
+   "anio_dato": 2025,
+   "region": "RM",
+   "nota": "El primer informe de PMG es una nota comercial sin metodología pública.",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L16",
+   "palanca": "Simplificar la fachada (relación vano-muro, geometría, sistema de revestimiento)",
+   "categoria": "envolvente",
+   "tipologias": [
+    "edificio_altura",
+    "vivienda_extension",
+    "oficina"
+   ],
+   "partida_afectada": "Fachada: muros exteriores, ventanas, muro cortina, revestimientos (dentro de 'Terminaciones', 47 % del ICE Altura)",
+   "ahorro_pct_partida": {
+    "min": null,
+    "max": null,
+    "base": "Sin cifra chilena medida"
+   },
+   "ahorro_pct_total": {
+    "min": null,
+    "max": null,
+    "base": "Sensibilidad: cada 1 % de ahorro en terminaciones = 0,47 % del costo"
+   },
+   "ahorro_uf": {
+    "caso": "Precio de referencia",
+    "valor": 190971.79,
+    "unidad": "CLP/m² de muro cortina de aluminio (60 % opaco, 40 % vidriado)",
+    "detalle": "CYPE Chile, generador de precios (fecha no indicada); ventanas medianas $100.000 a $350.000 por unidad (MinEnergía, índice de precios de acondicionamiento térmico)"
+   },
+   "carbono": {
+    "efecto": "reduce (probable)",
+    "valor_min": null,
+    "valor_max": null,
+    "unidad": "",
+    "supuestos": "Aluminio y vidrio son de carbono incorporado alto; cuantificar con DAP del producto (Z01/Z03)."
+   },
+   "doble_dividendo": "probable",
+   "condiciones": "Mantener cumplimiento de OGUC 4.1.10 (térmica), luz natural y ventilación; cambios afectan el desempeño operacional (no es CAPEX).",
+   "riesgos": "Reducir ventanas puede subir el consumo de calefacción o bajar la luz; hay que modelarlo.",
+   "como_lo_lee_el_software": "Del IFC: IfcWindow/IfcCurtainWall y áreas de IfcWall externos; del presupuesto: partidas de ventanas y revestimientos.",
+   "fuente": "CYPE Ingenieros (generador de precios, Chile); Ministerio de Energía (índice de precios acondicionamiento térmico)",
+   "url": "https://chile.generadordeprecios.info/obra_nueva/Fachadas/Muros_cortina/Aluminio/Muro_cortina_de_aluminio.html",
+   "tipo": "estimado",
+   "confianza": "baja",
+   "anio_dato": null,
+   "region": "Chile",
+   "nota": "Sin caso chileno de ahorro medido: se entrega la sensibilidad, no un porcentaje.",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L17",
+   "palanca": "Racionalizar especificaciones de terminaciones sobredimensionadas contra el estándar mínimo del mercado",
+   "categoria": "especificación",
+   "tipologias": [
+    "edificio_altura",
+    "vivienda_extension",
+    "oficina"
+   ],
+   "partida_afectada": "Terminaciones (revestimientos, pavimentos, artefactos, puertas)",
+   "ahorro_pct_partida": {
+    "min": null,
+    "max": null,
+    "base": "Sin cifra chilena medida"
+   },
+   "ahorro_pct_total": {
+    "min": null,
+    "max": null,
+    "base": "Sensibilidad: 0,47 % del costo por cada 1 % de la partida (ICE Altura 2023)"
+   },
+   "ahorro_uf": {
+    "caso": "Contexto",
+    "valor": null,
+    "unidad": "",
+    "detalle": "El peso de materiales pasó de 24,9 % a 33,2 % del costo de proyectos RM (2012-15 a 2019-22) y ADI sostiene que los mejores estándares de terminaciones 'vale la pena pagarlos'"
+   },
+   "carbono": {
+    "efecto": "reduce (probable)",
+    "valor_min": null,
+    "valor_max": null,
+    "unidad": "",
+    "supuestos": "Depende del material sustituido (Z01)."
+   },
+   "doble_dividendo": "probable",
+   "condiciones": "No bajar la calidad percibida ni incumplir normativa; comparar APU del proyecto con la tabla de precios.",
+   "riesgos": "El mercado valora terminaciones: puede bajar el precio de venta (efecto de ingresos, no CAPEX).",
+   "como_lo_lee_el_software": "Del presupuesto: partidas de terminaciones ordenadas por incidencia; alternativas con precio y DAP.",
+   "fuente": "CPP UC/ADI/TOCTOC (2024); CChC ICE Altura (2023)",
+   "url": "https://politicaspublicas.uc.cl/content/uploads/2024/09/2024-09-04-Segundo-Informe-ADI.pdf",
+   "tipo": "literatura",
+   "confianza": "baja",
+   "anio_dato": 2024,
+   "region": "RM",
+   "nota": "PMG identifica terminaciones como partida táctica de ahorro, sin cifra.",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L18",
+   "palanca": "Escala del contrato: agrupar torres o etapas para diluir gastos generales",
+   "categoria": "gastos generales",
+   "tipologias": [
+    "edificio_altura",
+    "vivienda_extension"
+   ],
+   "partida_afectada": "Gastos generales de obra",
+   "ahorro_pct_partida": {
+    "min": null,
+    "max": null,
+    "base": "GG de 10,11 % (edificio de 1.332 m²) frente a 7,29 % (2.183 m²) del costo directo"
+   },
+   "ahorro_pct_total": {
+    "min": null,
+    "max": 2.8,
+    "base": "Diferencia máxima de GG entre los dos casos del CIM: 2,8 puntos del costo directo; incluye efecto de tamaño y otras diferencias"
+   },
+   "ahorro_uf": {
+    "caso": "CIM 2019 (4 edificios simultáneos)",
+    "valor": null,
+    "unidad": "",
+    "detalle": "GG más altos en una obra regional pequeña: 22,8 % en la licitación 2295-16-LP25 de Talca (113 m²)"
+   },
+   "carbono": {
+    "efecto": "neutro",
+    "valor_min": null,
+    "valor_max": null,
+    "unidad": "",
+    "supuestos": ""
+   },
+   "doble_dividendo": "no",
+   "condiciones": "Etapas que se puedan construir en paralelo con una sola instalación de faenas.",
+   "riesgos": "Comparación entre dos tamaños de edificio, no una medición de agrupamiento; mayor riesgo financiero.",
+   "como_lo_lee_el_software": "Del presupuesto: GG como % del costo directo.",
+   "fuente": "CIM/DECON UC/MINVU (2019); licitación 2295-16-LP25 Talca",
+   "url": "https://www.disenamadera.cl/Documentos%20y%20Guias/Analisis%20costos%205%20pisos%20-%20Zona%20Central.pdf",
+   "tipo": "estimado",
+   "confianza": "baja",
+   "anio_dato": 2019,
+   "region": "Zona Central, Maule",
+   "nota": "",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  },
+  {
+   "id": "L19",
+   "palanca": "Referencia externa: ingeniería de valor aplicada a un edificio multifamiliar (Lima, Perú)",
+   "categoria": "referencia internacional",
+   "tipologias": [
+    "edificio_altura"
+   ],
+   "partida_afectada": "Arquitectura, estructuras e instalaciones sanitarias",
+   "ahorro_pct_partida": {
+    "min": 1.32,
+    "max": 3.35,
+    "base": "Estructuras -1,32 %; instalaciones sanitarias -3,19 %; arquitectura -3,35 % del costo directo de cada partida"
+   },
+   "ahorro_pct_total": {
+    "min": null,
+    "max": null,
+    "base": "No publicado como total"
+   },
+   "ahorro_uf": {
+    "caso": "Tesis USIL 2020, Lima",
+    "valor": null,
+    "unidad": "",
+    "detalle": "Losas prefabricadas, tabiquería de bloques de hormigón, cambio de material de puertas de ductos"
+   },
+   "carbono": {
+    "efecto": "desconocido",
+    "valor_min": null,
+    "valor_max": null,
+    "unidad": "",
+    "supuestos": ""
+   },
+   "doble_dividendo": "desconocido",
+   "condiciones": "Solo para calibrar órdenes de magnitud; no es chileno.",
+   "riesgos": "Perú, 2020, una tesis.",
+   "como_lo_lee_el_software": "No aplica.",
+   "fuente": "Universidad San Ignacio de Loyola, tesis 'Aplicación de ingeniería de valor ... edificio multifamiliar en la ciudad de Lima' (2020)",
+   "url": "https://repositorio.usil.edu.pe/handle/usil/10052",
+   "tipo": "literatura",
+   "confianza": "media",
+   "anio_dato": 2020,
+   "region": "Perú (Lima)",
+   "nota": "Confirma que la ingeniería de valor típica ronda 1-4 % por partida.",
+   "fecha_consulta": "2026-12-05",
+   "cuenta_como_ahorro_capex": true
+  }
+ ]
+}

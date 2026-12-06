@@ -1,0 +1,38 @@
+Meanwhile, more searches.
+
+Entregué el informe y el dataset de Z05, con 53 iniciativas. El JSON y el CSV validan sin errores y no toqué el repo `Infra-2026`. El servidor Croma no estaba configurado (solo hay Playwright y Linear), así que usé `web_search`, `webfetch` y `curl`.
+
+## Archivos
+- `/home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z05-internacional.md`: informe con las 12 secciones del briefing, más las notas para otros agentes y dos anexos.
+- `/home/rai_escalona/proyectos/hackathon/research-zeb/data/international_policies.json` y `international_policies.csv`: 53 registros con 39 campos cada uno. El JSON trae además tres tablas auxiliares: umbrales de carbono comparados, pesos de factores verdes comparados y metas de puntaje verde.
+- `/home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z05/`: PDFs descargados, notas, scripts y la verificación de URLs.
+
+## Hallazgos clave
+1. **Hormigón por desempeño y GWP:** reduce 10–35% bajo el benchmark regional sin costo adicional (Bellevue; Helen Sommers −27%). RMI/Skanska reporta 19–46% con sobrecosto menor a 1%.
+2. **Reuso de estructura:** es la única medida con ahorro de CAPEX demostrado, −46% de costo y −77% de carbono (caso UW). Madera masiva da −78% de carbono por +1,25% de costo inicial. Son casos únicos.
+3. **Ruta de línea base funcionalmente equivalente** (Vancouver, Green Star, CALGreen): es el esquema de cumplimiento que calza con "mismo proyecto, mismo presupuesto". El caso 1210 Seymour St bajó 14–22% el GWP sin costo adicional proyectado (dato del propio diseñador).
+4. **Cómo regulan los países líderes:** declarar primero y limitar después. Suecia y Noruega solo exigen declarar; la declaración cuesta 0,11–0,21% de la obra (Suecia). Dinamarca fijó su límite 2023 en el percentil 90 y el de 2025 en el 15. Los límites finlandeses de 2026 son livianos: la mayoría cumple sin medidas.
+5. **Metas profundas sí cuestan:** RE2020 +4,5% observado y +11% proyectado; Toronto Tier 3–4 entre 3% y 6% (retail hasta 16,9%); UKGBC entre 3,5% y 19%; Passivhaus 4–9%.
+6. **Techos verdes:** Toronto cobra C$200/m² como pago en lugar de construirlos, Hamburgo subsidia 30–60% y Melbourne estima mantención de 5–10% del capex al año. Para NETEO conviene priorizar suelo vivo, árboles y superficies frías.
+7. **Financiamiento sin tocar el presupuesto del proyecto:** bonus de edificabilidad (Singapur, hasta +2% GFA), condición en venta de suelo público, crédito condicionado a ACV (KfW), compras públicas (Buy Clean, Canadá) y fondos de pago en lugar.
+8. **Herramientas gratuitas** (LCAbyg, CO2data.fi, Boverket, SBCC, NABERS, EC3) existen en los países líderes antes de cualquier obligación. Chile no tiene ninguna.
+9. **Brecha de desempeño en BASIX:** menos del 40% de unas 1.000 viviendas alcanzó su meta de GEI (promedio 16% frente a 40%). Nueva Zelanda abandonó su programa y el Reino Unido rechazó la Part Z.
+
+Del dataset: costo negativo 4, neutro 13, bajo 16, alto 7, sin dato 13. Replicabilidad en Chile alta 23, media 21, baja 9.
+
+Contra el repo: los pesos BFF 2020 confirman la mayoría de `baf_*` en `coeficientes.json`, pero `baf_parcialmente_sellado` (0,3) corresponde al BAF antiguo. En BFF 2020 vale 0,1, 0,2 o 0,4 según el tipo de superficie.
+
+## Lo no verificado
+- **Chile:** la OGUC no está en la copia de BCN, así que las atribuciones municipales, los bonos de constructibilidad y la ley de aguas lluvias quedan "por verificar con Z08". La fecha de vigencia de la CEV también es contradictoria entre fuentes (5-10-2025 o 31-3-2026).
+- **Extractos del buscador:** se leyeron solo extractos del Decision RIS de la NCC 2022, del informe Boverket 2023:20 (su PDF respondió 403), de las cifras de IFC/EDGE y del texto de Finlex.
+- **Fuentes secundarias:** Part Z (Fabrick), NZ BfCC (BusinessDesk) y el costo de Copenhague Cloudburst (adaptationfinance.org). Estas cifras necesitan contraste con el original.
+- **Casos del propio proyecto:** varias cifras de "costo cero" son de diseñadores o constructores (Vancouver ZGF, EDGE Chile vía SUMAC), no muestras estadísticas.
+- **Dinamarca:** los tramos 2025, 2027 y 2029 vienen del acuerdo político de mayo de 2024. No verifiqué su incorporación final en BR18.
+- **Monedas y supuestos:** las monedas quedan en origen, sin convertir a CLP. La única conversión (C$200/m² ≈ US$145/m²) usa 0,73 USD/CAD supuesto. Los años de inicio de EDGE y de la base CO2data son supuestos.
+- **Cruce con Z03 y Z12:** solo lectura, sus cifras no las verifiqué.
+
+## Fallas de herramientas
+- **Croma:** no estaba configurado.
+- **PDFs:** el de Boverket respondió 403 incluso con User-Agent de navegador; el de MINVU (piloto de huella de carbono) llegó binario e ilegible.
+- **Verificación de las 179 URLs del dataset:** 138 accesibles, 23 con 403 por bloqueo de bots, 9 sin conexión por fallas intermitentes, 3 con 503 y 1 con 404 (NCCS GreenGov). Ese 404 es probablemente bloqueo, porque `webfetch` da 403 y el contenido sí lo vi en el buscador.
+- **API de EC3:** no la probé; exige cuenta y el briefing prohíbe registros.

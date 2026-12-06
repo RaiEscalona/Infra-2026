@@ -1,0 +1,55 @@
+Empiezo leyendo el briefing y el reporte de normativa indicado.
+
+Croma no está configurado en esta sesión. Busco si el texto vigente de la OGUC/LGUC ya fue descargado en el repo, o lo bajo desde BCN directamente.
+
+Descargo OGUC, LGUC y leyes clave directamente de BCN (XML).
+
+Funciona con User-Agent de navegador. Descargo las demás normas y las convierto a texto por artículo.
+
+Corrijo los conteos del informe a los valores reales (25 transversales, 23 edificio existente, 20 sí / 34 parcial / 16 no).
+
+Terminé la investigación Z15 y escribí el informe y el dataset. Croma MCP no estaba configurado en esta sesión. Leí el texto vigente de la LGUC, la OGUC y las leyes desde BCN directo, y las circulares DDU en PDF de MINVU. El JSON valida y el dataset tiene 70 registros.
+
+## Archivos escritos
+- `reports/Z15-tramitacion-modificaciones.md` (12 secciones y notas para otros agentes)
+- `data/modification_permits_cl.json`, con 70 registros, 10 reglas de decisión (D1–D10) y constantes de derechos y plazos
+- `data/modification_permits_cl.csv` (31 columnas)
+- `scratch/Z15/`: textos de las normas, DDU 531/542/546/555, `build_dataset.py` y `registro_pruebas.md`
+
+## Hallazgos clave
+1. **Hay un tercer carril desde 2026-04-25 (DS 10/2025, DDU 542).** Las alteraciones, reparaciones y reconstrucciones de edificios existentes no patrimoniales van por declaración jurada de inicio de obras. Cuesta 0,75% del presupuesto, la DOM archiva sin revisar antes y es obligatoria, no opcional.
+2. **Modificar un proyecto con permiso y sin recepción cuesta 0,75% del presupuesto prorrateado.** La superficie que aumenta paga 1,5% y hay −30% con revisor independiente. El plazo legal es 25 días hábiles (15 con revisor) desde la Ley 21.826 (2026-06-24). El plazo real observado fue de 147 a 225 días.
+3. **Sin cambio normativo, la modificación no tiene tope de aumento de superficie (DDU 531).** Si cambió la norma, el tope para mantener la antigua es 5% acumulado (OGUC 5.1.18).
+4. **Qué no requiere permiso:**
+   - mantención;
+   - obras no estructurales de interior o fachada, con expediente de archivo;
+   - pérgolas y elementos sobrepuestos sin cimientos;
+   - paneles solares;
+   - jardinería en predio privado.
+5. **La OGUC no regula techos ni fachadas verdes.** Su trámite depende de si tocan la estructura; esa clasificación es inferencia mía. En la azotea del último piso la OGUC sí admite expresamente:
+   - paneles solares de hasta 2 m;
+   - vegetación y jardineras que no pasen la mitad de la altura de la baranda;
+   - equipos de hasta 25% de la azotea y 3,5 m.
+6. **Derechos de autor (Ley 17.336 art. 71 G):** el arquitecto no puede impedir las modificaciones que decida el propietario, solo oponerse a que se mencione su nombre. Una tesis de la U. de Chile sostiene que el derecho moral de integridad limita las deformaciones.
+7. **Copropiedad (Ley 21.442):** fachadas y techumbres son bienes comunes. Las alteraciones requieren mayoría absoluta de derechos; las construcciones en bienes comunes, 66% con notario. El texto es ambiguo entre los arts. 14 y 15; recomiendo 66% cuando hay obra construida.
+8. **Patrimonio:**
+   - Monumento Histórico y Zona Típica requieren autorización previa del CMN, sin costo.
+   - Zona Típica tiene 60 días de estudio y una vía abreviada de 15 días hábiles.
+   - Inmuebles y zonas de conservación histórica requieren autorización de la SEREMI (LGUC 60 bis).
+9. **Las capas de MINVU y CMN responden sin clave:** ICH 4.151, ZCH 267 y 734 polígonos CMN. Las capas del PRC dan zona y uso permitido, pero **no alturas, coeficientes ni rasantes**; esos números salen del Certificado de Informaciones Previas.
+10. **Contraloría:** E552568/2024 dice que en permisos vigentes con norma incumplida solo se aceptan modificaciones que reduzcan máximos o suban mínimos. El dictamen 32.882/2019 dice que, vencido el plazo de invalidación, la DOM examina la modificación con las normas válidas.
+
+## Lo no verificado o con límites
+- Los dictámenes los leí en espejos (Folium, BuscadorConstitucional), no en el buscador oficial de Contraloría. Los dictámenes 29.101/2006 y OF77798/2026 los cito solo desde la DDU 546 y desde un listado, sin leer el texto.
+- La clasificación de techos y fachadas verdes es una interpretación mía; hay que consultarla con la DOM.
+- Plazo y derecho del cambio de destino, y plazo de la SEREMI para ICH/ZCH: no los encontré fijados con claridad.
+- No leí el DS 10/2025 completo ni el DS 68/2026; los conozco por el Diario Oficial vía buscador y por las circulares.
+- La tabla de costos unitarios del 4T 2026 viene de sitios privados, no del oficio MINVU.
+- Los honorarios son de una referencia del Colegio de Arquitectos de 2007, no un arancel vigente.
+- Las tablas de rasantes y de transmitancia térmica de la OGUC están como imagen y no las extraje.
+- No encontré API pública de DOM en Línea.
+
+## Fallas de herramientas
+- Croma no estaba configurado.
+- BCN responde 401 sin User-Agent de navegador; funcionó con el host `leychile.cl` y User-Agent.
+- Las páginas MINVU del trámite ICH/ZCH y de tabla de costos cargan por JavaScript y no entregaron datos.

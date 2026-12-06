@@ -1,0 +1,48 @@
+Meanwhile, search benchmarks.
+
+Meanwhile, more benchmark searches.
+
+Fix the report inaccuracies found (counts, winter %, B6 sensitivity wording).
+
+Dejé el informe, los dos datasets de factores y los benchmarks en `/home/rai_escalona/proyectos/hackathon/research-zeb/`. Los JSON validan y el CSV tiene las mismas 100 filas que el JSON de factores. Los escenarios del factor de red 2030–2050 son estimaciones mías: solo los hitos (retiro del carbón, ≈0,03 en 2050) tienen fuente.
+
+**Archivos**
+- `reports/Z03-carbono.md`: informe con las 12 secciones del briefing, las fórmulas de neteo, el ejemplo numérico y una tabla de lo que confirma, corrige o refuta del repo.
+- `data/emission_factors_cl.json` y `.csv`: 100 factores. Cada uno trae módulo EN 15978, fuente, tipo y confianza; 21 llevan veredicto sobre un coeficiente del repo.
+- `data/carbon_benchmarks.json`: 61 filas con límites y metas por país y tipología. Cada fila indica qué módulos incluye, porque no son comparables entre países.
+- `scratch/Z03/`: los scripts de cálculo y las fuentes descargadas.
+
+**Hallazgos clave**
+1. **Factor de la red:** el valor oficial vigente es 0,2131 tCO2e/MWh en 2024 y 0,2468 en 2025 (subió). El repo usa 0,2017 (serie anterior de Cochilco). Verifiqué el 0,2131 y el 0,2468 con el CSV mensual de CNE y con la base HuellaChile 2025; coinciden.
+2. **Factor 2050:** el 0,03 del repo es defendible como cota superior (≈30 g/kWh en 2050 en el estudio del Ministerio de Energía). La caída real será escalonada por el retiro del carbón (2033, 2035 o 2040 según escenario), no lineal.
+3. **Hormigón:** la línea base nacional es 320 kgCO2e/m³ (cifra de Chile GBC, citada por Polpaico; no pude ver el inventario original), no 270. La DAP de Polpaico declara 179. Es la palanca de carbono incorporado más barata de implementar.
+4. **Acero de refuerzo:** la EPD de AZA da 0,287 kgCO2e/kg. Usa electricidad 100 % renovable por contrato, así que con la red sería mayor. El repo tenía 0,69 (valor global de worldsteel, sin verificar).
+5. **Edificio de ejemplo (5.000 m² de hormigón en Santiago):** el A1-A5 sale en ≈377 kgCO2e/m² (rango 236–565), unas 1.885 tCO2e. A 50 años el ciclo de vida es de 976 a 1.372 kg/m², con el carbono incorporado entre 32 y 45 % del total. El «piso» de 167 del repo (Felmer 2022) es un edificio de bajo consumo, no un promedio.
+6. **Año de neteo:**
+
+| Medida | Neteo |
+|---|---|
+| Envolvente con calefacción a gas | 2,5 años |
+| Envolvente con calefacción eléctrica (bomba de calor, COP 3) | de 6 años a nunca, según la red |
+| Fotovoltaica de 75 kWp | de 2,5 a 11,4 años, según la red |
+| Hormigón bajo carbono | inmediato |
+
+   La fotovoltaica pierde valor de carbono cuando la red baja de 36 g/kWh.
+7. **Fotovoltaica:** el carbono incorporado es ≈1.050 kgCO2e/kWp (el repo usa 1.500). El rendimiento en Santiago es 1.733–1.831 kWh/kWp·año según PVGIS (el repo usa 1.500).
+8. **ICE (Bath):** su uso no educativo está prohibido desde el 30-sep-2026, así que no sirve para la aplicación.
+9. **Compensar no es reducir:** igualar 1.885 tCO2e con árboles exigiría ~9 ha de copa durante 30 años. RICS y EN 15804 excluyen las compensaciones del carbono de ciclo de vida.
+10. **Benchmarks:** Chile no tiene un límite legal por m². Francia exige 650 kg/m² en vivienda colectiva en 2025 y 490 desde 2031. Dinamarca exige 7,5 kg/m²/año (375 en 50 años, incluida la operación). Finlandia 16 kg/m²/año en 2026–28 (800 kg/m²), bajando a 12 (600 kg/m²) desde 2029. LETI propone 300 kg/m² para 2030.
+
+**No verificado**
+- Las demandas de energía del repo (152 y 85 kWh/m²·año), las de oficinas y los ahorros por envolvente, techo verde y sombra.
+- Los factores de techo verde y árbol plantado, y la fracción de rehabilitación.
+- El descuento de secuestro 0,65 para Santiago: el crecimiento de diámetro que lo respaldaría sí está confirmado, pero el descuento es supuesto.
+- Las normas de pago (EN 15804, ISO 14040/44, 14067, 21930) las leí solo a través de RICS, la normativa de la UE y documentos abiertos.
+- Quedó sin consultar la Hoja de Ruta RCD 2035, y de la guía CChC/CDT y del Inventario Chile GBC solo confirmé que existen.
+- Los factores de agua y residuos son del Reino Unido (vía HuellaChile). El sobreprecio de los hormigones bajos en carbono queda para Z02.
+
+**Fallas de herramientas**
+- El servidor Croma no estaba disponible; usé `web_search`, `webfetch` y `curl`.
+- energia.gob.cl devolvió captcha, así que no pude bajar la base de datos del modelo eléctrico del PELP.
+- MDPI, Finlex (vía `webfetch`) y Boverket dieron 403. Resolví las dos primeras con Crossref y con `curl`. Suecia queda solo con el extracto del buscador.
+- datos.gob.cl dio un 502 una vez y funcionó al reintentar.

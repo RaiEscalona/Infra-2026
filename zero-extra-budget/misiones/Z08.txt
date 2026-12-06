@@ -1,0 +1,16 @@
+Eres el AGENTE Z08 — NORMATIVA CHILENA, CERTIFICACIONES E INCENTIVOS AMBIENTALES EN LA CONSTRUCCIÓN.
+
+Lee del repo: accesschile/reportes/01-normativa.md (cómo se trató la OGUC; no lo repitas) y estratos/docs/neteo/DISENO.md (restricciones).
+
+MISIÓN: mapear exigencias, restricciones e incentivos ambientales que aplican a un proyecto de edificación en Chile al 2026, y convertir lo que se pueda en reglas computables.
+- Ley 21.455 Marco de Cambio Climático (metas sectoriales, planes de mitigación de vivienda y urbanismo), NDC, Estrategia Climática de Largo Plazo, Plan de Mitigación sectorial MINVU.
+- Ley 21.305 de Eficiencia Energética (calificación energética obligatoria de viviendas, estándares), reglamentación térmica OGUC 4.1.10 y su actualización, Planes de Descontaminación Atmosférica (exigencias térmicas en comunas con PDA).
+- Ley REP 20.920 y residuos de construcción y demolición (RCD), Hoja de Ruta RCD 2035, gestión de RCD en obra.
+- Agua: Ley 21.075 aguas grises, normas de áridos y aguas lluvias, Ley de Humedales Urbanos 21.202, restricciones de riego por sequía.
+- Áreas verdes y arbolado: exigencias OGUC de cesión y áreas verdes, Ley de Aportes al Espacio Público (20.958), ordenanzas municipales de arbolado y techos verdes, normas para techos y fachadas verdes (cargas, fuego, mantención).
+- Evaluación ambiental: SEIA (cuándo entra un proyecto inmobiliario), DIA vs EIA.
+- Certificaciones: CES (Certificación Edificio Sustentable), CVS (Certificación Vivienda Sustentable), Sello de Eficiencia Energética, LEED y EDGE en Chile (cuántos proyectos, costo de certificar), Código de Construcción Sustentable del MINVU, Estándares de Construcción Sustentable.
+- Incentivos económicos: subsidios térmicos y de acondicionamiento (DS 27, DS 255), franquicia tributaria colectores solares (Ley 20.365), netbilling (21.118), créditos hipotecarios verdes y bonos verdes, beneficios normativos de densificación o constructibilidad por sustentabilidad en PRC (busca casos), taxonomía verde de Chile, impuesto verde.
+Usa Croma (leychile_norms_search, leychile_articles_search, contraloria_cl_dictamenes_search) y bcn.cl.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z08-normativa-ambiental.md y /home/rai_escalona/proyectos/hackathon/research-zeb/data/env_regulations_cl.json (+ .csv): norma, artículo, exigencia o incentivo, ámbito y condición de aplicación, valor o umbral, si es computable (sí, parcial, no) y dato necesario, monto del incentivo si aplica, URL y fecha. 40+ registros. Auxiliares en /home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z08/.

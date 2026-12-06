@@ -1,0 +1,49 @@
+No hay servidor Croma disponible, así que usaré `web_search`, `webfetch` y `curl`. Empiezo con búsquedas en paralelo.
+
+Mientras tanto, más búsquedas.
+
+Ahora el informe.
+
+Ahora corrijo el informe (conteos, y la afirmación sobre las bases de licitación).
+
+Escribí el informe y el dataset de 60 casos. La evidencia chilena respalda "mismo presupuesto, menor impacto" solo en parte.
+
+## Archivos
+- `/home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z12-casos-chile.md`: informe con las 12 secciones del briefing y notas para otros agentes. Incluye la conclusión explícita sobre sobrecosto verde y medidas neutras o negativas.
+- `/home/rai_escalona/proyectos/hackathon/research-zeb/data/cl_green_building_cases.json` y `.csv`: 60 registros, 38 de obras reales y 22 de estudios, modelos o normas. El JSON se validó con python.
+- Auxiliares en `scratch/Z12/`.
+
+## Hallazgos clave
+1. **Certificar casi no cuesta.** El proceso CES cuesta 0,2-0,5% de la obra (ese porcentaje es mío, con el supuesto de 25-35 UF/m²). El sobrecosto medio de LEED en Latinoamérica es 1,39%, con 63% de los proyectos bajo 1% (25 proyectos de 4 países, autorreportado, Chile sin desglosar).
+2. **El sobrecosto sube con la ambición.** Dos edificios CES de la UACh (2018) declaran 7-8%. El net zero Burgos 416 declara 8,5%. Passivhaus pasa de +37% (modelado) a +40% (casa pionera Troni-Brien).
+3. **Neutras o negativas en costo inicial:**
+   - Madera de 1 a 4 pisos: -6% a -15% (modelado).
+   - Industrialización: 86-113% del costo tradicional, medido en obras.
+   - Gestión de residuos: saldo neto +$3,2 M CLP en Viconsa (declarado).
+   - Menos estacionamientos: ≈UF 650 por cabida evitada (declarado por un profesional en LinkedIn, baja confianza).
+   - Decidir certificar tarde o sin ventilación prevista cuesta 5-8%.
+4. **Suben el costo inicial:**
+   - Ventanas más exigentes, hasta ≈3 UF/m² con la norma térmica de 2025 (IDIEM).
+   - Madera de 5-6 pisos: +6-8%.
+   - CLT: +11% (Concepción) y +77% en obra gruesa (La Serena), ambos modelados.
+   - Electrificar el agua caliente con bomba de calor.
+5. **Dato medido más sólido.** La sucursal BCI Vitacura (Passivhaus y LEED Gold) consumió 115,7 kWh/m² en 2013, un 30% menos que el promedio de sus otras sucursales. Es mucho menos que el ahorro teórico de Passivhaus.
+6. **Residuos.** Chile genera 0,27 m³ de escombros por m² construido contra 0,14 en países referentes. En un edificio estudiado los residuos son 1,19% del presupuesto, y Axis logró 0,08 m³/m².
+7. **Intercambio dentro del mismo proyecto (supuesto, cálculo propio).** Una cabida subterránea evitada (UF 650) paga la mejora de ventanas de ≈217 m² de vivienda a 3 UF/m².
+8. **Contra el repo.** El rango "madera masiva 0-15% de sobrecosto" depende de la altura: va de negativo a +15-22% y llega a +77% con CLT. El rango de reuso adaptativo (15-30 UF/m²) coincide en orden de magnitud con un dato académico de ≈25 UF/m², pero sigue sin presupuesto real.
+
+## No verificado
+- Ningún caso chileno tiene un presupuesto auditado "con y sin" la medida. Los porcentajes de sobrecosto son declarados o modelados.
+- No pude aislar el sobrecosto de CES en los hospitales ni en el Liceo Teillier, porque la certificación quedó dentro del precio contratado.
+- El costo de UF 650 por cabida viene de una sola fuente.
+- Si el Decreto 68 (OGUC, oct-2026) incluyó la rebaja de 50% de estacionamientos.
+- Si se construyó el Edificio Icónico de madera de Rancagua, y a qué costo.
+- El informe IDIEM completo (solo existe como video del seminario CChC).
+- Las cifras de CES "68%" y "46%" de reducción promedio siguen el orden del texto extraído del PDF; hay que contrastarlas visualmente.
+- La UF de 41.474,35 CLP viene del repo y no la verifiqué.
+
+## Fallas de herramientas
+- El servidor Croma no existe en esta sesión (solo `linear` y `Playwright`) y Firecrawl tampoco. Usé `web_search`, `webfetch`, `curl` y `pypdf`.
+- MDPI, SciELO y EBP devolvieron HTTP 403. Los datos de esos artículos salen de los extractos de búsqueda, no del texto completo.
+- No hay OCR: no leí las 2 páginas del reporte de Chile GBC que son imágenes.
+- La descarga del manual de RCD de `old.cchc.cl` quedó vacía.

@@ -1,0 +1,41 @@
+Duplex (Revit, IFC2X3, CC BY 4.0) descargado. Lo inspecciono, junto con el otro IFC.
+
+Bug de indexación (`k` es una clave, no el índice).
+
+Entregué el informe, el JSON de salida del prototipo y el código de apoyo. El prototipo corre completo y es reproducible con `scratch/Z10/run_all.sh` (≈1 min).
+
+**Advertencia:** las cantidades salen de un IFC real (el Dúplex de Revit de buildingSMART community). Los precios en CLP y los factores de emisión son ilustrativos, y el presupuesto Excel es sintético. Las cifras sirven para probar el algoritmo, no como cifras de obra.
+
+## Archivos
+- `reports/Z10-optimizacion-tecnica.md`: informe en 12 secciones, con pseudocódigo, esquemas de entrada y salida, y el algoritmo mínimo para la hackathon.
+- `data/optimization_example_output.json`: salida del prototipo, en formato `dataset/campos/registros`.
+- `data/optimization_example_output_cambios.csv`: los 76 cambios del JSON, en tabla.
+- `scratch/Z10/`: el código. Incluye:
+  - extracción de cantidades con IfcOpenShell
+  - generador y lector del presupuesto Excel
+  - núcleo de optimización con CP-SAT
+  - exportación del problema a LP y prueba de HiGHS en WebAssembly
+
+## Hallazgos principales
+1. **Calidad del IFC.** El Dúplex trae 0 % de `IfcElementQuantity` en 156 elementos (el Estándar BIM chileno las exige). Solo el 63,5 % tiene material. En 15 elementos el volumen geométrico difiere del declarado en más de 5 %, hasta 72 veces. `example.ifc` tampoco trae cantidades declaradas.
+2. **Trampas al cubicar.** Las capas "stud" y "joist" de Revit son cavidad, no material. Un `IfcSlab` hijo de un `IfcRoof` duplicaba el volumen. La armadura no aparece en ningún IFC. La extracción usa la cascada cantidad declarada → pset del autor → geometría.
+3. **Línea base ilustrativa.** 80,5 tCO2e (A1-A3) en las partidas vinculadas, que son el 65 % del costo directo. Hormigón, bloque, ladrillo y armadura concentran el 66 % del carbono.
+4. **Caso base: mismo proyecto, solo cambios invisibles o de especificación.** El CAPEX baja 0,46 % y el carbono baja 20,2 tCO2e (−25,1 %), con 3 firmas de ingeniería y 4 días de plazo. Si se permiten cambios visibles (fachada, marcos de ventana) el carbono baja 38,3 %, pero ya no es "el mismo proyecto".
+5. **Greedy contra solver exacto.** En el caso real el greedy iguala al óptimo o queda 0,9-2,5 % peor. En instancias sintéticas de 50 a 1.000 partidas con firmas y plazo queda ~10 % peor. CP-SAT, HiGHS (scipy), HiGHS WASM en Node (79 ms) y NSGA-II (pymoo) coinciden en el óptimo de la instancia real.
+6. **Incertidumbre.** La solución neutra determinista cumple CAPEX ≤ 0 solo en el 73 % de 2.000 escenarios Monte Carlo. Con una restricción robusta al 90 % sube a 91 % y cuesta 836 kgCO2e (4,1 % de la reducción).
+7. **Pareto.** Hasta 20,2 t el carbono se financia solo. La tonelada siguiente cuesta ~1,5 M CLP, y las siguientes ~0,57 M CLP/tCO2e (precios ilustrativos).
+8. **Dato chileno relevante: ÁBACO-Chile** (UBB/CORFO/MOP) trae costo y CO2e por partida, pero exige login y no me registré.
+9. **Ninguna herramienta revisada trata el presupuesto original como restricción dura.** Revisé One Click LCA, Tally, EC3, Preoptima y cove.tool; la búsqueda no fue exhaustiva. Tally pasó a C.Scale en abril de 2026. La API gratuita de EC3 prohíbe caché y uso comercial. La base ICE es solo educativa desde el 30-09-2026.
+
+## Lo no verificado
+- Los factores y precios del catálogo son supuestos. Los anclajes (IStructE 2020, ICE) son de Reino Unido o promedio mundial, no de Chile.
+- Las incertidumbres (σ de precios y factores) no están calibradas.
+- El vínculo partida→catálogo acierta 18/18 en el presupuesto sintético, pero ese resultado es circular. En 12 frases escritas después sin ajustar las reglas acierta 9/12.
+- No probé el parser con presupuestos chilenos reales, y no hay validación estructural, térmica ni de incendio.
+- No extraje el GWP de la EPD de barras de Aza, ni consulté ÁBACO-Chile, EC3 o bSDD con sus APIs.
+- El LLM con esquema JSON queda especificado en el código, pero no se ejecutó.
+
+## Fallas de herramientas
+- El límite de tasa de la API de GitHub bloqueó el listado de archivos de buildingSMART.
+- Varias URLs antiguas de IFC dieron 404. El Dúplex está en Git LFS: hay que bajarlo desde `media.githubusercontent.com`, porque `raw.githubusercontent.com` devuelve solo el puntero.
+- PuLP no mostró ningún solver disponible, y no lo usé.

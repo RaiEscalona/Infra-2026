@@ -1,0 +1,53 @@
+Empiezo leyendo el briefing y los archivos que indica la misión.
+
+ARClim API abierta. Veo la sintaxis de series/datos en el PDF y pruebo una consulta real para la comuna de Santiago.
+
+Probemos ÖKOBAUDAT, EPD International (data.environdec.com soda4LCA) y ECO Portal.
+
+Valioso: hay catastros reales de arbolado (Las Condes, Gobierno de Santiago). Los pruebo.
+
+Hay un ArcGIS de SIMBIO. Lo pruebo con una consulta puntual (pisos vegetacionales en Santiago) y verifico el catálogo UdeC.
+
+Entregables escritos y validados con python: el JSON y el CSV cargan sin error y el informe tiene las 12 secciones del briefing.
+
+## Archivos
+- `reports/Z09-datos-apis.md`: el informe, con la lista de lo descargable de inmediato en la sección 4.1.
+- `data/env_source_registry.json` y `data/env_source_registry.csv`: 63 fuentes con `tested`, `test_date`, `test_result` y `ya_en_repo`.
+- `scratch/Z09/`: respuestas crudas, `_log.txt` con cada consulta, `build_registry.py`, y descargas listas para reutilizar (IFC, factores HuellaChile en JSON, CSV de precios).
+
+Hice unas 150 peticiones. Resultado de las 63 fuentes:
+- **Pruebas:** 39 probadas de punta a punta, 19 parciales y 5 sin probar.
+- **Clasificación:** A=25, B=11, C=11, D=6, E=10.
+- **Descargables hoy sin registro:** 24.
+
+## Hallazgos clave
+1. **EPD chilenas abiertas, sin clave:** `data.environdec.com/resource/processes?location=CL` devuelve 14 EPD (AZA, CINTAC, CAP, Volcán, Henkel). La barra de acero de AZA declara **287 kgCO2e/t** (A1-A3), contra los 690 del repo (acero crudo global). Esto lo corrige en -58 %, aunque las bases no son idénticas.
+2. **ARClim (MMA) tiene API abierta sin clave** con 69 indicadores por comuna. En Santiago, los días >30 °C pasan de **63 a 123 al año** a 2035-2065 (SSP5-8.5); en Providencia de 35 a 101.
+3. **Factor eléctrico SEN en un CSV de 12 KB:** 0,2559 (2023), 0,2131 (2024) y 0,2468 (2025) tCO2/MWh. El repo usa 0,2017 para 2024, que queda 5,7 % más bajo. HuellaChile publica los mismos valores.
+4. **Precios:** hay un CSV abierto (CC BY 4.0) de 20 materiales en las 16 regiones, de Market Radar Chile. Por ejemplo, saco de cemento 25 kg en la RM a 4.735 CLP. Es retail privado, no auditado. ONDAC es de pago y no tiene API; el informe del IPMIC de la CChC solo sale en PDF (junio 2026: +4,7 % anual).
+5. **Las licitaciones no dan precio unitario:** la API OCDS responde sin ticket (10.049 procesos en octubre 2026), pero el ítem probado viene como "1 Global". Confirma la advertencia del repo.
+6. **Biodiversidad:** el espejo de la SMA entrega el piso vegetacional por punto (centro de Santiago = P32, bosque espinoso de Acacia caven y Prosopis chilensis). Se complementa con GBIF (876.742 registros de plantas en Chile, estado IUCN) y con el Catálogo de Plantas de la UdeC (5.471 especies, 4.655 nativas).
+7. **Agua:** tarifa Aguas Andinas G1 = **1.438,92 $/m³** (agua potable más alcantarillado, no punta). El consumo es 16,83 m³/cliente/mes y 152 L/hab/día, cifras que tomé de una minuta de la BCN.
+8. **Dato del repo confirmado:** PVGIS reproduce exactamente N_30 = 1.787,17 kWh/kWp.
+9. **IFC de prueba:** `AC20-FZK-Haus.ifc` trae 372 volúmenes; `Duplex_A` solo trae áreas (0 volúmenes).
+
+## No verificado o con restricciones
+- **Sin registro, por regla:**
+  - DMC con token, API Energías Renovables, CEN, ECO Portal, EC3, IUCN, BCCh y Mercado Público con ticket quedaron documentados, no probados.
+  - CicloData, la base chilena de ciclo de vida, pide registro y sus términos están vacíos.
+- **Fuera de alcance:**
+  - ICE de Bath prohíbe integrarlo en software sin licencia.
+  - Carbon Minds cuesta 1.700-3.000 EUR/año y es solo de químicos.
+  - Retail (Easy/Sodimac) no se probó para no violar sus términos.
+- **No leído directamente:**
+  - El PDF de 29,6 MB del Informe SISS: sus cifras vienen de la BCN.
+  - Los archivos grandes de CR2MET y de OCDS: solo metadatos.
+- **Pendiente:**
+  - No ubiqué el endpoint REST del arbolado de Las Condes.
+  - No encontré un Excel con URL estable para el IPMIC del INE.
+
+## Fallas de herramientas y red
+- **Servicios caídos:** SIMBIO respondió 503, `especies.mma.gob.cl` y `datos.energiaabierta.cl` no resuelven DNS, `ecobase.cl` dio 403, `datastore_search` de datos.gob.cl dio 502 y `epdlatinamerica.com` no respondió en 40 s.
+- **Límites de API:** la API de GitHub dio 403 por rate limit. Los IFC de buildingSMART usan Git LFS y hay que bajarlos desde `media.githubusercontent.com`.
+- **ARClim:** el indicador `degdays_below_17_heating` devuelve 500; `daily_series` pesa 14 MB por punto.
+- **Herramientas del briefing:** no usé Croma, solo `curl`, `uv run` y `web_search`.

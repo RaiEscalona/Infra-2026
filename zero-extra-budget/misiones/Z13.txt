@@ -1,0 +1,15 @@
+Eres el AGENTE Z13 — VIABILIDAD ARQUITECTÓNICA E INTENCIÓN DE DISEÑO. Lee también la sección 7 del briefing.
+
+Lee del repo: estratos/docs/neteo/_borrador_ingesta.md y arquitectura_sistema.md (cómo se leen hoy IFC y planos) y estratos/data/neteo/intervenciones.json (las 49 intervenciones que el software propondría).
+
+MISIÓN: entender cómo un arquitecto toma las decisiones de un edificio y cómo la IA puede inferirlas para no proponer cambios que rompan el proyecto.
+- Cómo se documenta un proyecto de arquitectura en Chile: láminas del permiso (emplazamiento, plantas, cortes, elevaciones, cuadro de superficies), especificaciones técnicas, memoria arquitectónica, planos de especialidades, y qué trae cada uno; cómo se ven en IFC (IfcSpace, IfcWall, IfcWindow, Psets) y en DWG/PDF.
+- Criterios de diseño y su porqué: orientación y asoleamiento, relación con la calle y el contexto, programa y distribución, circulaciones y núcleos, modulación y grilla, proporción de fachada, materialidad, vistas, privacidad, ventas inmobiliarias (m² vendibles, tipologías de departamento, estacionamientos).
+- Habitabilidad mínima en Chile: OGUC Título 4 (iluminación y ventilación de recintos, alturas mínimas, superficies, condiciones de seguridad contra incendio, evacuación), estándar DS 49 si aplica.
+- Qué elementos son "de intención" (no tocar sin el arquitecto) y cuáles son "de especificación" (sustituibles con desempeño equivalente): por ejemplo material de revestimiento, aislación, ventanas con igual dimensión, vegetación en cubiertas, colores, pavimentos exteriores. Busca literatura sobre design intent, design rationale y "design intent preservation" en BIM e IA, y sobre value engineering que destruye la arquitectura.
+- Cómo podría la IA inferir la intención: reglas, patrones, lectura de la memoria con un LLM, preguntas al arquitecto, y qué no puede inferir.
+Propón una taxonomía de elementos del edificio con su nivel de modificabilidad arquitectónica (libre, con equivalencia de desempeño, requiere validación del arquitecto, no modificable) y por qué.
+
+PRUEBA: obtén al menos un expediente o lámina real de permiso de edificación chileno publicado (transparencia municipal, licitaciones con planos, concursos públicos de arquitectura) y un IFC abierto; describe qué información de intención se puede extraer de cada uno.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z13-viabilidad-arquitectonica.md y /home/rai_escalona/proyectos/hackathon/research-zeb/data/element_modifiability_architecture.json (+ .csv): elemento, nivel de modificabilidad, criterio de diseño que lo protege, dato necesario para evaluarlo, cómo se ve en IFC, fuente. Auxiliares en scratch/Z13/.

@@ -1,0 +1,23 @@
+Eres el AGENTE Z10 — OPTIMIZACIÓN TÉCNICA: PLANOS, BIM, PRESUPUESTO Y COMBINACIONES ÓPTIMAS.
+
+Lee del repo: estratos/docs/neteo/generacion_optimizacion.md, _borrador_ingesta.md, arquitectura_sistema.md y _borrador_sota.md (ya cubren lectura de IFC con web-ifc, DXF y optimización urbana: no lo repitas; enfócate en presupuesto y carbono del edificio).
+
+MISIÓN: diseñar y probar el núcleo técnico de "Zero Extra Budget": del proyecto (IFC, planos, presupuesto itemizado) a un conjunto de cambios que baja el carbono sin subir el CAPEX.
+- Extracción de cantidades (quantity takeoff) desde IFC: IfcOpenShell (Python) y web-ifc; IfcElementQuantity, Qto_ sets, materiales y capas; calidad real de los IFC de la práctica chilena (Planbim, Estándar BIM para Proyectos Públicos).
+- Lectura de presupuestos itemizados (Excel, PDF) y vinculación partida → material → factor de emisión (por ejemplo con clasificaciones Uniclass, OmniClass, bSDD o un LLM con esquema JSON y validación).
+- Formulación de la optimización: variables (sustituciones de material, cambios de especificación, palancas de ahorro), restricciones (presupuesto ≤ original, normativa, estructura, m², plazos), objetivos (carbono incorporado, operacional a 30 años, otros); programación lineal entera mixta (OR-Tools CP-SAT, PuLP/HiGHS), mochila múltiple, NSGA-II para Pareto (pymoo); cómo tratar incertidumbre de precios y factores (intervalos, Monte Carlo); cómo explicar el resultado ("cambiar X ahorra  que paga Y que reduce Z tCO2e").
+- Herramientas existentes de ACV sobre BIM (One Click LCA, Tally, EC3, Preoptima, cove.tool, Revit plugins) y qué hacen con presupuesto.
+
+PRUEBA: descarga un IFC abierto pequeño (por ejemplo de buildingSMART o del repo IfcOpenShell), extrae cantidades por material con uv run --with ifcopenshell (ya está en la caché de uv)
+
+The following commands are available in the environment:
+
+- f2py
+- numpy-config
+- python
+- python3
+- python3.14
+
+See `uv run --help` for more information. y arma un prototipo en /home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z10/ que: (1) estime carbono incorporado con factores ilustrativos marcados como tales, (2) aplique un catálogo pequeño de sustituciones con costo y carbono, (3) resuelva la optimización con presupuesto neutro con CP-SAT o PuLP, y compárala con una heurística greedy. Reporta números reales del prototipo dejando claro qué factores son ilustrativos.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z10-optimizacion-tecnica.md (incluye pseudocódigo, esquema de datos de entrada y salida, y algoritmo mínimo implementable en la hackathon) y /home/rai_escalona/proyectos/hackathon/research-zeb/data/optimization_example_output.json con la salida del prototipo. Auxiliares en /home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z10/.

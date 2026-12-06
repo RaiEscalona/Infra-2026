@@ -1,0 +1,13 @@
+Eres el AGENTE Z14 — VIABILIDAD ESTRUCTURAL DE LAS MODIFICACIONES. Lee también la sección 7 del briefing.
+
+MISIÓN: determinar qué cambios propuestos por el software (sustitución de materiales, fachadas y techos verdes, aislación, aberturas, paneles solares, reducción de hormigón, eliminación de subterráneos, cambio de muros) son estructuralmente viables en edificios chilenos y cuáles requieren recálculo.
+- Normativa estructural chilena: NCh 433 (diseño sísmico de edificios) y DS 61, NCh 430 y DS 60 (hormigón armado), NCh 1537 (cargas permanentes y sobrecargas de uso), NCh 432 (viento), NCh 3171 (combinaciones), NCh 1198 (madera), NCh 2123 (albañilería armada), NCh 427 (acero), mecánica de suelos y fundaciones; revisión independiente de cálculo estructural (Ley 19.748 y OGUC 5.1.25) y cuándo es obligatoria.
+- La tipología chilena dominante: edificios de muros de hormigón armado con alta densidad de muros (lecciones del terremoto de 2010), losas, vigas, albañilerías; qué muros son portantes y sísmicos y por qué casi no se pueden perforar ni eliminar.
+- Cargas de los cambios ambientales: peso saturado de techos verdes extensivos, semiintensivos e intensivos (kg/m²), fachadas verdes con jardineras, paneles fotovoltaicos, estanques de agua lluvia, árboles en podios; comparar con sobrecargas de uso y cargas de techo de la NCh 1537.
+- Sustituciones de material con efecto estructural: hormigón de menor resistencia o con adiciones (resistencia temprana, plazos de descimbre), áridos reciclados (límites), madera vs hormigón (masa sísmica menor), acero.
+- Reglas computables: qué elementos se pueden identificar como portantes en un IFC (Pset_WallCommon.LoadBearing, IfcStructuralAnalysisModel, nombres de capas) y su confiabilidad real; qué chequeos simples puede hacer la IA (carga añadida vs margen típico, perforaciones en muros, densidad de muros) y cuáles exigen al ingeniero.
+- Casos chilenos de modificaciones o refuerzos y su costo.
+
+PRUEBA: con un IFC abierto (descarga uno pequeño; puedes usar uv run --with ifcopenshell) identifica qué elementos declaran LoadBearing y qué tan completo es ese dato.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z14-viabilidad-estructural.md y /home/rai_escalona/proyectos/hackathon/research-zeb/data/structural_constraints.json (+ .csv): intervención o elemento, efecto estructural (carga kg/m², cambio de rigidez o masa), norma y artículo, umbral o regla, si es chequeable por software (sí, parcial, no) y con qué dato, cuándo exige ingeniero, fuente. Auxiliares en scratch/Z14/.

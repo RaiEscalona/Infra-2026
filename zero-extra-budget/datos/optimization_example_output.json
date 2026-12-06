@@ -1,0 +1,4629 @@
+{
+ "dataset": "optimization_example_output",
+ "version": "0.1",
+ "generado": "2026-12-05",
+ "agente": "Z10",
+ "descripcion": "Salida del prototipo Zero Extra Budget sobre el IFC 'Duplex_A_20110907' (Revit 2011, buildingSMART community, CC BY 4.0). CANTIDADES: reales, extraídas del IFC con IfcOpenShell. PRECIOS Y FACTORES DE EMISIÓN: ILUSTRATIVOS (tipo 'ilustrativo'/'supuesto'); el presupuesto Excel es SINTÉTICO. Los resultados en CLP y tCO2e prueban el algoritmo, no son cifras de obra.",
+ "advertencia_datos": "TODOS los costos y factores son ILUSTRATIVOS (supuesto del agente) salvo los marcados con 'ancla' (cita verificable, otro país/otra base). No usar para decisiones reales.",
+ "entrada": {
+  "ifc": "Duplex_A_20110907.ifc",
+  "esquema": "IFC2X3",
+  "calidad_ifc": {
+   "esquema_ifc": "IFC2X3",
+   "programa_autor": "Autodesk Revit Architecture 2011 - 1.0",
+   "n_elementos_analizados": 156,
+   "elementos_con_IfcElementQuantity": 0,
+   "pct_con_Qto": 0.0,
+   "fuente_del_volumen": {
+    "pset_propietario(Revit)": 106,
+    "geometria": 48,
+    "ninguna": 2
+   },
+   "elementos_con_material": 99,
+   "pct_con_material": 63.5,
+   "elementos_con_capas": 91,
+   "pct_con_capas": 58.3,
+   "geometria_fallida": 0,
+   "elementos_geometria_vs_declarado_discrepantes_gt5pct": 15,
+   "elementos_sin_volumen": 2,
+   "ratio_volumen_geometria_sobre_revit": {
+    "n": 105,
+    "mediana": 1.0,
+    "min": 1.0,
+    "max": 72.1648
+   },
+   "n_clasificaciones_IfcClassificationReference": 0
+  },
+  "presupuesto": {
+   "filas_partida": 18,
+   "filas_omitidas_titulos_subtotales": 9,
+   "vinculadas": 12,
+   "exactitud_vs_etiqueta_oro": "18/18",
+   "errores": [],
+   "pct_costo_directo_vinculado": 65.0,
+   "costo_directo_clp": 127207355,
+   "reconciliacion_ifc_vs_presupuesto": {
+    "hormigon_estructural": {
+     "presupuesto": 58.14,
+     "ifc": 56.445,
+     "ratio_ppto_sobre_ifc": 1.03
+    },
+    "hormigon_radier": {
+     "presupuesto": 16.47,
+     "ifc": 16.47,
+     "ratio_ppto_sobre_ifc": 1.0
+    },
+    "acero_armadura": {
+     "presupuesto": 6138.64,
+     "ifc": null,
+     "nota": "sin contraparte en el IFC (p. ej. armadura: casi nunca se modela)"
+    },
+    "bloque_hormigon": {
+     "presupuesto": 431.03,
+     "ifc": 410.501,
+     "ratio_ppto_sobre_ifc": 1.05
+    },
+    "acero_estructural": {
+     "presupuesto": 2555.96,
+     "ifc": 2555.96,
+     "ratio_ppto_sobre_ifc": 1.0
+    },
+    "estructura_techo_madera": {
+     "presupuesto": 251.49,
+     "ifc": 251.489,
+     "ratio_ppto_sobre_ifc": 1.0
+    },
+    "ladrillo_revestimiento": {
+     "presupuesto": 267.16,
+     "ifc": 267.162,
+     "ratio_ppto_sobre_ifc": 1.0
+    },
+    "aislacion_rigida": {
+     "presupuesto": 597.01,
+     "ifc": 597.009,
+     "ratio_ppto_sobre_ifc": 1.0
+    },
+    "tabique_metalico": {
+     "presupuesto": 830.86,
+     "ifc": 830.858,
+     "ratio_ppto_sobre_ifc": 1.0
+    },
+    "yeso_carton": {
+     "presupuesto": 946.64,
+     "ifc": 946.644,
+     "ratio_ppto_sobre_ifc": 1.0
+    },
+    "ventana": {
+     "presupuesto": 65.94,
+     "ifc": 65.942,
+     "ratio_ppto_sobre_ifc": 1.0
+    },
+    "puerta": {
+     "presupuesto": 25.69,
+     "ifc": 25.687,
+     "ratio_ppto_sobre_ifc": 1.0
+    }
+   }
+  },
+  "n_partidas_vinculadas": 12
+ },
+ "linea_base": {
+  "costo_directo_clp": 127207355,
+  "costo_modelado_optimizable_clp": 82630756,
+  "pct_costo_en_partidas_vinculadas": 65.0,
+  "co2e_a1a3_kg": 80477.3,
+  "co2e_a1a3_tco2e": 80.48,
+  "por_partida": [
+   {
+    "partida": "hormigon_estructural",
+    "cantidad": 58.14,
+    "unidad": "m3",
+    "costo_clp": 9552402,
+    "co2e_kg": 17442.0,
+    "pct_co2e": 21.7,
+    "factor_kgco2e_por_unidad": 300,
+    "tipo_factor": "ilustrativo"
+   },
+   {
+    "partida": "bloque_hormigon",
+    "cantidad": 431.03,
+    "unidad": "m2",
+    "costo_clp": 9827484,
+    "co2e_kg": 17241.2,
+    "pct_co2e": 21.4,
+    "factor_kgco2e_por_unidad": 40,
+    "tipo_factor": "ilustrativo"
+   },
+   {
+    "partida": "ladrillo_revestimiento",
+    "cantidad": 267.16,
+    "unidad": "m2",
+    "costo_clp": 10964246,
+    "co2e_kg": 11220.7,
+    "pct_co2e": 13.9,
+    "factor_kgco2e_por_unidad": 42,
+    "tipo_factor": "ilustrativo"
+   },
+   {
+    "partida": "acero_armadura",
+    "cantidad": 6138.64,
+    "unidad": "kg",
+    "costo_clp": 8594096,
+    "co2e_kg": 7366.4,
+    "pct_co2e": 9.2,
+    "factor_kgco2e_por_unidad": 1.2,
+    "tipo_factor": "ilustrativo"
+   },
+   {
+    "partida": "ventana",
+    "cantidad": 65.94,
+    "unidad": "m2",
+    "costo_clp": 10039365,
+    "co2e_kg": 5604.9,
+    "pct_co2e": 7.0,
+    "factor_kgco2e_por_unidad": 85,
+    "tipo_factor": "ilustrativo"
+   },
+   {
+    "partida": "tabique_metalico",
+    "cantidad": 830.86,
+    "unidad": "m2",
+    "costo_clp": 4702668,
+    "co2e_kg": 5400.6,
+    "pct_co2e": 6.7,
+    "factor_kgco2e_por_unidad": 6.5,
+    "tipo_factor": "ilustrativo"
+   },
+   {
+    "partida": "hormigon_radier",
+    "cantidad": 16.47,
+    "unidad": "m3",
+    "costo_clp": 2204674,
+    "co2e_kg": 4611.6,
+    "pct_co2e": 5.7,
+    "factor_kgco2e_por_unidad": 280,
+    "tipo_factor": "ilustrativo"
+   },
+   {
+    "partida": "acero_estructural",
+    "cantidad": 2555.96,
+    "unidad": "kg",
+    "costo_clp": 7361165,
+    "co2e_kg": 3961.7,
+    "pct_co2e": 4.9,
+    "factor_kgco2e_por_unidad": 1.55,
+    "tipo_factor": "ilustrativo"
+   },
+   {
+    "partida": "yeso_carton",
+    "cantidad": 946.64,
+    "unidad": "m2",
+    "costo_clp": 6181559,
+    "co2e_kg": 3786.6,
+    "pct_co2e": 4.7,
+    "factor_kgco2e_por_unidad": 4.0,
+    "tipo_factor": "ilustrativo"
+   },
+   {
+    "partida": "aislacion_rigida",
+    "cantidad": 597.01,
+    "unidad": "m2",
+    "costo_clp": 3880565,
+    "co2e_kg": 1791.0,
+    "pct_co2e": 2.2,
+    "factor_kgco2e_por_unidad": 3.0,
+    "tipo_factor": "ilustrativo"
+   },
+   {
+    "partida": "estructura_techo_madera",
+    "cantidad": 251.49,
+    "unidad": "m2",
+    "costo_clp": 7182554,
+    "co2e_kg": 1408.3,
+    "pct_co2e": 1.7,
+    "factor_kgco2e_por_unidad": 5.6,
+    "tipo_factor": "ilustrativo"
+   },
+   {
+    "partida": "puerta",
+    "cantidad": 25.69,
+    "unidad": "m2",
+    "costo_clp": 2139977,
+    "co2e_kg": 642.2,
+    "pct_co2e": 0.8,
+    "factor_kgco2e_por_unidad": 25,
+    "tipo_factor": "ilustrativo"
+   }
+  ],
+  "alcance": "solo partidas vinculadas al catálogo, A1-A3; excluye instalaciones, terminaciones globales, A4-A5, B, C, D"
+ },
+ "parametros_restricciones": {
+  "capex_max_delta_clp": 0,
+  "k_firmas_ingenieria": 3,
+  "dias_max": 5,
+  "incertidumbre": {
+   "sd_precio_ln": 0.08,
+   "sd_prima_ln": 0.04,
+   "sd_factor_base_ln": 0.15,
+   "sd_factor_opcion_ln": 0.1,
+   "escenarios_optimizacion": 200,
+   "escenarios_validacion_fuera_de_muestra": 2000
+  }
+ },
+ "escenarios": {
+  "A_neutro": {
+   "cpsat": {
+    "escenario": "A neutro · CP-SAT óptimo",
+    "d_capex_clp": -583712,
+    "d_capex_pct_costo_directo": -0.459,
+    "co2e_final_kg": 60255.2,
+    "d_co2e_kg": -20222.1,
+    "d_co2e_pct_modelado": -25.13,
+    "n_firmas_ingenieria": 3,
+    "dias_plazo": 4,
+    "cambios": [
+     {
+      "partida": "hormigon_estructural",
+      "descripcion_partida": "Hormigón armado H25 en fundaciones y muros (colocado, sin moldaje ni acero)",
+      "items_presupuesto": [
+       "1.1"
+      ],
+      "opcion": "scm50",
+      "cambio": "H25 con 50 % escoria (GGBS)",
+      "cantidad_base": 58.14,
+      "unidad": "m3",
+      "d_costo_clp": 493027,
+      "d_co2e_kg": -5000.0,
+      "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+      "sev_validacion": 2,
+      "dias_plazo": 4
+     },
+     {
+      "partida": "hormigon_radier",
+      "descripcion_partida": "Radier / losa sobre terreno H20 e=127 mm",
+      "items_presupuesto": [
+       "1.2"
+      ],
+      "opcion": "e100_scm30",
+      "cambio": "Radier e=100 mm + adición 30 %",
+      "cantidad_base": 16.47,
+      "unidad": "m3",
+      "d_costo_clp": -444450,
+      "d_co2e_kg": -1824.8,
+      "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "acero_armadura",
+      "descripcion_partida": "Enfierradura A630-420H (suministro, corte, doblado, colocación)",
+      "items_presupuesto": [
+       "1.3"
+      ],
+      "opcion": "eaf_optim8",
+      "cambio": "EAF con EPD + optimización -8 %",
+      "cantidad_base": 6138.64,
+      "unidad": "kg",
+      "d_costo_clp": -599677,
+      "d_co2e_kg": -3130.7,
+      "validacion_requerida": "ingeniero estructural + proveedor",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "bloque_hormigon",
+      "descripcion_partida": "Albañilería bloque de hormigón 190 mm (muro colocado)",
+      "items_presupuesto": [
+       "1.6"
+      ],
+      "opcion": "bloque_scm",
+      "cambio": "Bloque con cemento adicionado",
+      "cantidad_base": 431.03,
+      "unidad": "m2",
+      "d_costo_clp": 204739,
+      "d_co2e_kg": -3017.2,
+      "validacion_requerida": "proveedor + NCh181",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "aislacion_rigida",
+      "descripcion_partida": "Aislación térmica rígida (EPS) muros y cubierta, a R equivalente",
+      "items_presupuesto": [
+       "2.2"
+      ],
+      "opcion": "celulosa",
+      "cambio": "Celulosa a igual R",
+      "cantidad_base": 597.01,
+      "unidad": "m2",
+      "d_costo_clp": 298505,
+      "d_co2e_kg": -1194.0,
+      "validacion_requerida": "termica OGUC; incendio",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "tabique_metalico",
+      "descripcion_partida": "Estructura de tabique perfil metálico galvanizado (sin planchas)",
+      "items_presupuesto": [
+       "2.3"
+      ],
+      "opcion": "madera_pino",
+      "cambio": "Pie derecho madera pino radiata 2x3",
+      "cantidad_base": 830.86,
+      "unidad": "m2",
+      "d_costo_clp": -427515,
+      "d_co2e_kg": -4403.6,
+      "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "yeso_carton",
+      "descripcion_partida": "Plancha yeso-cartón 15 mm con junta y pasta",
+      "items_presupuesto": [
+       "2.4"
+      ],
+      "opcion": "yc125",
+      "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+      "cantidad_base": 946.64,
+      "unidad": "m2",
+      "d_costo_clp": -454526,
+      "d_co2e_kg": -662.6,
+      "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "ventana",
+      "descripcion_partida": "Ventana marco aluminio + doble vidriado hermético (DVH)",
+      "items_presupuesto": [
+       "2.5"
+      ],
+      "opcion": "al_rpt",
+      "cambio": "Aluminio con RPT y 30 % reciclado + DVH",
+      "cantidad_base": 65.94,
+      "unidad": "m2",
+      "d_costo_clp": 346185,
+      "d_co2e_kg": -989.1,
+      "validacion_requerida": "proveedor",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     }
+    ],
+    "financiamiento": [
+     {
+      "gasta": "hormigon_estructural",
+      "clp": 493027,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 113763
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 153495
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 109428
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 116342
+       }
+      ],
+      "evita_kgco2e": 5000.0
+     },
+     {
+      "gasta": "ventana",
+      "clp": 346185,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 79880
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 107778
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 76836
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 81691
+       }
+      ],
+      "evita_kgco2e": 989.1
+     },
+     {
+      "gasta": "aislacion_rigida",
+      "clp": 298505,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 68878
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 92934
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 66253
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 70439
+       }
+      ],
+      "evita_kgco2e": 1194.0
+     },
+     {
+      "gasta": "bloque_hormigon",
+      "clp": 204739,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 47242
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 63742
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 45442
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 48313
+       }
+      ],
+      "evita_kgco2e": 3017.2
+     }
+    ],
+    "frases": [
+     "H25 con 50 % escoria (GGBS) (hormigon_estructural): cuesta $493.027 CLP y evita 5.00 tCO2e",
+     "Pie derecho madera pino radiata 2x3 (tabique_metalico): ahorra $427.515 CLP y evita 4.40 tCO2e",
+     "EAF con EPD + optimización -8 % (acero_armadura): ahorra $599.677 CLP y evita 3.13 tCO2e",
+     "Bloque con cemento adicionado (bloque_hormigon): cuesta $204.739 CLP y evita 3.02 tCO2e",
+     "Radier e=100 mm + adición 30 % (hormigon_radier): ahorra $444.450 CLP y evita 1.82 tCO2e",
+     "Celulosa a igual R (aislacion_rigida): cuesta $298.505 CLP y evita 1.19 tCO2e",
+     "Aluminio con RPT y 30 % reciclado + DVH (ventana): cuesta $346.185 CLP y evita 0.99 tCO2e",
+     "Yeso-cartón 12.5 mm donde no exige F/acústica (yeso_carton): ahorra $454.526 CLP y evita 0.66 tCO2e"
+    ],
+    "ahorro_bruto_clp": 1926168,
+    "gasto_bruto_clp": 1342456,
+    "mc": {
+     "p_capex_neutro": 0.7325,
+     "d_capex_p10_p50_p90": [
+      -1618203.7952638261,
+      -522532.3527162649,
+      562724.6123909248
+     ],
+     "d_co2e_kg_p10_p50_p90": [
+      -23311.319856726048,
+      -20123.889526925926,
+      -17115.110459143325
+     ],
+     "p_reduce_carbono": 1.0
+    },
+    "solver": {
+     "estado_fase1": "OPTIMAL",
+     "estado_fase2": "OPTIMAL",
+     "tiempo_s": 0.014,
+     "co2_optimo_kg": -20223
+    }
+   },
+   "greedy": {
+    "escenario": "A neutro · greedy",
+    "d_capex_clp": -583712,
+    "d_capex_pct_costo_directo": -0.459,
+    "co2e_final_kg": 60255.2,
+    "d_co2e_kg": -20222.1,
+    "d_co2e_pct_modelado": -25.13,
+    "n_firmas_ingenieria": 3,
+    "dias_plazo": 4,
+    "cambios": [
+     {
+      "partida": "hormigon_estructural",
+      "descripcion_partida": "Hormigón armado H25 en fundaciones y muros (colocado, sin moldaje ni acero)",
+      "items_presupuesto": [
+       "1.1"
+      ],
+      "opcion": "scm50",
+      "cambio": "H25 con 50 % escoria (GGBS)",
+      "cantidad_base": 58.14,
+      "unidad": "m3",
+      "d_costo_clp": 493027,
+      "d_co2e_kg": -5000.0,
+      "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+      "sev_validacion": 2,
+      "dias_plazo": 4
+     },
+     {
+      "partida": "hormigon_radier",
+      "descripcion_partida": "Radier / losa sobre terreno H20 e=127 mm",
+      "items_presupuesto": [
+       "1.2"
+      ],
+      "opcion": "e100_scm30",
+      "cambio": "Radier e=100 mm + adición 30 %",
+      "cantidad_base": 16.47,
+      "unidad": "m3",
+      "d_costo_clp": -444450,
+      "d_co2e_kg": -1824.8,
+      "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "acero_armadura",
+      "descripcion_partida": "Enfierradura A630-420H (suministro, corte, doblado, colocación)",
+      "items_presupuesto": [
+       "1.3"
+      ],
+      "opcion": "eaf_optim8",
+      "cambio": "EAF con EPD + optimización -8 %",
+      "cantidad_base": 6138.64,
+      "unidad": "kg",
+      "d_costo_clp": -599677,
+      "d_co2e_kg": -3130.7,
+      "validacion_requerida": "ingeniero estructural + proveedor",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "bloque_hormigon",
+      "descripcion_partida": "Albañilería bloque de hormigón 190 mm (muro colocado)",
+      "items_presupuesto": [
+       "1.6"
+      ],
+      "opcion": "bloque_scm",
+      "cambio": "Bloque con cemento adicionado",
+      "cantidad_base": 431.03,
+      "unidad": "m2",
+      "d_costo_clp": 204739,
+      "d_co2e_kg": -3017.2,
+      "validacion_requerida": "proveedor + NCh181",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "aislacion_rigida",
+      "descripcion_partida": "Aislación térmica rígida (EPS) muros y cubierta, a R equivalente",
+      "items_presupuesto": [
+       "2.2"
+      ],
+      "opcion": "celulosa",
+      "cambio": "Celulosa a igual R",
+      "cantidad_base": 597.01,
+      "unidad": "m2",
+      "d_costo_clp": 298505,
+      "d_co2e_kg": -1194.0,
+      "validacion_requerida": "termica OGUC; incendio",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "tabique_metalico",
+      "descripcion_partida": "Estructura de tabique perfil metálico galvanizado (sin planchas)",
+      "items_presupuesto": [
+       "2.3"
+      ],
+      "opcion": "madera_pino",
+      "cambio": "Pie derecho madera pino radiata 2x3",
+      "cantidad_base": 830.86,
+      "unidad": "m2",
+      "d_costo_clp": -427515,
+      "d_co2e_kg": -4403.6,
+      "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "yeso_carton",
+      "descripcion_partida": "Plancha yeso-cartón 15 mm con junta y pasta",
+      "items_presupuesto": [
+       "2.4"
+      ],
+      "opcion": "yc125",
+      "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+      "cantidad_base": 946.64,
+      "unidad": "m2",
+      "d_costo_clp": -454526,
+      "d_co2e_kg": -662.6,
+      "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "ventana",
+      "descripcion_partida": "Ventana marco aluminio + doble vidriado hermético (DVH)",
+      "items_presupuesto": [
+       "2.5"
+      ],
+      "opcion": "al_rpt",
+      "cambio": "Aluminio con RPT y 30 % reciclado + DVH",
+      "cantidad_base": 65.94,
+      "unidad": "m2",
+      "d_costo_clp": 346185,
+      "d_co2e_kg": -989.1,
+      "validacion_requerida": "proveedor",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     }
+    ],
+    "financiamiento": [
+     {
+      "gasta": "hormigon_estructural",
+      "clp": 493027,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 113763
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 153495
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 109428
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 116342
+       }
+      ],
+      "evita_kgco2e": 5000.0
+     },
+     {
+      "gasta": "ventana",
+      "clp": 346185,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 79880
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 107778
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 76836
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 81691
+       }
+      ],
+      "evita_kgco2e": 989.1
+     },
+     {
+      "gasta": "aislacion_rigida",
+      "clp": 298505,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 68878
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 92934
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 66253
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 70439
+       }
+      ],
+      "evita_kgco2e": 1194.0
+     },
+     {
+      "gasta": "bloque_hormigon",
+      "clp": 204739,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 47242
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 63742
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 45442
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 48313
+       }
+      ],
+      "evita_kgco2e": 3017.2
+     }
+    ],
+    "frases": [
+     "H25 con 50 % escoria (GGBS) (hormigon_estructural): cuesta $493.027 CLP y evita 5.00 tCO2e",
+     "Pie derecho madera pino radiata 2x3 (tabique_metalico): ahorra $427.515 CLP y evita 4.40 tCO2e",
+     "EAF con EPD + optimización -8 % (acero_armadura): ahorra $599.677 CLP y evita 3.13 tCO2e",
+     "Bloque con cemento adicionado (bloque_hormigon): cuesta $204.739 CLP y evita 3.02 tCO2e",
+     "Radier e=100 mm + adición 30 % (hormigon_radier): ahorra $444.450 CLP y evita 1.82 tCO2e",
+     "Celulosa a igual R (aislacion_rigida): cuesta $298.505 CLP y evita 1.19 tCO2e",
+     "Aluminio con RPT y 30 % reciclado + DVH (ventana): cuesta $346.185 CLP y evita 0.99 tCO2e",
+     "Yeso-cartón 12.5 mm donde no exige F/acústica (yeso_carton): ahorra $454.526 CLP y evita 0.66 tCO2e"
+    ],
+    "ahorro_bruto_clp": 1926168,
+    "gasto_bruto_clp": 1342456,
+    "mc": {
+     "p_capex_neutro": 0.7325,
+     "d_capex_p10_p50_p90": [
+      -1618203.7952638261,
+      -522532.3527162649,
+      562724.6123909248
+     ],
+     "d_co2e_kg_p10_p50_p90": [
+      -23311.319856726048,
+      -20123.889526925926,
+      -17115.110459143325
+     ],
+     "p_reduce_carbono": 1.0
+    },
+    "tiempo_s": 0.0001
+   }
+  },
+  "B_con_cambios_visibles": {
+   "cpsat": {
+    "escenario": "B con cambios visibles · CP-SAT óptimo",
+    "d_capex_clp": -7201024,
+    "d_capex_pct_costo_directo": -5.661,
+    "co2e_final_kg": 49668.0,
+    "d_co2e_kg": -30809.3,
+    "d_co2e_pct_modelado": -38.28,
+    "n_firmas_ingenieria": 3,
+    "dias_plazo": 4,
+    "cambios": [
+     {
+      "partida": "hormigon_estructural",
+      "descripcion_partida": "Hormigón armado H25 en fundaciones y muros (colocado, sin moldaje ni acero)",
+      "items_presupuesto": [
+       "1.1"
+      ],
+      "opcion": "scm50",
+      "cambio": "H25 con 50 % escoria (GGBS)",
+      "cantidad_base": 58.14,
+      "unidad": "m3",
+      "d_costo_clp": 493027,
+      "d_co2e_kg": -5000.0,
+      "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+      "sev_validacion": 2,
+      "dias_plazo": 4
+     },
+     {
+      "partida": "hormigon_radier",
+      "descripcion_partida": "Radier / losa sobre terreno H20 e=127 mm",
+      "items_presupuesto": [
+       "1.2"
+      ],
+      "opcion": "e100_scm30",
+      "cambio": "Radier e=100 mm + adición 30 %",
+      "cantidad_base": 16.47,
+      "unidad": "m3",
+      "d_costo_clp": -444450,
+      "d_co2e_kg": -1824.8,
+      "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "acero_armadura",
+      "descripcion_partida": "Enfierradura A630-420H (suministro, corte, doblado, colocación)",
+      "items_presupuesto": [
+       "1.3"
+      ],
+      "opcion": "eaf_epd",
+      "cambio": "A630-420H de acería EAF con EPD verificada",
+      "cantidad_base": 6138.64,
+      "unidad": "kg",
+      "d_costo_clp": 95490,
+      "d_co2e_kg": -2762.4,
+      "validacion_requerida": "proveedor con EPD (p. ej. EPD S-P-06700 de barras de refuerzo, Hub EPD Latin America)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "bloque_hormigon",
+      "descripcion_partida": "Albañilería bloque de hormigón 190 mm (muro colocado)",
+      "items_presupuesto": [
+       "1.6"
+      ],
+      "opcion": "bloque_scm",
+      "cambio": "Bloque con cemento adicionado",
+      "cantidad_base": 431.03,
+      "unidad": "m2",
+      "d_costo_clp": 204739,
+      "d_co2e_kg": -3017.2,
+      "validacion_requerida": "proveedor + NCh181",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "acero_estructural",
+      "descripcion_partida": "Acero estructural (vigas W) suministro y montaje",
+      "items_presupuesto": [
+       "1.7"
+      ],
+      "opcion": "eaf_epd",
+      "cambio": "Perfiles de acería EAF con EPD",
+      "cantidad_base": 2555.96,
+      "unidad": "kg",
+      "d_costo_clp": 131449,
+      "d_co2e_kg": -1150.2,
+      "validacion_requerida": "ingeniero estructural + proveedor",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "ladrillo_revestimiento",
+      "descripcion_partida": "Revestimiento ladrillo a la vista 92 mm",
+      "items_presupuesto": [
+       "2.1"
+      ],
+      "opcion": "enlucido",
+      "cambio": "Enlucido + pintura",
+      "cantidad_base": 267.16,
+      "unidad": "m2",
+      "d_costo_clp": -6059189,
+      "d_co2e_kg": -8816.3,
+      "validacion_requerida": "arquitecto: cambia fachada; humedad",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "aislacion_rigida",
+      "descripcion_partida": "Aislación térmica rígida (EPS) muros y cubierta, a R equivalente",
+      "items_presupuesto": [
+       "2.2"
+      ],
+      "opcion": "celulosa",
+      "cambio": "Celulosa a igual R",
+      "cantidad_base": 597.01,
+      "unidad": "m2",
+      "d_costo_clp": 298505,
+      "d_co2e_kg": -1194.0,
+      "validacion_requerida": "termica OGUC; incendio",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "tabique_metalico",
+      "descripcion_partida": "Estructura de tabique perfil metálico galvanizado (sin planchas)",
+      "items_presupuesto": [
+       "2.3"
+      ],
+      "opcion": "madera_pino",
+      "cambio": "Pie derecho madera pino radiata 2x3",
+      "cantidad_base": 830.86,
+      "unidad": "m2",
+      "d_costo_clp": -427515,
+      "d_co2e_kg": -4403.6,
+      "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "yeso_carton",
+      "descripcion_partida": "Plancha yeso-cartón 15 mm con junta y pasta",
+      "items_presupuesto": [
+       "2.4"
+      ],
+      "opcion": "yc125",
+      "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+      "cantidad_base": 946.64,
+      "unidad": "m2",
+      "d_costo_clp": -454526,
+      "d_co2e_kg": -662.6,
+      "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "ventana",
+      "descripcion_partida": "Ventana marco aluminio + doble vidriado hermético (DVH)",
+      "items_presupuesto": [
+       "2.5"
+      ],
+      "opcion": "pvc",
+      "cambio": "Marco PVC + DVH (U igual o mejor)",
+      "cantidad_base": 65.94,
+      "unidad": "m2",
+      "d_costo_clp": -1038555,
+      "d_co2e_kg": -1978.2,
+      "validacion_requerida": "termica OGUC; ITO",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     }
+    ],
+    "financiamiento": [
+     {
+      "gasta": "hormigon_estructural",
+      "clp": 493027,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 26011
+       },
+       {
+        "partida": "ladrillo_revestimiento",
+        "aporta_clp": 354613
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 25020
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 26601
+       },
+       {
+        "partida": "ventana",
+        "aporta_clp": 60781
+       }
+      ],
+      "evita_kgco2e": 5000.0
+     },
+     {
+      "gasta": "aislacion_rigida",
+      "clp": 298505,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 15749
+       },
+       {
+        "partida": "ladrillo_revestimiento",
+        "aporta_clp": 214702
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 15149
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 16106
+       },
+       {
+        "partida": "ventana",
+        "aporta_clp": 36800
+       }
+      ],
+      "evita_kgco2e": 1194.0
+     },
+     {
+      "gasta": "bloque_hormigon",
+      "clp": 204739,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 10802
+       },
+       {
+        "partida": "ladrillo_revestimiento",
+        "aporta_clp": 147260
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 10390
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 11047
+       },
+       {
+        "partida": "ventana",
+        "aporta_clp": 25241
+       }
+      ],
+      "evita_kgco2e": 3017.2
+     },
+     {
+      "gasta": "acero_estructural",
+      "clp": 131449,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 6935
+       },
+       {
+        "partida": "ladrillo_revestimiento",
+        "aporta_clp": 94546
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 6671
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 7092
+       },
+       {
+        "partida": "ventana",
+        "aporta_clp": 16205
+       }
+      ],
+      "evita_kgco2e": 1150.2
+     },
+     {
+      "gasta": "acero_armadura",
+      "clp": 95490,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 5038
+       },
+       {
+        "partida": "ladrillo_revestimiento",
+        "aporta_clp": 68682
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 4846
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 5152
+       },
+       {
+        "partida": "ventana",
+        "aporta_clp": 11772
+       }
+      ],
+      "evita_kgco2e": 2762.4
+     }
+    ],
+    "frases": [
+     "Enlucido + pintura (ladrillo_revestimiento): ahorra $6.059.189 CLP y evita 8.82 tCO2e",
+     "H25 con 50 % escoria (GGBS) (hormigon_estructural): cuesta $493.027 CLP y evita 5.00 tCO2e",
+     "Pie derecho madera pino radiata 2x3 (tabique_metalico): ahorra $427.515 CLP y evita 4.40 tCO2e",
+     "Bloque con cemento adicionado (bloque_hormigon): cuesta $204.739 CLP y evita 3.02 tCO2e",
+     "A630-420H de acería EAF con EPD verificada (acero_armadura): cuesta $95.490 CLP y evita 2.76 tCO2e",
+     "Marco PVC + DVH (U igual o mejor) (ventana): ahorra $1.038.555 CLP y evita 1.98 tCO2e",
+     "Radier e=100 mm + adición 30 % (hormigon_radier): ahorra $444.450 CLP y evita 1.82 tCO2e",
+     "Celulosa a igual R (aislacion_rigida): cuesta $298.505 CLP y evita 1.19 tCO2e",
+     "Perfiles de acería EAF con EPD (acero_estructural): cuesta $131.449 CLP y evita 1.15 tCO2e",
+     "Yeso-cartón 12.5 mm donde no exige F/acústica (yeso_carton): ahorra $454.526 CLP y evita 0.66 tCO2e"
+    ],
+    "ahorro_bruto_clp": 8424235,
+    "gasto_bruto_clp": 1223210,
+    "mc": {
+     "p_capex_neutro": 1.0,
+     "d_capex_p10_p50_p90": [
+      -8497341.9882628,
+      -7115427.484466474,
+      -5832175.398388541
+     ],
+     "d_co2e_kg_p10_p50_p90": [
+      -34564.617747963865,
+      -30903.560259171245,
+      -27310.279639816476
+     ],
+     "p_reduce_carbono": 1.0
+    },
+    "solver": {
+     "estado_fase1": "OPTIMAL",
+     "estado_fase2": "OPTIMAL",
+     "tiempo_s": 0.007,
+     "co2_optimo_kg": -30809
+    }
+   },
+   "greedy": {
+    "escenario": "B con cambios visibles · greedy",
+    "d_capex_clp": -8027640,
+    "d_capex_pct_costo_directo": -6.311,
+    "co2e_final_kg": 50449.8,
+    "d_co2e_kg": -30027.5,
+    "d_co2e_pct_modelado": -37.31,
+    "n_firmas_ingenieria": 3,
+    "dias_plazo": 4,
+    "cambios": [
+     {
+      "partida": "hormigon_estructural",
+      "descripcion_partida": "Hormigón armado H25 en fundaciones y muros (colocado, sin moldaje ni acero)",
+      "items_presupuesto": [
+       "1.1"
+      ],
+      "opcion": "scm50",
+      "cambio": "H25 con 50 % escoria (GGBS)",
+      "cantidad_base": 58.14,
+      "unidad": "m3",
+      "d_costo_clp": 493027,
+      "d_co2e_kg": -5000.0,
+      "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+      "sev_validacion": 2,
+      "dias_plazo": 4
+     },
+     {
+      "partida": "hormigon_radier",
+      "descripcion_partida": "Radier / losa sobre terreno H20 e=127 mm",
+      "items_presupuesto": [
+       "1.2"
+      ],
+      "opcion": "e100_scm30",
+      "cambio": "Radier e=100 mm + adición 30 %",
+      "cantidad_base": 16.47,
+      "unidad": "m3",
+      "d_costo_clp": -444450,
+      "d_co2e_kg": -1824.8,
+      "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "acero_armadura",
+      "descripcion_partida": "Enfierradura A630-420H (suministro, corte, doblado, colocación)",
+      "items_presupuesto": [
+       "1.3"
+      ],
+      "opcion": "eaf_optim8",
+      "cambio": "EAF con EPD + optimización -8 %",
+      "cantidad_base": 6138.64,
+      "unidad": "kg",
+      "d_costo_clp": -599677,
+      "d_co2e_kg": -3130.7,
+      "validacion_requerida": "ingeniero estructural + proveedor",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "bloque_hormigon",
+      "descripcion_partida": "Albañilería bloque de hormigón 190 mm (muro colocado)",
+      "items_presupuesto": [
+       "1.6"
+      ],
+      "opcion": "bloque_scm",
+      "cambio": "Bloque con cemento adicionado",
+      "cantidad_base": 431.03,
+      "unidad": "m2",
+      "d_costo_clp": 204739,
+      "d_co2e_kg": -3017.2,
+      "validacion_requerida": "proveedor + NCh181",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "ladrillo_revestimiento",
+      "descripcion_partida": "Revestimiento ladrillo a la vista 92 mm",
+      "items_presupuesto": [
+       "2.1"
+      ],
+      "opcion": "enlucido",
+      "cambio": "Enlucido + pintura",
+      "cantidad_base": 267.16,
+      "unidad": "m2",
+      "d_costo_clp": -6059189,
+      "d_co2e_kg": -8816.3,
+      "validacion_requerida": "arquitecto: cambia fachada; humedad",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "aislacion_rigida",
+      "descripcion_partida": "Aislación térmica rígida (EPS) muros y cubierta, a R equivalente",
+      "items_presupuesto": [
+       "2.2"
+      ],
+      "opcion": "celulosa",
+      "cambio": "Celulosa a igual R",
+      "cantidad_base": 597.01,
+      "unidad": "m2",
+      "d_costo_clp": 298505,
+      "d_co2e_kg": -1194.0,
+      "validacion_requerida": "termica OGUC; incendio",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "tabique_metalico",
+      "descripcion_partida": "Estructura de tabique perfil metálico galvanizado (sin planchas)",
+      "items_presupuesto": [
+       "2.3"
+      ],
+      "opcion": "madera_pino",
+      "cambio": "Pie derecho madera pino radiata 2x3",
+      "cantidad_base": 830.86,
+      "unidad": "m2",
+      "d_costo_clp": -427515,
+      "d_co2e_kg": -4403.6,
+      "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "yeso_carton",
+      "descripcion_partida": "Plancha yeso-cartón 15 mm con junta y pasta",
+      "items_presupuesto": [
+       "2.4"
+      ],
+      "opcion": "yc125",
+      "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+      "cantidad_base": 946.64,
+      "unidad": "m2",
+      "d_costo_clp": -454526,
+      "d_co2e_kg": -662.6,
+      "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "ventana",
+      "descripcion_partida": "Ventana marco aluminio + doble vidriado hermético (DVH)",
+      "items_presupuesto": [
+       "2.5"
+      ],
+      "opcion": "pvc",
+      "cambio": "Marco PVC + DVH (U igual o mejor)",
+      "cantidad_base": 65.94,
+      "unidad": "m2",
+      "d_costo_clp": -1038555,
+      "d_co2e_kg": -1978.2,
+      "validacion_requerida": "termica OGUC; ITO",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     }
+    ],
+    "financiamiento": [
+     {
+      "gasta": "hormigon_estructural",
+      "clp": 493027,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 24283
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 32764
+       },
+       {
+        "partida": "ladrillo_revestimiento",
+        "aporta_clp": 331048
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 23358
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 24833
+       },
+       {
+        "partida": "ventana",
+        "aporta_clp": 56742
+       }
+      ],
+      "evita_kgco2e": 5000.0
+     },
+     {
+      "gasta": "aislacion_rigida",
+      "clp": 298505,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 14702
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 19837
+       },
+       {
+        "partida": "ladrillo_revestimiento",
+        "aporta_clp": 200434
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 14142
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 15035
+       },
+       {
+        "partida": "ventana",
+        "aporta_clp": 34355
+       }
+      ],
+      "evita_kgco2e": 1194.0
+     },
+     {
+      "gasta": "bloque_hormigon",
+      "clp": 204739,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 10084
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 13606
+       },
+       {
+        "partida": "ladrillo_revestimiento",
+        "aporta_clp": 137474
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 9700
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 10313
+       },
+       {
+        "partida": "ventana",
+        "aporta_clp": 23563
+       }
+      ],
+      "evita_kgco2e": 3017.2
+     }
+    ],
+    "frases": [
+     "Enlucido + pintura (ladrillo_revestimiento): ahorra $6.059.189 CLP y evita 8.82 tCO2e",
+     "H25 con 50 % escoria (GGBS) (hormigon_estructural): cuesta $493.027 CLP y evita 5.00 tCO2e",
+     "Pie derecho madera pino radiata 2x3 (tabique_metalico): ahorra $427.515 CLP y evita 4.40 tCO2e",
+     "EAF con EPD + optimización -8 % (acero_armadura): ahorra $599.677 CLP y evita 3.13 tCO2e",
+     "Bloque con cemento adicionado (bloque_hormigon): cuesta $204.739 CLP y evita 3.02 tCO2e",
+     "Marco PVC + DVH (U igual o mejor) (ventana): ahorra $1.038.555 CLP y evita 1.98 tCO2e",
+     "Radier e=100 mm + adición 30 % (hormigon_radier): ahorra $444.450 CLP y evita 1.82 tCO2e",
+     "Celulosa a igual R (aislacion_rigida): cuesta $298.505 CLP y evita 1.19 tCO2e",
+     "Yeso-cartón 12.5 mm donde no exige F/acústica (yeso_carton): ahorra $454.526 CLP y evita 0.66 tCO2e"
+    ],
+    "ahorro_bruto_clp": 9023912,
+    "gasto_bruto_clp": 996271,
+    "mc": {
+     "p_capex_neutro": 1.0,
+     "d_capex_p10_p50_p90": [
+      -9245590.02654419,
+      -7959778.256029339,
+      -6702517.626416931
+     ],
+     "d_co2e_kg_p10_p50_p90": [
+      -33619.86899460707,
+      -30127.089848125186,
+      -26606.539356549718
+     ],
+     "p_reduce_carbono": 1.0
+    },
+    "tiempo_s": 0.0001
+   }
+  },
+  "C_robusto_90": {
+   "cpsat_robusto": {
+    "escenario": "C robusto · CP-SAT robusto (90 %)",
+    "d_capex_clp": -1180722,
+    "d_capex_pct_costo_directo": -0.928,
+    "co2e_final_kg": 61091.0,
+    "d_co2e_kg": -19386.3,
+    "d_co2e_pct_modelado": -24.09,
+    "n_firmas_ingenieria": 3,
+    "dias_plazo": 4,
+    "cambios": [
+     {
+      "partida": "hormigon_estructural",
+      "descripcion_partida": "Hormigón armado H25 en fundaciones y muros (colocado, sin moldaje ni acero)",
+      "items_presupuesto": [
+       "1.1"
+      ],
+      "opcion": "scm50",
+      "cambio": "H25 con 50 % escoria (GGBS)",
+      "cantidad_base": 58.14,
+      "unidad": "m3",
+      "d_costo_clp": 493027,
+      "d_co2e_kg": -5000.0,
+      "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+      "sev_validacion": 2,
+      "dias_plazo": 4
+     },
+     {
+      "partida": "hormigon_radier",
+      "descripcion_partida": "Radier / losa sobre terreno H20 e=127 mm",
+      "items_presupuesto": [
+       "1.2"
+      ],
+      "opcion": "e100_scm30",
+      "cambio": "Radier e=100 mm + adición 30 %",
+      "cantidad_base": 16.47,
+      "unidad": "m3",
+      "d_costo_clp": -444450,
+      "d_co2e_kg": -1824.8,
+      "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "acero_armadura",
+      "descripcion_partida": "Enfierradura A630-420H (suministro, corte, doblado, colocación)",
+      "items_presupuesto": [
+       "1.3"
+      ],
+      "opcion": "eaf_optim8",
+      "cambio": "EAF con EPD + optimización -8 %",
+      "cantidad_base": 6138.64,
+      "unidad": "kg",
+      "d_costo_clp": -599677,
+      "d_co2e_kg": -3130.7,
+      "validacion_requerida": "ingeniero estructural + proveedor",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "bloque_hormigon",
+      "descripcion_partida": "Albañilería bloque de hormigón 190 mm (muro colocado)",
+      "items_presupuesto": [
+       "1.6"
+      ],
+      "opcion": "bloque_scm",
+      "cambio": "Bloque con cemento adicionado",
+      "cantidad_base": 431.03,
+      "unidad": "m2",
+      "d_costo_clp": 204739,
+      "d_co2e_kg": -3017.2,
+      "validacion_requerida": "proveedor + NCh181",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "aislacion_rigida",
+      "descripcion_partida": "Aislación térmica rígida (EPS) muros y cubierta, a R equivalente",
+      "items_presupuesto": [
+       "2.2"
+      ],
+      "opcion": "lana_vidrio",
+      "cambio": "Lana de vidrio a igual R",
+      "cantidad_base": 597.01,
+      "unidad": "m2",
+      "d_costo_clp": -298505,
+      "d_co2e_kg": -358.2,
+      "validacion_requerida": "termica OGUC art. 4.1.10 (mismo R)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "tabique_metalico",
+      "descripcion_partida": "Estructura de tabique perfil metálico galvanizado (sin planchas)",
+      "items_presupuesto": [
+       "2.3"
+      ],
+      "opcion": "madera_pino",
+      "cambio": "Pie derecho madera pino radiata 2x3",
+      "cantidad_base": 830.86,
+      "unidad": "m2",
+      "d_costo_clp": -427515,
+      "d_co2e_kg": -4403.6,
+      "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "yeso_carton",
+      "descripcion_partida": "Plancha yeso-cartón 15 mm con junta y pasta",
+      "items_presupuesto": [
+       "2.4"
+      ],
+      "opcion": "yc125",
+      "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+      "cantidad_base": 946.64,
+      "unidad": "m2",
+      "d_costo_clp": -454526,
+      "d_co2e_kg": -662.6,
+      "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "ventana",
+      "descripcion_partida": "Ventana marco aluminio + doble vidriado hermético (DVH)",
+      "items_presupuesto": [
+       "2.5"
+      ],
+      "opcion": "al_rpt",
+      "cambio": "Aluminio con RPT y 30 % reciclado + DVH",
+      "cantidad_base": 65.94,
+      "unidad": "m2",
+      "d_costo_clp": 346185,
+      "d_co2e_kg": -989.1,
+      "validacion_requerida": "proveedor",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     }
+    ],
+    "financiamiento": [
+     {
+      "gasta": "hormigon_estructural",
+      "clp": 493027,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 98498
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 132899
+       },
+       {
+        "partida": "aislacion_rigida",
+        "aporta_clp": 66154
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 94745
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 100731
+       }
+      ],
+      "evita_kgco2e": 5000.0
+     },
+     {
+      "gasta": "ventana",
+      "clp": 346185,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 69162
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 93317
+       },
+       {
+        "partida": "aislacion_rigida",
+        "aporta_clp": 46451
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 66526
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 70730
+       }
+      ],
+      "evita_kgco2e": 989.1
+     },
+     {
+      "gasta": "bloque_hormigon",
+      "clp": 204739,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 40903
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 55189
+       },
+       {
+        "partida": "aislacion_rigida",
+        "aporta_clp": 27472
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 39345
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 41831
+       }
+      ],
+      "evita_kgco2e": 3017.2
+     }
+    ],
+    "frases": [
+     "H25 con 50 % escoria (GGBS) (hormigon_estructural): cuesta $493.027 CLP y evita 5.00 tCO2e",
+     "Pie derecho madera pino radiata 2x3 (tabique_metalico): ahorra $427.515 CLP y evita 4.40 tCO2e",
+     "EAF con EPD + optimización -8 % (acero_armadura): ahorra $599.677 CLP y evita 3.13 tCO2e",
+     "Bloque con cemento adicionado (bloque_hormigon): cuesta $204.739 CLP y evita 3.02 tCO2e",
+     "Radier e=100 mm + adición 30 % (hormigon_radier): ahorra $444.450 CLP y evita 1.82 tCO2e",
+     "Aluminio con RPT y 30 % reciclado + DVH (ventana): cuesta $346.185 CLP y evita 0.99 tCO2e",
+     "Yeso-cartón 12.5 mm donde no exige F/acústica (yeso_carton): ahorra $454.526 CLP y evita 0.66 tCO2e",
+     "Lana de vidrio a igual R (aislacion_rigida): ahorra $298.505 CLP y evita 0.36 tCO2e"
+    ],
+    "ahorro_bruto_clp": 2224673,
+    "gasto_bruto_clp": 1043951,
+    "mc": {
+     "p_capex_neutro": 0.91,
+     "d_capex_p10_p50_p90": [
+      -2226211.659617398,
+      -1135113.9179657134,
+      -51413.32987266046
+     ],
+     "d_co2e_kg_p10_p50_p90": [
+      -22445.331604835694,
+      -19281.534951122732,
+      -16260.209473653435
+     ],
+     "p_reduce_carbono": 1.0
+    },
+    "solver": {
+     "estado_fase1": "OPTIMAL",
+     "estado_fase2": "OPTIMAL",
+     "tiempo_s": 0.155,
+     "co2_optimo_kg": -19387
+    }
+   },
+   "nota": "comparar su mc.p_capex_neutro con A_neutro.cpsat.mc.p_capex_neutro"
+  },
+  "D_sin_firmas_ingenieria": {
+   "cpsat": {
+    "escenario": "D sin firmas de ingeniería · CP-SAT óptimo",
+    "d_capex_clp": -378924,
+    "d_capex_pct_costo_directo": -0.298,
+    "co2e_final_kg": 64132.2,
+    "d_co2e_kg": -16345.1,
+    "d_co2e_pct_modelado": -20.31,
+    "n_firmas_ingenieria": 0,
+    "dias_plazo": 0,
+    "cambios": [
+     {
+      "partida": "hormigon_estructural",
+      "descripcion_partida": "Hormigón armado H25 en fundaciones y muros (colocado, sin moldaje ni acero)",
+      "items_presupuesto": [
+       "1.1"
+      ],
+      "opcion": "scm30",
+      "cambio": "H25 con cemento con adición puzolánica/escoria (~30 % reemplazo)",
+      "cantidad_base": 58.14,
+      "unidad": "m3",
+      "d_costo_clp": 123257,
+      "d_co2e_kg": -3081.4,
+      "validacion_requerida": "proveedor + NCh170 (resistencia a 28-56 d)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "hormigon_radier",
+      "descripcion_partida": "Radier / losa sobre terreno H20 e=127 mm",
+      "items_presupuesto": [
+       "1.2"
+      ],
+      "opcion": "scm30",
+      "cambio": "H20 con adición ~30 %",
+      "cantidad_base": 16.47,
+      "unidad": "m3",
+      "d_costo_clp": 31952,
+      "d_co2e_kg": -1070.5,
+      "validacion_requerida": "proveedor",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "acero_armadura",
+      "descripcion_partida": "Enfierradura A630-420H (suministro, corte, doblado, colocación)",
+      "items_presupuesto": [
+       "1.3"
+      ],
+      "opcion": "eaf_epd",
+      "cambio": "A630-420H de acería EAF con EPD verificada",
+      "cantidad_base": 6138.64,
+      "unidad": "kg",
+      "d_costo_clp": 95490,
+      "d_co2e_kg": -2762.4,
+      "validacion_requerida": "proveedor con EPD (p. ej. EPD S-P-06700 de barras de refuerzo, Hub EPD Latin America)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "bloque_hormigon",
+      "descripcion_partida": "Albañilería bloque de hormigón 190 mm (muro colocado)",
+      "items_presupuesto": [
+       "1.6"
+      ],
+      "opcion": "bloque_scm",
+      "cambio": "Bloque con cemento adicionado",
+      "cantidad_base": 431.03,
+      "unidad": "m2",
+      "d_costo_clp": 204739,
+      "d_co2e_kg": -3017.2,
+      "validacion_requerida": "proveedor + NCh181",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "aislacion_rigida",
+      "descripcion_partida": "Aislación térmica rígida (EPS) muros y cubierta, a R equivalente",
+      "items_presupuesto": [
+       "2.2"
+      ],
+      "opcion": "lana_vidrio",
+      "cambio": "Lana de vidrio a igual R",
+      "cantidad_base": 597.01,
+      "unidad": "m2",
+      "d_costo_clp": -298505,
+      "d_co2e_kg": -358.2,
+      "validacion_requerida": "termica OGUC art. 4.1.10 (mismo R)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "tabique_metalico",
+      "descripcion_partida": "Estructura de tabique perfil metálico galvanizado (sin planchas)",
+      "items_presupuesto": [
+       "2.3"
+      ],
+      "opcion": "madera_pino",
+      "cambio": "Pie derecho madera pino radiata 2x3",
+      "cantidad_base": 830.86,
+      "unidad": "m2",
+      "d_costo_clp": -427515,
+      "d_co2e_kg": -4403.6,
+      "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "yeso_carton",
+      "descripcion_partida": "Plancha yeso-cartón 15 mm con junta y pasta",
+      "items_presupuesto": [
+       "2.4"
+      ],
+      "opcion": "yc125",
+      "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+      "cantidad_base": 946.64,
+      "unidad": "m2",
+      "d_costo_clp": -454526,
+      "d_co2e_kg": -662.6,
+      "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "ventana",
+      "descripcion_partida": "Ventana marco aluminio + doble vidriado hermético (DVH)",
+      "items_presupuesto": [
+       "2.5"
+      ],
+      "opcion": "al_rpt",
+      "cambio": "Aluminio con RPT y 30 % reciclado + DVH",
+      "cantidad_base": 65.94,
+      "unidad": "m2",
+      "d_costo_clp": 346185,
+      "d_co2e_kg": -989.1,
+      "validacion_requerida": "proveedor",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     }
+    ],
+    "financiamiento": [
+     {
+      "gasta": "ventana",
+      "clp": 346185,
+      "financiado_por": [
+       {
+        "partida": "aislacion_rigida",
+        "aporta_clp": 87534
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 125365
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 133286
+       }
+      ],
+      "evita_kgco2e": 989.1
+     },
+     {
+      "gasta": "bloque_hormigon",
+      "clp": 204739,
+      "financiado_por": [
+       {
+        "partida": "aislacion_rigida",
+        "aporta_clp": 51769
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 74143
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 78827
+       }
+      ],
+      "evita_kgco2e": 3017.2
+     },
+     {
+      "gasta": "hormigon_estructural",
+      "clp": 123257,
+      "financiado_por": [
+       {
+        "partida": "aislacion_rigida",
+        "aporta_clp": 31166
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 44635
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 47456
+       }
+      ],
+      "evita_kgco2e": 3081.4
+     },
+     {
+      "gasta": "acero_armadura",
+      "clp": 95490,
+      "financiado_por": [
+       {
+        "partida": "aislacion_rigida",
+        "aporta_clp": 24145
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 34580
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 36765
+       }
+      ],
+      "evita_kgco2e": 2762.4
+     },
+     {
+      "gasta": "hormigon_radier",
+      "clp": 31952,
+      "financiado_por": [
+       {
+        "partida": "aislacion_rigida",
+        "aporta_clp": 8079
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 11571
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 12302
+       }
+      ],
+      "evita_kgco2e": 1070.5
+     }
+    ],
+    "frases": [
+     "Pie derecho madera pino radiata 2x3 (tabique_metalico): ahorra $427.515 CLP y evita 4.40 tCO2e",
+     "H25 con cemento con adición puzolánica/escoria (~30 % reemplazo) (hormigon_estructural): cuesta $123.257 CLP y evita 3.08 tCO2e",
+     "Bloque con cemento adicionado (bloque_hormigon): cuesta $204.739 CLP y evita 3.02 tCO2e",
+     "A630-420H de acería EAF con EPD verificada (acero_armadura): cuesta $95.490 CLP y evita 2.76 tCO2e",
+     "H20 con adición ~30 % (hormigon_radier): cuesta $31.952 CLP y evita 1.07 tCO2e",
+     "Aluminio con RPT y 30 % reciclado + DVH (ventana): cuesta $346.185 CLP y evita 0.99 tCO2e",
+     "Yeso-cartón 12.5 mm donde no exige F/acústica (yeso_carton): ahorra $454.526 CLP y evita 0.66 tCO2e",
+     "Lana de vidrio a igual R (aislacion_rigida): ahorra $298.505 CLP y evita 0.36 tCO2e"
+    ],
+    "ahorro_bruto_clp": 1180546,
+    "gasto_bruto_clp": 801623,
+    "mc": {
+     "p_capex_neutro": 0.655,
+     "d_capex_p10_p50_p90": [
+      -1435798.8077696334,
+      -355195.53643316566,
+      764866.6416409779
+     ],
+     "d_co2e_kg_p10_p50_p90": [
+      -19533.337359193105,
+      -16248.263770584055,
+      -12993.573471008041
+     ],
+     "p_reduce_carbono": 1.0
+    },
+    "solver": {
+     "estado_fase1": "OPTIMAL",
+     "estado_fase2": "OPTIMAL",
+     "tiempo_s": 0.007,
+     "co2_optimo_kg": -16345
+    }
+   },
+   "greedy": {
+    "escenario": "D sin firmas de ingeniería · greedy",
+    "d_capex_clp": -128099,
+    "d_capex_pct_costo_directo": -0.101,
+    "co2e_final_kg": 64285.5,
+    "d_co2e_kg": -16191.8,
+    "d_co2e_pct_modelado": -20.12,
+    "n_firmas_ingenieria": 0,
+    "dias_plazo": 0,
+    "cambios": [
+     {
+      "partida": "hormigon_estructural",
+      "descripcion_partida": "Hormigón armado H25 en fundaciones y muros (colocado, sin moldaje ni acero)",
+      "items_presupuesto": [
+       "1.1"
+      ],
+      "opcion": "scm30",
+      "cambio": "H25 con cemento con adición puzolánica/escoria (~30 % reemplazo)",
+      "cantidad_base": 58.14,
+      "unidad": "m3",
+      "d_costo_clp": 123257,
+      "d_co2e_kg": -3081.4,
+      "validacion_requerida": "proveedor + NCh170 (resistencia a 28-56 d)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "hormigon_radier",
+      "descripcion_partida": "Radier / losa sobre terreno H20 e=127 mm",
+      "items_presupuesto": [
+       "1.2"
+      ],
+      "opcion": "scm30",
+      "cambio": "H20 con adición ~30 %",
+      "cantidad_base": 16.47,
+      "unidad": "m3",
+      "d_costo_clp": 31952,
+      "d_co2e_kg": -1070.5,
+      "validacion_requerida": "proveedor",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "acero_armadura",
+      "descripcion_partida": "Enfierradura A630-420H (suministro, corte, doblado, colocación)",
+      "items_presupuesto": [
+       "1.3"
+      ],
+      "opcion": "eaf_epd",
+      "cambio": "A630-420H de acería EAF con EPD verificada",
+      "cantidad_base": 6138.64,
+      "unidad": "kg",
+      "d_costo_clp": 95490,
+      "d_co2e_kg": -2762.4,
+      "validacion_requerida": "proveedor con EPD (p. ej. EPD S-P-06700 de barras de refuerzo, Hub EPD Latin America)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "bloque_hormigon",
+      "descripcion_partida": "Albañilería bloque de hormigón 190 mm (muro colocado)",
+      "items_presupuesto": [
+       "1.6"
+      ],
+      "opcion": "bloque_scm",
+      "cambio": "Bloque con cemento adicionado",
+      "cantidad_base": 431.03,
+      "unidad": "m2",
+      "d_costo_clp": 204739,
+      "d_co2e_kg": -3017.2,
+      "validacion_requerida": "proveedor + NCh181",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "aislacion_rigida",
+      "descripcion_partida": "Aislación térmica rígida (EPS) muros y cubierta, a R equivalente",
+      "items_presupuesto": [
+       "2.2"
+      ],
+      "opcion": "celulosa",
+      "cambio": "Celulosa a igual R",
+      "cantidad_base": 597.01,
+      "unidad": "m2",
+      "d_costo_clp": 298505,
+      "d_co2e_kg": -1194.0,
+      "validacion_requerida": "termica OGUC; incendio",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "tabique_metalico",
+      "descripcion_partida": "Estructura de tabique perfil metálico galvanizado (sin planchas)",
+      "items_presupuesto": [
+       "2.3"
+      ],
+      "opcion": "madera_pino",
+      "cambio": "Pie derecho madera pino radiata 2x3",
+      "cantidad_base": 830.86,
+      "unidad": "m2",
+      "d_costo_clp": -427515,
+      "d_co2e_kg": -4403.6,
+      "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "yeso_carton",
+      "descripcion_partida": "Plancha yeso-cartón 15 mm con junta y pasta",
+      "items_presupuesto": [
+       "2.4"
+      ],
+      "opcion": "yc125",
+      "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+      "cantidad_base": 946.64,
+      "unidad": "m2",
+      "d_costo_clp": -454526,
+      "d_co2e_kg": -662.6,
+      "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     }
+    ],
+    "financiamiento": [
+     {
+      "gasta": "aislacion_rigida",
+      "clp": 298505,
+      "financiado_por": [
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 144682
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 153823
+       }
+      ],
+      "evita_kgco2e": 1194.0
+     },
+     {
+      "gasta": "bloque_hormigon",
+      "clp": 204739,
+      "financiado_por": [
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 99235
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 105504
+       }
+      ],
+      "evita_kgco2e": 3017.2
+     },
+     {
+      "gasta": "hormigon_estructural",
+      "clp": 123257,
+      "financiado_por": [
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 59741
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 63516
+       }
+      ],
+      "evita_kgco2e": 3081.4
+     },
+     {
+      "gasta": "acero_armadura",
+      "clp": 95490,
+      "financiado_por": [
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 46283
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 49207
+       }
+      ],
+      "evita_kgco2e": 2762.4
+     },
+     {
+      "gasta": "hormigon_radier",
+      "clp": 31952,
+      "financiado_por": [
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 15487
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 16465
+       }
+      ],
+      "evita_kgco2e": 1070.5
+     }
+    ],
+    "frases": [
+     "Pie derecho madera pino radiata 2x3 (tabique_metalico): ahorra $427.515 CLP y evita 4.40 tCO2e",
+     "H25 con cemento con adición puzolánica/escoria (~30 % reemplazo) (hormigon_estructural): cuesta $123.257 CLP y evita 3.08 tCO2e",
+     "Bloque con cemento adicionado (bloque_hormigon): cuesta $204.739 CLP y evita 3.02 tCO2e",
+     "A630-420H de acería EAF con EPD verificada (acero_armadura): cuesta $95.490 CLP y evita 2.76 tCO2e",
+     "Celulosa a igual R (aislacion_rigida): cuesta $298.505 CLP y evita 1.19 tCO2e",
+     "H20 con adición ~30 % (hormigon_radier): cuesta $31.952 CLP y evita 1.07 tCO2e",
+     "Yeso-cartón 12.5 mm donde no exige F/acústica (yeso_carton): ahorra $454.526 CLP y evita 0.66 tCO2e"
+    ],
+    "ahorro_bruto_clp": 882041,
+    "gasto_bruto_clp": 753943,
+    "mc": {
+     "p_capex_neutro": 0.5515,
+     "d_capex_p10_p50_p90": [
+      -1058287.9735503532,
+      -89710.58178735897,
+      904441.6387300999
+     ],
+     "d_co2e_kg_p10_p50_p90": [
+      -19367.00581989944,
+      -16163.010109496165,
+      -12934.037534168448
+     ],
+     "p_reduce_carbono": 1.0
+    },
+    "tiempo_s": 0.0001
+   }
+  },
+  "E_sin_limite_firmas_plazo": {
+   "cpsat": {
+    "escenario": "E sin límite de firmas ni plazo · CP-SAT óptimo",
+    "d_capex_clp": -452262,
+    "d_capex_pct_costo_directo": -0.356,
+    "co2e_final_kg": 59105.0,
+    "d_co2e_kg": -21372.3,
+    "d_co2e_pct_modelado": -26.56,
+    "n_firmas_ingenieria": 4,
+    "dias_plazo": 4,
+    "cambios": [
+     {
+      "partida": "hormigon_estructural",
+      "descripcion_partida": "Hormigón armado H25 en fundaciones y muros (colocado, sin moldaje ni acero)",
+      "items_presupuesto": [
+       "1.1"
+      ],
+      "opcion": "scm50",
+      "cambio": "H25 con 50 % escoria (GGBS)",
+      "cantidad_base": 58.14,
+      "unidad": "m3",
+      "d_costo_clp": 493027,
+      "d_co2e_kg": -5000.0,
+      "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+      "sev_validacion": 2,
+      "dias_plazo": 4
+     },
+     {
+      "partida": "hormigon_radier",
+      "descripcion_partida": "Radier / losa sobre terreno H20 e=127 mm",
+      "items_presupuesto": [
+       "1.2"
+      ],
+      "opcion": "e100_scm30",
+      "cambio": "Radier e=100 mm + adición 30 %",
+      "cantidad_base": 16.47,
+      "unidad": "m3",
+      "d_costo_clp": -444450,
+      "d_co2e_kg": -1824.8,
+      "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "acero_armadura",
+      "descripcion_partida": "Enfierradura A630-420H (suministro, corte, doblado, colocación)",
+      "items_presupuesto": [
+       "1.3"
+      ],
+      "opcion": "eaf_optim8",
+      "cambio": "EAF con EPD + optimización -8 %",
+      "cantidad_base": 6138.64,
+      "unidad": "kg",
+      "d_costo_clp": -599677,
+      "d_co2e_kg": -3130.7,
+      "validacion_requerida": "ingeniero estructural + proveedor",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "bloque_hormigon",
+      "descripcion_partida": "Albañilería bloque de hormigón 190 mm (muro colocado)",
+      "items_presupuesto": [
+       "1.6"
+      ],
+      "opcion": "bloque_scm",
+      "cambio": "Bloque con cemento adicionado",
+      "cantidad_base": 431.03,
+      "unidad": "m2",
+      "d_costo_clp": 204739,
+      "d_co2e_kg": -3017.2,
+      "validacion_requerida": "proveedor + NCh181",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "acero_estructural",
+      "descripcion_partida": "Acero estructural (vigas W) suministro y montaje",
+      "items_presupuesto": [
+       "1.7"
+      ],
+      "opcion": "eaf_epd",
+      "cambio": "Perfiles de acería EAF con EPD",
+      "cantidad_base": 2555.96,
+      "unidad": "kg",
+      "d_costo_clp": 131449,
+      "d_co2e_kg": -1150.2,
+      "validacion_requerida": "ingeniero estructural + proveedor",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "aislacion_rigida",
+      "descripcion_partida": "Aislación térmica rígida (EPS) muros y cubierta, a R equivalente",
+      "items_presupuesto": [
+       "2.2"
+      ],
+      "opcion": "celulosa",
+      "cambio": "Celulosa a igual R",
+      "cantidad_base": 597.01,
+      "unidad": "m2",
+      "d_costo_clp": 298505,
+      "d_co2e_kg": -1194.0,
+      "validacion_requerida": "termica OGUC; incendio",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "tabique_metalico",
+      "descripcion_partida": "Estructura de tabique perfil metálico galvanizado (sin planchas)",
+      "items_presupuesto": [
+       "2.3"
+      ],
+      "opcion": "madera_pino",
+      "cambio": "Pie derecho madera pino radiata 2x3",
+      "cantidad_base": 830.86,
+      "unidad": "m2",
+      "d_costo_clp": -427515,
+      "d_co2e_kg": -4403.6,
+      "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "yeso_carton",
+      "descripcion_partida": "Plancha yeso-cartón 15 mm con junta y pasta",
+      "items_presupuesto": [
+       "2.4"
+      ],
+      "opcion": "yc125",
+      "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+      "cantidad_base": 946.64,
+      "unidad": "m2",
+      "d_costo_clp": -454526,
+      "d_co2e_kg": -662.6,
+      "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "ventana",
+      "descripcion_partida": "Ventana marco aluminio + doble vidriado hermético (DVH)",
+      "items_presupuesto": [
+       "2.5"
+      ],
+      "opcion": "al_rpt",
+      "cambio": "Aluminio con RPT y 30 % reciclado + DVH",
+      "cantidad_base": 65.94,
+      "unidad": "m2",
+      "d_costo_clp": 346185,
+      "d_co2e_kg": -989.1,
+      "validacion_requerida": "proveedor",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     }
+    ],
+    "financiamiento": [
+     {
+      "gasta": "hormigon_estructural",
+      "clp": 493027,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 113763
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 153495
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 109428
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 116342
+       }
+      ],
+      "evita_kgco2e": 5000.0
+     },
+     {
+      "gasta": "ventana",
+      "clp": 346185,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 79880
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 107778
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 76836
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 81691
+       }
+      ],
+      "evita_kgco2e": 989.1
+     },
+     {
+      "gasta": "aislacion_rigida",
+      "clp": 298505,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 68878
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 92934
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 66253
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 70439
+       }
+      ],
+      "evita_kgco2e": 1194.0
+     },
+     {
+      "gasta": "bloque_hormigon",
+      "clp": 204739,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 47242
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 63742
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 45442
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 48313
+       }
+      ],
+      "evita_kgco2e": 3017.2
+     },
+     {
+      "gasta": "acero_estructural",
+      "clp": 131449,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 30331
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 40924
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 29175
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 31019
+       }
+      ],
+      "evita_kgco2e": 1150.2
+     }
+    ],
+    "frases": [
+     "H25 con 50 % escoria (GGBS) (hormigon_estructural): cuesta $493.027 CLP y evita 5.00 tCO2e",
+     "Pie derecho madera pino radiata 2x3 (tabique_metalico): ahorra $427.515 CLP y evita 4.40 tCO2e",
+     "EAF con EPD + optimización -8 % (acero_armadura): ahorra $599.677 CLP y evita 3.13 tCO2e",
+     "Bloque con cemento adicionado (bloque_hormigon): cuesta $204.739 CLP y evita 3.02 tCO2e",
+     "Radier e=100 mm + adición 30 % (hormigon_radier): ahorra $444.450 CLP y evita 1.82 tCO2e",
+     "Celulosa a igual R (aislacion_rigida): cuesta $298.505 CLP y evita 1.19 tCO2e",
+     "Perfiles de acería EAF con EPD (acero_estructural): cuesta $131.449 CLP y evita 1.15 tCO2e",
+     "Aluminio con RPT y 30 % reciclado + DVH (ventana): cuesta $346.185 CLP y evita 0.99 tCO2e",
+     "Yeso-cartón 12.5 mm donde no exige F/acústica (yeso_carton): ahorra $454.526 CLP y evita 0.66 tCO2e"
+    ],
+    "ahorro_bruto_clp": 1926168,
+    "gasto_bruto_clp": 1473905,
+    "mc": {
+     "p_capex_neutro": 0.6705,
+     "d_capex_p10_p50_p90": [
+      -1538509.4659588207,
+      -396153.3811963026,
+      749230.2788953888
+     ],
+     "d_co2e_kg_p10_p50_p90": [
+      -24465.77789489924,
+      -21299.361935920802,
+      -18304.73110304489
+     ],
+     "p_reduce_carbono": 1.0
+    },
+    "solver": {
+     "estado_fase1": "OPTIMAL",
+     "estado_fase2": "OPTIMAL",
+     "tiempo_s": 0.007,
+     "co2_optimo_kg": -21373
+    }
+   },
+   "greedy": {
+    "escenario": "E sin límite de firmas ni plazo · greedy",
+    "d_capex_clp": -452262,
+    "d_capex_pct_costo_directo": -0.356,
+    "co2e_final_kg": 59105.0,
+    "d_co2e_kg": -21372.3,
+    "d_co2e_pct_modelado": -26.56,
+    "n_firmas_ingenieria": 4,
+    "dias_plazo": 4,
+    "cambios": [
+     {
+      "partida": "hormigon_estructural",
+      "descripcion_partida": "Hormigón armado H25 en fundaciones y muros (colocado, sin moldaje ni acero)",
+      "items_presupuesto": [
+       "1.1"
+      ],
+      "opcion": "scm50",
+      "cambio": "H25 con 50 % escoria (GGBS)",
+      "cantidad_base": 58.14,
+      "unidad": "m3",
+      "d_costo_clp": 493027,
+      "d_co2e_kg": -5000.0,
+      "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+      "sev_validacion": 2,
+      "dias_plazo": 4
+     },
+     {
+      "partida": "hormigon_radier",
+      "descripcion_partida": "Radier / losa sobre terreno H20 e=127 mm",
+      "items_presupuesto": [
+       "1.2"
+      ],
+      "opcion": "e100_scm30",
+      "cambio": "Radier e=100 mm + adición 30 %",
+      "cantidad_base": 16.47,
+      "unidad": "m3",
+      "d_costo_clp": -444450,
+      "d_co2e_kg": -1824.8,
+      "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "acero_armadura",
+      "descripcion_partida": "Enfierradura A630-420H (suministro, corte, doblado, colocación)",
+      "items_presupuesto": [
+       "1.3"
+      ],
+      "opcion": "eaf_optim8",
+      "cambio": "EAF con EPD + optimización -8 %",
+      "cantidad_base": 6138.64,
+      "unidad": "kg",
+      "d_costo_clp": -599677,
+      "d_co2e_kg": -3130.7,
+      "validacion_requerida": "ingeniero estructural + proveedor",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "bloque_hormigon",
+      "descripcion_partida": "Albañilería bloque de hormigón 190 mm (muro colocado)",
+      "items_presupuesto": [
+       "1.6"
+      ],
+      "opcion": "bloque_scm",
+      "cambio": "Bloque con cemento adicionado",
+      "cantidad_base": 431.03,
+      "unidad": "m2",
+      "d_costo_clp": 204739,
+      "d_co2e_kg": -3017.2,
+      "validacion_requerida": "proveedor + NCh181",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "acero_estructural",
+      "descripcion_partida": "Acero estructural (vigas W) suministro y montaje",
+      "items_presupuesto": [
+       "1.7"
+      ],
+      "opcion": "eaf_epd",
+      "cambio": "Perfiles de acería EAF con EPD",
+      "cantidad_base": 2555.96,
+      "unidad": "kg",
+      "d_costo_clp": 131449,
+      "d_co2e_kg": -1150.2,
+      "validacion_requerida": "ingeniero estructural + proveedor",
+      "sev_validacion": 2,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "aislacion_rigida",
+      "descripcion_partida": "Aislación térmica rígida (EPS) muros y cubierta, a R equivalente",
+      "items_presupuesto": [
+       "2.2"
+      ],
+      "opcion": "celulosa",
+      "cambio": "Celulosa a igual R",
+      "cantidad_base": 597.01,
+      "unidad": "m2",
+      "d_costo_clp": 298505,
+      "d_co2e_kg": -1194.0,
+      "validacion_requerida": "termica OGUC; incendio",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "tabique_metalico",
+      "descripcion_partida": "Estructura de tabique perfil metálico galvanizado (sin planchas)",
+      "items_presupuesto": [
+       "2.3"
+      ],
+      "opcion": "madera_pino",
+      "cambio": "Pie derecho madera pino radiata 2x3",
+      "cantidad_base": 830.86,
+      "unidad": "m2",
+      "d_costo_clp": -427515,
+      "d_co2e_kg": -4403.6,
+      "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "yeso_carton",
+      "descripcion_partida": "Plancha yeso-cartón 15 mm con junta y pasta",
+      "items_presupuesto": [
+       "2.4"
+      ],
+      "opcion": "yc125",
+      "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+      "cantidad_base": 946.64,
+      "unidad": "m2",
+      "d_costo_clp": -454526,
+      "d_co2e_kg": -662.6,
+      "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     },
+     {
+      "partida": "ventana",
+      "descripcion_partida": "Ventana marco aluminio + doble vidriado hermético (DVH)",
+      "items_presupuesto": [
+       "2.5"
+      ],
+      "opcion": "al_rpt",
+      "cambio": "Aluminio con RPT y 30 % reciclado + DVH",
+      "cantidad_base": 65.94,
+      "unidad": "m2",
+      "d_costo_clp": 346185,
+      "d_co2e_kg": -989.1,
+      "validacion_requerida": "proveedor",
+      "sev_validacion": 1,
+      "dias_plazo": 0
+     }
+    ],
+    "financiamiento": [
+     {
+      "gasta": "hormigon_estructural",
+      "clp": 493027,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 113763
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 153495
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 109428
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 116342
+       }
+      ],
+      "evita_kgco2e": 5000.0
+     },
+     {
+      "gasta": "ventana",
+      "clp": 346185,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 79880
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 107778
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 76836
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 81691
+       }
+      ],
+      "evita_kgco2e": 989.1
+     },
+     {
+      "gasta": "aislacion_rigida",
+      "clp": 298505,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 68878
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 92934
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 66253
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 70439
+       }
+      ],
+      "evita_kgco2e": 1194.0
+     },
+     {
+      "gasta": "bloque_hormigon",
+      "clp": 204739,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 47242
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 63742
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 45442
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 48313
+       }
+      ],
+      "evita_kgco2e": 3017.2
+     },
+     {
+      "gasta": "acero_estructural",
+      "clp": 131449,
+      "financiado_por": [
+       {
+        "partida": "hormigon_radier",
+        "aporta_clp": 30331
+       },
+       {
+        "partida": "acero_armadura",
+        "aporta_clp": 40924
+       },
+       {
+        "partida": "tabique_metalico",
+        "aporta_clp": 29175
+       },
+       {
+        "partida": "yeso_carton",
+        "aporta_clp": 31019
+       }
+      ],
+      "evita_kgco2e": 1150.2
+     }
+    ],
+    "frases": [
+     "H25 con 50 % escoria (GGBS) (hormigon_estructural): cuesta $493.027 CLP y evita 5.00 tCO2e",
+     "Pie derecho madera pino radiata 2x3 (tabique_metalico): ahorra $427.515 CLP y evita 4.40 tCO2e",
+     "EAF con EPD + optimización -8 % (acero_armadura): ahorra $599.677 CLP y evita 3.13 tCO2e",
+     "Bloque con cemento adicionado (bloque_hormigon): cuesta $204.739 CLP y evita 3.02 tCO2e",
+     "Radier e=100 mm + adición 30 % (hormigon_radier): ahorra $444.450 CLP y evita 1.82 tCO2e",
+     "Celulosa a igual R (aislacion_rigida): cuesta $298.505 CLP y evita 1.19 tCO2e",
+     "Perfiles de acería EAF con EPD (acero_estructural): cuesta $131.449 CLP y evita 1.15 tCO2e",
+     "Aluminio con RPT y 30 % reciclado + DVH (ventana): cuesta $346.185 CLP y evita 0.99 tCO2e",
+     "Yeso-cartón 12.5 mm donde no exige F/acústica (yeso_carton): ahorra $454.526 CLP y evita 0.66 tCO2e"
+    ],
+    "ahorro_bruto_clp": 1926168,
+    "gasto_bruto_clp": 1473905,
+    "mc": {
+     "p_capex_neutro": 0.6705,
+     "d_capex_p10_p50_p90": [
+      -1538509.4659588207,
+      -396153.3811963026,
+      749230.2788953888
+     ],
+     "d_co2e_kg_p10_p50_p90": [
+      -24465.77789489924,
+      -21299.361935920802,
+      -18304.73110304489
+     ],
+     "p_reduce_carbono": 1.0
+    },
+    "tiempo_s": 0.0001
+   }
+  }
+ },
+ "pareto_exacto_carbono_vs_capex": [
+  {
+   "tope_d_capex_clp_desde": -508829,
+   "d_capex_clp": -583711.7,
+   "d_co2e_kg": -20222.1,
+   "n_firmas_ingenieria": 3,
+   "dias_plazo": 4,
+   "co2e_final_kg": 60255.2,
+   "elecciones": {
+    "hormigon_estructural": "scm50",
+    "hormigon_radier": "e100_scm30",
+    "acero_armadura": "eaf_optim8",
+    "bloque_hormigon": "bloque_scm",
+    "aislacion_rigida": "celulosa",
+    "tabique_metalico": "madera_pino",
+    "yeso_carton": "yc125",
+    "ventana": "al_rpt"
+   },
+   "tope_d_capex_clp_hasta": 0
+  },
+  {
+   "tope_d_capex_clp_desde": 127207,
+   "d_capex_clp": 24139.1,
+   "d_co2e_kg": -20618.0,
+   "n_firmas_ingenieria": 3,
+   "dias_plazo": 4,
+   "co2e_final_kg": 59859.3,
+   "elecciones": {
+    "hormigon_estructural": "scm50",
+    "hormigon_radier": "scm30",
+    "acero_armadura": "eaf_optim8",
+    "bloque_hormigon": "bloque_scm",
+    "acero_estructural": "eaf_epd",
+    "aislacion_rigida": "celulosa",
+    "tabique_metalico": "madera_pino",
+    "yeso_carton": "yc125",
+    "ventana": "al_rpt"
+   },
+   "costo_marginal_clp_por_tco2e": 1535216
+  },
+  {
+   "tope_d_capex_clp_desde": 254414,
+   "d_capex_clp": 242904.6,
+   "d_co2e_kg": -21003.9,
+   "n_firmas_ingenieria": 3,
+   "dias_plazo": 4,
+   "co2e_final_kg": 59473.4,
+   "elecciones": {
+    "hormigon_estructural": "scm50",
+    "hormigon_radier": "e100_scm30",
+    "acero_armadura": "eaf_epd",
+    "bloque_hormigon": "bloque_scm",
+    "acero_estructural": "eaf_epd",
+    "aislacion_rigida": "celulosa",
+    "tabique_metalico": "madera_pino",
+    "yeso_carton": "yc125",
+    "ventana": "al_rpt"
+   },
+   "costo_marginal_clp_por_tco2e": 566860,
+   "tope_d_capex_clp_hasta": 1526488
+  }
+ ],
+ "verificacion_cruzada_highs": {
+  "co2_delta_cpsat_kg": -20222.1,
+  "co2_delta_highs_kg": -20222.1,
+  "coinciden_1kg": true,
+  "tiempo_highs_s": 0.021,
+  "estado_highs": 0
+ },
+ "nsga2_pymoo": {
+  "generaciones": 80,
+  "poblacion": 60,
+  "evaluaciones": 4800,
+  "tiempo_s": 0.88,
+  "puntos_en_frente": 21,
+  "mejor_co2_con_capex_neutro_kg": -20222.1,
+  "optimo_exacto_cpsat_kg": -20222.1,
+  "brecha_kg": 0.0
+ },
+ "estres_sintetico_greedy_vs_cpsat": [
+  {
+   "configuracion": "con_firmas_y_plazo",
+   "n_partidas": 12,
+   "instancias": 12,
+   "gap_greedy_vs_cpsat_pct_media": 0.82,
+   "gap_max_pct": 4.15,
+   "instancias_con_gap_gt_0_5pct": 3,
+   "tiempo_greedy_s_medio": 0.0001,
+   "tiempo_cpsat_s_medio": 0.009,
+   "cpsat_optimo_probado": "12/12"
+  },
+  {
+   "configuracion": "con_firmas_y_plazo",
+   "n_partidas": 50,
+   "instancias": 12,
+   "gap_greedy_vs_cpsat_pct_media": 9.55,
+   "gap_max_pct": 18.87,
+   "instancias_con_gap_gt_0_5pct": 11,
+   "tiempo_greedy_s_medio": 0.0008,
+   "tiempo_cpsat_s_medio": 0.015,
+   "cpsat_optimo_probado": "12/12"
+  },
+  {
+   "configuracion": "con_firmas_y_plazo",
+   "n_partidas": 200,
+   "instancias": 12,
+   "gap_greedy_vs_cpsat_pct_media": 10.29,
+   "gap_max_pct": 13.41,
+   "instancias_con_gap_gt_0_5pct": 12,
+   "tiempo_greedy_s_medio": 0.0106,
+   "tiempo_cpsat_s_medio": 0.108,
+   "cpsat_optimo_probado": "12/12"
+  },
+  {
+   "configuracion": "con_firmas_y_plazo",
+   "n_partidas": 1000,
+   "instancias": 12,
+   "gap_greedy_vs_cpsat_pct_media": 10.79,
+   "gap_max_pct": 14.39,
+   "instancias_con_gap_gt_0_5pct": 12,
+   "tiempo_greedy_s_medio": 0.2741,
+   "tiempo_cpsat_s_medio": 0.811,
+   "cpsat_optimo_probado": "12/12"
+  },
+  {
+   "configuracion": "solo_presupuesto",
+   "n_partidas": 12,
+   "instancias": 12,
+   "gap_greedy_vs_cpsat_pct_media": 0.53,
+   "gap_max_pct": 6.41,
+   "instancias_con_gap_gt_0_5pct": 1,
+   "tiempo_greedy_s_medio": 0.0001,
+   "tiempo_cpsat_s_medio": 0.008,
+   "cpsat_optimo_probado": "12/12"
+  },
+  {
+   "configuracion": "solo_presupuesto",
+   "n_partidas": 50,
+   "instancias": 12,
+   "gap_greedy_vs_cpsat_pct_media": 1.63,
+   "gap_max_pct": 14.78,
+   "instancias_con_gap_gt_0_5pct": 2,
+   "tiempo_greedy_s_medio": 0.0009,
+   "tiempo_cpsat_s_medio": 0.019,
+   "cpsat_optimo_probado": "12/12"
+  },
+  {
+   "configuracion": "solo_presupuesto",
+   "n_partidas": 200,
+   "instancias": 12,
+   "gap_greedy_vs_cpsat_pct_media": 0.0,
+   "gap_max_pct": 0.0,
+   "instancias_con_gap_gt_0_5pct": 0,
+   "tiempo_greedy_s_medio": 0.0095,
+   "tiempo_cpsat_s_medio": 0.025,
+   "cpsat_optimo_probado": "12/12"
+  },
+  {
+   "configuracion": "solo_presupuesto",
+   "n_partidas": 1000,
+   "instancias": 12,
+   "gap_greedy_vs_cpsat_pct_media": -0.0,
+   "gap_max_pct": 0.0,
+   "instancias_con_gap_gt_0_5pct": 0,
+   "tiempo_greedy_s_medio": 0.2341,
+   "tiempo_cpsat_s_medio": 0.188,
+   "cpsat_optimo_probado": "12/12"
+  }
+ ],
+ "beneficios_no_capex_no_contabilizados": "Los ahorros operacionales (energía/agua) NO se usan para pagar cambios. Este prototipo no calcula operacional: el campo existe en el esquema (co2e_operacional_30a) pero está vacío.",
+ "tiempo_total_s": 22.2,
+ "campos": {
+  "escenario": "A neutro | B con cambios visibles | C robusto | D sin firmas | E sin límites",
+  "algoritmo": "cpsat | cpsat_robusto | greedy",
+  "partida": "clave del catálogo",
+  "opcion": "id de la sustitución",
+  "valor": "delta de carbono respecto a la base (negativo = reduce)",
+  "unidad": "kgCO2e A1-A3",
+  "d_costo_clp": "delta de costo (negativo = ahorra), CLP 2026 ilustrativo",
+  "tipo": "supuesto (precios y factores ilustrativos)",
+  "confianza": "baja"
+ },
+ "registros": [
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "cpsat",
+   "partida": "hormigon_estructural",
+   "opcion": "scm50",
+   "cambio": "H25 con 50 % escoria (GGBS)",
+   "valor": -5000.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 493027,
+   "cantidad_base": 58.14,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "cpsat",
+   "partida": "hormigon_radier",
+   "opcion": "e100_scm30",
+   "cambio": "Radier e=100 mm + adición 30 %",
+   "valor": -1824.8,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -444450,
+   "cantidad_base": 16.47,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "cpsat",
+   "partida": "acero_armadura",
+   "opcion": "eaf_optim8",
+   "cambio": "EAF con EPD + optimización -8 %",
+   "valor": -3130.7,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -599677,
+   "cantidad_base": 6138.64,
+   "unidad_cantidad": "kg",
+   "validacion_requerida": "ingeniero estructural + proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "cpsat",
+   "partida": "bloque_hormigon",
+   "opcion": "bloque_scm",
+   "cambio": "Bloque con cemento adicionado",
+   "valor": -3017.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 204739,
+   "cantidad_base": 431.03,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor + NCh181",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "cpsat",
+   "partida": "aislacion_rigida",
+   "opcion": "celulosa",
+   "cambio": "Celulosa a igual R",
+   "valor": -1194.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 298505,
+   "cantidad_base": 597.01,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "termica OGUC; incendio",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "cpsat",
+   "partida": "tabique_metalico",
+   "opcion": "madera_pino",
+   "cambio": "Pie derecho madera pino radiata 2x3",
+   "valor": -4403.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -427515,
+   "cantidad_base": 830.86,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "cpsat",
+   "partida": "yeso_carton",
+   "opcion": "yc125",
+   "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+   "valor": -662.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -454526,
+   "cantidad_base": 946.64,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "cpsat",
+   "partida": "ventana",
+   "opcion": "al_rpt",
+   "cambio": "Aluminio con RPT y 30 % reciclado + DVH",
+   "valor": -989.1,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 346185,
+   "cantidad_base": 65.94,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "greedy",
+   "partida": "hormigon_estructural",
+   "opcion": "scm50",
+   "cambio": "H25 con 50 % escoria (GGBS)",
+   "valor": -5000.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 493027,
+   "cantidad_base": 58.14,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "greedy",
+   "partida": "hormigon_radier",
+   "opcion": "e100_scm30",
+   "cambio": "Radier e=100 mm + adición 30 %",
+   "valor": -1824.8,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -444450,
+   "cantidad_base": 16.47,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "greedy",
+   "partida": "acero_armadura",
+   "opcion": "eaf_optim8",
+   "cambio": "EAF con EPD + optimización -8 %",
+   "valor": -3130.7,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -599677,
+   "cantidad_base": 6138.64,
+   "unidad_cantidad": "kg",
+   "validacion_requerida": "ingeniero estructural + proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "greedy",
+   "partida": "bloque_hormigon",
+   "opcion": "bloque_scm",
+   "cambio": "Bloque con cemento adicionado",
+   "valor": -3017.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 204739,
+   "cantidad_base": 431.03,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor + NCh181",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "greedy",
+   "partida": "aislacion_rigida",
+   "opcion": "celulosa",
+   "cambio": "Celulosa a igual R",
+   "valor": -1194.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 298505,
+   "cantidad_base": 597.01,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "termica OGUC; incendio",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "greedy",
+   "partida": "tabique_metalico",
+   "opcion": "madera_pino",
+   "cambio": "Pie derecho madera pino radiata 2x3",
+   "valor": -4403.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -427515,
+   "cantidad_base": 830.86,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "greedy",
+   "partida": "yeso_carton",
+   "opcion": "yc125",
+   "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+   "valor": -662.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -454526,
+   "cantidad_base": 946.64,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "A_neutro",
+   "algoritmo": "greedy",
+   "partida": "ventana",
+   "opcion": "al_rpt",
+   "cambio": "Aluminio con RPT y 30 % reciclado + DVH",
+   "valor": -989.1,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 346185,
+   "cantidad_base": 65.94,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "cpsat",
+   "partida": "hormigon_estructural",
+   "opcion": "scm50",
+   "cambio": "H25 con 50 % escoria (GGBS)",
+   "valor": -5000.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 493027,
+   "cantidad_base": 58.14,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "cpsat",
+   "partida": "hormigon_radier",
+   "opcion": "e100_scm30",
+   "cambio": "Radier e=100 mm + adición 30 %",
+   "valor": -1824.8,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -444450,
+   "cantidad_base": 16.47,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "cpsat",
+   "partida": "acero_armadura",
+   "opcion": "eaf_epd",
+   "cambio": "A630-420H de acería EAF con EPD verificada",
+   "valor": -2762.4,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 95490,
+   "cantidad_base": 6138.64,
+   "unidad_cantidad": "kg",
+   "validacion_requerida": "proveedor con EPD (p. ej. EPD S-P-06700 de barras de refuerzo, Hub EPD Latin America)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "cpsat",
+   "partida": "bloque_hormigon",
+   "opcion": "bloque_scm",
+   "cambio": "Bloque con cemento adicionado",
+   "valor": -3017.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 204739,
+   "cantidad_base": 431.03,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor + NCh181",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "cpsat",
+   "partida": "acero_estructural",
+   "opcion": "eaf_epd",
+   "cambio": "Perfiles de acería EAF con EPD",
+   "valor": -1150.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 131449,
+   "cantidad_base": 2555.96,
+   "unidad_cantidad": "kg",
+   "validacion_requerida": "ingeniero estructural + proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "cpsat",
+   "partida": "ladrillo_revestimiento",
+   "opcion": "enlucido",
+   "cambio": "Enlucido + pintura",
+   "valor": -8816.3,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -6059189,
+   "cantidad_base": 267.16,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "arquitecto: cambia fachada; humedad",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "cpsat",
+   "partida": "aislacion_rigida",
+   "opcion": "celulosa",
+   "cambio": "Celulosa a igual R",
+   "valor": -1194.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 298505,
+   "cantidad_base": 597.01,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "termica OGUC; incendio",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "cpsat",
+   "partida": "tabique_metalico",
+   "opcion": "madera_pino",
+   "cambio": "Pie derecho madera pino radiata 2x3",
+   "valor": -4403.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -427515,
+   "cantidad_base": 830.86,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "cpsat",
+   "partida": "yeso_carton",
+   "opcion": "yc125",
+   "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+   "valor": -662.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -454526,
+   "cantidad_base": 946.64,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "cpsat",
+   "partida": "ventana",
+   "opcion": "pvc",
+   "cambio": "Marco PVC + DVH (U igual o mejor)",
+   "valor": -1978.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -1038555,
+   "cantidad_base": 65.94,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "termica OGUC; ITO",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "greedy",
+   "partida": "hormigon_estructural",
+   "opcion": "scm50",
+   "cambio": "H25 con 50 % escoria (GGBS)",
+   "valor": -5000.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 493027,
+   "cantidad_base": 58.14,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "greedy",
+   "partida": "hormigon_radier",
+   "opcion": "e100_scm30",
+   "cambio": "Radier e=100 mm + adición 30 %",
+   "valor": -1824.8,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -444450,
+   "cantidad_base": 16.47,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "greedy",
+   "partida": "acero_armadura",
+   "opcion": "eaf_optim8",
+   "cambio": "EAF con EPD + optimización -8 %",
+   "valor": -3130.7,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -599677,
+   "cantidad_base": 6138.64,
+   "unidad_cantidad": "kg",
+   "validacion_requerida": "ingeniero estructural + proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "greedy",
+   "partida": "bloque_hormigon",
+   "opcion": "bloque_scm",
+   "cambio": "Bloque con cemento adicionado",
+   "valor": -3017.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 204739,
+   "cantidad_base": 431.03,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor + NCh181",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "greedy",
+   "partida": "ladrillo_revestimiento",
+   "opcion": "enlucido",
+   "cambio": "Enlucido + pintura",
+   "valor": -8816.3,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -6059189,
+   "cantidad_base": 267.16,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "arquitecto: cambia fachada; humedad",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "greedy",
+   "partida": "aislacion_rigida",
+   "opcion": "celulosa",
+   "cambio": "Celulosa a igual R",
+   "valor": -1194.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 298505,
+   "cantidad_base": 597.01,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "termica OGUC; incendio",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "greedy",
+   "partida": "tabique_metalico",
+   "opcion": "madera_pino",
+   "cambio": "Pie derecho madera pino radiata 2x3",
+   "valor": -4403.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -427515,
+   "cantidad_base": 830.86,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "greedy",
+   "partida": "yeso_carton",
+   "opcion": "yc125",
+   "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+   "valor": -662.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -454526,
+   "cantidad_base": 946.64,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "B_con_cambios_visibles",
+   "algoritmo": "greedy",
+   "partida": "ventana",
+   "opcion": "pvc",
+   "cambio": "Marco PVC + DVH (U igual o mejor)",
+   "valor": -1978.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -1038555,
+   "cantidad_base": 65.94,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "termica OGUC; ITO",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "C_robusto_90",
+   "algoritmo": "cpsat_robusto",
+   "partida": "hormigon_estructural",
+   "opcion": "scm50",
+   "cambio": "H25 con 50 % escoria (GGBS)",
+   "valor": -5000.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 493027,
+   "cantidad_base": 58.14,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "C_robusto_90",
+   "algoritmo": "cpsat_robusto",
+   "partida": "hormigon_radier",
+   "opcion": "e100_scm30",
+   "cambio": "Radier e=100 mm + adición 30 %",
+   "valor": -1824.8,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -444450,
+   "cantidad_base": 16.47,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "C_robusto_90",
+   "algoritmo": "cpsat_robusto",
+   "partida": "acero_armadura",
+   "opcion": "eaf_optim8",
+   "cambio": "EAF con EPD + optimización -8 %",
+   "valor": -3130.7,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -599677,
+   "cantidad_base": 6138.64,
+   "unidad_cantidad": "kg",
+   "validacion_requerida": "ingeniero estructural + proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "C_robusto_90",
+   "algoritmo": "cpsat_robusto",
+   "partida": "bloque_hormigon",
+   "opcion": "bloque_scm",
+   "cambio": "Bloque con cemento adicionado",
+   "valor": -3017.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 204739,
+   "cantidad_base": 431.03,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor + NCh181",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "C_robusto_90",
+   "algoritmo": "cpsat_robusto",
+   "partida": "aislacion_rigida",
+   "opcion": "lana_vidrio",
+   "cambio": "Lana de vidrio a igual R",
+   "valor": -358.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -298505,
+   "cantidad_base": 597.01,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "termica OGUC art. 4.1.10 (mismo R)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "C_robusto_90",
+   "algoritmo": "cpsat_robusto",
+   "partida": "tabique_metalico",
+   "opcion": "madera_pino",
+   "cambio": "Pie derecho madera pino radiata 2x3",
+   "valor": -4403.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -427515,
+   "cantidad_base": 830.86,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "C_robusto_90",
+   "algoritmo": "cpsat_robusto",
+   "partida": "yeso_carton",
+   "opcion": "yc125",
+   "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+   "valor": -662.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -454526,
+   "cantidad_base": 946.64,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "C_robusto_90",
+   "algoritmo": "cpsat_robusto",
+   "partida": "ventana",
+   "opcion": "al_rpt",
+   "cambio": "Aluminio con RPT y 30 % reciclado + DVH",
+   "valor": -989.1,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 346185,
+   "cantidad_base": 65.94,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "cpsat",
+   "partida": "hormigon_estructural",
+   "opcion": "scm30",
+   "cambio": "H25 con cemento con adición puzolánica/escoria (~30 % reemplazo)",
+   "valor": -3081.4,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 123257,
+   "cantidad_base": 58.14,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "proveedor + NCh170 (resistencia a 28-56 d)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "cpsat",
+   "partida": "hormigon_radier",
+   "opcion": "scm30",
+   "cambio": "H20 con adición ~30 %",
+   "valor": -1070.5,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 31952,
+   "cantidad_base": 16.47,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "cpsat",
+   "partida": "acero_armadura",
+   "opcion": "eaf_epd",
+   "cambio": "A630-420H de acería EAF con EPD verificada",
+   "valor": -2762.4,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 95490,
+   "cantidad_base": 6138.64,
+   "unidad_cantidad": "kg",
+   "validacion_requerida": "proveedor con EPD (p. ej. EPD S-P-06700 de barras de refuerzo, Hub EPD Latin America)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "cpsat",
+   "partida": "bloque_hormigon",
+   "opcion": "bloque_scm",
+   "cambio": "Bloque con cemento adicionado",
+   "valor": -3017.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 204739,
+   "cantidad_base": 431.03,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor + NCh181",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "cpsat",
+   "partida": "aislacion_rigida",
+   "opcion": "lana_vidrio",
+   "cambio": "Lana de vidrio a igual R",
+   "valor": -358.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -298505,
+   "cantidad_base": 597.01,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "termica OGUC art. 4.1.10 (mismo R)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "cpsat",
+   "partida": "tabique_metalico",
+   "opcion": "madera_pino",
+   "cambio": "Pie derecho madera pino radiata 2x3",
+   "valor": -4403.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -427515,
+   "cantidad_base": 830.86,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "cpsat",
+   "partida": "yeso_carton",
+   "opcion": "yc125",
+   "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+   "valor": -662.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -454526,
+   "cantidad_base": 946.64,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "cpsat",
+   "partida": "ventana",
+   "opcion": "al_rpt",
+   "cambio": "Aluminio con RPT y 30 % reciclado + DVH",
+   "valor": -989.1,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 346185,
+   "cantidad_base": 65.94,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "greedy",
+   "partida": "hormigon_estructural",
+   "opcion": "scm30",
+   "cambio": "H25 con cemento con adición puzolánica/escoria (~30 % reemplazo)",
+   "valor": -3081.4,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 123257,
+   "cantidad_base": 58.14,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "proveedor + NCh170 (resistencia a 28-56 d)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "greedy",
+   "partida": "hormigon_radier",
+   "opcion": "scm30",
+   "cambio": "H20 con adición ~30 %",
+   "valor": -1070.5,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 31952,
+   "cantidad_base": 16.47,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "greedy",
+   "partida": "acero_armadura",
+   "opcion": "eaf_epd",
+   "cambio": "A630-420H de acería EAF con EPD verificada",
+   "valor": -2762.4,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 95490,
+   "cantidad_base": 6138.64,
+   "unidad_cantidad": "kg",
+   "validacion_requerida": "proveedor con EPD (p. ej. EPD S-P-06700 de barras de refuerzo, Hub EPD Latin America)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "greedy",
+   "partida": "bloque_hormigon",
+   "opcion": "bloque_scm",
+   "cambio": "Bloque con cemento adicionado",
+   "valor": -3017.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 204739,
+   "cantidad_base": 431.03,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor + NCh181",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "greedy",
+   "partida": "aislacion_rigida",
+   "opcion": "celulosa",
+   "cambio": "Celulosa a igual R",
+   "valor": -1194.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 298505,
+   "cantidad_base": 597.01,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "termica OGUC; incendio",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "greedy",
+   "partida": "tabique_metalico",
+   "opcion": "madera_pino",
+   "cambio": "Pie derecho madera pino radiata 2x3",
+   "valor": -4403.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -427515,
+   "cantidad_base": 830.86,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "D_sin_firmas_ingenieria",
+   "algoritmo": "greedy",
+   "partida": "yeso_carton",
+   "opcion": "yc125",
+   "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+   "valor": -662.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -454526,
+   "cantidad_base": 946.64,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "cpsat",
+   "partida": "hormigon_estructural",
+   "opcion": "scm50",
+   "cambio": "H25 con 50 % escoria (GGBS)",
+   "valor": -5000.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 493027,
+   "cantidad_base": 58.14,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "cpsat",
+   "partida": "hormigon_radier",
+   "opcion": "e100_scm30",
+   "cambio": "Radier e=100 mm + adición 30 %",
+   "valor": -1824.8,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -444450,
+   "cantidad_base": 16.47,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "cpsat",
+   "partida": "acero_armadura",
+   "opcion": "eaf_optim8",
+   "cambio": "EAF con EPD + optimización -8 %",
+   "valor": -3130.7,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -599677,
+   "cantidad_base": 6138.64,
+   "unidad_cantidad": "kg",
+   "validacion_requerida": "ingeniero estructural + proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "cpsat",
+   "partida": "bloque_hormigon",
+   "opcion": "bloque_scm",
+   "cambio": "Bloque con cemento adicionado",
+   "valor": -3017.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 204739,
+   "cantidad_base": 431.03,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor + NCh181",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "cpsat",
+   "partida": "acero_estructural",
+   "opcion": "eaf_epd",
+   "cambio": "Perfiles de acería EAF con EPD",
+   "valor": -1150.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 131449,
+   "cantidad_base": 2555.96,
+   "unidad_cantidad": "kg",
+   "validacion_requerida": "ingeniero estructural + proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "cpsat",
+   "partida": "aislacion_rigida",
+   "opcion": "celulosa",
+   "cambio": "Celulosa a igual R",
+   "valor": -1194.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 298505,
+   "cantidad_base": 597.01,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "termica OGUC; incendio",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "cpsat",
+   "partida": "tabique_metalico",
+   "opcion": "madera_pino",
+   "cambio": "Pie derecho madera pino radiata 2x3",
+   "valor": -4403.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -427515,
+   "cantidad_base": 830.86,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "cpsat",
+   "partida": "yeso_carton",
+   "opcion": "yc125",
+   "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+   "valor": -662.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -454526,
+   "cantidad_base": 946.64,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "cpsat",
+   "partida": "ventana",
+   "opcion": "al_rpt",
+   "cambio": "Aluminio con RPT y 30 % reciclado + DVH",
+   "valor": -989.1,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 346185,
+   "cantidad_base": 65.94,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "greedy",
+   "partida": "hormigon_estructural",
+   "opcion": "scm50",
+   "cambio": "H25 con 50 % escoria (GGBS)",
+   "valor": -5000.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 493027,
+   "cantidad_base": 58.14,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero estructural: desmolde y resistencia temprana",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "greedy",
+   "partida": "hormigon_radier",
+   "opcion": "e100_scm30",
+   "cambio": "Radier e=100 mm + adición 30 %",
+   "valor": -1824.8,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -444450,
+   "cantidad_base": 16.47,
+   "unidad_cantidad": "m3",
+   "validacion_requerida": "ingeniero (cargas de uso, retracción)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "greedy",
+   "partida": "acero_armadura",
+   "opcion": "eaf_optim8",
+   "cambio": "EAF con EPD + optimización -8 %",
+   "valor": -3130.7,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -599677,
+   "cantidad_base": 6138.64,
+   "unidad_cantidad": "kg",
+   "validacion_requerida": "ingeniero estructural + proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "greedy",
+   "partida": "bloque_hormigon",
+   "opcion": "bloque_scm",
+   "cambio": "Bloque con cemento adicionado",
+   "valor": -3017.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 204739,
+   "cantidad_base": 431.03,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor + NCh181",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "greedy",
+   "partida": "acero_estructural",
+   "opcion": "eaf_epd",
+   "cambio": "Perfiles de acería EAF con EPD",
+   "valor": -1150.2,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 131449,
+   "cantidad_base": 2555.96,
+   "unidad_cantidad": "kg",
+   "validacion_requerida": "ingeniero estructural + proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "greedy",
+   "partida": "aislacion_rigida",
+   "opcion": "celulosa",
+   "cambio": "Celulosa a igual R",
+   "valor": -1194.0,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 298505,
+   "cantidad_base": 597.01,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "termica OGUC; incendio",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "greedy",
+   "partida": "tabique_metalico",
+   "opcion": "madera_pino",
+   "cambio": "Pie derecho madera pino radiata 2x3",
+   "valor": -4403.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -427515,
+   "cantidad_base": 830.86,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/NCh (clase de resistencia al fuego)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "greedy",
+   "partida": "yeso_carton",
+   "opcion": "yc125",
+   "cambio": "Yeso-cartón 12,5 mm donde no exige F/acústica",
+   "valor": -662.6,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": -454526,
+   "cantidad_base": 946.64,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "incendio/acústica (NCh 935, OGUC)",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  },
+  {
+   "escenario": "E_sin_limite_firmas_plazo",
+   "algoritmo": "greedy",
+   "partida": "ventana",
+   "opcion": "al_rpt",
+   "cambio": "Aluminio con RPT y 30 % reciclado + DVH",
+   "valor": -989.1,
+   "unidad": "kgCO2e (A1-A3, delta vs base)",
+   "d_costo_clp": 346185,
+   "cantidad_base": 65.94,
+   "unidad_cantidad": "m2",
+   "validacion_requerida": "proveedor",
+   "anio_dato": 2026,
+   "ambito": "Dúplex de prueba (IFC buildingSMART community), no es un proyecto chileno real",
+   "fuente": "Prototipo Z10: cantidades del IFC (IfcOpenShell); precios y factores ILUSTRATIVOS; presupuesto sintético",
+   "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/main/IFC%202.3.0.1%20(IFC%202x3)/Duplex%20Apartment/Duplex_A_20110907.ifc",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "supuestos": "factores kgCO2e/unidad y precios CLP del catálogo ilustrativo (scratch/Z10/out/catalogo_ilustrativo.json); anclas de factores solo orientativas (ICE v3 vía IStructE 2020)",
+   "nota": "Prueba del algoritmo; no usar como cifra de obra"
+  }
+ ]
+}

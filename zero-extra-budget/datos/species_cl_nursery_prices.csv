@@ -1,0 +1,107 @@
+id,nombre_cientifico,vivero,producto,tamano,clase_tamano,precio_clp,precio_regular_clp,en_stock,url,fecha_consulta
+quillay,Quillaja saponaria,Vivero Los Chungungos,Quillay 25x40cm,"Bolsa 25x40 cm. Altura 0,5 a 1 m.",L,7000,9000,True,https://viveroloschungungos.cl/producto/quillay-20x30cm/,2026-12-05
+quillay,Quillaja saponaria,Vivero Los Chungungos,Quillay 12x25cm,Bolsa 12x25 cm. Altura 20 a 30 cm.,S,1800,3000,True,https://viveroloschungungos.cl/producto/quillay-12x25cm/,2026-12-05
+quillay,Quillaja saponaria,Oriente Garden (orientegarden.cl),Quillay saponaria,"1,00 – 4,50 m",XL,22990,22990,True,https://orientegarden.cl/product/quillaja-saponaria/,2026-12-05
+quillay,Quillaja saponaria,Vivero La Retuca,Quillay,bolsa 30x35 cm (altura no indicada),,12000,12000,,https://viverolaretuca.cl/catalogo-plantas-nativas/,2026-12-05
+quillay,Quillaja saponaria,Vivero La Retuca,Quillay,bolsa 40x45 cm (altura no indicada),,25000,25000,,https://viverolaretuca.cl/catalogo-plantas-nativas/,2026-12-05
+quillay,Quillaja saponaria,Vivero Los Alpes,Quillay,"2,0-2,5 m",,29500,29500,,https://viverolosalpes.cl/arboles-nativos-e-introducidos/,2026-12-05
+quillay,Quillaja saponaria,Vivero Los Alpes,Quillay,"3,0-3,5 m",,65000,65000,,https://viverolosalpes.cl/arboles-nativos-e-introducidos/,2026-12-05
+quillay,Quillaja saponaria,Raiz Local,Quillay,bolsa B30x25,,6000,6000,,https://www.raizlocal.cl/shop/category/plantas-nativas-de-chile-121,2026-12-05
+quillay,Quillaja saponaria,Vivero Cultiva (Pirque),Cultiva Quillay (precio 'desde'),tamano no indicado ('desde'),,1300,1300,,https://www.viverocultiva.cl/,2026-12-05
+peumo,Cryptocarya alba,Vivero del Maipo,Peumo,25×40 cm (bolsa),L,7000,7000,True,https://viverodelmaipo.cl/producto/peumo/,2026-12-05
+peumo,Cryptocarya alba,Vivero Los Chungungos,Peumo 25x40cm,Bolsa 25x40 cm. Altura 0.6-1 m.,L,7000,12000,True,https://viveroloschungungos.cl/producto/peumo-copia/,2026-12-05
+peumo,Cryptocarya alba,Vivero Los Chungungos,Peumo 12x25cm,Bolsa 12x25cm. Altura 20-30cm,S,1800,2800,True,https://viveroloschungungos.cl/producto/peumo/,2026-12-05
+peumo,Cryptocarya alba,Oriente Garden (orientegarden.cl),Peumo alba,"1,70 – 2,00 m",XL,30990,30990,True,https://orientegarden.cl/product/cryptocarya-alba/,2026-12-05
+peumo,Cryptocarya alba,Vivero La Retuca,Peumo,bolsa 40x45 cm (altura no indicada),,25000,25000,,https://viverolaretuca.cl/catalogo-plantas-nativas/,2026-12-05
+peumo,Cryptocarya alba,Vivero Cultiva (Pirque),Cultiva Peumo (precio 'desde'),tamano no indicado ('desde'),,2000,2000,,https://www.viverocultiva.cl/,2026-12-05
+maiten,Maytenus boaria,Vivero del Maipo,Maitén,20×25 cm (bolsa),M,5000,5000,True,https://viverodelmaipo.cl/producto/maiten-3/,2026-12-05
+maiten,Maytenus boaria,Vivero Los Chungungos,Maitén 25x40cm,"Bolsa 25x40 cm. Altura 0,8 a 1,2 m.",L,6000,10000,True,https://viveroloschungungos.cl/producto/maiten-20x40cm/,2026-12-05
+maiten,Maytenus boaria,Vivero Los Chungungos,Maitén 12x25cm,Bolsa 12x25 cm. Altura 20 a 60 cm.,M,1800,3000,True,https://viveroloschungungos.cl/producto/maiten-12x25cm/,2026-12-05
+maiten,Maytenus boaria,Oriente Garden (orientegarden.cl),Maitén boaria,"1,50 – 3,00 m",XL,29990,29990,True,https://orientegarden.cl/product/maytenus-boaria/,2026-12-05
+maiten,Maytenus boaria,Raiz Local,Maiten,bolsa B30x25,,6000,6000,,https://www.raizlocal.cl/shop/category/plantas-nativas-de-chile-121,2026-12-05
+maiten,Maytenus boaria,Vivero Cultiva (Pirque),Cultiva Maiten (precio 'desde'),tamano no indicado ('desde'),,1600,1600,,https://www.viverocultiva.cl/,2026-12-05
+litre,Lithraea caustica,Vivero Los Chungungos,Litre 25x30cm,Bolsa 25x30 cm. Altura 50-80 cm,M,3800,4500,True,https://viveroloschungungos.cl/producto/litre-2/,2026-12-05
+litre,Lithraea caustica,Vivero Los Chungungos,Litre 12x25cm,Bolsa 12x25 cm. Altura 20-40 cm,M,1800,2800,True,https://viveroloschungungos.cl/producto/litre/,2026-12-05
+algarrobo,Prosopis chilensis,Vivero del Maipo,Algarrobo,25×40 cm (bolsa),L,7500,7500,True,https://viverodelmaipo.cl/producto/algarrobo/,2026-12-05
+molle,Schinus latifolius,Vivero Los Chungungos,Molle pelado 20x40cm,"Bolsa 20x40 cm. Altura 0,6 a 1 m.",L,6000,10000,True,https://viveroloschungungos.cl/producto/molle-pelado-20x40cm/,2026-12-05
+molle,Schinus latifolius,Oriente Garden (orientegarden.cl),Pimiento (molle) latifolius,"1,00 m",L,23990,23990,True,https://orientegarden.cl/product/schinus-latifolius/,2026-12-05
+canelo,Drimys winteri,Oriente Garden (orientegarden.cl),Canelo,"0,80 m",M,16990,16990,True,https://orientegarden.cl/product/canelo/,2026-12-05
+belloto_norte,Beilschmiedia miersii,Vivero Los Chungungos,Belloto del norte 25×40 cm,"Bolsa 25x40 cm. Altura 0,5-1 m.",L,7000,10000,True,https://viveroloschungungos.cl/producto/belloto-del-norte-grande/,2026-12-05
+belloto_norte,Beilschmiedia miersii,Vivero Los Chungungos,Belloto del norte 12×25 cm,Bolsa 12x25 cm. Altura 20-40 cm.,M,3500,3500,True,https://viveroloschungungos.cl/producto/belloto-del-norte/,2026-12-05
+chanar,Geoffroea decorticans,Vivero del Maipo,Chañar,15×20 cm (bolsa),S,3000,3000,True,https://viverodelmaipo.cl/producto/chanar-2/,2026-12-05
+arrayan,Luma apiculata,Oriente Garden (orientegarden.cl),Arrayán,"1,20 m",L,20990,20990,True,https://orientegarden.cl/product/arrayan/,2026-12-05
+bollen,Kageneckia oblonga,Vivero Los Chungungos,Bollen 12×25,Bolsa 12x25 cm. Altura 15-30 cm.,S,1800,2500,True,https://viveroloschungungos.cl/producto/bollen-12x25/,2026-12-05
+bollen,Kageneckia oblonga,Vivero Los Chungungos,Bollen 25×30,Bolsa 25x30 cm. Altura 20-60 cm.,M,3600,5000,True,https://viveroloschungungos.cl/producto/bollen/,2026-12-05
+jacaranda,Jacaranda mimosifolia,Oriente Garden (orientegarden.cl),Jacarandá mimosifolia,"2,50 m",XL,44990,44990,True,https://orientegarden.cl/product/jacaranda-mimosifolia/,2026-12-05
+liquidambar,Liquidambar styraciflua,Oriente Garden (orientegarden.cl),Liquidámbar styraciflua,"0,70 – 6,00 m",XL,18990,18990,True,https://orientegarden.cl/product/liquidambar-styraciflua/,2026-12-05
+olivo,Olea europaea,Oriente Garden (orientegarden.cl),Olivo europaea,"2,00 m",XL,44990,44990,True,https://orientegarden.cl/product/olea-europaea/,2026-12-05
+olivo,Olea europaea,Oriente Garden (orientegarden.cl),Olivo fruta,"1,20 – 3,00 m",XL,43990,43990,True,https://orientegarden.cl/product/olivo-fruta/,2026-12-05
+colliguay,Colliguaja odorifera,Vivero del Maipo,Colliguay odorifera,bolsa (tamano no indicado),,3000,3000,False,https://viverodelmaipo.cl/producto/colliguay-odorifera/,2026-12-05
+colliguay,Colliguaja odorifera,Vivero Los Chungungos,Colliguay,Bolsa 12x25 cm,M,4000,4000,True,https://viveroloschungungos.cl/producto/colliguay/,2026-12-05
+colliguay,Colliguaja odorifera,Oriente Garden (orientegarden.cl),Colliguay odorifera,"0,50 m",M,15990,15990,True,https://orientegarden.cl/product/colliguaja-odorifera/,2026-12-05
+romerillo,Baccharis linearis,Vivero del Maipo,Romerillo,bolsa (tamano no indicado),,2850,2850,True,https://viverodelmaipo.cl/producto/romerillo-3/,2026-12-05
+romerillo,Baccharis linearis,Vivero Los Chungungos,Romerillo 25x30cm,Bolsa 25x30 cm. Altura 30-60 cm.,M,3600,3600,True,https://viveroloschungungos.cl/producto/romerillo-25x30cm/,2026-12-05
+huingan,Schinus polygamus,Vivero del Maipo,Huingán,bolsa (tamano no indicado),,3500,3500,True,https://viverodelmaipo.cl/producto/huingan/,2026-12-05
+huingan,Schinus polygamus,Vivero Los Chungungos,Huingán 25x30cm,Bolsa 25x30 cm. Altura 30-60 cm.,M,4500,8000,True,https://viveroloschungungos.cl/producto/huingan-25x30cm/,2026-12-05
+huingan,Schinus polygamus,Vivero Los Chungungos,Huingán 12x25cm,Bolsa 12x25 cm. Altura 20-30 cm.,S,1800,2800,True,https://viveroloschungungos.cl/producto/huingan-12x25cm/,2026-12-05
+huingan,Schinus polygamus,Oriente Garden (orientegarden.cl),Pimiento (molle) polygamus,"1,50 m",L,38990,38990,True,https://orientegarden.cl/product/schinus-polygamus/,2026-12-05
+salvia_blanca,Sphacele salviae,Vivero Los Chungungos,Salvia de cerro,Bolsa 25x30 cm. Altura 20-30 cm.,S,4000,5000,True,https://viveroloschungungos.cl/producto/salvia-de-cerro/,2026-12-05
+mitique,Podanthus mitiqui,Vivero del Maipo,Mitique,20X25 cm (bolsa),M,4900,4900,True,https://viverodelmaipo.cl/producto/mitique-3/,2026-12-05
+chilca,Baccharis salicifolia,Vivero Los Chungungos,Chilca,Bolsa 25x30 cm.,M,2800,3600,True,https://viveroloschungungos.cl/producto/chilca/,2026-12-05
+palqui,Cestrum parqui,Vivero del Maipo,Palqui,20X25 cm (bolsa),M,4900,4900,True,https://viverodelmaipo.cl/producto/palqui/,2026-12-05
+palqui,Cestrum parqui,Vivero Los Chungungos,Palqui,Bolsa 25x30 cm. Altura 20 a 30 cm.,S,3000,4500,True,https://viveroloschungungos.cl/producto/palqui/,2026-12-05
+escallonia,Escallonia rubra,Vivero del Maipo,Ñipa colorada,15X20 cm (bolsa),S,3400,3400,True,https://viverodelmaipo.cl/producto/nipa-colorada-3/,2026-12-05
+escallonia,Escallonia rubra,Oriente Garden (orientegarden.cl),Escalonia rubra,"0,60 m",M,8990,8990,True,https://orientegarden.cl/product/escallonia-rubra/,2026-12-05
+escallonia,Escallonia rubra,Oriente Garden (orientegarden.cl),Siete camisas (ñipa),"0,80 m",M,17990,17990,True,https://orientegarden.cl/product/siete-camisas-nipa/,2026-12-05
+tupa,Lobelia polyphylla,Vivero Los Chungungos,Tabaco del diablo (Granate) 25x30cm,Bolsa 25x30 cm. Altura 30-60 cm.,M,3600,3600,True,https://viveroloschungungos.cl/producto/tabaco-del-diablo-granate-25x30cm/,2026-12-05
+maqui,Aristotelia chilensis,Vivero del Maipo,Maqui,20×25 cm (bolsa),M,5000,5000,True,https://viverodelmaipo.cl/producto/maqui-2/,2026-12-05
+maqui,Aristotelia chilensis,Vivero Los Chungungos,Maqui,Bolsa 25x30 cm. Altura 40 a 80 cm.,M,4500,5000,True,https://viveroloschungungos.cl/producto/maqui/,2026-12-05
+maqui,Aristotelia chilensis,Oriente Garden (orientegarden.cl),Maqui chilensis,"1,00 m",L,30990,30990,True,https://orientegarden.cl/product/aristotelia-chilensis/,2026-12-05
+maqui,Aristotelia chilensis,Raiz Local,Maqui,bolsa B20x25,,4000,4000,,https://www.raizlocal.cl/shop/category/plantas-nativas-de-chile-121,2026-12-05
+chilco,Fuchsia magellanica,Oriente Garden (orientegarden.cl),Chilco,"0,50 – 0,60 m",M,11990,11990,True,https://orientegarden.cl/product/chilco/,2026-12-05
+berberis_darwinii,Berberis darwinii,Vivero del Maipo,Berberis darwinii,15×20 cm (bolsa),S,3500,3500,True,https://viverodelmaipo.cl/producto/berberis-darwinii-3/,2026-12-05
+berberis_darwinii,Berberis darwinii,Oriente Garden (orientegarden.cl),Berberis darwinii,"0,30 m",S,13990,13990,True,https://orientegarden.cl/product/berberis-darwinii/,2026-12-05
+sphaeralcea,Sphaeralcea obtusiloba,Vivero del Maipo,Malva del cerro,15X20 cm (bolsa),S,3650,3650,False,https://viverodelmaipo.cl/producto/malva-del-cerro-2/,2026-12-05
+haplopappus_schumannii,Haplopappus schumannii,Vivero del Maipo,Cornicabra,bolsa (tamano no indicado),,2850,2850,True,https://viverodelmaipo.cl/producto/cornicabra/,2026-12-05
+haplopappus_uncinatus,Haplopappus uncinatus,Vivero del Maipo,Buchú,15×20 cm (bolsa),S,3000,3000,True,https://viverodelmaipo.cl/producto/buchu-3/,2026-12-05
+tetraglochin,Tetraglochin alatum,Vivero del Maipo,Horizonte,20X25 cm (bolsa),M,5000,5000,True,https://viverodelmaipo.cl/producto/horizonte-2/,2026-12-05
+solanum_pinnatum,Solanum pinnatum,Vivero Los Chungungos,Coralillo,Bolsa 25x30 cm.,M,3000,3600,True,https://viveroloschungungos.cl/producto/coralillo/,2026-12-05
+chagual,Puya chilensis,Vivero Los Chungungos,Chagual Amarillo,Bolsa 15x15 cm.,S,3000,4650,True,https://viveroloschungungos.cl/producto/chagual/,2026-12-05
+cistanthe_laxiflora,Cistanthe laxiflora,Vivero Los Chungungos,Pata de guanaco,Bolsa 20x20cm. Altura 10 cm.,S,2000,2500,True,https://viveroloschungungos.cl/producto/pata-de-guanaco/,2026-12-05
+eryngium,Eryngium paniculatum,Vivero del Maipo,Chupalla,20X25 cm (bolsa),M,3000,3000,True,https://viverodelmaipo.cl/producto/chupalla-3/,2026-12-05
+eryngium,Eryngium paniculatum,Vivero Los Chungungos,Chupalla,Bolsa 13x25 cm. Altura 10 cm.,S,2000,3500,True,https://viveroloschungungos.cl/producto/chupalla/,2026-12-05
+eriosyce,Eriosyce curvispina,Vivero del Maipo,Quisquito anaranjado,bolsa (tamano no indicado),,7000,7000,False,https://viverodelmaipo.cl/producto/quisquito-anaranjado/,2026-12-05
+cumulopuntia,Cumulopuntia sphaerica,Vivero del Maipo,Jalajala,bolsa (tamano no indicado),,2850,2850,True,https://viverodelmaipo.cl/producto/jalajala/,2026-12-05
+nassella_laevissima,Nassella laevissima,Oriente Garden (orientegarden.cl),Stipa laevissima,"0,30 m",S,8990,8990,True,https://orientegarden.cl/product/stipa-laevissima/,2026-12-05
+coiron,Nassella chilensis,Vivero del Maipo,Coironcillo,bolsa (tamano no indicado),,2350,2350,True,https://viverodelmaipo.cl/producto/coironcillo/,2026-12-05
+alstroemeria,Alstroemeria ligtu,Vivero del Maipo,Liuto,bolsa (tamano no indicado),,3900,3900,True,https://viverodelmaipo.cl/producto/liuto/,2026-12-05
+alstroemeria,Alstroemeria ligtu,Vivero Los Chungungos,Flor del gallo,,,3800,4800,True,https://viveroloschungungos.cl/producto/flor-del-gallo/,2026-12-05
+lippia,Phyla nodiflora,Vivero Los Chungungos,Tiqui tiqui,Bolsa 15x15 cm.,S,1000,1000,True,https://viveroloschungungos.cl/producto/tiqui-tiqui/,2026-12-05
+lippia,Phyla nodiflora,Oriente Garden (orientegarden.cl),Tiqui Tiqui,"0,05 m",S,1990,1990,True,https://orientegarden.cl/product/tiqui-tiqui/,2026-12-05
+nolana,Nolana paradoxa,Vivero Los Chungungos,Suspiro,Maceta 15x20 cm. Rastrera.,S,3000,3600,True,https://viveroloschungungos.cl/producto/suspiro/,2026-12-05
+leucocoryne,Leucocoryne ixioides,Vivero del Maipo,Huille,15×20 cm (bolsa),S,4500,4500,True,https://viverodelmaipo.cl/producto/huille/,2026-12-05
+sedum,Sedum album,Oriente Garden (orientegarden.cl),Sedum verde hoja chica,"0,05 m",S,1590,1590,True,https://orientegarden.cl/product/sedum-verde-hoja-chica/,2026-12-05
+bulbine,Bulbine frutescens,Oriente Garden (orientegarden.cl),Bulbine frutescens,"0,05 m",S,1990,1990,True,https://orientegarden.cl/product/bulbine-frutescens/,2026-12-05
+copihue,Lapageria rosea,TodoNativo,Copihue rojo,"bolsa 20x30 cm, hasta 15 cm, hasta 5 matitas",,5000,5000,,https://todonativo.cl/producto/copihue-rojo/,2026-12-05
+copihue,Lapageria rosea,CopihueSur,Copihue rojo de 5 anos,planta de 5 anos,,34990,34990,,https://viverocopihuesur.cl/producto/copihue-rojo-de-5-anos/,2026-12-05
+voqui_salsilla,Bomarea salsilla,Vivero Los Chungungos,Salsilla,Maceta 15x20 cm. Vivaz. 1 temporada.,S,4800,4800,True,https://viveroloschungungos.cl/producto/salsilla/,2026-12-05
+soldadito,Tropaeolum tricolor,Vivero del Maipo,Soldadito tricolor,15X20 cm (bolsa),S,6500,6500,False,https://viverodelmaipo.cl/producto/soldadito-tricolor-2/,2026-12-05
+muehlenbeckia,Muehlenbeckia hastulata,Vivero del Maipo,Quilo de bosque,25×25 cm (bolsa),M,5500,5500,True,https://viverodelmaipo.cl/producto/quilo-de-bosque/,2026-12-05
+muehlenbeckia,Muehlenbeckia hastulata,Vivero del Maipo,Quilo,20×25 cm (bolsa),M,5500,5500,True,https://viverodelmaipo.cl/producto/quilo/,2026-12-05
+muehlenbeckia,Muehlenbeckia hastulata,Vivero Los Chungungos,Quilo,Bolsa 25x30 cm. Altura 20-60 cm.,M,3600,3600,True,https://viveroloschungungos.cl/producto/quilo/,2026-12-05
+muehlenbeckia,Muehlenbeckia hastulata,Oriente Garden (orientegarden.cl),Quilo hastulata,"0,50 m",M,15990,15990,True,https://orientegarden.cl/product/muehlenbeckia-hastulata/,2026-12-05
+proustia_cuneifolia,Proustia cuneifolia,Vivero del Maipo,Huañil,15X20 cm (bolsa),S,3000,3000,True,https://viverodelmaipo.cl/producto/huanil-2/,2026-12-05
+proustia_pyrifolia,Proustia pyrifolia,Vivero Los Chungungos,Parrilla blanca,,,5000,6950,True,https://viveroloschungungos.cl/producto/parrilla-blanca/,2026-12-05
+ercilla,Ercilla volubilis,Vivero Los Chungungos,Voqui auca,Bolsa 25x30 cm. Altura 30-80 cm.,M,4500,6950,True,https://viveroloschungungos.cl/producto/voqui-auca/,2026-12-05
+ercilla,Ercilla volubilis,Plantket (vende Vivero Los Chungungos),Voqui auca,bolsa 40-50 cm,,8699,8699,,https://plantket.cl/plantket-cl/plantas-de-exterior/1632-1632-voqui-auca-ercilla-spicata.html,2026-12-05
+parthenocissus,Parthenocissus tricuspidata,Oriente Garden (orientegarden.cl),Parra virgen tricuspidata,"0,60 m",M,4990,4990,True,https://orientegarden.cl/product/parthenocissus-tricuspidata/,2026-12-05
+trachelospermum,Trachelospermum jasminoides,Oriente Garden (orientegarden.cl),Jazmín estrella jasminoides,"0,70 m",M,35990,35990,True,https://orientegarden.cl/product/trachelospermun-jasminoides/,2026-12-05
+wisteria,Wisteria sinensis,Oriente Garden (orientegarden.cl),Glicina (flor de la pluma),"1,00 m",L,43990,43990,True,https://orientegarden.cl/product/glicina-flor-de-la-pluma/,2026-12-05
+pandorea,Pandorea jasminoides,Oriente Garden (orientegarden.cl),Pandorea jasminoides,"0,60 m",M,17990,17990,True,https://orientegarden.cl/product/pandorea-jasminoides/,2026-12-05
+hedera,Hedera helix,Oriente Garden (orientegarden.cl),Hiedra helix,"0,60 – 1,00 m",L,4990,4990,True,https://orientegarden.cl/product/hiedra-helix/,2026-12-05
+hedera,Hedera helix,Oriente Garden (orientegarden.cl),Hiedra enana,"0,60 m",M,8990,8990,True,https://orientegarden.cl/product/hiedra-enana/,2026-12-05
+lonicera_japonica,Lonicera japonica,Oriente Garden (orientegarden.cl),Madreselva japonica,"0,60 m",M,8990,8990,True,https://orientegarden.cl/product/lonicera-japonica/,2026-12-05
+acacia_dealbata,Acacia dealbata,Oriente Garden (orientegarden.cl),Acacia dealbata,"1,70 m",XL,42990,42990,True,https://orientegarden.cl/product/acacia-dealbata/,2026-12-05
+selliera,Selliera radicans,Oriente Garden (orientegarden.cl),Selliera radicans,"0,05 m",S,1490,1490,True,https://orientegarden.cl/product/selliera-radicans/,2026-12-05
+cotula_scariosa,Cotula scariosa,Oriente Garden (orientegarden.cl),Cotula Leptinella,"0,05 m",S,1490,1490,True,https://orientegarden.cl/product/cotula-leptinella/,2026-12-05
+mutisia_latifolia,Mutisia latifolia,Vivero Los Chungungos,Clavel del Campo,"Maceta 15x20 cm. Altura 0,3-0,5 m.",M,6950,6950,True,https://viveroloschungungos.cl/producto/clavel-del-campo/,2026-12-05

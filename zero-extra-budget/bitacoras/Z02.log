@@ -1,0 +1,49 @@
+Empiezo leyendo el briefing.
+
+Mientras tanto, sigo con otras búsquedas.
+
+Descargo el segundo informe ADI/CPP UC para extraer la estructura completa.
+
+Terminé: entregué el informe, los dos datasets y los auxiliares, y los JSON validan.
+
+## Archivos escritos
+- `reports/Z02-presupuesto.md`: informe con las 12 secciones del briefing y notas para otros agentes.
+- `data/cost_savings_levers.json` y `.csv`: 19 palancas, cada una con ahorro como % de la partida y del total (rango y base de cálculo), efecto en carbono, condiciones, riesgos, fuente, tipo y confianza. Incluye además una lista de lo que no cuenta como CAPEX.
+- `data/cost_structure_reference.json` y `.csv`: 98 registros de participación de partidas por tipología.
+- `scratch/Z02/`: PDFs descargados, texto extraído y scripts de cálculo (`calc.py`, `parse_talca.py`, `build_*.py`).
+
+## Hallazgos clave
+1. **Los ahorros por palanca son modestos, de 0,5 % a 5 % del costo directo.** Solo la rebaja de cupos de subterráneo mueve más.
+2. **Cupos de subterráneo:** un cupo cuesta 490-650 UF y se vende por 350 UF (mediana del SII, 1.049 edificios). Rebajar a la mitad los cupos de un edificio con el promedio de mercado (0,5 cupos por departamento) ahorra **5,7-7,6 % del costo directo**. Evita además **4,5-6,8 tCO2e por cupo**, un cálculo mío con supuestos de volumen.
+3. **Optimización estructural en anteproyecto (caso Canelo, La Florida, 13.667 m²):** 2.843 UF de ahorro (0,21 UF/m²), con -403 m³ de hormigón y -71 t de acero. Evita 149-183 tCO2e, de modo que el carbono se abate ahorrando 15-19 UF por tCO2e. El ahorro es autorreportado por la consultora y cuenta solo materiales.
+4. **Único dato chileno de ahorro total con metodología explícita (CDT/CChC):** modelar 6 partidas, que concentran el 22,6 % del presupuesto, bajó el costo 4,1 % y el plazo 24 días en altura. En vivienda en extensión fue 5,1 % y 11 días.
+5. **Sin tocar estacionamientos, un paquete razonable ahorra del orden de 2-5 %; con la mitad de los cupos, 8-12 %.** Es una suma simple mía, sin descontar solapes.
+6. **Estructura de costos RM 2019-22 (77 proyectos):**
+   - Costo total sin utilidad: 66,9 UF/m².
+   - Construcción directa: 38,8 UF/m² (58 %).
+   - Utilidad: 10,4 % de costo más utilidad.
+   - ICE Altura 2023: preparaciones 7,6 %, obra gruesa 45,4 %, terminaciones 47,0 %.
+7. **Itemizado real de Talca:** la licitación 2295-16-LP25 (113 m²) cierra con el costo directo declarado con $1 de diferencia, gastos generales 22,8 % y utilidad 11,5 %. También analicé los dos presupuestos de edificios de 5 pisos del Centro UC de Innovación en Madera con MINVU (gastos generales 7,3-10,1 %).
+8. **El precio oficial no es el costo directo:** el P.U. de SERVIU ya trae gastos generales, utilidad e IVA (factor 1,666; lo verifiqué en el PDF). El cuadro del DS 49 también incluye gastos generales, utilidad e IVA por ítem.
+9. **Correcciones al repo:**
+   - Existe la tabla MINVU 4T-2026 con factor 1,0336, y el repo usa el 3T con 1,0265.
+   - El repo dice que el ICE de la CChC está vacío, pero sí hay datos públicos.
+   - El `_casos_chile_y_costos.md` usa 950 CLP por dólar y el dólar observado hoy es 1.026,1.
+   - La tolerancia de ±2 % del motor es del mismo tamaño que los ahorros estructurales típicos; propongo ±0,5 %.
+
+## Lo que no pude verificar
+- **Estado del DS 68 (rebaja de hasta 50 % de cupos):** al 23-11-2026 el Tribunal Constitucional no había fallado (plazo hasta el 11 o 26 de diciembre). No leí el Diario Oficial.
+- **Tabla MINVU 4T-2026:** la leí solo en Modulor.cl, no en minvu.gob.cl.
+- **Factor de carbono del hormigón (320 kgCO2e/m³):** lo cita Polpaico desde el Inventario Chile GBC 2026 y no lo leí en la fuente primaria.
+- **Costo de excavación y entibación por separado:** no encontré dato público.
+- **Precio de hormigón de bajo carbono y estructura por partida de oficinas:** sin dato público.
+- **Itemizados reales de edificios en hormigón armado de varios pisos:** no los hallé.
+- **Supuestos míos:** el -10 % de m² por cupo (L13) y el carbono del subterráneo.
+- **Fuentes con cifras no auditadas:** costo por cupo de 650 UF (opinión en LinkedIn); varios casos de ahorro autorreportados por consultoras o gremios; montos del Club Providencia (leídos del buscador, no del PDF); fecha exacta de la licitación de Talca (se asume 2025 por el sufijo LP25).
+
+## Fallas de herramientas
+- El MCP Croma no está configurado. Solo hay `linear` y `Playwright`, así que usé `web_search`, `webfetch` y `curl`.
+- Las actas y adjuntos de Mercado Público devuelven 403 a `curl` y `webfetch`.
+- Scribd devolvió 410 para el presupuesto de San Rosendo, que descarté.
+- El PDF de jyhingenieros salió con codificación ilegible y lo descarté.
+- El PDF del informe de Club Providencia y el Manual de Tasaciones de `proveedores-tecnicos` volvieron en binario.

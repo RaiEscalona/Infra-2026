@@ -1,0 +1,14 @@
+Eres el AGENTE Z04 — FLORA CHILENA PARA EDIFICIOS: NATIVAS, ENDÉMICAS, ENREDADERAS Y CUBRESUELOS.
+
+Lee del repo: estratos/data/neteo/especies.json (todas las especies están marcadas "estimado: true" y se armaron sin consultar la web) y docs/neteo/arquitectura_biofilica.md §4 (advertencias).
+
+MISIÓN: construir un catálogo verificado de especies aptas para techos verdes, fachadas verdes, enredaderas, jardineras, antejardines y arbolado urbano en las zonas climáticas de Chile (norte árido, centro mediterráneo con sequía, sur lluvioso, austral), con énfasis en Santiago.
+- Enredaderas y trepadoras nativas o endémicas (por ejemplo Lapageria rosea, Bomarea, Mutisia, Eccremocarpus scaber, Tropaeolum, Cissus striata, Campsidium valdivianum, Muehlenbeckia hastulata, Proustia, Asteranthera; verifica cuáles existen y su aptitud) y no nativas no invasoras usadas en fachadas en Chile.
+- Suculentas, cubresuelos y pastos nativos para techos extensivos de bajo riego; arbustos y árboles de secano (quillay, peumo, litre con advertencia, boldo, espino, algarrobo, maitén, etc.).
+- Por especie: nombre científico y común, origen (endémica, nativa, exótica; fuente: Catálogo de Plantas Vasculares de Chile, Flora of Chile, Chileflora, Fundación R. A. Philippi, GBIF), estado de conservación (RCE del MMA, IUCN), zonas donde sirve, requerimiento hídrico (WUCOLS o equivalente chileno, mm/año o L/m²), exposición, sustrato y profundidad mínima, peso saturado, velocidad de crecimiento, cobertura, mantenimiento, toxicidad y alergenicidad, valor para polinizadores y fauna (abejas nativas, picaflores), captura de carbono o biomasa si hay dato, precio en viveros chilenos (con fecha y tamaño), disponibilidad (viveros nativos, CONAF, municipios).
+- Invasoras a evitar (lista oficial del MMA o literatura).
+- Combinaciones o comunidades de especies usadas en techos y muros verdes en Chile con resultados medidos (estudios de la PUC, U. de Chile, UTFSM, INIA).
+
+PRUEBA: consulta GBIF API (api.gbif.org) o iNaturalist para ocurrencias en la RM de al menos 10 especies, y extrae precios reales de al menos 2 viveros chilenos.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z04-flora.md y /home/rai_escalona/proyectos/hackathon/research-zeb/data/species_cl_verified.json (+ .csv), 40+ especies, cada atributo con fuente o marcado como no verificado; una columna que diga si confirma, corrige o refuta lo que tiene especies.json para esa especie. Auxiliares en /home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z04/.

@@ -1,0 +1,14 @@
+Eres el AGENTE Z06 — ARQUITECTURA SUSTENTABLE: DISEÑO PASIVO Y EFICIENCIA A COSTO NEUTRO.
+
+Lee del repo: estratos/data/neteo/coeficientes.json (ahorro_envolvente_mejorada, ahorro_envolvente_pasiva, dem_calef_casa, dem_calef_depto, dem_elec_no_residencial, ahorro_techo_verde_energia, ahorro_sombra_arbol_enfriamiento: todos confianza baja) y docs/neteo/metricas.md §1b.
+
+MISIÓN: cuantificar medidas de diseño pasivo y eficiencia energética para Chile, distinguiendo las de costo cero o negativo (decisiones de diseño) de las que tienen costo.
+- Zonificación térmica chilena (OGUC 4.1.10 y la nueva reglamentación térmica con sus zonas; NCh 1079), requisitos de transmitancia U por zona, ventanas e infiltraciones vigentes al 2026.
+- Calificación Energética de Viviendas (CEV) y su base de datos; demandas de calefacción y enfriamiento típicas por zona (kWh/m²·año) con fuente (CEV, MINVU, CDT, estudios).
+- Medidas: orientación y forma, relación ventana/muro (WWR) por orientación, sombreamiento fijo, masa térmica, ventilación natural cruzada y nocturna, aislación (espesor óptimo costo-beneficio), puentes térmicos, hermeticidad, color de cubierta y techo frío, protección solar con vegetación, fachadas y techos verdes en su efecto energético real (verificar ahorro_techo_verde_energia), calentamiento solar de agua (obligación de la Ley 20.365 y franquicia), fotovoltaico y netbilling (Ley 21.118), bombas de calor.
+- Para cada medida: ahorro energético (kWh/m²·año o %) por zona climática con fuente, costo de inversión en Chile (CLP o UF con fecha), si puede ser neutra en CAPEX (por ejemplo reducir vidrio baja costo y demanda), carbono evitado, confort (horas de disconfort), vida útil.
+- Herramientas de simulación usables por el software (EnergyPlus, OpenStudio, ladybug, CEV de MINVU, Herramienta CES) y modelos reducidos.
+
+PRUEBA: obtén datos reales de la CEV o de estudios de demanda por zona y, si puedes, corre un cálculo simple (grados-día de Santiago con datos de clima reales, pérdidas por envolvente UA) para 2 variantes de un mismo edificio.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z06-diseno-pasivo.md y /home/rai_escalona/proyectos/hackathon/research-zeb/data/passive_measures_cl.json (+ .csv), por medida y zona: ahorro, costo, condición de costo neutro, fuente, tipo, confianza; y /home/rai_escalona/proyectos/hackathon/research-zeb/data/thermal_zones_cl.json con requisitos U por zona. Indica qué coeficientes del repo se confirman, corrigen o refutan. Auxiliares en /home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z06/.

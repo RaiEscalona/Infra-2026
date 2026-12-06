@@ -1,0 +1,15 @@
+Eres el AGENTE Z03 — CARBONO NEUTRALIDAD: METODOLOGÍAS, FACTORES Y TIEMPO DE NETEO.
+
+Lee del repo: estratos/docs/neteo/metricas.md §1 completo, data/neteo/coeficientes.json y data/neteo/emisiones/factores.json.
+
+MISIÓN: dejar una base metodológica y de factores verificada para calcular carbono incorporado (A1-A5, B, C, D), operacional (B6, B7) y el tiempo de compensación de un edificio en Chile.
+- Normas y marcos: EN 15978, EN 15804+A2, ISO 14040/44, ISO 21930, ISO 14067, RICS Whole Life Carbon (2ª ed.), GHG Protocol, Level(s) de la UE, metodología de Huella Chile (MMA), y cualquier guía chilena de ACV de edificios (CDT, Construye2025, Instituto de la Construcción, MINVU, "Hoja de Ruta RCD y Economía Circular en Construcción 2035", calculadoras de carbono chilenas).
+- Factores chilenos: factor de emisión de la red eléctrica del SEN (CEN, Ministerio de Energía, MMA) histórico y proyectado al 2050 (verificar el coeficiente fe_sen_2050 del repo y la trayectoria 0,20 → ~0,03 tCO2e/MWh), combustibles (gas natural, GLP, leña, parafina), transporte de carga, agua potable, residuos.
+- Factores de materiales por defecto (A1-A3) cuando no hay DAP: ICE Bath, ÖKOBAUDAT, EC3, valores de RASMI para Latinoamérica; benchmarks de kgCO2e/m² por tipología (en Chile y LATAM si existen; si no, Europa con advertencia).
+- Carbono biogénico de la madera y su tratamiento, secuestro vegetal (verificar seq_copa_kgC_m2 y descuento_seq_santiago), compensaciones y por qué no equivalen a reducir.
+- Definición rigurosa de "tiempo de neteo" o payback de carbono de una intervención (kgCO2e invertidos vs evitados por año, con red que se descarboniza) y fórmulas.
+- Benchmarks y límites regulatorios de carbono incorporado (kgCO2e/m²) en Dinamarca, Francia, Países Bajos, Suecia, Finlandia, Reino Unido (LETI, RIBA 2030) para calibrar metas.
+
+PRUEBA: obtén los factores reales de las fuentes primarias y recalcula con un ejemplo numérico (edificio de 5.000 m² de hormigón en Santiago): incorporado, operacional anual y año de neteo de 2 intervenciones.
+
+ENTREGABLES: /home/rai_escalona/proyectos/hackathon/research-zeb/reports/Z03-carbono.md y /home/rai_escalona/proyectos/hackathon/research-zeb/data/emission_factors_cl.json (+ .csv) con factores (ámbito, módulo EN 15978, valor, unidad, año, fuente, tipo, confianza) y /home/rai_escalona/proyectos/hackathon/research-zeb/data/carbon_benchmarks.json (benchmarks y límites por país y tipología). Indica para cada coeficiente del repo que revisaste si se confirma, corrige o refuta. Auxiliares en /home/rai_escalona/proyectos/hackathon/research-zeb/scratch/Z03/.
