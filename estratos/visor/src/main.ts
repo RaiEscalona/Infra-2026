@@ -156,11 +156,16 @@ function setEdificios(vis: 'visible' | 'none') { if (map.getLayer('edificios')) 
  *  siga en 3D, los edificios extruidos (y los prismas, que siguen su visibilidad) quedan visibles hasta z14,4 y se apagan
  *  justo cuando entra la malla real. Fuera del modo se restaura su rango original. */
 let rangoEdif: [number, number] | null = null;
+/** Única fuente de verdad del rango de 'edificios' en modo foto. La capa fotorrealista (render/fotorreal.ts) llama
+ *  `map.__edificiosFoto(mallaVisible)`: con malla visible (opacidad > 0) los extruidos van solo hasta z14,4; sin malla nítida
+ *  en la zona, hasta z24. Así nunca quedan los dos superpuestos ni un rango huérfano al cambiar de fuente (pickBuildings). */
+let edifFotoMax = 14.4;
+(map as any).__edificiosFoto = (mallaVisible: boolean) => { const m = mallaVisible ? 14.4 : 24; if (m === edifFotoMax) return; edifFotoMax = m; if (fotoOn) edificiosModoFoto(true); };
 function edificiosModoFoto(on: boolean) {
   (map as any).__fotoOn = on;
   const L: any = map.getLayer('edificios'); if (!L) return;
   if (!rangoEdif || !on) rangoEdif = rangoEdif ?? [L.minzoom ?? 0, L.maxzoom ?? 24];
-  map.setLayerZoomRange('edificios', rangoEdif[0], on ? 14.4 : rangoEdif[1]);
+  map.setLayerZoomRange('edificios', rangoEdif[0], on ? edifFotoMax : rangoEdif[1]);
   if (on) setEdificios(($('#chk-buildings') as HTMLInputElement).checked ? 'visible' : 'none');
 }
 function pickBuildings() {
@@ -217,7 +222,7 @@ seg.addEventListener('click', async (e) => {
   } else {
     if (($('#chk-terrain') as HTMLInputElement).checked) map.setTerrain({ source: 'dem', exaggeration: Number(($('#exag') as HTMLInputElement).value) });
     if (fotoOn) edificiosModoFoto(false);
-    fotoOn = false;
+    fotoOn = false; edifFotoMax = 14.4;
     if (($('#chk-buildings') as HTMLInputElement).checked) setEdificios('visible');
   }
 });

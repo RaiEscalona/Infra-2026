@@ -258,11 +258,14 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
       // progreso REAL de la carga en el aviso mientras se espera el detalle
       const tick = setInterval(() => { try { const f = r.fr.progreso().fraccion; esc.aviso(`preparando la ciudad real · ${Math.round(100 * Math.min(1, f))} %`); } catch { /* */ } }, 200);
       // esperarDetalle puede dar true con solo la raíz cargada (medido: 8 teselas, 1 visible): se exige además malla real a la vista
-      let ok = false;
-      while (!ok && performance.now() - t0 < ms) {
-        ok = await r.fr.esperarDetalle(Math.max(1000, ms - (performance.now() - t0))).catch(() => false);
+      // nunca pegado: nítido de verdad (≥ 20 teselas visibles, 0 gruesas, ≥ 95 %), o sale si no sube en 8 s o a los 25 s
+      let ok = false; let ultListas = -1, tSube = performance.now(); const tope = Math.min(ms, 25000);
+      while (true) {
         const q = r.fr.calidad?.(), pr = r.fr.progreso?.();
-        if (ok && !(q && q.visibles >= 20 && q.gruesas === 0 && (pr?.fraccion ?? 0) >= 0.95)) { ok = false; await new Promise((res) => setTimeout(res, 500)); }
+        if ((pr?.listas ?? 0) > ultListas) { ultListas = pr.listas; tSube = performance.now(); }
+        if (q && q.visibles >= 20 && q.gruesas === 0 && (pr?.fraccion ?? 0) >= 0.95 && !r.fr.cargando()) { ok = true; break; }
+        if (performance.now() - tSube > 8000 || performance.now() - t0 > tope) break;
+        await new Promise((res) => setTimeout(res, 250));
       }
       clearInterval(tick); esc.aviso(null); pararPre();
       g().fotorreal = { ok, ms: Math.round(performance.now() - t0), progreso: r.fr.progreso?.(), calidad: r.fr.calidad?.() };

@@ -104,6 +104,8 @@ export interface Fotorreal {
   /** Activa/desactiva el recorte sin perder las huellas ("antes" = malla intacta). */
   ponerRecorteActivo(on: boolean): void;
   cargando(): boolean;
+  /** Cancela lo que está en cola de descarga y de parseo (al salir de la inmersión o quitar la capa): libera memoria. */
+  vaciarColas(): number;
   /** Progreso real de la carga para el indicador: teselas activas (listas) / necesarias (listas + en descarga, parseo o cola). */
   progreso(): { listas: number; necesarias: number; fraccion: number };
   /** Calidad medida de lo que se ve: error en pantalla (px) de las teselas visibles que AÚN podrían refinarse (no hojas). Si la
@@ -159,8 +161,10 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
     const L = (tiles as any).__lejos, d = tile.__distanceFromCamera;
     if (d > L) tile.__error /= (d / L) * (d / L);
   };
-  tiles.lruCache.minBytesSize = 0.35 * 2 ** 30; tiles.lruCache.maxBytesSize = 0.6 * 2 ** 30;
-  tiles.lruCache.maxSize = 4000;
+  // Tope de memoria: la librería solo cuenta la geometría; en load-model se suman las texturas (que son la mayor parte), así el
+  // tope en bytes es real. Edge murió con SIGILL y un core de 782 MB navegando: 450 MB máx. de teselas, se poda a 300 MB.
+  tiles.lruCache.minBytesSize = 300 * 2 ** 20; tiles.lruCache.maxBytesSize = 450 * 2 ** 20;
+  tiles.lruCache.maxSize = 2500;
   tiles.downloadQueue.maxJobs = 64; tiles.parseQueue.maxJobs = 16; // parseo en el hilo principal: pocos a la vez para no trabar
   // Cesium ion con el asset de Google registra por dentro un GoogleCloudAuthPlugin con "recommended settings" (errorTarget 40,
   // colas 10/30) DESPUÉS de esto: se reaplica lo nuestro en cada update.
@@ -230,12 +234,13 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
       sh.fragmentShader = FRAG_DECL + sh.fragmentShader
         .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + FRAG_RECORTE)
         // con descarte tramado (alpha hash) en vez de mezcla: el material sigue opaco (sin ordenar ~500 mallas ni blending)
-        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n{ float aR2 = uR2Opac * (1.0 - smoothstep(uR2Lejos.x, uR2Lejos.y, distance(vR2Pos, uR2Cam)));\n  float hR2 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));\n  if (aR2 < 0.999 && hR2 >= aR2) discard; }');
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n{ float aR2 = uR2Opac * (1.0 - smoothstep(uR2Lejos.x, uR2Lejos.y, distance(vR2Pos.xz, uR2Cam.xz)));\n  float hR2 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));\n  if (aR2 < 0.999 && hR2 >= aR2) discard; }');
     };
     mat.customProgramCacheKey = () => 'r2-fotorreal';
     mat.needsUpdate = true;
   }
   tiles.addEventListener('load-model', (e: any) => {
+    const nuevos: any[] = [];
     e.scene.traverse((o: any) => {
       if (!o.isMesh) return;
       // La fotogrametría ya trae la luz horneada en su textura: sin iluminar (MeshBasic) se ve con sus colores reales.
@@ -248,7 +253,14 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
       });
       o.material = Array.isArray(o.material) ? ms : ms[0];
       ms.forEach(parchar);
+      nuevos.push(...ms);
     });
+    // la librería libera cached.materials al descargar la tesela: se le pasan los nuevos (si no, quedaban colgando)
+    if (e.tile?.cached) {
+      e.tile.cached.materials = nuevos;
+      let tb = 0; for (const t of e.tile.cached.textures ?? []) { const im = t?.image; if (im?.width) tb += im.width * im.height * 4 * 1.34; }
+      e.tile.cached.bytesUsed = (e.tile.cached.bytesUsed ?? 0) + tb;
+    }
     avisar();
   });
   tiles.addEventListener('load-tile-set', () => {
@@ -377,6 +389,13 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
     ponerDivisor(x01, ancho) { U.uR2Div.value = x01 == null ? -1 : Math.min(1, Math.max(0, x01)); if (ancho) U.uR2Ancho.value = ancho; avisar(); },
     ponerRecorteActivo(on) { recorteActivo = on; U.uR2On.value = on && huellas.length ? 1 : 0; avisar(); },
     cargando: cargandoInt,
+    vaciarColas() {
+      let n = 0;
+      for (const q of [tiles.downloadQueue, tiles.parseQueue]) for (const t of [...(q.items ?? [])]) {
+        try { tiles.lruCache.remove(t); n++; } catch { /* */ }   // el callback de descarga aborta, descuenta stats y saca de las colas
+      }
+      return n;
+    },
     progreso() {
       const st = tiles.stats, pend = st.downloading + st.parsing + (tiles.downloadQueue.items?.length ?? 0) + (tiles.parseQueue.items?.length ?? 0);
       const listas = st.active, necesarias = listas + pend;
@@ -407,7 +426,7 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
     creditos() {
       try { return (tiles.getAttributions?.() ?? []).map((a: any) => a.value).filter((v: any) => typeof v === 'string' && v).join(' · '); } catch { return ''; }
     },
-    stats: () => ({ ...tiles.stats, h0, errorTarget: tiles.errorTarget, cacheMB: Math.round((tiles.lruCache.cachedBytes ?? 0) / 2 ** 20) }),
+    stats: () => ({ ...tiles.stats, h0, errorTarget: tiles.errorTarget, cacheMB: Math.round((tiles.lruCache.cachedBytes ?? 0) / 2 ** 20), cacheItems: tiles.lruCache.itemSet?.size ?? 0 }),
     alCambiar(cb) { oyentes.add(cb); return () => oyentes.delete(cb); },
     liberar() { try { tiles.dispose(); } catch { /* */ } oyentes.clear(); unico = null; },
   } as Fotorreal;
@@ -446,7 +465,8 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
   escena.add(fr.raiz);
   const cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false; cam.userData.r2mapa = true;
   let renderer: any = null, glActual: any = null, camAgregada = false, movia = false, ultimaCarga = performance.now();
-  let opac = 0, nitida = false, ultNitidez = 0, ultCuadro = performance.now();
+  let opac = 0, nitida = false, ultNitidez = 0, ultCuadro = performance.now(), edifVisibles: boolean | null = null, edifMax: number | null = null;
+  let mostrando = false, ultCambio = 0; const zonasNitidas = new Set<string>();
   const MVP = new THREE.Matrix4(), MM = new THREE.Matrix4(), INV = new THREE.Matrix4(), MW = new THREE.Matrix4();
   const v4 = new THREE.Vector4(), eye = new THREE.Vector3(), tgt = new THREE.Vector3(), upP = new THREE.Vector3(), up = new THREE.Vector3();
   const unproj = (x: number, y: number, z: number, out: any) => { v4.set(x, y, z, 1).applyMatrix4(INV); return out.set(v4.x / v4.w, v4.y / v4.w, v4.z / v4.w); };
@@ -473,8 +493,28 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       const z = map.getZoom();
       const zObj = z < 14 ? 0 : z >= 15 ? 1 : (z - 14) * (z - 14) * (3 - 2 * (z - 14));
       const ahora0 = performance.now();
-      if (ahora0 - ultNitidez > 400) { ultNitidez = ahora0; const c = fr.calidad(); nitida = c.visibles > 0 && c.sseP95 <= 1.6 * c.errorTarget; }
-      const objetivo = zObj * (nitida || opac > 0.98 ? 1 : 0);   // ya visible: no se apaga al pedir teselas nuevas (se ve lo nítido ya cargado)
+      // Nunca la malla gruesa como vista final al LLEGAR a una zona nueva (de lejos es una foto plana con sombras pintadas):
+      // - nítida (p95 ≤ 1,6·objetivo y ≤ 5 % de teselas gruesas) → se muestra y la zona (celda de ~400 m) queda marcada;
+      // - en una zona ya marcada NUNCA se cambia a extruidos (al acercar el error sube mientras llegan las hijas: se queda la
+      //   malla actual refinando, como Google Earth); solo una zona nueva sin teselas nítidas vuelve a extruidos;
+      // - como máximo un cambio cada 2 s.
+      if (ahora0 - ultNitidez > 300) {
+        ultNitidez = ahora0; const c = fr.calidad(); const fg = c.visibles ? c.gruesas / c.visibles : 1;
+        nitida = c.visibles > 0 && c.sseP95 <= 1.6 * c.errorTarget && fg <= 0.05;
+      }
+      const cc0 = map.getCenter(), celda = `${Math.round(cc0.lng / 0.004)},${Math.round(cc0.lat / 0.004)}`;
+      if (nitida && opac > 0.98) zonasNitidas.add(celda);
+      const quiere = zObj > 0 && (nitida || zonasNitidas.has(celda));
+      if (quiere !== mostrando && (ahora0 - ultCambio >= 2000 || (quiere && ultCambio === 0))) { mostrando = quiere; ultCambio = ahora0; }
+      const objetivo = mostrando ? zObj : 0;
+      // nunca los dos superpuestos: con malla (opacidad > 0) los extruidos van solo hasta z14,4 (main.ts manda el rango)
+      const conEdificios = opac <= 0.001 && objetivo === 0;
+      if (conEdificios !== edifVisibles) {
+        edifVisibles = conEdificios;
+        const f = (map as any).__edificiosFoto;
+        if (f) f(!conEdificios);
+        else if (map.getLayer('edificios')) map.setLayerZoomRange('edificios', (map.getLayer('edificios') as any).minzoom ?? 0, conEdificios ? 24 : 14.4);
+      }
       const dt = Math.min(0.1, (ahora0 - ultCuadro) / 1000); ultCuadro = ahora0;
       opac += Math.sign(objetivo - opac) * Math.min(Math.abs(objetivo - opac), dt * 2.2);
       if (!(tiles as any).__enInmersion) U.uR2Opac.value = opac;
@@ -497,7 +537,10 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       tiles.setResolution(cam, gl.drawingBufferWidth, gl.drawingBufferHeight);
       U.uR2Ancho.value = gl.drawingBufferWidth;
       // por distancia: la malla se desvanece hacia `lejos` (más allá no se refina): nunca un rectángulo nítido con borde borroso
-      const L = (tiles as any).__lejos; U.uR2Cam.value.copy(eye); U.uR2Lejos.value.set(L * 0.6, L * 0.95);
+      // distancia HORIZONTAL desde el centro de la vista en el suelo (no desde la cámara: a z16 la cámara está a ~1 km de altura
+      // y todo quedaba tramado); el borde se desvanece entre el 80 % y el 100 % de `lejos`
+      const L = (tiles as any).__lejos, cc = map.getCenter(), [cx, cz] = fr.local([cc.lng, cc.lat]);
+      U.uR2Cam.value.set(cx, 0, cz); U.uR2Lejos.value.set(L * 0.8, L * 1.0);
       tiles.update();
       (fr as any)._calibrar();
       renderer.resetState();
@@ -530,6 +573,8 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
     id, fr,
     quitar() {
       map.off('moveend', alMover); off();
+      if ((map as any).__edificiosFoto) (map as any).__edificiosFoto(true); else if (edifMax != null && map.getLayer('edificios')) map.setLayerZoomRange('edificios', (map.getLayer('edificios') as any).minzoom ?? 0, edifMax ?? 24);
+      fr.vaciarColas();
       for (const lid of ocultas) if (map.getLayer(lid)) map.setLayoutProperty(lid, 'visibility', 'visible');
       if (map.getLayer(id)) map.removeLayer(id);
       try { tiles.deleteCamera(cam); } catch { /* */ }
@@ -581,7 +626,7 @@ export async function fotorrealEnInmersion(esc: { THREE: any; scene: any; camera
   esc.sucio();
   return {
     fr,
-    quitar() { vivo = false; off(); esc.scene.remove(fr.raiz); try { tiles.deleteCamera(esc.camera); } catch { /* */ } (tiles as any).__errorDeseado = errPrevio; (tiles as any).__lejos = lejosPrevio; (tiles as any).__enInmersion = false; for (const c of camsMapa) tiles.setCamera(c); },
+    quitar() { vivo = false; off(); esc.scene.remove(fr.raiz); fr.vaciarColas(); try { tiles.deleteCamera(esc.camera); } catch { /* */ } (tiles as any).__errorDeseado = errPrevio; (tiles as any).__lejos = lejosPrevio; (tiles as any).__enInmersion = false; for (const c of camsMapa) tiles.setCamera(c); },
   };
 }
 

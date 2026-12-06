@@ -34,6 +34,7 @@ export interface Arista { a: P; b: P; largo: number; orient: Orient; medianera: 
 export interface EdificioPrep {
   id: string; altura: number; areaTecho: number; aristas: Arista[]; fachadaUtil: Record<Orient, number>; anillo: P[];
   areaHuella: number; m2Util: number;
+  visib?: Record<Orient, number>;   // foco: cuánto se ve cada orientación (largo × ancho de la calle o espacio público al frente)
   aptoPV: boolean; aptoVerde: boolean;   // de techo.apto_pv / apto_techo_verde de la escena (B); por defecto true
   factorSombra: number;      // 0..1 sobre el PV del techo (sombra.ts, M2); 1 = sin descontar
   slot?: boolean;            // ranura de pieza del programa (modo 3): se llena por genoma
@@ -108,7 +109,7 @@ export function preparar(escena: EscenaNeteo, R?: RestriccionesNeteo): Prep {
   for (let i = 0; i < nSlots; i++) edificios.push({ id: `slot-${i}`, altura: 0, areaTecho: 0, aristas: [], fachadaUtil: { N: 0, O: 0, E: 0, S: 0 }, anillo: [], areaHuella: 0, m2Util: 0, factorSombra: 1, aptoPV: true, aptoVerde: true, slot: true });
   const foco = resolverFoco(escena, R);
   const alturas = escena.edificios.map(e => e.altura_m);
-  for (const i of foco) { const e = escena.edificios[i]; const ep = prepEdificio(e.id, e.huella[0], e.altura_m, e.area_m2, e.pisos, anillos, i, alturas); ep.aptoPV = edificios[i].aptoPV; ep.aptoVerde = edificios[i].aptoVerde; edificios[i] = ep; }
+  for (const i of foco) { const e = escena.edificios[i]; const ep = prepEdificio(e.id, e.huella[0], e.altura_m, e.area_m2, e.pisos, anillos, i, alturas); ep.aptoPV = edificios[i].aptoPV; ep.aptoVerde = edificios[i].aptoVerde; ep.visib = visibilidad(ep, escena); edificios[i] = ep; }
   return { foco, edificios, areaManzana, areaLibre: Math.max(0, areaManzana - ocupada), anilloManzana, anillosParcelas, callesPeatonales, callesSinArbol, callesLocales: R?.mutable.includes('calles') ? escena.calles.filter(c => CALZADA_SUPUESTA[c.clase] != null && largoEje(c.eje) > 5).map(c => ({ id: c.id, nombre: c.nombre || c.id, eje: c.eje, largo: largoEje(c.eje), ancho: c.ancho_vereda_m ?? ANCHO_VEREDA_SUPUESTO[c.clase] ?? 1.8, calzada: CALZADA_SUPUESTA[c.clase] })) : [], acceso: R?.paquetes_acceso === false ? null : accesoPara(accesoDe(escena), !R || R.mutable.includes('calles')), calles, m2Vereda, nSlots, nExistentes };
 }
 
@@ -127,19 +128,52 @@ export function resolverFoco(escena: EscenaNeteo, R?: RestriccionesNeteo): numbe
   return [];
 }
 
+/** Ancho típico (m) del espacio al frente según la clase de calle: lo que hace visible una cara desde la calle o el espacio público. */
+const ANCHO_FRENTE: Record<string, number> = { primary: 24, trunk: 24, secondary: 18, tertiary: 14, pedestrian: 14, residential: 10, living_street: 8, unclassified: 10, service: 6, footway: 6 };
+const distPunto = (q: P, a: P, b: P) => { const dx = b[0] - a[0], dy = b[1] - a[1]; const L2 = dx * dx + dy * dy || 1; const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2)); return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); };
+/** Visibilidad por orientación: Σ largo × ancho del frente (calle más cercana a ≤ 30 m delante de la cara, o plaza/parque); caras a patio o a vecino pegado ≈ 1. */
+export function visibilidad(e: EdificioPrep, escena: EscenaNeteo): Record<Orient, number> {
+  const v = { N: 0, O: 0, E: 0, S: 0 };
+  for (const ar of e.aristas) {
+    if (ar.medianera) continue;
+    const nx = (ar.b[1] - ar.a[1]) / ar.largo, ny = -(ar.b[0] - ar.a[0]) / ar.largo; const m: P = [(ar.a[0] + ar.b[0]) / 2, (ar.a[1] + ar.b[1]) / 2];
+    let w = 1;
+    for (const d of [6, 12, 20, 30]) {
+      const q: P = [m[0] + nx * d, m[1] + ny * d];
+      const c = escena.calles.find(cl => cl.eje.some((pt, k) => k < cl.eje.length - 1 && distPunto(q, pt, cl.eje[k + 1]) < 4));
+      if (c) { w = ANCHO_FRENTE[c.clase] ?? 6; break; }
+      if ((escena.superficies ?? []).some(sf => sf.poligono && puntoEnPoligono(q, sf.poligono[0]))) { w = 16; break; }
+      if (escena.edificios.some(o => puntoEnPoligono(q, o.huella[0]))) break;   // vecino delante: poco visible
+    }
+    v[ar.orient] += ar.largo * w;
+  }
+  return v;
+}
 /** Mínimo visible de fachadas del foco: las 2 orientaciones con más fachada expuesta, ≥ 9 m de altura cubierta (3 pisos). */
-export function minimoFachadas(e: EdificioPrep, fo: { fach: { t: number; f: number }[] }, C: Coef) {
+export function minimoFachadas(e: EdificioPrep, fo: { fach: { t: number; f: number }[] }, C: Coef, tercio = true) {
   const O = ['N', 'O', 'E', 'S'] as const; const fmin = [0, 0, 0, 0];
   const cand = [0, 1, 2, 3].filter(k => e.fachadaUtil[O[k]] > 20);
-  const ords = [...cand].sort((a, b) => e.fachadaUtil[O[b]] - e.fachadaUtil[O[a]]).slice(0, 2);
+  const vis = e.visib; const ords = [...cand].sort((a, b) => (vis ? vis[O[b]] - vis[O[a]] : 0) || e.fachadaUtil[O[b]] - e.fachadaUtil[O[a]]).slice(0, 2);
   let costo = 0;
   for (const k of ords) {
     const ar = e.aristas.filter(x => x.orient === O[k] && !x.medianera); const L = ar.reduce((s, x) => s + x.largo, 0);
-    const hExp = L > 0 ? e.fachadaUtil[O[k]] / L : 0; fmin[k] = hExp > 0 ? Math.min(1, 9 / hExp) : 0;
+    const hExp = L > 0 ? e.fachadaUtil[O[k]] / L : 0; fmin[k] = hExp > 0 ? Math.min(1, Math.max(tercio ? 1 / 3 : 0, 9 / hExp)) : 0;
     const tipo = fo.fach[k].t > 0 ? FACHADAS[fo.fach[k].t] : 'enredadera_cables';
     costo += e.fachadaUtil[O[k]] * fmin[k] * C.fachadas[tipo].uf_m2;
   }
   return { ords, fmin, costo, posibles: cand.length };
+}
+
+/** Tipología del mínimo de las caras visibles: brise-soleil en 1/3 de la altura; si no cabe, fachada verde; luego trepadoras;
+ *  y como último recurso trepadoras en 9 m (3 pisos). */
+export function tipoMinimo(pe: Prep, foco: number[], C: Coef, disponible: number): { tipo: string; tercio: boolean; costos: Record<string, number> } {
+  const costos: Record<string, number> = {};
+  const costoDe = (tipo: string, tercio: boolean) => foco.reduce((s0, i) => s0 + minimoFachadas(pe.edificios[i], { fach: [0, 1, 2, 3].map(() => ({ t: FACHADAS.indexOf(tipo), f: 0 })) }, C, tercio).costo, 0);
+  for (const [tipo, tercio] of [['brise_jardinera', true], ['fachada_verde', true], ['enredadera_cables', true], ['enredadera_cables', false]] as const) {
+    const c = costoDe(tipo, tercio); costos[`${tipo}${tercio ? '' : '_9m'}`] = c;
+    if (c <= disponible * 0.999) return { tipo, tercio, costos };
+  }
+  return { tipo: 'enredadera_cables', tercio: false, costos };
 }
 
 // ---------- cambio de volumen (V5): terrazas en cascada o podio escalonado, superficie útil ±2 % ----------
@@ -557,17 +591,15 @@ export function reparar(g: Genoma, p: Prep, R: RestriccionesNeteo, C: Coef, refs
     const capHi = Math.min(...R.restricciones.map(c => ('metrica' in c && c.metrica === 'costo.capex_uf' ? cota(c, refs)?.hi ?? Infinity : Infinity)));
     // tipología del mínimo: la más visible que quepa (brise-soleil con jardineras > fachada verde > trepadoras con cables);
     // con presupuesto holgado se reserva al menos la mitad para el resto (techo, más fachada)
-    const fijoOtros = m.acceso_uf + m.vol_uf; let tipoMin = 'enredadera_cables';
-    const minsDe = (tipo: string) => p.foco.map(i => minimoFachadas(pe.edificios[i], { fach: [0, 1, 2, 3].map(() => ({ t: FACHADAS.indexOf(tipo), f: 0 })) }, C));
-    for (const tipo of ['brise_jardinera', 'fachada_verde', 'enredadera_cables']) { const c0 = minsDe(tipo).reduce((s0, x) => s0 + x.costo, 0); if (c0 + fijoOtros <= capHi * (tipo === 'enredadera_cables' ? 0.999 : 0.8)) { tipoMin = tipo; break; } }
-    const mins = minsDe(tipoMin);
+    const fijoOtros = m.acceso_uf + m.vol_uf;
+    const { tipo: tipoMin, tercio } = tipoMinimo(pe, p.foco, C, capHi - fijoOtros);
+    const mins = p.foco.map(i => minimoFachadas(pe.edificios[i], { fach: [0, 1, 2, 3].map(() => ({ t: FACHADAS.indexOf(tipoMin), f: 0 })) }, C, tercio));
     const costoMin = mins.reduce((s0, x) => s0 + x.costo, 0);
     if (mins.every(x => x.ords.length >= Math.min(2, x.posibles)) && costoMin + fijoOtros <= capHi * 0.999) {
-      const visible = (t: number) => ['brise_jardinera', 'fachada_verde'].includes(FACHADAS[t]);
       const aplicar = () => mins.forEach((x, j) => x.ords.forEach(k => {
         const y = h.fo![j].fach[k];
-        // si cabe una tipología visible, se respeta la visible que ya eligió el genoma o se pone la del mínimo; si no cabe, trepadoras
-        if (tipoMin === 'enredadera_cables' || !visible(y.t)) y.t = FACHADAS.indexOf(tipoMin);
+        // en las 2 caras más visibles manda la tipología del mínimo (brise-soleil si cabe): prioridad sobre trepadoras y FV parcial
+        y.t = FACHADAS.indexOf(tipoMin);
         y.f = Math.max(y.f, x.fmin[k]);
       }));
       aplicar(); m = evaluar(h, p, C); mp = plano(m);
@@ -730,9 +762,16 @@ export function crearCorrida(p: Prep, R: RestriccionesNeteo, C: Coef, opts: Opts
           else { const mn = ops.reduce((a, b) => (a.costo < b.costo ? a : b)); avisos.push(`el cambio de volumen (${mn.tipo === 'terrazas_cascada' ? 'terrazas en cascada' : 'podio escalonado'}, ${Math.round(mn.terraza)} m² de terrazas, ${Math.round(mn.reubic)} m² rehechos) cuesta al menos ${Math.round(mn.costo)} UF${Number.isFinite(capHi) ? `, más que el presupuesto (${Math.round(capHi)} UF)` : ''}: esta propuesta no cambia el volumen`); }
         }
       }
-      if (p.foco.length && R.mutable.includes('fachadas') && R.fachadas_visibles !== false && !elites.some(e => p.foco.every((i, j) => minimoFachadas(p.edificios[i], e.g.fo![j], C).ords.every(k => (e.g.fo?.[j]?.fach[k].t ?? 0) > 0 && e.g.fo![j].fach[k].f >= minimoFachadas(p.edificios[i], e.g.fo![j], C).fmin[k] - 1e-6)))) {
+      if (p.foco.length && R.mutable.includes('fachadas') && R.fachadas_visibles !== false) {
+        const capHi0 = Math.min(...R.restricciones.map(c => ('metrica' in c && c.metrica === 'costo.capex_uf' ? cota(c, refs)?.hi ?? Infinity : Infinity)));
+        const tm = tipoMinimo(p, p.foco, C, capHi0);
+        const O = ['N', 'O', 'E', 'S']; const caras = minimoFachadas(p.edificios[p.foco[0]], { fach: [0, 1, 2, 3].map(() => ({ t: 0, f: 0 })) }, C).ords.map(k => O[k]).join(' y ');
+        if (!(tm.tipo === 'brise_jardinera' && tm.tercio) && Number.isFinite(capHi0))
+          avisos.push(`brise-soleil en 1/3 de la altura de las caras ${caras} (las más visibles desde la calle) cuesta ≈ ${Math.round(tm.costos.brise_jardinera)} UF, más que el presupuesto (${Math.round(capHi0)} UF): se usó ${tm.tipo === 'fachada_verde' ? 'fachada verde' : 'trepadoras con cables'}${tm.tercio ? ' en 1/3 de la altura' : ' en 3 pisos'}`);
+      }
+      if (p.foco.length && R.mutable.includes('fachadas') && R.fachadas_visibles !== false && !elites.some(e => p.foco.every((i, j) => minimoFachadas(p.edificios[i], e.g.fo![j], C, false).ords.every(k => (e.g.fo?.[j]?.fach[k].t ?? 0) > 0 && e.g.fo![j].fach[k].f >= minimoFachadas(p.edificios[i], e.g.fo![j], C, false).fmin[k] - 1e-6)))) {
         const capHi = Math.min(...R.restricciones.map(c => ('metrica' in c && c.metrica === 'costo.capex_uf' ? cota(c, refs)?.hi ?? Infinity : Infinity)));
-        const cm = p.foco.reduce((s0, i, j) => s0 + minimoFachadas(p.edificios[i], { fach: [0, 1, 2, 3].map(() => ({ t: 0, f: 0 })) }, C).costo, 0);
+        const cm = p.foco.reduce((s0, i) => s0 + minimoFachadas(p.edificios[i], { fach: [0, 1, 2, 3].map(() => ({ t: 0, f: 0 })) }, C, false).costo, 0);
         avisos.push(`fachadas visibles en 2 orientaciones (trepadoras en 3 pisos, lo más barato) cuestan ≈ ${Math.round(cm)} UF${Number.isFinite(capHi) ? `; el presupuesto es ${Math.round(capHi)} UF` : ''}: esta propuesta no cambia fachadas de forma visible`);
       }
       return { elites, pareto, evals, descartadas, refs, N, historial, ejes, transformadoras, nombradas: ranurasNombradas(R), foco: p.foco, avisos };

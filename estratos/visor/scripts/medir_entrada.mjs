@@ -10,8 +10,8 @@ const OUT = process.argv[3];
 const CASOS = (process.env.CASOS ?? 'm1,nunoa,providencia,huerfanos').split(',');
 // selecciones en vivo: [centro, zoom inicial] (providencia = caso de Jean: Seminario, #15.97/-33.438255/-70.633154)
 // huerfanos = caso de Jean (optimizar-edificio-12..14): un edificio seleccionado en Huérfanos, torres alrededor (selección chica)
-const VIVOS = { nunoa: [[-70.6008, -33.4553], 16.6], providencia: [[-70.633154, -33.438255], 15.97], huerfanos: [[-70.6450, -33.4386], 17.53, 0.00022], centro: [[-70.6506, -33.4378], 16.6] };
-const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu', `--use-angle=${process.env.GL ?? 'vulkan'}`] });
+const VIVOS = { nunoa: [[-70.6008, -33.4553], 16.6], providencia: [[-70.633154, -33.438255], 15.97], huerfanos: [[-70.6450, -33.4386], 17.53, 0.00022], centro: [[-70.6506, -33.4378], 16.6], marin: [[-70.6408, -33.4489], 16.8] };
+const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu', `--use-angle=${process.env.GL ?? 'vulkan'}`, '--enable-precise-memory-info'] });
 const res = { fecha: new Date().toISOString(), casos: {} };
 for (const caso of CASOS) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -100,7 +100,15 @@ for (const caso of CASOS) {
     await page.evaluate(() => window.__neteoInmDronApi.bajar()); await page.waitForTimeout(800);
     await page.screenshot({ path: `${process.env.CAPS ?? 'capturas/render'}/calle-${caso}.png` });
     dron = { ms_subir, curva_bajar_subir: curva, malla: await page.evaluate(() => window.__neteoInmDronApi.conMalla()), detalle: await page.evaluate(() => window.__neteoInmDron ?? null) };
-    console.log(caso, 'DRON', JSON.stringify(dron).slice(0, 400));
+    if (process.env.MEM) {
+      const mem = () => page.evaluate(() => ({ heapMB: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 2 ** 20), cacheMB: window.__fotorreal?.stats?.().cacheMB ?? null }));
+      dron.memoria = [{ fase: 'tras-primera-subida', ...(await mem()) }];
+      for (let i = 0; i < 3; i++) {
+        await page.evaluate(() => window.__neteoInmDronApi.subir()); dron.memoria.push({ fase: `subir-${i + 1}`, ...(await mem()) });
+        await page.evaluate(() => window.__neteoInmDronApi.bajar()); dron.memoria.push({ fase: `bajar-${i + 1}`, ...(await mem()) });
+      }
+    }
+    console.log(caso, 'DRON', JSON.stringify(dron).slice(0, 900));
   }
   res.casos[caso] = { ...r, aceptacion: acept, dron, errores: [...new Set(errores)] };
   const { ft, ...corto } = r; console.log(caso, JSON.stringify(corto));

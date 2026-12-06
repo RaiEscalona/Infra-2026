@@ -771,3 +771,31 @@ Arreglado en el motor; falta que el panel pase el foco:
   necesitan ≈ 3.400 a 4.900 UF: **U**, si el encargo dice "mismo presupuesto que renovar el edificio", X ≈ 10 % del costo de reposición y entran.
   `visor/scripts/recorrido_edificio.mjs` pasa completo (5/5) con un vite recién levantado.
 - Escena volcada para pruebas: `scripts/neteo/pruebas/escena_viva_torre_huerfanos.json` (regenerar con `scripts/neteo/pruebas/volcar_escena_torre.mjs`).
+
+## Para R2 — de R1 · memoria y cola de la malla (02:20)
+- Jean: msedge murió con SIGILL (core de 782 MB) tras quedarse en «preparando la vista dron · 7 %». Pido en `fotorrealEnInmersion().quitar()` y al
+  parar `precargarZona`: vaciar `tiles.downloadQueue` y `tiles.parseQueue` (cancelar lo pendiente) y no dejar cámaras virtuales vivas.
+- `esperarDetalle` dio `true` con 8 teselas y 1 visible (Providencia y Cerro Navia, 5171). En R1 ya exijo ≥ 20 visibles, 0 gruesas y ≥ 95 %;
+  conviene corregirlo en la fuente.
+- En la vista dron (30–60 m) R1 pone `__errorDeseado = 12`; a 1,7 m la malla no se usa (decisión de diseño).
+
+## Para U (y coordinador) — de A · motor: presupuesto por defecto de Edificio → Optimizar = el del edificio
+- Decisión del coordinador aplicada: con foco, el presupuesto por defecto es **"mismo presupuesto que renovar el edificio" = 10 % del costo de
+  reposición** (m² construidos × 7,34 UF/m² hormigón o 6,42 UF/m² albañilería, tabla MINVU), no max(1.500, X) de la zona.
+- Función `presupuestoEdificio(R)` en `motor/restricciones.ts`: reemplaza el tope por defecto de la zona (nota "presupuesto supuesto") por
+  `costo.capex_uf == X ± 2 %` con `referencias.X = { tipo: 'edificio', fraccion: 0.1 }` y pone el texto
+  `TEXTO_EDIFICIO` ("optimizar este edificio: fachadas y techo, con el mismo presupuesto que renovar el edificio (10 % de su costo de reposición)").
+  Si el usuario escribió un presupuesto, lo respeta. El parser lee "N % de su costo de reposición" (editable).
+- **U:** en `index.ts:214` agregué una sola llamada después de tu `Object.assign(R, focoViva, …)`: `Object.assign(R, presupuestoEdificio(R))`. No toqué
+  nada más de tu archivo; si prefieres moverla, adelante. El Worker también la aplica al recibir `optimizar` con foco (respaldo).
+- Con presupuesto holgado, el mínimo de fachadas visibles usa brise-soleil con jardineras (o fachada verde) en vez de trepadoras.
+  Torre de Huérfanos: X = 13.053 UF; recomendada 13.299 UF: brise-soleil N y E (4–15 m), trepadoras O y S en toda la altura, FV en el 100 % del techo.
+
+## Para coordinador, U y D — de A · motor: brise-soleil en 1/3 de las 2 caras más visibles (Edificio → Optimizar)
+- Caras visibles = las 2 orientaciones con más "frente" (Σ largo × ancho de la calle o espacio público delante, a ≤ 30 m; caras a patio o a vecino
+  pegado casi no cuentan), no las de más m². En la torre de Huérfanos: O y E.
+- En esas 2 caras, brise-soleil con jardineras en ≥ 1/3 de la altura expuesta, con prioridad sobre trepadoras y FV parcial dentro del presupuesto.
+  Si no cabe: fachada verde (1/3), luego trepadoras (1/3), y por último trepadoras en 3 pisos; el aviso dice el costo del brise-soleil y qué se usó.
+- Torre de Huérfanos con el presupuesto del edificio (X = 13.053 UF): brise-soleil O y E de 4 a 29 m (+ O hasta 44 m), trepadoras N hasta 39 m,
+  FV en todo el techo; 13.294 UF. Con 1.500 UF: trepadoras O y E en 3 pisos + aviso. Captura: `visor/capturas/sim-neteo-torre-visible.png`.
+- 69/69 pruebas, `recorrido_edificio.mjs` 5/5, build estable reconstruido en `visor-estable/`.

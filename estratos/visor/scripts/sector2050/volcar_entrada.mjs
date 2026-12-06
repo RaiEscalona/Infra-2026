@@ -1,10 +1,10 @@
-// Vuelca la EntradaMilp de un corte real (vía el vite del puerto 5223) a JSON, para medir el solver en Node. node volcar_entrada.mjs <salida.json> [lon lat lado H]
+// Vuelca la EntradaMilp de un corte real (vía el vite del puerto 5223 o PUERTO) a JSON, para medir el solver en Node. node volcar_entrada.mjs <salida.json> [lon lat lado H]
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 const [out, lon = -70.6345, lat = -33.4372, lado = 300, H = 4] = process.argv.slice(2);
 const b = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true });
 const p = await b.newPage();
-await p.goto('http://127.0.0.1:5223/src/sim/sector2050/prueba_panel.html');
+await p.goto(`http://127.0.0.1:${process.env.PUERTO ?? 5223}/src/sim/sector2050/prueba_panel.html`);
 await p.waitForFunction(() => window.__listo, null, { timeout: 60000 });
 const json = await p.evaluate(async ([lon, lat, lado, H]) => {
   const { prepararTuberia } = await import('/src/sim/sector2050/index.ts');
