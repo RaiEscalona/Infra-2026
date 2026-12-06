@@ -1,0 +1,55 @@
+Croma está disponible. Leo mi versión previa y listo los nombres de herramientas de Croma.
+
+Ahora fuentes (sección 3), datos (4), pruebas (5), limitaciones (8), preguntas (11), repo (12) y notas.
+
+Croma funciona y la ronda 2 está terminada: reescribí el informe y el dataset de Z15. El JSON valida: 79 registros (eran 70) y el CSV tiene 35 columnas. El informe empieza con la sección "Cambios en la ronda 2 (con Croma)".
+
+## Archivos
+- `reports/Z15-tramitacion-modificaciones.md` (versión 2.0)
+- `data/modification_permits_cl.json` y `data/modification_permits_cl.csv` (los respaldos v1 quedaron intactos en `*.v1.*`)
+- Auxiliares en `scratch/Z15/`: `build_dataset_r2.py` y la carpeta `r2/` (textos del DS 68 y del DS 10 sacados de Croma, notas de verificación)
+
+## Qué cambió
+
+**Confirmado.** Los cuatro dictámenes de la v1 existen y dicen lo citado: E552568/2024, 32.882/2019, 29.101/2006 y OF77798/2026. Ahora van con URL oficial de contraloria.cl en vez de los espejos. También confirmé en Croma los plazos de la Ley 21.826 (25 días hábiles, 15 con revisor) y la declaración jurada del DS 10/2025.
+
+**Corregido.**
+- **DS 68/2026 (estacionamientos y otros):** no solo ajusta el IMIV, como decía la v1. Publicado el 2026-10-02, también cambia otras cosas:
+  - densidad: de 4 a 2,8 habitantes por vivienda;
+  - estacionamientos: rebaja de hasta la mitad cerca de metro, tren o teleférico, no válida en condominios de vivienda de interés público;
+  - conjuntos armónicos y estudios de riesgo;
+  - un transitorio: los permisos anteriores sin recepción pueden pedir hasta 20% más de superficie en 2 años (nuevo registro OC-14). El decreto no fija vigencia propia; asumo que rige desde la publicación.
+- **Tribunal Constitucional:** no existe requerimiento contra el DS 68/2026 (3 consultas). El control que hubo fue la toma de razón de la Contraloría, con alcances (OF186904/2026).
+- **Ley 21.442:** el "proyecto de ley 15.254-14" de la v1 ya se promulgó como Ley 21.508 en 2022. Sus cuadros confirman: alteraciones de bienes comunes en mayoría absoluta; construcciones en bienes comunes en 66%. La ambigüedad que queda está en el art. 14 n.15.
+- **OF77798/2026:** la v1 solo tenía el título. Ahora está leído: ampliaciones de vivienda de hasta 520 UF van por el art. 166 LGUC, con tope de 140 m² en total.
+
+**Agregado.**
+- **Dictámenes y sentencias:**
+  - D154/2026: extiende la doctrina de E552568 a condominios tipo B.
+  - E268358/2022: la modificación de un permiso no tiene que ajustarse a los elementos sustantivos del anteproyecto.
+  - E191273/2022 y E327513/2023: validan las reglas de azotea y las sombras.
+  - CS 14063-2024: el arquitecto patrocinante no es "interesado" en una invalidación.
+  - CS 14895-2025: no hay silencio positivo si la DOM ya rechazó.
+  - CS 251020-2023: el derecho moral de integridad protege un memorial de arquitectura.
+- **Ley 21.842 ("Ley Valentín"):** el reglamento de copropiedad no puede prohibir mallas ni limitadores de ventanas. Es exigible desde 2028-09-23.
+- **Dataset:** 9 registros nuevos, los campos `verificado_croma`, `croma_alcance`, `croma_verificacion` y `url_oficial`, y las reglas D11 a D13.
+
+## Verificación
+45 de los 79 registros tienen `verificado_croma = true` (16 con alcance total, 29 parcial). Los otros 34 siguen en `false`, y DA-01 es `false` aunque con evidencia parcial.
+
+## Lo que sigue sin verificar
+- **Normas ausentes en Croma:** la LGUC, la OGUC, la Ley 17.336, la Ley 17.288 y la Ley 20.071. Esos registros siguen apoyados en BCN y en circulares DDU.
+- **Art. 71 G (Ley 17.336):** ninguna de las 5 primeras de 17 sentencias de la Corte Suprema lo aplica. Las otras 12 no las revisé, ni busqué en Cortes de Apelaciones.
+- **Datos sin fuente oficial en Croma:**
+  - plazo y derechos del cambio de destino;
+  - plazo de la SEREMI para ICH y ZCH;
+  - honorarios de revisores;
+  - valores de la tabla de costos unitarios 4T 2026.
+- **Decreto 2/2026:** amplía de 18 a 30 meses el transitorio del DS 33/2024 sobre caducidad de permisos, pero no leí el texto de ese transitorio.
+- **DDU sobre el DS 68:** no busqué ninguna.
+
+## Fallas de herramientas
+- Croma truncó algunas salidas largas: el cierre de OF77798, el final de E327513 y el inicio de CS 14895-2025. Lo no leído está marcado en `croma_verificacion`.
+- La búsqueda de dictámenes exige todas las palabras, así que las consultas largas devuelven cero.
+- El cuadro del art. 15 de la Ley 21.442 viene vacío también en Croma, porque en BCN es una imagen.
+- Las sentencias no traen URL pública; en el dataset cito el id de Croma.

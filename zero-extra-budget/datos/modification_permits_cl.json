@@ -1,9 +1,9 @@
 {
  "dataset": "modification_permits_cl",
- "version": "1.0",
+ "version": "2.0",
  "generado": "2026-12-05",
  "agente": "Z15 - Normativa y tramitación de modificaciones de proyecto en Chile",
- "descripcion": "Matriz de qué trámite legal requiere cada tipo de cambio en un proyecto en Chile, por etapa (anteproyecto, permiso, obra, recepción, edificio existente), con norma y artículo, firmantes, plazo, costo, patrimonio, copropiedad y si NETEO puede determinarlo automáticamente. Vigente al 2026-12-05 (incluye Ley 21.718, Ley 21.826, DS 10/2025 y DDU 542, 546, 555).",
+ "descripcion": "Matriz de qué trámite legal requiere cada tipo de cambio en un proyecto en Chile, por etapa (anteproyecto, permiso, obra, recepción, edificio existente), con norma y artículo, firmantes, plazo, costo, patrimonio, copropiedad y si NETEO puede determinarlo automáticamente. Vigente al 2026-12-05 (incluye Ley 21.718, Ley 21.826, DS 10/2025 y DDU 542, 546, 555). Versión 2.0 (ronda 2): verificada con Croma (Contraloría, Ley Chile, PJUD, Tribunal Constitucional); campo verificado_croma por registro.",
  "campos": {
   "id": "Identificador del registro (grupo-número)",
   "grupo": "Familia temática del cambio o del dato",
@@ -35,7 +35,11 @@
   "tipo": "oficial | literatura | estimado | supuesto | cotizacion | medido",
   "confianza": "alta | media | baja",
   "supuestos": "Supuestos usados",
-  "nota": "Notas"
+  "nota": "Notas",
+  "verificado_croma": "true si el núcleo normativo del registro se contrastó con texto oficial (Contraloría, Ley Chile, PJUD, TC) mediante Croma el 2026-12-05; false si no (por ejemplo la LGUC y la OGUC, que Croma no tiene)",
+  "croma_alcance": "total | parcial | no: cuánto del registro se verificó con Croma",
+  "croma_verificacion": "Herramienta Croma e identificador usados y qué se confirmó, corrigió o quedó sin verificar",
+  "url_oficial": "URL de la fuente oficial (BCN o contraloria.cl); si es una sentencia sin URL pública, el sitio del Poder Judicial y el id de Croma en croma_verificacion"
  },
  "constantes": {
   "uf_clp_2026_12_05": {
@@ -74,6 +78,31 @@
    "admisibilidad": 5,
    "subsanar_observaciones_dias_corridos": 60,
    "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560"
+  },
+  "ds68_2026": {
+   "publicacion": "2026-10-02",
+   "diario_oficial": "44.564-B",
+   "norm_id_leychile": "1228860",
+   "transitorio_plazo_anios": 2,
+   "transitorio_tope_aumento_superficie": 0.2,
+   "coef_habitantes_por_vivienda": {
+    "antes": 4,
+    "ahora": 2.8,
+    "cerca_transporte": 1.4
+   },
+   "rebaja_estacionamientos": 0.5,
+   "toma_de_razon": "Dictamen OF186904/2026 (2026-10-01)",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1228860"
+  },
+  "ley_21826": {
+   "publicacion": "2026-06-24",
+   "vigencia": "2026-06-24",
+   "aplica_a": "solicitudes de permisos o autorizaciones y reclamaciones presentadas desde esa fecha",
+   "norm_id_leychile": "1225430"
+  },
+  "declaracion_jurada_inicio_vigencia_anios": {
+   "valor": 3,
+   "fuente": "OGUC 1.6.7 (DS 10/2025, leychile 1221690)"
   }
  },
  "reglas_decision_neteo": [
@@ -126,6 +155,21 @@
    "id": "D10",
    "si": "El cambio supera cualquier norma urbanística (altura, ocupación, distanciamiento, rasante, densidad, estacionamientos)",
    "entonces": "No permitido sin nuevo anteproyecto o permiso con norma vigente; el diseño debe descartarse o reformularse (NU-01 a NU-10)"
+  },
+  {
+   "id": "D11",
+   "si": "Permiso otorgado antes de 2026-10-02, sin recepción definitiva, y el cambio aumenta la superficie hasta 20%",
+   "entonces": "Evaluar la ventana transitoria del DS 68/2026 (hasta 2 años desde su vigencia); ver OC-14"
+  },
+  {
+   "id": "D12",
+   "si": "El permiso vigente fue observado por infringir una norma urbanística y no fue invalidado",
+   "entonces": "Aceptar solo modificaciones que bajen máximos o suban mínimos; ver OC-15"
+  },
+  {
+   "id": "D13",
+   "si": "El cambio agrega elementos sobre la altura máxima en una azotea",
+   "entonces": "Verificar 25% de la azotea y 3,5 m (equipos y construcciones), 2 m (paneles), mitad de la baranda (vegetación), baranda máxima 1,5 m con 80% de transparencia, y sombra del volumen de la edificación; ver NU-03 y NU-11"
   }
  ],
  "registros": [
@@ -160,7 +204,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "Se asume que el cambio no modifica uso de suelo ni cesiones.",
-   "nota": "El anteproyecto es voluntario; si no existe, el diseño se congela recién con el permiso."
+   "nota": "El anteproyecto es voluntario; si no existe, el diseño se congela recién con el permiso.",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "contraloria_cl_dictamen E268358/2022 cita LGUC 116 (el anteproyecto aprobado mantiene vigencia respecto de las condiciones urbanísticas consideradas) y OGUC 1.4.7. La vigencia de 180 días / 1 año (OGUC 1.4.11) no está en Croma (OGUC ausente) y se mantiene de BCN.",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/E268358N22/html"
   },
   {
    "id": "AP-02",
@@ -172,7 +220,7 @@
    "organismo": "DOM",
    "norma_principal": "OGUC (DS 47/1992)",
    "articulos": "Art. 1.1.3; art. 1.4.11 (vigencia respecto de las condiciones consideradas)",
-   "normas_complementarias": "LGUC art. 116 inc. 9 (normas urbanísticas que la DOM debe verificar)",
+   "normas_complementarias": "LGUC art. 116 inc. 9 (normas urbanísticas que la DOM debe verificar) | [R2] OGUC 1.4.7 incs. 5-6 (elementos sustantivos del anteproyecto = destinos + volumetría general; constructibilidad hasta +20%); Dictamen E268358/2022 (la modificación de un permiso ya otorgado NO tiene que ajustarse a esos elementos sustantivos: solo cumple el art. 5.1.18)",
    "quien_firma": "Propietario y arquitecto proyectista",
    "plazo_valor": 15,
    "plazo_unidad": "dias_corridos",
@@ -193,7 +241,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Dictamen E268358/2022 (texto íntegro): OGUC 1.4.7 incs. 5-6: el permiso 'se ajusta íntegramente al anteproyecto' si mantiene los elementos sustantivos (destinos y volumetría general); la constructibilidad del anteproyecto puede aumentar hasta 20% si el IPT vigente al ingreso lo permite.",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/E268358N22/html"
   },
   {
    "id": "PT-01",
@@ -226,7 +278,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=13560"
   },
   {
    "id": "PT-02",
@@ -259,7 +315,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "OGUC 1.4.10 aún dice 30 días (15 con revisor); se asume que rige la ley (jerarquía) y el cómputo del art. 118. Ver nota del informe.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "leychile_articles_search Ley 21.826 art. 1 n.6 (25 días hábiles, 15 con revisor, 50/30, 15 obras menores, admisibilidad 5 días) y Ley 21.718 art. 1 n.7 b) (acta de observaciones única, 60 días para subsanar). Derechos del art. 130 LGUC no verificados en Croma (LGUC ausente).",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1225430"
   },
   {
    "id": "OC-01",
@@ -292,7 +352,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "La definición de 'modificación de proyecto' fue actualizada por DS 10/2025 (vigente 2026-04-25) para incluir el período entre archivo de DJ de inicio y de término.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Dictamen E552568/2024 cita OGUC 1.1.2 (definición de modificación de proyecto), 1.4.16, 5.1.17 y LGUC 119 inc. 2. DS 10/2025 (leychile 1221690, art. único n.1.2) redefine 'modificación de proyecto' incluyendo el lapso entre el archivo de la declaración jurada de inicio y la de término. Plazos: Ley 21.826 art. 1 n.6. Derechos 0,75% no verificados en Croma.",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/E552568N24/html"
   },
   {
    "id": "OC-02",
@@ -325,7 +389,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Dictamen E552568/2024: la DOM verifica por regla general la normativa vigente al ingreso de la solicitud de modificación (OGUC 1.1.3 inc. 1); si hubo cambios normativos entre permiso y recepción rige el 5.1.18. La ausencia de tope de superficie sin cambio normativo viene de la DDU 531 (no está en Croma).",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/E552568N24/html"
   },
   {
    "id": "OC-03",
@@ -337,7 +405,7 @@
    "organismo": "DOM",
    "norma_principal": "OGUC",
    "articulos": "Art. 5.1.18",
-   "normas_complementarias": "DDU 328 (2016) y DDU 531: el 5% se acumula sobre la superficie del permiso original (o de la última modificación aprobada antes del cambio normativo)",
+   "normas_complementarias": "DDU 328 (2016) y DDU 531: el 5% se acumula sobre la superficie del permiso original (o de la última modificación aprobada antes del cambio normativo) | [R2] Dictamen E268358/2022 (cita textual del 5.1.18 inc. 2); DS 68/2026 art. único transitorio (ver OC-14: ventana de 2 años y tope de 20% para acogerse a las normas del DS 68)",
    "quien_firma": "Propietario y arquitecto (más los de OC-01)",
    "plazo_valor": 25,
    "plazo_unidad": "dias_habiles",
@@ -358,7 +426,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "El software no conoce todavía cambios de PRC; requiere fecha de cambio normativo ingresada por el usuario o consulta a la DOM.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "Dictamen E268358/2022 cita OGUC 5.1.18 inc. 2 textual: el propietario puede modificar 'en base a las mismas normas con que fue aprobado, siempre que no contemple un aumento de superficie edificada mayor al 5% o nuevos destinos no admitidos por la normativa vigente al momento de solicitar la modificación'. DS 68/2026 (leychile 1228860) NO modificó el 5.1.18: añadió un artículo transitorio (ver OC-14).",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/E268358N22/html"
   },
   {
    "id": "OC-04",
@@ -391,7 +463,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "La línea entre 'variación menor' y modificación la decide la DOM caso a caso; no está cuantificada en la norma.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "OC-05",
@@ -424,7 +500,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "OGUC 5.1.7: ni la DOM ni el revisor independiente revisan el cálculo; solo el revisor de cálculo cuando es obligatorio (5.1.25).",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Ley 21.718 art. 1 n.3 b) (leychile 1208743): el calculista responde por errores de su proyecto (LGUC 18 inc. 3) y art. 1 n.9: el revisor de cálculo pasa de responsabilidad subsidiaria a SOLIDARIA (LGUC 116 bis A inc. 3).",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1208743"
   },
   {
    "id": "OC-06",
@@ -457,7 +537,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "OC-07",
@@ -469,7 +553,7 @@
    "organismo": "DOM / SEIM",
    "norma_principal": "OGUC",
    "articulos": "Art. 5.1.17 n.12; art. 1.5.1 (reformado por DS 68/2026)",
-   "normas_complementarias": "LGUC 170 y 172; Ley 21.826 art. 1 n.11; DDU 555 (sección 4)",
+   "normas_complementarias": "LGUC 170 y 172; Ley 21.826 art. 1 n.11; DDU 555 (sección 4) | [R2] DS 68/2026 art. único n.1 (OGUC 1.5.1: IMIV mayor = requisito del permiso; básico/intermedio = requisito de la recepción); Dictamen OF186904/2026",
    "quien_firma": "Propietario y arquitecto; profesional del IMIV",
    "plazo_valor": null,
    "plazo_unidad": null,
@@ -490,7 +574,11 @@
    "tipo": "oficial",
    "confianza": "media",
    "supuestos": "No se verificó el texto de DS 68/2026 directamente; se tomó la referencia de la DDU 555.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "DS 68/2026 (texto leído vía leychile 1228860) art. único n.1 reemplaza incs. 3 y 4 de OGUC 1.5.1: IMIV categoría mayor aprobado es requisito del permiso; IMIV básico o intermedio es requisito de la recepción definitiva. Dictamen OF186904/2026 (toma de razón) registra que MINVU eliminó la opción de reemplazar el IMIV por un 'informe técnico de movilidad'.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1228860"
   },
   {
    "id": "OC-08",
@@ -523,7 +611,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "OC-09",
@@ -556,7 +648,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "DS 10/2025 (leychile 1221690): OGUC 1.6.2 b) y 5.1.3 (obras auxiliares con declaración jurada y derechos del n.12 art. 130 LGUC).",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1221690"
   },
   {
    "id": "OC-10",
@@ -568,7 +664,7 @@
    "organismo": "DOM / Juzgado de Policía Local",
    "norma_principal": "LGUC",
    "articulos": "Arts. 146 inc. 2, 20, 119 inc. 1; OGUC 5.1.19 y 5.1.21",
-   "normas_complementarias": "LGUC 20 (prescripción: al recibirse la obra; 1 año si la obra no requería permiso, desde Ley 21.718)",
+   "normas_complementarias": "LGUC 20 (prescripción: al recibirse la obra; 1 año si la obra no requería permiso, desde Ley 21.718) | [R2] TC Rol 17051-2026 (Geotérmica del Norte): LGUC 20 inc. 1 es constitucional como régimen de infracciones; multa hasta 20% del presupuesto",
    "quien_firma": "Propietario, arquitecto y demás profesionales responden por lo que firman (LGUC 116 inc. 8 / 18)",
    "plazo_valor": null,
    "plazo_unidad": null,
@@ -589,7 +685,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "Valor UTM de mindicador.cl (2026-12-01).",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Ley 21.718 art. 1 n.4 (LGUC 20: si la obra no requiere permiso, las acciones prescriben en 1 año desde la infracción). tc_cl_rulings_search: TC Rol 17051-2026 (2026-06-02, rechaza inaplicabilidad) sobre LGUC 20 inc. 1: infracciones por obra sin permiso, multa aplicada de 5% del presupuesto frente a un máximo legal de 20%.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1208743"
   },
   {
    "id": "OC-11",
@@ -601,7 +701,7 @@
    "organismo": "DOM",
    "norma_principal": "OGUC",
    "articulos": "Arts. 1.4.17 y 1.6.7",
-   "normas_complementarias": "LGUC 120; LGUC 119 bis inc. 9",
+   "normas_complementarias": "LGUC 120; LGUC 119 bis inc. 9 | [R2] Dictamen E268358/2022; DS 2/2026 (OGUC, caducidad: transitorio del DS 33/2024 pasa de 18 a 30; texto del transitorio no leído)",
    "quien_firma": "Propietario y arquitecto",
    "plazo_valor": 3,
    "plazo_unidad": "anios",
@@ -622,7 +722,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Dictamen E268358/2022: OGUC 1.4.17: el permiso caduca a los 3 años de concedido si no se iniciaron las obras (trazados y excavaciones del proyecto) o si estuvieron paralizadas ese lapso; solo esas causales. DS 10/2025: OGUC 1.6.7: la declaración jurada de inicio rige 3 años desde el archivo. Decreto 2/2026 (leychile 1222320, DO 2026-03-16) cambia 'dieciocho' por 'treinta' en el artículo transitorio agregado por el DS 33/2024 (materia de caducidad de permisos); el contenido del transitorio no se leyó.",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/E268358N22/html"
   },
   {
    "id": "OC-12",
@@ -655,7 +759,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "DS 10/2025 (leychile 1221690, texto leído) OGUC 1.6.8: modificar tras archivar la declaración jurada exige el mismo procedimiento con los antecedentes del 5.1.17; derechos con n.12 del art. 130 y presupuesto por Tabla de costos si aumenta la superficie; variaciones menores se informan con la declaración de término; OGUC 1.6.9: si el proyecto deja de ser apto para declaración jurada no se continúa sin permiso.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1221690"
   },
   {
    "id": "RF-01",
@@ -688,7 +796,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "El texto 'cuota de ahorro' y su valor vienen del art. 130 n.9 y del aviso del MINVU de octubre 2026.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Dictamen E357182/2023 (asunto leído vía búsqueda): conforme a LGUC 144 y OGUC 5.2.5, en permisos vigentes con obras ejecutadas con sujeción estricta a los planos corresponde a la DOM proseguir la recepción y revisar el cumplimiento de las normas urbanísticas 'conforme al permiso otorgado'. Texto completo no leído.",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/E357182N23/html"
   },
   {
    "id": "RF-02",
@@ -721,7 +833,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "El archivo se considera recepción definitiva para efectos del art. 18 (responsabilidad decenal).",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "DS 10/2025 OGUC 1.6.11-1.6.12 (declaración jurada de término firmada por propietario y arquitecto que presentó la de inicio; certifica ejecución conforme).",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1221690"
   },
   {
    "id": "RF-03",
@@ -754,7 +870,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "Los valores de U por zona están en la tabla del art. 4.1.10 (no extraídos en esta investigación).",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "EE-01",
@@ -787,7 +907,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "EE-02",
@@ -820,7 +944,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "Ejemplos de NETEO (muro vivo, celosía) pueden caer aquí o en EE-03 según el anclaje; la DOM decide caso a caso.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "EE-03",
@@ -853,7 +981,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "Si el elemento necesita cimientos, pasa a permiso o a declaración jurada (si es edificación complementaria de área verde).",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Dictamen 29.101/2006 (texto íntegro): contenedores que forman un campamento de recintos habitables no se eximen de permiso por LGUC 116 inc. 3 ni OGUC 5.1.2 n.2 (elementos exteriores sobrepuestos sin cimientos). La DDU 546 (pérgolas) no está en Croma y se mantiene de MINVU.",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/029101N06/html"
   },
   {
    "id": "EE-04",
@@ -886,7 +1018,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "Capacidad de 300 kW según folleto SEC sobre Ley 21.118 (C); el art. 5.1.2 n.9 remite al art. 149 bis sin fijar el número.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Dictamen E191273/2022 (texto íntegro) cita OGUC 2.6.3 inc. 21: el resto de la azotea del último piso puede albergar paneles solares 'que no podrán sobrepasar los 2 m de altura desde el nivel de la azotea'. El 5.1.2 n.9 (fotovoltaica sin permiso) no está en Croma.",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/E191273N22/html"
   },
   {
    "id": "EE-05",
@@ -919,7 +1055,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "Jardines de lluvia o estanques de retención con obras civiles (excavación, hormigón) pueden caer en 5.1.4 n.3; la norma no los menciona expresamente.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "EE-06",
@@ -931,7 +1071,7 @@
    "organismo": "DOM",
    "norma_principal": "OGUC",
    "articulos": "Arts. 5.1.2 n.1; 5.1.4 n.3 (alteración, reparación); 1.1.2 (elemento de estructura; reparación incluye cambio de techumbre)",
-   "normas_complementarias": "OGUC 2.6.3 (azotea del último piso: terrazas, piscinas, vegetación y jardineras permitidas si no pasan la mitad de la altura de la baranda); OGUC 4.1.16 (canalizar aguas lluvia); OGUC 4.1.10; DDU 542 (alteraciones por declaración jurada)",
+   "normas_complementarias": "OGUC 2.6.3 (azotea del último piso: terrazas, piscinas, vegetación y jardineras permitidas si no pasan la mitad de la altura de la baranda); OGUC 4.1.16 (canalizar aguas lluvia); OGUC 4.1.10; DDU 542 (alteraciones por declaración jurada) | [R2] Dictamen E191273/2022 y E327513/2023 (DDU 456): la vegetación y jardineras ocupan el 'resto' de la azotea = 100% menos el 25% máximo de equipos y construcciones (ejemplo CGR: 85% si equipos 15%)",
    "quien_firma": "Caso A: propietario y arquitecto. Caso B: propietario, arquitecto y calculista (memoria de cálculo y planos de estructura); revisor de cálculo si corresponde",
    "plazo_valor": 25,
    "plazo_unidad": "dias_habiles",
@@ -952,7 +1092,11 @@
    "tipo": "estimado",
    "confianza": "media",
    "supuestos": "La OGUC no menciona 'techo verde' ni 'cubierta vegetal'. La clasificación A/B es una interpretación de los autores de este informe; la DOM puede exigir otro trámite. Recomendado consulta previa a la DOM.",
-   "nota": "Hallazgo de vacío normativo: confirmado al buscar en el texto vigente de la OGUC."
+   "nota": "Hallazgo de vacío normativo: confirmado al buscar en el texto vigente de la OGUC.",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Dictamen E191273/2022 (texto íntegro): OGUC 2.6.3 inc. 21 admite vegetación y jardineras en la azotea del último piso mientras no sobrepasen la mitad de la altura de las barandas; DDU 456 (circular 88/2021) y E327513/2023. La clasificación del trámite del techo verde sigue siendo inferencia: ni la OGUC ni los dictámenes regulan 'techo verde' como tal.",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/E191273N22/html"
   },
   {
    "id": "EE-07",
@@ -985,7 +1129,11 @@
    "tipo": "estimado",
    "confianza": "media",
    "supuestos": "No hay norma específica de fachadas verdes en la OGUC. Las jardineras exteriores no cuentan como superficie edificada (5.1.11).",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "EE-08",
@@ -1018,7 +1166,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "EE-09",
@@ -1051,7 +1203,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "DDU 542 aclara que la declaración jurada es obligatoria cuando corresponde: la DOM no puede otorgar permiso en esos casos.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "DS 10/2025 art. único n.7.3 (OGUC 5.1.4 n.3): alteración, reparación o reconstrucción se ejecuta con declaración jurada de inicio de obras si no interviene edificios emplazados en áreas de protección de recursos de valor patrimonial cultural ni inmuebles con categoría de protección.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1221690"
   },
   {
    "id": "EE-10",
@@ -1084,7 +1240,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "DS 10/2025 art. único n.7.1-7.4 y 8: la declaración jurada se excluye en áreas de protección patrimonial e inmuebles protegidos. LGUC 60 bis y OGUC 2.1.43/2.7.8 no están en Croma.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1221690"
   },
   {
    "id": "EE-11",
@@ -1096,7 +1256,7 @@
    "organismo": "DOM",
    "norma_principal": "OGUC",
    "articulos": "Arts. 1.1.2 (obra menor, ampliación), 5.1.4 n.1 letra A",
-   "normas_complementarias": "LGUC 118 inc. 2 b) (15 días hábiles); DDU 147 (2005); OGUC 5.1.11; DDU 542",
+   "normas_complementarias": "LGUC 118 inc. 2 b) (15 días hábiles); DDU 147 (2005); OGUC 5.1.11; DDU 542 | [R2] Dictamen OF77798/2026 y E20761/2025 (art. 166 LGUC: ampliaciones <= 520 UF; tope 140 m2 totales)",
    "quien_firma": "Propietario y arquitecto firman la solicitud; el arquitecto declara que cumple la LGUC y la OGUC; croquis, plano 1:50 y especificaciones resumidas",
    "plazo_valor": 15,
    "plazo_unidad": "dias_habiles",
@@ -1117,7 +1277,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "Los 100 m2 son acumulativos 'por una sola vez o en forma sucesiva en el tiempo' (OGUC 1.1.2).",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Dictamen OF77798/2026 (texto íntegro, 2026-04-22): ampliaciones de viviendas con valor de tasación de la construcción hasta 520 UF (tabla de costos unitarios MINVU) se rigen por LGUC 166 y OGUC 5.1.4 n.2 letra A (obra menor simplificada, DOM certifica la tasación); la suma de superficie original más ampliaciones no puede pasar de 140 m2 (OGUC 6.1.11 inc. 3); no se exige el adosamiento del 2.6.2. La definición de obra menor (100 m2 acumulados) no está en Croma.",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF77798N26/html"
   },
   {
    "id": "EE-12",
@@ -1150,7 +1314,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "EE-13",
@@ -1183,7 +1351,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.minvu.gob.cl/wp-content/uploads/2019/06/Cir147.pdf"
   },
   {
    "id": "EE-14",
@@ -1216,7 +1388,11 @@
    "tipo": "oficial",
    "confianza": "media",
    "supuestos": "El plazo y el derecho de la autorización de cambio de destino no están claramente fijados en una sola norma; mantener como 'por confirmar' con la DOM.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=13560"
   },
   {
    "id": "EE-15",
@@ -1249,7 +1425,11 @@
    "tipo": "oficial",
    "confianza": "media",
    "supuestos": "El texto de 5.1.4 n.5 exige permiso salvo que no sea patrimonial, en cuyo caso aplica la declaración jurada.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "DS 10/2025 art. único n.7.4: las demoliciones fuera de áreas y de inmuebles con protección patrimonial se ejecutan con declaración jurada de inicio de obras.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1221690"
   },
   {
    "id": "EE-16",
@@ -1282,7 +1462,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "DS 10/2025 n.7.1-7.2: la declaración jurada solo cubre obras menores acotadas (subsidio DS 10/2015 de habitabilidad rural; ampliaciones de equipamiento no salud ni educación de hasta 100 personas con informe de revisor; ampliaciones de viviendas sociales fuera de áreas restringidas). El resto de las obras menores sigue por permiso (15 días hábiles, Ley 21.826).",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1221690"
   },
   {
    "id": "LY-01",
@@ -1290,7 +1474,7 @@
    "tipo_cambio": "Cronología de vigencia de la Ley 21.718, la Ley 21.826 y el DS 10/2025 (qué régimen aplica a cada solicitud)",
    "etapa": "transversal",
    "condicion": "Todo trámite ingresado en 2025-2026",
-   "tramite_requerido": "Ley 21.718 (DO 2024-11-29): vigencia general a los 45 días corridos; arts. 116 bis C, 116 bis F, 118, 118 bis a quáter y cambios a Ley 21.442 y 21.473: 6 meses desde su publicación (30-05-2025 según DDU 525); arts. 119 bis, 144 bis, 145 y 146: con el DS 10/2025 (DO 2026-02-23, rige desde 2026-04-25 para solicitudes y presentaciones posteriores). Ley 21.826 (DO 2026-06-24): nuevos plazos hábiles, admisibilidad y reclamos; solo para solicitudes presentadas después de esa fecha. DS 68/2026 ajusta OGUC 1.5.1 sobre IMIV",
+   "tramite_requerido": "Ley 21.718 (DO 2024-11-29): vigencia general a los 45 días corridos; arts. 116 bis C, 116 bis F, 118, 118 bis a quáter y cambios a Ley 21.442 y 21.473: 6 meses desde su publicación (30-05-2025 según DDU 525); arts. 119 bis, 144 bis, 145 y 146: con el DS 10/2025 (DO 2026-02-23, rige desde 2026-04-25 para solicitudes y presentaciones posteriores). Ley 21.826 (DO 2026-06-24): nuevos plazos hábiles, admisibilidad y reclamos; solo para solicitudes presentadas después de esa fecha. DS 68/2026 ajusta OGUC 1.5.1 sobre IMIV | [R2] CORRECCIÓN RONDA 2: DS 68/2026 (DO 2026-10-02, toma de razón con alcances por Dictamen OF186904/2026 de 2026-10-01) no solo ajusta OGUC 1.5.1 (IMIV): también cambia densidad (2.1.22: 4 a 2,8 hab/vivienda), estacionamientos (2.4.1), conjuntos armónicos, estudios de riesgo y trae un artículo transitorio para permisos sin recepción (OC-14)",
    "organismo": "DOM; SEREMI MINVU",
    "norma_principal": "Ley 21.718 / Ley 21.826",
    "articulos": "Ley 21.718 arts. 1 y 3 transitorios; Ley 21.826 arts. 1-3 y transitorios",
@@ -1315,7 +1499,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "La entrada en vigencia del art. 118 'seis meses desde su publicación' se tomó de la DDU 525 (2025-05-30) y de la nota de En Tu Terreno; el texto de transitorios de Ley 21.718 sí fue leído en BCN.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Ley 21.826 (leychile 1225430): art. primero transitorio vigencia desde la publicación (2026-06-24); art. segundo solo solicitudes de permisos o autorizaciones presentadas después; art. tercero solo reclamaciones posteriores. DS 68/2026 (leychile 1228860, DO 44.564-B de 2026-10-02) modifica OGUC 1.5.1, 2.1.17, 2.1.22, 2.4.1, 2.6.4-2.6.9, 2.6.19, 5.1.1, 7.2.1, 7.2.3 y trae un transitorio (ver OC-14). No lo restringe al IMIV, como decía la versión 1.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1228860"
   },
   {
    "id": "NU-01",
@@ -1348,7 +1536,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "NU-02",
@@ -1381,7 +1573,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "NU-03",
@@ -1414,7 +1610,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "Los elementos 'contemplados en el proyecto aprobado' implican que agregarlos después exige modificación.",
-   "nota": "Hallazgo: la OGUC admite explícitamente vegetación y paneles en azotea bajo esas condiciones."
+   "nota": "Hallazgo: la OGUC admite explícitamente vegetación y paneles en azotea bajo esas condiciones.",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Dictamen E191273/2022 (texto íntegro; OGUC 2.6.3 incs. 20-23): equipos y construcciones sobre la altura máxima 'contemplados en el proyecto aprobado', con rasantes, hasta 25% de la azotea y 3,5 m (pérgolas, quinchos, baños); resto de la azotea para terrazas, piscinas, vegetación, jardineras hasta la mitad de la altura de barandas; paneles hasta 2 m; baranda hasta 1,5 m, 80% transparente y no escalable; piso mecánico no cuenta para altura ni constructibilidad. Dictamen E327513/2023 reconsidera parcialmente: la sombra del volumen de la edificación sí incluye elementos sobre la altura (ver NU-11).",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/E191273N22/html"
   },
   {
    "id": "NU-04",
@@ -1447,7 +1647,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "La tabla de rasantes (ángulo por zona y ancho de vía) viene como imagen en la OGUC y no se extrajo.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "NU-05",
@@ -1480,7 +1684,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "NU-06",
@@ -1513,7 +1721,11 @@
    "tipo": "oficial",
    "confianza": "media",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "NU-07",
@@ -1525,7 +1737,7 @@
    "organismo": "DOM",
    "norma_principal": "LGUC",
    "articulos": "Arts. 116 inc. 9; 175-179",
-   "normas_complementarias": "OGUC 1.1.2 (densidad bruta y neta); 2.2.5 bis B; 5.2.6 inc. final",
+   "normas_complementarias": "OGUC 1.1.2 (densidad bruta y neta); 2.2.5 bis B; 5.2.6 inc. final | [R2] DS 68/2026 n.3 (OGUC 2.1.22: coeficiente 4 -> 2,8 hab/vivienda; 1,4 cerca de transporte)",
    "quien_firma": "Propietario y arquitecto",
    "plazo_valor": null,
    "plazo_unidad": null,
@@ -1546,7 +1758,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "[R2] Con el DS 68, una densidad máxima del PRC expresada en habitantes por hectárea admite hasta 43% más viviendas (4/2,8) que antes; para un cambio de unidades hay que recalcular con el coeficiente vigente. Cálculo propio sobre el texto del decreto.",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Ley 21.718 art. 1 n.7 d) (LGUC 116 inc. 9: lista de normas urbanísticas incluye densidades máximas, estacionamientos, cesiones). DS 68/2026 n.3 (OGUC 2.1.22): el coeficiente de habitantes por vivienda baja de 4 a 2,8, y a 1,4 si el proyecto está a 600 m o menos de metro/tren/teleférico o dentro de 200 m (vía expresa) o 100 m (troncal) a cada lado del eje; si el PRC fija densidad en viviendas por hectárea se multiplica por 4.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1228860"
   },
   {
    "id": "NU-08",
@@ -1554,7 +1770,7 @@
    "tipo_cambio": "Estacionamientos (reducir cupos para dejar suelo verde, bicicleteros)",
    "etapa": "transversal",
    "condicion": "Cambio en dotación de estacionamientos",
-   "tramite_requerido": "Modificación de proyecto; no se puede bajar de la dotación mínima del PRC; ampliaciones cumplen por la superficie que amplían; alteraciones solo si cambian el destino",
+   "tramite_requerido": "Modificación de proyecto; no se puede bajar de la dotación mínima del PRC; ampliaciones cumplen por la superficie que amplían; alteraciones solo si cambian el destino | [R2] RONDA 2: rebaja de hasta 50% de la dotación del IPT para vivienda o equipamiento servicio ubicados a 600 m o menos de metro/tren/teleférico o junto a vías expresas (200 m a cada lado) o troncales (100 m a cada lado); no aplica a condominios de vivienda de interés público",
    "organismo": "DOM",
    "norma_principal": "OGUC",
    "articulos": "Art. 2.4.1",
@@ -1579,7 +1795,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "DS 68/2026 n.4 (texto leído): OGUC 2.4.1 inc. 3 nuevo: proyectos de vivienda y/o equipamiento clase servicio en las situaciones del inc. 3 del art. 2.1.22 'podrán rebajar hasta la mitad la dotación de estacionamientos requerida' por el instrumento de planificación; se excluyen los condominios de viviendas de interés público (Ley 21.442 art. 60). Dictamen OF186904/2026 registra que MINVU acotó la rebaja a esos proyectos tras las observaciones de la Contraloría.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1228860"
   },
   {
    "id": "NU-09",
@@ -1612,7 +1832,11 @@
    "tipo": "oficial",
    "confianza": "media",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.minvu.gob.cl/wp-content/uploads/2019/06/DDU-542-complementada-por-DDU-546.pdf"
   },
   {
    "id": "NU-10",
@@ -1645,7 +1869,11 @@
    "tipo": "oficial",
    "confianza": "media",
    "supuestos": "Prueba de acceso 2026-12-05: capas ICH (4.151 registros), ZCH (267) y PRC por región responden sin clave; las capas PRC no traen alturas ni coeficientes.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://geoide.minvu.cl/server/rest/services/IPT/Patrimonio/MapServer"
   },
   {
    "id": "RS-01",
@@ -1657,7 +1885,7 @@
    "organismo": "DOM",
    "norma_principal": "LGUC",
    "articulos": "Art. 18 inc. 2 y 7; art. 116 inc. 8; OGUC 1.2.2, 1.2.4, 5.1.8, 5.1.20",
-   "normas_complementarias": "Ley 21.718 art. 1 n.3 y n.7",
+   "normas_complementarias": "Ley 21.718 art. 1 n.3 y n.7 | [R2] CS Rol 14063-2024 (Uncastillo con Facuse): LGUC 18, 116 bis y OGUC 1.2.10 fijan responsabilidad profesional, no calidad de interesado",
    "quien_firma": "Arquitecto con propietario",
    "plazo_valor": null,
    "plazo_unidad": null,
@@ -1678,7 +1906,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "Acciones por responsabilidad: 10 años por fallas de estructura, 5 años por elementos constructivos (LGUC 18, parte final).",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "Ley 21.718 art. 1 n.3 a) y n.7 a): LGUC 18 inc. 2: el arquitecto debe cumplir todas las normas y responde por los errores cuando de ellos derivan daños; LGUC 116: propietario, arquitecto y demás profesionales responden por las infracciones que consten en los antecedentes que suscriben. CS Rol 14063-2024 (2025-11-17): el arquitecto patrocinante NO es 'interesado' en el procedimiento de invalidación del art. 53 Ley 19.880; su mandato termina con la resolución que recae en su gestión.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1208743"
   },
   {
    "id": "RS-02",
@@ -1711,7 +1943,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "Existe una tensión entre la rebaja de 30% que 'incluye' la participación del revisor en permiso y recepción (LGUC) y el esquema del CA 2007 que cobra un 6% aparte por recepción.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "Ley 21.718 art. 1 n.8: el revisor independiente certifica que proyecto y obras cumplen todas las normas, sus informes deben seguir el formato tipo de MINVU (si no, causal de rechazo del ingreso), 'no supervisarán el proyecto de cálculo estructural ni los de ingeniería' y es SOLIDARIAMENTE responsable con el arquitecto (LGUC 116 bis inc. 3).",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1208743"
   },
   {
    "id": "RS-03",
@@ -1744,7 +1980,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "Ley 21.718 art. 1 n.9 a): LGUC 116 bis A inc. 3: 'subsidiariamente' pasa a 'solidariamente' (revisor de cálculo); art. 1 n.3 b) (LGUC 18 inc. 3: calculista responde por errores).",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1208743"
   },
   {
    "id": "RS-04",
@@ -1777,7 +2017,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=13560"
   },
   {
    "id": "RS-05",
@@ -1810,7 +2054,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=13560"
   },
   {
    "id": "RS-06",
@@ -1843,7 +2091,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
   },
   {
    "id": "DA-01",
@@ -1875,8 +2127,12 @@
    "fecha_consulta": "2026-12-05",
    "tipo": "oficial",
    "confianza": "media",
-   "supuestos": "La interacción del art. 71 G con el art. 14 n.2 se tomó de una tesis de magíster (C); no se encontró jurisprudencia de tribunales sobre el art. 71 G.",
-   "nota": "Los proyectos y bocetos arquitectónicos están protegidos (art. 3 n.9)."
+   "supuestos": "La interacción del art. 71 G con el art. 14 n.2 se tomó de una tesis de magíster (C); no se encontró jurisprudencia de tribunales sobre el art. 71 G. | [R2] Ronda 2: la búsqueda en jurisprudencia de la Corte Suprema sigue sin sentencias que apliquen el art. 71 G en las 5 primeras de 17; el único precedente cercano es CS 251020-2023 (escultura, no edificio).",
+   "nota": "Los proyectos y bocetos arquitectónicos están protegidos (art. 3 n.9).",
+   "verificado_croma": false,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "La Ley 17.336 no está en la copia de Croma (leychile_norms_search number 17336: 0 resultados). Sí se verificó el art. 14 n.2 por una sentencia: CS Rol 251020-2023 (Peralta con Municipalidad de Maipú, 2025-01-21) lo cita textual y acoge daño moral del autor de un memorial ganado en concurso de arquitectura, porque la municipalidad lo alteró sustancialmente (color, forma, piezas añadidas) sin consentimiento; el tribunal lo trató como obra escultórica (art. 3 n.12) y había una cláusula contractual de no modificar. El art. 71 G no aparece en las 5 primeras de las 17 sentencias que devuelve pjud_supreme_court_rulings_search (las otras 12 no se revisaron).",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=28933"
   },
   {
    "id": "CP-01",
@@ -1908,8 +2164,12 @@
    "fecha_consulta": "2026-12-05",
    "tipo": "oficial",
    "confianza": "media",
-   "supuestos": "El cuadro de quórum del art. 15 viene como imágenes en el texto de BCN; se leyeron visualmente; hay ambigüedad entre el art. 14 n.15 y el cuadro. Verificar con asesoría.",
-   "nota": ""
+   "supuestos": "CORREGIDO R2: el 'proyecto de ley 15.254-14' citado en la v1 ya se promulgó como Ley 21.508 (2022-11-10); el cuadro (alteraciones = mayoría absoluta; construcciones = 66%) es el texto vigente. El art. 14 n.15 no se armonizó. El cuadro sigue siendo imagen en BCN y en Croma; el contenido se verificó por el resumen oficial de la Ley 21.508. Verificar con asesoría.",
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "leychile_articles_search Ley 21.442 (version 2026-09-23): art. 14 n.14 'Obras de alteración o ampliaciones del condominio o sus unidades' y n.15 'Construcciones en los bienes comunes, alteraciones y cambios de destino de dichos bienes' (textuales). Cuadro del art. 15: en Croma el cuadro viene vacío (es imagen), pero el resumen BCN de la Ley 21.508 (leychile 1184084, DO 2022-11-10) confirma el contenido: mayoría absoluta incluye 'las alteraciones de los bienes comunes'; mayoría reforzada incluye ampliaciones del condominio, ampliaciones o alteraciones de unidades y construcciones en bienes comunes y cambios de destino. La ambigüedad del art. 14 n.15 persiste porque la Ley 21.508 solo corrigió el cuadro.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1174663"
   },
   {
    "id": "CP-02",
@@ -1942,7 +2202,11 @@
    "tipo": "estimado",
    "confianza": "media",
    "supuestos": "Fuente secundaria (blog de proveedor solar) para la lectura de que la ley no menciona paneles; los artículos se verificaron en el texto de la ley.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Mismas verificaciones de CP-01 (art. 14 n.7 y n.15 de la Ley 21.442). La clasificación de paneles y techo verde como 'construcción' o 'alteración' sigue siendo inferencia.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1174663"
   },
   {
    "id": "CP-03",
@@ -1975,7 +2239,11 @@
    "tipo": "oficial",
    "confianza": "media",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "Ley 21.442 art. 15 inc. 4 (texto leído): 'No se requerirá sesión extraordinaria de asamblea respecto de las obras de alteración o ampliaciones de unidades de dominio exclusivo, cuando el reglamento de copropiedad establezca normas que las regulen y se trate de obras que no involucren modificaciones en los derechos en los bienes comunes'.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1174663"
   },
   {
    "id": "CP-04",
@@ -2008,7 +2276,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1174663"
   },
   {
    "id": "CP-05",
@@ -2041,7 +2313,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "Ley 21.442 art. 26 inc. 3 (texto leído): si la enajenación o ampliaciones modifican superficies y afectan el porcentaje de derechos, debe modificarse el reglamento de copropiedad con los nuevos porcentajes.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1174663"
   },
   {
    "id": "PA-01",
@@ -2074,7 +2350,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "UTM de diciembre 2026 (mindicador.cl).",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.monumentos.gob.cl/tramites/autorizacion-intervencion-monumentos-historicos"
   },
   {
    "id": "PA-02",
@@ -2107,7 +2387,11 @@
    "tipo": "oficial",
    "confianza": "media",
    "supuestos": "El plazo de 60 días proviene de una copia del reglamento alojada por UNESCO (C); verificar vigencia en el CMN.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.monumentos.gob.cl/tramites/autorizacion-intervencion-zonas-tipicas-pintorescas"
   },
   {
    "id": "PA-03",
@@ -2140,7 +2424,11 @@
    "tipo": "oficial",
    "confianza": "media",
    "supuestos": "La georreferenciación MINVU es referencial: se interpreta desde planos y ordenanzas del PRC.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.minvu.gob.cl/tramite/solicitud-de-intervencion-de-inmueble-de-conservacion-historica-o-zona-de-conservacion-historica/"
   },
   {
    "id": "PA-04",
@@ -2173,7 +2461,11 @@
    "tipo": "oficial",
    "confianza": "media",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=13560"
   },
   {
    "id": "PZ-01",
@@ -2206,7 +2498,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "OGUC 1.4.10 sigue con 30 días corridos; la ley 21.826 prevalece por jerarquía (inferencia de los autores).",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "Ley 21.826 (leychile 1225430): art. 1 n.6 (LGUC 118): 25 días hábiles; 15 con informe favorable de revisor independiente inscrito; excepcionalmente 50 (carga de ocupación >= 1.000) o 30 con revisor; 15 días hábiles para obras menores y fusiones; examen de admisibilidad: se entiende acogida a trámite si no hay resolución de inadmisibilidad en los primeros 5 días hábiles. Transitorios: vigencia desde la publicación (2026-06-24); solo solicitudes presentadas después.",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1225430"
   },
   {
    "id": "PZ-02",
@@ -2239,7 +2535,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "Ley 21.826 art. 1 n.7 y n.8: reclamo ante la SEREMI dentro de 30 días; la SEREMI resuelve en 40 días hábiles; si acoge, ordena conceder el permiso con derechos reducidos en 50% (pago previo a beneficio fiscal); contra la resolución solo procede reposición y luego la Corte de Apelaciones (LGUC 118 ter).",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1225430"
   },
   {
    "id": "PZ-03",
@@ -2272,7 +2572,11 @@
    "tipo": "literatura",
    "confianza": "media",
    "supuestos": "Las medidas corresponden a obra nueva; no hay medición pública separada de modificaciones de proyecto. La mejora de 2026 se atribuye a menor demanda, no a eficiencia estructural. El dato de CNEP 2019 (126 días para permiso y 61 para recepción) aparece citado en el Laboratorio de Gobierno (https://www.lab.gob.cl/govtech/bases/problema).",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.latercera.com/pulso/noticia/tiempo-de-tramitacion-de-permisos-de-edificacion-disminuye-a-la-mitad-y-aumentan-las-aprobaciones/"
   },
   {
    "id": "PZ-04",
@@ -2305,7 +2609,11 @@
    "tipo": "oficial",
    "confianza": "media",
    "supuestos": "No se encontró API pública de DOM en Línea; el listado de comunas está en una página con JavaScript.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://domenlinea.minvu.cl/"
   },
   {
    "id": "CS-01",
@@ -2338,7 +2646,11 @@
    "tipo": "oficial",
    "confianza": "media",
    "supuestos": "Los valores 4T 2026 se tomaron de modulor.cl y rasante.cl (C), no del oficio MINVU; verificar contra el oficio vigente.",
-   "nota": "Ejemplo: modificación que afecta 300 m2 de losa clase B cat. 3: 0,75% x 300 x $306.537 = $689.708; con revisor, $482.796."
+   "nota": "Ejemplo: modificación que afecta 300 m2 de losa clase B cat. 3: 0,75% x 300 x $306.537 = $689.708; con revisor, $482.796.",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1220156"
   },
   {
    "id": "CS-02",
@@ -2371,7 +2683,11 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "Valores de proveedores que repiten datos oficiales (C).",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://mindicador.cl/api"
   },
   {
    "id": "CS-03",
@@ -2404,7 +2720,11 @@
    "tipo": "literatura",
    "confianza": "baja",
    "supuestos": "Valores de 2007 expresados en porcentajes y UF; no hay arancel más reciente verificado.",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": false,
+   "croma_alcance": "no",
+   "croma_verificacion": "",
+   "url_oficial": "https://colegioarquitectos.com/noticias/wp-content/uploads/2016/05/valoresreferencialeshonorarios.pdf"
   },
   {
    "id": "OC-13",
@@ -2437,7 +2757,492 @@
    "tipo": "oficial",
    "confianza": "alta",
    "supuestos": "",
-   "nota": ""
+   "nota": "",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "Ley 21.718 art. 1 n.4: texto de la prescripción de 1 año (leychile 1208743).",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1208743"
+  },
+  {
+   "plazo_valor": 25,
+   "plazo_unidad": "dias_habiles",
+   "plazo_nota": "Plazo de la DOM como OC-01. Ventana para acogerse: 2 años desde la vigencia. El decreto no fija fecha de vigencia propia, así que se infiere que rige desde la publicación en el Diario Oficial (2026-10-02), lo que daría hasta 2028-10-02 (inferencia)",
+   "costo_valor": 0.75,
+   "costo_unidad": "% del presupuesto prorrateado (más 1,5% sobre la superficie que aumenta)",
+   "costo_nota": "Mismo régimen de derechos de OC-01 (no verificado en Croma: LGUC ausente)",
+   "honorarios_nota": "",
+   "intervenciones_neteo": "",
+   "anio_dato": 2026,
+   "ambito": "Nacional (Chile)",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "oficial",
+   "confianza": "alta",
+   "supuestos": "Vigencia desde la publicación: el decreto no incluye cláusula de vigencia; se aplica la regla general (inferencia).",
+   "nota": "No se encontró en el Tribunal Constitucional ningún requerimiento contra el DS 68/2026 (tc_cl_rulings_search con 'decreto 68', 'ordenanza general' y 'estacionamientos'); el control relevante fue la toma de razón de la Contraloría.",
+   "organismo": "DOM",
+   "quien_firma": "Propietario y arquitecto; calculista y revisor de cálculo si cambia la estructura; revisor independiente si se usa para el plazo de 15 días hábiles",
+   "dato_requerido": "Fecha de otorgamiento del permiso; superficie edificada del permiso original; superficie propuesta; destinos; si hay recepción definitiva",
+   "accion_software": "Si el permiso es anterior a 2026-10-02 y no hay recepción, ofrecer la ventana y calcular el porcentaje de aumento frente al tope de 20%; advertir el vencimiento",
+   "automatizable": "parcial",
+   "id": "OC-14",
+   "grupo": "obra_en_construccion",
+   "tipo_cambio": "Acogerse a las nuevas normas del DS 68/2026 con un permiso otorgado antes de su vigencia y sin recepción definitiva (modificación transitoria)",
+   "etapa": "obra_en_construccion",
+   "condicion": "Permiso de edificación otorgado antes de la vigencia del DS 68/2026 (publicado 2026-10-02) y sin recepción definitiva; la modificación pide aumentar la superficie edificada autorizada",
+   "tramite_requerido": "Solicitud de modificación de proyecto según OGUC 5.1.17. Se entiende acogido a las nuevas normas si la modificación aumenta la superficie del permiso original, hasta un máximo de 20% (no vale el límite de 5% del 5.1.18 inc. 2), sin destinos nuevos no admitidos por las normas vigentes al solicitar. Plazo para ejercerlo: 2 años desde la entrada en vigencia del decreto; después el permiso debe ajustarse íntegramente a las normas vigentes al otorgarse",
+   "norma_principal": "DS 68/2026 MINVU (modifica la OGUC)",
+   "articulos": "Artículo único transitorio; OGUC 5.1.17 y 5.1.18",
+   "normas_complementarias": "Dictamen OF186904/2026 (toma de razón con alcances, 2026-10-01); LGUC 118 (plazos de Ley 21.826)",
+   "fuente": "DS 68/2026 art. transitorio (leychile 1228860); Dictamen OF186904/2026",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1228860",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1228860",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "leychile_norms_search decreto 68/2026 (norm_id 1228860; DO 44.564-B, 2026-10-02) y texto leído desde el XML de Croma; contraloria_cl_dictamen OF186904/2026 describe el cambio: MINVU eliminó la modificación del 5.1.18 y la reemplazó por este transitorio."
+  },
+  {
+   "plazo_valor": null,
+   "plazo_unidad": null,
+   "plazo_nota": "Plazos del art. 118 LGUC; en la práctica los casos de Estación Central llevan años (CS 14895-2025 sobre una solicitud de 2020 y 2022)",
+   "costo_valor": null,
+   "costo_unidad": null,
+   "costo_nota": "Derechos de modificación (OC-01)",
+   "honorarios_nota": "",
+   "intervenciones_neteo": "",
+   "anio_dato": 2026,
+   "ambito": "Nacional (Chile)",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "oficial",
+   "confianza": "alta",
+   "supuestos": "",
+   "nota": "CS 14895-2025 (2025-08-18, amparo económico, Inmobiliaria Federico Scotto con Municipalidad de Estación Central): la Corte confirmó el rechazo; no hubo silencio positivo porque la DOM había rechazado expresamente la modificación y ese acto seguía vigente.",
+   "organismo": "DOM",
+   "quien_firma": "Propietario y arquitecto; DOM resuelve; SEREMI resuelve reclamos",
+   "dato_requerido": "Permiso original con sus parámetros máximos y mínimos; resolución que lo declara infractor (si existe); tipo de condominio",
+   "accion_software": "Antes de proponer cualquier cambio en un permiso con observaciones previas de la SEREMI o la Contraloría, restringirlo a cambios que reduzcan altura, superficie, densidad o unidades",
+   "automatizable": "parcial",
+   "id": "OC-15",
+   "grupo": "obra_en_construccion",
+   "tipo_cambio": "Modificar un permiso de edificación vigente cuyo contenido infringe una norma urbanística pero que no fue invalidado",
+   "etapa": "obra_en_construccion",
+   "condicion": "El permiso se otorgó contra una norma urbanística (por ejemplo agrupamiento continuo sin altura máxima, caso Estación Central; o rasantes y distanciamientos en condominio tipo B bajo la DDU 478) y no fue invalidado",
+   "tramite_requerido": "Modificación de proyecto (5.1.17). Mientras subsista el incumplimiento, las especificaciones del permiso funcionan como máximos y mínimos: solo proceden cambios que disminuyan máximos (altura, superficie, densidad) o aumenten mínimos; las modificaciones que aumenten máximos o reduzcan mínimos son inadmisibles. Ya vencido el plazo de 2 años del art. 53 Ley 19.880, la DOM examina la modificación con las normas urbanísticas válidamente aplicables",
+   "norma_principal": "OGUC 5.1.17 y 5.1.18; Ley 19.880 art. 53",
+   "articulos": "OGUC 1.1.3, 5.1.17, 5.1.18; LGUC 119",
+   "normas_complementarias": "Dictamen E552568/2024 (2024-10-15); D154/2026 (2026-03-23, lo extiende a permisos otorgados según la DDU 478 en condominios tipo B y permite acogerlos a la copropiedad si se ajustan al permiso o a la modificación autorizada); E92705/2025 (Senado); E357182/2023; 32.882/2019; CS Rol 14895-2025",
+   "fuente": "Dictámenes E552568/2024, D154/2026, 32.882/2019 (Contraloría)",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/E552568N24/html",
+   "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E552568N24/html",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "contraloria_cl_dictamen E552568/2024 (9.574 caracteres) y D154/2026 (4.094 caracteres) leídos íntegros; 32.882/2019 leído íntegro; pjud_supreme_court_ruling 7831323 (CS 14895-2025) leído en sus considerandos 7 a 9."
+  },
+  {
+   "plazo_valor": 2,
+   "plazo_unidad": "anios",
+   "plazo_nota": "Plazo de la DOM para invalidar: 2 años desde la notificación o publicación del acto",
+   "costo_valor": null,
+   "costo_unidad": null,
+   "costo_nota": "",
+   "honorarios_nota": "",
+   "intervenciones_neteo": "",
+   "anio_dato": 2026,
+   "ambito": "Nacional (Chile)",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "oficial",
+   "confianza": "alta",
+   "supuestos": "",
+   "nota": "La DOM de Cerrillos había invalidado una modificación de proyecto y la recepción definitiva de una bodega (Resolución 800/59/2021); la Corte Suprema anuló la sentencia de apelaciones que lo validó.",
+   "organismo": "DOM",
+   "quien_firma": "Propietario titular; DOM",
+   "dato_requerido": "",
+   "accion_software": "Entregar al usuario el aviso de que una modificación aprobada queda expuesta a invalidación por 2 años; guardar prueba de notificaciones al propietario",
+   "automatizable": "no",
+   "id": "OC-16",
+   "grupo": "obra_en_construccion",
+   "tipo_cambio": "Invalidación posterior de una modificación de proyecto o de una recepción definitiva ya otorgadas",
+   "etapa": "recepcion_final",
+   "condicion": "Un tercero o la DOM pide invalidar la resolución que aprobó la modificación o la recepción, dentro de 2 años desde su notificación o publicación",
+   "tramite_requerido": "Procedimiento de invalidación del art. 53 Ley 19.880 con audiencia previa del interesado. El interesado es el propietario titular (Inmobiliaria), no el arquitecto que presentó la solicitud; si no se le notificó, el procedimiento es ilegal",
+   "norma_principal": "Ley 19.880 arts. 21 y 53",
+   "articulos": "Ley 19.880 arts. 21, 53",
+   "normas_complementarias": "CS Rol 14063-2024 (2025-11-17); LGUC 18 y 116 bis (responsabilidad profesional, no calidad de interesado); OGUC 1.2.10",
+   "fuente": "CS Rol 14063-2024 (Corte Suprema, Tercera Sala)",
+   "url_oficial": "https://www.pjud.cl/",
+   "url": "https://www.pjud.cl/",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "pjud_supreme_court_ruling id 7927081 (rol 14063-2024, 2025-11-17) leído en sus considerandos 1 a 5. Croma no entrega URL pública de la sentencia (document_status not_downloadable); se cita el id de Croma."
+  },
+  {
+   "plazo_valor": null,
+   "plazo_unidad": null,
+   "plazo_nota": "",
+   "costo_valor": null,
+   "costo_unidad": null,
+   "costo_nota": "",
+   "honorarios_nota": "",
+   "intervenciones_neteo": "",
+   "anio_dato": 2026,
+   "ambito": "Nacional (Chile)",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "oficial",
+   "confianza": "alta",
+   "supuestos": "",
+   "nota": "",
+   "organismo": "DOM",
+   "quien_firma": "Propietario; DOM; SEREMI",
+   "dato_requerido": "",
+   "accion_software": "No presentar el silencio como aprobación; guiar el reclamo del PZ-02 con los plazos",
+   "automatizable": "no",
+   "id": "OC-17",
+   "grupo": "obra_en_construccion",
+   "tipo_cambio": "Entender aprobada una modificación por silencio de la DOM",
+   "etapa": "obra_en_construccion",
+   "condicion": "La DOM no responde en plazo una solicitud de modificación",
+   "tramite_requerido": "No hay silencio positivo si la DOM ya había rechazado expresamente esa solicitud y el acto sigue vigente: una nueva petición se trata como impugnación y el silencio equivale a rechazo (Ley 19.880 art. 65). El reclamo se hace ante la SEREMI (ver PZ-02)",
+   "norma_principal": "Ley 19.880 arts. 3, 64 y 65; LGUC 118 y 118 bis",
+   "articulos": "Ley 19.880 arts. 3, 64, 65; LGUC 118 inc. 4, 118 bis",
+   "normas_complementarias": "CS Rol 14895-2025 (2025-08-18); Ley 21.826 art. 1 n.6-8",
+   "fuente": "CS Rol 14895-2025",
+   "url_oficial": "https://www.pjud.cl/",
+   "url": "https://www.pjud.cl/",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "pjud_supreme_court_ruling id 7831323 leído desde el considerando 7 hasta el fallo (offset 19.500 de 24.140). La primera parte se leyó solo hasta el hito 't' de los antecedentes."
+  },
+  {
+   "plazo_valor": null,
+   "plazo_unidad": null,
+   "plazo_nota": "",
+   "costo_valor": null,
+   "costo_unidad": null,
+   "costo_nota": "",
+   "honorarios_nota": "",
+   "intervenciones_neteo": "",
+   "anio_dato": 2026,
+   "ambito": "Nacional (Chile)",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "oficial",
+   "confianza": "alta",
+   "supuestos": "Se toma el sentido de la reconsideración por su asunto oficial (no se objeta el cálculo de sombra del numeral 6 de la DDU 456) y por los antecedentes leídos.",
+   "nota": "",
+   "organismo": "DOM",
+   "quien_firma": "Arquitecto proyectista (plano comparativo de sombras)",
+   "dato_requerido": "Modelo 3D con volumen de la edificación, volumen teórico del predio, orientación y alturas",
+   "accion_software": "Recalcular la sombra del proyecto con cada elemento nuevo en la azotea antes de proponerlo",
+   "automatizable": "si",
+   "id": "NU-11",
+   "grupo": "normas_urbanisticas",
+   "tipo_cambio": "Estudio de sombras: elementos sobre la altura máxima (equipos, pérgolas, paneles, piso mecánico) en edificios aislados que usan el sistema de rasantes por sombra",
+   "etapa": "transversal",
+   "condicion": "Edificación aislada que sobrepasa las rasantes con el procedimiento de sombras (OGUC 2.6.11-2.6.14) y quiere añadir elementos en la azotea",
+   "tramite_requerido": "La sombra del 'volumen de la edificación' del proyecto (incluye los elementos que pueden sobrepasar la altura máxima: salas de máquinas, cajas de escalera, chimeneas, estanques, pérgolas, quinchos, baños y piso mecánico) no puede superar la del 'volumen teórico'. El estudio del volumen teórico no incorpora volúmenes sobre la altura máxima",
+   "norma_principal": "OGUC 2.6.3, 2.6.11, 2.6.12",
+   "articulos": "OGUC 2.6.3 incs. 20-23; 2.6.11; 2.6.12; 2.6.13; 2.6.14",
+   "normas_complementarias": "Dictamen E327513/2023 (2023-03-30, reconsidera parcialmente E191273/2022); DDU 456 (circular 88/2021) y DDU 168; dictámenes 74.226/2016 y 14.578/2017",
+   "fuente": "Dictámenes E191273/2022 y E327513/2023 (Contraloría)",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/E327513N23/html",
+   "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E327513N23/html",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "contraloria_cl_dictamen E327513/2023 leído hasta el análisis (la conclusión final está truncada en la salida de Croma); E191273/2022 leído hasta el punto 3 letra e) de la DDU 456."
+  },
+  {
+   "plazo_valor": 24,
+   "plazo_unidad": "meses",
+   "plazo_nota": "Obligación exigible 24 meses después de la publicación (2028-09-23)",
+   "costo_valor": null,
+   "costo_unidad": null,
+   "costo_nota": "",
+   "honorarios_nota": "",
+   "intervenciones_neteo": "fachada_trepadora_cables",
+   "anio_dato": 2026,
+   "ambito": "Nacional (Chile)",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "oficial",
+   "confianza": "alta",
+   "supuestos": "",
+   "nota": "No estaba en la versión 1 del informe. Afecta a diseños que añaden elementos en fachadas y balcones, como jardineras, cables para trepadoras o cierres de terraza.",
+   "organismo": "Comunidad del condominio; Secretaría Ejecutiva de Condominios (instrucciones)",
+   "quien_firma": "Copropietario u ocupante; informa al administrador",
+   "dato_requerido": "Pisos de las unidades; reglamento de copropiedad (estándares de fachada); ocupantes",
+   "accion_software": "Cualquier propuesta de fachada, ventana o baranda debe dejar espacio para mallas o limitadores homologables; en condominios, buscar el estándar del reglamento",
+   "automatizable": "parcial",
+   "id": "CP-06",
+   "grupo": "copropiedad",
+   "tipo_cambio": "Sistemas de seguridad contra caídas en ventanas, balcones y terrazas de edificios en altura (Ley Valentín)",
+   "etapa": "edificio_existente",
+   "condicion": "Condominio con unidades sobre el primer piso; el cambio toca ventanas, barandas, balcones o terrazas",
+   "tramite_requerido": "El reglamento de copropiedad no puede prohibir mallas de alta resistencia, bloqueos o limitadores de apertura de ventanas; puede fijar estándares mínimos de calidad, instalación y mantención para conservar el orden y la homogeneidad de la fachada. El ocupante de una unidad sobre el primer piso con niños de hasta 12 años o personas con mayor riesgo de caída debe instalar medidas de seguridad; exigible desde 2028-09-23",
+   "norma_principal": "Ley 21.442 (modificada por Ley 21.842)",
+   "articulos": "Art. 8 inc. 1 letra b) (párrafo nuevo); art. 43 bis; artículo transitorio de la Ley 21.842",
+   "normas_complementarias": "Ley 21.842 publicada 2026-09-23 (DO 44.556); Ley 19.496 (responsabilidad del instalador)",
+   "fuente": "Ley 21.842 (BCN)",
+   "url_oficial": "https://www.bcn.cl/leychile/navegar?idNorma=1228370",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1228370",
+   "verificado_croma": true,
+   "croma_alcance": "total",
+   "croma_verificacion": "leychile_norm 1228370 (Ley 21.842, texto completo leído) y leychile_norm 1174663 (versión 2026-09-23 de la Ley 21.442)."
+  },
+  {
+   "plazo_valor": 15,
+   "plazo_unidad": "dias_habiles",
+   "plazo_nota": "Obras menores: 15 días hábiles (Ley 21.826 art. 1 n.6 b)",
+   "costo_valor": 1.0,
+   "costo_unidad": "% del presupuesto",
+   "costo_nota": "Alteraciones y obras menores: 1% (art. 130 LGUC, no verificado en Croma)",
+   "honorarios_nota": "",
+   "intervenciones_neteo": "",
+   "anio_dato": 2026,
+   "ambito": "Nacional (Chile)",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "oficial",
+   "confianza": "alta",
+   "supuestos": "El 1% y los 15 días hábiles vienen de la LGUC 130 y de la Ley 21.826; el art. 130 no está en Croma.",
+   "nota": "",
+   "organismo": "DOM",
+   "quien_firma": "Propietario; profesional patrocinante (arquitecto); DOM certifica la tasación",
+   "dato_requerido": "Superficie existente y ampliada; tasación por tabla de costos; si es vivienda",
+   "accion_software": "Si la ampliación de vivienda calza en 520 UF y 140 m2 totales, proponer esta ruta simplificada",
+   "automatizable": "si",
+   "id": "EE-17",
+   "grupo": "edificio_existente",
+   "tipo_cambio": "Ampliar una vivienda cuya construcción vale hasta 520 UF (obra menor simplificada del art. 166 LGUC)",
+   "etapa": "edificio_existente",
+   "condicion": "Ampliación de una vivienda con valor de tasación de la construcción no superior a 520 UF según la tabla de costos unitarios MINVU; superficie original más ampliaciones hasta 140 m2",
+   "tramite_requerido": "Permiso de obra menor de ampliación de vivienda social (OGUC 5.1.4 n.2 letra A) por el procedimiento simplificado; solo se aplican las disposiciones del art. 166 LGUC (no el adosamiento del 2.6.2); el profesional que firma certifica habitabilidad, seguridad, estabilidad e instalaciones; la DOM certifica la tasación",
+   "norma_principal": "LGUC art. 166; OGUC 5.1.4 n.2 letra A y 6.1.11",
+   "articulos": "LGUC 166 incs. 1, 2 y 4; OGUC 5.1.4 n.2 A; 6.1.11 inc. 3",
+   "normas_complementarias": "Dictamen OF77798/2026 (2026-04-22); E20761/2025 (el oficio 456/2023 de la DDU no se ajustó a derecho); 41.179/2014; Ley 20.563; Ley 20.772",
+   "fuente": "Dictamen OF77798/2026 (Contraloría)",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF77798N26/html",
+   "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF77798N26/html",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "contraloria_cl_dictamen OF77798/2026 leído casi íntegro (la salida de Croma truncó los últimos 1.752 caracteres, sobre quién certifica la tasación)."
+  },
+  {
+   "plazo_valor": null,
+   "plazo_unidad": null,
+   "plazo_nota": "No aplica",
+   "costo_valor": null,
+   "costo_unidad": null,
+   "costo_nota": "",
+   "honorarios_nota": "",
+   "intervenciones_neteo": "",
+   "anio_dato": 2026,
+   "ambito": "Nacional (Chile)",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "oficial",
+   "confianza": "media",
+   "supuestos": "La Corte no distinguió entre obra de arquitectura y escultura de forma expresa; la lectura de que el 71 G no se aplicó porque se trataba de una escultura es inferencia a partir de los considerandos leídos.",
+   "nota": "",
+   "organismo": "Tribunales civiles",
+   "quien_firma": "Autor (consentimiento previo y expreso)",
+   "dato_requerido": "",
+   "accion_software": "Marcar como 'requiere consentimiento del autor' los elementos escultóricos o artísticos del proyecto (murales, esculturas, memoriales), a diferencia de la edificación, regida por el art. 71 G",
+   "automatizable": "no",
+   "id": "DA-02",
+   "grupo": "derechos_de_autor",
+   "tipo_cambio": "Alterar sustancialmente un elemento de autor ya construido (memorial, escultura u obra artística asociada a un proyecto de arquitectura)",
+   "etapa": "edificio_existente",
+   "condicion": "El elemento es una obra protegida (por ejemplo escultura, art. 3 n.12) y la modificación cambia su forma, color o materiales sin conservación o restauración",
+   "tramite_requerido": "El autor puede oponerse a toda deformación, mutilación u otra modificación hecha sin su expreso y previo consentimiento (art. 14 n.2 Ley 17.336), salvo trabajos de conservación, reconstitución o restauración. La CS acogió la indemnización por daño moral cuando la municipalidad cambió el color, eliminó desniveles, quitó placas y agregó láminas de acero a un memorial ganado en concurso de arquitectura, y el contrato prohibía modificarlo",
+   "norma_principal": "Ley 17.336",
+   "articulos": "Arts. 1, 3 n.12, 14 n.2",
+   "normas_complementarias": "CS Rol 251020-2023 (Peralta con Municipalidad de Maipú, 2025-01-21); art. 71 G (no hallado en jurisprudencia)",
+   "fuente": "CS Rol 251020-2023",
+   "url_oficial": "https://www.pjud.cl/",
+   "url": "https://www.pjud.cl/",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "pjud_supreme_court_ruling id 7648139 leído desde los hechos hasta el considerando 6 (offset 2.500 a 9.500). La Ley 17.336 no está en Croma; el texto de los arts. 1, 3 n.12 y 14 n.2 se tomó de la sentencia."
+  },
+  {
+   "plazo_valor": null,
+   "plazo_unidad": null,
+   "plazo_nota": "",
+   "costo_valor": null,
+   "costo_unidad": null,
+   "costo_nota": "",
+   "honorarios_nota": "",
+   "intervenciones_neteo": "",
+   "anio_dato": 2026,
+   "ambito": "Nacional (Chile)",
+   "fecha_consulta": "2026-12-05",
+   "tipo": "oficial",
+   "confianza": "media",
+   "supuestos": "",
+   "nota": "",
+   "organismo": "CMN (no interviene); DOM",
+   "quien_firma": "Arquitecto y propietario",
+   "dato_requerido": "Polígono de la zona típica (IDE Patrimonio) frente al predio",
+   "accion_software": "Interseccionar el predio con el polígono antes de pedir autorización del CMN",
+   "automatizable": "si",
+   "id": "PA-05",
+   "grupo": "patrimonio",
+   "tipo_cambio": "Obra nueva en un terreno fuera de la zona típica declarada, aunque cercano a ella",
+   "etapa": "edificio_existente",
+   "condicion": "El predio o el sector de estacionamientos queda fuera del polígono declarado Zona Típica",
+   "tramite_requerido": "No requiere autorización del Consejo de Monumentos Nacionales si la obra se ubica fuera de la zona típica y pintoresca declarada por decreto (se sigue el trámite normal de la DOM)",
+   "norma_principal": "Ley 17.288 art. 30",
+   "articulos": "Ley 17.288 arts. 29 y 30; OGUC 5.1.2",
+   "normas_complementarias": "Dictamen 3.272/2020 (2020-02-05); Decreto 223/2016 (Educación)",
+   "fuente": "Dictamen 3.272/2020",
+   "url_oficial": "https://www.contraloria.cl/pdfbuscador/dictamenes/003272N20/html",
+   "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/003272N20/html",
+   "verificado_croma": true,
+   "croma_alcance": "parcial",
+   "croma_verificacion": "contraloria_cl_dictamenes_search devolvió el asunto oficial del dictamen 3.272/2020; el texto completo no se leyó. La Ley 17.288 no está en Croma."
   }
- ]
+ ],
+ "verificacion_croma": {
+  "fecha": "2026-12-05",
+  "herramientas": [
+   "contraloria_cl_dictamen",
+   "contraloria_cl_dictamenes_search",
+   "leychile_norm",
+   "leychile_norms_search",
+   "leychile_articles_search",
+   "pjud_supreme_court_rulings_search",
+   "pjud_supreme_court_ruling",
+   "tc_cl_rulings_search",
+   "extract_markdown",
+   "web_search"
+  ],
+  "normas_en_croma": {
+   "Ley 21.718 (1208743)": true,
+   "Ley 21.826 (1225430)": true,
+   "Ley 21.442 (1174663)": true,
+   "Ley 21.508 (1184084)": true,
+   "Ley 21.842 (1228370)": true,
+   "DS 10/2025 (1221690)": true,
+   "DS 68/2026 (1228860)": true,
+   "DS 2/2026 (1222320)": true,
+   "LGUC DFL 458/1975": false,
+   "OGUC DS 47/1992": false,
+   "Ley 17.336": false,
+   "Ley 17.288": false,
+   "Ley 20.071": false
+  },
+  "dictamenes": [
+   {
+    "dictamen": "E552568/2024",
+    "fecha": "2024-10-15",
+    "estado": "confirmado (texto íntegro); aplicado por E92705/2025 y D154/2026",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E552568N24/html"
+   },
+   {
+    "dictamen": "32.882/2019",
+    "fecha": "2019-12-23",
+    "estado": "confirmado (texto íntegro)",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/032882N19/html"
+   },
+   {
+    "dictamen": "29.101/2006",
+    "fecha": "2006-06-21",
+    "estado": "confirmado (texto íntegro); es un campamento minero de contenedores",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/029101N06/html"
+   },
+   {
+    "dictamen": "OF77798/2026",
+    "fecha": "2026-04-22",
+    "estado": "confirmado y ampliado (antes solo el título)",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF77798N26/html"
+   },
+   {
+    "dictamen": "E268358/2022",
+    "fecha": "2022-10-19",
+    "estado": "nuevo",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E268358N22/html"
+   },
+   {
+    "dictamen": "OF186904/2026",
+    "fecha": "2026-10-01",
+    "estado": "nuevo",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF186904N26/html"
+   },
+   {
+    "dictamen": "D154/2026",
+    "fecha": "2026-03-23",
+    "estado": "nuevo",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/D154N26/html"
+   },
+   {
+    "dictamen": "E191273/2022",
+    "fecha": "2022-03-04",
+    "estado": "nuevo",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E191273N22/html"
+   },
+   {
+    "dictamen": "E327513/2023",
+    "fecha": "2023-03-30",
+    "estado": "nuevo",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E327513N23/html"
+   },
+   {
+    "dictamen": "E92705/2025",
+    "fecha": "2025-06-05",
+    "estado": "nuevo (solo asunto)",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E92705N25/html"
+   },
+   {
+    "dictamen": "E357182/2023",
+    "fecha": "2023-06-14",
+    "estado": "nuevo (solo asunto)",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E357182N23/html"
+   },
+   {
+    "dictamen": "E20761/2025",
+    "fecha": "2025-02-07",
+    "estado": "nuevo (solo asunto)",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E20761N25/html"
+   },
+   {
+    "dictamen": "3.272/2020",
+    "fecha": "2020-02-05",
+    "estado": "nuevo (solo asunto)",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/003272N20/html"
+   }
+  ],
+  "jurisprudencia": [
+   {
+    "tribunal": "Corte Suprema",
+    "rol": "14063-2024",
+    "fecha": "2025-11-17",
+    "croma_id": "7927081",
+    "tema": "invalidación de modificación de proyecto y recepción; el arquitecto no es interesado"
+   },
+   {
+    "tribunal": "Corte Suprema",
+    "rol": "14895-2025",
+    "fecha": "2025-08-18",
+    "croma_id": "7831323",
+    "tema": "sin silencio positivo si la DOM rechazó expresamente la modificación"
+   },
+   {
+    "tribunal": "Corte Suprema",
+    "rol": "251020-2023",
+    "fecha": "2025-01-21",
+    "croma_id": "7648139",
+    "tema": "derecho moral de integridad sobre un memorial (art. 14 n.2 Ley 17.336)"
+   },
+   {
+    "tribunal": "Tribunal Constitucional",
+    "rol": "17051-2026",
+    "fecha": "2026-06-02",
+    "croma_id": null,
+    "tema": "LGUC art. 20 inc. 1, rechaza inaplicabilidad"
+   },
+   {
+    "tribunal": "Corte Suprema",
+    "rol": "241104-2023; 45261-2024; 241765-2023",
+    "fecha": "2025",
+    "croma_id": "7718538; 7869289; 7900505",
+    "tema": "modificación de permiso y caducidad (solo encabezados leídos)"
+   }
+  ],
+  "tc_ds68": "Sin requerimiento ni sentencia del Tribunal Constitucional contra el DS 68/2026 en tc_cl_rulings_search al 2026-12-05 (3 consultas)."
+ }
 }
