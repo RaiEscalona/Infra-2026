@@ -39,14 +39,17 @@ function eCelda(p: any, anio: number): number {
   if (anio <= ANIO_MEDIDO) return p[`e${String(Math.max(2014, anio)).slice(2)}`] ?? 0;
   return (p.e24 ?? 0) * Math.max(0, 1 + (p.g ?? 0) * (anio - ANIO_MEDIDO));
 }
-/** Celda hexagonal (~3 km) que contiene el punto. */
+/** Celda hexagonal (~3 km) que contiene el punto: en una grilla hexagonal es la de centro más cercano (los hexágonos se dibujan
+ *  al 93 % y dejan una franja entre ellos; por eso no se usa punto-en-polígono). Radio real ≈ 3300 m Mercator · cos(lat). */
 function celdaEn(pt: [number, number]): any | null {
   if (!S.celdasFC) return null;
+  const rMax = 3.3 * Math.cos((pt[1] * Math.PI) / 180) * 1.02;
+  let best: any = null, bd = Infinity;
   for (const f of S.celdasFC.features) {
     const q = f.properties as any; if (Math.abs(q.x - pt[0]) > 0.06 || Math.abs(q.y - pt[1]) > 0.06) continue;
-    if (turf.booleanPointInPolygon(pt, f as any)) return f;
+    const d = turf.distance(pt, [q.x, q.y]); if (d < bd) { bd = d; best = f; }
   }
-  return null;
+  return bd <= rMax ? best : null;
 }
 /** Lectura de la celda para el cartel, el pin, el tooltip y el panel. */
 function infoCelda(p: any, anio: number) {
@@ -465,7 +468,7 @@ async function cargarDatos(ctx: Contexto) {
     // relieve de luz solo a escala regional (≤ z11); a escala de barrio, hexágonos planos tenues con contorno
     map.addSource('bov-sel', { type: 'geojson', data: EMPTY });
     map.addLayer({ id: 'bov-hex', type: 'fill', source: 'bov-celdas', minzoom: 10, layout: vis, paint: {
-      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 11, 0.5, 13, 0.2, 15, 0.12] } } as any, 'anchor-data');
+      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 11, 0.5, 13, 0.25, 15, 0.16] } } as any, 'anchor-data');
     map.addLayer({ id: 'bov-hex-l', type: 'line', source: 'bov-celdas', minzoom: 10, layout: vis, paint: {
       'line-color': AMBAR, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 15, 1.4], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 11, 0.35, 14, 0.55] } }, 'anchor-overlay');
     map.addLayer({ id: 'bov-sel-l', type: 'line', source: 'bov-sel', layout: vis, paint: {

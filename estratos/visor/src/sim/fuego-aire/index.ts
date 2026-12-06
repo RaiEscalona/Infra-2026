@@ -166,7 +166,7 @@ function renderPanel(ctx: Contexto) {
     </div>
     ${ev.huella_ha ? `<div class="note">Viña 2024: ${fmt(ev.detecciones)} detecciones VIIRS (2–6 feb) cubren ~${fmt(ev.huella_ha)} ha de píxeles; ahí vivían ${fmt(ev.per_en_huella)} personas en ${fmt(ev.viv_en_huella)} viviendas (Censo 2024). Con cobertura de 2021 (antes del fuego), el ${fmt(ev.pct_viv_huella_primera_linea, 1)} % de esas viviendas estaba en primera línea (≤ 500 m del bosque o en mezcla), contra ${fmt(ev.pct_viv_area_primera_linea, 1)} % del resto de la conurbación. ○ huella de píxeles de 375 m, no perímetro oficial.</div>` : ''}
     <div class="sec">Aire · Gran Santiago</div>
-    ${vs ? `<div style="display:flex;gap:10px;align-items:center">${rosaSvg(vs)}<ul class="lst" style="flex:1">
+    ${vs ? `<div style="display:flex;flex-direction:column;gap:6px;align-items:stretch"><div style="display:flex;justify-content:center">${rosaSvg(vs)}</div><ul class="lst" style="width:100%">
       <li><span>Viento de la tarde (desde)</span><b>${rumbo(vs.dir_tarde)} ${vs.dir_tarde}°</b></li>
       <li><span>Capa de mezcla invierno, tarde</span><b>${vs.blh_invierno_tarde_m ?? '–'} m</b></li>
       <li><span>Capa de mezcla invierno, noche</span><b>${vs.blh_invierno_noche_m ?? '–'} m</b></li>

@@ -3,6 +3,8 @@
 import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';
 import type { Contexto, Lectura, ModuloSim, Seleccion, ProyectoSel } from '../contrato';
 import * as turf from '../../geo';
+import maplibregl from 'maplibre-gl';
+import { modoAnalisis, ponerCartel, quitarCartel, marcarSeleccion, quitarMarca, centrarEn, nombreSel, alturaSel } from '../_f5a/vista';
 
 type Pos = [number, number];
 type FC = GeoJSON.FeatureCollection;
@@ -233,6 +235,7 @@ const CAPAS = ['grilla', 'edif', 'fuentes-pol', 'fuentes-pol-l', 'fuentes-halo',
 // ------------------------------------------------------------------ módulo
 const modulo: ModuloSim = {
   id: 'materia',
+  escala: { zoomMin: 14, zoomMax: 17 },
   nombre: 'De la cantera a la manzana',
   pregunta: '¿Cuánto material pesa lo construido aquí, cuántos áridos sacados de los ríos y cuánto CO₂ trae consigo, y de dónde viene?',
   estratos: ['suelo', 'ciudad'],
@@ -268,6 +271,8 @@ const modulo: ModuloSim = {
       if (on) { st.prevEdif = (map.getLayoutProperty('edificios', 'visibility') as string) ?? 'visible'; map.setLayoutProperty('edificios', 'visibility', 'none'); }
       else if (st.prevEdif) map.setLayoutProperty('edificios', 'visibility', st.prevEdif as any);
     }
+    modoAnalisis('materia', on);
+    if (on) cartel(ctx, ultSel); else { quitarCartel('materia'); quitarMarca('materia'); }
     if (on && !st.mi) { cargar(ctx).then(() => mostrar(map)).catch(console.error); return; }
     mostrar(map);
   },
@@ -279,6 +284,12 @@ const modulo: ModuloSim = {
 
   async panel(ctx: Contexto, sel: Seleccion, el: HTMLElement) {
     if (!st.mi) { el.innerHTML = '<div class="note">Cargando datos de materiales…</div>'; await cargar(ctx); }
+    ultSel = sel;
+    const v = valorSel(sel);
+    if (st.activo) {
+      marcarSeleccion('materia', ctx.map, sel.punto, `<b>${esc(nombreSel(sel))}</b> · ${esc(v.corto)}`);
+      cartel(ctx, sel); centrarEn(ctx.map, sel, 14.5, 17);
+    }
     pintarPanel(sel, el);
   },
 };
@@ -362,7 +373,25 @@ async function cargarDatos(ctx: Contexto) {
     map.addLayer({ id: S + 'montana-txt', type: 'symbol', source: S + 'montana', filter: ['==', ['geometry-type'], 'Point'], layout: { ...hid,
       'text-field': ['get', 'etiqueta'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, -2.2], 'text-max-width': 14, 'text-allow-overlap': true },
       paint: { 'text-color': '#fefce8', 'text-halo-color': '#1a2e05', 'text-halo-width': 1.8 } } as any, before('anchor-overlay'));
+    tooltips(map);
   }
+
+function tooltips(map: MLMap) {
+  const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
+  const tip = (capa: string, html: (p: any) => string) => {
+    map.on('mousemove', S + capa, (e) => { const p: any = e.features?.[0]?.properties; if (!p || !st.activo) return;
+      map.getCanvas().style.cursor = 'pointer'; pop.setLngLat(e.lngLat).setHTML(`<div class="mono" style="font-size:11px;line-height:1.45">${html(p)}</div>`).addTo(map); });
+    map.on('mouseleave', S + capa, () => { map.getCanvas().style.cursor = ''; pop.remove(); });
+  };
+  const mi = st.mi!;
+  tip('edif', (p) => {
+    const h = Number(p.height) || (Number(p.num_floors) || 2) * 3.2; const pisos = Math.max(1, Math.round(h / ALTURA_PISO));
+    const t = tipoDe(String(p.class ?? ''), pisos); const tm2 = (pisos * mi.tipos[t].p50) / 1000;
+    return `<b style="color:#d9f99d">${fmt(tm2, 1)} t de material por m² de suelo</b><br>${pisos} pisos · ${esc(mi.tipos[t].nombre)}<br><span style="opacity:.7">modelado · RASMI × Overture</span>`;
+  });
+  tip('fuentes', (p) => `<b style="color:#d9f99d">${esc(TIPO_FUENTE[p.tipo]?.nombre ?? p.tipo)}</b><br>${esc(String(p.nombre || 'sin nombre'))}${p.area_ha ? ` · ${fmt(Number(p.area_ha), 1)} ha` : ''}<br><span style="opacity:.7">medido · OSM / SERNAGEOMIN</span>`);
+  tip('grilla', (p) => `<b style="color:#d9f99d">${fmtT(Number(p.t))} en esta celda de 500 m</b><br>${fmt(Number(p.n))} edificios<br><span style="opacity:.7">modelado · RASMI × Overture</span>`);
+}
 
 function leerCargado(ctx: Contexto, sel: Seleccion): Lectura[] {
     if (!st.mi) return [];
@@ -372,10 +401,11 @@ function leerCargado(ctx: Contexto, sel: Seleccion): Lectura[] {
     // Con un proyecto seleccionado solo queda la línea con pulso en el suelo; la cinta 3D es para la escala ciudad.
     st.cinta = !(sel.tipo === 'proyecto' && sel.proyecto);
     if (map.getLayer(S + 'arcos')) map.setLayoutProperty(S + 'arcos', 'visibility', st.activo && st.cinta ? 'visible' : 'none');
-    if (sel.tipo === 'proyecto' && sel.proyecto) {
-      const c = calcProyecto(sel.proyecto); st.variantes[c.variante] = c;
-      const cen = turf.centroid(sel.proyecto.poligono).geometry.coordinates as Pos;
-      const bb = turf.bbox(sel.proyecto.poligono);
+    const pe = sel.proyecto ?? proyEdificio(sel);
+    if (pe) {
+      const c = calcProyecto(pe); if (sel.proyecto) st.variantes[c.variante] = c;
+      const cen = turf.centroid(pe.poligono).geometry.coordinates as Pos;
+      const bb = turf.bbox(pe.poligono);
       const semi = turf.distance([bb[0], bb[1]], [bb[2], bb[3]]) * 500;
       const cem = cercanas(cen, ['caliza', 'cemento'], 1).map((f) => ({ desde: f.pos, hasta: cen, t: c.aridos[1] * 0.25, tipo: 'caliza' })); // grosor solo visual (cemento), no es cifra
       dibujarFlujos(map, cen, c.aridos[1], cem);
@@ -383,14 +413,14 @@ function leerCargado(ctx: Contexto, sel: Seleccion): Lectura[] {
       (m.fc.features[m.fc.features.length - 1].properties as any).etiqueta = `Su montaña: ${fmt(c.volArido)} m³ de áridos · ${fmt(m.h, 0)} m de alto${m.k > 1 ? ` (dibujada ×${m.k} para verla)` : ''}`;
       set(map, 'montana', m.fc);
       out.push(
-        { estrato: 'ciudad', etiqueta: `Masa de materiales (variante ${c.variante})`, valor: Math.round(c.masa[1]), unidad: 't', nivel: Math.min(1, c.masa[1] / 120000),
+        { estrato: 'ciudad', etiqueta: `Masa de materiales (variante ${c.variante})`, valor: fmt(c.masa[1]), unidad: 't', nivel: Math.min(1, c.masa[1] / 120000),
           confianza: 'modelado', fuente: RAS, detalle: `Entre ${fmtT(c.masa[0])} y ${fmtT(c.masa[2])} para ${fmt(c.sup)} m² de ${st.mi.tipos[c.tipo].nombre.toLowerCase()}.` },
-        { estrato: 'ciudad', etiqueta: 'Carbono incorporado (antes de habitarlo)', valor: Math.round(c.co2[1]), unidad: 't CO₂e', nivel: Math.min(1, c.co2[1] / 40000),
+        { estrato: 'ciudad', etiqueta: 'Carbono incorporado (antes de habitarlo)', valor: fmt(c.co2[1]), unidad: 't CO₂e', nivel: Math.min(1, c.co2[1] / 40000),
           confianza: 'estimado', fuente: 'Felmer et al. 2022 (Chile) · Le Den et al. 2022 (Europa)', detalle: `Rango ${fmt(c.co2[0])}–${fmt(c.co2[2])} t CO₂e: piso = un edificio de hormigón medido en Santiago (167 kg/m²), techo = promedio europeo (600).` },
-        { estrato: 'suelo', etiqueta: 'Áridos que consume', valor: Math.round(c.aridos[1]), unidad: 't', nivel: Math.min(1, c.aridos[1] / 60000),
+        { estrato: 'suelo', etiqueta: 'Áridos que consume', valor: fmt(c.aridos[1]), unidad: 't', nivel: Math.min(1, c.aridos[1] / 60000),
           confianza: 'modelado', fuente: 'RASMI × PCA 2016', detalle: `≈ ${fmt(c.camiones)} camiones de ${CAMION_T} t (${fmt((c.aridos[1] / ARIDOS_RM_T_ANIO) * 365, 1)} días de la demanda de áridos de la RM); rango ${fmtT(c.aridos[0])}–${fmtT(c.aridos[2])}.` },
       );
-      if (c.fuente) out.push({ estrato: 'suelo', etiqueta: 'Pozo de áridos más cercano', valor: Number(c.fuente.dist.toFixed(1)), unidad: 'km', nivel: Math.min(1, c.fuente.dist / 40),
+      if (c.fuente) out.push({ estrato: 'suelo', etiqueta: 'Pozo de áridos más cercano', valor: fmt(c.fuente.dist, 1), unidad: 'km', nivel: Math.min(1, c.fuente.dist / 40),
         confianza: 'medido', fuente: 'OpenStreetMap landuse=quarry', detalle: `${c.fuente.nombre || 'Pozo sin nombre'} (en línea recta).` });
       return out;
     }
@@ -402,21 +432,75 @@ function leerCargado(ctx: Contexto, sel: Seleccion): Lectura[] {
       const ar = tot.hormigon * ARIDO_EN_HORMIGON.c;
       dibujarFlujos(map, destino, ar, [], 4); // escala ciudad: arcos más altos y anchos que las columnas
       out.push(
-        { estrato: 'ciudad', etiqueta: `Masa construida en ${nombre}`, valor: Number((tot.t50 / 1e6).toFixed(2)), unidad: 'millones t', nivel: Math.min(1, tot.t50 / 5.6e7),
+        { estrato: 'ciudad', etiqueta: `Masa construida en ${nombre}`, valor: fmt(tot.t50 / 1e6, 2), unidad: 'millones t', nivel: Math.min(1, tot.t50 / 5.6e7),
           confianza: 'modelado', fuente: RAS, detalle: `Rango ${fmtT(tot.t25)}–${fmtT(tot.t75)} en ${fmt(tot.sup / 1e6, 1)} millones de m² construidos (estimados).` },
-        { estrato: 'suelo', etiqueta: 'Áridos guardados en sus edificios', valor: Number((ar / 1e6).toFixed(2)), unidad: 'millones t', nivel: Math.min(1, ar / 2.5e7),
+        { estrato: 'suelo', etiqueta: 'Áridos guardados en sus edificios', valor: fmt(ar / 1e6, 2), unidad: 'millones t', nivel: Math.min(1, ar / 2.5e7),
           confianza: 'modelado', fuente: 'RASMI × PCA 2016', detalle: `Unos ${fmt(ar / CAMION_T / 1000, 0)} mil camiones de ${CAMION_T} t; equivale a ${fmt(ar / ARIDOS_RM_T_ANIO, 1)} años de toda la demanda de áridos de la RM (CChC 2022).` },
-        { estrato: 'ciudad', etiqueta: 'Carbono incorporado del stock', valor: Number(((tot.sup * CO2.c) / 1e9).toFixed(2)), unidad: 'millones t CO₂e', nivel: Math.min(1, (tot.sup * CO2.c) / 1e9 / 20),
+        { estrato: 'ciudad', etiqueta: 'Carbono incorporado del stock', valor: fmt((tot.sup * CO2.c) / 1e9, 2), unidad: 'millones t CO₂e', nivel: Math.min(1, (tot.sup * CO2.c) / 1e9 / 20),
           confianza: 'estimado', fuente: 'Le Den et al. 2022 (benchmark europeo)', detalle: 'Si se construyera hoy con prácticas europeas medias; orden de magnitud.' },
       );
     } else {
       set(map, 'arcos', EMPTY); set(map, 'arcos-suelo', EMPTY); set(map, 'origenes', EMPTY);
     }
     const f = cercanas(destino, ['aridos'], 1)[0];
-    if (f) out.push({ estrato: 'suelo', etiqueta: 'Pozo de áridos más cercano', valor: Number(f.dist.toFixed(1)), unidad: 'km', nivel: Math.min(1, f.dist / 40),
+    if (f) out.push({ estrato: 'suelo', etiqueta: 'Pozo de áridos más cercano', valor: fmt(f.dist, 1), unidad: 'km', nivel: Math.min(1, f.dist / 40),
       confianza: 'medido', fuente: 'OpenStreetMap landuse=quarry', detalle: f.nombre || 'Pozo sin nombre' });
     return out;
 }
+
+let ultSel: Seleccion | null = null;
+
+/** Edificio seleccionado (zona con _edificio) como proyecto equivalente para calcular su material. */
+function proyEdificio(sel: Seleccion): ProyectoSel | null {
+  const pr: any = (sel.zona as any)?.properties;
+  if (!sel.zona || !pr?._edificio || !/Polygon/.test(sel.zona.geometry.type)) return null;
+  const h = alturaSel(sel) ?? 6;
+  const poligono = sel.zona.geometry.type === 'Polygon' ? sel.zona as any : turf.polygon((sel.zona.geometry as any).coordinates[0]) as any;
+  return { poligono, altura: h, pisos: Math.max(1, Math.round(h / ALTURA_PISO)), uso: String(pr.class ?? pr.subtype ?? ''), variante: 'A' };
+}
+function celdaEn(p: Pos): any | null {
+  for (const f of st.grilla.features) { const r = (f.geometry as GeoJSON.Polygon).coordinates[0];
+    const xs = r.map((c) => c[0]), ys = r.map((c) => c[1]);
+    if (p[0] >= Math.min(...xs) && p[0] <= Math.max(...xs) && p[1] >= Math.min(...ys) && p[1] <= Math.max(...ys)) return f.properties; }
+  return null;
+}
+/** Valor principal de la selección para el pin, el cartel y la tarjeta. */
+function valorSel(sel: Seleccion): { valor: string; corto: string; largo: string } {
+  if (!st.mi) return { valor: '…', corto: 'cargando…', largo: '' };
+  const pe = sel.proyecto ?? proyEdificio(sel);
+  if (pe) { const c = calcProyecto(pe);
+    return { valor: `${fmtT(c.masa[1])} de material`, corto: `${fmtT(c.masa[1])} · ${fmt(c.camiones)} camiones de áridos`,
+      largo: `${fmt(c.sup)} m² construidos (${c.pisos} pisos, ${st.mi.tipos[c.tipo].nombre.toLowerCase()}); rango ${fmtT(c.masa[0])}–${fmtT(c.masa[2])}. ${fmt(c.aridos[1])} t de áridos${c.fuente ? `, el pozo más cercano está a ${fmt(c.fuente.dist, 1)} km` : ''}. Modelado (RASMI).` }; }
+  if (sel.tipo === 'zona' && sel.zona) { const t = sumaZona(sel.zona);
+    if (t.t50 > 0) return { valor: `${fmtT(t.t50)} construidas`, corto: `${fmtT(t.t50)} de material`,
+      largo: `${fmt(t.sup / 1e3, 0)} mil m² construidos en la zona; ${fmtT(t.hormigon * ARIDO_EN_HORMIGON.c)} de áridos guardados. Rango ${fmtT(t.t25)}–${fmtT(t.t75)}. Modelado (RASMI).` }; }
+  const q = celdaEn(sel.punto);
+  if (q && q.t > 0) return { valor: `${fmtT(q.t)} en su cuadra de 500 m`, corto: `${fmtT(q.t)} en 500 m`,
+    largo: `La celda de 500 × 500 m que rodea el punto guarda ${fmtT(q.t)} de material en ${fmt(q.n)} edificios (${fmt(q.s / 1e3, 0)} mil m² construidos). Modelado (RASMI).` };
+  return { valor: 'Sin edificios mapeados', corto: 'sin edificios mapeados', largo: 'No hay edificios en la base (Overture) en esta celda de 500 m.' };
+}
+
+function cartel(ctx: Contexto, sel: Seleccion | null) {
+  const map = ctx.map;
+  const v = sel ? valorSel(sel) : null;
+  const regional = () => {
+    if (!sel) return;
+    const fs = cercanas(sel.punto, ['aridos'], 4);
+    const b = new maplibregl.LngLatBounds(sel.punto, sel.punto); fs.forEach((f) => b.extend(f.pos));
+    map.fitBounds(b, { padding: { top: 140, bottom: 80, left: 420, right: 420 }, maxZoom: 13, duration: 1200 });
+    regionalOn = true; cartel(ctx, sel);   // ahora con «Volver a mi selección»
+  };
+  ponerCartel('materia', {
+    titulo: 'De la cantera a la manzana',
+    linea: 'Cada edificio, coloreado por las toneladas de material que guarda por m² de suelo. La línea verde va a los pozos de áridos más cercanos.',
+    rampa: { titulo: 'Material construido (t por m² de suelo)', colores: RAMPA.map((r) => r[1]), marcas: ['0', '5', '12', '25', '45+'] },
+    leyenda: [{ color: TIPO_FUENTE.aridos.color, texto: 'Pozo de áridos', forma: 'punto' }, { color: TIPO_FUENTE.caliza.color, texto: 'Caliza / cemento', forma: 'punto' },
+      { color: '#a3e635', texto: 'Flujo ilustrativo de áridos', forma: 'linea' }],
+  }, v ? `<b>${esc(nombreSel(sel!))}</b> · ${esc(v.corto)}` : 'Elige un edificio o haz clic en el mapa para pesar lo construido.',
+  sel && regionalOn ? () => { regionalOn = false; map.easeTo({ center: sel.punto, zoom: 15.5, duration: 1000 }); cartel(ctx, sel); } : undefined,
+  sel && !regionalOn ? { texto: '↗ Ver de dónde vienen los áridos', fn: regional } : undefined);
+}
+let regionalOn = false;
 
 function pintarPanel(sel: Seleccion, el: HTMLElement) {
     if (!st.mi) return;
@@ -441,7 +525,21 @@ function pintarPanel(sel: Seleccion, el: HTMLElement) {
         } else html += '<div class="note">Cambia de variante (A/B) para comparar.</div>';
       }
     } else {
-      html += '<div class="note">Elige una comuna, zona o proyecto para ver de dónde vendría su material.</div>';
+      const v = valorSel(sel);
+      const pe = proyEdificio(sel);
+      const cur = pe ? calcProyecto(pe) : null;
+      html += `<div class="kpis" style="margin:4px 0 8px"><div class="kpi" style="grid-column:1/-1;border-left:3px solid #84cc16">
+        <div class="mono" style="font-size:11px;letter-spacing:.1em;color:var(--tx-2);text-transform:uppercase">${esc(nombreSel(sel))}</div>
+        <div style="font:600 20px var(--mono);color:#d9f99d;margin-top:2px">${esc(v.valor)}</div>
+        <div style="color:var(--tx-2);margin-top:3px">${esc(v.largo)}</div></div></div>`;
+      if (cur) {
+        const max = cur.mats[0][1];
+        html += `<div style="margin:8px 0">${cur.mats.filter((m) => m[1] > 0.5).map(([k, x]) => `<div style="display:flex;gap:6px;align-items:center;font-size:12px">
+            <span style="width:70px">${MAT_ES[k]}</span><span style="flex:1;height:7px;background:#1a2e05;border-radius:4px"><span style="display:block;height:7px;border-radius:4px;width:${(100 * x) / max}%;background:#84cc16"></span></span>
+            <span style="width:72px;text-align:right">${fmtT(x)}</span></div>`).join('')}</div>`;
+      }
+      const com = sel.cut ? st.com[sel.cut] : null;
+      if (com) html += `<div class="sec" style="margin-top:8px">Contexto · comuna</div><div class="note">Masa construida de la comuna: <b>${fmtT(com.t50)}</b> (rango ${fmtT(com.t25)}–${fmtT(com.t75)}) · modelado.</div>`;
     }
     ponerHtml(el, `${html}${ley}<details class="metodo"><summary>ⓘ Método y fuentes</summary><div class="note">Huella × pisos × intensidad material RASMI (Latinoamérica, p25–p75); áridos 70–85 % del hormigón (PCA); CO₂e 167–600 kg/m² (Santiago, Felmer et al. 2022 – Europa, Le Den et al. 2022). El origen real de los áridos no es dato abierto.</div></details>`);
 }

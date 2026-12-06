@@ -35,7 +35,7 @@ function asegurarCss() {
   if (document.getElementById('f5a-css')) return;
   const st = document.createElement('style'); st.id = 'f5a-css';
   st.textContent = `
-#f5a-cartel { position: absolute; top: 104px; left: 50%; transform: translateX(-50%); z-index: 4; max-width: min(560px, calc(100vw - 32px));
+#f5a-cartel { position: absolute; top: 104px; left: 312px; z-index: 4; width: 400px; max-width: calc(100vw - 32px);
   background: rgba(9,9,13,.9); border: 1px solid rgba(167,139,250,.35); border-radius: 10px; padding: 9px 13px 10px; color: var(--tx);
   box-shadow: 0 6px 24px rgba(0,0,0,.45); pointer-events: auto; font: 12px/1.4 var(--sans); }
 #f5a-cartel .t { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
@@ -54,10 +54,11 @@ function asegurarCss() {
   border-radius: 99px; padding: 3px 11px; font: 11px var(--mono); cursor: pointer; }
 #f5a-cartel button:hover { background: rgba(167,139,250,.28); }
 body.inmersion #f5a-cartel, body.modo-neteo #f5a-cartel { display: none !important; }
-@media (max-width: 760px) { #f5a-cartel { top: auto; bottom: 46vh; font-size: 11px; } }
+@media (max-width: 1100px) { #f5a-cartel { left: 50%; transform: translateX(-50%); } }
+@media (max-width: 760px) { #f5a-cartel { top: auto; bottom: 46vh; font-size: 11px; width: auto; } }
 .f5a-pin { pointer-events: none; display: flex; flex-direction: column; align-items: center; }
 .f5a-pin .et { background: rgba(9,9,13,.92); border: 1px solid var(--acc); color: #fff; font: 11px/1.3 var(--mono); padding: 3px 8px;
-  border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,.5); max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+  border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,.5); max-width: 360px; overflow: hidden; text-overflow: ellipsis; }
 .f5a-pin .et b { color: var(--acc); font-weight: 600; }
 .f5a-pin .pt { width: 14px; height: 14px; border-radius: 50%; border: 3px solid #fff; background: var(--acc-2); margin-top: 3px;
   box-shadow: 0 0 0 4px rgba(167,139,250,.45), 0 0 14px rgba(167,139,250,.9); }
@@ -66,7 +67,7 @@ body.inmersion #f5a-cartel, body.modo-neteo #f5a-cartel { display: none !importa
 }
 
 /** Muestra (o actualiza) el cartel del módulo `id` en el mapa. `sel` = texto de la selección con su valor (HTML seguro ya escapado). */
-export function ponerCartel(id: string, c: Cartel, selHtml?: string, volver?: () => void) {
+export function ponerCartel(id: string, c: Cartel, selHtml?: string, volver?: () => void, accion?: { texto: string; fn: () => void }) {
   asegurarCss();
   if (!cartelEl) { cartelEl = document.createElement('div'); cartelEl.id = 'f5a-cartel'; document.body.appendChild(cartelEl); }
   duenoCartel = id;
@@ -76,7 +77,8 @@ export function ponerCartel(id: string, c: Cartel, selHtml?: string, volver?: ()
     <div class="m">${c.rampa.marcas.map((m) => `<span>${esc(m)}</span>`).join('')}</div></div>` : '';
   cartelEl.innerHTML = `<div class="t">${esc(c.titulo)}</div><div class="l">${esc(c.linea)}</div>
     ${ley ? `<div class="ley">${ley}</div>` : ''}${rampa}
-    ${selHtml ? `<div class="sel">${selHtml}</div>` : ''}${volver ? '<button type="button" data-volver>⌖ Volver a mi selección</button>' : ''}`;
+    ${selHtml ? `<div class="sel">${selHtml}</div>` : ''}${accion ? `<button type="button" data-accion>${esc(accion.texto)}</button> ` : ''}${volver ? '<button type="button" data-volver>⌖ Volver a mi selección</button>' : ''}`;
+  const ba = cartelEl.querySelector<HTMLButtonElement>('[data-accion]'); if (ba && accion) ba.onclick = accion.fn;
   const b = cartelEl.querySelector<HTMLButtonElement>('[data-volver]'); if (b && volver) b.onclick = volver;
   cartelEl.classList.remove('hidden');
 }

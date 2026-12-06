@@ -732,11 +732,26 @@ async function toggleCapa(key: string, on: boolean) {
  *  1) objetos 'edificio' de la escena base sector 2050 en un cuadrado de ~80 m (punto en polígono, o el más cercano ≤ 30 m);
  *  2) respaldo: teselas de edificios cargadas (querySourceFeatures), con el mismo criterio. */
 let ultimoClic: { x: number; y: number } | null = null;
+/** Distancia (km) de un punto al borde de un Polygon/MultiPolygon (equirectangular local; basta para metros). */
+function distBordeKm(p: [number, number], g: any): number {
+  const kx = 111.32 * Math.cos(p[1] * Math.PI / 180), ky = 110.54;
+  const anillos: number[][][] = g.type === 'Polygon' ? g.coordinates : g.type === 'MultiPolygon' ? g.coordinates.flat() : [];
+  let m = Infinity;
+  for (const r of anillos) for (let i = 0; i + 1 < r.length; i++) {
+    const ax = (r[i][0] - p[0]) * kx, ay = (r[i][1] - p[1]) * ky, bx = (r[i + 1][0] - p[0]) * kx, by = (r[i + 1][1] - p[1]) * ky;
+    const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0;
+    m = Math.min(m, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return m;
+}
 async function elegirEdificio(p: [number, number]) {
   const poli = (g: any) => g && (g.type === 'Polygon' || g.type === 'MultiPolygon');
   const masCercano = (cands: { geom: any; props: any }[]) => {
     let b = cands.find((c) => turf.booleanPointInPolygon(p, { type: 'Feature', geometry: c.geom, properties: {} }));
-    if (!b) { let dm = 0.03; for (const c of cands) { const d = turf.distance(p, turf.centroid({ type: 'Feature', geometry: c.geom, properties: {} })); if (d < dm) { dm = d; b = c; } } }
+    // QA3: antes tomaba el centroide más cercano a 30 m (un clic en la calle elegía un edificio lejano). Ahora solo se acepta
+    // un edificio cuyo BORDE esté a ≤ 5 m del clic (clic en la vereda junto a la fachada); si no, no se elige nada.
+    if (!b) { let dm = 0.005; for (const c of cands) { const d = distBordeKm(p, c.geom); if (d < dm) { dm = d; b = c; } } }
     return b;
   };
   let elegido: { geom: any; props: any } | undefined;
