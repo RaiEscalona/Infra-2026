@@ -20,7 +20,7 @@ for (const k of sel) {
     const page = await ctx.newPage(); const errores = [];
     page.on('pageerror', (e) => errores.push(red(e).slice(0, 160)));
     const t0 = Date.now();
-    await page.goto(`${BASE}/?vista=hash&sinvuelo#${P[k]}`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${BASE}/?vista=hash&sinvuelo${process.env.Q ?? ""}#${P[k]}`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `${OUT}/r2-final-${k}-${tag}-0-velo.png` });
     await page.waitForFunction(() => window.__r2Inicio, null, { timeout: 60000 }).catch(() => errores.push('sin __r2Inicio'));

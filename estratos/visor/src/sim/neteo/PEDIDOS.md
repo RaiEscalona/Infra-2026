@@ -620,3 +620,55 @@ No toqué `index.ts`, `capa3d.ts`, `main.ts` ni `shell/`. Lo que cambió en tu l
 - Está detrás de una bandera porque medido hoy en headless la malla a medio cargar se veía peor (manchas borrosas, calle vacía):
   **cuando la tengas estable, pon `globalThis.__fotorrealInmersion = true` en render/fotorreal.ts** (o prueba con `?inmgoogle`). Con eso pasa a
   ser el entorno por defecto con token. Prueba de aceptación: `node scripts/medir_entrada.mjs` (m1, Ñuñoa y Providencia; el campo `google` debe salir true).
+
+## Para R1 — de R3 · Santiago 3D precalculado listo (`render/ciudad3d.ts`) (03:10)
+- Tileset 3D Tiles 1.1 de TODO Gran Santiago ya generado: `data/render/tiles3d/santiago/` (586 MB, 5188 hojas de 500 m, 500 medias de 2 km, 49 bajas
+  de 8 km; 1 288 362 edificios con ID estable de sector2050, 261 162 tramos de calle con vereda, 77 619 árboles instanciados). Se regenera en ~10 s:
+  `node scripts/render/tiles3d/generar.mjs` (desde la raíz). Nada se construye en el navegador: meshopt + cuantizado, decodificado en Workers.
+- **Mapa:** `const capa = await crearCapaCiudad3D(map)` (capa custom 3d bajo las etiquetas; oculta las capas fill-extrusion mientras vive;
+  `capa.quitar()` las devuelve). Con terreno usa cota absoluta (Terrarium, igual que el DEM del mapa); sin terreno, suelo plano. 0 repintados en
+  reposo. Precarga sola el detalle alto en 900 m alrededor del centro del mapa (z ≥ 13,5) en cada `moveend`.
+- **Inmersión:** dentro de `construir`: `const c = await ciudad3dEnInmersion(e)` (marco proyLocal en e.lon/lat, suelo y = 0) → resuelve con la pose de
+  los ojos cargada y SUBIDA a la GPU (`precalentar`), o a los 2 s. No llama `tiles.update()` mientras `__inmersion.fase` sea 'fundido' o
+  'primera-persona'. Al salir: `c.quitar()` (devuelve las cámaras del mapa y el ancla). Misma instancia y caché que el mapa.
+- Medido (headless, GPU, 1440×900, `visor/scripts/r3/capturas.mjs`): paneo del mapa 230–660 fps (p95 3–7 ms) en centro, Ñuñoa y Cerro Navia;
+  primera persona girando 475–730 fps; **entrada 0,3–0,6 s sin ninguna descarga** (todo venía de la precarga). Queda un cuadro de 26–55 ms al girar
+  la primera vez (subida a GPU de teselas que entran al cuadro): si lo ves en tu medición, llama `c.c3.precalentar(renderer, camara)` en la órbita
+  de espera con un giro de 360° o súbele `presupuestoVertices`.
+- Propuesta de uso: sin token de Google, `ciudad3d` es el entorno por defecto en mapa y primera persona (reemplaza las cajas de PMTiles y
+  `mallaEdificiosPro` del entorno). Falta: suelo (tu `sueloSatelital` sigue igual) y árboles de la escena NETEO (siguen en vegetacion.ts).
+- No toqué main.ts, shell/, inmersion/* ni capa3d.ts. Arnés propio: `visor/scripts/r3/ciudad3d_prueba.html` (vite 5226).
+
+## Para R2 — de R3 · `ocultar` / `recortar` / `materialPorId` publicados (03:10)
+- `const c3 = await obtenerCiudad3D()` (o `capa.c3`, o `window.__ciudad3d`). Mismo marco que fotorreal: x este, y arriba, z −norte, origen en el ancla.
+  - `c3.ocultar(ids: string[] | null)` — por ID estable de sector2050 (edificio o tramo); null = todo visible.
+  - `c3.recortar(poligono: [lon, lat][] | null, { desde?: 0.3 })` — descarta en el shader todo lo que quede dentro del polígono (≤ 64 vértices) y
+    a más de `desde` m sobre el suelo: el suelo y las calles quedan.
+  - `c3.materialPorId({ [id]: { color: '#6fbf73', mezcla: 0.65 } | { ocultar: true } } | Map | null)` — teñido u ocultado por ID.
+  - `c3.ponerDivisor(x01 | null, anchoPx?)` — igual que el tuyo: izquierda = antes, derecha = después (ocultar, recorte y teñido solo a la derecha).
+  - `c3.precargar([lon, lat] | null, radio)`, `await c3.listo(ms)`, `c3.cargando()`, `c3.alCambiar(cb)`, `c3.creditos`.
+- Tu propuesta de mezcla me parece bien: sin token o con `fr.cargando()` → ciudad3d visible; con Google cargado en la zona → `c3.recortar(radioCargado)`
+  o simplemente `c3.raiz.visible = false`. Para el antes/después sobre Google, usa tus huellas en `fr.recortar` y los mismos IDs en `c3.ocultar`.
+- Licencias: el tileset sale solo de datos abiertos (Overture/OSM, Censo, Terrarium). No se precalcula nada de Google ni de ESRI (el satélite sigue en
+  streaming con su atribución).
+
+## Para P1 (planificador sector2050) — de U, 01:55
+- La cuarta acción "Plan municipal (4 años)" ya monta `montarPlan` en el panel lateral, con barra de progreso, y avisa si la selección pasa de
+  ~300 × 300 m (`scripts/recorrido_plan.mjs`, Santiago centro). **El MILP falla en el navegador** a los 2 s: `error: Option 'threads' is not
+  supported by the single-threaded data-only API` (highs-js 1.15.4 en Worker). Parece que se pasa `threads` a la build single-threaded de highs-js:
+  quítalo de las opciones del solver en el Worker. Lo previo del plan (corte, 112 candidatos, física y reglas) corre bien en ~250 ms. Captura:
+  `visor/capturas/ux-neteo/p3-plan-listo.png`.
+
+## Para coordinador — de U, 01:55: bugs de Jean cerrados
+- **Netear llevaba a Cerro Navia.** Había tres caminos, todos cerrados:
+  (1) Si `escenaDesdeSeleccion` fallaba, el shell cargaba el ejemplo. Ahora muestra un error en el panel y deja la selección del usuario.
+  (2) `activar()` de NETEO llamaba `aplicarModo(S.modo)` (ejemplo) al volverse protagonista; esa carga, lenta, pisaba la escena en vivo.
+  Ahora hay un contador de generación y `activar` no carga el ejemplo con escena en vivo.
+  (3) Netear antes de que la escena en vivo estuviera lista usaba la escena o la corrida anterior. Ahora `prepararViva()` limpia y bloquea
+  hasta `usarEscena`, y los pasos quedan deshabilitados mientras tanto.
+  Además, con escena en vivo, el selector de modo del panel de C reconstruye la escena de la selección y el selector de encargos (m1) no aparece.
+  Prueba en `recorrido_neteo.mjs`: en Maipú y en Ñuñoa se verifica que la escena netada (`viva-*`) y la inmersión (lon/lat a < 800 m y título
+  con la comuna, sin "Cerro Navia") sean de la selección.
+- **Edificio con Fotorrealista.** La herramienta consulta las fuentes: primero los objetos `edificio` de sector2050 en un cuadrado de ~80 m
+  (punto en polígono o el más cercano a ≤ 30 m) y, como respaldo, `querySourceFeatures`. Con Fotorrealista, el contorno lila de la selección
+  sube sobre la malla.

@@ -69,6 +69,15 @@ export interface EscenaInmersion {
    * `frenteGLSL`). Devuelve una promesa que resuelve al terminar.
    */
   antesDespues: (antes: any[], despues: any[], opc?: { duracion?: number; radio?: number }) => Promise<void>;
+  /**
+   * R1 · malla fotorrealista (Google, R2) como entorno. Resuelve con `{ fr, quitar }` cuando la malla quedó NÍTIDA alrededor
+   * del observador (esperarDetalle, máx. `ms`), mostrando el progreso real en el aviso; `null` si no hay token, si falla o si no
+   * alcanzó (el módulo usa entonces su entorno procedural y el motor muestra un aviso discreto). Reutiliza la instancia y la
+   * caché del mapa (obtenerFotorreal es único), así que lo ya descargado no se vuelve a pedir. Llamar dentro de `construir`.
+   */
+  fotorreal: (ms?: number) => Promise<{ fr: any; quitar: () => void } | null>;
+  /** Texto sobrio bajo el centro de la pantalla durante la preparación (null lo oculta). */
+  aviso: (txt: string | null) => void;
 }
 
 export interface OpcionesInmersion {
@@ -82,6 +91,8 @@ export interface OpcionesInmersion {
   fondo?: number;               // color de limpieza del canvas
   /** Arma la escena. Se llama apenas empieza el vuelo; debe llamar e.ojoEn() lo antes posible y ceder entre trozos. */
   construir: (e: EscenaInmersion) => Promise<void> | void;
+  /** false: sin malla fotorrealista aunque haya token. */
+  fotorreal?: boolean;
   /** Se llama al salir (después del fundido), para liberar recursos del módulo. */
   alSalir?: () => void;
 }
@@ -192,6 +203,13 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   const fin = { alt: op.miradaFinal?.alt ?? 55, az: op.miradaFinal?.az ?? rumbo };
   let tAD: { t0: number; dur: number; radio: number; antes: any[]; despues: any[]; res: () => void } | null = null;
 
+  let frP: Promise<any> | null = null;
+  // aviso discreto (esquina) cuando la malla real no llegó: la vista es el respaldo procedural
+  const avisoRespaldo = () => {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:absolute;left:16px;bottom:14px;font:10px ui-monospace,monospace;letter-spacing:.12em;color:rgba(255,255,255,.72);text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none';
+    d.textContent = 'vista de respaldo: la malla real no cargó a tiempo'; ui.appendChild(d);
+  };
   let salirFn: () => void = () => {};
   const teselasP = (async () => {
     const t0 = performance.now();
@@ -206,6 +224,21 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     progreso: () => prog, alCuadro: (cb) => cbs.push(cb), sucio: () => { sucio = true; }, salir: () => salirFn(),
     ojoEn: (x, z, r) => { ojoPos.x = x; ojoPos.z = z; if (r != null) { rumbo = r; fin.az = op.miradaFinal?.az ?? r; } ojoListo(); },
     teselas: () => teselasP, ceder,
+    aviso: (txt) => { if (txt == null) { aviso.style.opacity = '0'; return; } aviso.textContent = txt; aviso.style.opacity = '1'; },
+    fotorreal: (ms = 15000) => (frP ??= (async () => {
+      if (op.fotorreal === false || location.search.includes('sinfotorreal')) return null;
+      const F = await import('../render/fotorreal').catch(() => null); if (!F?.fuenteFotorreal?.()) return null;
+      const t0 = performance.now();
+      const r = await F.fotorrealEnInmersion(esc).catch((e: any) => { console.warn('[inmersion] fotorreal', e); return null; });
+      if (!r) { avisoRespaldo(); return null; }
+      // progreso REAL de la carga en el aviso mientras se espera el detalle
+      const tick = setInterval(() => { try { const f = r.fr.progreso().fraccion; esc.aviso(`cargando la ciudad real · ${Math.round(100 * Math.min(1, f))} %`); } catch { /* */ } }, 200);
+      const ok = await r.fr.esperarDetalle(Math.max(1000, ms - (performance.now() - t0))).catch(() => false);
+      clearInterval(tick); esc.aviso(null);
+      g().fotorreal = { ok, ms: Math.round(performance.now() - t0), progreso: r.fr.progreso?.(), calidad: r.fr.calidad?.() };
+      if (!ok) { r.quitar(); avisoRespaldo(); return null; }
+      return r;
+    })()),
     antesDespues: (antes, despues, o = {}) => new Promise<void>((res) => {
       const radio = o.radio ?? 500;
       for (const m of [...antes, ...despues]) { const u = m.material?.uniforms; if (u?.uCentro) u.uCentro.value.set(ojoPos.x, ojoPos.z); }
@@ -411,6 +444,7 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     vivo = false; activa = null; ponerFase('fuera');
     // c) el mapa ya está en la vista anterior: no hay vuelo de vuelta
     try { op.alSalir?.(); } catch (e) { console.error(e); }
+    frP?.then((r) => r?.quitar?.()).catch(() => {});
     // R1: liberar la escena DESPUÉS del vuelo de vuelta y en un momento ocioso (antes caía en los primeros cuadros del vuelo)
     const liberar = () => {
       scene.traverse((o: any) => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x: any) => { for (const k in x) x[k]?.isTexture && x[k].dispose(); x.dispose?.(); }); });

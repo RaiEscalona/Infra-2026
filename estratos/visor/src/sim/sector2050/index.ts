@@ -11,8 +11,10 @@ import { cortar } from './corte';
 import { mostrarDiagnostico, quitarDiagnostico } from './diagnostico';
 import { cargarCatalogo, generarCandidatos, geomSombra, podar, monedaDe, VERSION_CANDIDATOS } from './candidatos';
 import { matrizImpacto, METODO_FISICA } from './fisica';
-import { cargarReglas, filtrar, type Normativa } from './reglas';
-import { construir, frente, navegar, curvaPresupuesto, type EntradaMilp, type Frente, type Modelo, type Resolver, type SolLP, type Solucion } from './milp';
+import { cargarReglas, filtrar, enriquecerPatrimonio, type Normativa } from './reglas';
+import { registrarObservacion, confirmar, responder } from './comunidad';
+import { construir, frente, navegar, curvaPresupuesto, crearContrafactual, valorFondos, type FondoDef, type Contrafactual, type EntradaMilp, type Frente, type Modelo, type Solucion, resolverFinal, contrafactualRS } from './milp';
+import type { Motor, ResCorrida } from './motor_highs';
 import { compilar, aplicar, mostrarPlan, quitarPlan, rangoAnios, CAPAS_PLAN } from './plan';
 import { manifiesto, runId, cadena, descargar, hashDe, VERSION_MILP, type Manifiesto, type Versiones } from './traza';
 import { HIGHS_VERSION } from './milp.worker';
@@ -27,23 +29,35 @@ function w(): Worker {
   }
   return worker;
 }
-export const resolverWorker: Resolver = (lp, opciones) => new Promise<SolLP>((ok, mal) => {
-  const id = ++wid; pend.set(id, (r) => (r.ok ? ok({ Status: r.Status, ObjectiveValue: r.ObjectiveValue, valores: r.valores, ms: r.ms }) : mal(new Error(r.error))));
-  w().postMessage({ id, lp, opts: opciones });
-});
-export const iisWorker = (lp: string) => new Promise<string[]>((ok, mal) => { const id = ++wid; pend.set(id, (r) => (r.ok ? ok(r.filas) : mal(new Error(r.error)))); w().postMessage({ id, iis: lp }); });
+const pedir = <T>(msg: any, transfer: Transferable[] = []) => new Promise<T>((ok, mal) => { const id = ++wid; pend.set(id, (r) => (r.ok ? ok(r.r as T) : mal(new Error(r.error)))); w().postMessage({ id, ...msg }, transfer); });
+let claveW: string | null = null, cargaW = 0;
+/** Cola: una tarea de solver a la vez (las que cambian de modelo no se mezclan con la navegación). */
+let cola: Promise<unknown> = Promise.resolve();
+export const enCola = <T>(f: () => Promise<T>): Promise<T> => { const p = cola.then(f, f); cola = p.catch(() => {}); return p; };
+/** Motor persistente en el Worker (doc 15 §A3): el modelo se carga una vez; cada resolución solo manda costos, cotas y arranque. */
+export const motorWorker: Motor = {
+  async cargar(md, clave) { await pedir({ op: 'cargar', md, clave }); claveW = clave; cargaW++; },
+  clave: () => claveW,
+  carga: () => cargaW,
+  correr: (c) => pedir<ResCorrida>({ op: 'correr', c }),
+  iis: (cols) => pedir({ op: 'iis', cols }),
+};
 
 // ── Estado ───────────────────────────────────────────────────────────────────────────────────────
 interface Corrida {
   corte: CorteListo; objetos: Map<string, Objeto>; entrada: EntradaMilp; modelo: Modelo; N: Normativa;
   podados: number; fuera: number; frente: Frente | null; plan: Plan | null; sol: Solucion | null; man: Manifiesto | null;
   versiones: Partial<Versiones>; run_id: string; anio: number; tiempos: Record<string, number>;
+  contrafactual?: (f: { incluir?: string[]; excluir?: string[] }) => Promise<Contrafactual | null>;
+  respuestas?: unknown[];
 }
 let C: Corrida | null = null;
 let ctxG: Contexto | null = null;
+let dataG: (r: string) => string = (r) => `/data/${r}`;
 let activo = false;
 let popup: maplibregl.Popup | null = null;
 
+const gapTxt = (g: number | null | undefined) => (g && g > 1e-4 ? ` · a lo más ${fmt(g * 100)} % del óptimo` : '');
 const fmt = (x: number, d = 1) => (Number.isFinite(x) ? x.toLocaleString('es-CL', { maximumFractionDigits: d }) : '—');
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
@@ -71,6 +85,9 @@ export async function prepararTuberia(ctx: Pick<Contexto, 'data'>, geom: Polygon
   const fis = matrizImpacto(corte, rc.candidatos, geoms, catalogo, precios, { horizontes, tasa: mon.tasa, agruparPorManzana: true });
   marca('fisica');
   const objetos = new Map(corte.objetos.map(o => [o.id, o]));
+  // Patrimonio (ZCH, MH/ZT) de los objetos de calle antes de las reglas: sin esto R06/R07 dan sin_dato en todos (P3).
+  await enriquecerPatrimonio(corte.objetos, ctx.data);
+  marca('patrimonio');
   const opciones = Object.fromEntries((catalogo as any).opciones?.map((o: any) => [o.id, o.medidas]) ?? []);
   const filt0 = filtrar(rc.candidatos, objetos, { actor, horizontes, opciones }, N);
   const vmap = new Map(filt0.veredictos.map(v => [v.candidato_id, v]));
@@ -97,11 +114,12 @@ function elegirPlan(sol: Solucion) {
   C.sol = sol;
   C.plan = compilar(sol, { entrada: C.entrada, objetos: C.objetos, snapshot_id: C.corte.snapshot_id, run_id: C.run_id, versiones: C.versiones, punto_frente: { eje_adaptacion: sol.adapt, eje_mitigacion: sol.mitig, referencia: {} } });
   C.anio = C.plan.horizontes.t0 + C.plan.horizontes.H_ejec;
+  if (C.frente) C.contrafactual = ((f) => { const cf = crearContrafactual(C!.modelo, motorWorker, C!.frente!, sol, C!.run_id); return enCola(() => cf(f)); }) as Corrida['contrafactual'];
   pintar();
 }
 function pintar() {
   if (!C?.plan || !ctxG || !activo) return;
-  const v = ctxG.escenario().variante ?? 'B';
+  const v = ctxG.escenario?.().variante ?? 'B';
   const escena = aplicar(C.corte, C.plan, C.anio);
   mostrarPlan(ctxG.map, escena, v);
   const h = document.getElementById('s50-hash'); if (h) h.textContent = `escena ${escena.hash} · ${escena.objetos.length} objetos · año ${C.anio}`;
@@ -119,9 +137,10 @@ function onClickPlan(e: MapMouseEvent) {
 }
 
 // ── Panel ────────────────────────────────────────────────────────────────────────────────────────
-const SALIDAS = import.meta.glob('./salidas/*.ts');
+const SALIDAS = import.meta.glob('./salidas/{resumen,ficha_idi,paccc,respuesta,camino}.ts');
 
-async function correr(el: HTMLElement, ctx: Contexto, sel: Seleccion) {
+async function correr(el: HTMLElement, ctx: Pick<Contexto, 'data'>, sel: Seleccion) {
+  dataG = ctx.data;
   const $ = (id: string) => el.querySelector<HTMLElement>('#' + id)!;
   const est = $('s50-estado'); const log = (s: string) => { est.innerHTML += `<div>${s}</div>`; };
   est.innerHTML = '';
@@ -142,12 +161,14 @@ async function correr(el: HTMLElement, ctx: Contexto, sel: Seleccion) {
     for (const a of m.avisos) log('aviso: ' + esc(a));
     log('④ MILP: holguras lexicográficas, tabla de pagos y frente AUGMECON2 (highs-js ' + HIGHS_VERSION + ' en Worker)…');
     const lista = $('s50-frente'); lista.innerHTML = '';
-    const fr = await frente(m, resolverWorker, (s) => {
+    const boton = (s: Solucion) => {
       const b = document.createElement('button'); b.className = 's50-pt';
-      b.textContent = `ADAPT ${fmt(s.adapt, 0)} · MITIG $${fmt(s.mitig)} M/año · ${s.elegidas.length} acciones · $${fmt(s.costo, 0)} M`;
+      b.textContent = `ADAPT ${fmt(s.adapt, 0)} · MITIG $${fmt(s.mitig)} M/año · ${s.elegidas.length} acciones · $${fmt(s.costo, 0)} M${gapTxt(s.gap)}`;
       b.onclick = () => { elegirPlan(s); resumen(el); };
       lista.appendChild(b);
-    });
+    };
+    const fr = await enCola(() => frente(m, motorWorker, boton));   // se muestran a medida que llegan…
+    lista.innerHTML = ''; fr.planes.forEach(boton);        // …y al final solo los no dominados
     C.frente = fr;
     C.man = manifiesto({
       run_id: C.run_id, snapshot_id: C.corte.snapshot_id, versiones: C.versiones,
@@ -157,8 +178,21 @@ async function correr(el: HTMLElement, ctx: Contexto, sel: Seleccion) {
       comunidad: { decisiones: [], observaciones: [] }, fuentes: [], planes: [],
     });
     log(`frente: ${fr.planes.length} planes en ${fmt(fr.ms_total / 1000)} s (${fr.resoluciones} resoluciones, la más lenta ${fmt(fr.ms_max / 1000)} s). Holgura mínima de metas ${fmt(fr.holgura_min, 3)} ${Object.entries(fr.holguras).map(([k, v]) => v > 1e-6 ? `· meta ${k} no se alcanza por ${fmt(v)}` : '').join(' ')}`);
+    log(`resoluciones: ${fr.registro.map(r => `${r.etapa} ${fmt(r.ms / 1000)} s${r.estado === 'Optimal' ? '' : ' (' + r.estado + ')'}${gapTxt(r.gap)}`).join(' · ')}`);
+    for (const a of fr.avisos) log('aviso: ' + esc(a));
     if (fr.planes[0]) elegirPlan(fr.planes[0]);
     resumen(el);
+    // §A1: el plan elegido se re-resuelve en segundo plano con z_f binaria (10 s), partiendo de él; si mejora, se redibuja.
+    const elegido = fr.planes[0];
+    if (elegido && m.zIdx.length) enCola(() => resolverFinal(m, motorWorker, fr, elegido)).then(sf => {
+      if (sf !== elegido && C?.sol === elegido) { elegirPlan(sf); resumen(el); log(`plan final con z_f binaria: ${sf.estado}${gapTxt(sf.gap)}`); }
+      else log('plan final con z_f binaria: sin cambios');
+    }).catch(err => log('plan final: ' + esc(String(err))));
+    // §A2: 5.000 UTM como contrafactual con evaluación ex ante, en segundo plano.
+    if (elegido && m.proyectos.length) enCola(() => contrafactualRS(C!.entrada, motorWorker, fr, elegido)).then(rs => {
+      const o = el.querySelector<HTMLElement>('#s50-rs'); if (!o) return;
+      o.innerHTML = !rs.resultados.length ? '' : `<b>5.000 UTM</b>: ${rs.mejor ? `si ${rs.mejor.proyectos.map(esc).join(' + ')} pasa${rs.mejor.proyectos.length > 1 ? 'n' : ''} por evaluación ex ante, el plan gana sombra ${fmt(rs.mejor.delta_adapt, 0)} y energía $${fmt(rs.mejor.delta_mitig)} M/año, con ~${rs.mejor.demora_meses} meses de atraso` : 'pasar por evaluación ex ante no mejora el plan'}${rs.aviso ? ' · ' + esc(rs.aviso) : ''}`;
+    }).catch(err => log('5.000 UTM: ' + esc(String(err))));
   } catch (err) {
     log(`<b style="color:#ff6b6b">error</b>: ${esc(String((err as Error).message ?? err))}`);
   }
@@ -176,13 +210,21 @@ function resumen(el: HTMLElement) {
     <div><b>${esc(p.plan_id)}</b> · ${esc(p.run_id)}</div>
     <div>${p.acciones.length} cambios: ${Object.entries(porMed).map(([k, n]) => `${n} ${esc(k)}`).join(', ')}</div>
     <table class="s50-t"><tr><th>pedazo</th><th>ADAPT</th><th>MITIG M$/año</th><th>CAPEX M$</th><th>res. ruido</th></tr>${filas}</table>
-    ${s.utm.length ? `<div>5.000 UTM: ${s.utm.map(u => `${u.cut}/${esc(u.familia)} ${u.cruza ? 'con evaluación ex ante' : 'bajo el umbral'}`).join('; ')}</div>` : ''}
+    ${s.utm.length ? `<div>5.000 UTM: ${s.utm.map(u => `${u.cut}/${esc(u.familia)} $${fmt(u.capex_mclp, 0)} M${u.tope_mclp ? ` de $${fmt(u.tope_mclp, 0)} M (tope sin RS)` : ' con evaluación ex ante'}`).join('; ')}</div>` : ''}
     ${s.activas.length ? `<div>restricciones activas: ${s.activas.map(esc).join('; ')}</div>` : ''}
     <label>año <input type="range" id="s50-anio" min="${r.min}" max="${r.max}" step="1" value="${C.anio}"><output id="s50-anio-o">${C.anio}</output></label>
     <div style="font-size:11px;opacity:.7">marcas: ${r.marcas.join(', ')} · A/B global: A = base, B = el plan</div>
     <div id="s50-hash" style="font-size:11px;opacity:.7"></div>
     <div class="s50-bot"><button id="s50-curva">curva valor-presupuesto</button><button id="s50-dl">plan.json + run_manifest.json</button></div>
     <div id="s50-curva-o"></div>
+    <div id="s50-rs" style="font-size:11px"></div>
+    <div style="font-size:11px">gap del plan: ${s.gap !== null && s.gap > 1e-4 ? `a lo más ${fmt(s.gap * 100)} % del óptimo` : "óptimo"} · residentes que cumplen Ld 65/Ln 55 (exacto) ${fmt(s.indicadores.total.residentes_ruido ?? 0, 0)}</div>
+    ${C.frente ? `<div><b>punto de referencia</b> (Wierzbicki, un MILP por movimiento)<br>
+      <label>sombra <input type="range" id="s50-ref-a" min="${C.frente.nadir.adapt}" max="${C.frente.ideal.adapt}" step="any" value="${s.adapt}"></label>
+      <label>energía <input type="range" id="s50-ref-m" min="${C.frente.nadir.mitig}" max="${Math.max(C.frente.ideal.mitig, C.frente.nadir.mitig + 1e-6)}" step="any" value="${s.mitig}"></label>
+      <span id="s50-ref-o" style="font-size:11px;opacity:.7"></span></div>` : ''}
+    <div class="s50-bot"><button id="s50-fondos">valor de postular a fondos (§8.5)</button></div><div id="s50-fondos-o" style="font-size:11px"></div>
+    <div><b>observación vecinal</b> (respuesta fundada, art. 34 Ley 21.455)<br><textarea id="s50-obs" rows="2" style="width:100%" placeholder="ej.: queremos más árboles en esta cuadra"></textarea><button id="s50-obs-b">responder</button><div id="s50-obs-o" style="font-size:11px"></div></div>
     <div id="s50-salidas"></div>`;
   const sl = $('s50-anio') as HTMLInputElement;
   sl.oninput = () => { C!.anio = Number(sl.value); $('s50-anio-o').textContent = sl.value; pintar(); };
@@ -192,18 +234,46 @@ function resumen(el: HTMLElement) {
     if (!C?.frente) return;
     const ref = { adapt: s.adapt, mitig: s.mitig }; const out: string[] = [];
     for (const pd of C.corte.pedazos) {
-      const cv = await curvaPresupuesto(C.entrada, resolverWorker, pd.cut, C.frente, ref);
+      const cv = await enCola(() => curvaPresupuesto(C!.entrada, motorWorker, pd.cut, C!.frente!, ref));
       out.push(`<div><b>${esc(pd.nombre)}</b>: ${cv.map(x => `${x.factor}×B ($${fmt(x.B_mclp, 0)} M) → ADAPT ${fmt(x.adapt, 0)}, MITIG ${fmt(x.mitig)}`).join(' · ')}</div>`);
       o.innerHTML = out.join('');
     }
+  };
+  if (C.frente) {
+    let tmo: ReturnType<typeof setTimeout> | undefined;
+    const mover = () => { clearTimeout(tmo); tmo = setTimeout(async () => {
+      const ref = { adapt: Number(($('s50-ref-a') as HTMLInputElement).value), mitig: Number(($('s50-ref-m') as HTMLInputElement).value) };
+      $('s50-ref-o').textContent = 'resolviendo…';
+      const sn = await enCola(() => navegar(C!.modelo, motorWorker, C!.frente!, ref));
+      $('s50-ref-o').textContent = `${sn.estado} en ${fmt(sn.ms / 1000)} s${gapTxt(sn.gap)}`;
+      elegirPlan(sn); resumen(el);
+    }, 400); };
+    $('s50-ref-a').onchange = mover; $('s50-ref-m').onchange = mover;
+  }
+  $('s50-fondos').onclick = async () => {
+    const o = $('s50-fondos-o'); o.textContent = 'resolviendo con cada fondo ganado…';
+    try {
+      const fj = await (await fetch(dataG('sim/sector2050/web/fondos.json'))).json();
+      const r = await enCola(() => valorFondos(C!.entrada, motorWorker, C!.frente!, { adapt: s.adapt, mitig: s.mitig }, fj.fondos as FondoDef[], undefined, s));
+      o.innerHTML = r.fondos.map(f => `<div><b>${esc(f.id)}</b> (p = ${f.p}, S): si gana, sombra ${f.delta_adapt >= 0 ? '+' : ''}${fmt(f.delta_adapt, 0)} y energía ${f.delta_mitig >= 0 ? '+' : ''}$${fmt(f.delta_mitig)} M/año con ${f.si_gana.acciones_fondo} acciones financiadas; <b>postular vale ${fmt(f.esperado_adapt, 0)} h·m de sombra esperadas</b></div>`).join('') + `<div style="opacity:.7">Respaldo del §8.5: cada fondo como llave determinista con monto (tope) y demora; el plan propio no depende de ningún fondo. Probabilidades sin datos (S).</div>`;
+    } catch (err) { o.textContent = 'error: ' + String((err as Error).message ?? err); }
+  };
+  $('s50-obs-b').onclick = async () => {
+    const o = $('s50-obs-o'); const texto = ($('s50-obs') as HTMLTextAreaElement).value.trim(); if (!texto) return;
+    o.textContent = 'respondiendo (con contrafactual del solver)…';
+    try {
+      const ob = confirmar(registrarObservacion({ texto, fecha: new Date().toISOString().slice(0, 10) }), 'panel');
+      const r: any = await responder(ob, { plan: p, candidatos: C!.entrada.candidatos, veredictos: C!.entrada.veredictos, objetos: C!.corte.objetos, normativa: C!.N, matriz: C!.entrada.matriz, receptores: C!.corte.receptores, contrafactual: C!.contrafactual });
+      (C!.respuestas ??= []).push(r);
+      o.innerHTML = `<b>${esc(String(r.estado))}${r.capa ? ' · ' + esc(String(r.capa)) : ''}</b>: ${esc(String(r.texto))}`;
+    } catch (err) { o.textContent = 'error: ' + String((err as Error).message ?? err); }
   };
   const sal = $('s50-salidas');
   const nombres = Object.keys(SALIDAS);
   sal.innerHTML = nombres.length ? `<div>salidas (P3): ${nombres.map(n => `<button data-s="${esc(n)}">${esc(n.replace('./salidas/', '').replace('.ts', ''))}</button>`).join(' ')}</div>` : '';
   sal.querySelectorAll<HTMLButtonElement>('button[data-s]').forEach(b => b.onclick = async () => {
     const mod: any = await SALIDAS[b.dataset.s!]();
-    const f = mod.default ?? mod.generar ?? Object.values(mod).find(v => typeof v === 'function');
-    if (typeof f === 'function') await f({ plan: p, manifiesto: C!.man, corte: C!.corte, entrada: C!.entrada, veredictos: C!.entrada.veredictos, solucion: s, frente: C!.frente });
+    await mod.default?.({ plan: p, manifiesto: C!.man, corte: C!.corte, entrada: C!.entrada, veredictos: C!.entrada.veredictos, candidatos: C!.entrada.candidatos, solucion: s, frente: C!.frente, respuestas: C!.respuestas });
   });
   pintar();
 }
@@ -238,7 +308,22 @@ const modulo: ModuloSim = {
     return out;
   },
   async panel(ctx, sel, el) {
-    ctxG = ctx;
+    ctxG = ctx; activo = true;
+    montarPlan(el, sel, ctx);
+  },
+};
+export default modulo;
+
+/**
+ * Panel montable "Plan municipal" (para la cuarta acción de "¿Qué hacer aquí?" del shell de U).
+ * `ctx` mínimo: `{ map, data? }`; sin `escenario`, se dibuja siempre la variante B (el plan). Devuelve una función para desmontar.
+ */
+export function montarPlan(el: HTMLElement, sel: Seleccion, ctx: Partial<Contexto> & { map: MLMap }): () => void {
+  const c: Contexto = { data: (r: string) => `/data/${r}`, escenario: () => ({ fecha: new Date(), anio: new Date().getFullYear(), variante: 'B' }), alCambiarEscenario: () => {}, panel: () => el, ...ctx } as Contexto;
+  ctxG = c; activo = true; dataG = c.data;
+  c.map.off('click', onClickPlan); c.map.on('click', onClickPlan);
+  {
+    const ctx = c;
     el.innerHTML = `
       <style>.s50 button{margin:2px 4px 2px 0}.s50-pt{display:block;width:100%;text-align:left;font-size:12px}.s50-t{font-size:11px;border-collapse:collapse}.s50-t td,.s50-t th{padding:1px 4px;border-bottom:1px solid #8884}#s50-estado{font-size:11px;opacity:.85;max-height:180px;overflow:auto}</style>
       <div class="s50">
@@ -253,8 +338,8 @@ const modulo: ModuloSim = {
       </div>`;
     el.querySelector<HTMLButtonElement>('#s50-run')!.onclick = () => correr(el, ctx, sel);
     if (C?.plan) resumen(el);
-  },
-};
-export default modulo;
+  }
+  return () => { c.map.off('click', onClickPlan); quitarPlan(c.map); popup?.remove(); activo = false; };
+}
 // Para pruebas y navegación por punto de referencia desde otros paneles.
 export { navegar };

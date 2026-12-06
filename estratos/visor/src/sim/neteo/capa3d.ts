@@ -132,13 +132,26 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   const anillo = (escena.parcelas[0]?.poligono[0] ?? escena.edificios.flatMap((e) => e.huella[0])) as P[];
   for (const q of anillo) { const W = aMundo(q[0], q[1]); minX = Math.min(minX, W[0]); maxX = Math.max(maxX, W[0]); minZ = Math.min(minZ, W[2]); maxZ = Math.max(maxZ, W[2]); }
-  const anilloLL: [number, number][] = [...escena.parcelas.flatMap((p) => p.poligono[0] ?? []), ...escena.edificios.flatMap((e) => e.huella[0] ?? [])]
-    .map((q) => (usarUTM ? utmALonLat(ox + q[0], oy + q[1]) : lonlatLocal(origen, q[0], q[1])));
+  const anilloDe = (e: EscenaNeteo): [number, number][] => {
+    const u = Array.isArray(e.origen?.origen_utm); const [ex, ey] = u ? e.origen.origen_utm : [ox, oy]; const oE = (e.origen?.lonlat as [number, number]) ?? origen;
+    return [...e.parcelas.flatMap((p) => p.poligono[0] ?? []), ...e.edificios.flatMap((b) => b.huella[0] ?? [])].map((q) => (u ? utmALonLat(ex + q[0], ey + q[1]) : lonlatLocal(oE, q[0], q[1])));
+  };
+  let anilloLL: [number, number][] = anilloDe(escena);
   const altoMax = Math.max(30, ...escena.edificios.map((e) => e.altura_m)) + 12;
   const matEsc = materialEscaneo(THREE);
   const gEsc = new THREE.PlaneGeometry(maxX - minX + 40, altoMax); gEsc.translate(0, altoMax / 2 - 2, 0);
   const escaneo = new THREE.Mesh(gEsc, matEsc); escaneo.position.set((minX + maxX) / 2, 0, minZ); escaneo.frustumCulled = false; escaneo.renderOrder = 10; escaneo.visible = false;
   escena3.add(escaneo);
+  const anchoEsc0 = maxX - minX + 40;
+  /** R4: si el plan nuevo es de otra zona (otra selección en vivo), el escaneo y el encuadre siguen a la zona nueva. */
+  const reencuadrar = (e: EscenaNeteo) => {
+    const am = aMundoDe(e); const an = (e.parcelas[0]?.poligono[0] ?? e.edificios.flatMap((b) => b.huella[0])) as P[]; if (!an?.length) return;
+    minX = Infinity; maxX = -Infinity; minZ = Infinity; maxZ = -Infinity;
+    for (const q of an) { const W = am(q[0], q[1]); minX = Math.min(minX, W[0]); maxX = Math.max(maxX, W[0]); minZ = Math.min(minZ, W[2]); maxZ = Math.max(maxZ, W[2]); }
+    escaneo.position.x = (minX + maxX) / 2; escaneo.scale.x = (maxX - minX + 40) / anchoEsc0;
+    anilloLL = anilloDe(e);
+  };
+  let origenAct = JSON.stringify(escena.origen?.origen_utm ?? escena.origen?.lonlat);
 
   // velo del "antes": gris cálido translúcido sobre todo el cuadro (mapa incluido) que apaga y desatura al alternar a A
   const matVelo = new THREE.ShaderMaterial({
@@ -288,6 +301,7 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       const t0 = performance.now();
       const r = ranuras.get(clavePlan(e)) ?? construirRanura(e);
       fasesAct = tiemposFases(e);
+      const o = JSON.stringify(e.origen?.origen_utm ?? e.origen?.lonlat); if (o !== origenAct) { origenAct = o; reencuadrar(e); }
       activar(r, mesAct);
       msActualizar = Math.round((performance.now() - t0) * 100) / 100;
       map.triggerRepaint();

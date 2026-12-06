@@ -217,3 +217,5 @@ body.modo-neteo[data-paso='plan'] #nt-plan { display: block; padding: 12px 16px 
 #nt-plan .s50 label { display: block; margin: 4px 0; color: var(--tx-2); font-size: 12px; }
 #nt-plan .s50 select, #nt-plan .s50 input { background: #15131d; color: var(--tx); border: 1px solid var(--line-2); border-radius: 5px; padding: 3px 6px; }
 #nt-plan #s50-run { background: var(--acc); color: #120b24; border: 0; border-radius: 8px; padding: 9px 12px; font: 600 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; margin-top: 8px; }
+.np-prog.error .np-bar i { background: var(--bad); }
+.np-prog.error { color: #fca5a5; }

@@ -13,7 +13,6 @@ import { instancias as instFach } from './fachadas';
 import { resumenPaquetes } from './motor/accesibilidad';
 import { leerPixelesAsync } from '../../render/lectura_async';
 import { edificiosCeldas } from '../../render/entorno_celdas';
-import { fuenteFotorreal, fotorrealEnInmersion } from '../../render/fotorreal';
 import { sueloSatelital, mallaEdificiosPro } from '../../render/fotorreal_procedural';
 
 // ---------------------------------------------------------------- parámetros
@@ -448,7 +447,6 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     : cargarThree().then((T) => sueloSatelital(T, lon, lat, 900)).catch(() => null);
   const estado = { v: 'antes' as Estado, animando: false, gvi: { antes: NaN, despues: NaN }, riel: null as null | { t0: number }, teclas: new Set<string>() };
   let limpiar: () => void = () => {};
-  let limpiarFr: () => void = () => {};
 
   const construir = async (e: EscenaInmersion) => {
     const { THREE, scene, renderer, camera } = e;
@@ -483,12 +481,12 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     luz.shadow.bias = -0.0004; luz.shadow.normalBias = 0.35;
     scene.add(luz, luz.target);
 
-    const entornoProc: any[] = []; let anillosEntorno: P[][] = [];
+    const entornoProc: any[] = []; let anillosEntorno: P[][] = []; let frInm: any = null;
     // R1: puente a la malla de Google (R2): con fuente activa se pide en paralelo y, si llega lista, reemplaza el entorno procedural
     // Se activa cuando R2 la declare lista (globalThis.__fotorrealInmersion = true, o ?inmgoogle en la URL): con la malla a medio
     // cargar el entorno queda peor que el procedural (medido 03:10: manchas borrosas y calle vacía en headless).
-    const usarGoogle = !!fuenteFotorreal() && ((globalThis as any).__fotorrealInmersion === true || location.search.includes('inmgoogle'));
-    const frP: Promise<any> = usarGoogle ? fotorrealEnInmersion(e).catch(() => null) : Promise.resolve(null);
+    // (decisión de Jean 04:00: por defecto con token; espera el detalle hasta 15 s mostrando el progreso real)
+    const frP: Promise<any> = e.fotorreal(15000);
     // suelo, manzanas, veredas y calles de la escena
     const suelo = new THREE.Mesh(new THREE.CircleGeometry(1500, 64).rotateX(-Math.PI / 2), materialSuelo(THREE, 'campo', '#cfc9be'));
     suelo.receiveShadow = true; suelo.position.y = -0.01; scene.add(suelo); entornoProc.push(suelo);
@@ -553,19 +551,15 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     // R1: malla de Google (R2) como entorno si hay fuente: se espera a que cargue (máx. 2 s, en la preparación, nunca durante la
     // curva); si llega, el entorno procedural (edificios, suelo, satélite) queda oculto como respaldo
     {
-      const fr = await Promise.race([frP, new Promise((r) => setTimeout(() => r(null), 2000))]) as any;
-      if (fr) {
-        const t0 = performance.now(); while (fr.fr?.cargando?.() && performance.now() - t0 < 2000) await new Promise((r) => setTimeout(r, 60));
-        if (fr.fr?.cargando?.()) { fr.quitar(); }          // no alcanzó a cargar: respaldo procedural, sin mezclar
-        else { for (const m of entornoProc) m.visible = false; limpiarFr = () => fr.quitar(); }
-      }
-      (window as any).__neteoInmEntorno = { ...((window as any).__neteoInmEntorno ?? {}), google: !!fr && limpiarFr !== undefined && !entornoProc.some((m) => m.visible) };
+      const fr = await frP;
+      if (fr) { for (const m of entornoProc) m.visible = false; frInm = fr; }   // el motor ya esperó el detalle; si no llegó, fr = null
+      (window as any).__neteoInmEntorno = { ...((window as any).__neteoInmEntorno ?? {}), google: !!fr };
     }
     // la propuesta: instancias compartidas de D (vegetación, suelos, techos, FV, jardineras, muros vivos)
     const sinD = (window as any).__neteoInmSin ?? {};
     const vacio = { objetos: [] as any[], ponerT() {}, ponerVariante() {}, stats: undefined } as any;
-    const veg = sinD.veg ? vacio : instVeg(THREE, E, aMundo, { mes: 1, sombras: !sombrasReales });
-    const fach = sinD.fach ? vacio : instFach(THREE, E, aMundo, { mes: 1, fantasmas: false });
+    let veg = sinD.veg ? vacio : instVeg(THREE, E, aMundo, { mes: 1, sombras: !sombrasReales });
+    let fach = sinD.fach ? vacio : instFach(THREE, E, aMundo, { mes: 1, fantasmas: false });
     for (const p of [veg, fach]) { p.ponerT(1e4); p.ponerVariante('B'); p.ponerMostrar?.(1); }
     const U = { uFrente: { value: 1e5 }, uLado: { value: -1 }, uCentro: { value: new THREE.Vector2(0, 0) } };
     const hechos = new WeakSet<any>(); const propuesta: any[] = [];
@@ -594,6 +588,19 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     const solMundo = new THREE.Vector3(...solDir);
     const radio = Math.max(80, ...E.edificios.map((b) => { const c = aXY(centroide(limpio(b.huella[0]))); return Math.hypot(c[0], c[1]) + 30; }));
 
+    // R1: reemplaza la propuesta (vegetación, fachadas, suelos) por la de otra finalista sin salir de la inmersión
+    const cambiarPropuesta = async (E2: EscenaNeteo, f: any) => {
+      for (const o of [...veg.objetos, ...fach.objetos]) scene.remove(o);
+      veg.liberar?.(); fach.liberar?.(); propuesta.length = 0;
+      await e.ceder();
+      veg = instVeg(THREE, E2, aMundo, { mes: 1, sombras: !sombrasReales }); await e.ceder();
+      fach = instFach(THREE, E2, aMundo, { mes: 1, fantasmas: false });
+      for (const p of [veg, fach]) { p.ponerT(1e4); p.ponerVariante('B'); p.ponerMostrar?.(1); }
+      for (const o of [...veg.objetos, ...fach.objetos]) { scene.add(o); o.traverse((m: any) => { if (m.userData?.realista) return; if (m.isMesh || m.isPoints) { parcharFrente(THREE, m, U, hechos); propuesta.push(m); } }); }
+      metricas = f?.ev?.metricas ?? metricas; alternativa = f?.etiqueta ?? alternativa;
+      estado.v = 'antes'; fijarAntes(); e.sucio(); pintar();
+      await new Promise((r) => setTimeout(r, 300)); ir('despues');
+    };
     // ---------------- antes / después
     const ponerCentro = () => U.uCentro.value.set(camera.position.x, camera.position.z);
     const fijarAntes = () => { for (const m of propuesta) m.visible = true; U.uLado.value = -1; U.uFrente.value = 1e5; };
@@ -742,11 +749,30 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         av.textContent = txt; e.ui.appendChild(av);
       }
       (window as any).__neteoInmVisible = { intervenciones: nInterv, visibilidad: +est.toFixed(4), aviso: txt };
+      // R1 (Jean): si casi no cambia nada desde la calle, ofrecer la finalista que más transforma, sin salir de la inmersión
+      const fins: any[] = S?.fins ?? []; const actual = S?.elegida ?? 0;
+      const puntaje = (f: any) => { const es = f?.escena; if (es) return es.edificios.reduce((k: number, b: any) => k + (b.intervenciones?.length ?? 0) + (b.fachadas?.length ?? 0), 0) + (es.vegetacion ?? []).filter((v: any) => !v.existente && v.tipo !== 'arbol_existente').length + ((es.suelos ?? []).length) * 5; return (f?.sus?.['costo.capex_uf'] ?? 0) / 1000; };
+      const otra = fins.map((f, i) => ({ i, p: puntaje(f) })).filter((x) => x.i !== actual).sort((a, b) => b.p - a.p)[0];
+      if (txt && otra && otra.p > puntaje(fins[actual])) {
+        const b = document.createElement('button'); b.className = 'inm-ui';
+        b.style.cssText = 'position:absolute;left:50%;top:150px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;border:1px solid rgba(167,139,250,.8);background:rgba(76,29,149,.55);color:#fff;font:11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;pointer-events:auto';
+        b.textContent = 'Ver la alternativa que más transforma'; e.ui.appendChild(b);
+        b.onclick = async () => {
+          b.disabled = true; b.textContent = 'armando la alternativa…';
+          (window as any).__neteo?.acciones?.elegir?.(otra.i);
+          const t0 = performance.now(); while (!(S.fins[otra.i]?.escena ?? (S.elegida === otra.i ? S.escenaRes : null)) && performance.now() - t0 < 8000) await new Promise((r) => setTimeout(r, 150));
+          const E2 = S.fins[otra.i]?.escena ?? S.escenaRes; if (!E2) { b.textContent = 'no se pudo armar'; return; }
+          await cambiarPropuesta(E2, S.fins[otra.i]);
+          b.remove(); e.ui.querySelectorAll('div').forEach((d: any) => { if (d.textContent === txt) d.remove(); });
+        };
+      }
     }
     const P0 = { x: vista.mejor.x, y: vista.mejor.y };
     // el riel sigue la calle en el sentido más parecido a la mirada elegida
     let D0: P = vista.mejor.dir; { const dz = dirAltAz(0, vista.mejor.az); if (D0[0] * dz[0] + D0[1] * -dz[2] < 0) D0 = [-D0[0], -D0[1]]; }
     const azVista = vista.mejor.az;
+    // con la malla real: el punto libre de calle más cercano (sin árbol ni fachada encima) según la malla misma (R2)
+    if (frInm?.fr?.buscarCalle) { const c = frInm.fr.buscarCalle(P0.x, -P0.y, 25); if (c) { P0.x = c.x; P0.y = -c.z; } }
     e.ojoEn(P0.x, -P0.y, azVista);
     const largo = 24;
     const pts = [0, 0.25, 0.5, 0.75, 1].map((f, i) => {
@@ -858,16 +884,16 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       estado.teclas.delete(k);
     };
     window.addEventListener('keydown', onDown); window.addEventListener('keyup', onUp);
-    limpiar = () => { limpiarFr(); window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); veg.liberar?.(); fach.liberar?.(); delete (window as any).__neteoInm; };
+    limpiar = () => { window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); veg.liberar?.(); fach.liberar?.(); delete (window as any).__neteoInm; };
 
     let gviHecho = false;
     // R1: los árboles realistas nuevos (R2) no llevan el parche del frente: crecen con la onda del antes/después
-    const realN = (veg as any).realistas?.nuevos ?? null; let mostrarRealPrev = -1;
+    const realNde = () => (veg as any).realistas?.nuevos ?? null; let mostrarRealPrev = -1;
     const mostrarReal = () => { const l = U.uLado.value, fr = Math.min(1, Math.max(0, U.uFrente.value / Math.max(1, radio)));
       return l === 0 ? 1 : l === 1 ? fr : (U.uFrente.value >= 1e4 ? 0 : 1 - fr); };
     e.alCuadro((_t, dt) => {
       let cambio = false;
-      if (realN) { const m = mostrarReal(); if (Math.abs(m - realN.uniformes.uMostrar.value) > 1e-3) { realN.ponerMostrar(m); cambio = true; } } void mostrarRealPrev;
+      const realN = realNde(); if (realN) { const m = mostrarReal(); if (Math.abs(m - realN.uniformes.uMostrar.value) > 1e-3) { realN.ponerMostrar(m); cambio = true; } } void mostrarRealPrev;
       solVista.copy(solMundo).transformDirection(camera.matrixWorldInverse);
       const g = (window as any).__inmersion;
       if (!gviHecho && g?.fase === 'libre') {

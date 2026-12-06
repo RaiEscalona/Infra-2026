@@ -1,40 +1,25 @@
-// El sector 2050 · Worker del solver (doc 14 §8.7). highs-js por CDN con import() dinámico y versión fija.
-// Mensajes: { id, lp, opts } → { id, ok, Status, ObjectiveValue, valores, ms } | { id, ok:false, error }
-//           { id, iis: lp }  → { id, ok, filas: string[] } (IIS de HiGHS sobre las restricciones duras)
+// El sector 2050 · Worker del solver (doc 14 §8.7, doc 15 §A3). highs-js por CDN con import() dinámico y versión fija.
+// Modelo persistente (motor_highs.ts). Mensajes:
+//   { id, op: 'cargar', md, clave } → { id, ok }
+//   { id, op: 'correr', c }         → { id, ok, r: ResCorrida }   (r.x se transfiere)
+//   { id, op: 'iis', cols? }        → { id, ok, r: { filas, cols } | null }
+import { crearMotorLocal, type Motor } from './motor_highs';
 export const HIGHS_VERSION = '1.15.4';
 const BASE = `https://cdn.jsdelivr.net/npm/highs@${HIGHS_VERSION}/build/`;
 
-type Highs = {
-  solve(lp: string, o?: Record<string, unknown>): { Status: string; ObjectiveValue: number; Columns: Record<string, { Primal: number }> };
-  createModel(src: { format: 'lp'; data: string }): any;
-};
-let hp: Promise<Highs> | null = null;
-const cargar = () => (hp ??= import(/* @vite-ignore */ BASE + 'highs.mjs').then((m: any) => m.default({ locateFile: (f: string) => BASE + f })));
+let mp: Promise<Motor> | null = null;
+const motor = () => (mp ??= import(/* @vite-ignore */ BASE + 'highs.mjs').then((m: any) => m.default({ locateFile: (f: string) => BASE + f })).then(crearMotorLocal));
 
 self.onmessage = async (ev: MessageEvent) => {
-  const { id, lp, opts, iis } = ev.data as { id: number; lp?: string; opts?: Record<string, unknown>; iis?: string };
+  const { id, op } = ev.data as { id: number; op: string };
   try {
-    const h = await cargar();
-    if (iis) {
-      const m = h.createModel({ format: 'lp', data: iis });
-      try {
-        m.options.set({ output_flag: false });
-        m.run();
-        const r = m.getIis();
-        const names: string[] = [];
-        for (const i of r.rowIndex ?? r.rows ?? []) { try { names.push(m.getRowName(i)); } catch { names.push(`fila ${i}`); } }
-        (self as any).postMessage({ id, ok: true, filas: names });
-      } finally { m.dispose(); }
-      return;
-    }
-    const t = performance.now();
-    const r = h.solve(lp!, opts);
-    const ms = performance.now() - t;
-    const valores: Record<string, number> = {};
-    for (const [n, c] of Object.entries(r.Columns ?? {}) as [string, { Primal: number }][]) if (c.Primal) valores[n] = c.Primal;
-    (self as any).postMessage({ id, ok: true, Status: r.Status, ObjectiveValue: r.ObjectiveValue, valores, ms });
+    const M = await motor();
+    if (op === 'cargar') { await M.cargar(ev.data.md, ev.data.clave); (self as any).postMessage({ id, ok: true }); return; }
+    if (op === 'correr') { const r = await M.correr(ev.data.c); (self as any).postMessage({ id, ok: true, r }, r.x ? [r.x.buffer] : []); return; }
+    if (op === 'iis') { (self as any).postMessage({ id, ok: true, r: await M.iis(ev.data.cols) }); return; }
+    throw new Error('op desconocida ' + op);
   } catch (e) {
-    hp = null;   // highs-js puede quedar inutilizable tras un error: se recarga
+    mp = null;   // highs-js puede quedar inutilizable tras un error: se recarga (y con él el modelo)
     (self as any).postMessage({ id, ok: false, error: String((e as Error)?.message ?? e) });
   }
 };

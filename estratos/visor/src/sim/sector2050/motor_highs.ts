@@ -31,13 +31,15 @@ export interface ResCorrida { estado: string; x: Float64Array | null; obj: numbe
 export interface Motor {
   cargar(md: ModeloCSR, clave: string): Promise<void>;
   clave(): string | null;
+  /** Contador de cargas: las filas agregadas con filasNuevas viven hasta la próxima carga. */
+  carga(): number;
   correr(c: Corrida): Promise<ResCorrida>;
   iis(cols?: { i: number; lo: number; hi: number }[]): Promise<{ filas: string[]; cols: string[] } | null>;
 }
 
 /** Motor sobre una instancia de highs-js ya cargada (Worker o Node). */
 export function crearMotorLocal(h: any): Motor {
-  let m: any = null; let k: string | null = null;
+  let m: any = null; let k: string | null = null; let nCarga = 0;
   let rowLo: number[] = [], rowHi: number[] = [], colLo: number[] = [], colHi: number[] = [], integ: number[] = [];
   let tocF = new Set<number>(), tocC = new Set<number>(), tocI = new Set<number>(); let temp: number[] = [];
   const INF = h.infinity ?? Infinity;
@@ -56,11 +58,12 @@ export function crearMotorLocal(h: any): Motor {
     async cargar(md, clave) {
       if (m) { try { m.dispose(); } catch { /* */ } }
       m = h.createModel({ ...md, rowLower: md.rowLower.map(fin), rowUpper: md.rowUpper.map(fin), colLower: md.colLower.map(fin), colUpper: md.colUpper.map(fin) });
-      m.options.set({ output_flag: false, random_seed: 0, threads: 1 });
+      m.options.set({ output_flag: false, random_seed: 0 });
       rowLo = [...md.rowLower]; rowHi = [...md.rowUpper]; colLo = [...md.colLower]; colHi = [...md.colUpper]; integ = [...md.integrality];
-      tocF = new Set(); tocC = new Set(); tocI = new Set(); temp = []; k = clave;
+      tocF = new Set(); tocC = new Set(); tocI = new Set(); temp = []; k = clave; nCarga++;
     },
     clave: () => k,
+    carga: () => nCarga,
     async correr(c) {
       if (!m) throw new Error('motor sin modelo');
       restaurar();
@@ -70,7 +73,8 @@ export function crearMotorLocal(h: any): Motor {
       for (const i of c.enteras ?? []) { m.changeColIntegrality(i, 1); tocI.add(i); }
       for (const f of c.filasTemp ?? []) { m.addRow(fin(f.lo), fin(f.hi), { indices: f.idx, values: f.val }); const i = rowLo.length; rowLo.push(-Infinity); rowHi.push(Infinity); temp.push(i); }
       const nuevas: number[] = [];
-      for (const f of c.filasNuevas ?? []) { m.addRow(fin(f.lo), fin(f.hi), { indices: f.idx, values: f.val }); const i = rowLo.length; rowLo.push(f.lo); rowHi.push(f.hi); nuevas.push(i); }
+      // Filas permanentes: quedan libres en el modelo base; las cotas pedidas valen solo para esta resolución.
+      for (const f of c.filasNuevas ?? []) { m.addRow(-INF, INF, { indices: f.idx, values: f.val }); const i = rowLo.length; rowLo.push(-Infinity); rowHi.push(Infinity); nuevas.push(i); m.changeRowBounds(i, fin(f.lo), fin(f.hi)); tocF.add(i); }
       m.changeObjectiveSense(c.sentido === 'max' ? SENSE.maximize : SENSE.minimize);
       m.changeColsCost({ kind: 'range', from: 0, to: n - 1 }, c.costo);
       m.options.set({ mip_rel_gap: c.gap, time_limit: c.time_limit });

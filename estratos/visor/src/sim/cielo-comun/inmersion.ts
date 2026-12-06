@@ -4,6 +4,7 @@
 import type { Map as MLMap } from 'maplibre-gl';
 import type { Contexto, Seleccion } from '../contrato';
 import { entrarInmersion, cargarThree, DEG, dirAltAz, type EscenaInmersion } from '../../inmersion/motor';
+import { edificiosCeldas } from '../../render/entorno_celdas';
 import { edificiosDelMapa, mallaEdificios, relieve, elevaciones, calles, suelo, pEncendidas, type Edificio } from '../../inmersion/entorno';
 import { crearCielo, cargarAstro, brilloNl, magANl, nlAMag, nelm, masaAire, eqVec, type ParamCielo } from '../../inmersion/cielo';
 import { indexar, horizonte, dentro, tsl, fechaLocal, gammaEn } from './calc';
@@ -131,11 +132,16 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
   let constel = op.constelaciones ?? false;
 
   let salir: () => void = () => {};
+  let frQuitar: () => void = () => {};
   salir = await entrarInmersion({
     map, lon, lat, ojo: OJO, rumbo, miradaFinal: { alt: 48 }, duracionMirada: 4.3, rapido: op.sinTransicion,
-    alSalir: () => { (window as any).__inmersion.estado = null; },
+    alSalir: () => { (window as any).__inmersion.estado = null; frQuitar(); },
     construir: async (e: EscenaInmersion) => {
       const { THREE, scene } = e;
+      // R1: malla real (Google, R2) como entorno, pedida ya: el motor espera el detalle mostrando el progreso; null = respaldo
+      const frP = e.fotorreal(12000);
+      // R1: todos los edificios del entorno desde las celdas de sector2050 (Worker), no solo lo que el mapa tenga en pantalla
+      const celdasEdP = edificiosCeldas(lon, lat, RADIO_MALLA, ctx.data('')).catch(() => [] as Edificio[]);
       const [cat, celdas, meta, comunas, gan] = await datos;
       const C = meta?.calibracion_gan?.C_mediana_obs_sobre_modelo ?? 0.383;
 
@@ -149,7 +155,8 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
         post = edificiosDelMapa(map, lon, lat, RADIO_MALLA);
       }
       // solo las huellas de después del vuelo (zoom alto); las de antes pueden venir de teselas simplificadas
-      const eds: Edificio[] = post.edificios.length > 3 ? post.edificios
+      const desdeCeldas = await celdasEdP;
+      const eds: Edificio[] = desdeCeldas.length > post.edificios.length ? desdeCeldas : post.edificios.length > 3 ? post.edificios
         : pre.edificios.map((x) => ({ ...x, ring: x.ring.map(([a, b]) => [a + dx, b + dy] as [number, number]), holes: x.holes?.map((h) => h.map(([a, b]) => [a + dx, b + dy] as [number, number])), borde: undefined }));
       const ca = calles(THREE, map, lon, lat);
       const proyEds = proyectoEdificios(sel, (lo, la) => e.pj.xy(lo, la), variante);
@@ -175,6 +182,20 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
       const mEd = mallaEdificios(THREE, eds); scene.add(mEd);
       scene.add(ca.grupo);
       const sue = suelo(THREE); scene.add(sue);
+      {
+        const fr = await frP;
+        if (fr) {
+          // con la malla real: fuera las cajas y el suelo procedurales; la malla va en tono nocturno (sin ventanas inventadas:
+          // solo se oscurece y enfría su color horneado de día), y el observador se ajusta a un punto libre de la calle real
+          mEd.visible = false; sue.visible = false;
+          const noche = new THREE.Color(0.15, 0.16, 0.23);
+          const teñir = () => fr.fr.raiz.traverse((o: any) => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) if (m.isMeshBasicMaterial && !m.userData.r1Noche) { m.color.copy(noche); m.userData.r1Noche = true; } });
+          teñir(); const off = fr.fr.alCambiar(teñir);
+          const c = fr.fr.buscarCalle?.(ox, -oy, 20); if (c) { ox = c.x; oy = -c.z; e.ojoEn(ox, -oy, rumboCalle ?? rumbo); }
+          const q0 = (window as any).__inmersion; if (q0) q0.cieloFotorreal = true;
+          const prevSalir = (window as any).__inmersion?.alSalirFr; void prevSalir; frQuitar = () => { off(); };
+        }
+      }
       await e.ceder();
       const mProy = proyEds.length ? mallaEdificios(THREE, proyEds, { proyecto: true }) : null;
       if (mProy) { mProy.material.uniforms.uCrece.value = 0; mProy.visible = false; scene.add(mProy); }

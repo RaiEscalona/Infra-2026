@@ -9,7 +9,7 @@ import { METR, fmtM, type FinVista } from '../sim/neteo/ficha';
 import { esc } from '../datalayers';
 import { GOOGLE_KEY as FOTO_FUENTE, COMO_ACTIVAR } from '../photoreal';
 
-type Paso = '' | 'diagnostico' | 'encargo' | 'netear' | 'comparar' | 'validar';
+type Paso = '' | 'diagnostico' | 'encargo' | 'netear' | 'comparar' | 'validar' | 'plan';
 type Modo = 'reestructurar' | 'optimizar' | 'armar';
 const PASOS: [Exclude<Paso, ''>, string][] = [
   ['diagnostico', 'Diagnóstico'], ['encargo', 'Encargo'], ['netear', 'Netear'], ['comparar', 'Comparar'], ['validar', 'Validar'],
@@ -31,7 +31,9 @@ let paso: Paso = '';
 let modo: Modo | null = null;
 let sel: Sel | null = null;
 let lineaBase: any = null;
-let aviso = '';            // "escena de ejemplo" mientras escena_viva.ts no exista
+let aviso = '';
+let error = '';
+let preparando = false;    // construyendo la escena en vivo: Netear y lo que sigue quedan deshabilitados            // fallo al construir la escena en vivo (se muestra en el panel, sin escena de ejemplo)            // "escena de ejemplo" mientras escena_viva.ts no exista
 let ifcPendiente: File | null = null;
 let cobertura: { dato: string; estado: string; detalle: string }[] = [];
 let vivaDiag: Promise<any> | null = null;
@@ -76,7 +78,7 @@ export function initShell() {
   const montarLado = () => {
     const host = document.getElementById('sim-host'); if (!host) return void setTimeout(montarLado, 200);
     host.insertAdjacentHTML('afterbegin', `<div id="nt-lado-h"></div><div id="nt-diag"></div>`);
-    host.insertAdjacentHTML('beforeend', `<div id="nt-cmp"></div><div id="nt-val"></div>`);
+    host.insertAdjacentHTML('beforeend', `<div id="nt-cmp"></div><div id="nt-val"></div><div id="nt-plan"></div>`);
     if (paso) render();
   };
   montarLado();
@@ -106,6 +108,9 @@ function fotorrealista() {
   const on = !$('nt-foto').classList.contains('on');
   document.querySelector<HTMLButtonElement>(`#basemap-seg button[data-base="${on ? 'foto' : 'satelite'}"]`)?.click();
   $('nt-foto').classList.toggle('on', on);
+  // la huella seleccionada (contorno lila) va sobre la malla fotorrealista
+  if (on) { const map = V().map; const subir = () => { for (const id of ['zone-fill', 'zone-line']) if (map.getLayer(id)) map.moveLayer(id); };
+    setTimeout(subir, 1500); setTimeout(subir, 6000); }
   if (on && paso === 'comparar') setTimeout(() => corte(xSplit), 1500);
 }
 function modoExplorar(on: boolean) {
@@ -130,7 +135,8 @@ function limpiar() {
 function alSeleccionar(s: Sel) {
   if (!document.body.classList.contains('modo-neteo')) return;
   if (diag2050) { import('../sim/sector2050/diagnostico').then((d) => d.quitarDiagnostico(V().map)); diag2050 = false; }
-  sel = s; modo = null; aviso = ''; lineaBase = null; cobertura = []; normaLect = null; asambleaHTML = null;
+  desmontarPlan();
+  sel = s; modo = null; aviso = ''; error = ''; lineaBase = null; cobertura = []; normaLect = null; asambleaHTML = null;
   if (!s.ejemplo) {
     const yo = s;
     vivaDiag = escenaViva(s, 'reestructurar').catch((e) => { console.warn('[shell] escena viva', e); return null; });
@@ -148,10 +154,12 @@ function menu() {
   const acc = (m: Modo, dis = false, nota = '') => `<button data-m="${m}" ${dis ? 'disabled' : ''}><b>${m === 'reestructurar' ? 'Reestructurar' : m === 'optimizar' ? 'Optimizar' : 'Armar aquí'}</b><small>${nota || MODOS[m].q}</small></button>`;
   $('nt-menu').innerHTML = `<div class="nm-h"><span>¿Qué hacer aquí?</span><button class="nm-x" title="Cerrar">✕</button></div>
     <div class="nm-t">${esc(sel.titulo ?? 'Selección')}${area ? ` · ${fmtArea(area)}` : ''}</div>
-    ${acc('reestructurar')}${acc('optimizar', !puedeOpt, puedeOpt ? '' : 'elige un edificio o sube un IFC')}${acc('armar')}`;
+    ${acc('reestructurar')}${acc('optimizar', !puedeOpt, puedeOpt ? '' : 'elige un edificio o sube un IFC')}${acc('armar')}
+    <button data-plan="1"><b>Plan municipal (4 años)</b><small>qué cambiar primero en la zona: MILP sobre la escena base</small></button>`;
   $('nt-menu').classList.add('on');
   $('nt-menu').querySelector<HTMLElement>('.nm-x')!.onclick = () => $('nt-menu').classList.remove('on');
   $('nt-menu').querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => (b.onclick = () => accion(b.dataset.m as Modo)));
+  $('nt-menu').querySelector<HTMLButtonElement>('[data-plan]')!.onclick = planMunicipal;
   posicionarMenu();
 }
 function posicionarMenu() {
@@ -197,21 +205,26 @@ export async function accion(m: Modo) {
   if (!(await listo())) { aviso = 'El módulo NETEO no cargó: abre «Explorar datos» para ver el error.'; render(); return; }
   const sims = V().sims;
   if (sims.protagonista?.() !== 'neteo') sims.activar('neteo');
-  let viva: any = null;
+  let viva: any = null; let errViva = ''; error = '';
   if (!sel.ejemplo) {
+    N().prepararViva?.(m); preparando = true; renderCabecera();
     $('nt-ayuda').textContent = 'Construyendo la escena de tu selección…';
-    try { viva = await escenaViva(sel, m); } catch (e) { console.warn('[shell] escena_viva', e); }
+    try { viva = await escenaViva(sel, m); } catch (e) { errViva = String((e as any)?.message ?? e); console.warn('[shell] escena_viva', e); }
   }
   if (viva?.escena && typeof N().usarEscena === 'function') {
     await N().usarEscena(m, { ...viva, nombre: sel.titulo ?? 'Tu selección', lugar: sel.sub });
     lineaBase = viva.lineaBase ?? null; cobertura = viva.cobertura ?? []; aviso = '';
     $('nt-ayuda').textContent = `Escena de tu selección lista en ${Math.round(viva.ms ?? 0)} ms`;
-  } else {
+  } else if (sel.ejemplo) {
     await N().aplicarModo(m);
-    lineaBase = await cargarLB(m); cobertura = [];
-    const d = distKm(sel.punto, MODOS[m].centro);
-    aviso = sel.ejemplo ? '' : `Escena de ejemplo: ${MODOS[m].ej}, a ${d < 1 ? Math.round(d * 1000) + ' m' : d.toFixed(1) + ' km'} de tu selección (no se pudo construir la escena en vivo).`;
+    lineaBase = await cargarLB(m); cobertura = []; aviso = '';
+  } else {
+    // regla absoluta: con una selección en vivo nunca se usa ni se muestra una escena de ejemplo; se avisa y se queda aquí
+    aviso = ''; error = `No se pudo construir la escena de tu selección${errViva ? ` (${errViva})` : ''}. Prueba con un polígono algo más grande o sobre manzanas con edificios.`;
+    modo = null; preparando = false; $('nt-ayuda').textContent = 'No se pudo construir la escena de tu selección';
+    irPaso('diagnostico'); return;
   }
+  preparando = false;
   if (m === 'optimizar' && ifcPendiente) { const f = ifcPendiente; ifcPendiente = null; N().acciones.cargarIfc(f); }
   irPaso('encargo');
 }
@@ -236,12 +249,56 @@ function cargarLB(m: Modo) {
   return lbCache.get(url)!;
 }
 
+// ---------------------------------------------------------------- Plan municipal (P1, sim/sector2050: montarPlan)
+let desmontarPlanFn: (() => void) | null = null;
+let planObs: MutationObserver | null = null; let planTimer = 0;
+function desmontarPlan() {
+  desmontarPlanFn?.(); desmontarPlanFn = null; planObs?.disconnect(); planObs = null; clearInterval(planTimer);
+  const el = document.getElementById('nt-plan'); if (el) el.innerHTML = '';
+}
+/** Lado en metros del rectángulo que encierra la selección. */
+function ladosM(z: any): [number, number] {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const g = z.geometry; const rs = g.type === 'Polygon' ? g.coordinates : g.coordinates.flat();
+  for (const r of rs) for (const [x, y] of r) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return [(x1 - x0) * 111320 * Math.cos(((y0 + y1) / 2) * Math.PI / 180), (y1 - y0) * 110540];
+}
+async function planMunicipal() {
+  if (!sel) return;
+  $('nt-menu').classList.remove('on'); modo = null;
+  irPaso('plan');
+  const el = $('nt-plan');
+  const [w, h] = sel.zona ? ladosM(sel.zona) : [300, 300];
+  const grande = w > 330 || h > 330;
+  el.innerHTML = `${grande ? `<div class="nl-aviso" style="margin:0 0 10px">◐ Tu selección mide ${Math.round(w)} × ${Math.round(h)} m. El plan resuelve un MILP sobre cada objeto: conviene achicarla a unos 300 × 300 m (si no, puede tardar varios minutos).</div>` : ''}
+    <div class="np-prog" id="np-prog" hidden><div class="np-bar"><i></i></div><span id="np-t">corriendo…</span></div><div id="np-host"></div>`;
+  try {
+    const { montarPlan } = await import('../sim/sector2050/index');
+    const host = $('np-host');
+    desmontarPlanFn = montarPlan(host, { tipo: sel.zona ? 'zona' : 'punto', punto: sel.punto, zona: sel.zona, cut: sel.cut } as any, { map: V().map });
+    // progreso: el MILP tarda ~40 s; barra y segundos desde el clic hasta que aparece el plan
+    const run = host.querySelector<HTMLButtonElement>('#s50-run');
+    run?.addEventListener('click', () => {
+      const t0 = performance.now(); const pr = $('np-prog'); pr.hidden = false; pr.classList.remove('listo');
+      clearInterval(planTimer);
+      planTimer = window.setInterval(() => { const sg = Math.round((performance.now() - t0) / 1000); const t = document.getElementById('np-t'); if (t) t.textContent = `corriendo · ${sg} s (el MILP toma ~40 s)`; }, 500);
+      planObs?.disconnect();
+      const fin = () => { const pl = host.querySelector('#s50-plan'); const est = host.querySelector('#s50-estado')?.textContent ?? '';
+        if ((pl && pl.textContent!.trim()) || /error|fall/i.test(est)) { clearInterval(planTimer); pr.classList.add('listo'); pr.classList.toggle('error', /error|fall/i.test(est) && !(pl && pl.textContent!.trim()));
+          const t = document.getElementById('np-t'); if (t) t.textContent = `${/error|fall/i.test(est) && !(pl && pl.textContent!.trim()) ? 'terminó con error' : 'plan listo'} en ${Math.round((performance.now() - t0) / 1000)} s`; planObs?.disconnect(); } };
+      planObs = new MutationObserver(fin); planObs.observe(host, { childList: true, subtree: true, characterData: true });
+    });
+  } catch (e) { el.innerHTML += `<div class="nz-nota">No se pudo abrir el planificador: ${esc(String((e as any)?.message ?? e))}</div>`; }
+}
+
 // ---------------------------------------------------------------- stepper del panel lateral
 const S = () => N()?.S;
 const fins = (): FinVista[] => S()?.fins ?? [];
 function habilitado(p: Paso) {
   if (p === '' || p === 'diagnostico') return true;
+  if (p === 'plan') return !!sel;
   if (!modo) return false;
+  if (preparando && p !== 'encargo') return false;
   if (p === 'comparar' || p === 'validar') return fins().length > 0;
   return true;
 }
@@ -249,7 +306,7 @@ let firma = '';
 function sincronizar() {
   const s = S();
   if (s && modo && paso === 'encargo' && s.vista !== 'encargo') irPaso('netear', false);  // NETEAR desde el panel de C
-  const f = `${paso}|${modo}|${fins().length}|${s?.elegida}|${s?.variante}`;
+  const f = `${paso}|${modo}|${fins().length}|${s?.elegida}|${s?.variante}|${preparando}|${error}`;
   if (f !== firma) { firma = f; renderCabecera(); if (paso === 'comparar') renderComparar(); }
 }
 export function irPaso(p: Paso, accionar = true) {
@@ -263,6 +320,7 @@ export function irPaso(p: Paso, accionar = true) {
     if (p === 'comparar' && antes !== 'comparar') fijarVariante('B');
   }
   if (p !== 'comparar') corte(null);
+  if (p !== 'plan') desmontarPlan();
   torre(p === '' || p === 'diagnostico' || p === 'encargo');
   render();
 }
@@ -284,10 +342,10 @@ function renderCabecera() {
   const h = $('nt-lado-h'); if (!h) return;
   const idx = PASOS.findIndex(([p]) => p === paso);
   const t = sel ? `${esc(sel.titulo ?? 'Selección')}${sel.zona ? ` · ${fmtArea(areaM2(sel.zona))}` : ''}` : '';
-  const html = `<div class="nl-t"><div><span class="k">${modo ? esc(MODOS[modo].verbo) : 'Tu selección'}</span><b>${t}</b></div>
+  const html = `<div class="nl-t"><div><span class="k">${paso === 'plan' ? 'Plan municipal (4 años)' : modo ? esc(MODOS[modo].verbo) : 'Tu selección'}</span><b>${t}</b></div>
       ${modo ? '' : '<button class="nl-q" id="nl-q">¿Qué hacer aquí? ▸</button>'}<button class="nl-x" id="nl-x" title="Limpiar">✕</button></div>
-    <nav class="nl-steps">${PASOS.map(([p, nn], i) => `<button data-p="${p}" class="${p === paso ? 'on' : i < idx ? 'hecho' : ''}" ${habilitado(p) ? '' : 'disabled'}><i>${i + 1}</i>${nn}</button>`).join('')}</nav>
-    ${aviso && modo ? `<div class="nl-aviso">◐ ${esc(aviso)} <button id="nl-ir">Ver la escena de ejemplo</button></div>` : ''}`;
+    <nav class="nl-steps" ${paso === 'plan' ? 'hidden' : ''}>${PASOS.map(([p, nn], i) => `<button data-p="${p}" class="${p === paso ? 'on' : i < idx ? 'hecho' : ''}" ${habilitado(p) ? '' : 'disabled'}><i>${i + 1}</i>${nn}</button>`).join('')}</nav>
+    ${error ? `<div class="nl-aviso nl-error">✕ ${esc(error)}</div>` : ''}`;
   if (h.dataset.html === html) return;   // sin reconstruir si no cambió (no mueve el scroll del panel)
   h.dataset.html = html; h.innerHTML = html;
   h.querySelectorAll<HTMLButtonElement>('.nl-steps button').forEach((b) => (b.onclick = () => irPaso(b.dataset.p as Paso)));

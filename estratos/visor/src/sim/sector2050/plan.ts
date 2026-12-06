@@ -60,12 +60,14 @@ export function compilar(sol: Solucion, ctx: CompilarCtx): Plan {
     const dst = destino(c, o);
     const t = T[el.tramo] ?? T[0];
     const inicio = Math.max(t.desde, (v?.inicio_min ?? 0) / 12 + (el.rs ? (e.params?.demora_RS_meses ?? 9) / 12 : 0));
-    const prob = (c.relacion === 'incentivo' ? c.p_adopcion?.v ?? 1 : 1) * (v?.estado === 'condicionada' ? v.llaves.reduce((a, l) => a * l.prob.v, 1) : 1);
+    const inc = c.relacion === 'incentivo';
+    // Igual que milp.ts: las llaves de adopción de un incentivo van con prob. 1 (la adopción ya entra por p_adopcion).
+    const prob = (inc ? c.p_adopcion?.v ?? 1 : 1) * (v?.estado === 'condicionada' ? v.llaves.reduce((a, l) => a * (inc && /^K_(COPROP|ADOPCION)/.test(l.id) ? 1 : l.prob.v), 1) : 1);
     const efectos: Partial<Record<Indicador, Rango>> = {};
     for (const [k, r] of Object.entries(efPorCand.get(c.id) ?? {})) efectos[k as Indicador] = esc(r!, prob);
     const base: Omit<Cambio, 'accion_id' | 'op' | 'target_id'> = {
       candidato_id: c.id, medida: medidasDeOpcion(c.opcion_id), tramo: el.tramo,
-      params: { ...c.params, anio_ejec: +(e.horizontes.t0 + inicio).toFixed(2), relacion: c.relacion, prob: +prob.toFixed(4), ...(el.rs ? { evaluacion_ex_ante: 'si' } : {}) },
+      params: { ...c.params, anio_ejec: +(e.horizontes.t0 + inicio).toFixed(2), relacion: c.relacion, prob: +prob.toFixed(4), ...(c.p_adopcion ? { p_adopcion: c.p_adopcion.v } : {}), ...(el.rs ? { evaluacion_ex_ante: 'si' } : {}), ...(el.fondo ? { fondo: el.fondo } : {}) },
       estado_regla: v?.estado ?? 'condicionada', llaves: (v?.llaves ?? []).map(l => l.id),
       costo: { capex: c.relacion === 'incentivo' ? (c.costo_incentivo ?? esc(c.capex, 0.3)) : c.capex, opex_anual: c.relacion === 'incentivo' ? R0 : c.opex_anual, paga: c.paga },
       efectos_estimados: efectos,
