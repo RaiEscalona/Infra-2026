@@ -62,4 +62,8 @@ export interface ModuloSim {
   leer(ctx: Contexto, sel: Seleccion): Promise<Lectura[]>; // aporta a la columna y al panel
   panel?(ctx: Contexto, sel: Seleccion, el: HTMLElement): Promise<void>; // vista detallada opcional
   orden?: number;
+  /** Escala natural (zoom) del módulo. Al activarlo, si el zoom actual está fuera, el núcleo ajusta al borde más cercano sobre el ancla. */
+  escala?: { zoomMin: number; zoomMax: number };
+  /** Modo inmersivo opcional: "entrar" a la selección en primera persona (ver src/inmersion/). Devuelve una función para salir. */
+  entrar?(ctx: Contexto, sel: Seleccion): Promise<() => void>;
 }

@@ -1,0 +1,45 @@
+{
+ "tone_map": {
+  "punto_negro_p20": 0.004801871720701456,
+  "blanco_p99_95": 0.4873107969760895,
+  "asinh_s": 0.03,
+  "formula": "y = asinh(max(x-b,0)/s)/asinh((w-b)/s), por canal RGB lineal, recorte [0,1], 8 bit"
+ },
+ "max_global_suavizado_px": [
+  3060,
+  1351
+ ],
+ "max_global_radec_inferido": [
+  271.0107421875,
+  -28.7841796875
+ ],
+ "sgrA_esperado_px": [
+  3112.768853333333,
+  1354.0443022222223
+ ],
+ "lmc_esperado_px": [
+  1127.6060444444443,
+  1817.6682666666666
+ ],
+ "lmc_pico_cerca_hipotesis": [
+  1139,
+  1815,
+  0.19510649144649506
+ ],
+ "lmc_pico_en_espejo_(RA_a_la_derecha)": [
+  3251,
+  1706,
+  0.09949612617492676
+ ],
+ "smc_esperado_px": [
+  1897.9612444444444,
+  1852.6321777777778
+ ],
+ "smc_pico": [
+  1900,
+  1854,
+  0.13422352075576782
+ ],
+ "fondo_mediana_8bit": 21.0,
+ "p99_8bit": 188.0
+}

@@ -1,0 +1,265 @@
+{
+ "formula": "NELM = 7.93 - 5*log10(10^(4.316 - SQM/5) + 1)",
+ "params": {
+  "c": 7.93,
+  "k": 4.316,
+  "ajuste_offset_c_k_fijo": {
+   "c": 7.652,
+   "mediana_residuo": -0.017876680759017827,
+   "iqr_residuo": [
+    -0.18627690655101592,
+    0.17901658049937175
+   ]
+  },
+  "ajuste_c_k_libres": {
+   "c": 7.689,
+   "k": 4.326,
+   "mediana_residuo": -0.014865201484593804,
+   "iqr_residuo": [
+    -0.18279688259177362,
+    0.18629238749592858
+   ]
+  }
+ },
+ "n": 1346,
+ "n_con_ambos_crudo": 1541,
+ "mediana_residuo": -0.2960814031064407,
+ "iqr_residuo": [
+  -0.46448162889843836,
+  -0.09918814184805069
+ ],
+ "mae": 0.31456642773709986,
+ "spearman": 0.9694320032234653,
+ "spearman_p": 0.0,
+ "por_bin_sqm": [
+  {
+   "sqm": [
+    15,
+    17
+   ],
+   "n": 181,
+   "nelm_obs_mediana": 2.0,
+   "nelm_obs_iqr": [
+    1.0,
+    2.0
+   ],
+   "nelm_formula_en_mediana_sqm": 2.29
+  },
+  {
+   "sqm": [
+    17,
+    18
+   ],
+   "n": 209,
+   "nelm_obs_mediana": 3.0,
+   "nelm_obs_iqr": [
+    3.0,
+    3.0
+   ],
+   "nelm_formula_en_mediana_sqm": 3.54
+  },
+  {
+   "sqm": [
+    18,
+    19
+   ],
+   "n": 264,
+   "nelm_obs_mediana": 4.0,
+   "nelm_obs_iqr": [
+    4.0,
+    4.0
+   ],
+   "nelm_formula_en_mediana_sqm": 4.35
+  },
+  {
+   "sqm": [
+    19,
+    20
+   ],
+   "n": 173,
+   "nelm_obs_mediana": 5.0,
+   "nelm_obs_iqr": [
+    5.0,
+    5.0
+   ],
+   "nelm_formula_en_mediana_sqm": 5.11
+  },
+  {
+   "sqm": [
+    20,
+    20.5
+   ],
+   "n": 56,
+   "nelm_obs_mediana": 5.0,
+   "nelm_obs_iqr": [
+    5.0,
+    5.0
+   ],
+   "nelm_formula_en_mediana_sqm": 5.57
+  },
+  {
+   "sqm": [
+    20.5,
+    21
+   ],
+   "n": 105,
+   "nelm_obs_mediana": 6.0,
+   "nelm_obs_iqr": [
+    6.0,
+    6.0
+   ],
+   "nelm_formula_en_mediana_sqm": 6.0
+  },
+  {
+   "sqm": [
+    21,
+    21.5
+   ],
+   "n": 232,
+   "nelm_obs_mediana": 6.0,
+   "nelm_obs_iqr": [
+    6.0,
+    6.0
+   ],
+   "nelm_formula_en_mediana_sqm": 6.28
+  },
+  {
+   "sqm": [
+    21.5,
+    22.5
+   ],
+   "n": 125,
+   "nelm_obs_mediana": 6.0,
+   "nelm_obs_iqr": [
+    6.0,
+    6.0
+   ],
+   "nelm_formula_en_mediana_sqm": 6.44
+  }
+ ],
+ "anios": [
+  "2007",
+  "2025"
+ ],
+ "metodo": "Observaciones Globe at Night Chile con mag_limite (carta de estrellas, entero 1-7) y SQM informado en el mismo reporte; residuo = mag_limite - formula(SQM); ajuste robusto soft_l1 de la forma de Schaefer/Unihedron.",
+ "chequeo_circularidad": {
+  "rangos_sqm_por_mag_limite": {
+   "1": [
+    15.0,
+    15.59
+   ],
+   "2": [
+    15.6,
+    16.64
+   ],
+   "3": [
+    16.67,
+    17.797
+   ],
+   "4": [
+    17.8,
+    18.99
+   ],
+   "5": [
+    19.0,
+    20.38
+   ],
+   "6": [
+    20.4,
+    21.88
+   ],
+   "7": [
+    22.0,
+    22.5
+   ]
+  },
+  "solapes_entre_clases": 0,
+  "circular": true
+ },
+ "validacion_espacial_2km": {
+  "n_pares": 2931,
+  "mediana_residuo": -0.10131558705147281,
+  "iqr_residuo": [
+   -1.4942081460882894,
+   1.7524401093365558
+  ],
+  "spearman": 0.3027761461487952,
+  "spearman_p": 3.399586262902581e-63,
+  "por_bin_sqm": [
+   {
+    "sqm": [
+     15,
+     17
+    ],
+    "n": 995,
+    "nelm_ojo_mediana": 3.0,
+    "nelm_formula": 2.19
+   },
+   {
+    "sqm": [
+     17,
+     18
+    ],
+    "n": 531,
+    "nelm_ojo_mediana": 3.0,
+    "nelm_formula": 3.54
+   },
+   {
+    "sqm": [
+     18,
+     19
+    ],
+    "n": 433,
+    "nelm_ojo_mediana": 3.0,
+    "nelm_formula": 4.38
+   },
+   {
+    "sqm": [
+     19,
+     20
+    ],
+    "n": 200,
+    "nelm_ojo_mediana": 4.0,
+    "nelm_formula": 5.14
+   },
+   {
+    "sqm": [
+     20,
+     20.5
+    ],
+    "n": 179,
+    "nelm_ojo_mediana": 3.0,
+    "nelm_formula": 5.66
+   },
+   {
+    "sqm": [
+     20.5,
+     21
+    ],
+    "n": 151,
+    "nelm_ojo_mediana": 5.0,
+    "nelm_formula": 5.97
+   },
+   {
+    "sqm": [
+     21,
+     21.5
+    ],
+    "n": 196,
+    "nelm_ojo_mediana": 3.0,
+    "nelm_formula": 6.25
+   },
+   {
+    "sqm": [
+     21.5,
+     22.5
+    ],
+    "n": 246,
+    "nelm_ojo_mediana": 6.0,
+    "nelm_formula": 6.62
+   }
+  ]
+ },
+ "confianza": "estimado",
+ "nota": "En los reportes GaN que traen SQM, mag_limite es una función escalonada exacta del SQM (clases sin solape: 1:15.00-15.59, 2:15.60-16.64, 3:16.67-17.80, 4:17.80-18.99, 5:19.00-20.38, 6:20.40-21.88, 7:22.00-22.50), o sea la propia tabla de conversión de Globe at Night, no una observación independiente. Por eso el residuo y el spearman de esa muestra NO validan la fórmula; solo dicen que la fórmula (1) queda ~0.3 mag por encima de la tabla GaN (que trunca a entero). La validación independiente es el cruce espacial a 2 km (observaciones a ojo sin SQM vs mediana de SQM cercanos, años mezclados), con mucho ruido. Se mantiene la fórmula (1) como estimación; si se quiere coincidir con lo que GaN reporta, usar c=7.65."
+}

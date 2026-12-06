@@ -8,6 +8,7 @@ import { proyector, indexar, dentro, gammaEn, arcoSolar, tsl, altAz, fechaLocal,
 import type { Pedido, Respuesta } from './horizonte.worker';
 import { domoSvg, type EstrellaVista } from './cupula';
 import { fichaNorma, fichaRefrescar, type ZonaNorma } from './norma';
+import { entrarCielo } from './inmersion';
 
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 const LILA = '#a78bfa';
@@ -413,21 +414,26 @@ const modulo: ModuloSim = {
   async init(ctx) {
     initCapas(ctx.map);
     panelEl = ctx.panel('Cielo Común · cielo, sol y estrellas desde la calle');
-    panelEl.innerHTML = `<div class="note">Elige <b>Sondear</b> y haz clic en una calle (zoom ≥ 15), o dibuja un proyecto: aparece la cúpula de cielo sobre el punto,
-      la malla de cielo visible en las calles y, si hay proyecto, las horas de sol que pierde cada vecino el 21 de junio.</div>${fichaNorma(undefined)}`;
+    panelEl.innerHTML = `<div class="note">Sondea una calle (zoom ≥ 15) o dibuja un proyecto para ver su cielo y su sol.</div>
+      <div class="ctlrow"><button type="button" id="cc-ir">Ir a Providencia</button></div>${fichaNorma(undefined)}`;
+    // la cámara es del usuario: solo se mueve con este botón
+    const ir = panelEl.querySelector<HTMLButtonElement>('#cc-ir');
+    if (ir) ir.onclick = () => ctx.map.easeTo({ center: [-70.6106, -33.4245], zoom: 16.4, pitch: 62, bearing: -25, duration: 1600 });
     estilo();
     ctx.alCambiarEscenario(() => {
       // fecha/hora: re-dibuja estrellas y arco solar sin recalcular el horizonte (barato); A/B se recalcula vía el núcleo
       if (!ultimo || !activo) return;
       clearTimeout(tEsc); tEsc = setTimeout(() => { if (ultimaSel) leer(ctx, ultimaSel, true).catch(console.error); }, 450);
     });
-    cargar(ctx).catch(() => {});
   },
   activar(ctx, on) {
     activo = on; setVis(ctx.map, on && !!ultimo);
-    if (on && !ultimo && ctx.map.getZoom() < 14.5) ctx.map.easeTo({ center: [-70.6106, -33.4245], zoom: 16.4, pitch: 62, bearing: -25, duration: 1600 });
+    // datos (estrellas, norma, luz) se cargan al primer uso; leer() también los pide bajo demanda
+    if (on) cargar(ctx).catch(() => {});
   },
   leer,
+  /** Inmersión: pararse en la calle y mirar el cielo de esa noche (ver ./inmersion.ts y src/inmersion/README.md). */
+  entrar: (ctx, sel) => entrarCielo(ctx, sel),
 };
 let tEsc: any;
 
