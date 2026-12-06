@@ -50,7 +50,9 @@ const CSS = `
 #zeb-ficha .pasos span.ok{border-color:#3fb950}#zeb-ficha .pasos span.cond{border-color:#e0a526}#zeb-ficha .pasos span.mal{border-color:#ff7b72}
 #zeb-ficha .restr{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:8px}
 #zeb-ficha select,#zeb-ficha input[type=number]{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:4px;font:inherit}
-#zeb-ficha .cambio{display:grid;grid-template-columns:22px 1fr;gap:4px 8px}
+#zeb-ficha .cambio{display:grid;grid-template-columns:22px 1fr;gap:4px 12px}
+#zeb-ficha .cambio summary{list-style:none;position:relative;padding-right:18px}#zeb-ficha .cambio summary::-webkit-details-marker{display:none}
+#zeb-ficha .cambio summary::after{content:'▾';position:absolute;right:0;top:1px;color:#8b949e;transition:transform .15s}#zeb-ficha .cambio details[open]>summary::after{transform:rotate(180deg)}
 #zeb-ficha .cambio input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;accent-color:#2f81f7}
 #zeb-ficha .cambio.off{opacity:.6;border-left-color:#6e7681}
 #zeb-ficha .cambio h4{margin:0;font-size:13.5px;display:inline}

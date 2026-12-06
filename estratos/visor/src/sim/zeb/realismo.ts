@@ -151,7 +151,8 @@ function arbolesCalle(THREE: any, pts: [number, number][], y0: number) {
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3(), col = new THREE.Color();
   const tonos = [0x4f7a3a, 0x5e8a40, 0x3f6b3a, 0x6c8f4d];
   pts.forEach(([x, z], i) => { const r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, h = 6 + r * 4;
-    M.compose(P.set(x, y0 + 1.5, z), Q.identity(), S.set(1, 1, 1)); tronco.setMatrixAt(i, M);
+    const ht = h - 1.2;   // el tronco llega hasta dentro de la copa (antes medía 3 m fijos y quedaba flotando bajo ella)
+    M.compose(P.set(x, y0 + ht / 2, z), Q.identity(), S.set(1, ht / 3, 1)); tronco.setMatrixAt(i, M);
     for (let k = 0; k < 3; k++) { const a = (k / 3) * 6.28 + r * 3, rr = 1.2 + r;
       M.compose(P.set(x + Math.cos(a) * 0.9, y0 + h - 1.6 + k * 0.7, z + Math.sin(a) * 0.9), Q.identity(), S.set(rr * 1.3, rr, rr * 1.3)); copa.setMatrixAt(i * 3 + k, M);
       copa.setColorAt(i * 3 + k, col.setHex(tonos[(i + k) % tonos.length]).multiplyScalar(0.85 + r * 0.3)); } });
