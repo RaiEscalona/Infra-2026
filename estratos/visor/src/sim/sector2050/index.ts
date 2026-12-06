@@ -151,7 +151,7 @@ function pintar() {
   if (!C?.plan || !ctxG || !activo) return;
   const v = ctxG.escenario?.().variante ?? 'B';
   mostrarPlanNativo(ctxG.map, C.corte, C.plan, C.anio, v);   // una escritura por plan; año y A/B sin reescribir datos (doc 15 T3)
-  if (enExplorar) { quitarDiagnostico(ctxG.map); leyendaPlan(); }
+  if (enExplorar) { if (v === 'B') quitarDiagnostico(ctxG.map); else mostrarDiagnostico(ctxG.map, C.corte); leyendaPlan(); }
   const h = document.getElementById('s50-hash'); if (h) h.textContent = `escena ${aplicar(C.corte, C.plan, C.anio).hash} · año ${C.anio}`;
 }
 
@@ -171,7 +171,10 @@ const NOMBRE_TIPO: Record<string, string> = { edificio: 'Edificios', techo: 'Tec
   estacionamiento: 'Estacionamientos', manzana: 'Manzanas', sitio: 'Sitios eriazos', luminaria: 'Luminarias', cable: 'Cables aéreos' };
 const COLOR_TIPO: Record<string, string> = { edificio: '#9aa7ff', techo: '#ff7ad9', fachada: '#ff9f43', tramo: '#e8e8e8', vereda: '#4dd0e1', arbol: '#5ee36a',
   estacionamiento: '#c792ea', manzana: '#ffd54f', sitio: '#a5d6a7', luminaria: '#fff176', cable: '#ef5350' };   // = diagnostico.ts
-const humano = (m: string) => { const t = m.replace(/[_+]/g, ' ').replace(/\s+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+const MEDIDA: Record<string, string> = { arbol_porte_bajo: 'Árboles de porte bajo', arbol_vereda: 'Árboles en la vereda', asfalto_silencioso: 'Asfalto silencioso',
+  fv: 'Paneles solares en techos', led_calido_fco: 'Luminarias LED cálidas', parking_a_plaza: 'Estacionamiento a plaza', retiro_cables_desuso: 'Retiro de cables en desuso',
+  techo_frio: 'Techo frío (claro)', toldo: 'Toldos de sombra' };
+const humano = (m: string) => { if (MEDIDA[m]) return m.split('+').map((x) => MEDIDA[x] ?? x).join(' + '); const t = m.replace(/[_+]/g, ' ').replace(/\s+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
 let corteIni: { clave: string; corte: CorteListo } | null = null;
 let offTip: (() => void) | null = null;
 let enExplorar = false;
@@ -259,6 +262,8 @@ async function correr(el: HTMLElement, ctx: Pick<Contexto, 'data'>, sel: Selecci
     prog(100, fr.planes.length ? `Plan listo en ${Math.round((performance.now() - t0) / 1000)} s` : 'No se encontró un plan con este presupuesto');
     el.querySelector('#s50-prog')?.classList.add('listo');
     if (btn) { btn.disabled = false; btn.textContent = 'Recalcular el plan'; }
+    // en Explorar el plan se ve de inmediato: el A/B global pasa a B (el plan); A = la zona hoy
+    if (enExplorar && fr.planes[0] && ctxG?.escenario?.().variante !== 'B') document.querySelector<HTMLButtonElement>('#g-ab button[data-v=B]')?.click();
     if (fr.planes[0]) elegirPlan(fr.planes[0]);
     resumen(el);
     // §A1: el plan elegido se re-resuelve en segundo plano con z_f binaria (10 s), partiendo de él; si mejora, se redibuja.
@@ -390,7 +395,6 @@ const modulo: ModuloSim = {
       // el slider de año global recorre el plan (rangoAnio lo ajusta a los años del plan mientras el módulo está activo)
       if (enExplorar && C?.plan && e.anio !== C.anio) { C.anio = e.anio; ponerAnio(ctx.map, C.anio); const sl = document.getElementById('s50-anio') as HTMLInputElement | null; if (sl) { sl.value = String(e.anio); document.getElementById('s50-anio-o')!.textContent = String(e.anio); } }
       pintar();
-      if (enExplorar && C?.plan && (e.variante ?? 'B') === 'A') { mostrarDiagnostico(ctx.map, C.corte); }
     });
   },
   activar(ctx, on) {

@@ -18,7 +18,7 @@ import type { Escenario } from '../contrato';
 import { instancias as instVeg, tiemposFases, type AMundo, type Instancias } from './vegetacion';
 import { instancias as instFach } from './fachadas';
 import { materialEscaneo, SOL, DESFASE_ESCANEO } from './shaders';
-import { calibrarEscena, contornos, type Calibracion } from './calibrar';
+import { calibrarEscena, contornos, etiquetasEstimado, type Calibracion } from './calibrar';
 
 export interface Capa3d {
   id: string;
@@ -217,9 +217,11 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
     escaneo.position.z = minZ - 10 + (maxZ - minZ + 20) * Math.min(1, Math.max(0, k));
     matEsc.uniforms.uA.value = Math.sin(Math.PI * Math.min(1, Math.max(0, k)));
   };
+  let alMostrar: (() => void) | null = null;   // F3b: etiquetas del modo estimado (se asigna más abajo)
   const aplicarMostrar = (f: number) => {
     for (const p of partes) p.ponerMostrar ? p.ponerMostrar(f) : p.ponerVariante(f > 0.5 ? 'B' : 'A');
     matVelo.uniforms.uA.value = 0.42 * (1 - f); velo.visible = f < 0.99 || divisor !== null;
+    alMostrar?.();
   };
   /** Realce: pulso de 1,5 s al terminar y luego un halo constante muy tenue. */
   const aplicarRealce = (ahora: number) => {
@@ -299,6 +301,14 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
     }
     aplicarRealce(performance.now());
   };
+  let quitarEtiquetas: (() => void) | null = null; let etiquetasDe: RanuraPlan | null = null;
+  /** F3b (doc 18 §4.5): etiquetas de lo dibujado con altura estimada, solo del plan activo y en «después». */
+  const ponerEtiquetas = () => {
+    const quiero = !quitada && mostrar > 0.5 ? activa : null; if (quiero === etiquetasDe) return;
+    quitarEtiquetas?.(); quitarEtiquetas = null; etiquetasDe = quiero;
+    if (quiero) quitarEtiquetas = etiquetasEstimado(map, quiero.cal.lista ? quiero.cal.informe : [], maplibregl.Marker);
+  };
+  alMostrar = ponerEtiquetas; ponerEtiquetas();
   const activar = (r: RanuraPlan, mes: number) => {
     const enFinal = !reproduciendo && t >= duracion - 1e-6;   // en reposo al final → el plan nuevo también queda terminado
     if (r !== activa) { activa.grupo.visible = false; activa = r; }
@@ -306,7 +316,7 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
     partes = r.partes; duracion = r.duracion; api.duracion = r.duracion;
     if (enFinal || t > duracion) t = duracion;
     if ((r as any).mes !== mes) { for (const p of r.partes) p.ponerMes?.(mes); (r as any).mes = mes; }
-    sincronizar(r);
+    sincronizar(r); ponerEtiquetas();
     // tope de memoria: se libera el plan menos usado que no esté activo
     while (ranuras.size > MAX_RANURAS) {
       const viejo = [...ranuras.values()].filter((x) => x !== activa).sort((a, b) => a.usado - b.usado)[0]; if (!viejo) break; liberarRanura(viejo);
@@ -381,7 +391,7 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       geometrias: renderer?.info.memory.geometries ?? 0, ranuras: ranuras.size, msActualizar,
     }),
     quitar() {
-      quitada = true; clearInterval(vigilante); map.off('webglcontextrestored', alRestaurar); map.off('style.load', alRestaurar);
+      quitada = true; clearInterval(vigilante); quitarEtiquetas?.(); quitarEtiquetas = null; etiquetasDe = null; map.off('webglcontextrestored', alRestaurar); map.off('style.load', alRestaurar);
       window.removeEventListener('keydown', tecla); try { if (map.getLayer(id)) map.removeLayer(id); } catch { /* */ }
       colaReserva = []; for (const r of [...ranuras.values()]) liberarRanura(r); gEsc.dispose(); matEsc.dispose(); gVelo.dispose(); matVelo.dispose();
     },

@@ -7,7 +7,9 @@
 //  - Fotorrealista apagado: la altura del extruido del mapa (misma fuente y expresión que la capa `edificios`).
 // Con la mediana se dibuja la losa. Si la medición no es confiable (malla gruesa o cargando, pocos impactos, techo disperso,
 // diferencia con el dato > 30 % o > 8 m con la malla, o el borde de la losa cae fuera del techo real incluso retranqueado 2,5 m),
-// el edificio pasa a "contorno": sin losa elevada ni fachadas, solo su contorno resaltado en el suelo. No se inventa nada.
+// el edificio pasa a modo "estimado" (doc 18 §4.5 de Grass: el plan nunca pierde un objeto en silencio): la losa y las fachadas se
+// dibujan a la altura del dato, recortada a la medida si el techo dibujado quedaría por sobre lo que se ve, con el contorno lila en
+// el suelo y una etiqueta «altura no verificada contra la malla» con lo que se hizo y el motivo.
 import type { Map as MLMap } from 'maplibre-gl';
 import type { EscenaNeteo, EdificioNeteo, P } from './motor/tipos';
 import { limpiarAnillo, desplazar, centroide, dentro, areaFirmada } from './vegetacion';
@@ -15,7 +17,7 @@ import { limpiarAnillo, desplazar, centroide, dentro, areaFirmada } from './vege
 export type ModoCalib = 'malla' | 'mapa';
 export interface InformeEdificio {
   id: string; modo: ModoCalib; hDato: number; hRef: number | null; hDibujada: number | null; inset: number | null;
-  contorno: boolean; motivo: string; muestras: number; validas: number; aleroMax_m: number | null; centro: [number, number];
+  contorno: boolean; estimado: boolean; motivo: string; queSeHizo: string; muestras: number; validas: number; aleroMax_m: number | null; centro: [number, number];
 }
 export interface Calibracion { escena: EscenaNeteo; informe: InformeEdificio[]; modo: ModoCalib; lista: boolean; clave: string }
 
@@ -46,6 +48,14 @@ function borde(a: P[]): P[] {
     for (let s = 0; s < L; s += paso) out.push([A[0] + ((B[0] - A[0]) * s) / L, A[1] + ((B[1] - A[1]) * s) / L]);
   }
   return out;
+}
+/** Qué se intervino en el edificio, en palabras (para la etiqueta del modo estimado). */
+function queSeHizo(b: EdificioNeteo): string {
+  const t: Record<string, string> = { verde: 'techo verde', biosolar: 'techo biosolar', fv: 'paneles solares', frio: 'techo frío', pv: 'paneles solares' };
+  const partes: string[] = [];
+  if (b.techo?.tipo && b.techo.tipo !== 'plano') partes.push(t[b.techo.tipo] ?? `techo ${b.techo.tipo}`);
+  const nf = b.fachadas?.length ?? 0; if (nf) partes.push(nf === 1 ? '1 fachada' : `${nf} fachadas`);
+  return partes.join(' y ') || 'edificio en foco';
 }
 const mediana = (v: number[]) => { const s = [...v].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
 const pct = (v: number[], p: number) => { const s = [...v].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))] : NaN; };
@@ -100,14 +110,19 @@ export function calibrarEscena(map: MLMap, escena: EscenaNeteo, aLonLat: (x: num
     if (Number.isFinite(w)) mapaEn = muestreadorMapa(map, [w - 0.001, s - 0.001, E + 0.001, n + 0.001]);
     if (!mapaEn) { lista = false; motivoGlobal = 'capa de edificios del mapa no disponible'; }
   }
-  const aContorno = (b: EdificioNeteo, inf: InformeEdificio, motivo: string) => {
-    (b as any)._contorno = true; b.techo = { ...(b.techo ?? {}), tipo: 'plano' } as any; b.fachadas = []; b.foco = false;
-    inf.contorno = true; inf.motivo = motivo; inf.hDibujada = null;
+  /** Modo estimado (antes "contorno"): no se borra nada. Altura = la del dato, recortada a la medida (hMed) si el dato queda por
+   *  sobre ella; fachadas recortadas a esa altura; contorno lila y etiqueta visibles. */
+  const aContorno = (b: EdificioNeteo, inf: InformeEdificio, motivo: string, hMed?: number | null) => {
+    const h = hMed != null && Number.isFinite(hMed) && hMed >= 2.5 && hMed < b.altura_m - 0.5 ? +hMed.toFixed(2) : b.altura_m;
+    (b as any)._contorno = true; (b as any)._estimado = true; b.altura_m = h;
+    for (const f of b.fachadas ?? []) { if (typeof f.z_hasta === 'number') f.z_hasta = Math.min(f.z_hasta, h); if (typeof f.z_desde === 'number') f.z_desde = Math.min(f.z_desde, Math.max(0, h - 1)); }
+    inf.contorno = true; inf.estimado = true; inf.hDibujada = h;
+    inf.motivo = motivo + (h < inf.hDato ? ` · recortado a ${h.toFixed(1)} m (medido)` : ` · dibujado a ${h.toFixed(1)} m (dato)`);
   };
   for (const b of e.edificios) {
     if (!intervenido(b) || !b.huella?.[0] || b.huella[0].length < 3 || b.volumen || b.nuevo) continue;
     const a = limpiarAnillo(b.huella[0]); if (a.length < 3) continue;
-    const inf: InformeEdificio = { id: b.id, modo, hDato: b.altura_m, hRef: null, hDibujada: null, inset: null, contorno: false, motivo: '', muestras: 0, validas: 0, aleroMax_m: null, centro: (() => { const c = centroide(a); return aLonLat(c[0], c[1]); })() };
+    const inf: InformeEdificio = { id: b.id, modo, hDato: b.altura_m, hRef: null, hDibujada: null, inset: null, contorno: false, estimado: false, motivo: '', queSeHizo: queSeHizo(b), muestras: 0, validas: 0, aleroMax_m: null, centro: (() => { const c = centroide(a); return aLonLat(c[0], c[1]); })() };
     informe.push(inf);
     if (!lista) { aContorno(b, inf, motivoGlobal); continue; }
     // muestreador de altura (m sobre el suelo) en coordenadas locales de la escena
@@ -122,12 +137,12 @@ export function calibrarEscena(map: MLMap, escena: EscenaNeteo, aLonLat: (x: num
     } else hEn = (q) => mapaEn!(aLonLat(q[0], q[1]));
     const pts = interiores(a); const hs = pts.map(hEn).filter((h): h is number => h != null);
     inf.muestras = pts.length; inf.validas = hs.length;
-    if (hs.length < Math.max(3, pts.length * 0.6)) { aContorno(b, inf, `pocos impactos (${hs.length}/${pts.length})`); continue; }
+    if (hs.length < Math.max(3, pts.length * 0.6)) { aContorno(b, inf, `pocos impactos (${hs.length}/${pts.length})`, hs.length >= 3 ? mediana(hs) : null); continue; }
     const m = mediana(hs); inf.hRef = +m.toFixed(2);
     const dentroTol = hs.filter((h) => Math.abs(h - m) <= TOL).length / hs.length;
     if (m < 2.5) { aContorno(b, inf, `sin edificio medible (${m.toFixed(1)} m)`); continue; }
-    if (dentroTol < 0.7) { aContorno(b, inf, `techo disperso (${Math.round(dentroTol * 100)} % a ±${TOL} m): la huella del dato no calza con un solo edificio`); continue; }
-    if (malla) { const d = Math.abs(m - b.altura_m); if (d > 8 || d > 0.3 * b.altura_m) { aContorno(b, inf, `la malla mide ${m.toFixed(1)} m y el dato ${b.altura_m.toFixed(1)} m`); continue; } }
+    if (dentroTol < 0.7) { aContorno(b, inf, `techo disperso (${Math.round(dentroTol * 100)} % a ±${TOL} m): la huella del dato no calza con un solo edificio`, m); continue; }
+    if (malla) { const d = Math.abs(m - b.altura_m); if (d > 8 || d > 0.3 * b.altura_m) { aContorno(b, inf, `la malla mide ${m.toFixed(1)} m y el dato ${b.altura_m.toFixed(1)} m`, m); continue; } }
     // retranqueo mínimo para que el borde de la losa quede sobre el techo real (sin aleros)
     let inset: number | null = null; let alero = 0;
     for (const d of INSETS) {
@@ -136,7 +151,7 @@ export function calibrarEscena(map: MLMap, escena: EscenaNeteo, aLonLat: (x: num
       if (fuera.length <= Math.floor(bs.length * 0.03)) { inset = d; break; }
       alero = d;
     }
-    if (inset == null) { aContorno(b, inf, 'el borde del techo real no calza con la huella (alero > 2,5 m)'); inf.aleroMax_m = alero; continue; }
+    if (inset == null) { aContorno(b, inf, 'el borde del techo real no calza con la huella (alero > 2,5 m)', m); inf.aleroMax_m = alero; continue; }
     inf.inset = inset; inf.aleroMax_m = 0;
     const h = +m.toFixed(2); b.altura_m = h; inf.hDibujada = h;
     for (const f of b.fachadas ?? []) { if (typeof f.z_hasta === 'number') f.z_hasta = Math.min(f.z_hasta, h); if (typeof f.z_desde === 'number') f.z_desde = Math.min(f.z_desde, Math.max(0, h - 1)); }
@@ -177,3 +192,18 @@ export function contornos(THREE: any, escena: EscenaNeteo, aMundo: (x: number, y
   };
 }
 
+
+/** Etiquetas «altura no verificada» sobre los edificios en modo estimado (marcadores HTML de MapLibre). Devuelve quitar(). */
+export function etiquetasEstimado(map: MLMap, informe: InformeEdificio[], Marker: any): () => void {
+  const ms: any[] = [];
+  for (const inf of informe) {
+    if (!inf.estimado) continue;
+    const el = document.createElement('div');
+    el.className = 'neteo-estimado';
+    el.style.cssText = 'font:11px/1.25 system-ui,sans-serif;color:#1b1530;background:rgba(237,231,255,.92);border:1px dashed #8b6cff;border-radius:6px;padding:3px 6px;max-width:190px;pointer-events:auto;cursor:help;box-shadow:0 1px 4px rgba(0,0,0,.25)';
+    el.textContent = `≈ ${inf.queSeHizo} · altura no verificada contra la malla`;
+    el.title = `${inf.queSeHizo}: ${inf.motivo}. El costo y el efecto ya están contados en el plan; el dibujo es aproximado.`;
+    try { ms.push(new Marker({ element: el, anchor: 'bottom' }).setLngLat(inf.centro).addTo(map)); } catch { /* mapa sin DOM */ }
+  }
+  return () => { for (const m of ms) try { m.remove(); } catch { /* */ } };
+}
