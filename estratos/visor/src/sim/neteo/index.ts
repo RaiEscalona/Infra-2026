@@ -404,6 +404,22 @@ function netear() {
   } else repetirPrecalculado();
 }
 
+/** DEMO (recorrido del pitch): carga el resultado del motor precalculado para el edificio de la demo
+ *  (data/neteo/escenas/demo-edificio/, ver scripts/demo/precalcular.mjs) sin correr el motor, y construye la escena animada. */
+async function reproducirDemo(d: { base: EscenaNeteo; R: RestriccionesNeteo; texto?: string; escena: any; lineaBase?: any; avisos?: string[]; fins: any[]; escenas: EscenaNeteo[] }, elegida = 0) {
+  viva = true; (S as any).viva = true; ++genEscena; editado = false; cancelAnimationFrame(reproduccion);
+  S.modo = 'optimizar'; S.encargo = ''; S.encargos = []; S.R = d.R; S.texto = d.texto ?? S.texto; S.sinInterpretar = [];
+  S.escena = d.escena; S.base = d.base; S.lineaBase = d.lineaBase ?? null; S.avisos = d.avisos ?? []; S.descartadas = 0;
+  S.ifcNombre = undefined; S.ifcError = undefined; S.ifcPendiente = undefined; S.asamblea = undefined; S.trabajando = undefined;
+  focoViva = d.R?.foco ? { foco: d.R.foco, carga_techo_max_kg_m2: 133 } as any : null;
+  capa?.quitar?.(); capa = null; realce?.quitarRealce(ctxG?.map);
+  S.fins = d.fins.map((f, i) => ({ ...f, escena: d.escenas[i] }));
+  S.elegida = elegida; corridaId = 'demo';
+  S.corrida = { id: 'demo', t0: performance.now(), evals: 0, celdas: S.fins.length, mejor: 0, mapa: [], ms: 0, origen: 'precalculado', fin: performance.now() } as any;
+  S.vista = 'alternativas'; repintar();
+  netearPendiente = true; S.escenaRes = d.escenas[elegida];
+  await mostrarEnMapa(S.escenaRes!, null);
+}
 /** Ejemplo con corrida congelada (data/neteo/escenas/m1-cerro-navia/demo/, solo lectura) y encargo sin editar. */
 function esDemo(): boolean {
   if (viva || editado) return false;
@@ -478,7 +494,8 @@ async function mostrarEnMapa(escena: EscenaNeteo, buffers: any) {
       const llIfc = S.ifcNombre ? (S.base as any)?.origen?.lonlat as [number, number] | undefined : undefined;
       if (llIfc) ctxG.map.flyTo({ center: llIfc, zoom: 19.4, pitch: 40, bearing: ctxG.map.getBearing(), duration: reducido() ? 0 : 1600, essential: true });
       // V5 #6: la cámara va a lo intervenido (no a la zona entera); si no hay nada intervenido, el encuadre aéreo de siempre
-      else if (!(realce?.encuadrarPropuesta(ctxG.map, escena, S.modo, !reducido()))) capa.encuadreAereo?.({ animar: !reducido() });   // única vez que la cámara se mueve sola: la pidió Netear
+      // DEMO: el recorrido automático mueve su propia cámara (no se encuadra aquí)
+      else if (!(window as any).__demoActiva && !(realce?.encuadrarPropuesta(ctxG.map, escena, S.modo, !reducido()))) capa.encuadreAereo?.({ animar: !reducido() });   // única vez que la cámara se mueve sola: la pidió Netear
     }
     if (reducido()) capa?.saltar?.();
   } catch (e) { console.warn('[neteo] capa3d', e); }
@@ -683,5 +700,5 @@ export const montarAlternativas = (el: HTMLElement) => montar(el, 'alternativas'
 export const montarFicha = (el: HTMLElement) => montar(el, 'ficha');
 export const montarLineaBase = (el: HTMLElement) => montar(el, 'lineaBase');
 export const neteoAcciones = acciones;
-(window as any).__neteo = { S, acciones, netear, aplicarModo, usarEscena, prepararViva, get viva() { return viva; }, get capa() { return capa; }, get capaBim() { return capaBim; }, montarEncargo, montarAlternativas, montarFicha, montarLineaBase };
+(window as any).__neteo = { S, acciones, netear, reproducirDemo, aplicarModo, usarEscena, prepararViva, get viva() { return viva; }, get capa() { return capa; }, get capaBim() { return capaBim; }, montarEncargo, montarAlternativas, montarFicha, montarLineaBase };
 export default modulo;

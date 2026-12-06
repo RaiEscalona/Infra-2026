@@ -122,7 +122,7 @@ export function initShell() {
   if (hintEl) new MutationObserver(() => { const t = hintEl.textContent?.trim(); if (t && hintEl.classList.contains('on')) $('nt-ayuda').textContent = t; }).observe(hintEl, { childList: true, characterData: true, subtree: true, attributes: true });
   const v = V() ?? ((window as any).__visor = {});
   v.alSeleccionar = (s: Sel) => alSeleccionar(s);
-  v.shell = { irPaso, accion, ejemplo, limpiar, modoExplorar, herramienta, proponer, explorarLugar, planMunicipal, subirIfc: () => ($('nt-ifc') as HTMLInputElement).click(), cerrarPanel, reabrir, habilitado, porQue, centrar: () => N()?.acciones?.irEscena?.(), estado: () => ({ paso, modo, sel, aviso, eligiendo, fins: fins().length }) };
+  v.shell = { irPaso, accion, ejemplo, cargarDemo, limpiar, modoExplorar, herramienta, proponer, explorarLugar, planMunicipal, subirIfc: () => ($('nt-ifc') as HTMLInputElement).click(), cerrarPanel, reabrir, habilitado, porQue, centrar: () => N()?.acciones?.irEscena?.(), estado: () => ({ paso, modo, sel, aviso, eligiendo, fins: fins().length }) };
   initDs();
   const map = v.map;
   map?.on('move', posicionarMenu);
@@ -364,6 +364,17 @@ export async function accion(m: Modo) {
 const LLEGADA: Record<Modo, { zoom: number; pitch: number; bearing: number }> = {
   reestructurar: { zoom: 16.6, pitch: 58, bearing: -25 }, optimizar: { zoom: 17.8, pitch: 62, bearing: 20 }, armar: { zoom: 16, pitch: 55, bearing: 0 },
 };
+/** DEMO: deja el shell en Optimizar con el edificio precalculado (sin correr el motor; ver src/demo/demo.ts). */
+async function cargarDemo(d: any, elegida = 0) {
+  cerrarBienvenida(); $('nt-menu').classList.remove('on');
+  sel = { ...d.sel, edificio: true }; modo = 'optimizar'; error = ''; preparando = false; aviso = '';
+  if (!(await listo())) return false;
+  const sims = V().sims; if (sims.protagonista?.() !== 'neteo') sims.activar('neteo');
+  lineaBase = d.lineaBase ?? null; cobertura = [];
+  await N().reproducirDemo(d, elegida);
+  irPaso('netear', false);
+  return true;
+}
 async function ejemplo(m: Modo) {
   // feedback en el mismo clic (QA6 A4): panel con estado de carga y la cámara ya viajando
   cerrarBienvenida(); ($('nt-reabrir') as HTMLButtonElement).hidden = true;
@@ -695,6 +706,7 @@ function initSplit() {
   asa.addEventListener('pointermove', (e) => { if (arr) mover(e.clientX); });
   asa.addEventListener('pointerup', () => (arr = false));
   asa.tabIndex = 0;
+  (window as any).__ntSplit = (f: number) => mover(f * innerWidth);   // DEMO: el recorrido mueve el divisor
   asa.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') mover((xSplit - 0.03) * innerWidth); if (e.key === 'ArrowRight') mover((xSplit + 0.03) * innerWidth); });
 }
 const SOLO_DELTA = new Set(['calor.utci_vereda_c', 'calor.dt_c', 'calor.dlst_c']);   // el evaluador las da relativas a hoy

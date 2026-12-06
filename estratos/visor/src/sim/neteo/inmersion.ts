@@ -1034,7 +1034,19 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       // tarde): si la cámara baja de 30 m con la malla a la vista, vuelve la escena modelada y el botón queda en «Subir a vista dron»
       calleSinMalla = () => { if (fr && fr.fr?.raiz?.visible && camera.position.y < 30) { entornoCalle(true); if (enDron) { enDron = false; pintarBtn(); } } };
       dronApi = { enDron: () => enDron, bajar: async () => { if (ocupado) return; ocupado = true; btn.disabled = true; try { await bajar(); } finally { ocupado = false; btn.disabled = false; } } };
-      (window as any).__neteoInmDronApi = { subir, bajar, enDron: () => enDron, conMalla: () => !!fr };
+      // DEMO: órbita suave alrededor del edificio (misma altura y mirada), para el recorrido automático
+      const orbitar = (ms = 6000, grados = 70) => new Promise<void>((res) => {
+        const x0 = camera.position.x - C[0], y0 = -camera.position.z - C[1]; const R = Math.max(40, Math.hypot(x0, y0)); const a0 = Math.atan2(y0, x0);
+        const H = camera.position.y; const alt = e.mirada.alt; const t0 = performance.now();
+        const paso = () => {
+          const u = Math.min(1, (performance.now() - t0) / ms); const k = u * u * (3 - 2 * u);
+          const a = a0 + k * grados * Math.PI / 180; const x = C[0] + R * Math.cos(a), y = C[1] + R * Math.sin(a);
+          camera.position.set(x, H, -y); e.mirada.az = azDe(C[0] - x, C[1] - y); e.mirada.alt = alt; e.sucio();
+          if (u < 1 && (window as any).__neteoInmDronApi) requestAnimationFrame(paso); else res();
+        };
+        requestAnimationFrame(paso);
+      });
+      (window as any).__neteoInmDronApi = { subir, bajar, orbitar, enDron: () => enDron, conMalla: () => !!fr };
     }
     const largo = 24;
     const pts = [0, 0.25, 0.5, 0.75, 1].map((f, i) => {

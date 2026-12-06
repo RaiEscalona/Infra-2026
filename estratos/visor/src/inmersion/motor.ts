@@ -286,12 +286,12 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
       barraM.rotulo = 'preparando la ciudad real'; barraM.tau = Math.min(ms, 25000) / 3; barraM.fuente = () => barra.valor();
       // esperarDetalle puede dar true con solo la raíz cargada (medido: 8 teselas, 1 visible): se exige además malla real a la vista
       // nunca pegado: nítido de verdad (≥ 20 teselas visibles, 0 gruesas, ≥ 95 %), o sale si no sube en 8 s o a los 25 s
-      let ok = false; let ultListas = -1, tSube = performance.now(); const tope = Math.min(ms, 25000);
+      let ok = false; let ultListas = -1, tSube = performance.now(); const tope = (window as any).__demoActiva ? 1000 : Math.min(ms, 25000);   // DEMO: el velo no pasa de 1 s
       while (true) {
         const q = r.fr.calidad?.(), pr = r.fr.progreso?.();
         if ((pr?.listas ?? 0) > ultListas) { ultListas = pr.listas; tSube = performance.now(); }
         if (q && q.visibles >= 20 && q.gruesas === 0 && (pr?.fraccion ?? 0) >= 0.95 && !r.fr.cargando()) { ok = true; break; }
-        if (performance.now() - tSube > 8000 || performance.now() - t0 > tope) break;
+        if (performance.now() - tSube > ((window as any).__demoActiva ? 1000 : 8000) || performance.now() - t0 > tope) break;
         await new Promise((res) => setTimeout(res, 250));
       }
       pararPre();
@@ -319,7 +319,7 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   let listo = false;
   const listoP = construirP.then(async () => {
     // F4 (QA4 B1): entorno listo (edificios y suelo para la pose de los ojos) antes de precalentar y fundir
-    if (pendientesEntorno.length) await Promise.race([Promise.all(pendientesEntorno), esperar(9000)]);
+    if (pendientesEntorno.length) await Promise.race([Promise.all(pendientesEntorno), esperar((window as any).__demoActiva ? 1500 : 9000)]);
     // R1: sin compileAsync: su sondeo (checkMaterialsReady) enlazaba todos los programas en un solo cuadro (~170 ms medidos).
     // Los programas se enlazan en el precalentamiento de abajo, uno por cuadro.
     scene.traverse((o: any) => { const m = o.material; for (const k in m ?? {}) if (m[k]?.isTexture) renderer.initTexture(m[k]); for (const u of Object.values(m?.uniforms ?? {}) as any[]) if (u?.value?.isTexture) renderer.initTexture(u.value); });

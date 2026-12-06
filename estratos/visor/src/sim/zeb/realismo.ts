@@ -4,6 +4,7 @@
 // vidrio, madera, metal, cubierta). Todo en three 0.160 core: sin addons ni archivos extra, así carga rápido y sin 404.
 // Rendimiento: render bajo demanda; una sola luz con sombra (mapa 2048), ~6 llamadas de dibujo por escena más los árboles instanciados.
 
+import { arbolesRealistas, type ArbolEntrada } from '../../render/fotorreal_arboles';
 /** Diagnóstico: ?bimsin=sombra,env,fisico,arboles,suelo apaga partes del realismo (para aislar problemas de GPU). */
 const SIN = new Set((typeof location !== 'undefined' ? new URLSearchParams(location.search).get('bimsin') ?? '' : '').split(','));
 export type ClaseMat = 'hormigon' | 'revoque' | 'vidrio' | 'madera' | 'metal' | 'cubierta';
@@ -141,22 +142,13 @@ function suelo(THREE: any, R: number, huella: [number, number][] | null, y0: num
   return { g, arboles: arboles.slice(0, 80) };
 }
 
+/** BIMF 06-12: árboles de calle realistas (los mismos de la inmersión, render/fotorreal_arboles.ts) en vez de esferas low-poly. */
+const ESP_CALLE = ['quillay', 'maiten', 'pimiento', 'molle', 'peumo', 'litre'];
 function arbolesCalle(THREE: any, pts: [number, number][], y0: number) {
   const g = new THREE.Group(); if (!pts.length) return g;
-  const tronco = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.2, 3, 7), new THREE.MeshStandardMaterial({ color: 0x5b4636, roughness: 0.95 }), pts.length);
-  const geoC = new THREE.IcosahedronGeometry(1, 2); const p = geoC.getAttribute('position');
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = 1 + 0.16 * Math.sin(x * 7.1 + y * 3.3) * Math.cos(z * 5.7 - y * 2.1); p.setXYZ(i, x * r, y * r * 0.82, z * r); }
-  geoC.computeVertexNormals();
-  const copa = new THREE.InstancedMesh(geoC, new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 }), pts.length * 3);
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3(), col = new THREE.Color();
-  const tonos = [0x4f7a3a, 0x5e8a40, 0x3f6b3a, 0x6c8f4d];
-  pts.forEach(([x, z], i) => { const r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, h = 6 + r * 4;
-    const ht = h - 1.2;   // el tronco llega hasta dentro de la copa (antes medía 3 m fijos y quedaba flotando bajo ella)
-    M.compose(P.set(x, y0 + ht / 2, z), Q.identity(), S.set(1, ht / 3, 1)); tronco.setMatrixAt(i, M);
-    for (let k = 0; k < 3; k++) { const a = (k / 3) * 6.28 + r * 3, rr = 1.2 + r;
-      M.compose(P.set(x + Math.cos(a) * 0.9, y0 + h - 1.6 + k * 0.7, z + Math.sin(a) * 0.9), Q.identity(), S.set(rr * 1.3, rr, rr * 1.3)); copa.setMatrixAt(i * 3 + k, M);
-      copa.setColorAt(i * 3 + k, col.setHex(tonos[(i + k) % tonos.length]).multiplyScalar(0.85 + r * 0.3)); } });
-  for (const im of [tronco, copa]) { im.castShadow = true; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.computeBoundingSphere(); g.add(im); }
+  const lis: ArbolEntrada[] = pts.map(([x, z], i) => { const r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1; return { x, y: y0, z, especie: ESP_CALLE[i % ESP_CALLE.length], altura: 7 + r * 4, copa: 4.5 + r * 2, semilla: i * 7919 + 13 }; });
+  try { const ar = arbolesRealistas(THREE, lis, { mes: new Date().getMonth() + 1 }); for (const o of ar.objetos) g.add(o); g.userData.liberar = () => ar.liberar(); }
+  catch (e) { console.warn('[zeb] árboles realistas', e); }
   return g;
 }
 
@@ -209,7 +201,7 @@ export function ambiente(THREE: any, renderer: any, escenas: any[], caja: any, h
     const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x5a5048, 0.55); s.add(hemi);
     s.add(cieloMe.clone());
     s.fog = new THREE.Fog(0xc9d6e2, R * 3, R * 14);
-    const sg = suelo(THREE, R * 30, SIN.has('suelo') ? null : huella, y0); s.add(sg.g); if (!SIN.has('arboles')) s.add(arbolesCalle(THREE, sg.arboles, y0));
+    const sg = suelo(THREE, R * 30, SIN.has('suelo') ? null : huella, y0); sg.g.userData.entorno = 1; s.add(sg.g); if (!SIN.has('arboles')) { const ac = arbolesCalle(THREE, sg.arboles, y0); ac.userData.entorno = 1; s.add(ac); }
     return { sl, hemi, s };
   });
   let hora = 16;
@@ -220,7 +212,7 @@ export function ambiente(THREE: any, renderer: any, escenas: any[], caja: any, h
       const dir = new THREE.Vector3(Math.cos(alt * DEG) * Math.sin(p.az * DEG), Math.sin(alt * DEG), -Math.cos(alt * DEG) * Math.cos(p.az * DEG));
       const t = Math.min(1, alt / 50), calido = new THREE.Color().setRGB(1, 0.72 + 0.26 * t, 0.5 + 0.42 * t);
       for (const l of luces) { l.sl.position.copy(centro).addScaledVector(dir, R * 2.5); l.sl.color.copy(calido); l.sl.intensity = p.alt < 0 ? 0.4 : 1.1 + 1.5 * t; l.hemi.intensity = 0.18 + 0.2 * t;
-        l.s.traverse((o: any) => { if (o.material?.uniforms?.uSol) { o.material.uniforms.uSol.value.copy(dir); o.material.uniforms.uAlt.value = t; } }); }
+        l.s.traverse((o: any) => { if (o.material?.uniforms?.uSol) { o.material.uniforms.uSol.value.copy(dir); if (o.material.uniforms.uAlt) o.material.uniforms.uAlt.value = t; } }); }
       cieloEnv.u.uSol.value.copy(dir); cieloEnv.u.uAlt.value = t;
       envRT?.dispose(); envRT = pmrem.fromScene(escCielo, 0.02); env.tex = envRT.texture; a.env = env.tex;
       for (const l of luces) { l.s.environment = SIN.has('env') ? null : env.tex; l.s.fog.color.setRGB(0.55 + 0.2 * t, 0.6 + 0.18 * t, 0.68 + 0.16 * t); }

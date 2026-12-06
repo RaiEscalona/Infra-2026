@@ -88,7 +88,7 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 
 export interface VisorZeb { cerrar(): void; ponerNivel(n: Nivel): void }
 
-export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; ubicacion?: Ubicacion; alertas?: Alerta[]; entorno?: { vecinos: { anillo: [number, number][]; h: number }[]; rot: number }; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; /** INM: elevación inicial de la cámara (rad); más alta cuando lo intervenido está en el techo */ elevacion?: number; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
+export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; ubicacion?: Ubicacion; alertas?: Alerta[]; entorno?: { vecinos: { anillo: [number, number][]; h: number }[]; rot: number }; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; /** INM: elevación inicial de la cámara (rad); más alta cuando lo intervenido está en el techo */ elevacion?: number; /** BIMF 06-12: «Antes» con la malla fotorrealista anclada en este lon/lat (centro de la caja de la huella) */ fotorreal?: { lonlat: [number, number]; margen?: number }; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
   const THREE = await cargarThree();
   if (!document.getElementById('zeb-css')) { const s = document.createElement('style'); s.id = 'zeb-css'; s.textContent = CSS + CSS_OP + TEMA; document.head.appendChild(s); }
   document.getElementById('zeb-visor')?.remove();
@@ -174,6 +174,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   const cam = new THREE.PerspectiveCamera(40, 1, 0.1, radio * 80);
   const orb = { az: -0.75, el: opc.elevacion ?? 0.5, dist: radio * 3.3, objetivo: centro.clone().setY(caja.min.y + (centro.y - caja.min.y) * 0.8) };   // BIM 06-12: encuadre completo con suelo y cielo
   let split = 0.5, pend = false, vivo = true, sombraSucia = true;
+  const cuadros: ((t: number, dt: number) => boolean | void)[] = [];   // BIMF: actualización por cuadro de la malla fotorrealista
   const pedir = () => { if (!pend) { pend = true; requestAnimationFrame(dibujar); } };
   function dibujar() {
     pend = false; if (!vivo) return;
@@ -183,6 +184,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     cam.position.set(orb.objetivo.x + orb.dist * ce * Math.sin(orb.az), orb.objetivo.y + orb.dist * Math.sin(orb.el), orb.objetivo.z + orb.dist * ce * Math.cos(orb.az));
     cam.lookAt(orb.objetivo);
     const xs = Math.round(w * split);
+    let mas = false; for (const cb of cuadros) { try { if (cb(performance.now(), 16)) mas = true; } catch (e) { console.warn('[zeb] fotorreal', e); } }
     renderer.setScissorTest(true); renderer.setViewport(0, 0, w, h);
     // BIM 06-12: la sombra del sol no depende de la cámara: se recalcula solo cuando cambia la escena o la hora (girar no la toca)
     renderer.shadowMap.autoUpdate = false; const ss = sombraSucia; sombraSucia = false;
@@ -190,8 +192,46 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     renderer.shadowMap.needsUpdate = ss; renderer.setScissor(xs, 0, w - xs, h); renderer.render(escenas[1], cam);
     renderer.setScissorTest(false);
     divEl.style.left = `${xs}px`; divEl.setAttribute('aria-valuenow', String(Math.round(split * 100)));
+    if (mas) pedir();
   }
-  new ResizeObserver(pedir).observe(lienzo); (window as any).__zebPedir = () => { sombraSucia = true; pedir(); }; (window as any).__zebDbg = { renderer, escenas, amb };
+  new ResizeObserver(pedir).observe(lienzo); (window as any).__zebPedir = () => { sombraSucia = true; pedir(); }; (window as any).__zebSplit = (s: number) => { split = Math.max(0, Math.min(1, s)); pedir(); };   // DEMO: el recorrido mueve el divisor
+  (window as any).__zebDbg = { renderer, escenas, amb, cam };
+
+  // ---------- BIMF 06-12: «Antes» con la malla fotorrealista del edificio real ----------
+  // Se comparte la instancia de render/fotorreal.ts como en la inmersión (fotorrealEnInmersion: la malla se presta a esta escena y
+  // vuelve a la del mapa al cerrar). Planos de recorte dejan solo el edificio y ~15 m de entorno. Mientras no esté nítida (o si no
+  // hay fuente) se queda el volumen procedural, con un aviso discreto.
+  let frQuitar: (() => void) | null = null; const avisoFr = document.createElement('span');
+  avisoFr.className = 'et'; avisoFr.style.cssText = 'left:10px;top:44px;font-size:11px;opacity:.85'; avisoFr.hidden = true; lienzo.appendChild(avisoFr);
+  const aviso = (t: string | null) => { avisoFr.hidden = !t; avisoFr.textContent = t ?? ''; };
+  if (opc.fotorreal) void (async () => {
+    const F = await import('../../render/fotorreal');
+    if (!F.fuenteFotorreal() || !F.fotorrealPermitido()) { aviso('Volumen aproximado: sin malla fotorrealista'); return; }
+    aviso('Cargando la malla real del edificio…');
+    const [lon, lat] = opc.fotorreal!.lonlat;
+    const r = await F.fotorrealEnInmersion({ THREE, scene: escenas[0], camera: cam, renderer, lon, lat, alCuadro: (cb) => { cuadros.push(cb); }, sucio: pedir }).catch((e) => { console.warn('[zeb] fotorreal', e); return null; });
+    if (!r) { aviso('Volumen aproximado: la malla real no cargó'); return; }
+    if (!vivo) { r.quitar(); return; }
+    const fr = r.fr, U = (fr as any)._U, divPrevio = U?.uR2Div?.value;
+    fr.ponerRecorteActivo(false); fr.ponerDivisor(null);
+    const m = opc.fotorreal!.margen ?? 15, V3 = THREE.Vector3;
+    const planos = [new THREE.Plane(new V3(1, 0, 0), -(caja.min.x - m)), new THREE.Plane(new V3(-1, 0, 0), caja.max.x + m), new THREE.Plane(new V3(0, 0, 1), -(caja.min.z - m)), new THREE.Plane(new V3(0, 0, -1), caja.max.z + m)];
+    const tocados = new Map<any, any>();
+    renderer.localClippingEnabled = true;
+    const recortar = () => { fr.raiz.traverse((o: any) => { const ms = o.isMesh ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const mt of ms) if (mt && mt.clippingPlanes !== planos) { if (!tocados.has(mt)) tocados.set(mt, mt.clippingPlanes); mt.clippingPlanes = planos; mt.needsUpdate = true; } }); return false; };
+    cuadros.push(recortar);
+    fr.raiz.visible = false;
+    frQuitar = () => { cuadros.splice(cuadros.indexOf(recortar), 1); for (const [mt, cp] of tocados) { mt.clippingPlanes = cp; mt.needsUpdate = true; } fr.raiz.visible = true; fr.ponerRecorteActivo(true); if (U?.uR2Div && divPrevio != null) U.uR2Div.value = divPrevio; r.quitar(); };
+    // nítida = dejó de cargar y ninguna tesela visible queda en LOD grueso; hasta 20 s, luego respaldo
+    let nitida = false;
+    for (let i = 0; i < 5 && vivo && !nitida; i++) { await fr.esperarDetalle(4000); const q = fr.calidad(); nitida = q.visibles >= 8 && q.gruesas <= 2; }
+    if (!vivo) return;
+    if (!nitida) { aviso('Volumen aproximado: la malla real no quedó nítida'); fr.raiz.visible = false; return; }
+    fr.raiz.visible = true; aviso(null);
+    escenas[0].traverse((o: any) => { if (o.userData?.malla !== undefined || o.userData?.entorno) o.visible = false; });
+    for (const a of aristas) if (a.parent === escenas[0]) a.visible = false;
+    (window as any).__zebFotorreal = true; sombraSucia = true; pedir();
+  })();
 
   // ---------- estado y colores ----------
   let nivel: Nivel = opc.nivel ?? 'revision', modo: Modo = 'materiales';   // BIM 06-12: se entra en la vista realista; carbono y cambios quedan a un clic
@@ -594,6 +634,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   /** reemplazo = true cuando el visor se cierra para reabrirse con otro modelo (no avisa al mapa). */
   function cerrar(reemplazo = false) {
     if (!vivo) return; vivo = false;
+    try { frQuitar?.(); } catch (e) { console.warn('[zeb] fotorreal al cerrar', e); }
     document.removeEventListener('keydown', teclaGlobal);
     for (const s of escenas) s.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
     amb.liberar(); renderer.dispose(); raiz.remove(); if (!reemplazo) opc.alCerrar?.();

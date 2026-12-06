@@ -889,18 +889,7 @@ let menuEd: HTMLDivElement | null = null;
 const cerrarMenuEd = () => { menuEd?.remove(); menuEd = null; };
 map.on('contextmenu', async (e: MapMouseEvent) => {
   e.preventDefault(); cerrarMenuEd();
-  const ed = await elegirEdificio([e.lngLat.lng, e.lngLat.lat], e.point);
-  if (!ed) {   // terreno sin edificio: primer paso para evaluar una obra nueva
-    const pt: [number, number] = [e.lngLat.lng, e.lngLat.lat];
-    menuEd = document.createElement('div'); menuEd.setAttribute('role', 'menu');
-    menuEd.style.cssText = `position:absolute;left:${e.point.x}px;top:${e.point.y}px;z-index:30;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:4px;display:flex;flex-direction:column;box-shadow:0 6px 18px #0008`;
-    menuEd.innerHTML = '<button type="button" class="btn" role="menuitem">Ubicar proyecto nuevo aquí</button>';
-    map.getContainer().appendChild(menuEd);
-    const b = menuEd.querySelector<HTMLButtonElement>('button')!; b.focus();
-    b.onclick = () => { cerrarMenuEd(); import('./sim/zeb/ubicar').then((m) => m.abrirUbicar(map, dataUrl, pt)).catch((er) => hint(`No se pudo abrir: ${er?.message ?? er}`, 4000)); };
-    menuEd.addEventListener('keydown', (k) => { if (k.key === 'Escape') cerrarMenuEd(); });
-    return;
-  }
+  const ed = await elegirEdificio([e.lngLat.lng, e.lngLat.lat], e.point); if (!ed) return;
   // BIM 06-12: en NETEO el shell ya abre «¿Qué hacer aquí?» con «Abrir en BIM 3D» adentro: un solo menú, sin solapes
   if (document.body.classList.contains('modo-neteo')) return;
   menuEd = document.createElement('div'); menuEd.setAttribute('role', 'menu');
@@ -916,6 +905,7 @@ Object.assign((window as any).__visor, { elegirEdificio, edificioSel: () => edif
 /** Avisa al shell NETEO de cada selección (punto, polígono, radio, edificio, comuna). */
 function avisarSeleccion(sel: any) { try { (window as any).__visor?.alSeleccionar?.(sel); } catch (e) { console.error('[shell] selección', e); } }
 initShell();
+import("./demo/demo").then((d) => d.initDemo()).catch((e) => console.warn("[demo]", e));   // DEMO: tecla D, «▶ Demo» y ?demo=1
 
 // ---------------------------------------------------------------- precarga de NUESTROS datos (producción, 06-12)
 // Mientras el velo «Cargando Santiago 3D…» espera la malla, el navegador baja los ~29 archivos propios que pide la primera
