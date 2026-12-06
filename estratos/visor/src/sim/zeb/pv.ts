@@ -42,3 +42,37 @@ export function barrasAhorro(p: PvLocal, kwp: number, fmt: (x: number) => string
   return `<div style="display:flex;gap:3px;align-items:flex-end;height:46px;margin:4px 0" role="img" aria-label="Ahorro por mes">${v.map((x, i) =>
     `<div title="${MES[i]}: ${fmt(x)}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><div style="width:100%;height:${Math.max(2, (x / mx) * 34)}px;background:#3fb950;border-radius:2px"></div><small style="font-size:9px">${MES[i]}</small></div>`).join('')}</div>`;
 }
+
+import { sol } from './realismo';
+/** Fracción de sol que llega a la cubierta cada mes, descontando la sombra de los edificios vecinos (prismas huella × altura).
+ *  Puntos de muestra cada ~3 m sobre cada cubierta; sol a cada hora del día 21 de cada mes; peso por la altura del sol (≈ irradiancia directa).
+ *  Marco: x este, z sur, en metros; rot = giro del proyecto (el azimut del sol se gira igual). Alturas medidas desde el suelo. */
+export function factoresSombra(techos: { poligono: [number, number][]; cota: number }[], suelo: number, vecinos: { anillo: [number, number][]; h: number }[], lat: number, lon: number, rot = 0): number[] | null {
+  if (!vecinos.length || !techos.length) return null;
+  const dentro = (P: [number, number][], x: number, z: number) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < ((P[j][0] - P[i][0]) * (z - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) r = !r; return r; };
+  const caja = vecinos.map((v) => { const xs = v.anillo.map((q) => q[0]), zs = v.anillo.map((q) => q[1]); return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)]; });
+  const pts: [number, number, number][] = [];
+  for (const t of techos) { const xs = t.poligono.map((q) => q[0]), zs = t.poligono.map((q) => q[1]);
+    for (let x = Math.min(...xs) + 1; x < Math.max(...xs); x += 3) for (let z = Math.min(...zs) + 1; z < Math.max(...zs); z += 3) if (dentro(t.poligono, x, z)) pts.push([x, z, t.cota - suelo + 0.4]); }
+  const muestra = pts.length > 80 ? pts.filter((_, i) => i % Math.ceil(pts.length / 80) === 0) : pts; if (!muestra.length) return null;
+  const y = new Date().getUTCFullYear(), f: number[] = [];
+  for (let m = 0; m < 12; m++) {
+    let tot = 0, som = 0;
+    for (let h = 6; h <= 20; h += 1) {
+      const s = sol(new Date(Date.UTC(y, m, 21, h + (m >= 3 && m <= 8 ? 4 : 3))), lat, lon); if (s.alt < 3) continue;
+      const az = ((s.az - rot) * Math.PI) / 180, dx = Math.sin(az), dz = -Math.cos(az), tg = Math.tan((s.alt * Math.PI) / 180), w = Math.sin((s.alt * Math.PI) / 180);
+      for (const [px, pz, py] of muestra) {
+        tot += w; let tapado = false;
+        for (let d = 2; d <= 160 && !tapado; d += 2) { const x = px + dx * d, z = pz + dz * d, hr = py + tg * d;
+          for (let k = 0; k < vecinos.length; k++) { const c = caja[k]; if (vecinos[k].h > hr && x >= c[0] && x <= c[1] && z >= c[2] && z <= c[3] && dentro(vecinos[k].anillo, x, z)) { tapado = true; break; } } }
+        if (tapado) som += w;
+      }
+    }
+    f.push(tot ? 1 - som / tot : 1);
+  }
+  return f;
+}
+export function aplicarSombra(p: PvLocal, f: number[]): PvLocal {
+  const mensual = p.mensual.map((x, i) => x * f[i]), anual = mensual.reduce((s, x) => s + x, 0), perd = 1 - anual / p.anual;
+  return { ...p, mensual, anual, detalle: `${p.detalle}; sombra de edificios vecinos −${Math.round(perd * 100)} % al año (invierno −${Math.round((1 - Math.min(f[5], f[6])) * 100)} %)` };
+}

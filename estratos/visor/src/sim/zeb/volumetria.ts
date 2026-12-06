@@ -60,7 +60,7 @@ function anillo(ed: EdificioSel): [number, number][] {
   return s > 0 ? pts.reverse() : pts;                      // en (x, z) con z hacia el sur, «antihorario desde arriba» es área negativa
 }
 
-export async function volumetria(ed: EdificioSel): Promise<{ malla: MallaIfc; res: Resultado; lados: Lado[] }> {
+export async function volumetria(ed: EdificioSel): Promise<{ malla: MallaIfc; res: Resultado; lados: Lado[]; aMarco: (ll: number[]) => [number, number] }> {
   const THREE = await cargarThree();
   const h = ed.altura_m ?? 9, pts = anillo(ed);
   const lotes: LoteMalla[] = [], elementos: ElementoMalla[] = [], fachadas: CaraMuro[] = [], lados: Lado[] = [], els: Elemento[] = [];
@@ -141,5 +141,7 @@ export async function volumetria(ed: EdificioSel): Promise<{ malla: MallaIfc; re
     calidad: { elementos: els.length, sin_partida: els.length, partidas_inferidas: 0, fuente_volumen: { 'huella × altura del mapa': els.length }, avisos: {} },
     cantidades: {}, escenarios: {} as any, elementos: els,
   };
-  return { malla, res, lados };
+  const [lon0, lat0] = ed.centro, kx = 111320 * Math.cos((lat0 * Math.PI) / 180), r0 = ed.geom.coordinates[0].slice(0, -1) as [number, number][];
+  const px = r0.map(([lo]) => (lo - lon0) * kx), pz = r0.map(([, la]) => -(la - lat0) * 110540), cx0 = (Math.min(...px) + Math.max(...px)) / 2, cz0 = (Math.min(...pz) + Math.max(...pz)) / 2;
+  return { malla, res, lados, aMarco: (ll) => [(ll[0] - lon0) * kx - cx0, -(ll[1] - lat0) * 110540 - cz0] };
 }

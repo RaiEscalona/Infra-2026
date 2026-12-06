@@ -9,7 +9,8 @@ import { type Kpi, verdeM2, CSS_OP, FRACCION_DEFECTO, MEDIDA_CORTO, MEDIDA_TXT, 
 import { TEMA } from './tema';
 import { CLASES, ambiente, orientarSol, materiales, uvCaja, type ClaseMat } from './realismo';
 import { aplicables, type Alerta, type Ubicacion } from './normativa';
-import { barrasAhorro, rendimientoLocal } from './pv';
+import { aplicarSombra, barrasAhorro, factoresSombra, rendimientoLocal } from './pv';
+import { obj, zip } from './zip';
 import { CONTEXTO_DEFECTO, ETAPA_TXT, exportar, planificar, redAnual, type Candidato, type ContextoObra, type Etapa, type Plan, type Restricciones } from './plan';
 
 type Modo = 'carbono' | 'cambios' | 'materiales';
@@ -88,7 +89,7 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 
 export interface VisorZeb { cerrar(): void; ponerNivel(n: Nivel): void }
 
-export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; ubicacion?: Ubicacion; alertas?: Alerta[]; entorno?: { vecinos: { anillo: [number, number][]; h: number }[]; rot: number }; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; /** INM: elevación inicial de la cámara (rad); más alta cuando lo intervenido está en el techo */ elevacion?: number; /** BIMF 06-12: «Antes» con la malla fotorrealista anclada en este lon/lat (centro de la caja de la huella) */ fotorreal?: { lonlat: [number, number]; margen?: number }; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
+export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; ubicacion?: Ubicacion; alertas?: Alerta[]; entorno?: { vecinos: { anillo: [number, number][]; h: number }[]; rot: number }; ifc?: { nombre: string; buf: ArrayBuffer }; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; /** INM: elevación inicial de la cámara (rad); más alta cuando lo intervenido está en el techo */ elevacion?: number; /** BIMF 06-12: «Antes» con la malla fotorrealista anclada en este lon/lat (centro de la caja de la huella) */ fotorreal?: { lonlat: [number, number]; margen?: number }; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
   const THREE = await cargarThree();
   if (!document.getElementById('zeb-css')) { const s = document.createElement('style'); s.id = 'zeb-css'; s.textContent = CSS + CSS_OP + TEMA; document.head.appendChild(s); }
   document.getElementById('zeb-visor')?.remove();
@@ -240,6 +241,9 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   // paneles según el lugar (comuna, punto del mapa o IfcSite) y la orientación de cada agua del techo
   ctxObra.pv_local = await rendimientoLocal(opc.ubicacion?.lat ?? opc.oportunidad?.datos.ed?.centro[1], opc.ubicacion?.lon ?? opc.oportunidad?.datos.ed?.centro[0], (malla.anclajes as any)?.techos ?? [], opc.entorno?.rot ?? 0,
     (opc.oportunidad?.datos.ed?.altura_m ? opc.oportunidad.datos.ed.altura_m / 2.6 : (malla.caja.max[1] - Math.max(0, malla.caja.min[1])) / 2.8) >= 3.5).catch(() => undefined);
+  { const la = opc.ubicacion?.lat ?? opc.oportunidad?.datos.ed?.centro[1], lo = opc.ubicacion?.lon ?? opc.oportunidad?.datos.ed?.centro[0];
+    const fs = ctxObra.pv_local && la != null && lo != null && opc.entorno?.vecinos.length ? factoresSombra(((malla.anclajes as any)?.techos ?? []) as any, malla.caja.min[1], opc.entorno.vecinos, la, lo, opc.entorno.rot) : null;
+    if (fs && ctxObra.pv_local) ctxObra.pv_local = aplicarSombra(ctxObra.pv_local, fs); }
   if (opc.oportunidad && ctxObra.pv_local) opc.oportunidad.datos.pvLocal = ctxObra.pv_local;
   const restr: Restricciones = { nivelMax: nivel, etapa: ctxObra.etapa, diasMax: 5, costoPlazo: true, robusto: false, excluidas: [], forzadas: [], cubierta: opc.oportunidad ? 'nada' : 'paneles' };
   let plan: Plan = planificar(res, cat, restr, ctxObra);
@@ -428,11 +432,13 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
         ${d.ed ? `<p><small>Fuente: ${esc(String(d.ed.fuente).replace(/_buildings$/, '').replace(/_/g, ' ').replace(/^./, (c: string) => c.toUpperCase()))} · altura ${d.ed.altura_m != null ? Math.round(d.ed.altura_m) + ' m' : 'sin dato'} (${esc(String(d.ed.alturaFuente).replace(/_/g, ' '))}, confianza ${esc(String(d.ed.confianza).replace(/_/g, ' '))})</small></p>` : ''}
         ${opc.etiqueta ? `<p><small>${esc(opc.etiqueta)}</small></p>` : ''}
         <p><small>${res.nombre === 'Modelo aproximado del mapa' ? 'Ventanas y equipos de techo <b>supuestos por regla</b> (25 % de vidrio por fachada, un piso cada 2,6 m en vivienda o 3,5 m en oficinas; equipos en ~20 % de la cubierta): paneles y plantas los evitan. ' : ''}Base de comparación: seguir usando y manteniendo el edificio desde hoy. A la izquierda el edificio actual; a la derecha la propuesta, con ${lado ? 'el lado' : 'la cubierta'} intervenido en naranjo.</small></p>
+        <p><button class="zb" id="zeb-zip">Descargar proyecto (.zip)</button></p>
         ${op!.alCargarIfc ? `<p><label class="zb">${op!.alQuitarIfc ? 'Reemplazar el IFC' : 'Cargar un IFC para este edificio'} <input id="op-ifc" type="file" accept=".ifc" style="display:none"></label>
           ${op!.alQuitarIfc ? '<button class="zb" id="op-quitar">Quitar IFC (volver al modelo aproximado)</button>' : ''}</p>
           <p><small>Se guarda solo en este navegador, asociado a este edificio. Para que lo vea el equipo hay que subirlo al repositorio y declararlo en data/zeb/vinculos.json.</small></p>` : ''}
       </details>`;
     const re = () => { ponerOportunidad(); pintar(); };
+    const zb = ficha.querySelector<HTMLButtonElement>('#zeb-zip'); if (zb) zb.onclick = () => descargarProyecto();
     const fr = ficha.querySelector<HTMLInputElement>('#op-fr');
     if (fr) { fr.oninput = () => { v.fraccion = +fr.value / 100; ficha.querySelector('#op-fr-txt')!.textContent = `${fr.value} %`; ponerOportunidad(); sombraSucia = true; pedir(); };
       fr.onchange = () => { const y = ficha.scrollTop; renderFicha(); ficha.scrollTop = y; ficha.querySelector<HTMLInputElement>('#op-fr')?.focus(); }; }
@@ -449,6 +455,19 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     if (!previas.has(k)) previas.set(k, planificar(res, cat, { ...restr, forzadas: [...restr.forzadas, clave], excluidas: restr.excluidas.filter((x) => x !== clave) }, ctxObra));
     return previas.get(k)!;
   };
+  /** Descarga del proyecto: IFC original, modelo propuesto (OBJ con paneles, plantas y cambios), plan y cambios (JSON, CSV) y un README. */
+  async function descargarProyecto() {
+    const fecha = new Date().toISOString().slice(0, 10), base = (res.nombre || 'proyecto').replace(/[^\w-]+/g, '_').slice(0, 40);
+    const datos: any = op ? { edificio: op.datos.ed, variante: op.variante, impacto: activas(op.variante).map((m) => ({ medida: m, kpis: kpis(op.datos, cat, { ...op.variante, medida: m }, redAnual(cat)) })) } : exportar(plan, res, cat);
+    datos.ubicacion = opc.ubicacion ? { comuna: opc.ubicacion.comuna, region: opc.ubicacion.region, fuente: opc.ubicacion.fuente } : null; datos.alertas = opc.alertas ?? []; datos.pv_local = ctxObra.pv_local ?? null;
+    const csv = op ? '' : ['partida;medida;nombre;delta_costo_clp;delta_co2_kg;dias;aprueba', ...plan.cambios.map((c) => [c.partida, c.op.id, `"${c.op.nombre}"`, Math.round(c.dc), Math.round(c.de), c.dias, `"${c.op.viabilidad.aprueba}"`].join(';'))].join('\n');
+    const archivos: { nombre: string; datos: Uint8Array | string }[] = [
+      { nombre: 'LEEME.txt', datos: `Zero Extra Budget · ${res.nombre} · ${fecha}\n\n- modelo_original.ifc: el BIM que se evaluó${opc.ifc ? '' : ' (no disponible: modelo aproximado del mapa)'}.\n- modelo_propuesto.obj: la escena «después» (cambios, paneles, plantas, enredaderas) para abrir en Blender, Rhino o SketchUp.\n- plan.json: cambios, impacto, ubicación, normativa y supuestos.\n${csv ? '- cambios.csv: lista de cambios con costo y carbono.\n' : ''}\nLas cifras son estimaciones con las fuentes y supuestos indicados en plan.json; no reemplazan el cálculo estructural ni la revisión de la DOM.\n` },
+      { nombre: 'plan.json', datos: JSON.stringify(datos, null, 1) }, { nombre: 'modelo_propuesto.obj', datos: obj(THREE, escenas[1]) }];
+    if (csv) archivos.push({ nombre: 'cambios.csv', datos: '\ufeff' + csv });
+    if (opc.ifc) archivos.push({ nombre: 'modelo_original.ifc', datos: new Uint8Array(opc.ifc.buf) });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(zip(archivos)); a.download = `${base}_${fecha}.zip`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
   function renderFicha() {
     if (op) return fichaOportunidad();
     const e = plan.esc;
@@ -536,7 +555,8 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
       <details class="pie"><summary><small>Supuestos, descartes y fuentes</small></summary><small>
         ${plan.porQueNo.filter((d) => d.paso !== 'usuario' && (!d.op || !visibles.some((c) => c.op.id === d.op!.id))).map((d) => `✗ ${esc(d.nombre)}: ${esc(d.motivo)}`).join('<br>')}<br><br>
         ${cat.advertencias.map(esc).join('<br>')}<br>${esc(plan.ctx.fuente)}<br>Plan ${plan.id} · catálogo ${esc(cat.version)}</small><br>
-        <button class="btn mini" id="zeb-exportar">Descargar plan (JSON)</button></details>`;
+        <button class="btn mini" id="zeb-exportar">Descargar plan (JSON)</button></details>
+      <p><button class="btn" id="zeb-zip" style="width:100%">Descargar proyecto (.zip)</button></p>`;
     const mantener = (f: () => void) => { const y = ficha.scrollTop; f(); ficha.scrollTop = y; };
     ficha.querySelectorAll<HTMLInputElement>('input[data-clave]').forEach((cb) => (cb.onchange = () => mantener(() => {
       const k = cb.dataset.clave!; restr.excluidas = cb.checked ? restr.excluidas.filter((x) => x !== k) : [...restr.excluidas, k];
@@ -548,6 +568,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     ficha.querySelectorAll<HTMLButtonElement>('[data-cub]').forEach((b) => (b.onclick = () => mantener(() => { restr.cubierta = b.dataset.cub as Restricciones['cubierta']; recalcular(); })));
     ficha.querySelectorAll<HTMLDetailsElement>('details[data-grupo]').forEach((d) => (d.ontoggle = () => { d.open ? abiertas.add('g:' + d.dataset.grupo) : abiertas.delete('g:' + d.dataset.grupo); }));
     ficha.querySelectorAll<HTMLDetailsElement>('details[data-clave]').forEach((d) => (d.ontoggle = () => { d.open ? abiertas.add(d.dataset.clave!) : abiertas.delete(d.dataset.clave!); }));
+    const zb2 = ficha.querySelector<HTMLButtonElement>('#zeb-zip'); if (zb2) zb2.onclick = () => descargarProyecto();
     ficha.querySelector<HTMLButtonElement>('#zeb-exportar')!.onclick = () => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(exportar(plan, res, cat), null, 1)], { type: 'application/json' }));
       a.download = `${plan.id}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -638,7 +659,9 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     try { frQuitar?.(); } catch (e) { console.warn('[zeb] fotorreal al cerrar', e); }
     document.removeEventListener('keydown', teclaGlobal);
     for (const s of escenas) s.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
-    amb.liberar(); renderer.dispose(); raiz.remove(); if (!reemplazo) opc.alCerrar?.();
+    amb.liberar(); renderer.dispose(); raiz.remove();
+    // al cerrar se vuelve al mapa: sin el panel de oportunidades ni el de ubicar proyecto
+    if (!reemplazo) { document.getElementById('zeb-op')?.remove(); window.dispatchEvent(new Event('zeb-visor-cerrado')); opc.alCerrar?.(); }
   }
 
   ponerDiseno(); ponerCubierta(); ponerOportunidad(); pintar();

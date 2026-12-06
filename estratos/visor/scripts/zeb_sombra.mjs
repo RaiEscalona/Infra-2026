@@ -1,0 +1,21 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/usr/bin/chromium-browser', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: 1500, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage(); const err = []; p.on('pageerror', (e) => err.push(String(e)));
+await p.goto('http://127.0.0.1:5219/?explorar=1', { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__visor?.map && window.__visor?.elegirEdificio, null, { timeout: 120000 });
+await p.evaluate(() => window.__visor.map.jumpTo({ center: [-70.645270, -33.450335], zoom: 17, pitch: 0 })); await p.waitForTimeout(14000);
+await p.evaluate(() => window.__visor.elegirEdificio([-70.645270, -33.450335], null)); await p.waitForTimeout(1500);
+await p.evaluate(() => window.__visor.probarOportunidades()); await p.waitForSelector('#zeb-op', { timeout: 60000 });
+await p.evaluate(() => window.__visor.abrirBim({ medida: 'paneles' })); await p.waitForSelector('#zeb-visor canvas', { timeout: 120000 }); await p.waitForTimeout(3500);
+const x = (await p.textContent('#zeb-ficha')).replace(/\s+/g, ' ');
+console.log('etiqueta:', (await p.textContent('#zeb-visor header')).replace(/\s+/g, ' ').slice(0, 120));
+console.log('ahorro:', x.match(/Ahorro anual aprox\.:[^)]*\)/)?.[0], '|', x.match(/sombra de edificios vecinos[^)]*\)/)?.[0] ?? 'sin dato de sombra');
+await p.locator('#zeb-ficha details.op:last-of-type summary').click().catch(() => {});
+await p.evaluate(() => { HTMLAnchorElement.prototype.click = function () { window.__zipHref = this.href; window.__zipNombre = this.download; }; });
+await p.click('#zeb-zip'); await p.waitForFunction(() => window.__zipHref, null, { timeout: 30000 });
+console.log('zip:', JSON.stringify(await p.evaluate(async () => { const u8 = new Uint8Array(await (await fetch(window.__zipHref)).arrayBuffer()), nombres = [];
+  for (let i = 0; i + 30 < u8.length; i++) if (u8[i] === 0x50 && u8[i + 1] === 0x4b && u8[i + 2] === 1 && u8[i + 3] === 2) { const n = u8[i + 28] | (u8[i + 29] << 8), s = u8[i + 20] | (u8[i + 21] << 8) | (u8[i + 22] << 16) | (u8[i + 23] << 24); nombres.push(new TextDecoder().decode(u8.slice(i + 46, i + 46 + n)) + ' (' + s + ' B)'); }
+  return { archivo: window.__zipNombre, bytes: u8.length, contenido: nombres }; })));
+await p.screenshot({ path: 'capturas/sim-zeb-sombra-vecinos.png' });
+await p.click('#zeb-cerrar'); await p.waitForTimeout(600); console.log('al cerrar: panel oportunidades', await p.locator('#zeb-op').count(), '· visor', await p.locator('#zeb-visor').count());
+console.log('errores:', err); await b.close();

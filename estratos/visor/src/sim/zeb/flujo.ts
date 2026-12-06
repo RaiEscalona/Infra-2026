@@ -29,7 +29,7 @@ export async function abrirEdificio(data: Data, e: EdificioIdx, aviso: Aviso = (
   res.origen_calculo = 'python';
   const ubicacion = await ubicacionDe({ texto: e.ubicacion ?? null, buf });
   aviso('');
-  return abrirVisor(malla, res, cat, { ctx, ubicacion, alertas: alertasNormativas(res, ubicacion, malla) });
+  return abrirVisor(malla, res, cat, { ctx, ubicacion, alertas: alertasNormativas(res, ubicacion, malla), ifc: { nombre: e.id + '.ifc', buf } });
 }
 
 /** IFC subido en vivo: geometría, cubicación y escenarios en el navegador (versión simple). */
@@ -64,7 +64,7 @@ export async function abrirArchivo(data: Data, f: File, aviso: Aviso = () => {},
     cantidades: cantidades(elementos, cat), escenarios: escenarios(elementos, cat), elementos,
   };
   aviso('');
-  return abrirVisor(malla, res, cat, { ubicacion, alertas: alertasNormativas(res, ubicacion, malla) });
+  return abrirVisor(malla, res, cat, { ubicacion, alertas: alertasNormativas(res, ubicacion, malla), ifc: { nombre: f.name, buf } });
 }
 
 /** Lista de edificios y selector de archivo, en cualquier contenedor (panel del visor o página de demo). */
@@ -159,9 +159,17 @@ async function abrirEnBimInterno(data: Data, ed: EdificioSel, variante: Variante
     return abrirVisor(malla, res, cat, { etiqueta, alCerrar, ...(variante ? { oportunidad: { variante: v, datos, alCargarIfc } } : {}) });
   }
   aviso('Armando el modelo aproximado del mapa…');
-  const { malla, res } = volP ?? (await volumetria(ed)); aviso('');
+  const { malla, res, aMarco } = volP ?? (await volumetria(ed)); aviso('');
+  // vecinos del mapa (≤ 120 m) en el marco del modelo aproximado: se ven translúcidos y sombrean la cubierta (paneles)
+  const vecinos: { anillo: [number, number][]; h: number }[] = [], L = map?.getLayer('edificios') as any, vistos = new Set<string>();
+  for (const f of map && L ? map.querySourceFeatures(L.source, { sourceLayer: L.sourceLayer }) : []) {
+    const h = Number((f.properties as any)?.height); if (!(h > 0) || f.geometry.type !== 'Polygon') continue;
+    const ring = (f.geometry as any).coordinates[0] as number[][], k = ring[0].join(','); if (vistos.has(k)) continue; vistos.add(k);
+    const loc = ring.slice(0, -1).map(aMarco), cx = loc.reduce((s, q) => s + q[0], 0) / loc.length, cz = loc.reduce((s, q) => s + q[1], 0) / loc.length, d = Math.hypot(cx, cz);
+    if (d > 120 || d < Math.sqrt(ed.area_m2) * 0.5) continue; vecinos.push({ anillo: loc, h });
+  }
   const etiqueta = `Modelo aproximado del mapa · altura ${ed.altura_m == null ? 'supuesta (9 m)' : ed.alturaEstimada ? 'estimada' : 'medida'} · cubierta plana estimada`;
-  return abrirVisor(malla, res, cat, { etiqueta, alCerrar, oportunidad: { variante: v, datos, alCargarIfc } });
+  return abrirVisor(malla, res, cat, { etiqueta, alCerrar, entorno: { vecinos, rot: 0 }, oportunidad: { variante: v, datos, alCargarIfc } });
 }
 
 /** Panel «Probar oportunidades»: las cuatro oportunidades del edificio, con su estado y el paso a «Ver en BIM 3D». */

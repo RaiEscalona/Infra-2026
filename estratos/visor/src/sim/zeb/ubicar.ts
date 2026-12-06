@@ -67,6 +67,7 @@ export async function abrirUbicar(map: MLMap, data: Data, punto: [number, number
   $<HTMLInputElement>('#ub-r').oninput = () => { rot = +$<HTMLInputElement>('#ub-r').value; $('#ub-rt').textContent = `${rot}°`; previa(); };
   const cerrar = () => { el.remove(); (map.getSource(SRC) as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: [] } as any); };
   $('#ub-x').onclick = cerrar;
+  window.addEventListener('zeb-visor-cerrado', cerrar, { once: true });   // al cerrar el visor se vuelve al mapa, sin el panel
   $('#ub-ver').onclick = async () => {
     if (!sel) return; est('Leyendo el entorno…');
     // vecinos: edificios con altura de la capa del mapa a ≤ 120 m del punto (sin el lugar del proyecto)
@@ -81,7 +82,7 @@ export async function abrirUbicar(map: MLMap, data: Data, punto: [number, number
     }
     const ubicacion = await ubicacionDe({ punto: { lat: punto[1], lon: punto[0] } });
     est('');
-    abrirVisor(sel.malla, sel.res, await catalogo(data), { ctx: sel.ctx, ubicacion, alertas: alertasNormativas(sel.res, ubicacion, sel.malla), entorno: { vecinos, rot },
+    abrirVisor(sel.malla, sel.res, await catalogo(data), { ctx: sel.ctx, ubicacion, alertas: alertasNormativas(sel.res, ubicacion, sel.malla), entorno: { vecinos, rot }, ifc: { nombre: sel.nombre.replace(/[^\w.-]+/g, '_') + '.ifc', buf: sel.buf },
       etiqueta: `Ubicado en ${ubicacion.comuna ?? 'el mapa'} · giro ${rot}° · ${vecinos.length} edificios vecinos` });
   };
   return { cerrar };
