@@ -103,3 +103,11 @@ cd Infra-2026/estratos
 gh release download datos -R RaiEscalona/Infra-2026 -p data__sim__sector2050__web__celdas.tar -O /tmp/celdas.tar && tar -C data/sim/sector2050/web -xf /tmp/celdas.tar
 ```
 Sin ellas, la escena en vivo usa el camino anterior (PMTiles).
+
+### Santiago 3D precalculado (3D Tiles locales, ~586 MB)
+```bash
+cd Infra-2026/estratos
+gh release download datos -R RaiEscalona/Infra-2026 -p data__render__tiles3d.tar -O /tmp/tiles3d.tar && mkdir -p data/render && tar -C data/render -xf /tmp/tiles3d.tar
+```
+O regenerarlo desde las celdas de sector2050: `node scripts/render/tiles3d/generar.mjs` (~10 s).
+Fotorrealista (Google 3D Tiles vía Cesium ion): poner `VITE_CESIUM_ION_TOKEN=...` en `visor/.env.local` (no se versiona).
