@@ -570,16 +570,6 @@ async function setZone(f: Zone, titulo: string, sub?: string, cut?: string, opts
   if (neteoSel) avisarSeleccion({ tipo: 'zona', punto: turf.centroid(f as any).geometry.coordinates as [number, number], zona: f as any, cut, titulo, sub, edificio: !!(f as any).properties?._edificio });
   if (opts.encuadrar) encuadrarSiHaceFalta(turf.bbox(f as any));
   openInfo(titulo.toUpperCase(), `<div class="note">${esc(sub ?? '')}</div><div class="note">Calculando indicadores…</div>`);
-  // Carga perezosa: capas vectoriales no activas se agregan invisibles para poder agregarlas a la zona.
-  // Solo capas livianas (< 3 MB; PMTiles siempre): cargar 290 MB de GeoJSON a la vez hacía caer la pestaña.
-  const cand = [...states.values()].filter((s) => !s.added && !s.soloDatos && s.geom !== 'raster');
-  const livianas = await Promise.all(cand.map(async (s) => (s.def.formato !== 'geojson' || (await pesoArchivo(s.def.url)) < 3e6 ? s : null)));
-  const pend = livianas.filter(Boolean).slice(0, 20) as LayerState[];
-  // R4 (T6): las GeoJSON se cargan solo como datos (sin fuente ni capa invisible); las PMTiles necesitan la capa para cargar teselas
-  await Promise.allSettled(pend.map((s) => (s.def.formato === 'geojson' ? cargarSoloDatos(s) : addLayer(map, s, { analysisOnly: true }))));
-  await new Promise<void>((res) => { if (map.loaded()) setTimeout(res, 50); else map.once('idle', () => res()); setTimeout(res, 6000); });
-  if (zone?.feature !== f) return;
-  renderZone();
   comunasGeo ??= await (await fetch('/fallback/comunas.geojson')).json();
   const coms = comunasGeo.features.filter((c: any) => turf.booleanIntersects(c, f)).map((c: any) => ({ cut: c.properties.cut, feature: c }));
   // en NETEO la torre aparece en la selección (un solo pilar); el explorador pone un pilar por pedazo corte ∩ comuna
@@ -594,6 +584,21 @@ async function setZone(f: Zone, titulo: string, sub?: string, cut?: string, opts
     if (zone?.feature !== f) return;
   }
   sondear({ tipo: 'zona', punto: turf.centroid(f as any).geometry.coordinates as [number, number], zona: f as any, cut: cut ?? (coms.length === 1 ? coms[0].cut : undefined) }, cut || neteoSel ? undefined : pedazos);
+  // Producción (06-12): el diagnóstico ya NO espera a cargar ~200 capas de datos (en producción eran ~11 MB y >90 s en
+  // «Leyendo las cifras…»). Las estadísticas de capas de la zona se calculan después, en segundo plano y con menos capas.
+  // En NETEO el panel no usa estas estadísticas: no se descargan (no compiten con la escena del motor).
+  if (!neteoSel) void (async () => {
+  // Carga perezosa: capas vectoriales no activas se agregan invisibles para poder agregarlas a la zona.
+  // Solo capas livianas (< 3 MB; PMTiles siempre): cargar 290 MB de GeoJSON a la vez hacía caer la pestaña.
+  const cand = [...states.values()].filter((s) => !s.added && !s.soloDatos && s.geom !== 'raster');
+  const livianas = await Promise.all(cand.map(async (s) => (s.def.formato !== 'geojson' || (await pesoArchivo(s.def.url)) < 3e6 ? s : null)));
+  const pend = livianas.filter(Boolean).slice(0, 8) as LayerState[];
+  // R4 (T6): las GeoJSON se cargan solo como datos (sin fuente ni capa invisible); las PMTiles necesitan la capa para cargar teselas
+  await Promise.allSettled(pend.map((s) => (s.def.formato === 'geojson' ? cargarSoloDatos(s) : addLayer(map, s, { analysisOnly: true }))));
+  await new Promise<void>((res) => { if (map.loaded()) setTimeout(res, 50); else map.once('idle', () => res()); setTimeout(res, 6000); });
+    if (zone?.feature !== f) return;
+    renderZone();
+  })();
 }
 
 function openInfo(title: string, html: string) {
@@ -894,3 +899,16 @@ Object.assign((window as any).__visor, { elegirEdificio, edificioSel: () => edif
 /** Avisa al shell NETEO de cada selección (punto, polígono, radio, edificio, comuna). */
 function avisarSeleccion(sel: any) { try { (window as any).__visor?.alSeleccionar?.(sel); } catch (e) { console.error('[shell] selección', e); } }
 initShell();
+
+// ---------------------------------------------------------------- precarga de NUESTROS datos (producción, 06-12)
+// Mientras el velo «Cargando Santiago 3D…» espera la malla, el navegador baja los ~29 archivos propios que pide la primera
+// selección (medido en neteo.japs.ing: sin esto, «Leyendo las cifras…» tardaba 33–90 s). Quedan en la caché HTTP del
+// navegador (Cache-Control 1 día). Solo datos propios desde CloudFront; nada de Google (sus términos lo prohíben).
+void (async () => {
+  try {
+    const lista = (await (await fetch('/precarga-datos.txt')).text()).split('\n').map((s) => s.trim()).filter((s) => s.startsWith('/data/'));
+    let i = 0;
+    const trabajador = async () => { while (i < lista.length) { const u = lista[i++]; try { await (await fetch(u, { priority: 'low' } as RequestInit)).arrayBuffer(); } catch { /* sigue */ } } };
+    await Promise.all([trabajador(), trabajador(), trabajador()]);
+  } catch { /* sin lista: no pasa nada */ }
+})();

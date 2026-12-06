@@ -286,3 +286,27 @@ body #onboarding .steps li::before { background: var(--sf-3); color: var(--tx-1)
 body .vacio::before { color: var(--tx-2); }
 body .tag { border-color: var(--ln-1); color: var(--tx-2); }
 body #sims-movil { display: none !important; }
+
+/* ---------- 4. Correcciones tras la primera revisión ---------- */
+body #nt-bienv { position: static; left: auto; bottom: auto; transform: none; width: auto; background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; z-index: auto; }
+body #nt-bienv .nb-acc button { border-radius: var(--r-2); }
+body #nt-bienv .nb-pri { background: var(--acc); color: var(--acc-tx); border: 0; }
+body #nt-bienv .nb-pri:hover { background: var(--acc-hover); filter: none; }
+body #nt-bienv .nb-sec { background: var(--sf-1); color: var(--tx-1); border: 1px solid var(--ln-ctl); }
+body #nt-bienv .nb-sec:hover { background: var(--sf-hover); border-color: var(--ln-ctl); }
+body #nt-bienv .nb-x { width: 40px; height: 40px; color: var(--tx-2); }
+body #nt-bienv .nb-x:hover { background: var(--sf-hover); color: var(--tx-1); }
+body #nt-bienv h2 { letter-spacing: 0; color: var(--tx-1); }
+#ds-fondo { z-index: var(--z-pop); }
+body #basemap-seg button[data-base="noche"]:not(.on)::before { border-color: transparent; }
+#ds-pal-l [role=option] { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; }
+#ds-pal-l [role=option] small { grid-column: 1; grid-row: 2; }
+#ds-pal-l [role=option] [data-ui="motivo"] { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+#ds-paleta .ds-pal-b input { border: 0; outline: 0; background: transparent; padding: 0; }
+/* estudios con estilos oscuros propios (cielo-comun, bóveda, barrio…): texto legible sobre el panel blanco, sin tocar sus gráficos SVG */
+body #info-panel .sim-panel :not(svg):not(svg *):not(button):not(.btn) { color: var(--tx-1) !important; }
+body #info-panel .sim-panel :is(small, .note, .cc-l, .cc-s, .sim-q, .meta, label):not(svg *) { color: var(--tx-2) !important; }
+body #leyenda-sim, body #leyenda-sim :not(svg *) { color: var(--tx-1) !important; text-transform: none !important; letter-spacing: 0 !important; font-family: var(--f-ui) !important; }
+body #leyenda-sim :is(small, .lg-x, .lg-sel small) { color: var(--tx-2) !important; }
+body #leyenda-sim .lg-selh { background: var(--sf-2) !important; border-left-color: var(--ink) !important; }
+body.modo-explorar #info-panel .panel-h { text-transform: none; letter-spacing: 0; font: var(--t-seccion); }

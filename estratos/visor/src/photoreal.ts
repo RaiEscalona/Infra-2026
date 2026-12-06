@@ -185,7 +185,7 @@ function medidorTeselas() {
 async function arrancarPorDefecto() {
   if (!FOTORREAL_POR_DEFECTO) return;
   const v = velo();
-  const t0 = performance.now(), MAX_MAPA = 90000, MAX_DETALLE = 25000;
+  const t0 = performance.now(), MAX_MAPA = 90000, MAX_DETALLE = 60000;
   const teselas = medidorTeselas();
   let barraMalla: ReturnType<typeof barraProgreso> | null = null;
   let cerca: boolean | null = null, activo = false;

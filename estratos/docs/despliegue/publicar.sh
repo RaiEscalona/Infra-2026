@@ -21,8 +21,8 @@ $S3 "$APP/assets" "s3://$BUCKET/assets" --cache-control "public, max-age=3153600
 $S3 "$APP/vendor" "s3://$BUCKET/vendor" --cache-control "public, max-age=31536000, immutable" --exclude "*.md"
 $S3 "$APP/fallback" "s3://$BUCKET/fallback" --cache-control "public, max-age=86400, stale-while-revalidate=604800" \
   --content-type "application/json"
-for f in index.html sw-teselas.js favicon.ico; do
-  case $f in *.html) ct="text/html; charset=utf-8";; *.js) ct="text/javascript; charset=utf-8";; *) ct="image/x-icon";; esac
+for f in index.html sw-teselas.js favicon.ico precarga-datos.txt; do
+  case $f in *.txt) ct="text/plain; charset=utf-8";; *.html) ct="text/html; charset=utf-8";; *.js) ct="text/javascript; charset=utf-8";; *) ct="image/x-icon";; esac
   timeout 120 aws s3 cp $P --only-show-errors "$APP/$f" "s3://$BUCKET/$f" --cache-control "no-cache" --content-type "$ct"
 done
 # wasm con su tipo (instantiateStreaming lo exige)
@@ -33,11 +33,11 @@ if [[ "${1:-}" != "--solo-app" ]]; then
   # 2) Datos: lista blanca (nunca raw/, ni parquet, tif o scripts). 2,6 GB, ~14.500 archivos.
   EXC=(--exclude "*/raw/*" --exclude "*.parquet" --exclude "*.tif" --exclude "*.py")  # van AL FINAL: en aws s3 el último filtro manda
   CC_DATA="public, max-age=86400, stale-while-revalidate=604800"
-  for d in "$DATA"/*/web "$DATA"/sim/*/web "$DATA/neteo"; do
+  for d in "$DATA"/*/web "$DATA"/sim/*/web "$DATA/neteo" "$DATA/zeb"; do
     rel="${d#$DATA/}"
     $S3 "$d" "s3://$BUCKET/data/$rel" "${EXC[@]}" --cache-control "$CC_DATA" --exclude "*.geojson" --exclude "*.gz" --exclude "*.pmtiles"
     # GeoJSON con su tipo; los > 10 MB van precomprimidos (CloudFront no comprime objetos de más de 10 MB)
-    $S3 "$d" "s3://$BUCKET/data/$rel" --exclude "*" --include "*.geojson" "${EXC[@]}" --cache-control "$CC_DATA" --content-type "application/geo+json"
+    $S3 "$d" "s3://$BUCKET/data/$rel" --exclude "*" --include "*.geojson" "${EXC[@]}" --cache-control "$CC_DATA" --content-type "application/json"
     # .json.gz (celdas de sector2050): el cliente descomprime solo -> SIN Content-Encoding
     $S3 "$d" "s3://$BUCKET/data/$rel" --exclude "*" --include "*.gz" "${EXC[@]}" --cache-control "$CC_DATA" --content-type "application/octet-stream"
     # PMTiles: comprimidos por dentro (gzip por tesela); se leen con Range
@@ -59,7 +59,7 @@ if [[ "${1:-}" != "--solo-app" ]]; then
   while IFS= read -r -d '' f; do
     rel="${f#$DATA/}"; out="$TMP/$(echo "$rel" | tr / _).br"
     brotli -q 9 -f -o "$out" "$f"
-    ct="application/json"; [[ $f == *.geojson ]] && ct="application/geo+json"
+    ct="application/json"
     timeout 300 aws s3 cp $P --only-show-errors "$out" "s3://$BUCKET/data/$rel" --content-encoding br --content-type "$ct" --cache-control "$CC_DATA"
   done
   rm -f "$TMP"/*.br && rmdir "$TMP"

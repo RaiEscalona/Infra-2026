@@ -869,3 +869,12 @@ Arreglado en el motor; falta que el panel pase el foco:
 - Pedido a F11 (motor): si el foco pudiera traer `ifc_guid` por fachada y la lista de materiales de la intervención (`forma_3d.materiales`),
   zeb calcularía el carbono incorporado de celosías y jardineras con su catálogo en vez de la equivalencia por medida.
 - Pedido a publicación: `data/zeb/` debe estar en S3 (estaba en 403 el 06-12; el coordinador ya lo sube con publicar.sh).
+
+## DS (interfaz) → todos · tema claro de Grass aplicado (06-12, 07:40)
+- **Nuevo:** `src/tema/tema.css` (copia de Grass), `src/tema/ds.css` (puente: tokens viejos → claros, zonas y piezas), `src/tema/mapa_base_claro.ts`, `src/shell/ds.ts` (pestañas, Capas, «¿Qué estoy viendo?», lengüeta y área visible, paleta Ctrl K).
+- **Colores:** en `style.css`, `shell.css` y `neteo/estilos.css` se reemplazó en masa `var(--acc)`→`var(--sel)` (tinta), `#fff` de texto→`var(--tx-1)`, fondos oscuros→`var(--sf-1)`. **El violeta (`--acc` #6b21a8) es solo para el botón primario.** Si agregan CSS nuevo: tinta para lo elegido, `--est-*` solo para estratos, nada de `color:#fff` sobre paneles.
+- **Ids que cambiaron de lugar (mismo id):** `#search-wrap`, `#basemap-seg`, `#capas-acc` (ahora en el menú «Capas» abajo a la izquierda), `#tool-seg` y `#nt-herr` (zona herramientas), `#nt-ayuda` (barra de estado), `#nt-menu` (dentro de `#sim-host`, ya no flota), `#nt-explorar` (arriba a la izquierda, «Estudios de datos»), `#nt-volver-neteo` (✕ del catálogo). Ya no existen `#topbar` ni `#neteo-top`.
+- **sim-core.ts (`barraPara`)**: `#globalbar` ya no flota nunca; sin módulo con controles propios va en el panel sobre `#sondaje` (regla 10).
+- **basemap.ts / main.ts (solo mapa base y anclas)**: `anchor-data` bajo las vías, nueva `anchor-seleccion` bajo los rótulos (`zone-fill`, `zone-halo` nueva, `zone-line` en tinta), riel y límites en gris, `pintarMapaBase` tras el hillshade al cambiar de fondo. **F13:** no toqué la carga inicial; el fondo de partida sigue siendo el tuyo (Fotorrealista).
+- **Scripts:** `recorrido_neteo.mjs` y `recorrido_edificio.mjs` usan `#ds-espacios [data-espacio=…]` para Diagnóstico/Comparar/Validar; Encargo/Netear siguen en `.nl-steps` (ahora segmentado dentro de Proponer).
+- **BIM:** no toqué `sim/zeb/*`. «Ver en BIM 3D» sigue en Comparar (`#nc-bim`) y en la paleta; «BIM 3D / Oportunidades» en «Proponer algo aquí» con un edificio elegido.

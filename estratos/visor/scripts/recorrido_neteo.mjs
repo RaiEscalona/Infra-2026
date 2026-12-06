@@ -25,7 +25,7 @@ for (const [W, H] of TAM) {
   const shot = async (n) => { await page.waitForTimeout(800); await page.screenshot({ path: `${OUT}/${W}-${n}.png` }); console.log('captura', `${W}-${n}`); };
   // el overlay de errores de vite (p. ej. un import roto de otro agente) tapa los clics: se quita y se registra
   const sinOverlay = () => page.evaluate(() => { const o = document.querySelector('vite-error-overlay'); if (o) { console.error('[recorrido] overlay de vite: ' + (o.shadowRoot?.textContent ?? '').slice(0, 160)); o.remove(); } });
-  const paso = async (p) => { await sinOverlay(); await page.click(`.nl-steps button[data-p="${p}"]`); };
+  const paso = async (p) => { await page.evaluate(() => document.querySelector('vite-error-overlay')?.remove()); await page.click(['encargo', 'netear'].includes(p) ? `.nl-steps button[data-p="${p}"]` : `#ds-espacios [data-espacio="${p === 'diagnostico' ? 'explorar' : p}"]`); };   // DS: pasos → pestañas
   const check = async (nombre, fn, arg) => { const ok = await page.evaluate(fn, arg).catch((e) => String(e)); console.log(ok === true ? 'OK  ' : 'FALLA', nombre, ok === true ? '' : ok); if (ok !== true) fallos++; };
   const camara = () => page.evaluate(() => { const m = window.__visor.map; const c = m.getCenter(); return [c.lng, c.lat, m.getZoom()].map((x) => x.toFixed(5)).join(','); });
   try {
@@ -33,7 +33,7 @@ for (const [W, H] of TAM) {
     await page.waitForFunction(() => window.__visor?.ready && window.__visor?.sims?.regs?.length > 0 && window.__visor?.shell, null, { timeout: 120000 });
     await idle(); await page.waitForTimeout(1500);
     await check('inicio: mapa a pantalla completa en Santiago, sin tarjetas ni panel', () => document.body.classList.contains('modo-neteo') && document.body.dataset.paso === ''
-      && getComputedStyle(document.getElementById('info-panel')).display === 'none' && !document.querySelector('.ni-card') && Math.abs(window.__visor.map.getCenter().lng + 70.6506) < 0.01);
+      && (getComputedStyle(document.getElementById('info-panel')).display === 'none' || document.body.classList.contains('ds-bienv')) && !document.querySelector('.ni-card') && Math.abs(window.__visor.map.getCenter().lng + 70.6506) < 0.01);
     await shot('0-inicio');
     const cx = Math.round((W - 360) / 2), cy = Math.round(H * 0.55);
    for (const lugar of SOLO) {
@@ -55,10 +55,10 @@ for (const [W, H] of TAM) {
     }
     await page.waitForTimeout(9000); await idle();
     const cam0 = await camara();
-    await check('selección: menú "¿Qué hacer aquí?" junto a la selección y torre ahí', () => {
-      const m = document.getElementById('nt-menu'); const s = window.__visor.shell.estado().sel;
-      const p = window.__visor.map.project(s.punto); const r = m.getBoundingClientRect();
-      return m.classList.contains('on') && Math.abs(r.left - p.x) < 300 &&  window.__visor.map.querySourceFeatures('col').length > 0;
+    // DS (regla 6 de Grass): «Proponer algo aquí» vive en el panel de selección, nada flota sobre el mapa
+    await check('selección: «Proponer algo aquí» en el panel y torre ahí', () => {
+      const m = document.getElementById('nt-menu');
+      return m.classList.contains('on') && !!m.closest('#info-panel') && window.__visor.map.querySourceFeatures('col').length > 0;
     });
     await shot(P('1-seleccion-menu'));
     const chip = await page.$('#nt-diag [data-capa*="sat_lst"]');
@@ -108,8 +108,8 @@ for (const [W, H] of TAM) {
     await check('edificio: Optimizar habilitado', () => { const b = document.querySelector('#nt-menu [data-m="optimizar"]'); return !!b && !b.disabled; });
     await shot('7-edificio');
     // ejemplos como atajo
-    await page.click('#nt-ej-b'); await page.waitForTimeout(400); await shot('8a-ejemplos-menu');
-    await page.click('#nt-ej-m [data-ej="reestructurar"]'); await page.waitForTimeout(9000); await idle();
+    // DS: sin «Ejemplos» (decisión de Jean); el ejemplo sigue por código
+    await page.evaluate(() => window.__visor.shell.ejemplo('reestructurar')); await page.waitForTimeout(9000); await idle();
     await check('ejemplo Cerro Navia sin aviso', () => window.__neteo.S.modo === 'reestructurar' && !/Escena de ejemplo/.test(document.getElementById('nt-lado-h').textContent));
     await shot('8-ejemplo-cerro-navia');
     await page.click('#nt-explorar'); await page.waitForTimeout(1500);
