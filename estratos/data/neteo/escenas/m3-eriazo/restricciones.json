@@ -1,0 +1,76 @@
+{
+ "version": "neteo-restricciones/0.2",
+ "modo": "armar",
+ "escena": "m3-eriazo",
+ "mutable": [
+  "programa",
+  "fachadas",
+  "techos",
+  "suelo"
+ ],
+ "referencias": {
+  "base": {
+   "tipo": "linea_base"
+  }
+ },
+ "restricciones": [
+  {
+   "metrica": "costo.capex_uf",
+   "op": "<=",
+   "valor": 60000
+  },
+  {
+   "regla": "normativa"
+  },
+  {
+   "regla": "accesibilidad_oguc_2_2_8"
+  },
+  {
+   "regla": "solo_nativas"
+  },
+  {
+   "metrica": "acceso.tramos_empeorados",
+   "op": "==",
+   "valor": 0
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "calor",
+   "dir": "min",
+   "peso": 2
+  },
+  {
+   "id": "agua",
+   "dir": "min",
+   "peso": 1
+  },
+  {
+   "id": "biodiversidad",
+   "dir": "max",
+   "peso": 1
+  }
+ ],
+ "texto_original": "20 casas de 2 pisos y 60 m² con patio, y un parque de 2.000 m²",
+ "notas": [
+  "presupuesto supuesto para la demo, editable"
+ ],
+ "programa": [
+  {
+   "pieza": "casa",
+   "cantidad": 20,
+   "caracteristicas": {
+    "m2": 60,
+    "pisos": 2,
+    "patio_min_m2": 20
+   }
+  },
+  {
+   "pieza": "parque",
+   "cantidad": 1,
+   "caracteristicas": {
+    "m2_min": 2000
+   }
+  }
+ ]
+}

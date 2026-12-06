@@ -21,14 +21,46 @@ aparecería la Vía Láctea.»
   hoy / sin luz artificial / proyecto A o B, la hora de la noche (19:00 a 06:00) con time-lapse, y las constelaciones con nombres
   en español. La fuente y la confianza de cada cifra van en letra chica, abajo a la derecha.
 
-## Transición
+## Transición (motor.ts)
 
-1. El mapa vuela al punto (1,5 s) con la cámara inclinada a 74° en el sentido de la calle. El rumbo es el azimut con el
-   horizonte urbano más bajo, calculado con `cielo-comun/calc.ts`.
-2. El canvas de Three.js aparece con la misma pose de la cámara de MapLibre (fov, distancia y pitch convertidos a metros)
-   y baja a los ojos en 2,4 s.
-3. La mirada sube hasta 48° en 4,3 s, con easing, mientras el crepúsculo da paso a la noche real y se encienden las ventanas.
-   Mientras tanto el mapa deja de repintarse (`pausarMapa` del núcleo, si existe).
+Todo ocurre en un solo hilo, que nunca se congela, y en un único `requestAnimationFrame`. La fase actual queda en
+`__inmersion.fase`.
+
+1. **vuelo.** El mapa desciende al punto con `easeTo` y easing, mientras crece el pitch. En paralelo el módulo arranca
+   `construir()` y precarga Three.js, el catálogo, la textura de la Vía Láctea y las teselas del relieve.
+2. **descenso.** Cuando el módulo llama `ojoEn()`, el mapa sigue bajando hasta la pose de entrega: centro en el
+   observador, zoom 17,6, pitch 74 y rumbo de la calle. No se usa más zoom ni más inclinación porque, con el relieve
+   activo, MapLibre se cuelga o mete la cámara bajo el suelo; lo medí. Mientras tanto, el módulo arma las mallas en trozos
+   con `await e.ceder()`, que usa requestIdleCallback.
+3. **espera.** Si la escena aún no está lista, el mapa orbita lento, sin quedar congelado, y a los 2 s aparece «preparando
+   el cielo». Los shaders se compilan con `renderer.compileAsync` y las texturas se suben con `initTexture` antes de mostrar
+   nada, así que nunca se ve un cuadro a medio construir.
+4. **fundido.** La cámara de Three se calcula con el transform de MapLibre en ese cuadro: `cameraToCenterDistance`, metros
+   por píxel del zoom, pitch, rumbo y fov. Three dibuja esa misma vista y se funde encima del mapa en 0,7 s. Después el mapa
+   se pausa.
+5. **primera persona.** Una sola curva: la posición baja a los ojos (s1, easeInOut) y, solapada, la mirada sube al cielo
+   mientras anochece (s2, easeSine). No hay pausas entre ambas.
+6. **libre.** Se dibuja solo cuando cambia la cámara o la escena (los callbacks devuelven `true`). En reposo se dibuja a
+   30 Hz, solo por el centelleo, que corre en la GPU con `uTiempo`.
+7. **salida.** Es la misma secuencia al revés: Three sube a la pose de entrega, el mapa se pone en esa cámara, se dibuja,
+   Three se desvanece y el mapa vuela de vuelta a la vista anterior.
+
+**Medición** (GPU real con Vulkan, 1600×900; `scripts/inmersion/medir.mjs`). Los registros completos están en
+`visor/capturas/inmersion/frametimes/antes.json` y `despues.json`.
+
+| Fase | Antes (p50 / p95 / máx, ms) | Después (p50 / p95 / máx, ms) | Cuadros dibujados por Three |
+|---|---|---|---|
+| Primera persona y mirada | 16,7 / 16,8 / 267 (19 cuadros > 33 ms en la entrada) | 16,7 / 16,8 / 33 (0 cuadros > 33 ms) | 411 en 411 cuadros |
+| Libre (reposo y arrastre) | 16,7 / 16,7 / 67, dibujando siempre a 60 Hz | 16,7 / 16,8 / 67 | 330 en 608 cuadros (bajo demanda) |
+| Salida | máx. 150 | máx. 83 | — |
+| Vuelo y descenso del mapa | (no existían) | 16,7–50 / 33–83 / 83 | — |
+| Fundido | — | 16,7 / 67 / 333 | — |
+
+El tirón de unos 300 ms del fundido es el primer cuadro de Three: subida de la textura de 4k y de los buffers. Ocurre
+con el mapa quieto, así que en las capturas no se nota. Los cuadros de 33 a 50 ms del descenso son del propio MapLibre a
+baja altura, con relieve y edificios 3D, más los trozos de construcción.
+
+Cuadros revisados: `visor/capturas/inmersion/transicion-00..17.png` (entrada) y `salida-00..07.png` (salida).
 
 ## Qué es medido, modelado o estimado
 
@@ -86,29 +118,62 @@ visibles, y sin luz artificial serían 462.
 - La bóveda, las estrellas y la Luna no escriben profundidad y se dibujan primero, así que los edificios y los cerros las tapan
   sin conflictos de precisión.
 
-## API del motor (para otros módulos)
+## API del motor (para otros módulos, NETEO incluido)
 
 `src/inmersion/motor.ts`:
 
 ```ts
-entrarInmersion({
-  map, lon, lat, ojo?: 1.7, rumbo?: grados, miradaFinal?: { alt, az }, duracionMirada?: s,
-  construir: async (e: EscenaInmersion) => { /* agrega mallas a e.scene, UI a e.ui, e.alCuadro(cb) */ },
+const salir = await entrarInmersion({
+  map, lon, lat,
+  ojo?: 1.7,                       // altura de los ojos (m)
+  rumbo?: number,                  // azimut estimado para el primer vuelo; el definitivo llega con ojoEn
+  miradaFinal?: { alt: 48, az? },  // hacia dónde termina mirando (por defecto, a lo largo de la calle)
+  duracionMirada?: 4.2,            // s de la subida de la mirada
+  rapido?: boolean,                // pruebas: transiciones a un cuarto del tiempo
+  construir: async (e: EscenaInmersion) => {
+    await e.teselas();             // el mapa llegó al punto y cargaron las teselas de edificios y calles
+    // ...consultar edificios y calles, decidir dónde se para la persona...
+    e.ojoEn(x, z, rumboCalle);     // desbloquea el descenso del mapa: llamarlo lo antes posible
+    await e.ceder();               // entre trozos pesados (mallas, horizontes, relieve)
+    e.scene.add(...);              // nada se ve hasta que construir termina y los shaders están compilados
+    e.alCuadro((t, dt) => { /* animar uniforms */ return huboCambio; });
+  },
   alSalir?: () => void,
-}): Promise<() => void>
+});
 ```
 
-`EscenaInmersion` trae `THREE`, `scene`, `camera`, `renderer`, `ui` (capa HTML: los controles llevan la clase `.inm-ui` para
-recibir clics), `pj` (proyección local en metros), `mirada` (alt, az, fov), `progreso()` (de 0 a 1 en la fase de levantar la
-mirada) y `alCuadro(cb)`. El marco del mundo es x este, y arriba, z −norte, con el origen en el suelo bajo el observador.
+`EscenaInmersion` trae lo siguiente:
+- `THREE`, `scene`, `camera`, `renderer`.
+- `ui`: capa HTML; los controles llevan la clase `.inm-ui` para recibir clics.
+- `pj`: proyección local en metros.
+- `mirada`: alt, az y fov.
+- `progreso()`: va de 0 a 1 mientras la mirada sube; sirve para el crepúsculo, las ventanas, etc.
+- `alCuadro(cb)`: el callback devuelve `true` si hay que dibujar.
+- `sucio()`: pide un cuadro nuevo.
+- `ojoEn(x, z, rumbo)`, `teselas()`, `ceder()`, `salir()`.
+- `antesDespues(antes, despues, { duracion, radio })`.
+
+El marco del mundo es x este, y arriba, z −norte, con el origen en el suelo del punto elegido.
+
+### Interruptor antes/después (para NETEO)
+
+`e.antesDespues(antes: Mesh[], despues: Mesh[], { duracion = 2.8, radio = 500 })` hace avanzar un frente circular desde
+los ojos del observador hasta `radio` metros. Por donde pasa el frente desaparece `antes` y aparece `despues`, con un
+borde lila. Para volver, se llama otra vez con los argumentos invertidos. Devuelve una promesa que resuelve al terminar.
+Los materiales participan si exponen los uniforms `uFrente`, `uLado` y `uCentro` e incluyen `FRENTE_GLSL`
+(`entorno.ts`): llaman `float borde = frente(posMundo);` al inicio del fragment shader, que descarta según el lado, y suman
+`borde` al color. `mallaEdificios` ya los trae, así que los edificios «antes» y los modificados «después» funcionan sin
+cambios. La vegetación (árboles y techos verdes, instancias del agente D) solo tiene que agregar esos tres uniforms y la
+llamada a `frente()` en su shader. Si su material es de MeshStandard, eso va en `onBeforeCompile`. La vegetación no está
+implementada aquí.
 
 Piezas reutilizables:
-- `entorno.ts`: `edificiosDelMapa`, `mallaEdificios` (ventanas procedurales), `relieve` (terreno y horizonte), `calles` y `suelo`.
-- `cielo.ts`: `crearCielo` (bóveda, estrellas, planetas, Luna y constelaciones), `brilloNl` y `nelm`.
-
-Ideas para otros módulos, sin implementar:
-- **subsuelo**: `construir` con `ojo` negativo y un corte del terreno con capas de suelo y napa. Usa `relieve` y planos de corte.
-- **fuego-aire**: noche en el borde urbano-forestal, con `relieve` y la vegetación como siluetas y el viento como partículas.
+- `entorno.ts`: `edificiosDelMapa`, que deduplica por zoom y tesela y recorta al borde de la tesela.
+- `entorno.ts`: `mallaEdificios`, con ventanas en el shader y soporte del frente.
+- `entorno.ts`: `relieve(THREE, lon, lat, ojo, rMax?, elevP?)`, al que se le puede pasar la elevación precargada con
+  `elevaciones()`.
+- `entorno.ts`: `calles` (también devuelve `ejes`), `suelo` y `FRENTE_GLSL`.
+- `cielo.ts`: `crearCielo` (acepta `texVL` ya cargada), `brilloNl` y `nelm`.
 
 ## Verificación
 

@@ -1,0 +1,985 @@
+{
+ "version": "neteo-linea-base/0.1",
+ "escena": "m1-cerro-navia",
+ "generado": "2026-12-05",
+ "nota": "Cada número trae fuente y confianza con el vocabulario de motor/tipos.ts: medido (dato observado), modelado (derivado o agregado con un modelo o supuesto suave), estimado (supuesto).",
+ "calor": {
+  "lst_verano_c": {
+   "valor": {
+    "media": 40.3,
+    "p10": 39.4,
+    "p90": 40.7
+   },
+   "unidad": "°C",
+   "fuente": "Landsat 8/9 C2 L2 ST_B10, mediana dic-2025 a mar-2026, 30 m (data/ambiente/sat_lst_landsat_verano2026.tif)",
+   "confianza": "medido",
+   "nota": "temperatura de superficie a las ~10:30, no del aire"
+  },
+  "albedo": {
+   "valor": {
+    "media": 0.215,
+    "p10": 0.185,
+    "p90": 0.245
+   },
+   "unidad": "fracción 0-1",
+   "fuente": "Sentinel-2 L2A, Bonafoni y Sekertekin 2020 (data/neteo/superficie/albedo_s2_verano.tif)",
+   "confianza": "modelado"
+  }
+ },
+ "verde": {
+  "ndvi": {
+   "valor": {
+    "media": 0.108,
+    "p10": 0.015,
+    "p90": 0.238
+   },
+   "unidad": "NDVI",
+   "fuente": "Sentinel-2 L2A mediana nov-2026, 10 m (data/ambiente/sat_ndvi_s2_2026-11.tif)",
+   "confianza": "medido"
+  },
+  "copa_pct": {
+   "valor": 10.5,
+   "unidad": "% del área con copa ≥ 2 m",
+   "fuente": "Meta/WRI High Resolution Canopy Height v1, 1 m (imágenes ~2018-2020)",
+   "confianza": "modelado"
+  },
+  "copa_altura_media_m": {
+   "valor": 5.3,
+   "unidad": "m",
+   "fuente": "Meta/WRI CHM 1 m",
+   "confianza": "modelado"
+  },
+  "arboles_existentes": {
+   "valor": 21,
+   "unidad": "árboles",
+   "fuente": "ver base.json vegetacion (copas detectadas en CHM)",
+   "confianza": "modelado"
+  },
+  "verde_publico_m2_hab_400m": {
+   "valor": 6.46,
+   "unidad": "m²/hab",
+   "fuente": "OSM áreas verdes públicas a 400 m / población Censo 2024 de manzanas a 400 m",
+   "confianza": "modelado",
+   "verde_m2": 73241.0,
+   "poblacion_400m": 11341.0,
+   "referencia": "OMS sugiere ≥ 9 m²/hab; SIEDU ≥ 10"
+  },
+  "impermeable_pct": {
+   "valor": 99.6,
+   "unidad": "%",
+   "fuente": "WorldCover 2021 + NDVI (data/neteo/superficie/impermeable_10m.tif)",
+   "confianza": "estimado",
+   "nota": "a 10 m la clase construido de WorldCover incluye patios y antejardines: sobreestima lo impermeable"
+  }
+ },
+ "poblacion": {
+  "n_per": {
+   "valor": 465.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024 por manzana",
+   "confianza": "medido"
+  },
+  "n_hog": {
+   "valor": 153.0,
+   "unidad": "hogares",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "n_edad_60_mas": {
+   "valor": 104.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido",
+   "nota": "el Censo por manzana publica 60+, no 65+; se usa 60+ como proxy de 65+"
+  },
+  "n_edad_0_5": {
+   "valor": 23.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "n_dificultad_mover": {
+   "valor": 35.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024 (dificultad para caminar o subir escaleras)",
+   "confianza": "medido"
+  },
+  "n_dificultad_ver": {
+   "valor": 18.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "n_discapacidad": {
+   "valor": 63.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "n_viv_hacinadas": {
+   "valor": 12.0,
+   "unidad": "viviendas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "por_manzana": [
+   {
+    "manzent": "13103081003038",
+    "n_per": 153.0,
+    "n_edad_60_mas": 35.0,
+    "n_dificultad_mover": 13.0,
+    "n_dificultad_ver": 6.0,
+    "n_discapacidad": 19.0,
+    "n_edad_0_5": 10.0
+   },
+   {
+    "manzent": "13103081003041",
+    "n_per": 84.0,
+    "n_edad_60_mas": 16.0,
+    "n_dificultad_mover": 4.0,
+    "n_dificultad_ver": 4.0,
+    "n_discapacidad": 11.0,
+    "n_edad_0_5": 4.0
+   },
+   {
+    "manzent": "13103081003044",
+    "n_per": 36.0,
+    "n_edad_60_mas": 11.0,
+    "n_dificultad_mover": 3.0,
+    "n_dificultad_ver": 1.0,
+    "n_discapacidad": 5.0,
+    "n_edad_0_5": 1.0
+   },
+   {
+    "manzent": "13103081003045",
+    "n_per": 56.0,
+    "n_edad_60_mas": 11.0,
+    "n_dificultad_mover": 7.0,
+    "n_dificultad_ver": 2.0,
+    "n_discapacidad": 10.0,
+    "n_edad_0_5": 2.0
+   },
+   {
+    "manzent": "13103081003048",
+    "n_per": 77.0,
+    "n_edad_60_mas": 19.0,
+    "n_dificultad_mover": 6.0,
+    "n_dificultad_ver": 2.0,
+    "n_discapacidad": 11.0,
+    "n_edad_0_5": 3.0
+   },
+   {
+    "manzent": "13103081003042",
+    "n_per": 59.0,
+    "n_edad_60_mas": 12.0,
+    "n_dificultad_mover": 2.0,
+    "n_dificultad_ver": 3.0,
+    "n_discapacidad": 7.0,
+    "n_edad_0_5": 3.0
+   }
+  ]
+ },
+ "edificios": {
+  "n": {
+   "valor": 100,
+   "unidad": "edificios",
+   "fuente": "Overture Maps 2026-11",
+   "confianza": "medido"
+  },
+  "huella_m2": {
+   "valor": 12317.0,
+   "unidad": "m²",
+   "fuente": "Overture Maps 2026-11",
+   "confianza": "medido"
+  },
+  "altura_media_m": {
+   "valor": 6.1,
+   "unidad": "m",
+   "fuente": "Overture + GHSL/Censo",
+   "confianza": "estimado",
+   "nota": "100 de 100 alturas son estimadas"
+  },
+  "techo_kwp_max": {
+   "valor": 1312.3,
+   "unidad": "kWp",
+   "fuente": "data/neteo/techos (0,6 del techo utilizable × 0,18 kWp/m²)",
+   "confianza": "estimado",
+   "nota": "potencial técnico bruto, sin sombras"
+  },
+  "patrimonio": {
+   "valor": 0,
+   "unidad": "edificios en ICH/ZCH",
+   "fuente": "MINVU IDE IPT patrimonio",
+   "confianza": "medido"
+  }
+ },
+ "veredas": {
+  "area_m2": {
+   "valor": 2332.0,
+   "unidad": "m²",
+   "fuente": "borde de manzana × ancho de vereda",
+   "confianza": "estimado",
+   "nota": "28 de 28 tramos con ancho estimado por clase de calle (sin dato OSM)"
+  },
+  "largo_m": {
+   "valor": 1476.0,
+   "unidad": "m",
+   "fuente": "perímetro de manzanas INE que da a calle Overture",
+   "confianza": "modelado"
+  },
+  "supuesto_ancho_por_clase_m": {
+   "residential": 1.8,
+   "living_street": 1.5,
+   "service": 1.2,
+   "unclassified": 1.8,
+   "tertiary": 2.0,
+   "secondary": 2.5,
+   "primary": 3.0,
+   "trunk": 3.0,
+   "pedestrian": 0.0,
+   "footway": 0.0
+  },
+  "tramos_bajo_1_2m": {
+   "valor": 0,
+   "unidad": "tramos",
+   "fuente": "OGUC 2.2.8: ruta accesible ≥ 1,20 m libres",
+   "confianza": "estimado",
+   "nota": "con anchos estimados; el estado real de la vereda es desconocido"
+  }
+ },
+ "veredas_estado_2011": {
+  "valor": {
+   "BUENO": 4,
+   "MALO": 1,
+   "REGULAR": 1
+  },
+  "unidad": "manzanas por estado",
+  "fuente": "Precenso 2011 (INE) vía GORE RM, traspasado a manzanas Censo 2024 por punto interior (data/accesschile/calidad_veredas_censo2024.parquet)",
+  "confianza": "medido",
+  "medido": "2011",
+  "nota": "medido 2011: el estado actual puede diferir",
+  "por_manzana": [
+   {
+    "manzent": "13103081003041",
+    "estado": "BUENO",
+    "puntaje": 3
+   },
+   {
+    "manzent": "13103081003048",
+    "estado": "MALO",
+    "puntaje": 1
+   },
+   {
+    "manzent": "13103081003038",
+    "estado": "REGULAR",
+    "puntaje": 2
+   },
+   {
+    "manzent": "13103081003044",
+    "estado": "BUENO",
+    "puntaje": 3
+   },
+   {
+    "manzent": "13103081003045",
+    "estado": "BUENO",
+    "puntaje": 3
+   },
+   {
+    "manzent": "13103081003042",
+    "estado": "BUENO",
+    "puntaje": 3
+   }
+  ]
+ },
+ "referencia_X": {
+  "id": "repavimentacion_convencional",
+  "descripcion": "Repavimentar todas las veredas de la escena igual que antes (hormigón), sin ningún otro cambio",
+  "capex_uf": {
+   "valor": 2352.5,
+   "unidad": "UF",
+   "fuente": "área de veredas × 1.0089 UF/m² (acera de hormigón, SERVIU Valparaíso 2025; PLAN §1)",
+   "confianza": "estimado",
+   "calculo": "2332.0 m² × 1.0089 UF/m²"
+  }
+ },
+ "servicios": {
+  "salud_1km": {
+   "valor": [
+    {
+     "nombre": "SAPU Dr. Adalberto Steeger",
+     "dist_m": 315.0,
+     "pos": [
+      -304.9,
+      300.7
+     ],
+     "tipo": "Servicio de Atención Primaria de Urgencia (SAPU)",
+     "codigo": "200134"
+    },
+    {
+     "nombre": "Centro de Salud Familiar Dr. Adalberto Steeger",
+     "dist_m": 328.0,
+     "pos": [
+      -303.4,
+      319.8
+     ],
+     "tipo": "Centro de Salud Familiar (CESFAM)",
+     "codigo": "110330"
+    },
+    {
+     "nombre": "Centro Comunitario de Salud Familiar Mar Caribe",
+     "dist_m": 993.0,
+     "pos": [
+      -269.1,
+      -1112.7
+     ],
+     "tipo": "Centro Comunitario de Salud Familiar (CECOSF)",
+     "codigo": "110756"
+    }
+   ],
+   "unidad": "establecimientos",
+   "fuente": "DEIS MINSAL 2026-12 (CESFAM, CECOSF, SAPU, SAR) a 1 km del borde",
+   "confianza": "medido"
+  },
+  "colegios_1km": {
+   "valor": [
+    {
+     "nombre": "ESCUELA ESP. PART. PATAGONIA",
+     "dist_m": 117.0,
+     "pos": [
+      235.5,
+      -10.4
+     ],
+     "rbd": 25881.0,
+     "matricula_total": 150.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "COLEGIO ENRIQUE ALVEAR DE CERRO NAVIA",
+     "dist_m": 252.0,
+     "pos": [
+      77.8,
+      327.6
+     ],
+     "rbd": 26303.0,
+     "matricula_total": 381.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "LICEO POLIVALENTE LOS HEROES DE LA CONCEPCIÓN",
+     "dist_m": 324.0,
+     "pos": [
+      -349.0,
+      -268.6
+     ],
+     "rbd": 10075.0,
+     "matricula_total": 536.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "ESCUELA HERMINDA DE LA VICTORIA",
+     "dist_m": 341.0,
+     "pos": [
+      63.0,
+      -473.3
+     ],
+     "rbd": 10088.0,
+     "matricula_total": 180.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "ESC BAS PART CENTRO EDUCACIONAL SN PABLO",
+     "dist_m": 449.0,
+     "pos": [
+      311.8,
+      -451.4
+     ],
+     "rbd": 10172.0,
+     "matricula_total": 331.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "ESCUELA ESP. SAN MARTIN DE PORRES",
+     "dist_m": 451.0,
+     "pos": [
+      568.6,
+      -68.6
+     ],
+     "rbd": 26350.0,
+     "matricula_total": 30.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "ESCUELA MILLAHUE",
+     "dist_m": 457.0,
+     "pos": [
+      -558.2,
+      96.0
+     ],
+     "rbd": 10093.0,
+     "matricula_total": 216.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "ESCUELA SARGENTO CANDELARIA",
+     "dist_m": 507.0,
+     "pos": [
+      -341.2,
+      -558.5
+     ],
+     "rbd": 10125.0,
+     "matricula_total": 195.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "ESCUELA MARIA LUISA BOMBAL",
+     "dist_m": 518.0,
+     "pos": [
+      117.3,
+      593.5
+     ],
+     "rbd": 10117.0,
+     "matricula_total": 299.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "ESCUELA SANTANDER DE ESPANA",
+     "dist_m": 527.0,
+     "pos": [
+      -377.6,
+      509.3
+     ],
+     "rbd": 10112.0,
+     "matricula_total": 0.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "CENTRO EDUCACIONAL DE ADULTOS",
+     "dist_m": 558.0,
+     "pos": [
+      -351.1,
+      559.7
+     ],
+     "rbd": 24926.0,
+     "matricula_total": 222.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "ESCUELA REPUBLICA DE ITALIA",
+     "dist_m": 645.0,
+     "pos": [
+      343.8,
+      -678.4
+     ],
+     "rbd": 10086.0,
+     "matricula_total": 237.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "ESCUELA ESP. ALTUE DE CERRO NAVIA",
+     "dist_m": 655.0,
+     "pos": [
+      -438.9,
+      -670.3
+     ],
+     "rbd": 26316.0,
+     "matricula_total": 156.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "ESCUELA BASICA PARTICULAR HORIZONTE 11",
+     "dist_m": 671.0,
+     "pos": [
+      -682.4,
+      396.8
+     ],
+     "rbd": 24960.0,
+     "matricula_total": 290.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "ESCUELA DOCTOR TREVISO GIRARDI TONELLI",
+     "dist_m": 740.0,
+     "pos": [
+      858.9,
+      12.3
+     ],
+     "rbd": 10109.0,
+     "matricula_total": 234.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "ESCUELA PARTICULAR ESPANA",
+     "dist_m": 773.0,
+     "pos": [
+      873.8,
+      146.6
+     ],
+     "rbd": 10143.0,
+     "matricula_total": 304.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "ESCUELA LEONARDO DA VINCI",
+     "dist_m": 809.0,
+     "pos": [
+      -533.6,
+      -791.9
+     ],
+     "rbd": 10108.0,
+     "matricula_total": 232.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "ESCUELA PARTICULAR LA FRONTERA",
+     "dist_m": 866.0,
+     "pos": [
+      -893.5,
+      -389.4
+     ],
+     "rbd": 10186.0,
+     "matricula_total": 373.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "ESCUELA PARTICULAR SAN VICENTE FERRER",
+     "dist_m": 869.0,
+     "pos": [
+      -659.0,
+      727.3
+     ],
+     "rbd": 10168.0,
+     "matricula_total": 727.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "ESCUELA INTENDENTE SAAVEDRA",
+     "dist_m": 870.0,
+     "pos": [
+      936.4,
+      297.5
+     ],
+     "rbd": 10111.0,
+     "matricula_total": 0.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "ESCUELA PARTICULAR ROBERT KENNEDY",
+     "dist_m": 880.0,
+     "pos": [
+      374.1,
+      -931.9
+     ],
+     "rbd": 10159.0,
+     "matricula_total": 258.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "LICEO BICENTENARIO DE  EXCELENCIA NACIONAL DE",
+     "dist_m": 885.0,
+     "pos": [
+      946.9,
+      314.0
+     ],
+     "rbd": 31288.0,
+     "matricula_total": 0.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "ESCUELA ESPECIAL DE LENGUAJE PEQUEÑO COLIBRI",
+     "dist_m": 918.0,
+     "pos": [
+      -317.2,
+      -1021.5
+     ],
+     "rbd": 42119.0,
+     "matricula_total": 84.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "COLEGIO BICENTENARIO SAN DAMIAN DE MOLOKAI",
+     "dist_m": 926.0,
+     "pos": [
+      20.8,
+      -1067.8
+     ],
+     "rbd": 10158.0,
+     "matricula_total": 1080.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "COLEGIO SAN FRANCISCO JAVIER",
+     "dist_m": 936.0,
+     "pos": [
+      1054.7,
+      -81.5
+     ],
+     "rbd": 10164.0,
+     "matricula_total": 1027.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "ESCUELA ESPECIAL DE LENGUAJE LOS TIGRITOS",
+     "dist_m": 994.0,
+     "pos": [
+      958.5,
+      -561.7
+     ],
+     "rbd": 41822.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Subvencionado"
+    }
+   ],
+   "unidad": "establecimientos",
+   "fuente": "MINEDUC directorio 2026 a 1 km del borde",
+   "confianza": "medido"
+  },
+  "paraderos_500m": {
+   "valor": [
+    {
+     "nombre": "PJ266-Salvador Gutiérrez / esq. Resbalon",
+     "dist_m": 148.0,
+     "pos": [
+      45.0,
+      223.3
+     ],
+     "stop_id": "PJ266",
+     "n_rutas": 6.0,
+     "veh_h_punta_am": 36.0
+    },
+    {
+     "nombre": "PJ307-Salvador Gutiérrez / esq. Fanaloza",
+     "dist_m": 151.0,
+     "pos": [
+      89.1,
+      227.2
+     ],
+     "stop_id": "PJ307",
+     "n_rutas": 6.0,
+     "veh_h_punta_am": 24.3
+    },
+    {
+     "nombre": "PJ522-Parada 2 / Hosp.Dr.Félix Bulnes",
+     "dist_m": 166.0,
+     "pos": [
+      -164.5,
+      -263.8
+     ],
+     "stop_id": "PJ522",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 20.3
+    },
+    {
+     "nombre": "PJ308-Salvador Gutiérrez / esq. Apolo XIII",
+     "dist_m": 179.0,
+     "pos": [
+      -150.9,
+      232.6
+     ],
+     "stop_id": "PJ308",
+     "n_rutas": 6.0,
+     "veh_h_punta_am": 24.3
+    },
+    {
+     "nombre": "PJ61-Huelén / esq. Luis Lazzarini",
+     "dist_m": 188.0,
+     "pos": [
+      -290.5,
+      74.8
+     ],
+     "stop_id": "PJ61",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 15.3
+    },
+    {
+     "nombre": "PJ265-Parada 3 / CESFAM Dr. Adalberto Steeger",
+     "dist_m": 191.0,
+     "pos": [
+      -204.0,
+      221.8
+     ],
+     "stop_id": "PJ265",
+     "n_rutas": 6.0,
+     "veh_h_punta_am": 36.0
+    },
+    {
+     "nombre": "PJ62-Parada 3 / Hosp.Dr.Félix Bulnes",
+     "dist_m": 192.0,
+     "pos": [
+      -213.7,
+      -243.7
+     ],
+     "stop_id": "PJ62",
+     "n_rutas": 4.0,
+     "veh_h_punta_am": 12.7
+    },
+    {
+     "nombre": "PJ267-Salvador Gutiérrez / esq. Sinal",
+     "dist_m": 206.0,
+     "pos": [
+      273.0,
+      179.1
+     ],
+     "stop_id": "PJ267",
+     "n_rutas": 6.0,
+     "veh_h_punta_am": 36.0
+    },
+    {
+     "nombre": "PJ91-Parada 4 / Hosp.Dr.Félix Bulnes",
+     "dist_m": 207.0,
+     "pos": [
+      -195.3,
+      -291.0
+     ],
+     "stop_id": "PJ91",
+     "n_rutas": 6.0,
+     "veh_h_punta_am": 32.3
+    },
+    {
+     "nombre": "PJ487-Parada 1 / Hosp.Dr.Félix Bulnes",
+     "dist_m": 215.0,
+     "pos": [
+      -222.0,
+      -271.5
+     ],
+     "stop_id": "PJ487",
+     "n_rutas": 5.0,
+     "veh_h_punta_am": 27.7
+    },
+    {
+     "nombre": "PJ92-Parada 2 / CESFAM Dr. Adalberto Steeger",
+     "dist_m": 218.0,
+     "pos": [
+      -299.6,
+      152.6
+     ],
+     "stop_id": "PJ92",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 16.7
+    },
+    {
+     "nombre": "PJ488-Avenida Mapocho / esq. Galo Gonzalez",
+     "dist_m": 219.0,
+     "pos": [
+      137.0,
+      -300.9
+     ],
+     "stop_id": "PJ488",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 19.7
+    },
+    {
+     "nombre": "PJ306-Salvador Gutiérrez / esq. Sinal",
+     "dist_m": 230.0,
+     "pos": [
+      297.0,
+      186.2
+     ],
+     "stop_id": "PJ306",
+     "n_rutas": 6.0,
+     "veh_h_punta_am": 24.3
+    },
+    {
+     "nombre": "PJ1694-Parada 4 / CESFAM Dr. Adalberto Steeger",
+     "dist_m": 254.0,
+     "pos": [
+      -290.1,
+      230.8
+     ],
+     "stop_id": "PJ1694",
+     "n_rutas": 6.0,
+     "veh_h_punta_am": 24.3
+    },
+    {
+     "nombre": "PJ521-Avenida Mapocho / esq. Resbalon",
+     "dist_m": 276.0,
+     "pos": [
+      219.0,
+      -292.7
+     ],
+     "stop_id": "PJ521",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 20.3
+    },
+    {
+     "nombre": "PJ969-Santos Luis Medel / esq. Rodas",
+     "dist_m": 356.0,
+     "pos": [
+      473.9,
+      -65.7
+     ],
+     "stop_id": "PJ969",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 17.0
+    },
+    {
+     "nombre": "PJ963-Santos Luis Medel / esq. Rodas",
+     "dist_m": 372.0,
+     "pos": [
+      482.9,
+      -109.9
+     ],
+     "stop_id": "PJ963",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 13.0
+    },
+    {
+     "nombre": "PJ268-Salvador Gutiérrez / esq. Santos Luis Medel",
+     "dist_m": 374.0,
+     "pos": [
+      464.4,
+      139.2
+     ],
+     "stop_id": "PJ268",
+     "n_rutas": 6.0,
+     "veh_h_punta_am": 36.0
+    },
+    {
+     "nombre": "PJ964-Santos Luis Medel / esq. Salvador Gutiérrez",
+     "dist_m": 385.0,
+     "pos": [
+      480.1,
+      120.9
+     ],
+     "stop_id": "PJ964",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 13.0
+    },
+    {
+     "nombre": "PJ305-Salvador Gutiérrez / esq. Santos Luis Medel",
+     "dist_m": 401.0,
+     "pos": [
+      489.9,
+      147.3
+     ],
+     "stop_id": "PJ305",
+     "n_rutas": 4.0,
+     "veh_h_punta_am": 15.7
+    },
+    {
+     "nombre": "PJ60-Parada 1 / CESFAM Dr. Adalberto Steeger",
+     "dist_m": 404.0,
+     "pos": [
+      -358.3,
+      372.3
+     ],
+     "stop_id": "PJ60",
+     "n_rutas": 4.0,
+     "veh_h_punta_am": 12.7
+    },
+    {
+     "nombre": "PJ1998-Santos Luis Medel / esq. Salvador Gutiérrez",
+     "dist_m": 405.0,
+     "pos": [
+      466.7,
+      236.5
+     ],
+     "stop_id": "PJ1998",
+     "n_rutas": 1.0,
+     "veh_h_punta_am": 4.3
+    },
+    {
+     "nombre": "PJ684-Mapocho Norte / esq. Islas Azores",
+     "dist_m": 414.0,
+     "pos": [
+      -496.9,
+      -163.7
+     ],
+     "stop_id": "PJ684",
+     "n_rutas": 6.0,
+     "veh_h_punta_am": 31.0
+    },
+    {
+     "nombre": "PJ264-Salvador Gutiérrez / esq. lanzarote",
+     "dist_m": 437.0,
+     "pos": [
+      -456.0,
+      316.9
+     ],
+     "stop_id": "PJ264",
+     "n_rutas": 5.0,
+     "veh_h_punta_am": 32.0
+    },
+    {
+     "nombre": "PJ309-Salvador Gutiérrez / esq. Punta del Sol",
+     "dist_m": 440.0,
+     "pos": [
+      -450.0,
+      329.9
+     ],
+     "stop_id": "PJ309",
+     "n_rutas": 5.0,
+     "veh_h_punta_am": 21.7
+    },
+    {
+     "nombre": "PJ970-Santos Luis Medel / esq. Avenida Mapocho",
+     "dist_m": 442.0,
+     "pos": [
+      474.7,
+      -291.6
+     ],
+     "stop_id": "PJ970",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 17.0
+    },
+    {
+     "nombre": "PJ93-Huelén / esq. Chilonga",
+     "dist_m": 453.0,
+     "pos": [
+      -365.4,
+      428.2
+     ],
+     "stop_id": "PJ93",
+     "n_rutas": 2.0,
+     "veh_h_punta_am": 12.7
+    },
+    {
+     "nombre": "PJ489-Avenida Mapocho / esq. Santos Luis Medel",
+     "dist_m": 456.0,
+     "pos": [
+      460.4,
+      -331.9
+     ],
+     "stop_id": "PJ489",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 19.7
+    },
+    {
+     "nombre": "PJ1922-Huelén / esq. Juan Navarro",
+     "dist_m": 460.0,
+     "pos": [
+      -118.2,
+      -599.3
+     ],
+     "stop_id": "PJ1922",
+     "n_rutas": 4.0,
+     "veh_h_punta_am": 20.7
+    },
+    {
+     "nombre": "PJ486-Mapocho Sur / esq. Islas Azores",
+     "dist_m": 460.0,
+     "pos": [
+      -525.0,
+      -219.9
+     ],
+     "stop_id": "PJ486",
+     "n_rutas": 6.0,
+     "veh_h_punta_am": 31.7
+    },
+    {
+     "nombre": "PJ63-Av. Teniente Cruz / esq. Sgto. Candelaria",
+     "dist_m": 485.0,
+     "pos": [
+      -162.9,
+      -615.0
+     ],
+     "stop_id": "PJ63",
+     "n_rutas": 4.0,
+     "veh_h_punta_am": 20.7
+    }
+   ],
+   "unidad": "paraderos",
+   "fuente": "GTFS DTPM V171 (data/movilidad/tp_paradas) a 500 m",
+   "confianza": "medido"
+  }
+ }
+}

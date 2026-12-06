@@ -1,0 +1,175 @@
+// NETEO · V2 (agente D · 3D). Capa 3D del resultado en el mapa: capa `custom` de MapLibre con Three.js (r160 por CDN, el mismo
+// `cargarThree()` de la inmersión) compartiendo el contexto WebGL y el buffer de profundidad del mapa.
+//
+// Uso (lo conecta C en index.ts):
+//   const capa = await crearCapa3d(ctx.map, escena, { mes: 1, variante: 'B' });
+//   capa.reproducir();                       // animación de reconstrucción (≈ 17 s; Espacio o capa.saltar() la termina en 0,4 s)
+//   ctx.alCambiarEscenario((e) => capa.ponerEscenario(e));   // antes/después (Escenario.variante) y mes (Escenario.fecha)
+//   capa.quitar();
+//
+// Fases (un solo reloj `uT` en los shaders): 0 escaneo lila de norte a sur → 1 des-construcción fantasma → 2 techos (losas y FV
+// fila a fila) → 3 fachadas (jardineras y muros vivos piso a piso) → 4 suelo (barrido radial) → 5 crecimiento con rebote suave.
+// Rendimiento: InstancedMesh por silueta (≈ 20 llamadas de dibujo), sin sombras dinámicas, y la capa solo pide repintado mientras
+// anima: 0 renders por segundo en reposo.
+import maplibregl, { type Map as MLMap } from 'maplibre-gl';
+import { cargarThree } from '../../inmersion/motor';
+import type { EscenaNeteo, P } from './motor/tipos';
+import type { Escenario } from '../contrato';
+import { instancias as instVeg, type AMundo, type Instancias } from './vegetacion';
+import { instancias as instFach } from './fachadas';
+import { materialEscaneo, SOL, DESFASE_ESCANEO } from './shaders';
+
+export interface Capa3d {
+  id: string;
+  reproducir(): void;
+  saltar(): void;
+  ponerT(t: number): void;                 // congela la animación en t (capturas, depuración)
+  ponerVariante(v: 'A' | 'B'): void;       // con fundido de 0,6 s
+  ponerMes(mes: number): void;
+  ponerEscenario(e: Escenario): void;
+  animando(): boolean;
+  duracion: number;
+  stats(): { llamadas: number; triangulos: number; instancias: number; msConstruir: number };
+  quitar(): void;
+}
+
+/** UTM (WGS84) → [lon, lat]. Serie de Krüger/Snyder; error < 1 mm en la zona. */
+export function utmALonLat(E: number, N: number, zona = 19, sur = true): [number, number] {
+  const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996; const e2 = f * (2 - f); const ep2 = e2 / (1 - e2);
+  const x = E - 500000, y = sur ? N - 10000000 : N;
+  const M = y / k0; const mu = M / (a * (1 - e2 / 4 - (3 * e2 * e2) / 64 - (5 * e2 ** 3) / 256));
+  const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+  const phi1 = mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * Math.sin(2 * mu) + (21 * e1 ** 2 / 16 - 55 * e1 ** 4 / 32) * Math.sin(4 * mu)
+    + (151 * e1 ** 3 / 96) * Math.sin(6 * mu) + (1097 * e1 ** 4 / 512) * Math.sin(8 * mu);
+  const s1 = Math.sin(phi1), c1 = Math.cos(phi1), t1 = Math.tan(phi1);
+  const N1 = a / Math.sqrt(1 - e2 * s1 * s1); const T1 = t1 * t1; const C1 = ep2 * c1 * c1; const R1 = (a * (1 - e2)) / (1 - e2 * s1 * s1) ** 1.5;
+  const D = x / (N1 * k0);
+  const lat = phi1 - (N1 * t1 / R1) * (D * D / 2 - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * D ** 4 / 24 + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * D ** 6 / 720);
+  const lon = (D - (1 + 2 * T1 + C1) * D ** 3 / 6 + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * D ** 5 / 120) / c1;
+  return [((zona - 1) * 6 - 180 + 3) + (lon * 180) / Math.PI, (lat * 180) / Math.PI];
+}
+
+let contador = 0;
+
+export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: number; variante?: 'A' | 'B'; antesDe?: string; THREE?: any; teclado?: boolean } = {}): Promise<Capa3d> {
+  const THREE = op.THREE ?? (await cargarThree());
+  const id = `neteo-3d-${++contador}`;
+  const usarUTM = Array.isArray(escena.origen.origen_utm);
+  const [ox, oy] = usarUTM ? escena.origen.origen_utm : [0, 0];
+  const origen: [number, number] = usarUTM ? utmALonLat(ox, oy) : (escena.origen.lonlat as [number, number]);
+  const m0 = maplibregl.MercatorCoordinate.fromLngLat(origen, 0); const s = m0.meterInMercatorCoordinateUnits();
+  const elev = (ll: [number, number]) => { try { return map.queryTerrainElevation(ll) ?? 0; } catch { return 0; } };
+  const elev0 = elev(origen);
+  // cota del terreno relativa al origen, en una grilla de 8 m (la zona es plana a escala de manzana; evita miles de consultas)
+  const conTerreno = !!map.getTerrain(); const cotas = new Map<string, number>();
+  const cota = (x: number, y: number, ll: [number, number]) => {
+    if (!conTerreno) return 0; const k = `${Math.round(x / 8)},${Math.round(y / 8)}`;
+    let v = cotas.get(k); if (v === undefined) { v = elev(ll) - elev0; cotas.set(k, v); } return v;
+  };
+  const aMundo: AMundo = (x, y) => {
+    const ll = usarUTM ? utmALonLat(ox + x, oy + y) : lonlatLocal(origen, x, y);
+    const m = maplibregl.MercatorCoordinate.fromLngLat(ll, 0);
+    return [(m.x - m0.x) / s, cota(x, y, ll), (m.y - m0.y) / s];
+  };
+
+  const mes0 = op.mes ?? new Date().getMonth() + 1;
+  const tc = performance.now();
+  const partes: Instancias[] = [instFach(THREE, escena, aMundo, { mes: mes0 }), instVeg(THREE, escena, aMundo, { mes: mes0 })];
+  const msConstruir = Math.round(performance.now() - tc);
+  const duracion = Math.max(...partes.map((p) => p.duracion ?? 16));
+
+  const escena3 = new THREE.Scene();
+  for (const p of partes) for (const o of p.objetos) escena3.add(o);
+  escena3.add(new THREE.HemisphereLight(0xeef3ff, 0x8a7a60, 1.25));
+  const sol = new THREE.DirectionalLight(0xfff1dc, 2.1); sol.position.set(SOL[0] * 100, SOL[1] * 100, SOL[2] * 100); escena3.add(sol);
+
+  // plano de escaneo: cortina que barre la zona de norte a sur
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  const anillo = (escena.parcelas[0]?.poligono[0] ?? escena.edificios.flatMap((e) => e.huella[0])) as P[];
+  for (const q of anillo) { const W = aMundo(q[0], q[1]); minX = Math.min(minX, W[0]); maxX = Math.max(maxX, W[0]); minZ = Math.min(minZ, W[2]); maxZ = Math.max(maxZ, W[2]); }
+  const altoMax = Math.max(30, ...escena.edificios.map((e) => e.altura_m)) + 12;
+  const matEsc = materialEscaneo(THREE);
+  const gEsc = new THREE.PlaneGeometry(maxX - minX + 40, altoMax); gEsc.translate(0, altoMax / 2 - 2, 0);
+  const escaneo = new THREE.Mesh(gEsc, matEsc); escaneo.position.set((minX + maxX) / 2, 0, minZ); escaneo.frustumCulled = false; escaneo.renderOrder = 10; escaneo.visible = false;
+  escena3.add(escaneo);
+
+  const camara = new THREE.Camera();
+  let renderer: any = null;
+  let t = duracion, reproduciendo = false, tInicio = 0, salto: { desde: number; en: number } | null = null;
+  let mostrar = op.variante === 'A' ? 0 : 1, fundido: { desde: number; hacia: number; en: number } | null = null;
+  const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4();
+
+  const aplicarT = (tt: number) => {
+    for (const p of partes) p.ponerT(tt);
+    const k = tt / (DESFASE_ESCANEO + 0.5);
+    escaneo.visible = k > 0 && k < 1 && mostrar > 0.5;
+    escaneo.position.z = minZ - 10 + (maxZ - minZ + 20) * Math.min(1, Math.max(0, k));
+    matEsc.uniforms.uA.value = Math.sin(Math.PI * Math.min(1, Math.max(0, k)));
+  };
+  const aplicarMostrar = (f: number) => { for (const p of partes) p.ponerMostrar ? p.ponerMostrar(f) : p.ponerVariante(f > 0.5 ? 'B' : 'A'); };
+  aplicarT(t); aplicarMostrar(mostrar);
+
+  const capa: any = {
+    id, type: 'custom', renderingMode: '3d',
+    onAdd(_m: MLMap, gl: WebGL2RenderingContext) {
+      renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
+      renderer.autoClear = false; renderer.info.autoReset = true;
+    },
+    render(_gl: WebGL2RenderingContext, args: any) {
+      if (!renderer) return;
+      const ahora = performance.now();
+      let seguir = false;
+      if (reproduciendo) {
+        if (salto) t = salto.desde + (duracion - salto.desde) * Math.min(1, (ahora - salto.en) / 400);
+        else t = (ahora - tInicio) / 1000;
+        if (t >= duracion) { t = duracion; reproduciendo = false; salto = null; } else seguir = true;
+        aplicarT(t);
+      }
+      if (fundido) {
+        const k = Math.min(1, (ahora - fundido.en) / 600); mostrar = fundido.desde + (fundido.hacia - fundido.desde) * (k * k * (3 - 2 * k));
+        aplicarMostrar(mostrar); if (k >= 1) fundido = null; else seguir = true;
+      }
+      const tr = (map as any).transform;
+      const principal = args?.defaultProjectionData?.mainMatrix ?? args?.modelViewProjectionMatrix ?? args;
+      M1.fromArray(principal); M2.fromArray(tr.getMatrixForModel(origen, elev0));
+      camara.projectionMatrix.copy(M1.multiply(M2)); camara.projectionMatrixInverse.copy(camara.projectionMatrix).invert();
+      renderer.resetState();
+      renderer.render(escena3, camara);
+      if (seguir) map.triggerRepaint();
+    },
+    onRemove() { for (const p of partes) p.liberar?.(); gEsc.dispose(); matEsc.dispose(); renderer?.dispose(); renderer = null; },
+  };
+  if (op.antesDe && map.getLayer(op.antesDe)) map.addLayer(capa, op.antesDe); else map.addLayer(capa);
+
+  const tecla = (e: KeyboardEvent) => {
+    if (e.code !== 'Space' || !reproduciendo) return;
+    const el = e.target as HTMLElement | null; if (el && /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return;
+    e.preventDefault(); api.saltar();
+  };
+  if (op.teclado !== false) window.addEventListener('keydown', tecla);
+
+  const api: Capa3d = {
+    id, duracion,
+    reproducir() { tInicio = performance.now(); t = 0; salto = null; reproduciendo = true; aplicarT(0); map.triggerRepaint(); },
+    saltar() { if (!reproduciendo) return; salto = { desde: t, en: performance.now() }; map.triggerRepaint(); },
+    ponerT(tt) { reproduciendo = false; salto = null; t = tt; aplicarT(tt); map.triggerRepaint(); },
+    ponerVariante(v) { fundido = { desde: mostrar, hacia: v === 'B' ? 1 : 0, en: performance.now() }; map.triggerRepaint(); },
+    ponerMes(mm) { for (const p of partes) p.ponerMes?.(mm); map.triggerRepaint(); },
+    ponerEscenario(e) {
+      if (e.variante && (e.variante === 'B') !== (mostrar > 0.5)) api.ponerVariante(e.variante);
+      if (e.fecha) api.ponerMes(e.fecha.getMonth() + 1);
+    },
+    animando: () => reproduciendo || !!fundido,
+    stats: () => ({
+      llamadas: renderer?.info.render.calls ?? 0, triangulos: renderer?.info.render.triangles ?? 0,
+      instancias: partes.reduce((a, p) => a + (p.stats?.instancias ?? 0), 0), msConstruir,
+    }),
+    quitar() { window.removeEventListener('keydown', tecla); if (map.getLayer(id)) map.removeLayer(id); },
+  };
+  return api;
+}
+
+/** Si la escena trae `lonlat` (sin UTM), aproximación local equirectangular. */
+function lonlatLocal(o: [number, number], x: number, y: number): [number, number] {
+  return [o[0] + x / (111320 * Math.cos((o[1] * Math.PI) / 180)), o[1] + y / 110540];
+}

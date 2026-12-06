@@ -1,0 +1,285 @@
+{
+ "version": "neteo-intervenciones-accesibilidad/0.1",
+ "generado_por": "agente AccessChile B, 2026-12-05",
+ "descripcion": "Intervenciones de accesibilidad universal con costos chilenos reales, en el esquema de data/neteo/intervenciones.json (campos id, nombre, categoria, unidad, costo, efectos_por_unidad). Propuesta para fusionar; faltan forma_3d, mantencion y agua.",
+ "CLP_por_UF": 41474.35,
+ "fecha_uf": "2026-12-05",
+ "nota": "No sumar costos de conceptos distintos sin normalizar IVA: precio_unitario_oficial incluye GG+utilidades+IVA; licitacion suele ser neto; costo_postulado_bip es lo que se pidió, no lo que se contrató; incluye_iva=null = desconocido.",
+ "restriccion_ds50": {
+  "ancho_libre_min_m": 1.2,
+  "altura_libre_min_m": 2.1,
+  "rebaje_en_cada_cruce": true,
+  "pendiente_rebaje_max": 0.12,
+  "largo_rebaje_max_m": 1.5,
+  "podotactil_en_cruces": true,
+  "fuente": "DS 50/2015 MINVU, OGUC art. 2.2.8"
+ },
+ "intervenciones": [
+  {
+   "id": "calle_vereda_accesible_hc",
+   "nombre": "Vereda de hormigón accesible (romper y rehacer)",
+   "categoria": "calle",
+   "unidad": "m2",
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     32902,
+     41843
+    ],
+    "central": 41843,
+    "rango_uf": [
+     0.793,
+     1.009
+    ],
+    "anio": 2025,
+    "fuente": "SERVIU Valparaíso, Res. Ex. 3803 (17-04-2025), tabla de precios unitarios; incluye 40 % GG y utilidades + 19 % IVA; citado en ~/proyectos/Infra-2026/accesschile/reportes/07-inversion-publica.md §6.2",
+    "estimado": false,
+    "metodo": "ítems 9.2 (acera HC e=0,07 nueva, 0,7933 UF) y rehacer acera (1,0089 UF); e=0,10: 0,9475 UF",
+    "incluye_iva": true,
+    "concepto": "precio_unitario_oficial"
+   },
+   "efectos_por_unidad": {
+    "ruta_accesible_m2": 1,
+    "nota": "Banda de circulación ≥ 1,20 m libre (OGUC 2.2.8). Combinable con calle_pavimento_permeable solo si el pavimento es firme y estable."
+   }
+  },
+  {
+   "id": "calle_rebaje_podotactil",
+   "nombre": "Rebaje peatonal: dispositivo de rodado en hormigón con baldosa táctil",
+   "categoria": "calle",
+   "unidad": "un",
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "un",
+    "rango": [
+     374741,
+     515000
+    ],
+    "central": 374741,
+    "rango_uf": [
+     9.035,
+     12.417
+    ],
+    "anio": 2025,
+    "fuente": "SERVIU Valparaíso, Res. Ex. 3803 (17-04-2025), tabla de precios unitarios; incluye 40 % GG y utilidades + 19 % IVA; citado en ~/proyectos/Infra-2026/accesschile/reportes/07-inversion-publica.md §6.2; tope: licitación 1039532-38-LE22 Quintero (8 dispositivos con demarcación, ~515 mil CLP c/u neto, 2022)",
+    "estimado": false,
+    "metodo": "ítem 9.6 (9,0355 UF/un)",
+    "incluye_iva": true,
+    "concepto": "precio_unitario_oficial"
+   },
+   "efectos_por_unidad": {
+    "cruces_accesibles": 0.5,
+    "nota": "Un cruce accesible requiere un dispositivo en cada extremo."
+   }
+  },
+  {
+   "id": "calle_rebaje_solera",
+   "nombre": "Rebaje de solera (incluye solera)",
+   "categoria": "calle",
+   "unidad": "ml",
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "ml",
+    "rango": [
+     38036,
+     38036
+    ],
+    "central": 38036,
+    "rango_uf": [
+     0.917,
+     0.917
+    ],
+    "anio": 2025,
+    "fuente": "SERVIU Valparaíso, Res. Ex. 3803 (17-04-2025), tabla de precios unitarios; incluye 40 % GG y utilidades + 19 % IVA; citado en ~/proyectos/Infra-2026/accesschile/reportes/07-inversion-publica.md §6.2",
+    "estimado": false,
+    "metodo": "ítem 10.9",
+    "incluye_iva": true,
+    "concepto": "precio_unitario_oficial"
+   },
+   "efectos_por_unidad": {}
+  },
+  {
+   "id": "calle_baldosa_podotactil",
+   "nombre": "Baldosa MINVU táctil 40×40 (suministro y colocación)",
+   "categoria": "calle",
+   "unidad": "m2",
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     39815,
+     86860
+    ],
+    "central": 86860,
+    "rango_uf": [
+     0.96,
+     2.094
+    ],
+    "anio": 2025,
+    "fuente": "SERVIU Valparaíso, Res. Ex. 3803 (17-04-2025), tabla de precios unitarios; incluye 40 % GG y utilidades + 19 % IVA; citado en ~/proyectos/Infra-2026/accesschile/reportes/07-inversion-publica.md §6.2; mínimo: tabla DS27 MINVU Coquimbo 2025 (0,96 UF/m², solo extracto)",
+    "estimado": false,
+    "metodo": "ítem 9.7",
+    "incluye_iva": true,
+    "concepto": "precio_unitario_oficial"
+   },
+   "efectos_por_unidad": {}
+  },
+  {
+   "id": "calle_semaforo_sonoro",
+   "nombre": "Dispositivo sonoro peatonal en intersección",
+   "categoria": "calle",
+   "unidad": "intersección",
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "intersección",
+    "rango": [
+     1687800,
+     1747960
+    ],
+    "central": 1747960,
+    "rango_uf": [
+     40.695,
+     42.146
+    ],
+    "anio": 2026,
+    "fuente": "Licitación 2297-35-LE26 Osorno (oct-2026, 1 cruce, neto); 2422-693-LE24 Puente Alto (botonera DAPS, precio de agregador)",
+    "estimado": false,
+    "metodo": "precio adjudicado/estimado por intersección",
+    "incluye_iva": false,
+    "concepto": "licitacion"
+   },
+   "efectos_por_unidad": {}
+  },
+  {
+   "id": "calle_ruta_peatonal_integral",
+   "nombre": "Ruta peatonal accesible integral (veredas, rebajes, mobiliario; obra completa)",
+   "categoria": "calle",
+   "unidad": "m2",
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     89977,
+     240324
+    ],
+    "central": 146257,
+    "rango_uf": [
+     2.169,
+     5.795
+    ],
+    "anio": 2026,
+    "fuente": "BIP 40068261 Rauco (193.808 M$ / 2.154 m²), 40069730 Quillón (258.144 M$ / 1.765 m²), 40041269 Coquimbo (3.801.926 M$ / 15.820 m²)",
+    "estimado": true,
+    "metodo": "costo total postulado ÷ magnitud declarada en el BIP; no es costo contratado",
+    "incluye_iva": null,
+    "concepto": "costo_postulado_bip"
+   },
+   "efectos_por_unidad": {}
+  },
+  {
+   "id": "edificio_normalizacion_ds50",
+   "nombre": "Normalización de accesibilidad de edificio público (rampa, vanos, baño, señalética)",
+   "categoria": "edificio",
+   "unidad": "m2 construido",
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2 construido",
+    "rango": [
+     225000,
+     225000
+    ],
+    "central": 225000,
+    "rango_uf": [
+     5.425,
+     5.425
+    ],
+    "anio": 2026,
+    "fuente": "BIP 40081583 IND Aysén (90.000 M$ / 400 m²)",
+    "estimado": true,
+    "metodo": "un solo caso; costo postulado",
+    "incluye_iva": null,
+    "concepto": "costo_postulado_bip"
+   },
+   "efectos_por_unidad": {}
+  },
+  {
+   "id": "edificio_bano_accesible",
+   "nombre": "Baño accesible (obra completa)",
+   "categoria": "edificio",
+   "unidad": "obra",
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "obra",
+    "rango": [
+     18898351,
+     19121310
+    ],
+    "central": 19121310,
+    "rango_uf": [
+     455.664,
+     461.039
+    ],
+    "anio": 2025,
+    "fuente": "GEO-CGR 1658-317-LE25 (escuela, Temuco) y 2490-55-LE18 (espacio público, Providencia)",
+    "estimado": false,
+    "metodo": "monto contratado GEO-CGR",
+    "incluye_iva": null,
+    "concepto": "monto_contratado"
+   },
+   "efectos_por_unidad": {}
+  },
+  {
+   "id": "edificio_plataforma_elevadora",
+   "nombre": "Plataforma elevadora",
+   "categoria": "edificio",
+   "unidad": "un",
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "un",
+    "rango": [
+     31808159,
+     38453530
+    ],
+    "central": 35130845,
+    "rango_uf": [
+     766.936,
+     927.164
+    ],
+    "anio": 2025,
+    "fuente": "GEO-CGR 5251-22-LE24 (UTEM, 2024) y 2889-11-LE25 (U. del Bío-Bío, 2025)",
+    "estimado": false,
+    "metodo": "monto contratado",
+    "incluye_iva": null,
+    "concepto": "monto_contratado"
+   },
+   "efectos_por_unidad": {}
+  },
+  {
+   "id": "edificio_ascensor_existente",
+   "nombre": "Ascensor en edificio público existente (equipo + obra civil)",
+   "categoria": "edificio",
+   "unidad": "obra",
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "obra",
+    "rango": [
+     109599168,
+     259900000
+    ],
+    "central": 186985500,
+    "rango_uf": [
+     2642.577,
+     6266.524
+    ],
+    "anio": 2018,
+    "fuente": "GEO-CGR 825-29-O117 (Concepción, 2018), 825-21-O117 (Ñuble, 2017), 5756-1-LE21 + 5756-5-LP22 (U. de Chile)",
+    "estimado": false,
+    "metodo": "monto contratado; muy variable",
+    "incluye_iva": null,
+    "concepto": "monto_contratado"
+   },
+   "efectos_por_unidad": {}
+  }
+ ]
+}

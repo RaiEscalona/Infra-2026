@@ -50,6 +50,15 @@ export function edificiosDelMapa(map: MLMap, lon: number, lat: number, radio: nu
     if (!map.getSource(F.src)) continue;
     let feats: any[] = [];
     try { feats = map.querySourceFeatures(F.src, { sourceLayer: F.layer }); } catch { continue; }
+    // descarte barato por tesela antes de decodificar geometrías (la fuente puede traer >100 mil huellas cargadas)
+    const dLon = (radio + 150) / (111320 * Math.cos(lat * DEG)), dLat = (radio + 150) / 110540;
+    const cerca = new Map<string, boolean>();
+    feats = feats.filter((f) => {
+      if (f._x == null) return true;
+      const k = `${f._z}/${f._x}/${f._y}`; let v = cerca.get(k);
+      if (v === undefined) { v = tileLon(f._x, f._z) <= lon + dLon && tileLon(f._x + 1, f._z) >= lon - dLon && tileLat(f._y + 1, f._z) <= lat + dLat && tileLat(f._y, f._z) >= lat - dLat; cerca.set(k, v); }
+      return v;
+    });
     const grupos = new Map<string, { z: number; fs: any[] }>();
     let zMax = 0; for (const f of feats) if ((f._z ?? 0) > zMax) zMax = f._z ?? 0;
     for (const f of feats) {
@@ -91,6 +100,21 @@ export function edificiosDelMapa(map: MLMap, lon: number, lat: number, radio: nu
   }
   return mejor; // la fuente con más edificios en el radio (Overture solo cubre el Gran Santiago)
 }
+
+/**
+ * Frente antes/después (motor.antesDespues): uniforms uFrente (radio en m), uLado (+1: visible dentro del radio,
+ * −1: visible fuera, 0: siempre) y uCentro (x, z del observador). frente(posMundo) descarta y devuelve el brillo del borde.
+ */
+export const FRENTE_GLSL = /* glsl */ `
+  uniform float uFrente, uLado; uniform vec2 uCentro;
+  float frente(vec3 w) {
+    if (abs(uLado) < 0.5) return 0.0;
+    float d = distance(w.xz, uCentro);
+    if (uLado > 0.5 && d > uFrente) discard;
+    if (uLado < -0.5 && d < uFrente) discard;
+    return 0.35 * exp(-abs(d - uFrente) / 1.5);
+  }
+`;
 
 const GLSL_COMUN = /* glsl */ `
   uniform vec3 uNiebla; uniform float uNieblaD;
@@ -159,6 +183,7 @@ export function mallaEdificios(THREE: any, eds: Edificio[], opc: { proyecto?: bo
     uniforms: {
       uNoche: { value: 0 }, uP: { value: new THREE.Vector3(0.3, 0.1, 0.05) }, uCielo: { value: new THREE.Color(0x1a1410) },
       uNiebla: { value: new THREE.Color(0x0b0a0c) }, uNieblaD: { value: 0.0012 }, uCrece: { value: 1 }, uProy: { value: opc.proyecto ? 1 : 0 }, uCalle: { value: new THREE.Color(0, 0, 0) },
+      uFrente: { value: 0 }, uLado: { value: 0 }, uCentro: { value: new THREE.Vector2(0, 0) },
     },
     vertexShader: /* glsl */ `
       attribute vec3 aF; attribute float aUso; uniform float uCrece;
@@ -173,7 +198,9 @@ export function mallaEdificios(THREE: any, eds: Edificio[], opc: { proyecto?: bo
       ${GLSL_COMUN}
       uniform float uNoche, uProy; uniform vec3 uP, uCielo, uCalle;
       varying vec3 vF; flat varying float vUso; flat varying float vS; varying vec3 vN; varying float vD; varying vec3 vW;
+      ${FRENTE_GLSL}
       void main() {
+        float bordeFrente = frente(vW);
         float ct = abs(dot(normalize(vN), normalize(cameraPosition - vW)));
         vec3 muro = vec3(0.006, 0.0065, 0.008) + uCielo * (0.08 + 0.3 * max(vN.y, 0.0));
         muro += uCalle * exp(-vF.y / 9.0) * (0.6 + 0.4 * (1.0 - abs(vN.y)));   // ámbar de las luminarias sobre la base de las fachadas
@@ -209,6 +236,7 @@ export function mallaEdificios(THREE: any, eds: Edificio[], opc: { proyecto?: bo
           vec3 prom = mix(muro, tono * 0.8 * uNoche * p + vidrio * (1.0 - p), 0.30);
           c = mix(mix(muro, cv, ven), prom, lejos);
         }
+        c += vec3(0.65, 0.55, 1.0) * bordeFrente;   // frente antes/después: borde lila
         gl_FragColor = vec4(niebla(c, vD), 1.0);
         #include <colorspace_fragment>
       }`,
@@ -256,8 +284,8 @@ export async function elevaciones(lon: number, lat: number, z = 10, n = 3) {
 }
 
 /** Malla polar del relieve (sin la vecindad inmediata, que es plana) y horizonte del terreno por azimut (rad, 360 bins). */
-export async function relieve(THREE: any, lon: number, lat: number, ojo: number, rMax = 30000) {
-  const elev = await elevaciones(lon, lat, 10, 3);
+export async function relieve(THREE: any, lon: number, lat: number, ojo: number, rMax = 30000, elevP?: ReturnType<typeof elevaciones>) {
+  const elev = await (elevP ?? elevaciones(lon, lat, 10, 3));
   const nAz = 240, radios: number[] = [];
   for (let r = 40; r < rMax; r *= 1.075) radios.push(r);
   radios.push(rMax);

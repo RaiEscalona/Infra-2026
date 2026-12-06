@@ -33,8 +33,16 @@ Hallazgos con cifra que importan para NETEO:
 | 9 | La inversión en accesibilidad es marginal y "embebida" | 0,4 % del monto contratado en 26 comunas (GEO-CGR); 0,24-0,48 % de las IDI del BIP la tienen como propósito, 9,8-13,5 % la mencionan | [Rai] |
 | 10 | GEO-CGR de Contraloría ubica obras públicas con geometría y monto, sin clave | 11.862 obras en 26 comunas; 68,6 % punto, 30,6 % línea/multigeometría; 5,9 % `NOUBICATION` (punto falso) | [Rai] |
 
-Lo que bajé hoy (sección 3): las cinco capas ArcGIS del GORE RM y del MINVU que sostienen la idea de "la calle accesible"
-de NETEO, procesadas con clave CUT y traspasadas a manzanas del Censo 2024.
+Lo que bajé hoy (sección 3, ~5 min de descarga): las cinco capas ArcGIS del GORE RM y del MINVU que sostienen la idea de
+"la calle accesible" de NETEO, procesadas con clave CUT y traspasadas a manzanas del Censo 2024. Cifras nuevas [medido]:
+
+- Cruzando el estado de veredas 2011 con las 66.867 manzanas del Censo 2024 de la RM: **1,10 millones de personas viven
+  en manzanas con veredas MALAS (809 mil) o INEXISTENTES (289 mil)**; 2,9 millones en REGULAR. El % bueno+excelente
+  que obtengo reproduce SIEDU IS_40: Santiago 38,0 %, Providencia 65,5 %, Lo Espejo 10,9 %.
+- La manzana de la demo NETEO (`13101021005024`) figura con veredas **BUENO** en 2011.
+- 133 proyectos BIP de veredas en ejecución en la RM: costo mediano **167 mil CLP por metro lineal de vereda** (p25-p75:
+  111-319 mil). La capa comunal "Veredas y calzadas" trae valores de ~62.800-66.900 que parecen precios CLP/m² de
+  pavimentar o repavimentar aceras (sin diccionario).
 
 ---
 
@@ -62,9 +70,9 @@ costos unitarios **chilenos y oficiales** que tendría el catálogo para obras d
 | Estado de veredas por manzana, 2011 | `calidad_veredas_manzana_2011.parquet`, `web/calidad_veredas_manzana_2011.geojson` | Línea base de cada manzana: `veredas_estado` ∈ {EXCELENTE, BUENO, REGULAR, MALO, NO EXISTE}. MALO y NO EXISTE marcan las manzanas donde la reconstrucción de vereda es obligatoria y no opcional | Capa coropleta de la RM (campo `veredas_puntaje` 0-4), rotulada "Precenso 2011, dato histórico" |
 | Mismo dato en manzanas Censo 2024 | `calidad_veredas_censo2024.parquet` (sin geometría, une por `manzent`) | Se une directo a `escena_base_*.json` por `origen.manzent` y a la población de la manzana (`n_per`) | Cruce con `data/social/censo` (personas mayores por manzana) para priorizar |
 | Cruces semaforizados UOCT | `cruces_uoct.parquet`, `web/cruces_uoct.geojson` (3.291) | Nodos fijos de la escena (no se mueven); en ellos el generador coloca el `calle_rebaje_podotactil` y, si está en vía de mayor flujo, el semáforo sonoro | Puntos sobre la capa de movilidad |
-| Proyectos BIP de veredas | `bip_veredas.parquet`, `web/bip_veredas.geojson` (133) | Calibración de costos (sección 2.4) | "Dónde ya se invirtió" |
-| Veredas y calzadas por comuna | `veredas_y_calzadas_comuna.parquet` (52 comunas) | Pendiente: campos `pav_aceras`, `repav_acer` sin diccionario (posible déficit de pavimento SERVIU 2015); no usar hasta confirmar | No mostrar |
-| Parques urbanos MINVU | `parques_minvu.parquet`, `web/parques_minvu.geojson` (1.705) | `RUTA_ACCES`, `BAÑO_DISC`, `JUEGOS_ACC`: en entrada 1, si la zona tiene parque, su estado de accesibilidad es parte de la base | Capa de parques con estado (49 % vacío: mostrar "sin dato") |
+| Proyectos BIP de veredas | `bip_veredas.parquet`, `web/bip_veredas.geojson` (133, todos en ejecución) | Calibración de costos (sección 2.4): `costo_clp_por_m_lineal`, mediana 167 mil | "Dónde ya se invirtió" |
+| Veredas y calzadas por comuna | `veredas_y_calzadas_comuna.parquet` (52 comunas) | Pendiente: `pav_aceras`, `repav_acer` sin diccionario; los valores (~62.800-66.900, casi iguales entre comunas) parecen precios CLP/m², no déficit. No usar hasta confirmar | No mostrar |
+| Parques urbanos MINVU | `parques_minvu.parquet`, `web/parques_minvu.geojson` (1.705, todo Chile) | `RUTA_ACCES` (Sí 373, No 502, vacío 830), `BAÑO_DISC`, `JUEGOS_ACC`, además `COSTO_CONS`, `AGNO_APERT` y `ROL` SII: en entrada 1, si la zona tiene parque, su estado de accesibilidad es parte de la base; `COSTO_CONS` ÷ `SUPERFICIE` es otra fuente de costo de parque para `parque_*` | Capa de parques con estado ("sin dato" visible) |
 
 Para la manzana de la demo (`13101021005024`, Santiago centro) hay que bajar además el **detalle OSM** del entorno
 (veredas `footway=sidewalk`, cruces con `kerb`, `tactile_paving`, `traffic_signals:sound`, `width`), con el mismo método
@@ -123,6 +131,7 @@ Dejé las intervenciones de accesibilidad en el mismo esquema del catálogo, en
 | `calle_baldosa_podotactil` | m² | 2,09 UF | 0,96-2,09 UF | Res. Ex. 3803 ítem 9.7; DS27 Coquimbo |
 | `calle_semaforo_sonoro` | intersección | 1,75 MM CLP neto (~42 UF) | 1,69-1,75 MM CLP | Osorno 2297-35-LE26; Puente Alto 2422-693-LE24 |
 | `calle_ruta_peatonal_integral` (vereda + rebajes + mobiliario, obra completa) | m² | 146 mil CLP (3,5 UF) | 90-240 mil CLP/m² | BIP 40068261 Rauco, 40069730 Quillón, 40041269 Coquimbo (costo total ÷ m² declarados; costo postulado, no contratado) |
+| (contraste) reposición de vereda RM, por metro lineal | m lineal | 167 mil CLP | p25-p75 111-319 mil | 133 BIP de la capa GORE `Veredas` [medido]; con una vereda de ~2,5 m equivale a ~67 mil CLP/m², coherente con SERVIU (42 mil) y la capa comunal (~63 mil) |
 | `edificio_normalizacion_ds50` | m² construido | 225 mil CLP (5,4 UF) | un solo caso | BIP 40081583 (IND Aysén, 400 m², rampa, vanos, cubierta) |
 | `edificio_bano_accesible` | obra | 19,1 MM CLP | 18,9-19,1 MM CLP | GEO-CGR 1658-317-LE25 (Temuco), 2490-55-LE18 (Providencia) |
 | `edificio_plataforma_elevadora` | un | 35 MM CLP | 31,8-38,5 MM CLP | GEO-CGR 5251-22-LE24, 2889-11-LE25 |
@@ -158,8 +167,8 @@ La idea es buena, pero los datos solo alcanzan para **una versión honesta y aco
   evaluación pública; costo de normalizar estimado en X UF". Un liceo o un CESFAM es un buen caso de demo para la
   SEREMI/GORE (usuario de DISENO §3), no para la inmobiliaria.
 - **Unión:** por coordenada con la huella del edificio (Overture/OSM de `data/base`), no por rol. Ninguna muestra trae
-  rol SII; el rol solo aparece en la capa Propiedad Fiscal de Bienes Nacionales (9.444 polígonos con rol) y por la
-  herramienta `sii_mapas_property` de Croma, que nosotros no tenemos conectada.
+  rol SII; el rol aparece en la capa Propiedad Fiscal de Bienes Nacionales (9.444 polígonos con rol), en el catastro de
+  parques MINVU que bajé (`ROL`) y por la herramienta `sii_mapas_property` de Croma, que nosotros no tenemos conectada.
 
 ### 2.6 Inversión pública como capa (contexto y "quién paga")
 

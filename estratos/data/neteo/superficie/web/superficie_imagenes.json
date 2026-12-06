@@ -1,0 +1,83 @@
+{
+ "superficie_albedo": {
+  "png": "web/superficie_albedo.png",
+  "tif_60m": "web/superficie_albedo_60m.tif",
+  "coordinates": [
+   [
+    -70.85752,
+    -33.294655
+   ],
+   [
+    -70.443951,
+    -33.294655
+   ],
+   [
+    -70.443951,
+    -33.655279
+   ],
+   [
+    -70.85752,
+    -33.655279
+   ]
+  ],
+  "cmap": "cividis",
+  "vmin": 0.08,
+  "vmax": 0.3,
+  "unidad": "albedo (0-1)",
+  "fuente_cog": "albedo_s2_verano.tif"
+ },
+ "superficie_impermeable": {
+  "png": "web/superficie_impermeable.png",
+  "tif_60m": "web/superficie_impermeable_60m.tif",
+  "coordinates": [
+   [
+    -70.85752,
+    -33.294655
+   ],
+   [
+    -70.443951,
+    -33.294655
+   ],
+   [
+    -70.443951,
+    -33.655279
+   ],
+   [
+    -70.85752,
+    -33.655279
+   ]
+  ],
+  "cmap": "magma_r",
+  "vmin": 0.0,
+  "vmax": 1.0,
+  "unidad": "fracción impermeable",
+  "fuente_cog": "impermeable_10m.tif"
+ },
+ "superficie_ghsl_2020": {
+  "png": "web/superficie_ghsl_2020.png",
+  "tif_60m": "web/superficie_ghsl_2020_60m.tif",
+  "coordinates": [
+   [
+    -70.857544,
+    -33.294655
+   ],
+   [
+    -70.443969,
+    -33.294655
+   ],
+   [
+    -70.443969,
+    -33.656361
+   ],
+   [
+    -70.857544,
+    -33.656361
+   ]
+  ],
+  "cmap": "magma_r",
+  "vmin": 0.0,
+  "vmax": 1.0,
+  "unidad": "fracción construida GHSL",
+  "fuente_cog": "ghsl_built_frac_2020_100m.tif"
+ }
+}

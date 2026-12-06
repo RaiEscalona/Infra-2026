@@ -1,0 +1,1312 @@
+{
+ "fuente": "~/proyectos/Infra-2026/accesschile/reportes/01-normativa.md, Anexo A (Rai, AccessChile)",
+ "n": 54,
+ "reglas": [
+  {
+   "id": "EP-01",
+   "requisito": "Ruta accesible en veredas: ancho libre continuo igual al de la vereda",
+   "parametro": "ancho_libre_ruta_accesible_vereda",
+   "operador": ">=",
+   "valor": 1.2,
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 1 (tabla 'Dimensiones de la ruta accesible')",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "fisica_movilidad",
+    "visual",
+    "personas_mayores",
+    "coches_ninos"
+   ],
+   "datos_necesarios": "ancho efectivo libre de obstaculos por tramo de vereda",
+   "automatizable": "parcial",
+   "metodo": "OSM sidewalk:width/width si existe; estimacion por segmentacion de imagenes calle/aereas; validar con medicion en terreno. Excepcion: aceras existentes que no permiten cumplir pueden bajar a 0,90 m (ver EP-14).",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-02",
+   "requisito": "Altura libre de la ruta accesible",
+   "parametro": "altura_libre_ruta_accesible",
+   "operador": ">=",
+   "valor": 2.1,
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 1 (tabla)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "visual"
+   ],
+   "datos_necesarios": "obstaculos en altura (ramas, toldos, letreros)",
+   "automatizable": "parcial",
+   "metodo": "deteccion en imagenes a nivel de calle; reporte ciudadano; inspeccion",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-03",
+   "requisito": "Ruta accesible en circulaciones interiores de plazas, parques y areas verdes publicas",
+   "parametro": "ancho_ruta_accesible_interior_espacio_publico",
+   "operador": ">=",
+   "valor": 2.0,
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 1 (tabla)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "fisica_movilidad",
+    "visual",
+    "personas_mayores",
+    "coches_ninos"
+   ],
+   "datos_necesarios": "geometria de senderos (OSM highway=footway/path con width), poligono del parque",
+   "automatizable": "parcial",
+   "metodo": "OSM width + surface; ortofoto; inspeccion. Antes de 2023-05-15 el minimo era 1,5 m (DS 50/2015).",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-04",
+   "requisito": "Desnivel lateral mayor a 0,30 m junto a ruta accesible exige baranda y borde resistente",
+   "parametro": "desnivel_lateral",
+   "operador": "si > 0.30 m entonces baranda >= 0.95 m y borde >= 0.30 m (o antepecho >= 0.80 m alto y >= 0.40 m ancho)",
+   "valor": 0.3,
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 1, incisos posteriores a la tabla",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "visual",
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "modelo de elevacion fino o levantamiento; presencia de barandas",
+   "automatizable": "no",
+   "metodo": "inspeccion profesional; excepciones en bordes costeros/parques con superficie blanda",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-05",
+   "requisito": "Rebaje de vereda con rampa en todo paso peatonal y en cruces no demarcados",
+   "parametro": "rebaje_en_cruce",
+   "operador": "presente",
+   "valor": true,
+   "unidad": null,
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 2 (encabezado)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "fisica_movilidad",
+    "personas_mayores",
+    "coches_ninos"
+   ],
+   "datos_necesarios": "nodos de cruce y bordes con kerb",
+   "automatizable": "si",
+   "metodo": "OSM highway=crossing + kerb=lowered|flush|raised en los nodos de solera; deteccion de rebajes en imagenes. kerb ausente = desconocido, no incumplimiento.",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-06",
+   "requisito": "Pendiente maxima del rebaje de vereda",
+   "parametro": "pendiente_rampa_rebaje",
+   "operador": "formula",
+   "valor": "<= 12% si L <= 1,5 m; si L > 1,5 m: i% <= 12,8 - 0,5333*L (formula de 4.1.7 num. 2)",
+   "unidad": "%",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 2 lit. a)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "fisica_movilidad",
+    "personas_mayores"
+   ],
+   "datos_necesarios": "largo y desnivel del rebaje",
+   "automatizable": "parcial",
+   "metodo": "medicion con app/inclinometro o LiDAR movil; no inferible con precision desde OSM",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-07",
+   "requisito": "Ancho libre del rebaje",
+   "parametro": "ancho_rebaje",
+   "operador": ">=",
+   "valor": "ancho de la vereda que enfrenta, minimo 1,20 m (cruces con lineas demarcadoras >= 6 m: puede reducirse hasta 30% respecto del ancho demarcado; calles peatonales sin nivelar: ancho de lineas demarcadoras o minimo 4 m)",
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 2 lit. b)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "fisica_movilidad",
+    "coches_ninos"
+   ],
+   "datos_necesarios": "ancho de rebaje y de vereda",
+   "automatizable": "parcial",
+   "metodo": "medicion en imagen calibrada o terreno",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-08",
+   "requisito": "Encuentro rampa-calzada sin desnivel",
+   "parametro": "resalte_rampa_calzada",
+   "operador": "<=",
+   "valor": "0 cm (hasta 1 cm en casos fundados por aguas lluvia, canto romo)",
+   "unidad": "cm",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 2 lit. e)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "altura de resalte",
+   "automatizable": "parcial",
+   "metodo": "OSM kerb=flush (0) / kerb:height; medicion en terreno",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-09",
+   "requisito": "Pavimento podotactil de alerta antecediendo el rebaje, en todo su ancho",
+   "parametro": "ancho_franja_alerta_rebaje",
+   "operador": "rango",
+   "valor": [
+    0.4,
+    0.6
+   ],
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 2 lit. e) parrafo final",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "visual"
+   ],
+   "datos_necesarios": "presencia de pavimento de alerta en rebaje",
+   "automatizable": "si",
+   "metodo": "OSM tactile_paving=yes en nodo kerb/crossing; deteccion visual de baldosa de botones. Rango 0,4-0,6 m solo verificable en terreno.",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-10",
+   "requisito": "Medianas atravesadas por pasos peatonales",
+   "parametro": "tratamiento_mediana",
+   "operador": "regla",
+   "valor": "ancho > 6 m: rebajes con rampa; ancho <= 6 m: rebajar a nivel de calzada (ancho de lineas demarcadoras; sin lineas max 2 m); mediana con detencion de peatones >= 1,20 m",
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 2 lit. f), g), j)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "fisica_movilidad",
+    "personas_mayores",
+    "visual"
+   ],
+   "datos_necesarios": "ancho de mediana/bandejon, cruce",
+   "automatizable": "parcial",
+   "metodo": "OSM traffic_island / crossing:island + ancho por geometria",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-11",
+   "requisito": "Pendiente de rampas en transiciones longitudinales de vereda y en veredas angostas (< 1,2 m) rebajadas a nivel de calzada",
+   "parametro": "pendiente_rampa_vereda",
+   "operador": "<=",
+   "valor": 10,
+   "unidad": "%",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 3 y num. 4",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "fisica_movilidad",
+    "personas_mayores"
+   ],
+   "datos_necesarios": "perfil longitudinal",
+   "automatizable": "parcial",
+   "metodo": "DEM de alta resolucion como tamizaje (incline en OSM); confirmacion en terreno. Num. 4 admite exceder 10% con autorizacion DOM.",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-12",
+   "requisito": "Huella podotactil obligatoria en veredas anchas y circulaciones interiores amplias",
+   "parametro": "huella_podotactil",
+   "operador": "presente si ancho_vereda >= 6 m o ancho_circulacion_interior >= 4 m",
+   "valor": {
+    "vereda_m": 6,
+    "circulacion_interior_m": 4,
+    "guia_ancho_m": 0.4,
+    "alerta_ancho_m": [
+     0.4,
+     0.8
+    ],
+    "sobrerrelieve_embebido_mm_max": 5,
+    "sobrerrelieve_sobrepuesto_mm_max": 6,
+    "eje_desde_linea_oficial_m_min": 1.0,
+    "eje_desde_solera_m_min": 3.0
+   },
+   "unidad": "m/mm",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 5 y 6",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "visual"
+   ],
+   "datos_necesarios": "ancho de vereda; presencia de huella",
+   "automatizable": "parcial",
+   "metodo": "aplicabilidad automatica por ancho; presencia via OSM tactile_paving en footways o vision computacional. Puede prescindirse si fachadas/solerillas guian (debe constar en memoria). Antes de 2023: umbral 3 m.",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-13",
+   "requisito": "Rejillas, tapas y juntas en veredas",
+   "parametro": "separacion_rejillas",
+   "operador": "<=",
+   "valor": 1.5,
+   "unidad": "cm",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 8",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "fisica_movilidad",
+    "visual"
+   ],
+   "datos_necesarios": "elementos en pavimento y su orientacion",
+   "automatizable": "no",
+   "metodo": "inspeccion; ademas deben estar a nivel, barras perpendiculares al flujo y fuera de la ruta accesible, rampa y huella",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-14",
+   "requisito": "Excepcion de ancho en repavimentacion/remodelacion de aceras existentes con obstaculos no removibles",
+   "parametro": "ancho_minimo_excepcional_ruta",
+   "operador": ">=",
+   "valor": "0,90 m; si la acera existente es < 0,90 m no es exigible el ancho minimo",
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "2.2.8 incisos finales",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_existente_remodelado",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "ancho de acera existente, obstaculos",
+   "automatizable": "parcial",
+   "metodo": "modificador de EP-01; mostrar como 'tramo bajo minimo excepcional' si < 0,90 m",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-15",
+   "requisito": "Repavimentacion o reposicion de veredas/calzadas debe incluir rebajes con rampas",
+   "parametro": "rebajes_en_proyecto_pavimentacion",
+   "operador": "presente",
+   "valor": true,
+   "unidad": null,
+   "norma": "OGUC",
+   "articulo": "2.2.8 inciso antepenultimo; dictamenes CGR E10529N25 y D418N26 (SERVIU debe verificarlo)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_existente_remodelado",
+   "discapacidad": [
+    "fisica_movilidad",
+    "personas_mayores",
+    "coches_ninos"
+   ],
+   "datos_necesarios": "proyectos de pavimentacion (SERVIU, municipios, Mercado Publico, BIP) georreferenciados + estado de cruces",
+   "automatizable": "parcial",
+   "metodo": "cruce entre inversion ejecutada y cruces sin rebaje registrados: alerta de 'inversion sin accesibilidad'",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-16",
+   "requisito": "Bancos accesibles",
+   "parametro": "banco",
+   "operador": "regla",
+   "valor": {
+    "altura_asiento_m_min": 0.45,
+    "respaldo_angulo_max_grados": 105,
+    "apoyabrazos": true,
+    "espacio_lateral_m": [
+     0.9,
+     1.2
+    ]
+   },
+   "unidad": "m/grados",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 9 lit. a)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "personas_mayores",
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "inventario de mobiliario",
+   "automatizable": "parcial",
+   "metodo": "OSM amenity=bench (backrest=yes, armrest=yes); medidas solo en terreno",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-17",
+   "requisito": "Paraderos de transporte publico conectados a ruta accesible, rampa <= 10% y pavimento de alerta en todo el borde con calzada",
+   "parametro": "paradero_accesible",
+   "operador": "regla",
+   "valor": {
+    "pendiente_rampa_max_pct": 10,
+    "alerta_en_borde": true,
+    "conectado_ruta_accesible": true
+   },
+   "unidad": "%",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 9 lit. c)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "fisica_movilidad",
+    "visual"
+   ],
+   "datos_necesarios": "paraderos georreferenciados con atributos",
+   "automatizable": "parcial",
+   "metodo": "GTFS/Red Movilidad wheelchair_boarding; OSM highway=bus_stop + tactile_paving + kerb; imagenes",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-18",
+   "requisito": "Postes, senales y bolardos fuera de la ruta accesible, alineados a la solera, con contraste; bolardos de altura minima",
+   "parametro": "altura_bolardo",
+   "operador": ">=",
+   "valor": 1.0,
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 9 lit. e) y f)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "visual",
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "posicion de elementos verticales respecto a ruta",
+   "automatizable": "parcial",
+   "metodo": "deteccion de obstaculos en imagenes de calle; OSM barrier=bollard",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-19",
+   "requisito": "Semaforos con senales auditivas y luminosas en vias de mayor flujo peatonal (obligacion municipal)",
+   "parametro": "semaforo_accesible",
+   "operador": "presente",
+   "valor": {
+    "altura_dispositivo_max_m": 1.0,
+    "braille_y_flecha": true,
+    "vibracion": true,
+    "volumen_autorregulable_y_voz": true,
+    "senal_luminosa": true
+   },
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 9 lit. g)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "visual",
+    "auditiva",
+    "sordoceguera"
+   ],
+   "datos_necesarios": "inventario de semaforos (UOCT/municipio) y flujo peatonal",
+   "automatizable": "parcial",
+   "metodo": "OSM highway=traffic_signals + traffic_signals:sound / :vibration / button_operated; la norma no define numericamente 'mayor flujo peatonal' -> priorizar con modelo de demanda",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-20",
+   "requisito": "Servicios higienicos publicos accesibles en parques/plazas urbanos de 2 ha o mas, a distancia maxima de estacionamientos PcD, paraderos y juegos",
+   "parametro": "bano_publico_parque",
+   "operador": "presente si superficie >= 2 ha",
+   "valor": {
+    "umbral_ha": 2,
+    "dist_max_desde_estac_pcd_m": 50,
+    "dist_max_desde_paradero_m": 50,
+    "dist_max_desde_juegos_m": 100,
+    "factor_distancias_si_superficie_ge_5ha": 2,
+    "mudador_universal": true
+   },
+   "unidad": "ha/m",
+   "norma": "OGUC + DS 30/2023 MINVU art. transitorio",
+   "articulo": "2.2.8 num. 10",
+   "vigencia": "2025-05-15 (24 meses desde DO 2023-05-15)",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "fisica_movilidad",
+    "personas_mayores",
+    "cuidadores",
+    "coches_ninos"
+   ],
+   "datos_necesarios": "poligonos de areas verdes, banos, paraderos, juegos, estacionamientos",
+   "automatizable": "si",
+   "metodo": "calculo GIS de superficie y distancias (OSM leisure=park, amenity=toilets + wheelchair, leisure=playground, highway=bus_stop); aplica a nuevos o remodelados, en existentes es solo brecha referencial",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-21",
+   "requisito": "Estacionamientos para personas con discapacidad en proyectos de espacio publico",
+   "parametro": "cuota_estac_pcd_espacio_publico",
+   "operador": ">=",
+   "valor": {
+    "porcentaje": 1,
+    "minimo": 2,
+    "largo_m": 5.0,
+    "ancho_m": 2.5,
+    "franja_segura_m": 1.1,
+    "pendiente_max_pct": 2
+   },
+   "unidad": "%/m",
+   "norma": "OGUC",
+   "articulo": "2.2.8 num. 11",
+   "vigencia": "2023-05-15",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "conteo de estacionamientos y de los reservados",
+   "automatizable": "parcial",
+   "metodo": "OSM amenity=parking (capacity, capacity:disabled) / parking_space=disabled; conteo en ortofoto",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EP-22",
+   "requisito": "Juegos infantiles no mecanizados con diseno universal y conectados por ruta accesible",
+   "parametro": "juegos_inclusivos",
+   "operador": "presente",
+   "valor": true,
+   "unidad": null,
+   "norma": "Ley 20.422 + OGUC",
+   "articulo": "Ley 20.422 art. 28 inc. 2 (Ley 21.089); OGUC 2.2.8 num. 12",
+   "vigencia": "2023-05-15 (OGUC)",
+   "aplica_a": "espacio_publico_nuevo_o_remodelado",
+   "discapacidad": [
+    "todas",
+    "ninos",
+    "cuidadores"
+   ],
+   "datos_necesarios": "inventario de plazas de juego con atributos",
+   "automatizable": "parcial",
+   "metodo": "OSM leisure=playground + wheelchair / playground:*; verificacion en terreno; juntas de vecinos pueden solicitar adecuacion",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-01",
+   "requisito": "Determinacion de aplicabilidad del art. 4.1.7: edificio de uso publico, que presta servicio a la comunidad (= atencion de publico) o edificacion colectiva",
+   "parametro": "aplica_4_1_7",
+   "operador": "regla",
+   "valor": "equipamiento con carga de ocupacion total > 100 personas (OGUC 1.1.2) O atencion de publico sin importar carga (Ley 20.422 art. 28; DDU 351; CGR 81.995/2011) O edificacion colectiva",
+   "unidad": "personas",
+   "norma": "Ley 20.422 / OGUC / Circular DDU 351",
+   "articulo": "Ley 20.422 art. 28 inc. 1; OGUC 1.1.2 y 4.1.7; tabla de carga de ocupacion OGUC 4.2.4",
+   "vigencia": "vigente",
+   "aplica_a": "edificio_nuevo",
+   "discapacidad": [
+    "todas"
+   ],
+   "datos_necesarios": "destino del inmueble y superficie (SII), atencion de publico (catastros sectoriales)",
+   "automatizable": "parcial",
+   "metodo": "carga = superficie / m2_por_persona (tabla 4.2.4, p.ej. oficinas 10, salas de venta 3, salas de clase 1,5); si destino es salud, educacion, servicios publicos, comercio con atencion -> aplica",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-02",
+   "requisito": "Regimen aplicable segun fecha del permiso/recepcion",
+   "parametro": "regimen_accesibilidad",
+   "operador": "regla",
+   "valor": "permiso solicitado desde 2016-03-04 -> regimen permanente DS 50 (4.1.7 vigente); existente con recepcion antes de 2016-03-04 -> adecuar a 4.1.7 con plazo vencido 2019-03-04; anterior a 1994-01-14 -> art. 21 Ley 19.284 y art. transitorio OGUC (exigible al pedir alteracion/ampliacion); colectivas de vivienda con permiso 1994-01-14 a 2010-02-10 -> art. transitorio OGUC",
+   "unidad": "fecha",
+   "norma": "Ley 20.422 art. 28 inc. 3 y art. 1 transitorio; DS 50 disp. transitoria; OGUC art. transitorio; DDU 351",
+   "articulo": "ver valor",
+   "vigencia": "vigente",
+   "aplica_a": "edificio_nuevo|edificio_existente",
+   "discapacidad": [
+    "todas"
+   ],
+   "datos_necesarios": "ano de construccion (SII), fecha de permiso y recepcion (DOM)",
+   "automatizable": "parcial",
+   "metodo": "SII da ano de construccion; fechas de permiso/recepcion requieren datos DOM (no centralizados)",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-03",
+   "requisito": "Ruta accesible desde el espacio publico a todos los accesos, recintos de atencion de publico, vias de evacuacion, banos, estacionamientos PcD y ascensores",
+   "parametro": "ruta_accesible_edificio",
+   "operador": "regla",
+   "valor": {
+    "ancho_interior_m_min": 1.1,
+    "altura_m_min": 2.1,
+    "pasillos_a_atencion_publico_m_min": 1.5,
+    "desnivel_juntas_cm_max": 0.5,
+    "alfombra_espesor_cm_max": 0.13
+   },
+   "unidad": "m/cm",
+   "norma": "OGUC",
+   "articulo": "4.1.7 num. 1",
+   "vigencia": "2023-05-15",
+   "aplica_a": "edificio_nuevo|edificio_existente_adecuacion",
+   "discapacidad": [
+    "fisica_movilidad",
+    "visual",
+    "personas_mayores"
+   ],
+   "datos_necesarios": "plano o levantamiento interior",
+   "automatizable": "no",
+   "metodo": "inspeccion profesional; proxy: OSM entrance=* wheelchair=yes|limited|no y entrance:width",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-04",
+   "requisito": "Pendiente maxima de rampas en edificios",
+   "parametro": "pendiente_rampa_edificio",
+   "operador": "formula",
+   "valor": "i% <= 12,8 - 0,5333*L (L en m; 12% en 1,5 m; 8% en 9 m); L > 9 m: tramos con descansos >= 1,5 m; pendiente < 5% = plano inclinado exento",
+   "unidad": "%",
+   "norma": "OGUC",
+   "articulo": "4.1.7 num. 2",
+   "vigencia": "2023-05-15",
+   "aplica_a": "edificio_nuevo|edificio_existente_adecuacion",
+   "discapacidad": [
+    "fisica_movilidad",
+    "personas_mayores"
+   ],
+   "datos_necesarios": "largo y desnivel de la rampa",
+   "automatizable": "parcial",
+   "metodo": "funcion deterministica a partir de medicion (app con inclinometro/LiDAR, foto con referencia); sin medicion = desconocido",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-05",
+   "requisito": "Elementos de rampa: planos horizontales, ancho, pasamanos y bordes",
+   "parametro": "rampa_elementos",
+   "operador": "regla",
+   "valor": {
+    "plano_horizontal_inicio_fin_m_min": 1.5,
+    "ancho_rampa_fuera_via_evacuacion_m_min": 0.9,
+    "giro_en_descanso_diametro_m": 1.5,
+    "pasamanos_si_L_mayor_m": 1.5,
+    "pasamanos_alturas_m": [
+     0.95,
+     0.7
+    ],
+    "prolongacion_pasamanos_m": 0.2,
+    "borde_si_L_hasta_1_5_m_min": 0.1,
+    "juntas_cm_max": 1.5
+   },
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "4.1.7 num. 2",
+   "vigencia": "2023-05-15",
+   "aplica_a": "edificio_nuevo|edificio_existente_adecuacion",
+   "discapacidad": [
+    "fisica_movilidad",
+    "visual",
+    "personas_mayores"
+   ],
+   "datos_necesarios": "levantamiento de la rampa",
+   "automatizable": "no",
+   "metodo": "checklist de inspeccion asistido por app",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-06",
+   "requisito": "Senalizacion tactil/cromatica frente a escaleras y proteccion bajo escaleras",
+   "parametro": "franja_frente_escalera",
+   "operador": ">=",
+   "valor": {
+    "franja_m_min": 0.6,
+    "proteccion_bajo_escalera_altura_m_min": 0.95,
+    "altura_libre_bajo_escalera_m": 2.1
+   },
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "4.1.7 num. 1 (incisos finales)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "edificio_nuevo|edificio_existente_adecuacion",
+   "discapacidad": [
+    "visual"
+   ],
+   "datos_necesarios": "inspeccion interior",
+   "automatizable": "no",
+   "metodo": "inspeccion",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-07",
+   "requisito": "Ascensores en la ruta accesible: area frente, botonera, pasamanos, senal audible, sensor de puertas, nivelacion",
+   "parametro": "ascensor_accesible",
+   "operador": "regla",
+   "valor": {
+    "area_frente_m_min": [
+     1.5,
+     1.5
+    ],
+    "botones_altura_m": [
+     0.9,
+     1.2
+    ],
+    "botones_dist_vertice_m_min": 0.4,
+    "boton_diametro_cm_min": 2,
+    "braille_y_relieve": true,
+    "pasamano_diametro_cm": [
+     3.5,
+     5.0
+    ],
+    "pasamano_altura_m": 0.9,
+    "senal_audible_piso": true,
+    "sensor_reapertura": true,
+    "desnivel_cabina_piso_cm_max": 1
+   },
+   "unidad": "m/cm",
+   "norma": "OGUC",
+   "articulo": "4.1.7 num. 3",
+   "vigencia": "2023-05-15",
+   "aplica_a": "edificio_nuevo|edificio_existente_adecuacion",
+   "discapacidad": [
+    "fisica_movilidad",
+    "visual",
+    "auditiva"
+   ],
+   "datos_necesarios": "inspeccion del ascensor",
+   "automatizable": "no",
+   "metodo": "inspeccion; OSM highway=elevator + wheelchair como proxy de existencia",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-08",
+   "requisito": "Dimensiones minimas de cabina de ascensores requeridos",
+   "parametro": "cabina_ascensor",
+   "operador": ">=",
+   "valor": {
+    "profundidad_m": 1.4,
+    "ancho_m": 1.1,
+    "altura_m": 2.2,
+    "puerta_m": 0.9,
+    "ascensor_especial_existentes_m": [
+     1.0,
+     1.25
+    ],
+    "puerta_especial_m": 0.8
+   },
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "4.1.11 num. 1 lit. c); 4.1.7 num. 3 y num. 9",
+   "vigencia": "2017-09-06 (4.1.11) / 2023-05-15 (4.1.7)",
+   "aplica_a": "edificio_nuevo|edificio_existente_adecuacion",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "ficha tecnica del ascensor",
+   "automatizable": "no",
+   "metodo": "inspeccion o registro de certificacion de ascensores (no verificado si existe registro publico)",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-09",
+   "requisito": "Dotacion obligatoria de ascensores segun altura",
+   "parametro": "requiere_ascensor",
+   "operador": "regla",
+   "valor": "vivienda >= 6 pisos (incluye subterraneos de estacionamientos/bodegas comunes); otros usos >= 5 pisos; asistencia hospitalaria y ELEAM >= 2 pisos (hasta 2 pisos pueden usar rampas)",
+   "unidad": "pisos",
+   "norma": "OGUC",
+   "articulo": "4.1.11 num. 1 lit. a)",
+   "vigencia": "2017-09-06",
+   "aplica_a": "edificio_nuevo",
+   "discapacidad": [
+    "fisica_movilidad",
+    "personas_mayores"
+   ],
+   "datos_necesarios": "numero de pisos y destino",
+   "automatizable": "si",
+   "metodo": "SII (pisos/destino) u OSM building:levels; regla deterministica de aplicabilidad (no de cumplimiento)",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-10",
+   "requisito": "Plataformas elevadoras y salvaescaleras: solo en existentes y con limites",
+   "parametro": "plataforma_elevadora",
+   "operador": "regla",
+   "valor": {
+    "solo_edificios_existentes": true,
+    "vertical_desnivel_m_max": 1.5,
+    "inclinada_desnivel_max": "1 piso",
+    "velocidad_m_s_max": 0.15,
+    "salvaescaleras_solo_vivienda": true
+   },
+   "unidad": "m",
+   "norma": "OGUC + CGR 036415N16 y 081283N16",
+   "articulo": "4.1.7 num. 3 (incisos finales)",
+   "vigencia": "2023-05-15",
+   "aplica_a": "edificio_existente_adecuacion",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "tipo de dispositivo",
+   "automatizable": "no",
+   "metodo": "inspeccion. CGR: sillines salvaescaleras que requieren ayuda de terceros no cumplen el principio de autonomia",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-11",
+   "requisito": "Puertas de acceso y de recintos con atencion de publico",
+   "parametro": "puerta_acceso",
+   "operador": "regla",
+   "valor": {
+    "ancho_libre_m": 0.9,
+    "manilla_palanca_altura_m": 0.95,
+    "espacio_entre_doble_puerta_m_min": 1.2,
+    "giratoria_requiere_puerta_abatible": true,
+    "fondo_de_saco_giro_m": 1.5
+   },
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "4.1.7 num. 4",
+   "vigencia": "2023-05-15",
+   "aplica_a": "edificio_nuevo|edificio_existente_adecuacion",
+   "discapacidad": [
+    "fisica_movilidad",
+    "personas_mayores",
+    "coches_ninos"
+   ],
+   "datos_necesarios": "ancho de puerta, tipo de manilla",
+   "automatizable": "parcial",
+   "metodo": "OSM entrance + door:width / wheelchair; reporte ciudadano con foto; inspeccion",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-12",
+   "requisito": "Mesones de atencion y torniquetes",
+   "parametro": "meson_atencion",
+   "operador": "regla",
+   "valor": {
+    "tramo_ancho_m": 1.2,
+    "altura_m_max": 0.8,
+    "espacio_libre_bajo_m": [
+     0.7,
+     0.6
+    ],
+    "giro_aproximacion_m": 1.5,
+    "paso_alternativo_torniquete_m_min": 0.9
+   },
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "4.1.7 num. 5",
+   "vigencia": "2023-05-15",
+   "aplica_a": "edificio_nuevo|edificio_existente_adecuacion",
+   "discapacidad": [
+    "fisica_movilidad",
+    "personas_baja_talla"
+   ],
+   "datos_necesarios": "inspeccion",
+   "automatizable": "no",
+   "metodo": "inspeccion",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-13",
+   "requisito": "Servicio higienico accesible (al menos uno si el edificio tiene banos)",
+   "parametro": "bano_accesible",
+   "operador": "regla",
+   "valor": {
+    "giro_diametro_m": 1.5,
+    "vano_puerta_m_min": 0.9,
+    "ancho_libre_puerta_m_min": 0.8,
+    "lavamanos_altura_m": 0.8,
+    "lavamanos_libre_bajo_m": 0.7,
+    "griferia_dist_borde_m_max": 0.45,
+    "inodoro_asiento_m": [
+     0.46,
+     0.48
+    ],
+    "transferencia_lateral_m": [
+     0.8,
+     1.2
+    ],
+    "eje_inodoro_muro_m": 0.4,
+    "barras_altura_m": 0.75,
+    "barras_largo_m_min": 0.6,
+    "accesorios_altura_m_max": 1.2,
+    "senal_SIA": true
+   },
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "4.1.7 num. 6",
+   "vigencia": "2023-05-15",
+   "aplica_a": "edificio_nuevo|edificio_existente_adecuacion",
+   "discapacidad": [
+    "fisica_movilidad",
+    "personas_mayores",
+    "cuidadores"
+   ],
+   "datos_necesarios": "inspeccion del bano",
+   "automatizable": "no",
+   "metodo": "inspeccion; proxy: OSM toilets:wheelchair=yes (declarado, no verificado)",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-14",
+   "requisito": "Bano accesible independiente en el mismo piso si hay recinto con carga de ocupacion > 50 personas",
+   "parametro": "bano_independiente_recinto_mayor_50",
+   "operador": "presente si carga_recinto > 50",
+   "valor": 50,
+   "unidad": "personas",
+   "norma": "OGUC",
+   "articulo": "4.1.7 num. 7",
+   "vigencia": "2023-05-15",
+   "aplica_a": "edificio_nuevo|edificio_existente_adecuacion",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "programa arquitectonico",
+   "automatizable": "no",
+   "metodo": "inspeccion/plano",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-15",
+   "requisito": "Cuota de estacionamientos para personas con discapacidad en edificios",
+   "parametro": "cuota_estac_pcd_edificio",
+   "operador": "tabla",
+   "valor": {
+    "1-20": 1,
+    "21-50": 2,
+    "51-200": 3,
+    "201-400": 4,
+    "401-500": 5,
+    ">500": "1% del total, redondeo al entero superior",
+    "ancho_m": 2.5,
+    "franja_segura_m": 1.1,
+    "pendiente_max_pct": 2,
+    "edificios_colectivos_visitas_min": 1,
+    "excepcion": "viviendas unifamiliares"
+   },
+   "unidad": "estacionamientos",
+   "norma": "OGUC",
+   "articulo": "2.4.2 (inciso sobre personas con discapacidad y tabla)",
+   "vigencia": "2023-09-28",
+   "aplica_a": "edificio_nuevo",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "dotacion total de estacionamientos y reservados",
+   "automatizable": "si",
+   "metodo": "funcion deterministica sobre capacity y capacity:disabled (OSM) o datos del permiso; verificacion de medidas en terreno",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-16",
+   "requisito": "Espacios para usuarios de silla de ruedas en salas de espectaculos, auditorios, graderias",
+   "parametro": "espacios_silla_ruedas",
+   "operador": "tabla",
+   "valor": {
+    "1-50": 1,
+    "51-100": 2,
+    "101-150": 3,
+    "151-300": 4,
+    "301-500": 5,
+    "501-5000": "5 + 1 por cada 300 o fraccion",
+    ">5000": "19 + 1 por cada 500 o fraccion",
+    "dimension_m": [
+     1.2,
+     0.9
+    ],
+    "nota": "el texto oficial dice 'Desde 1 hasta 501' en el primer tramo (errata evidente: el siguiente es 'Sobre 51')"
+   },
+   "unidad": "espacios",
+   "norma": "OGUC",
+   "articulo": "4.7.3 inc. 3; 4.8.1 (graderias deportivas)",
+   "vigencia": "2016-03-04",
+   "aplica_a": "edificio_nuevo",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "aforo/asientos",
+   "automatizable": "parcial",
+   "metodo": "aplicabilidad deterministica por aforo; cumplimiento requiere inspeccion",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-17",
+   "requisito": "Estacionamientos PcD en recintos deportivos con espectadores",
+   "parametro": "estac_pcd_estadios",
+   "operador": ">=",
+   "valor": "50% de los espacios para espectadores en silla de ruedas, minimo 2",
+   "unidad": "estacionamientos",
+   "norma": "OGUC",
+   "articulo": "4.8.3 inc. 1",
+   "vigencia": "2018-02-22",
+   "aplica_a": "edificio_nuevo",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "espacios silla de ruedas y estacionamientos",
+   "automatizable": "parcial",
+   "metodo": "derivada de ED-16",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-18",
+   "requisito": "Establecimientos de salud: bano accesible en cada piso con banos y uno por cada 50 pacientes hospedados",
+   "parametro": "banos_pcd_salud",
+   "operador": "regla",
+   "valor": {
+    "por_piso_con_banos": 1,
+    "pacientes_por_bano_pcd": 50
+   },
+   "unidad": "banos",
+   "norma": "OGUC",
+   "articulo": "4.4.1 incisos 2 a 4",
+   "vigencia": "2016-03-04",
+   "aplica_a": "edificio_nuevo|edificio_existente_adecuacion",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "pisos, camas",
+   "automatizable": "parcial",
+   "metodo": "aplicabilidad con datos DEIS/MINSAL (camas) - verificar con agente 04",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-19",
+   "requisito": "Hoteles: habitacion accesible con bano si > 25 habitaciones o > 50 camas",
+   "parametro": "habitacion_accesible_hotel",
+   "operador": "presente si habitaciones > 25 o camas > 50",
+   "valor": {
+    "habitaciones": 25,
+    "camas": 50,
+    "boton_emergencia_altura_m_max": 0.4
+   },
+   "unidad": "unidades",
+   "norma": "OGUC",
+   "articulo": "4.9.14",
+   "vigencia": "2016-03-04",
+   "aplica_a": "edificio_nuevo",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "capacidad del hotel (SERNATUR)",
+   "automatizable": "parcial",
+   "metodo": "aplicabilidad automatica; cumplimiento por inspeccion o declaracion",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "ED-20",
+   "requisito": "Condominios tipo A y B: al menos una ruta accesible desde el espacio publico a unidades, estacionamientos PcD y bienes comunes",
+   "parametro": "ruta_accesible_condominio",
+   "operador": ">=",
+   "valor": {
+    "ancho_m": 1.2,
+    "alto_m": 2.1
+   },
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "2.6.17 inc. 5",
+   "vigencia": "2025-09-26",
+   "aplica_a": "edificio_nuevo",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "plano del condominio",
+   "automatizable": "no",
+   "metodo": "inspeccion/plano",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EX-01",
+   "requisito": "Edificios anteriores a 1994-01-14 y colectivas de vivienda con permiso 1994-2010: exigencias minimas al solicitar alteracion o ampliacion",
+   "parametro": "exigencias_transitorias",
+   "operador": "regla",
+   "valor": {
+    "puerta_acceso_m_min": 0.9,
+    "no_giratoria": true,
+    "rampa_formula": "i% = 13,14 - 0,57*L (12% hasta 2 m; 8% en 9 m)",
+    "rampa_ancho_m_min": 0.9,
+    "pasamano_si_L_mayor_m": 2,
+    "pasillos_atencion_publico_m_min": 1.4,
+    "frente_ascensor_m_min": 1.4,
+    "botones_ascensor_m": [
+     1.0,
+     1.4
+    ],
+    "franja_frente_escalera_m_aprox": 0.5,
+    "desnivel_pisos_cm_max": 2,
+    "telefonos_accesibles": "1 de cada 5, minimo 1"
+   },
+   "unidad": "m",
+   "norma": "OGUC art. transitorio (DS 50 art. segundo) + Ley 20.422 art. 28 inc. 3 + Ley 19.284 art. 21",
+   "articulo": "OGUC, articulo transitorio sobre accesibilidad",
+   "vigencia": "2016-03-04",
+   "aplica_a": "edificio_existente_pre1994|colectiva_vivienda_1994_2010",
+   "discapacidad": [
+    "fisica_movilidad",
+    "visual"
+   ],
+   "datos_necesarios": "ano de construccion, solicitud de alteracion/ampliacion",
+   "automatizable": "parcial",
+   "metodo": "seleccion de regimen por ano (SII); evaluacion por inspeccion. DOM puede autorizar excepciones en inmuebles patrimoniales",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EX-02",
+   "requisito": "Plazo de adecuacion de edificios existentes de uso publico o que prestan servicio a la comunidad",
+   "parametro": "plazo_adecuacion_existentes",
+   "operador": "fecha_limite",
+   "valor": "2019-03-04 (3 anos desde DO del DS 50, 2016-03-04); permisos de obras debian pedirse a mas tardar 2018-09-04 (180 dias antes). No se encontro ley ni decreto que lo prorrogue al 2026-12-05",
+   "unidad": "fecha",
+   "norma": "Ley 20.422 art. 1 transitorio inc. 3; DS 50/2015 disposicion transitoria; Circular DDU 351",
+   "articulo": "ver norma",
+   "vigencia": "vencido",
+   "aplica_a": "edificio_existente_uso_publico",
+   "discapacidad": [
+    "todas"
+   ],
+   "datos_necesarios": "ninguno adicional: es una regla temporal",
+   "automatizable": "si",
+   "metodo": "todo edificio existente de uso publico/atencion de publico sin accesibilidad esta hoy fuera de plazo; la jurisprudencia (CA Coyhaique rol 29-2020) lo aplica",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "EX-03",
+   "requisito": "Accesibilidad de transporte publico y bienes nacionales de uso publico administrados por el Estado/municipios (vias, pasarelas, parques, plazas)",
+   "parametro": "plazo_bnup_transporte",
+   "operador": "fecha_limite",
+   "valor": "2018-02-10 (8 anos desde DO de la Ley 20.422, 2010-02-10)",
+   "unidad": "fecha",
+   "norma": "Ley 20.422",
+   "articulo": "art. 1 transitorio inc. 4",
+   "vigencia": "vencido",
+   "aplica_a": "espacio_publico_existente|transporte",
+   "discapacidad": [
+    "todas"
+   ],
+   "datos_necesarios": "ninguno adicional",
+   "automatizable": "si",
+   "metodo": "regla temporal; combinar con EP-01..EP-21 para medir brecha en BNUP existentes",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "VI-01",
+   "requisito": "Viviendas MINVU para personas usuarias de silla de ruedas: puertas, pasillos, bano, cocina, mecanismos",
+   "parametro": "vivienda_pcd",
+   "operador": "regla",
+   "valor": {
+    "giro_recintos_m": 1.5,
+    "puertas_m_min": 0.8,
+    "pasillos_m_min": 0.9,
+    "pasillo_con_giro_m_min": 1.05,
+    "antepecho_m_max": 0.6,
+    "ducha_m_min": [
+     0.9,
+     1.2
+    ],
+    "desnivel_desague_cm_max": 0.5,
+    "asiento_ducha_altura_m": 0.46,
+    "cubierta_cocina_m_max": 0.8,
+    "interruptores_m": [
+     0.4,
+     1.2
+    ],
+    "manillas_m": [
+     0.9,
+     1.2
+    ]
+   },
+   "unidad": "m",
+   "norma": "OGUC",
+   "articulo": "6.4.2",
+   "vigencia": "2023-05-15",
+   "aplica_a": "vivienda_minvu_pcd",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "proyecto de vivienda",
+   "automatizable": "no",
+   "metodo": "inspeccion; util para cruzar con subsidios (agente 07)",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "TR-01",
+   "requisito": "Asientos preferentes en transporte publico de pasajeros",
+   "parametro": "asientos_preferentes",
+   "operador": ">=",
+   "valor": "10% de los asientos (ferrocarril/Metro/suburbanos: pueden limitarse a 4 por carro); senalizados con SIA de al menos 15 cm por lado",
+   "unidad": "%",
+   "norma": "DS 142/2010 MIDEPLAN (DO 2011-07-09; mod. DS 33/2013)",
+   "articulo": "arts. 4 y 5",
+   "vigencia": "vigente",
+   "aplica_a": "transporte",
+   "discapacidad": [
+    "fisica_movilidad",
+    "personas_mayores"
+   ],
+   "datos_necesarios": "flota y configuracion de asientos",
+   "automatizable": "no",
+   "metodo": "fiscalizacion MTT; no hay dato abierto verificado",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "TR-02",
+   "requisito": "Espacio reservado para silla de ruedas en buses urbanos nuevos > 9 m, Metro, trenes y naves",
+   "parametro": "espacio_silla_ruedas_vehiculo",
+   "operador": "regla",
+   "valor": {
+    "dimension_mm": [
+     900,
+     1400
+    ],
+    "bus_urbano_nuevo_mayor_9m": "rampa o elevador + 1 espacio, segun calendario MTT",
+    "metro": "al menos 1 carro con espacio",
+    "tren": "1 espacio por cada 100 m de tren o fraccion, max 4; rampa movil pendiente max 15%",
+    "naves_50_o_mas_pax": "1 espacio por cada 50 asientos",
+    "aviso_parada_altura_m_max": 1.5
+   },
+   "unidad": "mm",
+   "norma": "DS 142/2010 MIDEPLAN",
+   "articulo": "arts. 9, 11, 16, 19, 20, 23",
+   "vigencia": "vigente",
+   "aplica_a": "transporte",
+   "discapacidad": [
+    "fisica_movilidad",
+    "visual",
+    "auditiva"
+   ],
+   "datos_necesarios": "GTFS (wheelchair_accessible por viaje), registro de flota",
+   "automatizable": "parcial",
+   "metodo": "GTFS trips.wheelchair_accessible y stops.wheelchair_boarding (Red Movilidad en Santiago); calendario MTT no verificado",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "DG-01",
+   "requisito": "Sitios y sistemas web de organos de la Administracion del Estado deben aplicar estandares de accesibilidad (W3C)",
+   "parametro": "accesibilidad_web_estado",
+   "operador": "presente",
+   "valor": "aplicar directrices W3C (la norma no fija version WCAG ni nivel); excluye empresas publicas creadas por ley",
+   "unidad": null,
+   "norma": "DS 1/2015 SEGPRES",
+   "articulo": "arts. 1, 3, 5 y 7",
+   "vigencia": "vigente (no derogado segun BCN)",
+   "aplica_a": "digital",
+   "discapacidad": [
+    "visual",
+    "auditiva",
+    "cognitiva",
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "URL de sitios de servicios publicos",
+   "automatizable": "si",
+   "metodo": "auditoria automatica (axe-core/Lighthouse) contra WCAG 2.1/2.2 AA como referencia tecnica, reportando que el umbral legal no esta cuantificado",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "SV-01",
+   "requisito": "Atencion preferente y oportuna a personas con discapacidad y cuidadores en instituciones publicas y privadas con atencion de publico",
+   "parametro": "atencion_preferente",
+   "operador": "presente",
+   "valor": true,
+   "unidad": null,
+   "norma": "Ley 20.422 (mod. Ley 21.768)",
+   "articulo": "art. 8 quater",
+   "vigencia": "2025-10-02",
+   "aplica_a": "servicios",
+   "discapacidad": [
+    "todas",
+    "cuidadores"
+   ],
+   "datos_necesarios": "reportes de usuarios",
+   "automatizable": "no",
+   "metodo": "solo reporte ciudadano; infraccion de proveedor = discriminacion arbitraria Ley 19.496 art. 3 c)",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "SV-02",
+   "requisito": "Condiciones para comparecer con interprete de lengua de senas o guia interprete",
+   "parametro": "interprete_lsch",
+   "operador": "presente",
+   "valor": true,
+   "unidad": null,
+   "norma": "Ley 20.422",
+   "articulo": "arts. 8 bis, 26, 26 ter",
+   "vigencia": "2022-01-03",
+   "aplica_a": "servicios",
+   "discapacidad": [
+    "auditiva",
+    "sordoceguera"
+   ],
+   "datos_necesarios": "oferta de interpretacion por servicio",
+   "automatizable": "no",
+   "metodo": "catastro declarativo; no hay umbral cuantitativo",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "SA-01",
+   "requisito": "Multa por acto u omision arbitraria o ilegal contra derechos de la Ley 20.422 (incluye incumplimiento de accesibilidad)",
+   "parametro": "multa_ley_20422",
+   "operador": "rango",
+   "valor": {
+    "utm_min": 10,
+    "utm_max": 120,
+    "reincidencia": "se duplica",
+    "clausura": "posible si no adopta medidas ordenadas",
+    "destino": "municipio, programas para PcD de la comuna"
+   },
+   "unidad": "UTM",
+   "norma": "Ley 20.422",
+   "articulo": "arts. 57, 58, 59 (procedimiento Ley 18.287 ante JPL)",
+   "vigencia": "2010-02-10",
+   "aplica_a": "sancion",
+   "discapacidad": [
+    "todas"
+   ],
+   "datos_necesarios": "no aplica",
+   "automatizable": "si",
+   "metodo": "parametro para estimar riesgo legal/costo de no hacer",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "SA-02",
+   "requisito": "Infraccion por estacionar en espacio exclusivo para personas con discapacidad sin derecho",
+   "parametro": "multa_estacionamiento_pcd",
+   "operador": "rango",
+   "valor": {
+    "calificacion": "grave",
+    "utm_min": 1,
+    "utm_max": 1.5
+   },
+   "unidad": "UTM",
+   "norma": "Ley 18.290 de Transito (DFL 1/2007) mod. Ley 21.201",
+   "articulo": "art. 200 N. 28 y art. 204 N. 2",
+   "vigencia": "2020-02-03",
+   "aplica_a": "sancion",
+   "discapacidad": [
+    "fisica_movilidad"
+   ],
+   "datos_necesarios": "no aplica",
+   "automatizable": "si",
+   "metodo": "parametro informativo",
+   "estado_verificacion": "verificado_texto_vigente"
+  },
+  {
+   "id": "SA-03",
+   "requisito": "Multa general por infraccion a la LGUC, OGUC o instrumentos de planificacion",
+   "parametro": "multa_lguc",
+   "operador": "rango",
+   "valor": "0,5% a 20% del presupuesto de la obra; sin presupuesto: 1 a 100 UTM; accion prescribe con la recepcion de la obra",
+   "unidad": "% / UTM",
+   "norma": "LGUC (DFL 458)",
+   "articulo": "arts. 20 y 21",
+   "vigencia": "vigente",
+   "aplica_a": "sancion",
+   "discapacidad": [
+    "todas"
+   ],
+   "datos_necesarios": "presupuesto de obra",
+   "automatizable": "si",
+   "metodo": "parametro informativo; para accesibilidad la via especifica es Ley 20.422 art. 28 inc. 5 + Titulo VI",
+   "estado_verificacion": "verificado_texto_vigente"
+  }
+ ]
+}

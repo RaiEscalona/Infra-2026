@@ -1,0 +1,591 @@
+{
+ "version": "neteo-linea-base/0.1",
+ "escena": "m3-eriazo",
+ "generado": "2026-12-05",
+ "nota": "Cada número trae fuente y confianza con el vocabulario de motor/tipos.ts: medido (dato observado), modelado (derivado o agregado con un modelo o supuesto suave), estimado (supuesto).",
+ "calor": {
+  "lst_verano_c": {
+   "valor": {
+    "media": 38.1,
+    "p10": 35.8,
+    "p90": 40.7
+   },
+   "unidad": "°C",
+   "fuente": "Landsat 8/9 C2 L2 ST_B10, mediana dic-2025 a mar-2026, 30 m (data/ambiente/sat_lst_landsat_verano2026.tif)",
+   "confianza": "medido",
+   "nota": "temperatura de superficie a las ~10:30, no del aire"
+  },
+  "albedo": {
+   "valor": {
+    "media": 0.194,
+    "p10": 0.163,
+    "p90": 0.227
+   },
+   "unidad": "fracción 0-1",
+   "fuente": "Sentinel-2 L2A, Bonafoni y Sekertekin 2020 (data/neteo/superficie/albedo_s2_verano.tif)",
+   "confianza": "modelado"
+  }
+ },
+ "verde": {
+  "ndvi": {
+   "valor": {
+    "media": 0.079,
+    "p10": 0.006,
+    "p90": 0.186
+   },
+   "unidad": "NDVI",
+   "fuente": "Sentinel-2 L2A mediana nov-2026, 10 m (data/ambiente/sat_ndvi_s2_2026-11.tif)",
+   "confianza": "medido"
+  },
+  "copa_pct": {
+   "valor": null,
+   "unidad": "% del área con copa ≥ 2 m",
+   "fuente": "Meta/WRI High Resolution Canopy Height v1, 1 m (imágenes ~2018-2020)",
+   "confianza": "modelado"
+  },
+  "copa_altura_media_m": {
+   "valor": null,
+   "unidad": "m",
+   "fuente": "Meta/WRI CHM 1 m",
+   "confianza": "modelado"
+  },
+  "arboles_existentes": {
+   "valor": 0,
+   "unidad": "árboles",
+   "fuente": "ver base.json vegetacion (copas detectadas en CHM)",
+   "confianza": "modelado"
+  },
+  "verde_publico_m2_hab_400m": {
+   "valor": 29.7,
+   "unidad": "m²/hab",
+   "fuente": "OSM áreas verdes públicas a 400 m / población Censo 2024 de manzanas a 400 m",
+   "confianza": "modelado",
+   "verde_m2": 41103.0,
+   "poblacion_400m": 1384.0,
+   "referencia": "OMS sugiere ≥ 9 m²/hab; SIEDU ≥ 10"
+  },
+  "impermeable_pct": {
+   "valor": 1.5,
+   "unidad": "%",
+   "fuente": "WorldCover 2021 + NDVI (data/neteo/superficie/impermeable_10m.tif)",
+   "confianza": "estimado",
+   "nota": "a 10 m la clase construido de WorldCover incluye patios y antejardines: sobreestima lo impermeable"
+  }
+ },
+ "poblacion": {
+  "n_per": {
+   "valor": 2271.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024 por manzana",
+   "confianza": "medido"
+  },
+  "n_hog": {
+   "valor": 668.0,
+   "unidad": "hogares",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "n_edad_60_mas": {
+   "valor": 197.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido",
+   "nota": "el Censo por manzana publica 60+, no 65+; se usa 60+ como proxy de 65+"
+  },
+  "n_edad_0_5": {
+   "valor": 178.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "n_dificultad_mover": {
+   "valor": 17.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024 (dificultad para caminar o subir escaleras)",
+   "confianza": "medido"
+  },
+  "n_dificultad_ver": {
+   "valor": 16.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "n_discapacidad": {
+   "valor": 48.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "n_viv_hacinadas": {
+   "valor": 9.0,
+   "unidad": "viviendas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "por_manzana": [
+   {
+    "manzent": "13301021004003",
+    "n_per": 67.0,
+    "n_edad_60_mas": 3.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 0.0
+   },
+   {
+    "manzent": "13301021004015",
+    "n_per": 246.0,
+    "n_edad_60_mas": 30.0,
+    "n_dificultad_mover": 1.0,
+    "n_dificultad_ver": 1.0,
+    "n_discapacidad": 7.0,
+    "n_edad_0_5": 12.0
+   },
+   {
+    "manzent": "13301021004020",
+    "n_per": 363.0,
+    "n_edad_60_mas": 44.0,
+    "n_dificultad_mover": 4.0,
+    "n_dificultad_ver": 1.0,
+    "n_discapacidad": 5.0,
+    "n_edad_0_5": 23.0
+   },
+   {
+    "manzent": "13301021004024",
+    "n_per": 392.0,
+    "n_edad_60_mas": 35.0,
+    "n_dificultad_mover": 3.0,
+    "n_dificultad_ver": 3.0,
+    "n_discapacidad": 7.0,
+    "n_edad_0_5": 35.0
+   },
+   {
+    "manzent": "13301021004025",
+    "n_per": 275.0,
+    "n_edad_60_mas": 20.0,
+    "n_dificultad_mover": 3.0,
+    "n_dificultad_ver": 3.0,
+    "n_discapacidad": 10.0,
+    "n_edad_0_5": 34.0
+   },
+   {
+    "manzent": "13301021004027",
+    "n_per": 39.0,
+    "n_edad_60_mas": 1.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 5.0
+   },
+   {
+    "manzent": "13301021004029",
+    "n_per": 122.0,
+    "n_edad_60_mas": 6.0,
+    "n_dificultad_mover": 2.0,
+    "n_dificultad_ver": 1.0,
+    "n_discapacidad": 2.0,
+    "n_edad_0_5": 11.0
+   },
+   {
+    "manzent": "13301021004033",
+    "n_per": 55.0,
+    "n_edad_60_mas": 6.0,
+    "n_dificultad_mover": 1.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 2.0,
+    "n_edad_0_5": 2.0
+   },
+   {
+    "manzent": "13301021004034",
+    "n_per": 56.0,
+    "n_edad_60_mas": 2.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 2.0
+   },
+   {
+    "manzent": "13301021004036",
+    "n_per": 42.0,
+    "n_edad_60_mas": 1.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 6.0
+   },
+   {
+    "manzent": "13301021004041",
+    "n_per": 105.0,
+    "n_edad_60_mas": 5.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 10.0
+   },
+   {
+    "manzent": "13301021004046",
+    "n_per": 153.0,
+    "n_edad_60_mas": 27.0,
+    "n_dificultad_mover": 3.0,
+    "n_dificultad_ver": 2.0,
+    "n_discapacidad": 6.0,
+    "n_edad_0_5": 9.0
+   },
+   {
+    "manzent": "13301031002001",
+    "n_per": 202.0,
+    "n_edad_60_mas": 11.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 2.0,
+    "n_discapacidad": 4.0,
+    "n_edad_0_5": 17.0
+   },
+   {
+    "manzent": "13301031002003",
+    "n_per": 33.0,
+    "n_edad_60_mas": 2.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 4.0
+   },
+   {
+    "manzent": "13301031002005",
+    "n_per": 71.0,
+    "n_edad_60_mas": 4.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 1.0,
+    "n_discapacidad": 2.0,
+    "n_edad_0_5": 5.0
+   },
+   {
+    "manzent": "13301031002006",
+    "n_per": 50.0,
+    "n_edad_60_mas": 0.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 2.0,
+    "n_discapacidad": 3.0,
+    "n_edad_0_5": 3.0
+   },
+   {
+    "manzent": "13301021004004",
+    "n_per": 0.0,
+    "n_edad_60_mas": 0.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 0.0
+   },
+   {
+    "manzent": "13301021004007",
+    "n_per": 0.0,
+    "n_edad_60_mas": 0.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 0.0
+   },
+   {
+    "manzent": "13301021004017",
+    "n_per": 0.0,
+    "n_edad_60_mas": 0.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 0.0
+   },
+   {
+    "manzent": "13301021004023",
+    "n_per": 0.0,
+    "n_edad_60_mas": 0.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 0.0
+   },
+   {
+    "manzent": "13301021004031",
+    "n_per": 0.0,
+    "n_edad_60_mas": 0.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 0.0
+   },
+   {
+    "manzent": "13301021004035",
+    "n_per": 0.0,
+    "n_edad_60_mas": 0.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 0.0
+   },
+   {
+    "manzent": "13301021004045",
+    "n_per": 0.0,
+    "n_edad_60_mas": 0.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 0.0
+   },
+   {
+    "manzent": "13301021004056",
+    "n_per": 0.0,
+    "n_edad_60_mas": 0.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 0.0,
+    "n_discapacidad": 0.0,
+    "n_edad_0_5": 0.0
+   }
+  ]
+ },
+ "edificios": {
+  "n": {
+   "valor": 7,
+   "unidad": "edificios",
+   "fuente": "Overture Maps 2026-11",
+   "confianza": "medido"
+  },
+  "huella_m2": {
+   "valor": 284.0,
+   "unidad": "m²",
+   "fuente": "Overture Maps 2026-11",
+   "confianza": "medido"
+  },
+  "altura_media_m": {
+   "valor": 5.6,
+   "unidad": "m",
+   "fuente": "Overture + GHSL/Censo",
+   "confianza": "estimado",
+   "nota": "7 de 7 alturas son estimadas"
+  },
+  "techo_kwp_max": {
+   "valor": 27.4,
+   "unidad": "kWp",
+   "fuente": "data/neteo/techos (0,6 del techo utilizable × 0,18 kWp/m²)",
+   "confianza": "estimado",
+   "nota": "potencial técnico bruto, sin sombras"
+  },
+  "patrimonio": {
+   "valor": 0,
+   "unidad": "edificios en ICH/ZCH",
+   "fuente": "MINVU IDE IPT patrimonio",
+   "confianza": "medido"
+  }
+ },
+ "veredas": {
+  "area_m2": {
+   "valor": 870.0,
+   "unidad": "m²",
+   "fuente": "borde de manzana × ancho de vereda",
+   "confianza": "estimado",
+   "nota": "50 de 50 tramos con ancho estimado por clase de calle (sin dato OSM)"
+  },
+  "largo_m": {
+   "valor": 580.0,
+   "unidad": "m",
+   "fuente": "perímetro de manzanas INE que da a calle Overture",
+   "confianza": "modelado"
+  },
+  "supuesto_ancho_por_clase_m": {
+   "residential": 1.8,
+   "living_street": 1.5,
+   "service": 1.2,
+   "unclassified": 1.8,
+   "tertiary": 2.0,
+   "secondary": 2.5,
+   "primary": 3.0,
+   "trunk": 3.0,
+   "pedestrian": 0.0,
+   "footway": 0.0
+  },
+  "tramos_bajo_1_2m": {
+   "valor": 0,
+   "unidad": "tramos",
+   "fuente": "OGUC 2.2.8: ruta accesible ≥ 1,20 m libres",
+   "confianza": "estimado",
+   "nota": "con anchos estimados; el estado real de la vereda es desconocido"
+  }
+ },
+ "veredas_estado_2011": {
+  "valor": {
+   "NO EXISTE": 7,
+   "EXCELENTE": 7,
+   "BUENO": 7,
+   "SIN COBERTURA 2011": 2,
+   "REGULAR": 1
+  },
+  "unidad": "manzanas por estado",
+  "fuente": "Precenso 2011 (INE) vía GORE RM, traspasado a manzanas Censo 2024 por punto interior (data/accesschile/calidad_veredas_censo2024.parquet)",
+  "confianza": "medido",
+  "medido": "2011",
+  "nota": "medido 2011: el estado actual puede diferir",
+  "por_manzana": [
+   {
+    "manzent": "13301021004031",
+    "estado": "NO EXISTE",
+    "puntaje": 0
+   },
+   {
+    "manzent": "13301021004003",
+    "estado": "EXCELENTE",
+    "puntaje": 4
+   },
+   {
+    "manzent": "13301021004025",
+    "estado": "BUENO",
+    "puntaje": 3
+   },
+   {
+    "manzent": "13301021004024",
+    "estado": "BUENO",
+    "puntaje": 3
+   },
+   {
+    "manzent": "13301021004017",
+    "estado": "NO EXISTE",
+    "puntaje": 0
+   },
+   {
+    "manzent": "13301021004029",
+    "estado": "REGULAR",
+    "puntaje": 2
+   },
+   {
+    "manzent": "13301021004007",
+    "estado": "NO EXISTE",
+    "puntaje": 0
+   },
+   {
+    "manzent": "13301031002005",
+    "estado": "BUENO",
+    "puntaje": 3
+   },
+   {
+    "manzent": "13301021004015",
+    "estado": "EXCELENTE",
+    "puntaje": 4
+   },
+   {
+    "manzent": "13301021004046",
+    "estado": "EXCELENTE",
+    "puntaje": 4
+   },
+   {
+    "manzent": "13301021004033",
+    "estado": "BUENO",
+    "puntaje": 3
+   },
+   {
+    "manzent": "13301021004034",
+    "estado": "BUENO",
+    "puntaje": 3
+   },
+   {
+    "manzent": "13301021004027",
+    "estado": "NO EXISTE",
+    "puntaje": 0
+   },
+   {
+    "manzent": "13301021004023",
+    "estado": "NO EXISTE",
+    "puntaje": 0
+   },
+   {
+    "manzent": "13301021004045",
+    "estado": "NO EXISTE",
+    "puntaje": 0
+   },
+   {
+    "manzent": "13301021004004",
+    "estado": "BUENO",
+    "puntaje": 3
+   },
+   {
+    "manzent": "13301031002001",
+    "estado": "EXCELENTE",
+    "puntaje": 4
+   },
+   {
+    "manzent": "13301021004041",
+    "estado": "BUENO",
+    "puntaje": 3
+   },
+   {
+    "manzent": "13301021004056",
+    "estado": "EXCELENTE",
+    "puntaje": 4
+   },
+   {
+    "manzent": "13301031002006",
+    "estado": "SIN COBERTURA 2011",
+    "puntaje": null
+   },
+   {
+    "manzent": "13301021004036",
+    "estado": "EXCELENTE",
+    "puntaje": 4
+   },
+   {
+    "manzent": "13301021004020",
+    "estado": "SIN COBERTURA 2011",
+    "puntaje": null
+   },
+   {
+    "manzent": "13301031002003",
+    "estado": "EXCELENTE",
+    "puntaje": 4
+   },
+   {
+    "manzent": "13301021004035",
+    "estado": "NO EXISTE",
+    "puntaje": 0
+   }
+  ]
+ },
+ "referencia_X": {
+  "id": "repavimentacion_convencional",
+  "descripcion": "Repavimentar todas las veredas de la escena igual que antes (hormigón), sin ningún otro cambio",
+  "capex_uf": {
+   "valor": 877.7,
+   "unidad": "UF",
+   "fuente": "área de veredas × 1.0089 UF/m² (acera de hormigón, SERVIU Valparaíso 2025; PLAN §1)",
+   "confianza": "estimado",
+   "calculo": "870.0 m² × 1.0089 UF/m²"
+  }
+ },
+ "servicios": {
+  "salud_1km": {
+   "valor": [],
+   "unidad": "establecimientos",
+   "fuente": "DEIS MINSAL 2026-12 (CESFAM, CECOSF, SAPU, SAR) a 1 km del borde",
+   "confianza": "medido"
+  },
+  "colegios_1km": {
+   "valor": [
+    {
+     "nombre": "ESCUELA DE PARVULOS Nº2493 JARDÍN INFANTIL LEHIBOU",
+     "dist_m": 855.0,
+     "pos": [
+      1069.9,
+      222.5
+     ],
+     "rbd": 41198.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Pagado"
+    }
+   ],
+   "unidad": "establecimientos",
+   "fuente": "MINEDUC directorio 2026 a 1 km del borde",
+   "confianza": "medido"
+  },
+  "paraderos_500m": {
+   "valor": [],
+   "unidad": "paraderos",
+   "fuente": "GTFS DTPM V171 (data/movilidad/tp_paradas) a 500 m",
+   "confianza": "medido"
+  }
+ }
+}

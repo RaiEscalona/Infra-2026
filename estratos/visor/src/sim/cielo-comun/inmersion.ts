@@ -3,8 +3,8 @@
 // módulo boveda), brillo natural y lunar (Krisciunas y Schaefer 1991), magnitud límite estimada (Unihedron/Schaefer).
 import type { Map as MLMap } from 'maplibre-gl';
 import type { Contexto, Seleccion } from '../contrato';
-import { entrarInmersion, DEG, dirAltAz, type EscenaInmersion } from '../../inmersion/motor';
-import { edificiosDelMapa, mallaEdificios, relieve, calles, suelo, pEncendidas, type Edificio } from '../../inmersion/entorno';
+import { entrarInmersion, cargarThree, DEG, dirAltAz, type EscenaInmersion } from '../../inmersion/motor';
+import { edificiosDelMapa, mallaEdificios, relieve, elevaciones, calles, suelo, pEncendidas, type Edificio } from '../../inmersion/entorno';
 import { crearCielo, cargarAstro, brilloNl, magANl, nlAMag, nelm, masaAire, eqVec, type ParamCielo } from '../../inmersion/cielo';
 import { indexar, horizonte, dentro, tsl, fechaLocal, gammaEn } from './calc';
 import { emision, hav } from '../boveda/modelo';
@@ -101,7 +101,8 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
   const astroP = cargarAstro();
 
   // edificios antes del vuelo (vista actual) para elegir el punto de calle y hacia dónde mirar
-  const pre = edificiosDelMapa(map, lon, lat, RADIO);
+  // con el mapa lejos (zoom < 15) la consulta decodificaría cientos de miles de huellas: se omite
+  const pre = map.getZoom() >= 15 ? edificiosDelMapa(map, lon, lat, RADIO) : { edificios: [] as Edificio[], fuente: '', zooms: {} };
   {
     const pj0 = (lo: number, la: number): [number, number] => [(lo - lon) * 111320 * Math.cos(lat * DEG), (la - lat) * 110540];
     const obs = [...pre.edificios, ...proyectoEdificios(sel, pj0, 'A')].map((e, id) => ({ xy: e.ring.flat(), h: e.h, id }));
@@ -117,6 +118,10 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
   let rumbo = 0, mejor = Infinity;
   for (let k = 0; k < 72; k++) { let s = 0; for (let j = -2; j <= 2; j++) s += g0[(k + j + 72) % 72]; if (s < mejor) { mejor = s; rumbo = k * 5; } }
 
+  // precargas en paralelo al vuelo del mapa: Three, textura de la Vía Láctea (con mipmaps) y relieve
+  const texP = cargarThree().then((T) => new T.TextureLoader().loadAsync(ctx.data('inmersion/via_lactea_4k.jpg'))).catch(() => null);
+  const elevP = elevaciones(lon, lat, 10, 3);
+
   let hora = op.hora ?? (esc.hora >= 19 || esc.hora < 6 ? esc.hora : 23);
   if (hora < 12) hora += 24; // la noche corre de 18 a 30 (06:00 del día siguiente)
   let modo: Modo = op.modo ?? 'hoy';
@@ -124,33 +129,27 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
 
   let salir: () => void = () => {};
   salir = await entrarInmersion({
-    map, lon, lat, ojo: OJO, rumbo, miradaFinal: { alt: 48, az: rumbo }, duracionMirada: op.sinTransicion ? 0.01 : 4.3,
+    map, lon, lat, ojo: OJO, rumbo, miradaFinal: { alt: 48 }, duracionMirada: 4.3, rapido: op.sinTransicion,
     alSalir: () => { (window as any).__inmersion.estado = null; },
     construir: async (e: EscenaInmersion) => {
       const { THREE, scene } = e;
       const [cat, celdas, meta, comunas, gan] = await datos;
       const C = meta?.calibracion_gan?.C_mediana_obs_sobre_modelo ?? 0.383;
 
-      // ---- entorno
+      // ---- entorno (se arma en trozos, cediendo el hilo, mientras el mapa sigue su vuelo)
+      await e.teselas();
       let post = edificiosDelMapa(map, lon, lat, RADIO);
       // si las teselas del punto aún no están "renderizables" (p. ej. al entrar dos veces seguidas), forzar cuadros y reintentar
-      for (let i = 0; i < 25 && post.edificios.length < 4; i++) {
-        try { (map as any).redraw?.(); map.triggerRepaint(); } catch { /* */ }
-        await new Promise((r) => setTimeout(r, 120));
+      for (let i = 0; i < 8 && post.edificios.length < 4; i++) {
+        map.triggerRepaint();
+        await new Promise((r) => setTimeout(r, 300));
         post = edificiosDelMapa(map, lon, lat, RADIO);
       }
       // solo las huellas de después del vuelo (zoom alto); las de antes pueden venir de teselas simplificadas
       const eds: Edificio[] = post.edificios.length > 3 ? post.edificios
         : pre.edificios.map((x) => ({ ...x, ring: x.ring.map(([a, b]) => [a + dx, b + dy] as [number, number]), holes: x.holes?.map((h) => h.map(([a, b]) => [a + dx, b + dy] as [number, number])), borde: undefined }));
-      const mEd = mallaEdificios(THREE, eds); scene.add(mEd);
-      const relP = relieve(THREE, lon, lat, OJO);
-      const ca = calles(THREE, map, lon, lat); scene.add(ca.grupo);
-      const sue = suelo(THREE); scene.add(sue);
+      const ca = calles(THREE, map, lon, lat);
       const proyEds = proyectoEdificios(sel, (lo, la) => e.pj.xy(lo, la), variante);
-      const mProy = proyEds.length ? mallaEdificios(THREE, proyEds, { proyecto: true }) : null;
-      if (mProy) { mProy.material.uniforms.uCrece.value = 0; mProy.visible = false; scene.add(mProy); }
-
-      // observador: si el punto cae dentro de una huella (o del proyecto), se mueve al eje de la calle más cercana
       const obs = eds.map((x, id) => ({ xy: x.ring.flat(), h: x.h, id }));
       const ixTodo = indexar([...obs, ...proyEds.map((x, i) => ({ xy: x.ring.flat(), h: x.h, id: 90000 + i }))]);
       // observador al eje de la calle más cercana (a < 60 m), mirando a lo largo de ella; si no hay calle, fuera de las huellas
@@ -166,17 +165,29 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
         if (!Number.isFinite(mejorD) && dentro(ixTodo, 0, 0) >= 0) buscar: for (let r = 2; r < 150; r += 2) for (let a = 0; a < 360; a += 10) { const x = r * Math.sin(a * DEG), y = r * Math.cos(a * DEG); if (dentro(ixTodo, x, y) < 0) { ox = x; oy = y; break buscar; } }
       }
       const gUrb = horizonte(indexar(obs), ox, oy, 360, RADIO, OJO);
-      const gProy = proyEds.length ? horizonte(ixTodo, ox, oy, 360, RADIO, OJO) : gUrb;
       // de los dos sentidos de la calle, el de horizonte más bajo
       if (rumboCalle != null) { const sum = (az: number) => { let t = 0; for (let k = -6; k <= 6; k++) t += gUrb[(Math.round(az) + k + 360) % 360]; return t; }; if (sum(rumboCalle + 180) < sum(rumboCalle)) rumboCalle = (rumboCalle + 180) % 360; }
-      e.ojoEn(ox, -oy, rumboCalle);
+      e.ojoEn(ox, -oy, rumboCalle ?? rumbo);   // el mapa ya puede bajar a la pose de entrega
+      await e.ceder();
+      const mEd = mallaEdificios(THREE, eds); scene.add(mEd);
+      scene.add(ca.grupo);
+      const sue = suelo(THREE); scene.add(sue);
+      await e.ceder();
+      const mProy = proyEds.length ? mallaEdificios(THREE, proyEds, { proyecto: true }) : null;
+      if (mProy) { mProy.material.uniforms.uCrece.value = 0; mProy.visible = false; scene.add(mProy); }
+      const gProy = proyEds.length ? horizonte(ixTodo, ox, oy, 360, RADIO, OJO) : gUrb;
+      await e.ceder();
+      const relP = relieve(THREE, lon, lat, OJO, 30000, elevP);
       const rel = await relP; scene.add(rel.malla);
+      await e.ceder();
       const gTer = rel.horizonte;
 
       // ---- cielo
       const est = cat.estrellas.map((s) => ({ ra: s[0], dec: s[1], v: s[2], k: s[3] }));
       const lineas = Object.values(cat.lineas).flat();
-      const cielo = crearCielo(THREE, { estrellas: est, lineas, viaLactea: ctx.data('inmersion/via_lactea_4k.jpg'), lat });
+      const texVL = await texP;
+      const cielo = crearCielo(THREE, { estrellas: est, lineas, texVL, viaLactea: texVL ? undefined : ctx.data('inmersion/via_lactea_4k.jpg'), lat });
+      await e.ceder();
       scene.add(cielo.grupo);
       const luz = luzArtificial(celdas, C, lon, lat, anioLuz);
       const natZ = magANl(NAT_SQM);
@@ -271,6 +282,7 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
       };
 
       const actualizarTiempo = () => {
+        marca = true;
         const h = ((hora % 24) + 24) % 24;
         const [y, m, d] = fechaTxt.split('-').map(Number);
         const base = new Date(Date.UTC(y, m - 1, d + (hora >= 24 ? 1 : 0)));
@@ -296,6 +308,7 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
         recontar();
       };
 
+      let marca = true;
       let nHoy = 0, nNat = 0, nProy = 0, nNatProy = 0;
       const recontar = () => {
         nNat = contar(0, [gUrb, gTer]);
@@ -305,6 +318,7 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
         pintarCifra();
       };
       const pintarCifra = () => {
+        marca = true;
         const n = modo === 'natural' ? nNat : modo === 'proyecto' ? nProy : nHoy;
         $('.inm-cifra').textContent = fmtN(n);
         const sub = modo === 'natural' ? `estrellas a simple vista sin luz artificial · los edificios y cerros igual tapan parte`
@@ -339,11 +353,18 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
       const colArt = new THREE.Color(1.0, 0.62, 0.34);
       const tmp = new THREE.Vector3(); const tmpC = new THREE.Color();
       let tCont = 0;
+      let notaPrev = -1;
       e.alCuadro((t, dt) => {
+        let cambio = marca; marca = false;
+        if (lapso) cambio = true;
+        if (Math.abs(artObj - artAct) > natZ * 0.002) cambio = true;
+        if (Math.abs((constel ? 1 : 0) - cielo.uLin.uOp.value) > 0.002) cambio = true;
+        if (mProy && Math.abs((modo === 'proyecto' ? 1 : 0) - mProy.material.uniforms.uCrece.value) > 0.002) cambio = true;
         if (lapso) { hora += dt * 0.6; if (hora > 30) hora = 18.5; rango.value = String(hora); tCont += dt; if (tCont > 0.25) { tCont = 0; actualizarTiempo(); } else cielo.orientar(lat, tsl(new Date(fecha.getTime() + 0), lon)); }
         artAct += (artObj - artAct) * Math.min(1, dt * 2.2);
         cielo.fijar({ ...P, artZ: artAct });
         const noche = Math.min(e.progreso(), Math.max(0, Math.min(1, (-solAlt - 4) / 12)));
+        if (noche !== notaPrev) { cambio = true; notaPrev = noche; }
         cielo.uBov.uNoche.value = noche; cielo.uEst.uNoche.value = noche;
         cielo.uLin.uOp.value += ((constel ? 1 : 0) - cielo.uLin.uOp.value) * Math.min(1, dt * 3);
         cielo.alCuadro(t, e.camera, e.renderer);
@@ -379,6 +400,7 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
           if (tmp.z > 1 || Math.abs(tmp.x) > 1.1 || Math.abs(tmp.y) > 1.1) { el.style.opacity = '0'; return; }
           el.style.left = `${((tmp.x + 1) / 2) * W}px`; el.style.top = `${((1 - tmp.y) / 2) * Hh}px`; el.style.opacity = String(op * 0.9);
         });
+        return cambio;
       });
 
       (window as any).__inmersion.estado = {

@@ -1,0 +1,1080 @@
+{
+ "version": "neteo-linea-base/0.1",
+ "escena": "stgo-centro",
+ "generado": "2026-12-05",
+ "nota": "Cada número trae fuente y confianza con el vocabulario de motor/tipos.ts: medido (dato observado), modelado (derivado o agregado con un modelo o supuesto suave), estimado (supuesto).",
+ "calor": {
+  "lst_verano_c": {
+   "valor": {
+    "media": 37.5,
+    "p10": 37.0,
+    "p90": 38.0
+   },
+   "unidad": "°C",
+   "fuente": "Landsat 8/9 C2 L2 ST_B10, mediana dic-2025 a mar-2026, 30 m (data/ambiente/sat_lst_landsat_verano2026.tif)",
+   "confianza": "medido",
+   "nota": "temperatura de superficie a las ~10:30, no del aire"
+  },
+  "albedo": {
+   "valor": {
+    "media": 0.145,
+    "p10": 0.075,
+    "p90": 0.211
+   },
+   "unidad": "fracción 0-1",
+   "fuente": "Sentinel-2 L2A, Bonafoni y Sekertekin 2020 (data/neteo/superficie/albedo_s2_verano.tif)",
+   "confianza": "modelado"
+  }
+ },
+ "verde": {
+  "ndvi": {
+   "valor": {
+    "media": 0.06,
+    "p10": -0.031,
+    "p90": 0.209
+   },
+   "unidad": "NDVI",
+   "fuente": "Sentinel-2 L2A mediana nov-2026, 10 m (data/ambiente/sat_ndvi_s2_2026-11.tif)",
+   "confianza": "medido"
+  },
+  "copa_pct": {
+   "valor": 0.1,
+   "unidad": "% del área con copa ≥ 2 m",
+   "fuente": "Meta/WRI High Resolution Canopy Height v1, 1 m (imágenes ~2018-2020)",
+   "confianza": "modelado"
+  },
+  "copa_altura_media_m": {
+   "valor": 2.0,
+   "unidad": "m",
+   "fuente": "Meta/WRI CHM 1 m",
+   "confianza": "modelado"
+  },
+  "arboles_existentes": {
+   "valor": 0,
+   "unidad": "árboles",
+   "fuente": "ver base.json vegetacion (copas detectadas en CHM)",
+   "confianza": "modelado"
+  },
+  "verde_publico_m2_hab_400m": {
+   "valor": 6.69,
+   "unidad": "m²/hab",
+   "fuente": "OSM áreas verdes públicas a 400 m / población Censo 2024 de manzanas a 400 m",
+   "confianza": "modelado",
+   "verde_m2": 57073.0,
+   "poblacion_400m": 8530.0,
+   "referencia": "OMS sugiere ≥ 9 m²/hab; SIEDU ≥ 10"
+  },
+  "impermeable_pct": {
+   "valor": 91.4,
+   "unidad": "%",
+   "fuente": "WorldCover 2021 + NDVI (data/neteo/superficie/impermeable_10m.tif)",
+   "confianza": "estimado",
+   "nota": "a 10 m la clase construido de WorldCover incluye patios y antejardines: sobreestima lo impermeable"
+  }
+ },
+ "poblacion": {
+  "n_per": {
+   "valor": 17.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024 por manzana",
+   "confianza": "medido"
+  },
+  "n_hog": {
+   "valor": 8.0,
+   "unidad": "hogares",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "n_edad_60_mas": {
+   "valor": 1.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido",
+   "nota": "el Censo por manzana publica 60+, no 65+; se usa 60+ como proxy de 65+"
+  },
+  "n_edad_0_5": {
+   "valor": 2.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "n_dificultad_mover": {
+   "valor": 0.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024 (dificultad para caminar o subir escaleras)",
+   "confianza": "medido"
+  },
+  "n_dificultad_ver": {
+   "valor": 1.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "n_discapacidad": {
+   "valor": 1.0,
+   "unidad": "personas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "n_viv_hacinadas": {
+   "valor": 0.0,
+   "unidad": "viviendas",
+   "fuente": "INE Censo 2024",
+   "confianza": "medido"
+  },
+  "por_manzana": [
+   {
+    "manzent": "13101021005024",
+    "n_per": 17.0,
+    "n_edad_60_mas": 1.0,
+    "n_dificultad_mover": 0.0,
+    "n_dificultad_ver": 1.0,
+    "n_discapacidad": 1.0,
+    "n_edad_0_5": 2.0
+   }
+  ]
+ },
+ "edificios": {
+  "n": {
+   "valor": 37,
+   "unidad": "edificios",
+   "fuente": "Overture Maps 2026-11",
+   "confianza": "medido"
+  },
+  "huella_m2": {
+   "valor": 21170.0,
+   "unidad": "m²",
+   "fuente": "Overture Maps 2026-11",
+   "confianza": "medido"
+  },
+  "altura_media_m": {
+   "valor": 35.5,
+   "unidad": "m",
+   "fuente": "Overture + GHSL/Censo",
+   "confianza": "estimado",
+   "nota": "35 de 37 alturas son estimadas"
+  },
+  "techo_kwp_max": {
+   "valor": 2280.5,
+   "unidad": "kWp",
+   "fuente": "data/neteo/techos (0,6 del techo utilizable × 0,18 kWp/m²)",
+   "confianza": "estimado",
+   "nota": "potencial técnico bruto, sin sombras"
+  },
+  "patrimonio": {
+   "valor": 30,
+   "unidad": "edificios en ICH/ZCH",
+   "fuente": "MINVU IDE IPT patrimonio",
+   "confianza": "medido"
+  }
+ },
+ "veredas": {
+  "area_m2": {
+   "valor": 122.0,
+   "unidad": "m²",
+   "fuente": "borde de manzana × ancho de vereda",
+   "confianza": "estimado",
+   "nota": "2 de 2 tramos con ancho estimado por clase de calle (sin dato OSM)"
+  },
+  "largo_m": {
+   "valor": 68.0,
+   "unidad": "m",
+   "fuente": "perímetro de manzanas INE que da a calle Overture",
+   "confianza": "modelado"
+  },
+  "supuesto_ancho_por_clase_m": {
+   "residential": 1.8,
+   "living_street": 1.5,
+   "service": 1.2,
+   "unclassified": 1.8,
+   "tertiary": 2.0,
+   "secondary": 2.5,
+   "primary": 3.0,
+   "trunk": 3.0,
+   "pedestrian": 0.0,
+   "footway": 0.0
+  },
+  "tramos_bajo_1_2m": {
+   "valor": 0,
+   "unidad": "tramos",
+   "fuente": "OGUC 2.2.8: ruta accesible ≥ 1,20 m libres",
+   "confianza": "estimado",
+   "nota": "con anchos estimados; el estado real de la vereda es desconocido"
+  }
+ },
+ "veredas_estado_2011": {
+  "valor": {
+   "BUENO": 1
+  },
+  "unidad": "manzanas por estado",
+  "fuente": "Precenso 2011 (INE) vía GORE RM, traspasado a manzanas Censo 2024 por punto interior (data/accesschile/calidad_veredas_censo2024.parquet)",
+  "confianza": "medido",
+  "medido": "2011",
+  "nota": "medido 2011: el estado actual puede diferir",
+  "por_manzana": [
+   {
+    "manzent": "13101021005024",
+    "estado": "BUENO",
+    "puntaje": 3
+   }
+  ]
+ },
+ "referencia_X": {
+  "id": "repavimentacion_convencional",
+  "descripcion": "Repavimentar todas las veredas de la escena igual que antes (hormigón), sin ningún otro cambio",
+  "capex_uf": {
+   "valor": 123.6,
+   "unidad": "UF",
+   "fuente": "área de veredas × 1.0089 UF/m² (acera de hormigón, SERVIU Valparaíso 2025; PLAN §1)",
+   "confianza": "estimado",
+   "calculo": "122.0 m² × 1.0089 UF/m²"
+  }
+ },
+ "servicios": {
+  "salud_1km": {
+   "valor": [],
+   "unidad": "establecimientos",
+   "fuente": "DEIS MINSAL 2026-12 (CESFAM, CECOSF, SAPU, SAR) a 1 km del borde",
+   "confianza": "medido"
+  },
+  "colegios_1km": {
+   "valor": [
+    {
+     "nombre": "CENTRO VITAMINA AHUMADA",
+     "dist_m": 51.0,
+     "pos": [
+      -109.3,
+      55.0
+     ],
+     "rbd": 41153.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "LICEO INSTITUTO NACIONAL",
+     "dist_m": 146.0,
+     "pos": [
+      -24.8,
+      -285.3
+     ],
+     "rbd": 8485.0,
+     "matricula_total": 2824.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "COLEGIO DE ADULTOS INSTITUTO TABANCURA SEDE LONDRES",
+     "dist_m": 229.0,
+     "pos": [
+      226.7,
+      -288.4
+     ],
+     "rbd": 24840.0,
+     "matricula_total": 80.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "CENTRO VITAMINA SAN FRANCISCO",
+     "dist_m": 268.0,
+     "pos": [
+      281.9,
+      -290.1
+     ],
+     "rbd": 32026.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "SALA CUNA NENITOS",
+     "dist_m": 396.0,
+     "pos": [
+      38.8,
+      565.1
+     ],
+     "rbd": 41352.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "SALA CUNA CALIDOSCOPIO DEL MINISTERIO DE HACIENDA",
+     "dist_m": 438.0,
+     "pos": [
+      -495.3,
+      23.0
+     ],
+     "rbd": 41999.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "INST.SUP.DE COMERCIO EDUARDO FREI M.",
+     "dist_m": 530.0,
+     "pos": [
+      -587.2,
+      13.4
+     ],
+     "rbd": 8503.0,
+     "matricula_total": 1269.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "COLEGIO DE ADULTOS PULMAHUE",
+     "dist_m": 552.0,
+     "pos": [
+      -582.8,
+      363.7
+     ],
+     "rbd": 20310.0,
+     "matricula_total": 287.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "INSTITUTO COMERCIAL BLAS CANAS",
+     "dist_m": 631.0,
+     "pos": [
+      684.2,
+      -314.9
+     ],
+     "rbd": 8643.0,
+     "matricula_total": 871.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "CENTRO DE EDUC. CONTINUA DE LA U. MAYOR",
+     "dist_m": 637.0,
+     "pos": [
+      202.4,
+      773.7
+     ],
+     "rbd": 25007.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "LICEO JAVIERA CARRERA",
+     "dist_m": 638.0,
+     "pos": [
+      -684.5,
+      332.0
+     ],
+     "rbd": 8487.0,
+     "matricula_total": 2130.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "JARDÍN INFANTIL CONEJITO BLANCO",
+     "dist_m": 652.0,
+     "pos": [
+      682.0,
+      -376.1
+     ],
+     "rbd": 32119.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "COLEGIO SAN IGNACIO",
+     "dist_m": 668.0,
+     "pos": [
+      -565.3,
+      -537.2
+     ],
+     "rbd": 8609.0,
+     "matricula_total": 1468.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "CENTRO  VITAMINA ALAMEDA",
+     "dist_m": 671.0,
+     "pos": [
+      -643.3,
+      -409.9
+     ],
+     "rbd": 41819.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "COLEGIO DE ADULTOS GLADYS LAZO",
+     "dist_m": 672.0,
+     "pos": [
+      642.1,
+      -486.5
+     ],
+     "rbd": 25237.0,
+     "matricula_total": 298.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "COLEGIO DE ADULTOS INSTITUTO ANDES",
+     "dist_m": 673.0,
+     "pos": [
+      431.6,
+      684.8
+     ],
+     "rbd": 25099.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "COLEGIO DE ADULT.ACADEMIA ESTUDIOS MIRAFLORES",
+     "dist_m": 691.0,
+     "pos": [
+      -661.1,
+      -419.3
+     ],
+     "rbd": 25057.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "ESCUELA BASICA PART.BLAS CANAS",
+     "dist_m": 753.0,
+     "pos": [
+      800.3,
+      -352.4
+     ],
+     "rbd": 24558.0,
+     "matricula_total": 935.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "CENTRO VITAMINA PASEO BULNES",
+     "dist_m": 788.0,
+     "pos": [
+      -419.6,
+      -821.5
+     ],
+     "rbd": 41169.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "LICEO  DE  ADULTOS  INSIEME",
+     "dist_m": 794.0,
+     "pos": [
+      -813.1,
+      -276.7
+     ],
+     "rbd": 31376.0,
+     "matricula_total": 210.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "ESCUELA ESPECIAL N 2086 HOSPITAL CLINICO PONTIFICIA UNIVERSIDAD CATÓLICA DE CHILE",
+     "dist_m": 824.0,
+     "pos": [
+      904.6,
+      28.3
+     ],
+     "rbd": 26036.0,
+     "matricula_total": 38.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "ESCUELA CADETE ARTURO PRAT CHACON",
+     "dist_m": 825.0,
+     "pos": [
+      -613.4,
+      -720.4
+     ],
+     "rbd": 8530.0,
+     "matricula_total": 791.0,
+     "dependencia": "Servicio Local de Educación"
+    },
+    {
+     "nombre": "LICEO PROFESIONAL ABDON CIFUENTES",
+     "dist_m": 841.0,
+     "pos": [
+      -731.9,
+      -600.8
+     ],
+     "rbd": 8811.0,
+     "matricula_total": 797.0,
+     "dependencia": "Particular Subvencionado"
+    },
+    {
+     "nombre": "COLEGIO DE ADULTOS INSTITUTO LUISA CARDIJIN",
+     "dist_m": 850.0,
+     "pos": [
+      828.0,
+      -523.4
+     ],
+     "rbd": 11755.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "COLEGIO INSTITUTO ARTÍSTICO DE ESTUDIOS SECUNDARIOS DE LA UNIVERSIDAD DE CHILE",
+     "dist_m": 854.0,
+     "pos": [
+      -854.4,
+      -363.6
+     ],
+     "rbd": 11766.0,
+     "matricula_total": 68.0,
+     "dependencia": "Particular Pagado"
+    },
+    {
+     "nombre": "CENTRO VITAMINA AMUNATEGUI",
+     "dist_m": 854.0,
+     "pos": [
+      -695.0,
+      742.2
+     ],
+     "rbd": 41163.0,
+     "matricula_total": 0.0,
+     "dependencia": "Particular Pagado"
+    }
+   ],
+   "unidad": "establecimientos",
+   "fuente": "MINEDUC directorio 2026 a 1 km del borde",
+   "confianza": "medido"
+  },
+  "paraderos_500m": {
+   "valor": [
+    {
+     "nombre": "PA345-Parada 4 / (M) Universidad de Chile",
+     "dist_m": 0.0,
+     "pos": [
+      34.1,
+      -122.0
+     ],
+     "stop_id": "PA345",
+     "n_rutas": 17.0,
+     "veh_h_punta_am": 59.4
+    },
+    {
+     "nombre": "Universidad de Chile Dirección San Pablo",
+     "dist_m": 22.0,
+     "pos": [
+      -39.1,
+      -157.3
+     ],
+     "stop_id": "CH_L1_V2",
+     "n_rutas": 1.0,
+     "veh_h_punta_am": 36.0
+    },
+    {
+     "nombre": "Universidad de Chile Dirección Los Domínicos",
+     "dist_m": 37.0,
+     "pos": [
+      -28.4,
+      -175.5
+     ],
+     "stop_id": "CH_L1_V1",
+     "n_rutas": 1.0,
+     "veh_h_punta_am": 35.0
+    },
+    {
+     "nombre": "PA339-Parada 5 / (M) Universidad de Chile",
+     "dist_m": 44.0,
+     "pos": [
+      40.1,
+      -167.9
+     ],
+     "stop_id": "PA339",
+     "n_rutas": 16.0,
+     "veh_h_punta_am": 92.0
+    },
+    {
+     "nombre": "PA374-Parada 10 / (M) Santa Lucía",
+     "dist_m": 71.0,
+     "pos": [
+      160.1,
+      -83.9
+     ],
+     "stop_id": "PA374",
+     "n_rutas": 7.0,
+     "veh_h_punta_am": 33.4
+    },
+    {
+     "nombre": "PA167-Parada 6 / (M) Universidad de Chile",
+     "dist_m": 82.0,
+     "pos": [
+      -78.0,
+      -203.8
+     ],
+     "stop_id": "PA167",
+     "n_rutas": 17.0,
+     "veh_h_punta_am": 97.1
+    },
+    {
+     "nombre": "PA183-Parada 3 / (M) Universidad de Chile",
+     "dist_m": 92.0,
+     "pos": [
+      -116.9,
+      -168.0
+     ],
+     "stop_id": "PA183",
+     "n_rutas": 17.0,
+     "veh_h_punta_am": 89.4
+    },
+    {
+     "nombre": "PA736-Bandera / esq. Agustinas",
+     "dist_m": 124.0,
+     "pos": [
+      -192.8,
+      125.5
+     ],
+     "stop_id": "PA736",
+     "n_rutas": 4.0,
+     "veh_h_punta_am": 25.3
+    },
+    {
+     "nombre": "PA91-Parada 11 / (M) Santa Lucía",
+     "dist_m": 125.0,
+     "pos": [
+      195.2,
+      40.5
+     ],
+     "stop_id": "PA91",
+     "n_rutas": 15.0,
+     "veh_h_punta_am": 80.7
+    },
+    {
+     "nombre": "Universidad de Chile Dirección Plaza Quilicura",
+     "dist_m": 126.0,
+     "pos": [
+      -141.8,
+      -196.4
+     ],
+     "stop_id": "UCH_L3_V2",
+     "n_rutas": 1.0,
+     "veh_h_punta_am": 15.0
+    },
+    {
+     "nombre": "Universidad de Chile Dirección Fernando Castillo Velasco",
+     "dist_m": 142.0,
+     "pos": [
+      -157.1,
+      -201.4
+     ],
+     "stop_id": "UCH_L3_V1",
+     "n_rutas": 1.0,
+     "veh_h_punta_am": 15.0
+    },
+    {
+     "nombre": "PA821-Parada 1 / Teatro Municipal",
+     "dist_m": 159.0,
+     "pos": [
+      188.2,
+      115.4
+     ],
+     "stop_id": "PA821",
+     "n_rutas": 4.0,
+     "veh_h_punta_am": 24.7
+    },
+    {
+     "nombre": "PA350-Parada 7 / (M) Universidad de Chile",
+     "dist_m": 165.0,
+     "pos": [
+      -162.0,
+      -236.8
+     ],
+     "stop_id": "PA350",
+     "n_rutas": 7.0,
+     "veh_h_punta_am": 41.0
+    },
+    {
+     "nombre": "PA344-Parada 12 / (M) Santa Lucía",
+     "dist_m": 176.0,
+     "pos": [
+      261.8,
+      -57.7
+     ],
+     "stop_id": "PA344",
+     "n_rutas": 16.0,
+     "veh_h_punta_am": 44.0
+    },
+    {
+     "nombre": "PA375-Parada 2 / (M) Universidad de Chile",
+     "dist_m": 176.0,
+     "pos": [
+      -201.9,
+      -181.7
+     ],
+     "stop_id": "PA375",
+     "n_rutas": 5.0,
+     "veh_h_punta_am": 39.7
+    },
+    {
+     "nombre": "PA598-Parada 8 / (M) Universidad de Chile",
+     "dist_m": 209.0,
+     "pos": [
+      -205.3,
+      -251.4
+     ],
+     "stop_id": "PA598",
+     "n_rutas": 8.0,
+     "veh_h_punta_am": 74.0
+    },
+    {
+     "nombre": "PA340-Parada 9 / (M) Santa Lucía",
+     "dist_m": 236.0,
+     "pos": [
+      325.7,
+      -84.1
+     ],
+     "stop_id": "PA340",
+     "n_rutas": 7.0,
+     "veh_h_punta_am": 41.4
+    },
+    {
+     "nombre": "PA417-Parada 3 / (M) Plaza de Armas",
+     "dist_m": 262.0,
+     "pos": [
+      -142.4,
+      414.7
+     ],
+     "stop_id": "PA417",
+     "n_rutas": 5.0,
+     "veh_h_punta_am": 40.7
+    },
+    {
+     "nombre": "PA156-Parada 1 / (M) Santa Lucía",
+     "dist_m": 266.0,
+     "pos": [
+      336.4,
+      55.7
+     ],
+     "stop_id": "PA156",
+     "n_rutas": 9.0,
+     "veh_h_punta_am": 56.4
+    },
+    {
+     "nombre": "PA763-Parada 2 / Teatro Municipal",
+     "dist_m": 266.0,
+     "pos": [
+      149.9,
+      387.9
+     ],
+     "stop_id": "PA763",
+     "n_rutas": 15.0,
+     "veh_h_punta_am": 80.7
+    },
+    {
+     "nombre": "PA109-Parada 8 / (M) Santa Lucía",
+     "dist_m": 272.0,
+     "pos": [
+      361.8,
+      -80.0
+     ],
+     "stop_id": "PA109",
+     "n_rutas": 9.0,
+     "veh_h_punta_am": 43.7
+    },
+    {
+     "nombre": "PA92-Parada 1 / Alonso de Ovalle - San Francisco",
+     "dist_m": 280.0,
+     "pos": [
+      270.7,
+      -318.5
+     ],
+     "stop_id": "PA92",
+     "n_rutas": 6.0,
+     "veh_h_punta_am": 38.3
+    },
+    {
+     "nombre": "PA115-Parada 6 / (M) Santa Lucía",
+     "dist_m": 285.0,
+     "pos": [
+      374.3,
+      -79.3
+     ],
+     "stop_id": "PA115",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 31.0
+    },
+    {
+     "nombre": "PA182-Parada 2 / (M) Santa Lucía",
+     "dist_m": 291.0,
+     "pos": [
+      373.7,
+      -26.1
+     ],
+     "stop_id": "PA182",
+     "n_rutas": 8.0,
+     "veh_h_punta_am": 49.4
+    },
+    {
+     "nombre": "PA138-Parada 7 / (M) Santa Lucía",
+     "dist_m": 298.0,
+     "pos": [
+      387.1,
+      -131.2
+     ],
+     "stop_id": "PA138",
+     "n_rutas": 2.0,
+     "veh_h_punta_am": 28.0
+    },
+    {
+     "nombre": "PA114-Parada 2 / Huérfanos - Mac - Iver",
+     "dist_m": 331.0,
+     "pos": [
+      299.9,
+      304.7
+     ],
+     "stop_id": "PA114",
+     "n_rutas": 10.0,
+     "veh_h_punta_am": 53.0
+    },
+    {
+     "nombre": "PA371-Parada 5 / (M) Santa Lucía",
+     "dist_m": 349.0,
+     "pos": [
+      435.5,
+      -49.3
+     ],
+     "stop_id": "PA371",
+     "n_rutas": 10.0,
+     "veh_h_punta_am": 86.7
+    },
+    {
+     "nombre": "PA385-Parada 3 / (M) Santa Lucía",
+     "dist_m": 356.0,
+     "pos": [
+      436.3,
+      -7.2
+     ],
+     "stop_id": "PA385",
+     "n_rutas": 5.0,
+     "veh_h_punta_am": 36.7
+    },
+    {
+     "nombre": "PA75-Bandera / esq. Catedral",
+     "dist_m": 372.0,
+     "pos": [
+      -242.9,
+      491.3
+     ],
+     "stop_id": "PA75",
+     "n_rutas": 4.0,
+     "veh_h_punta_am": 25.3
+    },
+    {
+     "nombre": "Plaza de Armas Dirección Vicente Valdés",
+     "dist_m": 374.0,
+     "pos": [
+      -76.0,
+      539.7
+     ],
+     "stop_id": "PZ_L5_V1",
+     "n_rutas": 1.0,
+     "veh_h_punta_am": 22.5
+    },
+    {
+     "nombre": "Santa Lucía Dirección Los Domínicos",
+     "dist_m": 379.0,
+     "pos": [
+      463.0,
+      -25.8
+     ],
+     "stop_id": "SL_L1_V1",
+     "n_rutas": 1.0,
+     "veh_h_punta_am": 35.0
+    },
+    {
+     "nombre": "Santa Lucía Dirección San Pablo",
+     "dist_m": 379.0,
+     "pos": [
+      463.0,
+      -25.8
+     ],
+     "stop_id": "SL_L1_V2",
+     "n_rutas": 1.0,
+     "veh_h_punta_am": 36.0
+    },
+    {
+     "nombre": "PA769-Parada  / Instituto Nacional",
+     "dist_m": 384.0,
+     "pos": [
+      -89.9,
+      -517.0
+     ],
+     "stop_id": "PA769",
+     "n_rutas": 4.0,
+     "veh_h_punta_am": 25.3
+    },
+    {
+     "nombre": "PA111-Parada 2 / Iglesia La Merced",
+     "dist_m": 387.0,
+     "pos": [
+      280.4,
+      433.7
+     ],
+     "stop_id": "PA111",
+     "n_rutas": 9.0,
+     "veh_h_punta_am": 37.7
+    },
+    {
+     "nombre": "Plaza de Armas Dirección Plaza de Maipú",
+     "dist_m": 388.0,
+     "pos": [
+      -93.1,
+      552.0
+     ],
+     "stop_id": "PZ_L5_V2",
+     "n_rutas": 1.0,
+     "veh_h_punta_am": 22.5
+    },
+    {
+     "nombre": "PA820-Parada 3 / Merced - San Antonio",
+     "dist_m": 388.0,
+     "pos": [
+      125.6,
+      537.2
+     ],
+     "stop_id": "PA820",
+     "n_rutas": 5.0,
+     "veh_h_punta_am": 29.3
+    },
+    {
+     "nombre": "PA654-Parada 3 / Tarapacá - San Francisco",
+     "dist_m": 411.0,
+     "pos": [
+      274.6,
+      -472.6
+     ],
+     "stop_id": "PA654",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 15.3
+    },
+    {
+     "nombre": "PA43-Miraflores / esq. Agustinas",
+     "dist_m": 414.0,
+     "pos": [
+      441.9,
+      195.1
+     ],
+     "stop_id": "PA43",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 21.0
+    },
+    {
+     "nombre": "PA215-Parada 5 / (M) La Moneda",
+     "dist_m": 417.0,
+     "pos": [
+      -404.3,
+      -320.7
+     ],
+     "stop_id": "PA215",
+     "n_rutas": 22.0,
+     "veh_h_punta_am": 122.7
+    },
+    {
+     "nombre": "Plaza de Armas Dirección Plaza Quilicura",
+     "dist_m": 418.0,
+     "pos": [
+      -249.1,
+      539.7
+     ],
+     "stop_id": "PZA_L3_V2",
+     "n_rutas": 1.0,
+     "veh_h_punta_am": 15.0
+    },
+    {
+     "nombre": "Plaza de Armas Dirección Fernando Castillo Velasco",
+     "dist_m": 424.0,
+     "pos": [
+      -259.7,
+      541.3
+     ],
+     "stop_id": "PZA_L3_V1",
+     "n_rutas": 1.0,
+     "veh_h_punta_am": 15.0
+    },
+    {
+     "nombre": "PA168-Parada 4 / (M) Santa Lucía",
+     "dist_m": 427.0,
+     "pos": [
+      509.8,
+      -19.0
+     ],
+     "stop_id": "PA168",
+     "n_rutas": 17.0,
+     "veh_h_punta_am": 100.7
+    },
+    {
+     "nombre": "PA159-Parada 2 / Monjitas - Mac Iver",
+     "dist_m": 466.0,
+     "pos": [
+      255.8,
+      557.6
+     ],
+     "stop_id": "PA159",
+     "n_rutas": 7.0,
+     "veh_h_punta_am": 42.4
+    },
+    {
+     "nombre": "PA195-Parada 1 / Monjitas - San Antonio",
+     "dist_m": 469.0,
+     "pos": [
+      113.6,
+      625.0
+     ],
+     "stop_id": "PA195",
+     "n_rutas": 14.0,
+     "veh_h_punta_am": 69.0
+    },
+    {
+     "nombre": "PA717-Tarapacá / esq. Zenteno",
+     "dist_m": 471.0,
+     "pos": [
+      -184.7,
+      -582.8
+     ],
+     "stop_id": "PA717",
+     "n_rutas": 3.0,
+     "veh_h_punta_am": 22.4
+    },
+    {
+     "nombre": "La Moneda Dirección Los Domínicos",
+     "dist_m": 474.0,
+     "pos": [
+      -478.5,
+      -292.3
+     ],
+     "stop_id": "LM_L1_V1",
+     "n_rutas": 1.0,
+     "veh_h_punta_am": 35.0
+    },
+    {
+     "nombre": "La Moneda Dirección San Pablo",
+     "dist_m": 474.0,
+     "pos": [
+      -478.5,
+      -292.3
+     ],
+     "stop_id": "LM_L1_V2",
+     "n_rutas": 1.0,
+     "veh_h_punta_am": 36.0
+    },
+    {
+     "nombre": "PA334-Merced / esq. Miraflores",
+     "dist_m": 476.0,
+     "pos": [
+      360.2,
+      478.7
+     ],
+     "stop_id": "PA334",
+     "n_rutas": 6.0,
+     "veh_h_punta_am": 38.7
+    },
+    {
+     "nombre": "PA184-Parada 4 / (M) La Moneda",
+     "dist_m": 483.0,
+     "pos": [
+      -496.7,
+      -264.9
+     ],
+     "stop_id": "PA184",
+     "n_rutas": 22.0,
+     "veh_h_punta_am": 79.4
+    }
+   ],
+   "unidad": "paraderos",
+   "fuente": "GTFS DTPM V171 (data/movilidad/tp_paradas) a 500 m",
+   "confianza": "medido"
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+  "categoria": "accesschile",
+  "actualizado": "2026-12-05",
+  "crs": "EPSG:4326",
+  "clave_territorial": "cut (5 dígitos, string); manzent Censo 2024 en calidad_veredas_censo2024.parquet",
+  "capas": [
+    {
+      "id": "veredas_estado_2011",
+      "nombre": "Estado de veredas por manzana (Precenso INE 2011, GORE RM)",
+      "archivo_web": "data/accesschile/web/calidad_veredas_manzana_2011.geojson",
+      "geoparquet": "data/accesschile/calidad_veredas_manzana_2011.parquet",
+      "tipo_geom": "polygon",
+      "campo_colorear": "p",
+      "unidades": "puntaje 0 (no existe) a 4 (excelente); null = sin dato",
+      "nota": "Dato histórico de 2011. En la web el campo se abrevia 'p' para quedar bajo 20 MB."
+    },
+    {
+      "id": "cruces_uoct",
+      "nombre": "Cruces semaforizados UOCT",
+      "archivo_web": "data/accesschile/web/cruces_uoct.geojson",
+      "geoparquet": "data/accesschile/cruces_uoct.parquet",
+      "tipo_geom": "point",
+      "campo_colorear": "tipo_conex",
+      "unidades": "categoría"
+    },
+    {
+      "id": "bip_veredas",
+      "nombre": "Proyectos BIP de veredas (GORE RM)",
+      "archivo_web": "data/accesschile/web/bip_veredas.geojson",
+      "geoparquet": "data/accesschile/bip_veredas.parquet",
+      "tipo_geom": "point",
+      "campo_colorear": "costo_clp_por_m_lineal",
+      "unidades": "CLP por metro lineal de vereda"
+    },
+    {
+      "id": "parques_minvu",
+      "nombre": "Parques urbanos MINVU (ruta accesible, baño y juegos accesibles)",
+      "archivo_web": "data/accesschile/web/parques_minvu.geojson",
+      "geoparquet": "data/accesschile/parques_minvu.parquet",
+      "tipo_geom": "polygon",
+      "campo_colorear": "RUTA_ACCES",
+      "unidades": "Sí / No / vacío (sin dato)"
+    }
+  ]
+}

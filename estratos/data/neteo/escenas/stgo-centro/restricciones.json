@@ -1,0 +1,55 @@
+{
+ "version": "neteo-restricciones/0.2",
+ "modo": "reestructurar",
+ "escena": "stgo-centro",
+ "mutable": [
+  "fachadas",
+  "techos",
+  "suelo"
+ ],
+ "referencias": {
+  "base": {
+   "tipo": "linea_base"
+  }
+ },
+ "restricciones": [
+  {
+   "regla": "normativa"
+  },
+  {
+   "regla": "accesibilidad_oguc_2_2_8"
+  },
+  {
+   "regla": "solo_nativas"
+  },
+  {
+   "metrica": "acceso.tramos_empeorados",
+   "op": "==",
+   "valor": 0
+  },
+  {
+   "metrica": "costo.capex_uf",
+   "op": "<=",
+   "valor": 30000
+  },
+  {
+   "metrica": "agua.riego_verano_m3",
+   "op": "<=",
+   "valor": 800
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "calor",
+   "dir": "min",
+   "peso": 3
+  },
+  {
+   "id": "carbono_neto_30a",
+   "dir": "min",
+   "peso": 1
+  }
+ ],
+ "texto_original": "no cambiar calles, presupuesto 30.000 UF, agua < 800 m3",
+ "notas": []
+}

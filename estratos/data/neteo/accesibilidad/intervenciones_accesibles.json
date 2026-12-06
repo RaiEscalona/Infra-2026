@@ -1,0 +1,436 @@
+{
+ "version": "1.0",
+ "generado_por": "scripts/neteo/accesibilidad/construir_costos_intervenciones.py",
+ "generado": "2026-12-05",
+ "descripcion": "Tipologías de accesibilidad universal para NETEO, en el mismo esquema que data/neteo/intervenciones.json (que no se edita: el motor carga ambos). Costos en costos.json; reglas en reglas.json.",
+ "moneda": {
+  "CLP_por_UF": 41474.35,
+  "CLP_por_USD": 1026.1,
+  "fecha": "2026-12-05",
+  "fuente": "data/neteo/costos/raw/mindicador.json"
+ },
+ "intervenciones": [
+  {
+   "id": "calle_rebaje_accesible",
+   "nombre": "Rebaje de vereda accesible con baldosa táctil (por extremo de cruce)",
+   "categoria": "calle",
+   "descripcion": "Dispositivo de rodado en hormigón con alas o tres pendientes y franja podotáctil de alerta, en cada extremo del cruce que usa la ruta. Un cruce accesible = 2 dispositivos.",
+   "unidad": "dispositivo",
+   "forma_3d": {
+    "geometria": "rebaje_vereda",
+    "parametros": {
+     "ancho_m": [
+      1.2,
+      2.0
+     ],
+     "largo_m": 1.5,
+     "pendiente_pct": 12,
+     "alerta_m": [
+      0.4,
+      0.6
+     ]
+    },
+    "materiales": [
+     {
+      "nombre": "hormigón de vereda",
+      "hex": "#bdb8ae",
+      "rugosidad": 0.9,
+      "metalico": 0.0
+     },
+     {
+      "nombre": "baldosa podotáctil de alerta amarilla",
+      "hex": "#d9b13b",
+      "rugosidad": 0.85,
+      "metalico": 0.0
+     }
+    ],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "dispositivo",
+    "rango": [
+     374741,
+     514697
+    ],
+    "central": 374741,
+    "rango_uf": [
+     9.0355,
+     12.41
+    ],
+    "central_uf": 9.0355,
+    "anio": 2025,
+    "fuente": "SERVIU Valparaíso Res. Ex. 3803/2025, ítem 9.6 (9,0355 UF); tope: licitación 1039532-38-LE22 Quintero (~CLP 515 mil todo incluido)",
+    "estimado": false,
+    "metodo": "precio unitario oficial; incluye GG, utilidades e IVA"
+   },
+   "mantencion": {
+    "clp_un_anio": null,
+    "estimado": true,
+    "tareas": "reposición de baldosa táctil dañada"
+   },
+   "agua": null,
+   "efectos_por_unidad": {
+    "cruces_accesibles": 0.5,
+    "acceso": "completa un cruce de la ruta (con el otro extremo)",
+    "confianza": "norma"
+   },
+   "mapeo_evaluador": {
+    "campo": "acceso.paquetes[].obras",
+    "valor": "obra tipo 'rebaje' en un nodo de cruce"
+   },
+   "restricciones": {
+    "reglas": [
+     "ACC-11"
+    ],
+    "en_par": true,
+    "normativa": [
+     "OGUC 2.2.8 n.º 2 (DS 30/2023)"
+    ]
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "calle_ensanche_vereda",
+     "calle_arbol_copa_grande",
+     "calle_banca_sombra"
+    ],
+    "excluye": [
+     "calle_cruce_elevado"
+    ]
+   },
+   "patrones_biofilicos": [],
+   "casos": [
+    "SERVIU 'Normalización de rutas peatonales' (Coyhaique, Iquique, La Serena)"
+   ],
+   "coef_ref": [],
+   "equivale_a": "calle_rebaje_podotactil de data/accesschile/intervenciones_accesibilidad.json (mismo ítem 9.6): el motor carga solo esta",
+   "accesibilidad": true
+  },
+  {
+   "id": "calle_ensanche_vereda",
+   "nombre": "Ensanche o reconstrucción de vereda a ruta accesible ≥ 1,20 m",
+   "categoria": "calle",
+   "descripcion": "Demoler y rehacer la acera en hormigón firme y antideslizante para dejar ≥ 1,20 m libres continuos; si falta ancho, se corre la solera sobre la franja de estacionamiento. Es además la base para poner árboles con alcorque a nivel sin romper la ruta.",
+   "unidad": "m2",
+   "forma_3d": {
+    "geometria": "franja_vereda",
+    "parametros": {
+     "ancho_libre_min_m": 1.2,
+     "espesor_m": 0.1
+    },
+    "materiales": [
+     {
+      "nombre": "hormigón de vereda",
+      "hex": "#bdb8ae",
+      "rugosidad": 0.9,
+      "metalico": 0.0
+     }
+    ],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2 de acera",
+    "rango": [
+     32902,
+     57633
+    ],
+    "central": 41843,
+    "rango_uf": [
+     0.7933,
+     1.3896
+    ],
+    "central_uf": 1.0089,
+    "anio": 2025,
+    "fuente": "SERVIU Valparaíso Res. Ex. 3803/2025: 9.3 rehacer acera HC e=0,07 (1,0089 UF, central), 9.2 acera HC e=0,07 (0,7933 UF, mínimo), 1.1+6.10+9.4 demolición + base + acera e=0,10 (1,3896 UF, máximo)",
+    "estimado": false,
+    "metodo": "m² × UF; si se corre la solera, sumar 1.0624 UF por ml de frente (1.11 + 10.1). Contraste: ruta peatonal integral BIP CLP 90–240 mil/m²; reposición RM mediana CLP 167 mil/ml"
+   },
+   "costo_extra": {
+    "traslado_solera_uf_ml": 1.0624,
+    "traslado_solera_clp_ml": 44062
+   },
+   "mantencion": {
+    "estimado": true,
+    "tareas": "reparación de fisuras y levantamientos por raíces"
+   },
+   "agua": null,
+   "efectos_por_unidad": {
+    "vereda_conforme_m": "m² / ancho",
+    "acceso": "vuelve transitable un tramo de la ruta",
+    "confianza": "norma"
+   },
+   "mapeo_evaluador": {
+    "campo": "acceso.paquetes[].obras",
+    "valor": "obra tipo 'vereda' en un tramo"
+   },
+   "restricciones": {
+    "reglas": [
+     "ACC-01",
+     "ACC-02",
+     "ACC-06"
+    ],
+    "normativa": [
+     "OGUC 2.2.8 n.º 1 (DS 30/2023)"
+    ]
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "calle_arbol_copa_grande",
+     "calle_suelo_estructural",
+     "calle_pavimento_permeable"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [
+    "BIP 40068261 Rauco, 40041269 Coquimbo"
+   ],
+   "coef_ref": [],
+   "equivale_a": "calle_vereda_accesible_hc de data/accesschile/intervenciones_accesibilidad.json (ítems 9.2/9.3): el motor carga solo esta",
+   "accesibilidad": true
+  },
+  {
+   "id": "calle_cruce_elevado",
+   "nombre": "Cruce peatonal elevado a nivel de vereda",
+   "categoria": "calle",
+   "descripcion": "Paso de cebra sobre un resalto a la altura de la vereda: la silla de ruedas no baja a la calzada y el auto frena. Reemplaza los dos rebajes del cruce en calles locales y cerca de CESFAM, colegios y plazas. Requiere podotáctil de alerta en ambos bordes.",
+   "unidad": "cruce",
+   "forma_3d": {
+    "geometria": "cruce_elevado",
+    "parametros": {
+     "ancho_m": [
+      3.0,
+      4.0
+     ],
+     "largo_calzada_m": [
+      6,
+      9
+     ],
+     "rampa_vehicular_m": 1.0
+    },
+    "materiales": [
+     {
+      "nombre": "hormigón de vereda",
+      "hex": "#bdb8ae",
+      "rugosidad": 0.9,
+      "metalico": 0.0
+     },
+     {
+      "nombre": "baldosa podotáctil de alerta amarilla",
+      "hex": "#d9b13b",
+      "rugosidad": 0.85,
+      "metalico": 0.0
+     },
+     {
+      "nombre": "pintura termoplástica blanca",
+      "hex": "#f2f2ee",
+      "rugosidad": 0.6,
+      "metalico": 0.0
+     }
+    ],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "cruce",
+    "rango": [
+     3318230,
+     5391666
+    ],
+    "central": 3731273,
+    "rango_uf": [
+     80.0068,
+     130.0
+    ],
+    "central_uf": 89.9658,
+    "anio": 2025,
+    "fuente": "Compuesto con SERVIU Valparaíso Res. Ex. 3803/2025: 17.12 resalto vehicular (80,0068 UF) + 6 m² de demarcación 17.1 + 1,44 m² de baldosa táctil 9.7",
+    "estimado": true,
+    "metodo": "estimado por partidas; el máximo (130 UF) es un supuesto para calles anchas o con drenaje, sin fuente"
+   },
+   "mantencion": {
+    "estimado": true,
+    "tareas": "repintado de demarcación cada 2–3 años"
+   },
+   "agua": {
+    "nota": "puede requerir sumidero aguas arriba"
+   },
+   "efectos_por_unidad": {
+    "cruces_accesibles": 1,
+    "seguridad_vial": "reduce velocidad (sin cifra verificada)",
+    "confianza": "norma"
+   },
+   "mapeo_evaluador": {
+    "campo": "acceso.paquetes[].obras",
+    "valor": "obra tipo 'cruce' en un nodo de cruce"
+   },
+   "restricciones": {
+    "reglas": [
+     "ACC-11",
+     "ACC-09"
+    ],
+    "clases_via": [
+     "living_street",
+     "residential",
+     "service",
+     "unclassified",
+     "tertiary"
+    ],
+    "no_en": [
+     "primary",
+     "trunk",
+     "vías con recorridos de buses (requiere visto bueno de la UOCT/SEREMITT)"
+    ],
+    "normativa": [
+     "OGUC 2.2.8 n.º 2 y 9 f)",
+     "Manual de Señalización de Tránsito (MTT) para resaltos"
+    ]
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "calle_superilla_pacificada",
+     "calle_arbol_copa_grande"
+    ],
+    "excluye": [
+     "calle_rebaje_accesible"
+    ]
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [],
+   "accesibilidad": true
+  },
+  {
+   "id": "calle_banca_sombra",
+   "nombre": "Banca de descanso accesible bajo sombra",
+   "categoria": "calle",
+   "descripcion": "Escaño con apoyabrazos y respaldo (asiento ≥ 0,45 m, respaldo ≤ 105°) con espacio lateral libre de 0,90 × 1,20 m para silla de ruedas o coche, fuera de la ruta, bajo un árbol de copa nativo. Descanso para quien camina con fatiga en la ruta a servicios.",
+   "unidad": "banca",
+   "forma_3d": {
+    "geometria": "banca_arbol",
+    "parametros": {
+     "asiento_m": 0.45,
+     "largo_m": 1.8,
+     "espacio_lateral_m": [
+      0.9,
+      1.2
+     ],
+     "separacion_ruta_m": 0.0
+    },
+    "materiales": [
+     {
+      "nombre": "hormigón de vereda",
+      "hex": "#bdb8ae",
+      "rugosidad": 0.9,
+      "metalico": 0.0
+     },
+     {
+      "nombre": "madera de asiento",
+      "hex": "#8b6a4a",
+      "rugosidad": 0.8,
+      "metalico": 0.0
+     }
+    ],
+    "vegetacion": {
+     "estratos": [
+      "arbol"
+     ],
+     "especies_sugeridas": [
+      "quillay",
+      "peumo",
+      "maiten"
+     ],
+     "distribucion": "un árbol por banca, copa sobre el asiento a las 15 h",
+     "densidad_follaje": 0.7
+    }
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "banca con árbol",
+    "rango": [
+     712674,
+     1085387
+    ],
+    "central": 935387,
+    "rango_uf": [
+     17.1835,
+     26.1701
+    ],
+    "central_uf": 22.5534,
+    "anio": 2025,
+    "fuente": "Escaño: MINVU tabla DS 27 Valparaíso 2026, H 09 06 01 090006 (15,32 UF con apoyabrazos y respaldo; 13,5668 UF simple). Árbol: calle_arbol_copa_grande de intervenciones.json (CLP 150–450 mil, estimado)",
+    "estimado": true,
+    "metodo": "escaño con precio referencial oficial + árbol estimado; si ya hay sombra (árbol existente o pérgola), usar solo el escaño"
+   },
+   "mantencion": {
+    "estimado": true,
+    "tareas": "riego de establecimiento del árbol 3 años; mantención de madera"
+   },
+   "agua": {
+    "wucols": "L",
+    "nota": "la del árbol (ver calle_arbol_copa_grande)"
+   },
+   "efectos_por_unidad": {
+    "descanso": 1,
+    "dutci_sombra": "ver coef dutci_sombra_arbol",
+    "confianza": "media"
+   },
+   "mapeo_evaluador": {
+    "campo": "Arbol[] + mobiliario",
+    "valor": "banca en la ruta; árbol como calle_arbol_copa_grande"
+   },
+   "restricciones": {
+    "reglas": [
+     "ACC-10",
+     "ACC-01",
+     "ACC-03"
+    ],
+    "separacion_entre_bancas_m": {
+     "valor": 200,
+     "nota": "buena práctica (lente 'marcha y fatiga', AccessChile 03); sin cifra normativa"
+    },
+    "normativa": [
+     "OGUC 2.2.8 n.º 9 a) (DS 30/2023)"
+    ]
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "calle_arbol_copa_grande",
+     "calle_pergola_sombra",
+     "calle_ensanche_vereda"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [
+    1,
+    4,
+    12
+   ],
+   "casos": [],
+   "coef_ref": [
+    "dutci_sombra_arbol",
+    "dtmrt_sombra_arbol"
+   ],
+   "accesibilidad": true
+  }
+ ],
+ "reconciliacion_con_accesschile_B": {
+  "archivo": "data/accesschile/intervenciones_accesibilidad.json",
+  "duplicadas_no_cargar": {
+   "calle_rebaje_podotactil": "calle_rebaje_accesible",
+   "calle_vereda_accesible_hc": "calle_ensanche_vereda"
+  },
+  "complementarias_cargar_desde_B": [
+   "calle_rebaje_solera",
+   "calle_baldosa_podotactil",
+   "calle_semaforo_sonoro",
+   "calle_ruta_peatonal_integral",
+   "edificio_normalizacion_ds50",
+   "edificio_bano_accesible",
+   "edificio_plataforma_elevadora",
+   "edificio_ascensor_existente"
+  ],
+  "aviso": "El bloque restriccion_ds50 de ese archivo cita 'DS 50/2015'; para el espacio público rige el 2.2.8 modificado por el DS 30/2023 (reglas.json). Los valores coinciden (1,20 / 2,10 / 12 % / 1,5 m)."
+ }
+}

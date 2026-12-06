@@ -99,6 +99,7 @@ export function colorK(k: number): [number, number, number] {
 export interface CieloOpc {
   estrellas: { ra: number; dec: number; v: number; k: number }[];
   lineas: [number, number][];      // pares de índices de estrellas
+  texVL?: any;                     // textura ya cargada (precarga durante el vuelo)
   viaLactea?: string;              // URL de la textura equirectangular RA/Dec (u = 0,5 − RA/360, arriba Dec +90)
   lat: number;
 }
@@ -113,7 +114,7 @@ export function crearCielo(THREE: any, op: CieloOpc) {
   });
 
   // ---- bóveda (fondo + Vía Láctea + resplandor)
-  const tex = op.viaLactea ? new THREE.TextureLoader().load(op.viaLactea) : null;
+  const tex = op.texVL ?? (op.viaLactea ? new THREE.TextureLoader().load(op.viaLactea) : null);
   if (tex) { tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4; }
   const uBov = { ...comunes(), uVL: { value: tex }, uVLOn: { value: tex ? 1 : 0 }, uColArt: { value: new THREE.Color(1.0, 0.62, 0.34) }, uExpo: { value: 1 } };
   const bov = new THREE.Mesh(new THREE.SphereGeometry(20000, 96, 48), new THREE.ShaderMaterial({

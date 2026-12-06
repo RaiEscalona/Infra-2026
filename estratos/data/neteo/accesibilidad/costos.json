@@ -1,0 +1,297 @@
+{
+ "version": "neteo-costos-accesibilidad/0.1",
+ "generado_por": "scripts/neteo/accesibilidad/construir_costos_intervenciones.py",
+ "generado": "2026-12-05",
+ "moneda": {
+  "CLP_por_UF": 41474.35,
+  "fuente": "data/neteo/intervenciones.json (moneda)",
+  "nota": "clp = uf × CLP_por_UF de NETEO; clp_a_uf_de_la_fuente = a la UF de la fecha del listado"
+ },
+ "unitarios": [
+  {
+   "id": "rebaje_dispositivo_tactil",
+   "item": "9.6",
+   "partida": "9.6 Dispositivo de rodados en hormigón con baldosa minvu tactil (con alas o de tres pendientes) un 5,4234 9,0355",
+   "unidad": "un",
+   "uf": 9.0355,
+   "clp": 374741,
+   "clp_a_uf_de_la_fuente": 349203,
+   "fuente": "SERVIU Región de Valparaíso, Res. Ex. N.º 3803 (17-04-2025), listado de precios unitarios de obras nuevas",
+   "url": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "incluye": "40 % gastos generales y utilidades + 19 % IVA (factor 1,666 sobre el costo directo)",
+   "uf_referencia": 38647.94,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/res3803_2025.pdf)",
+   "nota": "Rebaje peatonal completo (con alas o tres pendientes) con baldosa táctil. CLP 349.203 a la UF de la fuente (28-02-2025)."
+  },
+  {
+   "id": "rehacer_acera_hc",
+   "item": "9.3",
+   "partida": "9.3 Rehacer Acera HC e=0,07 m. m2 0,6056 1,0089",
+   "unidad": "m2",
+   "uf": 1.0089,
+   "clp": 41843,
+   "clp_a_uf_de_la_fuente": 38992,
+   "fuente": "SERVIU Región de Valparaíso, Res. Ex. N.º 3803 (17-04-2025), listado de precios unitarios de obras nuevas",
+   "url": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "incluye": "40 % gastos generales y utilidades + 19 % IVA (factor 1,666 sobre el costo directo)",
+   "uf_referencia": 38647.94,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/res3803_2025.pdf)",
+   "nota": "≈ CLP 38.992/m² a la UF de la fuente (el '38.993' del PLAN es este ítem, redondeado)."
+  },
+  {
+   "id": "acera_hc_007",
+   "item": "9.2",
+   "partida": "9.2 Acera HC e=0,07 m. m2 0,4762 0,7933",
+   "unidad": "m2",
+   "uf": 0.7933,
+   "clp": 32902,
+   "clp_a_uf_de_la_fuente": 30659,
+   "fuente": "SERVIU Región de Valparaíso, Res. Ex. N.º 3803 (17-04-2025), listado de precios unitarios de obras nuevas",
+   "url": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "incluye": "40 % gastos generales y utilidades + 19 % IVA (factor 1,666 sobre el costo directo)",
+   "uf_referencia": 38647.94,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/res3803_2025.pdf)"
+  },
+  {
+   "id": "acera_hc_010",
+   "item": "9.4",
+   "partida": "9.4 Acera HC   e= 0,10 m. m2 0,5687 0,9475",
+   "unidad": "m2",
+   "uf": 0.9475,
+   "clp": 39297,
+   "clp_a_uf_de_la_fuente": 36619,
+   "fuente": "SERVIU Región de Valparaíso, Res. Ex. N.º 3803 (17-04-2025), listado de precios unitarios de obras nuevas",
+   "url": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "incluye": "40 % gastos generales y utilidades + 19 % IVA (factor 1,666 sobre el costo directo)",
+   "uf_referencia": 38647.94,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/res3803_2025.pdf)"
+  },
+  {
+   "id": "demolicion_acera",
+   "item": "1.1",
+   "partida": "1.1 Demolición de aceras y retiro de excedentes. m2 0,1481 0,2468",
+   "unidad": "m2",
+   "uf": 0.2468,
+   "clp": 10236,
+   "clp_a_uf_de_la_fuente": 9538,
+   "fuente": "SERVIU Región de Valparaíso, Res. Ex. N.º 3803 (17-04-2025), listado de precios unitarios de obras nuevas",
+   "url": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "incluye": "40 % gastos generales y utilidades + 19 % IVA (factor 1,666 sobre el costo directo)",
+   "uf_referencia": 38647.94,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/res3803_2025.pdf)"
+  },
+  {
+   "id": "base_granular_acera",
+   "item": "6.10",
+   "partida": "6.10 Base Granular. CBR ≥( 60 - 80 %) Aceras e= 0,05m. m2 0,1172 0,1953",
+   "unidad": "m2",
+   "uf": 0.1953,
+   "clp": 8100,
+   "clp_a_uf_de_la_fuente": 7548,
+   "fuente": "SERVIU Región de Valparaíso, Res. Ex. N.º 3803 (17-04-2025), listado de precios unitarios de obras nuevas",
+   "url": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "incluye": "40 % gastos generales y utilidades + 19 % IVA (factor 1,666 sobre el costo directo)",
+   "uf_referencia": 38647.94,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/res3803_2025.pdf)"
+  },
+  {
+   "id": "baldosa_tactil",
+   "item": "9.7",
+   "partida": "9.7 Suministro y colocación BMV 40X40x3,8 RVE.PUL/ MINVU TACTIL 0 - 1 m2 1,2571 2,0943",
+   "unidad": "m2",
+   "uf": 2.0943,
+   "clp": 86860,
+   "clp_a_uf_de_la_fuente": 80940,
+   "fuente": "SERVIU Región de Valparaíso, Res. Ex. N.º 3803 (17-04-2025), listado de precios unitarios de obras nuevas",
+   "url": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "incluye": "40 % gastos generales y utilidades + 19 % IVA (factor 1,666 sobre el costo directo)",
+   "uf_referencia": 38647.94,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/res3803_2025.pdf)"
+  },
+  {
+   "id": "solera_recta_tipo_a",
+   "item": "10.1",
+   "partida": "10.1 Suministro y colocación soleras rectas tipo A. ml 0,5142 0,8567",
+   "unidad": "ml",
+   "uf": 0.8567,
+   "clp": 35531,
+   "clp_a_uf_de_la_fuente": 33110,
+   "fuente": "SERVIU Región de Valparaíso, Res. Ex. N.º 3803 (17-04-2025), listado de precios unitarios de obras nuevas",
+   "url": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "incluye": "40 % gastos generales y utilidades + 19 % IVA (factor 1,666 sobre el costo directo)",
+   "uf_referencia": 38647.94,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/res3803_2025.pdf)"
+  },
+  {
+   "id": "extraccion_solera",
+   "item": "1.11",
+   "partida": "1.11 Extracción solera y transporte a botadero ml 0,1235 0,2057",
+   "unidad": "ml",
+   "uf": 0.2057,
+   "clp": 8531,
+   "clp_a_uf_de_la_fuente": 7950,
+   "fuente": "SERVIU Región de Valparaíso, Res. Ex. N.º 3803 (17-04-2025), listado de precios unitarios de obras nuevas",
+   "url": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "incluye": "40 % gastos generales y utilidades + 19 % IVA (factor 1,666 sobre el costo directo)",
+   "uf_referencia": 38647.94,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/res3803_2025.pdf)"
+  },
+  {
+   "id": "rebaje_solera",
+   "item": "10.9",
+   "partida": "10.9 Rebaje de soleras (Incluye solera) ml 0,5505 0,9171",
+   "unidad": "ml",
+   "uf": 0.9171,
+   "clp": 38036,
+   "clp_a_uf_de_la_fuente": 35444,
+   "fuente": "SERVIU Región de Valparaíso, Res. Ex. N.º 3803 (17-04-2025), listado de precios unitarios de obras nuevas",
+   "url": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "incluye": "40 % gastos generales y utilidades + 19 % IVA (factor 1,666 sobre el costo directo)",
+   "uf_referencia": 38647.94,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/res3803_2025.pdf)"
+  },
+  {
+   "id": "resalto_vehicular",
+   "item": "17.12",
+   "partida": "17.12 Resalto vehicular de asfalto con demarcación (L=3,7 m; H=0,75 m) un 48,0233 80,0068",
+   "unidad": "un",
+   "uf": 80.0068,
+   "clp": 3318230,
+   "clp_a_uf_de_la_fuente": 3092098,
+   "fuente": "SERVIU Región de Valparaíso, Res. Ex. N.º 3803 (17-04-2025), listado de precios unitarios de obras nuevas",
+   "url": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "incluye": "40 % gastos generales y utilidades + 19 % IVA (factor 1,666 sobre el costo directo)",
+   "uf_referencia": 38647.94,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/res3803_2025.pdf)",
+   "nota": "L = 3,7 m (texto del PDF: 'H=0,75 m', probablemente 0,075 m)."
+  },
+  {
+   "id": "demarcacion_termoplastica",
+   "item": "17.1",
+   "partida": "17.1 Demarcación de pavimentos ( Termoplástica). m2 0,6946 1,1572",
+   "unidad": "m2",
+   "uf": 1.1572,
+   "clp": 47994,
+   "clp_a_uf_de_la_fuente": 44723,
+   "fuente": "SERVIU Región de Valparaíso, Res. Ex. N.º 3803 (17-04-2025), listado de precios unitarios de obras nuevas",
+   "url": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "incluye": "40 % gastos generales y utilidades + 19 % IVA (factor 1,666 sobre el costo directo)",
+   "uf_referencia": 38647.94,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/res3803_2025.pdf)"
+  },
+  {
+   "id": "baranda_peatonal",
+   "item": "17.3",
+   "partida": "17.3 Suministro e Instalación Barandas Peatonales CONASET-INSITU ml 3,0128 5,0194",
+   "unidad": "ml",
+   "uf": 5.0194,
+   "clp": 208176,
+   "clp_a_uf_de_la_fuente": 193989,
+   "fuente": "SERVIU Región de Valparaíso, Res. Ex. N.º 3803 (17-04-2025), listado de precios unitarios de obras nuevas",
+   "url": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "incluye": "40 % gastos generales y utilidades + 19 % IVA (factor 1,666 sobre el costo directo)",
+   "uf_referencia": 38647.94,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/res3803_2025.pdf)",
+   "nota": "Para ACC-05 cuando un SUDS deja un desnivel > 0,30 m junto a la ruta."
+  },
+  {
+   "id": "escano_respaldo_apoyabrazos",
+   "item": "H 09 06 01 090006",
+   "partida": "H 09 06 01 090006 Asiento hormigón con asiento recubierto de madera, apoyabrazos y respaldo u 1,00 15,32 15,3200 17,1584 15,3200 15,3200 17,1584 17,4648 15,3200",
+   "unidad": "un",
+   "uf": 15.32,
+   "clp": 635387,
+   "clp_a_uf_de_la_fuente": 625034,
+   "fuente": "MINVU, Tabla de precios referenciales DS 27, Región de Valparaíso 2026, zona 1",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+   "incluye": "no declarado en la tabla (precio referencial DS 27)",
+   "uf_referencia": 40798.57,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/ds27_valparaiso_2026.pdf)",
+   "nota": "Cumple la forma de OGUC 2.2.8 n.º 9 a) (apoyabrazos y respaldo)."
+  },
+  {
+   "id": "escano_simple",
+   "item": "H 09 06 02 090007",
+   "partida": "H 09 06 02 090007 Escaño hormigón asiento recubierto de madera u 1,00 13,5668 13,5668 15,1948 13,5668 13,5668 15,1948 15,4662 13,5668",
+   "unidad": "un",
+   "uf": 13.5668,
+   "clp": 562674,
+   "clp_a_uf_de_la_fuente": 553506,
+   "fuente": "MINVU, Tabla de precios referenciales DS 27, Región de Valparaíso 2026, zona 1",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+   "incluye": "no declarado en la tabla (precio referencial DS 27)",
+   "uf_referencia": 40798.57,
+   "verificado": "PDF descargado y leído 2026-12-05 (raw/serviu/ds27_valparaiso_2026.pdf)"
+  }
+ ],
+ "referencias": [
+  {
+   "id": "ruta_peatonal_integral_m2",
+   "unidad": "m2",
+   "clp_rango": [
+    89977,
+    240324
+   ],
+   "clp_central": 146257,
+   "fuente": "BIP 40068261 Rauco, 40069730 Quillón, 40041269 Coquimbo (costo del proyecto / m²); data/accesschile/intervenciones_accesibilidad.json (calle_ruta_peatonal_integral)",
+   "uso": "techo de contraste: obra completa de ruta peatonal (veredas + rebajes + mobiliario)",
+   "estimado": true
+  },
+  {
+   "id": "reposicion_vereda_rm_ml",
+   "unidad": "ml",
+   "clp_mediana": 167000,
+   "clp_p25_p75": [
+    111000,
+    319000
+   ],
+   "fuente": "GORE RM, capa Veredas (proyectos BIP en ejecución), data/accesschile/bip_veredas.parquet (costo_clp_por_m_lineal)",
+   "uso": "contraste RM por metro de calle",
+   "estimado": true
+  },
+  {
+   "id": "rebajes_quintero_todo_incluido",
+   "unidad": "un",
+   "clp": 514706,
+   "fuente": "Licitación 1039532-38-LE22 Quintero (8 dispositivos + demarcación + limpieza, CLP 4.117.647 neto)",
+   "uso": "tope del rango del rebaje",
+   "estimado": false
+  },
+  {
+   "id": "dispositivo_sonoro_cruce",
+   "unidad": "intersección",
+   "clp": 1747960,
+   "fuente": "Licitación 2297-35-LE26 Osorno (neto)",
+   "estimado": false
+  },
+  {
+   "id": "arbol_calle_plantado",
+   "unidad": "árbol",
+   "clp_rango": [
+    150000,
+    450000
+   ],
+   "clp_central": 300000,
+   "fuente": "data/neteo/intervenciones.json, calle_arbol_copa_grande (estimado, pendiente Mercado Público)",
+   "estimado": true
+  }
+ ],
+ "compuestos": {
+  "ensanche_vereda_uf_m2": {
+   "valor": 1.3896,
+   "formula": "demolición acera (1.1) + base granular (6.10) + acera HC e=0,10 (9.4)",
+   "estimado": true
+  },
+  "traslado_solera_uf_ml": {
+   "valor": 1.0624,
+   "formula": "extracción solera (1.11) + solera recta tipo A (10.1)",
+   "estimado": true
+  },
+  "cruce_elevado_uf_un": {
+   "valor": 89.9658,
+   "formula": "resalto 17.12 + 6 m² demarcación 17.1 + 1,44 m² baldosa táctil 9.7",
+   "estimado": true
+  }
+ },
+ "verificacion": "Cada partida se comprobó por texto y valor contra el PDF (assert en el script). 9,0355 UF × 38.647,94 = CLP 349.203; 1,0089 UF × 38.647,94 = CLP 38.992."
+}

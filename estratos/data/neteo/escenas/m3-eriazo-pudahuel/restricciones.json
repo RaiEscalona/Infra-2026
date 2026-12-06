@@ -1,0 +1,77 @@
+{
+ "version": "neteo-restricciones/0.2",
+ "modo": "armar",
+ "escena": "m3-eriazo-pudahuel",
+ "mutable": [
+  "programa",
+  "fachadas",
+  "techos",
+  "suelo"
+ ],
+ "referencias": {
+  "base": {
+   "tipo": "linea_base"
+  }
+ },
+ "restricciones": [
+  {
+   "metrica": "costo.capex_uf",
+   "op": "<=",
+   "valor": 80000
+  },
+  {
+   "regla": "normativa"
+  },
+  {
+   "regla": "accesibilidad_oguc_2_2_8"
+  },
+  {
+   "regla": "solo_nativas"
+  },
+  {
+   "metrica": "acceso.tramos_empeorados",
+   "op": "==",
+   "valor": 0
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "calor",
+   "dir": "min",
+   "peso": 2
+  },
+  {
+   "id": "agua",
+   "dir": "min",
+   "peso": 1
+  },
+  {
+   "id": "biodiversidad",
+   "dir": "max",
+   "peso": 1
+  }
+ ],
+ "texto_original": "un parque de 5 ha y un centro deportivo de 800 m² en 2 pisos",
+ "notas": [
+  "zona PRC AVUP/L/M prohíbe residencial: si se piden casas, la regla normativa las rechaza",
+  "presupuesto supuesto para la demo, editable"
+ ],
+ "programa": [
+  {
+   "pieza": "parque",
+   "cantidad": 1,
+   "caracteristicas": {
+    "m2_min": 50000
+   }
+  },
+  {
+   "pieza": "edificio",
+   "cantidad": 1,
+   "caracteristicas": {
+    "uso": "equipamiento_deporte",
+    "m2": 800,
+    "pisos_max": 2
+   }
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "categoria": "neteo",
+  "actualizado": "2026-12-05",
+  "capas": [
+    {"id": "neteo_copa_comuna", "nombre": "Cobertura arbórea por comuna (WorldCover + NDVI)", "archivo": "data/neteo/arbolado/web/copa_por_comuna.geojson", "tipo_geom": "polygon", "campo_color": "pct_copa_ndvi", "unidades": "% de la superficie"},
+    {"id": "neteo_copa_manzana", "nombre": "Cobertura arbórea por manzana (WorldCover + NDVI)", "archivo": "data/neteo/arbolado/web/copa_por_manzana.geojson", "tipo_geom": "polygon", "campo_color": "pct_copa_ndvi", "unidades": "% de la manzana"},
+    {"id": "neteo_techos_comuna", "nombre": "Potencial fotovoltaico bruto de techos por comuna", "archivo": "data/neteo/techos/web/techos_por_comuna.geojson", "tipo_geom": "polygon", "campo_color": "gwh_anio_pv", "unidades": "GWh/año (potencial técnico bruto, sin sombras)"},
+    {"id": "neteo_superficie_comuna", "nombre": "Albedo e impermeabilidad por comuna", "archivo": "data/neteo/superficie/web/superficie_por_comuna.geojson", "tipo_geom": "polygon", "campo_color": "albedo_medio", "unidades": "albedo 0-1"},
+    {"id": "humedales_urbanos", "nombre": "Humedales urbanos declarados (MMA, Ley 21.202)", "archivo": "data/neteo/humedales/web/humedales_urbanos.geojson", "tipo_geom": "polygon", "campo_color": "estado_vigencia", "unidades": "categoría"},
+    {"id": "poi_turismo", "nombre": "Puntos de interés turístico RM (OSM + Wikidata)", "archivo": "data/neteo/turismo/web/poi_turismo.geojson", "tipo_geom": "point", "campo_color": "sitelinks", "unidades": "sitelinks de Wikidata"},
+    {"id": "neteo_piloto_santiago_centro", "nombre": "Gemelo base: Santiago centro", "archivo": "data/neteo/pilotos/santiago-centro.geojson", "tipo_geom": "mixed", "campo_color": "capa", "unidades": "categoría"},
+    {"id": "neteo_piloto_cerro_navia", "nombre": "Gemelo base: Cerro Navia", "archivo": "data/neteo/pilotos/cerro-navia.geojson", "tipo_geom": "mixed", "campo_color": "capa", "unidades": "categoría"},
+    {"id": "neteo_piloto_eriazo_pudahuel", "nombre": "Gemelo base: eriazo de Pudahuel", "archivo": "data/neteo/pilotos/eriazo-pudahuel.geojson", "tipo_geom": "mixed", "campo_color": "capa", "unidades": "categoría"}
+  ],
+  "escenas": [
+    {"id": "m1-cerro-navia", "modo": "reestructurar", "dir": "data/neteo/escenas/m1-cerro-navia/"},
+    {"id": "m2-ifc", "modo": "optimizar", "dir": "data/neteo/escenas/m2-ifc/"},
+    {"id": "m3-eriazo", "modo": "armar", "dir": "data/neteo/escenas/m3-eriazo/"},
+    {"id": "m3-eriazo-pudahuel", "modo": "armar", "dir": "data/neteo/escenas/m3-eriazo-pudahuel/", "nota": "respaldo: la norma prohíbe vivienda"},
+    {"id": "stgo-centro", "modo": "reestructurar", "dir": "data/neteo/escenas/stgo-centro/", "nota": "secundaria"}
+  ]
+}

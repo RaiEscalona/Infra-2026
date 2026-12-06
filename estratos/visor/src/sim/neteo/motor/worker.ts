@@ -1,0 +1,97 @@
+// NETEO · Web Worker del motor. Mensajes en tipos.ts (AlWorker / DelWorker), arquitectura_sistema.md §7.
+// Uso: new Worker(new URL('./motor/worker.ts', import.meta.url), { type: 'module' })
+// La corrida avanza en tramos de ~40 ms; entre tramos cede el hilo (para atender `cancelar`) y cada 250 ms emite `avance`.
+import type { AlWorker, DelWorker, DisponerPrograma, EscenaNeteo, Finalista, RestriccionesNeteo } from './tipos';
+import { COEF_PROTOTIPO, buffers, crearCorrida, elegirFinalistas, materializar, preparar, registrarPrograma, resumen, TECHOS, FACHADAS, SUELOS, genomaVacio, type Coef, type Elite, type Prep } from './motor';
+import { parsearRestricciones, violaciones } from './restricciones';
+import { evaluarCompleto, cargarCoeficientes, type CoefCompletos } from './evaluador';
+import { aplicarSombra } from './sombra';
+import { cargarReglasAcceso } from './accesibilidad';
+import { cargarAcceso } from './acceso';
+
+const ctx = self as unknown as { postMessage: (m: DelWorker, t?: Transferable[]) => void; onmessage: ((ev: MessageEvent<AlWorker>) => void) | null };
+const enviar = (m: DelWorker, t?: Transferable[]) => ctx.postMessage(m, t);
+
+let escena: EscenaNeteo | null = null;
+let C: Coef = COEF_PROTOTIPO;
+let K: CoefCompletos | null = null;
+let corridaActual = '';
+let reglasAcceso: unknown = null;
+const corridas = new Map<string, { prep: Prep; R: RestriccionesNeteo; archivo: Map<string, Elite> }>();
+
+// programa.ts (agente A2) es opcional: si existe, se registra; si no, el modo 3 lo avisa.
+const rutaPrograma = './programa';
+import(/* @vite-ignore */ rutaPrograma).then((mod: { disponerPrograma?: DisponerPrograma }) => { if (mod.disponerPrograma) registrarPrograma(mod.disponerPrograma); }).catch(() => {});
+
+const ceder = () => new Promise<void>(r => setTimeout(r, 0));
+
+ctx.onmessage = async (ev) => {
+  const msg = ev.data;
+  try {
+    if (msg.tipo === 'cargar') {
+      escena = msg.escena;
+      if (msg.coef) C = msg.coef as Coef;
+      K = K ?? (await cargarCoeficientes().catch(() => null));
+      if (!reglasAcceso) reglasAcceso = await cargarReglasAcceso().catch(() => null);
+      if (escena.id) await cargarAcceso(escena.id).catch(() => null);
+      const p = preparar(escena);
+      enviar({ tipo: 'preparada', resumen: { edificios: p.edificios.length, aristas: p.edificios.reduce((s, e) => s + e.aristas.length, 0), medianeras: p.edificios.reduce((s, e) => s + e.aristas.filter(a => a.medianera).length, 0), areaLibre: Math.round(p.areaLibre), calles: p.calles.length } });
+    } else if (msg.tipo === 'parsear') {
+      enviar({ tipo: 'restricciones', idPedido: msg.idPedido, restricciones: parsearRestricciones(msg.texto, msg.modo) });
+    } else if (msg.tipo === 'cancelar') {
+      if (corridaActual === msg.idCorrida) corridaActual = '';
+    } else if (msg.tipo === 'optimizar') {
+      if (!escena) throw new Error('primero hay que cargar una escena');
+      await optimizar(msg.restricciones, msg.iter ?? 20000, msg.semilla ?? 7, msg.idCorrida);
+    } else if (msg.tipo === 'materializar') {
+      const c = corridas.get(msg.idCorrida); if (!c || !escena) throw new Error('corrida desconocida');
+      const e = c.archivo.get(msg.celda.join(',')); if (!e) throw new Error('celda vacía');
+      const esc = materializar(escena, c.prep, e.g, e.m, C);
+      const b = buffers(esc);
+      enviar({ tipo: 'escena', idCorrida: msg.idCorrida, celda: msg.celda, escena: esc, buffers: b }, [b.pv.buffer, b.fachadas.buffer, b.plantas.buffer]);
+    }
+  } catch (err) {
+    enviar({ tipo: 'error', idCorrida: (msg as any).idCorrida, mensaje: String((err as Error)?.message ?? err) });
+  }
+};
+
+async function optimizar(R: RestriccionesNeteo, iter: number, semilla: number, id: string) {
+  corridaActual = id;
+  const t0 = performance.now();
+  const prep = preparar(escena!, R);
+  const avisosSombra = aplicarSombra(prep, escena!);
+  // semilla tipo "concepto de arquitecto" (la misma del prototipo)
+  const concepto = genomaVacio(prep);
+  concepto.techo.forEach(x => { x.t = TECHOS.indexOf('biosolar'); x.f = 0.8; });
+  concepto.fachada.forEach(x => { x.t = FACHADAS.indexOf('brise_jardinera'); x.f = 0.3; });
+  concepto.suelo[SUELOS.indexOf('miyawaki')] = 0.4; concepto.suelo[SUELOS.indexOf('jardin_lluvia')] = 0.2;
+  concepto.calle = { arboles: 0.8, permeable: 0.5 };
+  const c = crearCorrida(prep, R, C, { iter, semilla, semillas: [concepto], escena: escena! });
+  corridas.clear(); corridas.set(id, { prep, R, archivo: c.archivo });
+  let ultimo = -Infinity;   // el primer tramo ya emite avance: el mapa de élites empieza a llenarse de inmediato
+  while (!c.hecha()) {
+    const tt = performance.now();
+    while (!c.hecha() && performance.now() - tt < 40) c.paso(200);
+    if (performance.now() - ultimo >= 250 || c.hecha()) {
+      ultimo = performance.now();
+      const mapa = [...c.archivo.values()].map(e => ({ celda: e.celda, aptitud: e.fit, m: resumen(e.mp) }));
+      enviar({ tipo: 'avance', idCorrida: id, evals: c.evals, celdas: c.archivo.size, mejor: mapa.reduce((m, x) => Math.max(m, x.aptitud), -Infinity), mapa, ms: Math.round(performance.now() - t0) });
+    }
+    await ceder();
+    if (corridaActual !== id) return;   // cancelada o reemplazada
+  }
+  const res = c.resultado();
+  const avisos = [...avisosSombra];
+  if (!res.elites.length) {
+    const mot = c.motivos().slice(0, 3).map(([m, n]) => `${m} (${n})`).join('; ');
+    enviar({ tipo: 'error', idCorrida: id, mensaje: `ninguna propuesta cumple las restricciones duras: ${mot}` }); return;
+  }
+  if (c.descartadas) avisos.push(`${c.descartadas} de ${c.evals} propuestas descartadas por restricciones duras (${c.motivos().slice(0, 2).map(([m]) => m).join('; ')})`);
+  const fin = elegirFinalistas(res, 5);
+  const lista: Finalista[] = fin.map(f => {
+    const esc = materializar(escena!, prep, f.e.g, f.e.m, C);
+    const metricas = evaluarCompleto(esc, escena!, prep, f.e, K, C, { muestras: 200, semilla });
+    return { nombre: f.nombre, etiqueta: f.etiqueta, celda: f.e.celda, aptitud: f.e.fit, sustituto: f.e.mp, metricas, cumple: violaciones(f.e.mp, R, res.refs, 1e-3).length === 0, avisos: metricas.avisos };
+  });
+  enviar({ tipo: 'finalistas', idCorrida: id, lista, pareto: res.pareto.map(e => e.celda), evals: res.evals, ms: Math.round(performance.now() - t0), referencias: res.refs, descartadas: res.descartadas, avisos });
+}

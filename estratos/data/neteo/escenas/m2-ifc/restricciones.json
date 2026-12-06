@@ -1,0 +1,86 @@
+{
+ "version": "neteo-restricciones/0.2",
+ "modo": "optimizar",
+ "escena": "m2-ifc",
+ "mutable": [
+  "fachadas",
+  "techos",
+  "suelo",
+  "edificios"
+ ],
+ "referencias": {
+  "base": {
+   "tipo": "linea_base"
+  },
+  "P": {
+   "tipo": "proyecto_ifc",
+   "archivo": "data/neteo/ingesta_ejemplo_ifc.json"
+  }
+ },
+ "restricciones": [
+  {
+   "metrica": "superficie.util_m2",
+   "op": ">=",
+   "relativo_a": "P",
+   "factor": 1.0
+  },
+  {
+   "metrica": "costo.capex_uf",
+   "op": "<=",
+   "valor": 1500,
+   "nota": "presupuesto adicional al proyecto IFC"
+  },
+  {
+   "regla": "normativa"
+  },
+  {
+   "regla": "accesibilidad_oguc_2_2_8"
+  },
+  {
+   "regla": "solo_nativas"
+  },
+  {
+   "metrica": "acceso.tramos_empeorados",
+   "op": "==",
+   "valor": 0
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "carbono_neto_30a",
+   "dir": "min",
+   "peso": 2
+  },
+  {
+   "id": "calor",
+   "dir": "min",
+   "peso": 2
+  }
+ ],
+ "texto_original": "m² útiles ≥ los del proyecto, presupuesto adicional ≤ 1.500 UF, normativa y accesibilidad",
+ "notas": [
+  "el IFC reemplaza la casa existente del predio (en_parcela=true); vecinos fijos"
+ ],
+ "edificios_excluidos": [
+  "26c218dc-4192-447b-bfac-12804d938313",
+  "345821e9-fc70-4cae-8172-8e8c54dbd4c2",
+  "b8a7c3ff-6c8d-4c8c-a117-8d632a1f0d88",
+  "825980e4-448a-4cdf-b6fc-ca69f2d1916f",
+  "250c6945-6d84-4cdc-b8d4-0453b12e5296",
+  "8782a845-9fbd-4899-be7e-7e37a859f40a",
+  "b798fb7c-ad02-45d0-8d3c-54e06ac1e71e",
+  "2a522b68-7483-436f-a86e-73214a1429b2",
+  "20de7543-105d-4f48-880e-197a75b675f7",
+  "205b4622-92a4-4c3d-978f-ca3c180b5fe5",
+  "43a5eec2-e90f-4f15-92d7-65b69247ecde",
+  "d70d669b-a584-4db2-a858-924b4eba175b",
+  "5a2b5cae-4b19-48aa-9533-630d0a6856f6",
+  "be78d658-5a60-4a4e-9d90-cdc3d67763c1",
+  "79107482-aa17-4a49-8285-079d1b65d7b1",
+  "83409689-ca3f-4128-955f-eff7462d4eef",
+  "121d0918-3292-437a-aab9-f691918eea5b",
+  "e0ebbe9a-e981-4cae-88b7-93bbf1d5da4b",
+  "39e56b70-53cf-4402-a15e-fa27ff39d451",
+  "5ba06a5d-8403-4238-b27b-94368d4ccdae"
+ ]
+}

@@ -47,8 +47,38 @@ La calidad se califica así: **A** = medida y fina, **B** = medida pero gruesa o
 
 Ver `data/neteo/CATALOGO.md` para fuentes y licencias completas.
 
-<!-- NUEVO -->
+| Dato nuevo | Archivo | Granularidad | Calidad | Uso en NETEO | Cifras y advertencias |
+|---|---|---|---|---|---|
+| **Escenas de demo por modo** | `data/neteo/escenas/{m1-cerro-navia,m2-ifc,m3-eriazo,stgo-centro}/` (+ `m3-eriazo-pudahuel`) | Edificio, manzana, tramo de vereda | Mixta, con fuente y confianza (medido / modelado / estimado) por número | Entrada del motor y del visor; `resultado.json` precalculado (`node scripts/neteo/escenas/precalcular.mjs <id>`, 1 a 8 s) | m1: 6 manzanas con 465 personas, 104 de 60+, 35 con dificultad para moverse y 63 con discapacidad; LST 40,2 °C; NDVI 0,10; copa 10 %; X = 2.352,5 UF (2.332 m² de vereda estimada × 1,0089) |
+| **Altura de copa Meta/WRI** | `data/neteo/arbolado/raw/chm_<zona>.tif` | 1 m | B: modelo de IA sobre imágenes de ~2018-2020; los árboles existentes los detecta por máximos locales | Árboles existentes con altura, sombra base, CO₂ de copa | Solo están recortadas las 3 zonas piloto: el tile completo (332 MB) no bajó porque la red estaba saturada. Cerro Navia: 8 % de copa y 168 copas detectadas en 26 ha. El script de Santiago completo ya existe (`arbolado_chm.py`) y se corre cuando haya red |
+| Cobertura arbórea 10 m (sin altura) | `data/neteo/arbolado/copa_ndvi_*` | 10 m, manzana, comuna | B | Déficit de copa por manzana en toda la ciudad | Cerro Navia 10,7 %, Santiago 11,7 % y Renca 12,1 %, frente a Providencia 43 % y Vitacura 55 % |
+| Catastros municipales de árboles | — | — | **vacío** | Especie real | La API de datos.gob.cl devolvió 0 resultados para "arbolado" o falló; no se encontró un catastro abierto descargable |
+| Techos | `data/neteo/techos/techos_santiago.parquet` | Edificio | B en área, **C en aptitud** (sin pendiente ni material) | Superficie de techo, orientación del eje, aptitud PV y techo verde | 199 km² de techo; potencial bruto de 21 GWp (técnico, sin sombras ni estructura: no es un potencial realista). `roof_shape` solo en el 0,2 % |
+| Albedo Sentinel-2 | `data/neteo/superficie/albedo_s2_verano.tif` | 20 m | B | Techos y pavimentos fríos | Media de la ciudad 0,18 (de 0,148 en Vitacura a 0,204 en Lo Espejo). Las comunas pobres son más claras, no más oscuras |
+| Impermeable | `data/neteo/superficie/impermeable_*` | 10 m / 100 m | C | Escorrentía y desellado | Urbano 61 %. A 10 m la clase "construido" incluye patios, así que Cerro Navia sale con 99,6 %, una sobreestimación |
+| Solar (PVGIS TMY) | `data/neteo/solar/` | Horario, un punto | B | PV y sombra | GHI 2083 kWh/m²/año; 1587 kWh/kWp en techo plano y 1763 al norte con 20° |
+| Factores de emisión y consumos | `data/neteo/emisiones/factores.json` | Nacional | B (IPCC transcrito sin verificar) | CO₂e operacional | SEN 2024: 0,2017 tCO₂e/MWh (era 0,4187 en 2018); 8083 kWh por vivienda al año; agua 150 L/hab/día (SISS 2007-08, antiguo) |
+| Clima Quinta Normal | `data/neteo/clima/normales.json` | Mensual | A en lluvia y temperatura, C en ET0 (Hargreaves) | Riego | 286 mm/año (1991-2020); ET0 de 1440 mm/año |
+| Costos | `data/neteo/costos/` | Partida | B (MINVU, MinEnergía), C (referencias de EE.UU.) | CAPEX | UF 41.474 CLP; árbol plantado unos 200.000 CLP (un solo caso); PV residencial de 1.429 a 1.544 USD/kWp |
+| Humedales urbanos | `data/neteo/humedales/` | Polígono | B (copia de UdeC del MMA, hasta sep-2025) | Restricción dura y conexión azul | 126 en Chile, 12 en la RM |
+| POI turísticos | `data/neteo/turismo/` | Punto, comuna | C (proxy) | Atractivo | 5.201 puntos en la RM; pageviews solo para 69 |
+| Gemelos piloto | `data/neteo/pilotos/*.geojson` | Vector + grilla de 10 m | Mixta | Generador | Santiago centro, Cerro Navia y eriazo de Pudahuel; la grilla trae NDVI, LST, WorldCover, albedo, impermeable y copa |
+| Eriazos candidatos | `data/neteo/pilotos/raw/eriazos_candidatos.parquet` | Polígono | C (detección automática) | Modo 3 | 15 sitios de 9 a 48 ha. Solo Colina (id 61, zona AC) permite vivienda. Pudahuel (48 ha) es AVUP/L/M, que prohíben vivienda |
+| Estado de veredas 2011 | `data/accesschile/calidad_veredas_censo2024.parquet` (de otro agente), integrado en `linea_base.veredas_estado_2011` | Manzana | B (medido en 2011) | Línea base de accesibilidad | m1: 4 manzanas BUENO, 1 REGULAR y 1 MALO |
+
 
 ## 3. Vacíos que siguen abiertos
 
-<!-- VACIOS -->
+- **Altura de edificios**: el 98 % es estimada. No hay LiDAR abierto de Santiago; la mejora posible es el Censo de pisos o una fotogrametría propia.
+- **Altura máxima normativa**: solo el 2 % de las zonas PRC la trae (la zona H1 de Cerro Navia no la tiene). Está en las ordenanzas en PDF.
+- **Ancho de vereda**: sin dato OSM en las escenas, así que se usa un supuesto por clase de calle igual al del motor. X depende de eso: se puede medir en una ortofoto.
+- **Copa de Meta para todo Santiago**: falta bajar el tile completo (332 MB). La red de la sesión no alcanzó; se corre con `scripts/neteo/arbolado_bajar_chm.py` y luego `arbolado_chm.py`.
+- **Catastros municipales de arbolado** con especie: no se encontraron abiertos.
+- **Curvas IDF de Santiago**: sin tabla. La fuente candidata es Pizarro et al. 2013 (UNESCO PHI-LAC).
+- **Consumo de energía en kWh/m² de la zona térmica 3 y de agua por m²**: no se encontraron (está en el informe CDT de 16 MB).
+- **Material de techos**: no existe en datos abiertos; hay que inferirlo del albedo.
+- **Predios (catastro SII)**: el predio de m2 es aproximado.
+- **Censo 65+ por manzana**: no se publica; se usa 60+.
+- **Mercado Público**: solo 3 casos con costo unitario. Faltan las búsquedas de accesibilidad (rampa, baldosa táctil, ruta accesible, DS 50): quedaron pendientes, porque la API de demostración cortó por exceso de peticiones.
+- **Microclima**: el viento es de un solo punto ERA5 y SINCA tiene 10 estaciones. No hay temperatura del aire a escala de calle.
+
