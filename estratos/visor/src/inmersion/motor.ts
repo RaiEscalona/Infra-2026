@@ -380,7 +380,8 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     map.easeTo({ ...vistaMapa, duration: 2200 * R, easing: easeInOut, essential: true });
     try { op.alSalir?.(); } catch (e) { console.error(e); }
     scene.traverse((o: any) => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x: any) => { for (const k in x) x[k]?.isTexture && x[k].dispose(); x.dispose?.(); }); });
-    renderer.dispose(); renderer.forceContextLoss?.(); raiz.remove(); aviso.remove(); velo.remove();
+    renderer.renderLists?.dispose?.(); renderer.dispose(); raiz.remove();   // sin forceContextLoss: con él el mapa perdía sus capas custom al salir (D, NETEO)
+    aviso.remove(); velo.remove();
   };
   activa = salirFn;
   return salirFn;

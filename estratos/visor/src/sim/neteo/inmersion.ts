@@ -431,14 +431,14 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     // shadow map: en Chromium/ANGLE-Vulkan headless con este motor la compilación con sombras pierde el contexto WebGL (medido 23:20);
     // queda opcional (__neteoInmSombras = true) y la sombra de los árboles la dan los discos de contacto de D.
     renderer.shadowMap.enabled = false; renderer.shadowMap.type = THREE.PCFShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
     renderer.setClearColor(0xb9c3c9, 1);
     camera.near = 0.1; camera.far = 30000; camera.updateProjectionMatrix();
 
     // luz: sol real del 21 de enero a las 15:00 y cielo
     if (!sinS.cielo) scene.add(cieloDia(THREE, solDir));
     scene.fog = new THREE.Fog(0xcdd3d6, 160, 1900);
-    const hemi = new THREE.HemisphereLight(0xc6d8ee, 0x8f8270, 1.25); scene.add(hemi);
+    const hemi = new THREE.HemisphereLight(0xdfe8f2, 0xb8ae9e, 2.3); scene.add(hemi);
     const luz = new THREE.DirectionalLight(0xfff0d8, 3.1);
     const cRiel = new THREE.Vector3(obs.dir[0] * 14, 0, -obs.dir[1] * 14);
     luz.position.set(cRiel.x + solDir[0] * 200, solDir[1] * 200, cRiel.z + solDir[2] * 200); luz.target.position.copy(cRiel);
@@ -480,7 +480,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     // la propuesta: instancias compartidas de D (vegetación, suelos, techos, FV, jardineras, muros vivos)
     const sinD = (window as any).__neteoInmSin ?? {};
     const vacio = { objetos: [] as any[], ponerT() {}, ponerVariante() {}, stats: undefined } as any;
-    const veg = sinD.veg ? vacio : instVeg(THREE, E, aMundo, { mes: 1, sombras: !!(window as any).__neteoInmSinSombras });
+    const veg = sinD.veg ? vacio : instVeg(THREE, E, aMundo, { mes: 1, sombras: !(window as any).__neteoInmSombras });
     const fach = sinD.fach ? vacio : instFach(THREE, E, aMundo, { mes: 1, fantasmas: false });
     for (const p of [veg, fach]) { p.ponerT(1e4); p.ponerVariante('B'); p.ponerMostrar?.(1); }
     const U = { uFrente: { value: 1e5 }, uLado: { value: -1 }, uCentro: { value: new THREE.Vector2(0, 0) } };
@@ -559,11 +559,11 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     const riel = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
     // techo verde para mirar hacia arriba: la casa intervenida más cercana al final del riel
     const fin = pts[pts.length - 1];
-    let techo: { desde: number[]; az: number; alt: number; x: number; z: number } | null = null; let dMin = 45;
+    let techo: { desde: number[]; az: number; alt: number; x: number; z: number } | null = null; let dMin = 55;
     for (const b of E.edificios) {
       if (!b.intervenciones?.some((i) => /techo_verde|biosolar|techo_parque|sedum|pradera|habitat/.test(i.tipo))) continue;
       const c = aXY(centroide(limpio(b.huella[0]))); const dx = c[0] - fin.x, dy = c[1] + fin.z; const d = Math.hypot(dx, dy);
-      if (d < dMin && d > 12) { dMin = d; const dE = Math.max(4, d - 4); techo = { desde: [fin.x, fin.z], az: azDe(dx, dy), alt: Math.min(35, (Math.atan2(b.altura_m + 0.8 - OJO, dE) * 180) / Math.PI + 4), x: c[0], z: -c[1] }; }
+      if (d < dMin && d > 18) { dMin = d; const dE = Math.max(4, d - 4); techo = { desde: [fin.x, fin.z], az: azDe(dx, dy), alt: Math.min(35, (Math.atan2(b.altura_m + 0.8 - OJO, dE) * 180) / Math.PI + 4), x: c[0], z: -c[1] }; }
     }
     const recorrido = () => { estado.riel = estado.riel ? null : { t0: performance.now() }; pintar(); };
 
@@ -677,7 +677,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       if (!gviHecho && g?.fase === 'libre') {
         gviHecho = true;
         // sombras reales solo después de compilar (con el mapa de sombras activo durante compileAsync el contexto se perdía)
-        if (!(window as any).__neteoInmSinSombras) {
+        if ((window as any).__neteoInmSombras) {   // opcional: en Chromium/ANGLE-Vulkan pierde el contexto (medido)
           renderer.shadowMap.enabled = true; renderer.shadowMap.needsUpdate = true;
           scene.traverse((o: any) => { const m = o.material; if (m && !Array.isArray(m)) m.needsUpdate = true; });
         }
