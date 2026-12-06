@@ -111,7 +111,12 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
   let realceActivo = true, tFin = -1e9; let detalle = -1; let divisor: number | null = null;
 
   const camara = new THREE.Camera();
-  let renderer: any = null;
+  let renderer: any = null; let glActual: any = null; let quitada = false;
+  const crearRenderer = (gl: any) => {
+    try { renderer?.dispose(); } catch { /* */ }
+    renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
+    renderer.autoClear = false; renderer.info.autoReset = true; glActual = gl;
+  };
   let t = duracion, reproduciendo = false, tInicio = 0, salto: { desde: number; en: number } | null = null;
   let mostrar = op.variante === 'A' ? 0 : 1, fundido: { desde: number; hacia: number; en: number } | null = null;
   const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4();
@@ -138,11 +143,9 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
 
   const capa: any = {
     id, type: 'custom', renderingMode: '3d',
-    onAdd(_m: MLMap, gl: WebGL2RenderingContext) {
-      renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
-      renderer.autoClear = false; renderer.info.autoReset = true;
-    },
+    onAdd(_m: MLMap, gl: WebGL2RenderingContext) { crearRenderer(gl); },
     render(_gl: WebGL2RenderingContext, args: any) {
+      if (!renderer || glActual !== _gl) crearRenderer(_gl);   // contexto nuevo (restaurado): renderer nuevo, la geometría se re-sube sola
       if (!renderer) return;
       const ahora = performance.now();
       let seguir = false;
@@ -168,9 +171,19 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       renderer.render(escena3, camara);
       if (seguir) map.triggerRepaint();
     },
-    onRemove() { for (const p of partes) p.liberar?.(); gEsc.dispose(); matEsc.dispose(); gVelo.dispose(); matVelo.dispose(); renderer?.dispose(); renderer = null; },
+    onRemove() { try { renderer?.dispose(); } catch { /* contexto perdido */ } renderer = null; glActual = null; },
   };
-  if (op.antesDe && map.getLayer(op.antesDe)) map.addLayer(capa, op.antesDe); else map.addLayer(capa);
+  const agregar = () => {
+    if (quitada || map.getLayer(id)) return;
+    try { if (op.antesDe && map.getLayer(op.antesDe)) map.addLayer(capa, op.antesDe); else map.addLayer(capa); map.triggerRepaint(); }
+    catch (e) { console.warn('[neteo] capa3d: no se pudo agregar la capa', e); }
+  };
+  agregar();
+  // Ciclo de vida: MapLibre NO restaura capas custom tras perder el contexto WebGL (pasa al salir de la inmersión, que crea y
+  // destruye un segundo contexto) ni tras un setStyle. Se vuelve a agregar sola; el estado (t, variante, mes, divisor) se conserva.
+  const alRestaurar = () => { renderer = null; glActual = null; setTimeout(agregar, 0); };
+  map.on('webglcontextrestored', alRestaurar); map.on('style.load', alRestaurar);
+  const vigilante = setInterval(() => { if (!quitada && !(window as any).__visor?.mapaPausado) { try { if (map.style && !map.getLayer(id)) agregar(); } catch { /* estilo cargando */ } } }, 1000);
 
   const tecla = (e: KeyboardEvent) => {
     if (e.code !== 'Space' || !reproduciendo) return;
@@ -213,7 +226,11 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       llamadas: renderer?.info.render.calls ?? 0, triangulos: renderer?.info.render.triangles ?? 0,
       instancias: partes.reduce((a, p) => a + (p.stats?.instancias ?? 0), 0), msConstruir,
     }),
-    quitar() { window.removeEventListener('keydown', tecla); if (map.getLayer(id)) map.removeLayer(id); },
+    quitar() {
+      quitada = true; clearInterval(vigilante); map.off('webglcontextrestored', alRestaurar); map.off('style.load', alRestaurar);
+      window.removeEventListener('keydown', tecla); try { if (map.getLayer(id)) map.removeLayer(id); } catch { /* */ }
+      for (const p of partes) p.liberar?.(); gEsc.dispose(); matEsc.dispose(); gVelo.dispose(); matVelo.dispose();
+    },
   };
   (window as any).__neteo3d = api;   // depuración y capturas
   return api;

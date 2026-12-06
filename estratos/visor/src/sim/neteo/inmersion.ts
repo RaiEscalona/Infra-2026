@@ -177,7 +177,7 @@ function materialEdificio(THREE: any) {
           float dentro = step(v.x, f.x) * step(f.x, v.y) * step(v.z, f.y) * step(f.y, v.w);
           float m = 0.035;   // marco
           float vano = step(v.x + m, f.x) * step(f.x, v.y - m) * step(v.z + m * 1.3, f.y) * step(f.y, v.w - m * 1.3);
-          float ok = step(0.18, fract(r * 7.7)) * step(P.y + 0.6, vF.z) * (1.0 - lej * 0.7);
+          float ok = step(0.18, fract(r * 7.7)) * step(P.y + 0.6, vF.z);
           dentro *= ok; vano *= ok;
           vec3 marco = puerta ? vec3(0.30, 0.22, 0.16) : vec3(0.86, 0.85, 0.82);
           vec3 col = mix(base, marco, dentro);
@@ -199,7 +199,7 @@ function materialEdificio(THREE: any) {
               col = mix(col, vec3(0.07, 0.07, 0.075), rej); metal = max(metal, rej); vid *= 1.0 - rej;
             }
           }
-          diffuseColor.rgb = col;
+          diffuseColor.rgb = mix(col, base * 0.9, smoothstep(0.5, 1.0, lej) * 0.6);
         } else {
           // techo ondulado (fibrocemento o zinc) con suciedad
           float ond = 0.5 + 0.5 * sin(vF.y * 34.0);
@@ -215,6 +215,7 @@ function materialEdificio(THREE: any) {
 
 /** Suelos con dibujo en el shader según la posición en el mundo: asfalto, baldosa de vereda, tierra de platabanda. */
 function materialSuelo(THREE: any, tipo: 'asfalto' | 'baldosa' | 'tierra' | 'campo', color: string) {
+  if ((window as any).__neteoInmSin?.suelo) return new THREE.MeshStandardMaterial({ color });
   const mat = new THREE.MeshStandardMaterial({ color, roughness: tipo === 'asfalto' ? 0.93 : 0.97, metalness: 0, side: THREE.DoubleSide, polygonOffset: tipo !== 'campo', polygonOffsetFactor: tipo === 'asfalto' ? -0.5 : -1, polygonOffsetUnits: tipo === 'asfalto' ? -0.5 : -1 });
   const T = { asfalto: 0, baldosa: 1, tierra: 2, campo: 3 }[tipo];
   mat.onBeforeCompile = (sh: any) => {
@@ -291,7 +292,7 @@ function mallaDia(THREE: any, eds: Huella[], semilla: number) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(fa, 3)); g.setAttribute('aM', new THREE.Float32BufferAttribute(am, 1));
-  const m = new THREE.Mesh(g, materialEdificio(THREE)); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
+  const m = new THREE.Mesh(g, (window as any).__neteoInmSin?.edif ? new THREE.MeshStandardMaterial({ vertexColors: true }) : materialEdificio(THREE)); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
   return m;
 }
 
@@ -477,13 +478,16 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     const aMundo: AMundo = (x, y) => { const ll = utmALonLat(ox + x, oy + y); const [X, Y] = e.pj.xy(ll[0], ll[1]); return [X, 0, -Y]; };
     const aXY = (p: P): P => { const w = aMundo(p[0], p[1]); return [w[0], -w[2]]; };
 
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const sinS = (window as any).__neteoInmSin ?? {};
+    // shadow map: en Chromium/ANGLE-Vulkan headless con este motor la compilación con sombras pierde el contexto WebGL (medido 23:20);
+    // queda opcional (__neteoInmSombras = true) y la sombra de los árboles la dan los discos de contacto de D.
+    renderer.shadowMap.enabled = !sinS.sombra && !!(window as any).__neteoInmSombras; renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     renderer.setClearColor(0xb9c3c9, 1);
     camera.near = 0.1; camera.far = 30000; camera.updateProjectionMatrix();
 
     // luz: sol real del 21 de enero a las 15:00 y cielo
-    scene.add(cieloDia(THREE, solDir));
+    if (!sinS.cielo) scene.add(cieloDia(THREE, solDir));
     scene.fog = new THREE.Fog(0xbfc2bd, 90, 1300);
     const hemi = new THREE.HemisphereLight(0xc6d8ee, 0x8f8270, 1.25); scene.add(hemi);
     const luz = new THREE.DirectionalLight(0xfff0d8, 3.1);
@@ -525,13 +529,16 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     await e.ceder();
 
     // la propuesta: instancias compartidas de D (vegetación, suelos, techos, FV, jardineras, muros vivos)
-    const veg = instVeg(THREE, E, aMundo, { mes: 1, sombras: false });
-    const fach = instFach(THREE, E, aMundo, { mes: 1, fantasmas: false });
+    const sinD = (window as any).__neteoInmSin ?? {};
+    const vacio = { objetos: [] as any[], ponerT() {}, ponerVariante() {}, stats: undefined } as any;
+    const veg = sinD.veg ? vacio : instVeg(THREE, E, aMundo, { mes: 1, sombras: !(window as any).__neteoInmSombras });
+    const fach = sinD.fach ? vacio : instFach(THREE, E, aMundo, { mes: 1, fantasmas: false });
     for (const p of [veg, fach]) { p.ponerT(1e4); p.ponerVariante('B'); p.ponerMostrar?.(1); }
     const U = { uFrente: { value: 1e5 }, uLado: { value: -1 }, uCentro: { value: new THREE.Vector2(0, 0) } };
     const hechos = new WeakSet<any>(); const propuesta: any[] = [];
     const solVista = new THREE.Vector3();
-    const hojas = follaje(THREE, E, aMundo, solVista);
+    const sin = (window as any).__neteoInmSin ?? {};
+    const hojas = sin.hojas ? null : follaje(THREE, E, aMundo, solVista);
     for (const o of [...veg.objetos, ...fach.objetos, ...(hojas ? [hojas] : [])]) { scene.add(o); o.traverse((m: any) => { if (m.isMesh || m.isPoints) { parcharFrente(THREE, m, U, hechos); propuesta.push(m); } }); }
     if (hojas) hojas.castShadow = false;
     const solMundo = new THREE.Vector3(...solDir);
@@ -590,7 +597,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     for (const b of E.edificios) {
       if (!b.intervenciones?.some((i) => /techo_verde|biosolar|techo_parque|sedum|pradera|habitat/.test(i.tipo))) continue;
       const c = aXY(centroide(limpio(b.huella[0]))); const dx = c[0] - fin.x, dy = c[1] + fin.z; const d = Math.hypot(dx, dy);
-      if (d < dMin && d > 6) { dMin = d; const dE = Math.max(4, d - 4); techo = { az: azDe(dx, dy), alt: Math.min(35, (Math.atan2(b.altura_m + 0.8 - OJO, dE) * 180) / Math.PI + 4), x: c[0], z: -c[1] }; }
+      if (d < dMin && d > 12) { dMin = d; const dE = Math.max(4, d - 4); techo = { az: azDe(dx, dy), alt: Math.min(35, (Math.atan2(b.altura_m + 0.8 - OJO, dE) * 180) / Math.PI + 4), x: c[0], z: -c[1] }; }
     }
     const recorrido = () => { estado.riel = estado.riel ? null : { t0: performance.now() }; pintar(); };
 

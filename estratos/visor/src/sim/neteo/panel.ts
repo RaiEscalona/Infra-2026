@@ -61,7 +61,7 @@ export function render(root: HTMLElement, s: EstadoNeteo, a: Acciones) {
   const pasos: [Vista, string][] = [['encargo', 'Encargo'], ['alternativas', 'Alternativas'], ['detalle', 'Detalle']];
   const encH = s.encargos.length > 1 ? `<div class="ne-k mono">ENCARGO DE DEMOSTRACIÓN</div><div class="seg ne-encargos" role="group" aria-label="Encargo de demostración">${s.encargos.map((e) => `<button data-encargo="${esc(e.id)}" class="${e.id === s.encargo ? 'on' : ''}" aria-pressed="${e.id === s.encargo}">${esc(e.n)}</button>`).join('')}</div>` : '';
   const navH = `<nav class="ne-pasos">${pasos.map(([v, n], i) => `<button data-vista="${v}" class="${s.vista === v ? 'on' : ''}" ${v !== 'encargo' && !s.fins.length && !(v === 'alternativas' && s.corrida) ? 'disabled' : ''}><i>${i + 1}</i>${n}</button>`).join('')}</nav>`;
-  const motorH = s.motor === 'listo' ? '' : `<div class="ne-motor ${s.motor}">${s.motor === 'cargando' ? 'Preparando el motor…' : s.motor === 'ausente' ? 'Motor en vivo aún no disponible: se usa la corrida precalculada.' : (s.motorMsg?.startsWith('sin respuesta') ? 'El motor en vivo tardó más de 8 s: se muestra la corrida precalculada de esta escena.' : 'Motor con error: ' + esc(s.motorMsg ?? '') + ' · se usa la corrida precalculada.')}</div>`;
+  const motorH = s.motor === 'listo' ? '' : `<div class="ne-motor ${s.motor}">${s.motor === 'cargando' ? 'Preparando el motor…' : s.motor === 'ausente' ? 'Motor en vivo aún no disponible: se usa la corrida precalculada.' : (s.motorMsg?.startsWith('sin respuesta') ? `El motor en vivo tardó más de ${esc(s.motorMsg.replace(/\D+/g, ''))} s: se muestra la corrida precalculada de esta escena.` : 'Motor con error: ' + esc(s.motorMsg ?? '') + ' · se usa la corrida precalculada.')}</div>`;
   let cuerpo = '';
   if (s.vista === 'encargo') cuerpo = lineaBaseHTML(s) + encargoHTML(s);
   else if (s.vista === 'alternativas') cuerpo = alternativasHTML(s);
@@ -95,7 +95,7 @@ export function lineaBaseHTML(s: EstadoNeteo): string {
   const v = (o: any) => (o == null ? null : typeof o.valor === 'object' && o.valor ? o.valor.media ?? null : o.valor);
   const k = (o: any, n: string, u = '') => {
     const x = v(o); if (x == null) return '';
-    return `<div class="kpi" title="${esc(o.fuente ?? '')}"><div class="v">${fmt(x)}${u ? `<small> ${esc(u)}</small>` : ''}</div><div class="l">${esc(n)} <span class="chip ${esc(o.confianza ?? '')}">${esc(o.confianza ?? '')}</span></div></div>`;
+    return `<div class="kpi" title="${esc(o.fuente ?? '')}"><div class="v">${Number(x).toLocaleString('es-CL', { maximumFractionDigits: 1 })}${u ? `<small> ${esc(u)}</small>` : ''}</div><div class="l">${esc(n)} <span class="chip ${esc(o.confianza ?? '')}">${esc(o.confianza ?? '')}</span></div></div>`;
   };
   const P = lb.poblacion ?? {};
   const ve = lb.veredas_estado_2011;

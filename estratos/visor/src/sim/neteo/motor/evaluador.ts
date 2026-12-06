@@ -315,7 +315,8 @@ export function evaluarCompleto(esc: EscenaNeteo, base: EscenaNeteo, prep: Prep,
   const anioIdx = (s: number[]) => { const i = s.findIndex(v => v <= 0); return i < 0 ? null : i + 1; };
   const aN = series.map(anioIdx).filter((x): x is number => x != null);
   const c0 = anioIdx((cP as any)._acumulado);
-  const carbono: SerieCarbono = { anios: (cP as any)._anios, acumuladoNeto, anioNeteo: c0 == null ? null : { central: c0, p10: aN.length ? pct(aN, 0.1) : c0, p90: aN.length ? pct(aN, 0.9) : c0 } };
+  const notaNeteo = 'anioNeteo = primer año (al final de ese año) en que el acumulado central es ≤ 0; p10–p90 del Monte Carlo. Cuando el PV domina, el año de neteo ≈ carbono incorporado del PV por kWp ÷ emisión evitada por kWp y año: no depende del tamaño de la propuesta, por eso escenas distintas con PV dan el mismo año (~10).';
+  const carbono: SerieCarbono = { nota: notaNeteo, anios: (cP as any)._anios, acumuladoNeto, anioNeteo: c0 == null ? null : { central: c0, p10: aN.length ? pct(aN, 0.1) : c0, p90: aN.length ? pct(aN, 0.9) : c0 } };
   void usados;
   return { escenaId: esc.id ?? esc.origen?.manzent ?? 'escena', metricas, carbono, avisos, veredicto: { netea: razones.length === 0, razones }, acceso: accesoRes, ms: Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0) };
 }

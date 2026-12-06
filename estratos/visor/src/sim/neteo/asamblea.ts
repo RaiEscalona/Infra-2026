@@ -6,12 +6,15 @@
 //   neteo_m1_vivible.json → 3 propuestas en UNA corrida, mismos 200 agentes: repavimentar igual, NETEO original, NETEO calle vivible
 //                           (scripts/neteo/asamblea/grabar_w1_vivible.mjs; campo `tres`). Es la de la demo.
 //   neteo_m1.json         → 2 propuestas: repavimentar igual y NETEO original (scripts/neteo/asamblea/grabar_w1.mjs).
+//   neteo_m1_v2.json      → OPCIONAL: repavimentar igual vs. calle vivible v2, que cuesta 2,6 veces más (el texto lo dice);
+//                           mismos agentes (scripts/neteo/asamblea/grabar_w1_v2.mjs). Ver `cargarConV2`.
 // Es una exploración con agentes sintéticos, NO una encuesta: ver ADVERTENCIAS.
 import { correr, estado, reproducir, type Agente, type Caso, type Evento, type Flujo, type Grabacion } from '../asamblea/adaptador';
 import { posturaDe, resumir, wilson, type Resp } from '../asamblea/negociacion';
 
 export const GRABACION = 'sim/asamblea/web/grabaciones/neteo_m1_vivible.json';
 export const GRABACION_2 = 'sim/asamblea/web/grabaciones/neteo_m1.json';
+export const GRABACION_V2 = 'sim/asamblea/web/grabaciones/neteo_m1_v2.json';
 export const ROTULO_FRASE = 'generada por el modelo, no es una cita';
 export const ADVERTENCIAS = [
   'Exploración de escenarios con agentes sintéticos de What If Chile, no una encuesta: respuestas simuladas por un modelo de lenguaje.',
@@ -131,6 +134,26 @@ export async function cargarGrabacion(url: (r: string) => string, ruta = GRABACI
 export function resultadoDeGrabacion(g: GrabacionNeteo): ResultadoAsamblea {
   const c = g.tres ? costo(g.tres.eventos) : (costo(g.eventos) ?? 0) + (costo(g.negociacion.eventos) ?? 0);
   return resumirPropuestas(g.agentes, fuentesDe(g), 'grabación', g.fecha, g.motor, c);
+}
+
+/**
+ * Suma la propuesta opcional "calle vivible v2" (otro presupuesto: cuesta más) al resultado principal. Son los mismos agentes;
+ * su "frente a repavimentar" se mide contra el "repavimentar igual" de SU corrida. Las frases siguen siendo las del principal.
+ */
+export function sumarV2(principal: ResultadoAsamblea, v2: ResultadoAsamblea): ResultadoAsamblea {
+  const extra = v2.propuestas.slice(1);
+  const porComuna = principal.porComuna.map((c) => ({ ...c, favor: [...c.favor, ...extra.map((_, k) => v2.porComuna.find((x) => x.comuna === c.comuna)?.favor[k + 1] ?? NaN)] }));
+  return { ...principal, propuestas: [...principal.propuestas, ...extra], porComuna,
+    costoUsd: principal.costoUsd !== null || v2.costoUsd !== null ? (principal.costoUsd ?? 0) + (v2.costoUsd ?? 0) : null };
+}
+
+/** Principal (3 propuestas) + opcional v2 si su grabación existe. `frasesV2` trae las 3 frases propias de la corrida v2. */
+export async function cargarConV2(url: (r: string) => string): Promise<ResultadoAsamblea & { frasesV2: Frase[] }> {
+  const r = resultadoDeGrabacion(await cargarGrabacion(url));
+  try {
+    const v2 = resultadoDeGrabacion(await cargarGrabacion(url, GRABACION_V2));
+    return { ...sumarV2(r, v2), frasesV2: v2.frases };
+  } catch { return { ...r, frasesV2: [] }; }
 }
 
 export interface Control { cancelar(): void; fin: Promise<ResultadoAsamblea> }

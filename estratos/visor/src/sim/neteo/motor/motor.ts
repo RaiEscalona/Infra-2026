@@ -410,7 +410,11 @@ export function reparar(g: Genoma, p: Prep, R: RestriccionesNeteo, C: Coef, refs
       if (!M.has('calles')) { const prohibido = (i: number) => A.obras[i].tipologia === 'calle_cruce_elevado'; A.paquetes.forEach(k => { if (k.obras.some(prohibido)) for (const o of k.obras) if (!A.porObra[o].some(j => A.paquetes[j].obras.every(x => b[x] && !prohibido(x)))) b[o] = 0; }); b = completarOSoltar(A, b); }
       const capHi = Math.min(...R.restricciones.map(x => ('metrica' in x && x.metrica === 'costo.capex_uf' ? cota(x, refs)?.hi ?? Infinity : Infinity)));
       if (Number.isFinite(capHi)) b = ajustarAPresupuesto(A, b, capHi * 0.999, obl);
+      // regla "vereda_mal_estado_2011": todos los tramos de vereda en mal estado (precenso 2011) se reparan, sirvan o no a una ruta completa
+      const fijas = obrasFijas(A, R, obl);
+      for (const o of fijas) b[o] = 1;
       h.acceso = b;
+      if (fijas.length && Number.isFinite(capHi)) { const ef = evaluarBits(A, b); if (ef.costoUF > capHi) { const m0 = evaluar(h, p, C); return { g: h, m: m0, mp: plano(m0), ok: false, motivo: `reparar todas las veredas en mal estado y las rutas obligatorias cuesta ${Math.round(ef.costoUF)} UF, más que el presupuesto (${Math.round(capHi)} UF)` }; } }
       if ([...obl].some(i => !A.paquetes[i].obras.every(o => b[o]))) { const m0 = evaluar(h, p, C); return { g: h, m: m0, mp: plano(m0), ok: false, motivo: 'la ruta accesible obligatoria no se puede completar (requiere obras no permitidas)' }; }
     }
   }
@@ -444,6 +448,14 @@ export function reparar(g: Genoma, p: Prep, R: RestriccionesNeteo, C: Coef, refs
   const vi = violaciones(mp, R, refs, 1e-3);
   if (vi.length) return { g: h, m, mp, ok: false, motivo: `${(vi[0].restriccion as any).metrica} = ${Math.round(vi[0].valor)} fuera de ${vi[0].limite}` };
   return { g: h, m, mp, ok: true };
+}
+
+/** Obras que una regla `vereda_mal_estado_2011` vuelve obligatorias: los tramos de vereda con mal estado en el precenso 2011
+ *  de las rutas obligatorias (alcance 'rutas_obligatorias') o de todas las rutas del piloto (alcance 'todas', por defecto). */
+export function obrasFijas(A: Acceso, R: RestriccionesNeteo, obl: Set<number>): number[] {
+  const regla = R.restricciones.find(x => 'regla' in x && x.regla === 'vereda_mal_estado_2011') as { params?: any } | undefined; if (!regla) return [];
+  const solo = regla.params?.alcance === 'rutas_obligatorias' ? new Set([...obl].flatMap(i => A.paquetes[i].obras)) : null;
+  return A.obras.map((o, i) => (o.tipologia === 'calle_ensanche_vereda' && o.evidencia === 'precenso_2011' && (!solo || solo.has(i)) ? i : -1)).filter(i => i >= 0);
 }
 
 // ---------- referencias ----------

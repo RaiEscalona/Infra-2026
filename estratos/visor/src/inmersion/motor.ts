@@ -18,7 +18,8 @@ import type { Map as MLMap } from 'maplibre-gl';
 
 export const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 let threeP: Promise<any> | null = null;
-export const cargarThree = () => (threeP ??= import(/* @vite-ignore */ THREE_URL));
+export const THREE_LOCAL = '/vendor/three@0.160.0/build/three.module.js';
+export const cargarThree = () => (threeP ??= import(/* @vite-ignore */ THREE_LOCAL).catch(() => import(/* @vite-ignore */ THREE_URL)));
 
 export const DEG = Math.PI / 180;
 /** Dirección del mundo para (altura, azimut) en grados; azimut desde el norte, horario. */

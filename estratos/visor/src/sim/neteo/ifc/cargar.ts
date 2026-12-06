@@ -48,15 +48,16 @@ function comunPuro(): string {
   return comunSrc.slice(i).replace(/^export /gm, '');
 }
 
-const WORKER_SRC = (base: string) => `
+const WORKER_SRC = (base: string, local: string) => `
 ${comunPuro()}
 let api = null, W = null, tWasm = 0;
 async function iniciar() {
   if (api) return;
   const t = performance.now();
-  W = await import('${base}web-ifc-api.js');
+  let b = '${local}';
+  try { W = await import(b + 'web-ifc-api.js'); } catch (e) { b = '${base}'; W = await import(b + 'web-ifc-api.js'); }
   api = new W.IfcAPI();
-  api.SetWasmPath('${base}', true);
+  api.SetWasmPath(b, true);
   await api.Init(undefined, true); // un solo hilo: el visor no sirve COOP/COEP
   tWasm = performance.now() - t;
 }
@@ -186,7 +187,7 @@ const pendientes = new Map<number, { ok: (v: any) => void; ko: (e: Error) => voi
 
 function obtenerWorker(): Worker {
   if (worker) return worker;
-  const url = URL.createObjectURL(new Blob([WORKER_SRC(WEB_IFC_BASE)], { type: 'text/javascript' }));
+  const url = URL.createObjectURL(new Blob([WORKER_SRC(WEB_IFC_BASE, new URL(`/vendor/web-ifc@${WEB_IFC_VERSION}/`, location.href).href)], { type: 'text/javascript' }));
   worker = new Worker(url, { type: 'module', name: 'neteo-ifc' });
   worker.onmessage = (ev) => {
     const p = pendientes.get(ev.data.id); if (!p) return;

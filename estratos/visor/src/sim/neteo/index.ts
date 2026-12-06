@@ -43,11 +43,11 @@ const ESCENAS: Record<ModoNeteo, DefEscena> = {
 };
 
 /** Encargos de demostración por modo: cada uno trae sus restricciones*.json y su resultado*.json precalculado (guion R3/R8). */
-interface DefEncargo { id: string; n: string; sufijo?: string; dir?: string; nombre?: string; lugar?: string }
+interface DefEncargo { id: string; n: string; sufijo?: string; dir?: string; nombre?: string; lugar?: string; mismoEncargo?: boolean }
 const ENCARGOS: Record<ModoNeteo, DefEncargo[]> = {
   reestructurar: [{ id: '', n: 'Solo fachadas y techos' }, { id: 'calle_vivible', n: 'Calle vivible', sufijo: '_calle_vivible' }, { id: 'ambiciosa', n: 'Ambiciosa ×10', sufijo: '_ambiciosa' }],
   optimizar: [],
-  armar: [{ id: '', n: 'Colina' }, { id: 'pudahuel', n: 'Ver caso de rechazo (Pudahuel)', dir: 'neteo/escenas/m3-eriazo-pudahuel', nombre: 'Eriazo de Pudahuel', lugar: '48 ha en zona L del PRC (no permite vivienda)' }],
+  armar: [{ id: '', n: 'Colina' }, { id: 'pudahuel', n: 'Ver caso de rechazo (Pudahuel)', dir: 'neteo/escenas/m3-eriazo-pudahuel', nombre: 'Eriazo de Pudahuel', lugar: '48 ha en zona L del PRC (no permite vivienda)', mismoEncargo: true }],
 };
 const encargoDef = () => ENCARGOS[S.modo].find((e) => e.id === S.encargo) ?? { id: '', n: '' };
 /** Grabaciones de la asamblea (agente I) por encargo del modo 1. */
@@ -127,7 +127,7 @@ let reproduccion = 0;
 const getJSON = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const montados = new Map<HTMLElement, Parte>();
 const repintar = () => { if (root) render(root, S, acciones); for (const [el, p] of montados) if (el.isConnected) renderParte(el, p, S, acciones); else montados.delete(el); };
-const pintarVivo = () => { pintarVivo(); for (const [el, p] of montados) if (p === 'alternativas') pintarAvance(el, S); };
+const pintarVivo = () => { if (root) pintarAvance(root, S); for (const [el, p] of montados) if (p === 'alternativas') pintarAvance(el, S); };
 /** Lleva el scroll del panel lateral al inicio de NETEO (no mueve la cámara). */
 const alPanel = () => root?.scrollIntoView({ block: 'start', behavior: reducido() ? 'auto' : 'smooth' });
 
@@ -161,7 +161,7 @@ async function aplicarModo(modo: ModoNeteo, conservarTexto = false) {
   repintar();
   const D = await cargarDatosEscena(modo);
   if (S.modo !== modo) return;
-  if (D.restricciones?.version === 'neteo-restricciones/0.2') { S.R = D.restricciones; S.texto = D.restricciones.texto_original ?? S.texto; }
+  if (D.restricciones?.version === 'neteo-restricciones/0.2' && !encargoDef().mismoEncargo) { S.R = D.restricciones; S.texto = D.restricciones.texto_original ?? S.texto; }
   const X = D.restricciones?.referencias?.X?.valores?.['costo.capex_uf'];
   S.escena = { ...S.escena, X: typeof X === 'number' ? X : null,
     respaldo: D.respaldo ? 'Escena del modo aún sin precalcular: se usa la manzana de Santiago centro (prototipo) como respaldo.' : undefined,
@@ -243,6 +243,11 @@ function alMensaje(m: DelWorker) {
       break;
     case 'error':
       console.error('[neteo] motor', m.mensaje);
+      // rechazo de la norma o de las restricciones: es un resultado, no una falla (no se reemplaza por el precalculado)
+      if (/^ninguna propuesta cumple/.test(m.mensaje) && S.corrida && (!m.idCorrida || m.idCorrida === corridaId)) {
+        S.corrida.fin = performance.now(); S.fins = []; S.avisos = m.mensaje.replace(/^ninguna propuesta cumple las restricciones duras:\s*/, '').split(/;\s*/).map((x) => x.replace(/\s*\(\d+\)$/, '')).filter((x, i, a) => a.indexOf(x) === i);
+        S.avisos.unshift('Ninguna propuesta cumple las restricciones duras.'); repintar(); break;
+      }
       if ((!m.idCorrida || m.idCorrida === corridaId) && S.corrida?.origen === 'motor' && !S.corrida.fin && !S.fins.length) { S.motor = 'error'; S.motorMsg = m.mensaje; repetirPrecalculado(); }
       else { S.motor = S.motor === 'cargando' ? 'error' : S.motor; S.motorMsg = m.mensaje; repintar(); }
       break;
@@ -259,7 +264,9 @@ function netear() {
     repintar(); alPanel();
     post({ tipo: 'optimizar', restricciones: JSON.parse(JSON.stringify(S.R)), iter: 20000, semilla: 1, idCorrida: corridaId });
     // si el motor no responde en 8 s se usa la corrida precalculada (la demo no puede quedar colgada)
-    const id = corridaId; setTimeout(() => { if (corridaId === id && !S.fins.length) { post({ tipo: 'cancelar', idCorrida: id }); corridaId = `${id}-pre`; S.motorMsg = 'sin respuesta en 8 s'; S.motor = 'error'; repetirPrecalculado(); } }, 8000);
+    // el modo Armar (programa) tarda más: 15 s; el resto, 8 s
+    const id = corridaId; const plazo = S.modo === 'armar' ? 15 : 8;
+    setTimeout(() => { if (corridaId === id && !S.fins.length && !S.corrida?.fin) { post({ tipo: 'cancelar', idCorrida: id }); corridaId = `${id}-pre`; S.motorMsg = `sin respuesta en ${plazo} s`; S.motor = 'error'; repetirPrecalculado(); } }, plazo * 1000);
   } else repetirPrecalculado();
 }
 

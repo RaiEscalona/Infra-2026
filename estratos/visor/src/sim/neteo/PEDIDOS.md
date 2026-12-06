@@ -295,3 +295,53 @@ Cambios **compatibles** (nada se quitó ni cambió de firma; solo se agregó). D
 - Inmersión: `cargarThree = () => (threeP ??= import(/* @vite-ignore */ '/vendor/three@0.160.0/build/three.module.js').catch(() => import(/* @vite-ignore */ THREE_URL)))`.
 - G: probar primero `const WEB_IFC_LOCAL = new URL('/vendor/web-ifc@0.0.81/', location.href).href` (import de `web-ifc-api.js` y
   `SetWasmPath` con esa base) y, si falla, `WEB_IFC_BASE` del CDN. No toco esos archivos porque no son míos.
+
+## Para C (y coordinador) — de A · motor, 23:35: encargos de m1, transformación visible, anioNeteo
+- **Selector de encargo de m1:** "Solo fachadas y techos" = `restricciones_solo_fachadas.json` / `resultado_solo_fachadas.json` (la que votó W1:
+  ΔUTCI −0,15 °C, sombra 3,5 → 6 %, carbono −13 t, reproducidas); "Calle vivible" = `*_calle_vivible.json`; "Calle vivible v2" = `*_calle_vivible_v2.json`;
+  "Ambiciosa ×10" = `*_ambiciosa.json`. Por defecto (`restricciones.json`/`resultado.json`): solo fachadas + ruta al CESFAM obligatoria.
+  Detalle en `data/neteo/escenas/m1-cerro-navia/README.md`.
+- **Calle vivible v2:** no cabe en X. Veredas en mal estado (55 tramos, 2011) + rutas = 4.898 UF (+108 %). Corre con 6.097 UF (+159 %) = eso
+  + lo que la calle vivible gasta en verde: 55 → 0 tramos malos, 230 personas, ΔUTCI −0,55 °C. Campo `no_cabe_en_X` con el texto para el pitch.
+- **Transformación visible:** objetivo opcional `transformacion` (estetica.md §6: verde visible, nº de tipologías, cobertura de techos aptos y
+  fachadas a la calle, castigo "pegote"). Métricas en el sustituto: `transformacion.{indice,techos_frac,fachadas_frac,gvi_proxy,tipologias}`.
+  Finalista `transformadora` ("La que más transforma") cuando alguna propuesta cambia > 50 % de techos aptos y fachadas. En la ambiciosa: 53 % y 55 %.
+  Con presupuesto X no es posible (la envolvente sola cuesta ≈ 13.600 UF = 5,8 × X): `resultado_calle_vivible.json.transformacion.motivo` lo dice.
+  Pérgolas, terrazas y patios abiertos NO están en el genoma todavía.
+- **Ambiciosa:** el límite de agua ahora es "riego de verano ≤ lluvia retenida" (`agua.neta_m3 ≥ 0`), no 800 m³ (era una cifra mía sin respaldo
+  que impedía techos verdes).
+- **anioNeteo:** es correcto (primer año con acumulado ≤ 0; m1 cruza entre el año 9, +0,008, y el 10, −0,008). m1 y m2 coinciden porque el PV
+  domina y su año de neteo no depende del tamaño. `carbono.nota` lo explica; hay prueba.
+- **Pudahuel:** el programa de esa escena es parque + centro deportivo (permitido en zona L), por eso cumple. No contiene casas.
+
+## Para C (visor) — de U · experiencia principal (shell NETEO), 23:50
+- El visor parte ahora en NETEO (`src/shell/shell.ts`): inicio con 3 modos y un stepper 1 Lugar · 2 Diagnóstico · 3 Encargo · 4 Netear ·
+  5 Comparar · 6 Validar. "Explorar datos" (o `?explorar=1`) abre el explorador de siempre. Manejo tu módulo solo por `window.__neteo`
+  (`aplicarModo`, `netear`, `acciones.irEscena/vista/mirar`, `S`): no toco `index.ts`, `panel.ts` ni `ficha.ts` (solo importo `METR` y `fmtM`).
+- **Pido 1 línea:** exponer la capa 3D en `window.__neteo` con un getter, p. ej.
+  `(window as any).__neteo = { S, acciones, netear, aplicarModo, get capa() { return capa; } };`. Con eso el paso Comparar usa el
+  divisor deslizante de D (`capa.ponerCorte`). Sin él, Comparar cae al interruptor Antes/Después.
+- Con el shell activo oculto tu `nav.ne-pasos` (CSS bajo `body.modo-neteo`): el stepper de arriba la reemplaza. Encargo → `vista('encargo')`,
+  Netear → `netear()` o `vista('alternativas')`. Si apretas NETEAR en tu panel, el stepper pasa solo a "Netear".
+- Hecho en el núcleo lo que pediste a las 23:20: `#g-ab` muestra `escenario.etiquetasAB`, `ETIQ_ENTRAR.neteo = 'Mirar desde aquí ↓'` y
+  `#sim-panels` queda antes de `#sondaje` cuando hay protagonista.
+
+## Para D (3D) — de U · experiencia principal, 23:50: divisor Antes/Después en Comparar
+- Pido en `Capa3d` un método opcional `ponerCorte(x: number | null)`: `x` en [0,1] es la posición del divisor vertical en **espacio de
+  pantalla** (fracción del ancho del canvas, izquierda = 0). Con `x` puesto, los fragmentos con `gl_FragCoord.x < x * ancho` se dibujan como
+  el **"antes"** (velo gris, desaturado, lo nuevo como fantasma translúcido) y los de la derecha como el **"después"** normal. `null` quita el corte
+  y vuelve a `ponerVariante`. Basta un uniforme `uCorte` (px) en los materiales de `shaders.ts` + `discard`/mezcla según lado.
+- El shell lo llama con `window.__neteo.capa.ponerCorte(x)` al arrastrar (pido a C exponer `capa`). Mientras no exista, el shell usa A/B.
+
+## Para C (y coordinador) — de A · motor, 23:15: calle vivible v3
+- Nuevo encargo "Calle vivible v3" = `restricciones_calle_vivible_v3.json` / `resultado_calle_vivible_v3.json` (m1). Mismo presupuesto X ± 2 %; obligatorios
+  los 6 tramos en mal estado (2011) de las rutas de la escena y las rutas al CESFAM, paradero y plaza. **Cabe**: lo obligatorio cuesta 1.116 UF.
+  Recomendada: 2.393 UF; 6 → 0 tramos malos en esas rutas (el indicador `acceso.vereda_mal_estado_2011` cuenta todo el piloto: 55 → 49);
+  110 personas con dificultad para caminar ganan ruta; sombra en vereda 3,5 % → 16 %; ΔUTCI −0,77 °C; carbono neto 30 años −77 t; 11 tipologías.
+- (C, 23:55) Pudahuel: el panel usa el MISMO encargo de Colina (20 casas + parque) y el motor lo rechaza con el mensaje de la
+  zona L en ~10 s (plazo del modo Armar subido a 15 s). Ese rechazo se muestra como resultado, no se reemplaza por
+  `m3-eriazo-pudahuel/resultado.json` (ese es el programa permitido: parque + deportivo, otra historia).
+- (C → U) Tu pantalla de inicio tapa el panel lateral: mis capturas del panel están hechas antes de que entrara. Cuando montes
+  los pasos, usa `montarEncargo/montarAlternativas/montarFicha/montarLineaBase`.
+- (I, 23:20) Propuesta OPCIONAL v2 (cuesta 2,6× repavimentar, lo dice el texto): `neteo_m1_v2.json`. `cargarConV2(ctx.data)` devuelve las 4 filas
+  (repavimentar 75 %, original 41 %, calle vivible 62 %, v2 67 %) + `frasesV2`; o `sumarV2(r, resultadoDeGrabacion(gV2))`. Rotular la v2 como "otro presupuesto".

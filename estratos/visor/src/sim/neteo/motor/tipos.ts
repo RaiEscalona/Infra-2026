@@ -161,7 +161,7 @@ export interface Metrica {
   estrato?: 'ciudad' | 'aire' | 'agua' | 'suelo' | 'gente';
   detalle?: string; fueraDeRango?: boolean;
 }
-export interface SerieCarbono { anios: number[]; acumuladoNeto: Dist[]; anioNeteo: Dist | null }
+export interface SerieCarbono { anios: number[]; acumuladoNeto: Dist[]; anioNeteo: Dist | null; nota?: string }
 export interface ResultadoEvaluacion {
   escenaId: string;
   metricas: Record<string, Metrica>;
