@@ -10,6 +10,19 @@ export interface Dist { central: number; p10: number; p90: number }
 
 // ============================== ESCENA neteo-escena/0.1 ==============================
 export type Orientacion = 'N' | 'O' | 'E' | 'S';
+/** Etapa de la obra (ZEB-C): el mismo cambio puede ser no viable en un edificio existente y un trámite en obra nueva. */
+export type Obra = 'existente' | 'nueva';
+/** Nivel de viabilidad de una intervención (ZEB-C, Z16): de menor a mayor restricción. */
+export type NivelViabilidad = 'automatico' | 'revision' | 'tramite' | 'no_viable';
+export interface ViabilidadIntervencion { nivel: NivelViabilidad; etiqueta: string; condicion?: string; fuente: string }
+export interface TramitacionIntervencion { tramite: string; etiqueta: string; aprueba: string[]; aprueba_ficha: string; plazo: string; costo?: string; confianza: string; fuente: string }
+/** Semáforo agregado de una finalista: verde = solo revisión, ámbar = algún trámite, rojo = algo no viable. */
+export interface SemaforoViabilidad {
+  color: 'verde' | 'ambar' | 'rojo'; nivel: NivelViabilidad; obra: Obra; texto: string;
+  conteo: Record<NivelViabilidad, number>;
+  por_tipo: { tipo: string; catalogo: string | null; n: number; viabilidad: ViabilidadIntervencion; tramitacion: TramitacionIntervencion | null }[];
+  un_ingreso?: string;
+}
 export interface ParcelaNeteo {
   id: string; tipo: 'manzana' | 'predio' | 'terreno'; poligono: P[][]; area_m2: number;
   normativa?: { altura_max_m?: number; constructibilidad?: number; ocupacion?: number; zona?: string; usos_permitidos?: string[]; usos_prohibidos?: string[] };
@@ -21,7 +34,9 @@ export interface EdificioNeteo {
   id: string; clase?: string; huella: P[][]; area_m2: number; altura_m: number; pisos?: number; altura_fuente?: string;
   patrimonio?: boolean; ifc_guid?: string; uso?: string;
   techo?: TechoNeteo; fachadas: FachadaNeteo[];
-  intervenciones?: { elemento: 'techo' | 'fachada' | 'volumen' | 'programa'; tipo: string; regla?: string; ifc_guid?: string }[];
+  intervenciones?: { elemento: 'techo' | 'fachada' | 'volumen' | 'programa'; tipo: string; regla?: string; ifc_guid?: string; viabilidad?: ViabilidadIntervencion; tramitacion?: TramitacionIntervencion | null }[];
+  termica?: { u_techo?: number; u_muro?: number; vidrio_frac?: Partial<Record<Orientacion, number>> };   // W/m²K y fracción de vidrio por orientación (IFC o proyecto)
+  cubierta?: string;                             // id de carga_admisible_por_cubierta (ZEB-C); sin dato: CUB-HA-MANT (133 kg/m²) en existente
   en_parcela?: boolean;                          // false = vecino fuera de las parcelas (fijo)
   nuevo?: boolean;                               // pieza creada por el programa (modo 3) o volumen nuevo (modo 2)
 }
@@ -42,6 +57,7 @@ export interface EscenaNeteo {
   version: 'neteo-escena/0.1';
   id?: string;
   entrada: 'zona' | 'proyecto' | 'terreno';
+  obra?: Obra;                                    // ZEB-C: sin dato, se deduce del modo (1 y 2 existente, 3 nueva)
   origen: { manzent?: string; cut?: string; comuna?: string; crs_local?: string; origen_utm: P; lonlat?: P };
   censo?: Record<string, number>;
   parcelas: ParcelaNeteo[];
@@ -123,7 +139,11 @@ export interface RestriccionesNeteo {
   programa?: PiezaPrograma[];
   objetivos: Objetivo[];                            // Pareto sobre los primeros 4
   edificios_excluidos?: string[];                   // patrimonio
-  carga_techo_max_kg_m2?: number;                   // sin cálculo estructural: 150
+  carga_techo_max_kg_m2?: number;                   // tope explícito; sin cálculo estructural no puede superar el de la cubierta (133 en existente, ZEB-C)
+  carga_con_calculo?: boolean;                      // "con cálculo estructural": el tope sube y las propuestas quedan como trámite (calculista)
+  obra?: Obra;                                      // etapa (ZEB-C); manda sobre escena.obra
+  cubierta?: string;                                // tipo de cubierta por defecto (data/neteo/zeb/restricciones_viabilidad.json)
+  tolerancia_presupuesto?: number;                  // "mismo presupuesto": tolerancia relativa (0,02 por defecto; ZEB propone 0,005)
   paquetes_acceso?: boolean;                        // false = no usar los paquetes de ruta de H (reproduce corridas anteriores a M4)
   texto_original?: string;
   notas?: string[];
@@ -189,7 +209,11 @@ export interface Finalista {
   metricas: ResultadoEvaluacion;     // evaluador completo con p10–p90 (M2)
   cumple: boolean;                   // todas las restricciones duras
   avisos: string[];
+  viabilidad?: SemaforoViabilidad;   // ZEB-C: semáforo agregado y trámite por tipo de intervención
+  normas?: ResultadoNorma[];         // restricciones normativas nuevas (M6): térmica DS 15, humedales, lumínica, SEIA
 }
+/** Chequeo de una norma sobre la propuesta materializada. `dura` = si no cumple, la finalista no cumple. */
+export interface ResultadoNorma { regla: string; nombre: string; aplica: boolean; cumple: boolean; dura: boolean; cifra: string; fuente: string; detalle: string }
 
 // ============================== MENSAJES DEL WORKER ==============================
 export interface Coeficientes { [k: string]: unknown }

@@ -185,7 +185,6 @@ function materialSuelo(THREE: any, tipo: 'asfalto' | 'baldosa' | 'tierra' | 'cam
           diffuseColor.rgb *= 1.0 - 0.10 * j * (1.0 - lej);
         #elif ${T} == 2
           diffuseColor.rgb *= 0.95 + 0.08 * fbm2(P * 0.15);
-        #endif
         #endif`);
   };
   mat.customProgramCacheKey = () => `neteo-inm-suelo-${T}`;

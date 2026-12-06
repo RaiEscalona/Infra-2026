@@ -3,7 +3,9 @@
 import { readFileSync } from 'node:fs';
 import { intervenidos, preparar, crearCorrida, mapElites, materializar, evaluar, genomaVacio, plano, aptitud, elegirFinalistas, COEF_PROTOTIPO, TECHOS, FACHADAS, SUELOS, type Genoma } from '../../../visor/src/sim/neteo/motor/motor';
 import { parsearRestricciones, OBJETIVOS_PROTOTIPO, violaciones, cota } from '../../../visor/src/sim/neteo/motor/restricciones';
-import { evaluarCompleto, indexarCoeficientes, creditoRed30 } from '../../../visor/src/sim/neteo/motor/evaluador';
+import { evaluarCompleto, indexarCoeficientes, creditoRed30, feRed } from '../../../visor/src/sim/neteo/motor/evaluador';
+import { cargaTechoMax, restriccionesPorDefecto, chequearNormas, registrarNormas, quitarEnHumedales } from '../../../visor/src/sim/neteo/motor/restricciones';
+import { registrarViabilidad, viabilidadDe, viabilidadYNormas } from '../../../visor/src/sim/neteo/motor/viabilidad';
 import { aplicarSombra, factorSombraTecho, lonlatDe } from '../../../visor/src/sim/neteo/motor/sombra';
 import { indexar } from '../../../visor/src/sim/cielo-comun/calc';
 import { disponerPrograma } from '../../../visor/src/sim/neteo/motor/programa';
@@ -26,6 +28,7 @@ const concepto = (p: ReturnType<typeof preparar>): Genoma => { const g = genomaV
 {
   const R = parsearRestricciones('no cambiar calles, presupuesto 30.000 UF, agua < 800 m3', 'reestructurar');
   R.objetivos = OBJETIVOS_PROTOTIPO.map(o => ({ ...o }));
+  R.carga_techo_max_kg_m2 = 150; R.carga_con_calculo = true;   // el prototipo suponía 150 kg/m²; desde ZEB-C eso exige cálculo estructural
   const p = preparar(escena, R);
   const t0 = performance.now();
   const res = mapElites(p, R, C, { iter: 20000, semilla: 7, semillas: [concepto(p)], escena });
@@ -106,8 +109,9 @@ for (const [nombre, texto] of [['A', 'no cambiar calles, presupuesto 30.000 UF, 
   const e = res.elites[0]; const esc = materializar(escena, p, e.g, e.m, C);
   const t0 = performance.now(); const ev = evaluarCompleto(esc, escena, p, e, K, C, { muestras: 200, semilla: 7 }); const ms = performance.now() - t0;
   const ms_ = Object.values(ev.metricas);
-  const completas = ms_.every(m => m.confianza && Number.isFinite(m.delta.p10) && Number.isFinite(m.delta.p90) && m.delta.p10 <= m.delta.central + 1e-9 + Math.abs(m.delta.central) * 0.02 && m.delta.p90 >= m.delta.central - 1e-9 - Math.abs(m.delta.central) * 0.02 && m.fuentes.length > 0);
-  ok(completas, `caso ${nombre}: todas las métricas con p10–p90, confianza y fuente`, `${ms_.length} métricas, Monte Carlo N=200 en ${Math.round(ms)} ms; ${avS[0] ?? ''}`);
+  const malas = ms_.filter(m => !(m.confianza && Number.isFinite(m.delta.p10) && Number.isFinite(m.delta.p90) && m.delta.p10 <= m.delta.central + 1e-9 + Math.abs(m.delta.central) * 0.02 && m.delta.p90 >= m.delta.central - 1e-9 - Math.abs(m.delta.central) * 0.02 && m.fuentes.length > 0));
+  const completas = malas.length === 0;
+  ok(completas, `caso ${nombre}: todas las métricas con p10–p90, confianza y fuente`, `${ms_.length} métricas, Monte Carlo N=200 en ${Math.round(ms)} ms; ${avS[0] ?? ''}${malas.length ? ' · fuera: ' + malas.map(m => `${m.id} ${m.delta.p10}/${m.delta.central}/${m.delta.p90}`).join('; ') : ''}`);
   const n = ev.metricas['carbono.neto_30a_t'];
   console.log(`      ${nombre}: carbono neto 30a Δ ${n.delta.central} [${n.delta.p10}, ${n.delta.p90}] tCO2e (${n.confianza}); PV ${ev.metricas['energia.pv_kwh_anio']?.propuesta.central} kWh/año (sustituto sin sombra ${Math.round(e.m.kwh_pv_anio)}); escorrentía inv ${ev.metricas['agua.escorrentia_invierno_m3'].delta.central} m3; riego ver ${ev.metricas['agua.riego_verano_m3'].delta.central} m3; BAF ${ev.metricas['biodiversidad.baf'].propuesta.central}; sombra vereda ${ev.metricas['calor.sombra_vereda_frac'].base.central}→${ev.metricas['calor.sombra_vereda_frac'].propuesta.central}; ΔUTCI ${ev.metricas['calor.utci_vereda_c'].delta.central} °C; año neteo ${ev.carbono.anioNeteo?.central ?? 'no'}`);
   if (nombre === 'B') ok(ev.veredicto?.netea === false && ev.avisos.some(a => a.startsWith('no netea')), 'caso B: "solo fachadas no netea"', ev.avisos[0]);
@@ -248,5 +252,36 @@ for (const id of ['m1-cerro-navia', 'm2-ifc', 'stgo-centro']) {
   registrarPaquetesDeEscena('viva-prueba', null);
 }
 void cota; void violaciones; void plano; void evaluar;
+// ---------- M6 · Zero Extra Budget: coeficientes fusionados, carga por cubierta, viabilidad, tramitación y normas nuevas ----------
+{
+  ok(K.fe_sen_2024.valor === 0.2131 && K.pv_rendimiento_santiago.valor === 1730 && K.ei_pv.valor === 1050 && K.ef_hormigon_cl.valor === 320 && K.ef_acero_eaf.valor === 0.287 && K.dutci_sombra_arbol.valor === -5,
+    'ZEB: coeficientes fusionados (red 0,2131; FV 1.730 y 1.050; hormigón 320; acero EAF 0,287; sombra −5 °C UTCI)');
+  const tray = { s2: K.fe_sen_trayectoria_S2.valor, s3: K.fe_sen_trayectoria_S3.valor };
+  ok(feRed(2030, 0.2131, 0.03, tray) === 0.12 && feRed(2035, 0.2131, 0.03, { ...tray, u: 1 }) === 0.14, 'ZEB: feRed lee la trayectoria anual (S2 2030 = 0,12; S3 2035 = 0,14)');
+  const R1 = restriccionesPorDefecto('reestructurar'), R3 = restriccionesPorDefecto('armar');
+  const Rcal = parsearRestricciones('techos con calculo estructural', 'reestructurar');
+  ok(cargaTechoMax(R1) === 133 && C.techos.biosolar.carga_kg_m2 > cargaTechoMax(R1) && C.techos.techo_verde_nativo.carga_kg_m2 <= cargaTechoMax(R1) && cargaTechoMax(R3) === 600 && cargaTechoMax({ ...R1, carga_techo_max_kg_m2: 150 }) === 133 && cargaTechoMax(Rcal) === 600,
+    'ZEB: carga del techo 133 kg/m² en existente (biosolar 140 fuera, techo verde 120 dentro), 600 en obra nueva o con cálculo; un 150 antiguo se acota a 133');
+  registrarViabilidad(leer('data/neteo/zeb/restricciones_viabilidad.json'), leer('data/neteo/zeb/tramitacion_por_intervencion.json'));
+  registrarNormas(leer('data/neteo/zeb/normas_zeb.json'));
+  const fv = viabilidadDe('solar_pv', 'existente');
+  ok(!!fv.tramitacion && !fv.tramitacion.aprueba.includes('DOM') && fv.tramitacion.aprueba.includes('SEC') && fv.tramitacion.aprueba.includes('distribuidora'), 'ZEB: los paneles solares los aprueban la distribuidora y la SEC, no la DOM', fv.tramitacion?.aprueba_ficha);
+  const bio = viabilidadDe('biosolar', 'existente', { carga: 140, tope: 133 }), bioC = viabilidadDe('biosolar', 'existente', { carga: 140, tope: 133, conCalculo: true }), tvn = viabilidadDe('techo_verde_nativo', 'nueva');
+  ok(bio.viabilidad.nivel === 'no_viable' && bioC.viabilidad.nivel === 'tramite' && tvn.viabilidad.nivel === 'revision', 'ZEB: biosolar sin refuerzo no viable, con cálculo trámite; techo verde en obra nueva revisión');
+  // normas: térmica en obra nueva, SEIA con 80 casas, lumínica, humedal
+  const escN: any = { version: 'neteo-escena/0.1', entrada: 'terreno', origen: { cut: '13103', origen_utm: [0, 0], lonlat: [-70.738, -33.42] }, parcelas: [], calles: [],
+    edificios: [{ id: 'n1', huella: [[[0, 0], [10, 0], [10, 10], [0, 0]]], area_m2: 100, altura_m: 6, fachadas: [], nuevo: true, termica: { u_muro: 1.2 }, intervenciones: [{ elemento: 'programa', tipo: 'casa' }] }] };
+  const R80 = parsearRestricciones('80 casas de 2 pisos', 'armar');
+  const ns = chequearNormas(escN, R80); const t = ns.find(n => n.regla === 'termica_ds15')!, se = ns.find(n => n.regla === 'alerta_seia')!, lu = ns.find(n => n.regla === 'norma_luminica')!;
+  ok(!t.cumple && t.dura && !se.cumple && !se.dura && lu.cumple && /2\.700 K/.test(lu.cifra), 'ZEB: térmica DS 15 rechaza U muro 1,2 > 0,80 en obra nueva; SEIA alerta con 80 viviendas; lumínica ≤ 2.700 K en Cerro Navia', `${t.detalle} · ${se.detalle} · ${lu.cifra}`);
+  const vn = viabilidadYNormas(escN, R80, C.techos as any);
+  ok(vn.viabilidad?.color === 'ambar' && !vn.cumpleNormas, 'ZEB: semáforo de la finalista (programa en obra nueva = trámite) y "no cumple" si falla una norma dura', vn.viabilidad?.texto);
+  const nq = leer('data/neteo/zeb/normas_zeb.json').humedales.lista.find((h: any) => /Quilicura/.test(h.nombre));
+  const anillo = nq.poligonos[0]; const c0 = anillo.reduce((a: number[], b: number[]) => [a[0] + b[0] / anillo.length, a[1] + b[1] / anillo.length], [0, 0]);
+  const escH: any = { version: 'neteo-escena/0.1', entrada: 'zona', origen: { cut: '13125', origen_utm: [0, 0], lonlat: anillo[0] }, parcelas: [], calles: [], edificios: [], superficies: [], vegetacion: [{ pos: [0, 0], tipo: 'arbol_calle', altura_m: 5 }] };
+  const quitados = quitarEnHumedales(escH);
+  ok(quitados === 1 && escH.vegetacion.length === 0, 'ZEB: humedal urbano (Quilicura): un árbol nuevo dentro del polígono se quita', `${quitados} quitados; centroide ${c0.map((x: number) => x.toFixed(4))}`);
+}
+
 console.log(fallas ? `\n${fallas} FALLAS` : '\nTODO OK');
 process.exit(fallas ? 1 : 0);

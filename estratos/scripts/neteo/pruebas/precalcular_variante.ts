@@ -7,12 +7,18 @@ import { violaciones } from '../../../visor/src/sim/neteo/motor/restricciones';
 import { evaluarCompleto, indexarCoeficientes, frenteAReferencia, regla102030 } from '../../../visor/src/sim/neteo/motor/evaluador';
 import { aplicarSombra } from '../../../visor/src/sim/neteo/motor/sombra';
 import { configurarAccesibilidad } from '../../../visor/src/sim/neteo/motor/accesibilidad';
+import { registrarNormas } from '../../../visor/src/sim/neteo/motor/restricciones';
+import { disponerPrograma } from '../../../visor/src/sim/neteo/motor/programa';
+import { registrarViabilidad, viabilidadYNormas } from '../../../visor/src/sim/neteo/motor/viabilidad';
 
-const [, , RAIZ, id, variante, it = '20000', sem = '7'] = process.argv;
+const [, , RAIZ, id, variante, it = '20000', sem = '7', sufBase = ''] = process.argv;   // sufBase: _predio2 → base_predio2.json
 const dir = `${RAIZ}/data/neteo/escenas/${id}`;
 const leer = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
-const escena = leer(`${dir}/base.json`); const R = leer(`${dir}/restricciones${variante ? '_' + variante : ''}.json`);
+const escena = leer(`${dir}/base${sufBase}.json`); const R = leer(`${dir}/restricciones${variante ? '_' + variante : ''}.json`);
 const K = indexarCoeficientes(leer(`${RAIZ}/data/neteo/coeficientes.json`)); configurarAccesibilidad(leer(`${RAIZ}/data/neteo/accesibilidad/reglas.json`));
+registrarViabilidad(leer(`${RAIZ}/data/neteo/zeb/restricciones_viabilidad.json`), leer(`${RAIZ}/data/neteo/zeb/tramitacion_por_intervencion.json`)); registrarNormas(leer(`${RAIZ}/data/neteo/zeb/normas_zeb.json`));
+if (/(^|\/)demo(\/|$)/.test(id) || /demo/.test(variante ?? '')) { console.error('data/neteo/escenas/m1-cerro-navia/demo/ está congelada: no se escribe ahí'); process.exit(3); }
+M.registrarPrograma(disponerPrograma);
 const C = M.COEF_PROTOTIPO; const iter = Number(it), semilla = Number(sem);
 const t0 = performance.now();
 const prep = M.preparar(escena, R); const avisos: string[] = [...aplicarSombra(prep, escena)];
@@ -68,8 +74,9 @@ const finalistas = fin.map(f => {
   const metricas: any = evaluarCompleto(esc, escena, prep, f.e, K, C, { muestras: 200, semilla });
   metricas.frente_a_referencia = frenteAReferencia(f.e.mp['costo.capex_uf'], res.refs);
   const tip = tipologias(esc); const r10 = regla102030((esc.vegetacion ?? []).filter((v: any) => !v.existente && v.especie).map((v: any) => v.especie));
+  const vn = viabilidadYNormas(esc, R, C.techos as any);
   return { nombre: f.nombre, etiqueta: f.etiqueta, celda: f.e.celda, aptitud: f.e.fit, sustituto: f.e.mp, metricas,
-    cumple: violaciones(f.e.mp, R, res.refs, 1e-3).length === 0, avisos: metricas.avisos ?? [], diversidad: { tipologias: tip, n_tipologias: tip.length, regla_102030: r10 }, escena: esc };
+    cumple: violaciones(f.e.mp, R, res.refs, 1e-3).length === 0 && vn.cumpleNormas, avisos: [...(metricas.avisos ?? []), ...vn.avisos], viabilidad: vn.viabilidad, normas: vn.normas, diversidad: { tipologias: tip, n_tipologias: tip.length, regla_102030: r10 }, escena: esc };
 });
 const out = { version: 'neteo-resultado/0.1', escena: id, variante, restricciones: R, no_cabe_en_X: R.no_cabe_en_X, generado: new Date().toISOString(), semilla, iter, evals: res.evals,
   ms: Math.round(performance.now() - t0), referencias: res.refs, descartadas: res.descartadas, avisos, pareto: res.pareto.map(e => e.celda),

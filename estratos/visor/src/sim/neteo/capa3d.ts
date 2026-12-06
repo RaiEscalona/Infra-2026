@@ -163,7 +163,7 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       }
       const tr = (map as any).transform;
       const principal = args?.defaultProjectionData?.mainMatrix ?? args?.modelViewProjectionMatrix ?? args;
-      M1.fromArray(principal); M2.fromArray(tr.getMatrixForModel(origen, elev0));
+      M1.fromArray(principal); M2.fromArray(tr.getMatrixForModel(origen, (map as any).terrain ? elev(origen) : 0));   // R1: cota viva (el relieve se apaga/enciende con fundido sobre z15)
       camara.projectionMatrix.copy(M1.multiply(M2)); camara.projectionMatrixInverse.copy(camara.projectionMatrix).invert();
       const ancho = (_gl as WebGL2RenderingContext).drawingBufferWidth; matVelo.uniforms.uAncho.value = ancho;
       for (const p of partes) if (p.uniformes) p.uniformes.uAncho.value = ancho;

@@ -126,6 +126,7 @@ let workerListo: Promise<boolean> | null = null;
 let corridaId = '';
 let pedidoParse = '';
 let capa: any = null;
+let viva = false;              // U: escena construida en vivo desde la selección (escena_viva.ts); nunca se usa el precalculado
 let netearPendiente = false;   // D: tras apretar Netear la capa queda en el DESPUÉS, anima y encuadra en aérea (una vez)
 let reproduccion = 0;
 
@@ -154,6 +155,7 @@ async function cargarDatosEscena(modo: ModoNeteo) {
 }
 
 async function aplicarModo(modo: ModoNeteo, conservarTexto = false) {
+  viva = false;
   S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor; S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined;
   const d = ESCENAS[modo];
   if (!conservarTexto) S.texto = d.texto;
@@ -188,6 +190,25 @@ async function cargarAsamblea(modo: ModoNeteo) {
     S.asamblea = m.panelHTML(m.resultadoDeGrabacion(g)); if (S.vista === 'detalle') repintar();
   } catch (e) { console.warn('[neteo] asamblea', ruta, e); }
 }
+/** U: usa una escena construida en vivo desde la selección (escena_viva.ts: escena, lineaBase, restriccionesPorDefecto, paquetesAcceso).
+ *  Como aplicarModo, pero sin escena de ejemplo ni corrida precalculada: el motor netea ahí mismo. */
+async function usarEscena(modo: ModoNeteo, r: { escena: EscenaNeteo; lineaBase?: any; restriccionesPorDefecto?: RestriccionesNeteo; paquetesAcceso?: any; nombre?: string; lugar?: string }) {
+  viva = true;
+  S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor;
+  S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined; S.asamblea = undefined;
+  S.encargo = ''; S.encargos = [];
+  const R = r.restriccionesPorDefecto ?? presetR(modo, ESCENAS[modo].texto);
+  S.R = R; S.texto = R.texto_original ?? ESCENAS[modo].texto; S.sinInterpretar = [];
+  const ll = (r.escena as any)?.origen?.lonlat as [number, number] | undefined;
+  const X = (R as any)?.referencias?.X?.valores?.['costo.capex_uf'];
+  S.escena = { id: String(r.escena.id ?? 'viva'), nombre: r.nombre ?? 'Tu selección', lugar: r.lugar ?? 'Escena construida en vivo desde la selección',
+    centro: ll ?? ESCENAS[modo].centro, zoom: 17, X: typeof X === 'number' ? X : null, normaAviso: avisoNorma(r.escena) };
+  S.base = r.escena; S.lineaBase = r.lineaBase ?? null;
+  datos[modo] = undefined;   // la escena de ejemplo del modo se vuelve a leer si se elige un ejemplo
+  capa?.quitar?.(); capa = null;
+  repintar();
+  await cargarEnMotor(r.escena, r.paquetesAcceso ? { paquetesAcceso: r.paquetesAcceso } : {});
+}
 function avisoNorma(b: EscenaNeteo | null): string | undefined {
   const n: any = b?.parcelas?.[0]?.normativa; if (!n) return undefined;
   if (n.residencial_permitido === false) return `La zona ${n.zona ?? ''} del PRC no permite vivienda: el motor rechazará las casas y lo dirá.`;
@@ -211,12 +232,12 @@ function iniciarWorker(): Promise<boolean> {
   return workerListo;
 }
 
-async function cargarEnMotor(base: EscenaNeteo) {
+async function cargarEnMotor(base: EscenaNeteo, extras: Record<string, unknown> = {}) {
   if (!(await iniciarWorker()) || !worker) return;
   S.motor = 'cargando'; repintar();
   // coef: el motor usa sus propios coeficientes (formato del prototipo); data/neteo/coeficientes.json tiene otra forma
   const [ia, ra] = await Promise.all([getJSON(ctxG!.data('neteo/accesibilidad/intervenciones_accesibles.json')), getJSON(ctxG!.data('neteo/accesibilidad/reglas.json'))]);
-  post({ tipo: 'cargar', escena: base, extras: { intervencionesAccesibles: ia ?? undefined, reglasAcceso: ra ?? undefined } });
+  post({ tipo: 'cargar', escena: base, extras: { intervencionesAccesibles: ia ?? undefined, reglasAcceso: ra ?? undefined, ...extras } as any });
 }
 const post = (m: AlWorker) => worker?.postMessage(m);
 
@@ -253,7 +274,7 @@ function alMensaje(m: DelWorker) {
         S.corrida.fin = performance.now(); S.fins = []; S.avisos = m.mensaje.replace(/^ninguna propuesta cumple las restricciones duras:\s*/, '').split(/;\s*/).map((x) => x.replace(/\s*\(\d+\)$/, '')).filter((x, i, a) => a.indexOf(x) === i);
         S.avisos.unshift('Ninguna propuesta cumple las restricciones duras.'); repintar(); break;
       }
-      if ((!m.idCorrida || m.idCorrida === corridaId) && S.corrida?.origen === 'motor' && !S.corrida.fin && !S.fins.length) { S.motor = 'error'; S.motorMsg = m.mensaje; repetirPrecalculado(); }
+      if ((!m.idCorrida || m.idCorrida === corridaId) && S.corrida?.origen === 'motor' && !S.corrida.fin && !S.fins.length) { S.motor = 'error'; S.motorMsg = m.mensaje; if (viva) { S.corrida.fin = performance.now(); S.avisos = [`El motor falló en esta escena: ${m.mensaje}`]; repintar(); } else repetirPrecalculado(); }
       else { S.motor = S.motor === 'cargando' ? 'error' : S.motor; S.motorMsg = m.mensaje; repintar(); }
       break;
   }
@@ -261,6 +282,13 @@ function alMensaje(m: DelWorker) {
 
 // ---------------------------------------------------------------- NETEAR
 function netear() {
+  if (viva && !(worker && S.motor === 'listo')) {
+    // escena en vivo: se espera al motor (cargando la escena) hasta 10 s; nunca se usa la corrida precalculada de otra ciudad
+    const t0 = performance.now(); S.vista = 'alternativas'; repintar();
+    const esperar = () => { if (worker && S.motor === 'listo') netear(); else if (performance.now() - t0 < 10000 && S.motor !== 'error' && S.motor !== 'ausente') setTimeout(esperar, 150);
+      else { S.avisos = [`El motor no quedó listo para esta escena (${S.motorMsg ?? S.motor}).`]; repintar(); } };
+    esperar(); return;
+  }
   netearPendiente = true;
   S.vista = 'alternativas'; S.fins = []; S.avisos = []; S.descartadas = 0; S.escenaRes = null;
   corridaId = `c${Date.now().toString(36)}`;
@@ -271,7 +299,7 @@ function netear() {
     // si el motor no responde en 8 s se usa la corrida precalculada (la demo no puede quedar colgada)
     // el modo Armar (programa) tarda más: 15 s; el resto, 8 s
     const id = corridaId; const plazo = S.modo === 'armar' ? 15 : 8;
-    setTimeout(() => { if (corridaId === id && !S.fins.length && !S.corrida?.fin) { post({ tipo: 'cancelar', idCorrida: id }); corridaId = `${id}-pre`; S.motorMsg = `sin respuesta en ${plazo} s`; S.motor = 'error'; repetirPrecalculado(); } }, plazo * 1000);
+    setTimeout(() => { if (viva) return; if (corridaId === id && !S.fins.length && !S.corrida?.fin) { post({ tipo: 'cancelar', idCorrida: id }); corridaId = `${id}-pre`; S.motorMsg = `sin respuesta en ${plazo} s`; S.motor = 'error'; repetirPrecalculado(); } }, plazo * 1000);
   } else repetirPrecalculado();
 }
 
@@ -343,6 +371,7 @@ const acciones: Acciones = {
   encargo: (id) => { if (id === S.encargo) return; S.encargo = id; delete datos[S.modo]; aplicarModo(S.modo); },
   irEscena: () => {
     // única acción que mueve la cámara (regla del visor): la pide el usuario con este botón
+    if (viva) { if (capa?.encuadreAereo) capa.encuadreAereo({ animar: !reducido() }); else ctxG?.map.easeTo({ center: S.escena.centro, zoom: 17, pitch: 50, duration: 1200 }); return; }
     const e = ESCENAS[S.modo];
     ctxG?.map.flyTo({ center: S.escena.centro ?? e.centro, zoom: e.zoom, pitch: e.pitch, bearing: e.bearing, duration: 1800, essential: true });
     Promise.resolve((window as any).__visor?.sims?.sondear?.(selDeEscena())).then(alPanel);
@@ -473,5 +502,5 @@ export const montarAlternativas = (el: HTMLElement) => montar(el, 'alternativas'
 export const montarFicha = (el: HTMLElement) => montar(el, 'ficha');
 export const montarLineaBase = (el: HTMLElement) => montar(el, 'lineaBase');
 export const neteoAcciones = acciones;
-(window as any).__neteo = { S, acciones, netear, aplicarModo, montarEncargo, montarAlternativas, montarFicha, montarLineaBase };
+(window as any).__neteo = { S, acciones, netear, aplicarModo, usarEscena, get viva() { return viva; }, get capa() { return capa; }, montarEncargo, montarAlternativas, montarFicha, montarLineaBase };
 export default modulo;

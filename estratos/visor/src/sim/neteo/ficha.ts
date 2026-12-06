@@ -1,6 +1,6 @@
 // NETEO · ficha "manzana neta" (estado Detalle) y piezas compartidas del panel: tabla de métricas, formato a 2 cifras
 // significativas, adaptador de resultados precalculados y "quién paga / quién aprueba". Dueño: agente C · visor.
-import type { Confianza, Dist, EscenaNeteo, Finalista, Metrica, ResultadoEvaluacion, IdObjetivo } from './motor/tipos';
+import type { Confianza, Dist, EscenaNeteo, Finalista, Metrica, ResultadoEvaluacion, IdObjetivo, ResultadoNorma, SemaforoViabilidad } from './motor/tipos';
 import { esc } from '../../datalayers';
 
 // ---------------------------------------------------------------- métricas que sabe mostrar el panel
@@ -91,6 +91,8 @@ export interface FinVista {
   confianza: Confianza; fuente: string;  // fuente por defecto de las cifras sin Metrica
   genoma?: Record<string, Record<string, number>>;
   escena?: EscenaNeteo;                  // propuesta materializada (si viene con el resultado)
+  viabilidad?: SemaforoViabilidad;       // ZEB-C: semáforo y trámite por tipo de intervención (motor M6)
+  normas?: ResultadoNorma[];             // normas nuevas (térmica DS 15, humedales, lumínica, SEIA)
 }
 
 const ETIQ: Record<string, string> = { recomendada: 'Equilibrada', mas_vertical: 'Más vertical', mas_diversa: 'Más diversa', mas_carbono: 'Máximo carbono', mas_horizontal: 'Más a ras de suelo',
@@ -104,7 +106,7 @@ export function deMotor(f: Finalista, refBase?: Record<string, number>, origen: 
   const sus = { ...f.sustituto }; delete sus.gasto_vertical;
   return {
     nombre: f.nombre, etiqueta: etiquetaDe(f.nombre) !== f.nombre ? etiquetaDe(f.nombre) : (f.etiqueta || f.nombre), celda: f.celda, aptitud: f.aptitud, sus,
-    base, ev, cumple: f.cumple, avisos: f.avisos ?? [], origen, escena: (f as any).escena ?? undefined,
+    base, ev, cumple: f.cumple, avisos: f.avisos ?? [], origen, escena: (f as any).escena ?? undefined, viabilidad: f.viabilidad, normas: f.normas,
     confianza: ev ? 'modelado' : 'estimado', fuente: ev ? 'motor NETEO · evaluador completo · data/neteo/coeficientes.json' : 'motor NETEO · sustituto rápido · data/neteo/coeficientes.json',
   };
 }
@@ -125,10 +127,10 @@ export function dePrototipo(res: any): FinVista[] {
 
 // ---------------------------------------------------------------- quién paga, quién aprueba (DISENO §3 y §9.1)
 type Pagador = 'se paga sola' | 'incentivo' | 'fondo público';
-interface Partida { que: string; paga: Pagador; aprueba: string; fuente: string }
+interface Partida { que: string; paga: Pagador; aprueba: string; fuente: string; viab?: string; nivel?: string; plazo?: string }
 const REGLAS_PAGO: { re: RegExp; p: Omit<Partida, 'que'> }[] = [
-  { re: /solar|pv|biosolar|parasol_fotovoltaico/, p: { paga: 'se paga sola', aprueba: 'DOM · copropietarios (Ley 21.442)', fuente: 'DISENO §9.1: retorno de 6 a 10 años a precio de autoconsumo, a verificar' } },
-  { re: /techo|cubierta/, p: { paga: 'incentivo', aprueba: 'Copropietarios (Ley 21.442) · revisar carga ≤ 150 kg/m²', fuente: 'DISENO §9.1: art. 184 LGUC, aportes Ley 20.958' } },
+  { re: /solar|pv|biosolar|parasol_fotovoltaico/, p: { paga: 'se paga sola', aprueba: 'Copropietarios (Ley 21.442) · distribuidora (conexión) · SEC (energización); la DOM solo archiva el expediente', fuente: 'DISENO §9.1: retorno de 6 a 10 años a precio de autoconsumo, a verificar' } },
+  { re: /techo|cubierta/, p: { paga: 'incentivo', aprueba: 'Copropietarios (Ley 21.442) · revisar carga ≤ 133 kg/m² (sin refuerzo, NCh3171 + NCh1537)', fuente: 'DISENO §9.1: art. 184 LGUC, aportes Ley 20.958' } },
   { re: /fachada|brise|enredadera|jardinera|muro/, p: { paga: 'incentivo', aprueba: 'DOM · copropietarios', fuente: 'DISENO §9.1: art. 184 LGUC, aportes Ley 20.958' } },
   { re: /edificio|volumen|programa|casa|madera|hormigon/, p: { paga: 'incentivo', aprueba: 'DOM (permiso de edificación, PRC)', fuente: 'DISENO §3: la inmobiliaria paga; la DOM no exige más allá de la norma' } },
   { re: /calle|vereda|arbol|miyawaki|pavimento|jardin_lluvia|suelo|parque|pradera|rebaje|biozanja|plaza/, p: { paga: 'fondo público', aprueba: 'Municipio (bien nacional de uso público) · SERVIU si toca pavimento', fuente: 'DISENO §9.1: estándar MINVU de espacio público 4 a 5,5 UF/m²' } },
@@ -141,12 +143,19 @@ export function partidas(f: FinVista, escena?: EscenaNeteo | null): Partida[] {
     for (const s of escena.superficies ?? []) tipos.add(s.tipo);
     if ((escena.vegetacion ?? []).some((v) => v.calle || v.ubicacion === 'vereda' || v.ubicacion === 'oreja' || v.ubicacion === 'bandejon')) tipos.add('arbol_calle');
   }
+  // quién aprueba, la viabilidad y el plazo salen del motor (data/neteo/zeb, ZEB-C) cuando la finalista los trae; si no, de REGLAS_PAGO
+  const zeb = new Map((f.viabilidad?.por_tipo ?? []).map((x) => [x.tipo, x]));
+  for (const x of zeb.keys()) tipos.add(x);
   const out = new Map<string, Partida>();
   for (const t of tipos) {
     const r = REGLAS_PAGO.find((x) => x.re.test(t)); if (!r) continue;
-    const k = r.p.paga + '|' + r.p.aprueba;
+    const z = zeb.get(t);
+    const p: Omit<Partida, 'que'> = z?.tramitacion
+      ? { ...r.p, aprueba: z.tramitacion.aprueba_ficha, viab: z.viabilidad.etiqueta, nivel: z.viabilidad.nivel, plazo: z.tramitacion.plazo, fuente: `${r.p.fuente} · ${z.tramitacion.fuente}` }
+      : r.p;
+    const k = p.paga + '|' + p.aprueba + '|' + (p.nivel ?? '');
     const prev = out.get(k);
-    if (prev) prev.que += ', ' + t.replace(/_/g, ' '); else out.set(k, { que: t.replace(/_/g, ' '), ...r.p });
+    if (prev) prev.que += ', ' + t.replace(/_/g, ' '); else out.set(k, { que: t.replace(/_/g, ' '), ...p });
   }
   return [...out.values()];
 }
@@ -228,6 +237,18 @@ function reglaSimpleHTML(rs: any): string {
     Con ${fmt(rs.presupuesto_uf)} UF: ${fmt(rs.demanda_neteo)} frente a ${fmt(rs.demanda_regla_simple)} (${rs.paquetes_neteo} y ${rs.paquetes_regla_simple} rutas completas).</div></div>`;
 }
 
+// ---------------------------------------------------------------- viabilidad y normas (motor M6, ZEB-C y ZEB-B)
+const COLOR_NIVEL: Record<string, string> = { automatico: '#4ade80', revision: '#4ade80', tramite: '#fbbf24', no_viable: '#f87171' };
+const COLOR_SEM: Record<string, string> = { verde: '#4ade80', ambar: '#fbbf24', rojo: '#f87171' };
+function semaforoHTML(f: FinVista): string {
+  const v = f.viabilidad; if (!v) return '';
+  return `<div class="ne-viab ${esc(v.color)}" title="${esc(v.un_ingreso ?? '')}"><span style="color:${COLOR_SEM[v.color]}">●</span> <b>Viabilidad: ${esc(v.color === 'verde' ? 'revisión' : v.color === 'ambar' ? 'trámite' : 'no viable')}</b> · ${esc(v.texto)} <span class="ne-dim">(${v.obra === 'nueva' ? 'obra nueva' : 'edificio existente'})</span></div>`;
+}
+function normasHTML(f: FinVista): string {
+  const ns = (f.normas ?? []).filter((n) => n.aplica); if (!ns.length) return '';
+  return `<details class="metodo"><summary>Normas chequeadas (${ns.filter((n) => n.cumple).length}/${ns.length} cumplen)</summary><ul class="lst">${ns.map((n) => `<li><span style="color:${n.cumple ? '#4ade80' : n.dura ? '#f87171' : '#fbbf24'}">${n.cumple ? '✓' : n.dura ? '✗' : '!'}</span> <b>${esc(n.nombre)}</b> — ${esc(n.cifra)}. ${esc(n.detalle)} <span class="ne-dim">${esc(n.fuente)}</span></li>`).join('')}</ul></details>`;
+}
+
 export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef: TablaCoef | null; objetivos: IdObjetivo[]; titulo: string; asamblea?: string }): string {
   const fs = filas(f).sort((a, b) => (ORDEN.indexOf(a.id) + 1 || 99) - (ORDEN.indexOf(b.id) + 1 || 99));
   const hero = [...fs.filter((x) => x.delta && x.delta.central !== 0 && x.id !== 'costo.capex_uf'), ...fs.filter((x) => x.delta && x.delta.central === 0 && x.id !== 'costo.capex_uf')].slice(0, 4);
@@ -239,7 +260,7 @@ export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef:
       <td>${fmtM(x.id, x.base)}</td><td>${fmtM(x.id, x.prop)}</td><td class="d">${x.delta ? fmtM(x.id, x.delta.central, true) : '—'}${x.delta && Number.isFinite(x.delta.p10) ? `<small>${fmtM(x.id, x.delta.p10, true)}…${fmtM(x.id, x.delta.p90, true)}</small>` : ''}</td>
       <td>${chip(x.conf)}</td></tr>`).join('');
   const ps = partidas(f, opc.escena);
-  const pagoH = ps.length ? ps.map((p) => `<li><span class="ne-paga ${p.paga.replace(/\s/g, '-').replace('ú', 'u')}">${esc(p.paga)}</span><b>${esc(p.que)}</b><span class="ne-aprueba">aprueba: ${esc(p.aprueba)}</span></li>`).join('')
+  const pagoH = ps.length ? ps.map((p) => `<li><span class="ne-paga ${p.paga.replace(/\s/g, '-').replace('ú', 'u')}">${esc(p.paga)}</span><b>${esc(p.que)}</b><span class="ne-aprueba">quién aprueba: ${esc(p.aprueba)}</span>${p.viab ? `<span class="ne-viab-i ${esc(p.nivel ?? '')}" style="color:${COLOR_NIVEL[p.nivel ?? ''] ?? 'inherit'}">${esc(p.viab)}${p.plazo ? ` · ${esc(p.plazo)}` : ''}</span>` : ''}</li>`).join('')
     : '<li class="ne-dim">Sin partidas identificadas en esta alternativa.</li>';
   const fuentesH = fs.map((x) => `<li><b>${esc(x.nombre)}</b> — ${esc(x.conf)} · ${esc(x.fuentes)}</li>`).join('') + ps.map((p) => `<li><b>${esc(p.paga)}</b> — ${esc(p.fuente)}</li>`).join('');
   const muestraCmp = opc.objetivos.includes('captura_co2') || opc.objetivos.includes('produccion_o2') || f.sus['carbono.captura_t_anio'] != null;
@@ -259,7 +280,9 @@ export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef:
     <table class="ne-tabla"><thead><tr><th></th><th>base</th><th>prop.</th><th>Δ</th><th></th></tr></thead><tbody>${rows}</tbody></table>
     ${muestraCmp ? comparadorHTML('captura_co2', opc.coef, f) : ''}
     <div class="sec">Quién paga · quién aprueba</div>
+    ${semaforoHTML(f)}
     <ul class="ne-pagos">${pagoH}</ul>
+    ${normasHTML(f)}
     <details class="metodo"><summary>ⓘ Fuentes de cada cifra</summary><ul class="lst">${fuentesH}</ul></details>
   </div>`;
 }

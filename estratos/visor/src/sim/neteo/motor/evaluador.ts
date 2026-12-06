@@ -49,6 +49,16 @@ class Mundo {
     if (this.r) { const [a, b] = [Math.min(rg[0], val), Math.max(rg[1], val)]; x = triangular(this.r(), a, val, b); }
     this.memo.set(id, x); return x;
   }
+  /** Valor central sin muestrear: pesos de política (BAF de Berlín), que no son incertidumbre física (ZEB-B: "verbal-argumentativos"). */
+  fijo(id: string, defecto: number): number { this.usados.add(id); const c = this.K?.[id]; return typeof c?.valor === 'number' ? c.valor : defecto; }
+  /** Trayectoria anual del factor de la red (ZEB-A, Z03). Central: S2. S3 (conservador) no entra al Monte Carlo: se reporta aparte
+   *  (carbono.neto_30a_red_s3_t), como pide RICS; la incertidumbre del nivel viene de fe_sen_2024 (escala). */
+  tray(): Trayectoria | undefined {
+    const s2 = this.K?.fe_sen_trayectoria_S2?.valor, s3 = this.K?.fe_sen_trayectoria_S3?.valor;
+    if (!s2 || typeof s2 !== 'object') return undefined;
+    this.usados.add('fe_sen_trayectoria_S2'); this.usados.add('fe_sen_trayectoria_S3');
+    return { s2, s3: typeof s3 === 'object' ? s3 : undefined, u: 0 };
+  }
   conf(id: string): Confianza { const c = this.K?.[id]; return c ? CONF[c.confianza ?? 'baja'] ?? 'estimado' : 'estimado'; }
 }
 function triangular(u: number, a: number, m: number, b: number) {
@@ -58,11 +68,30 @@ function triangular(u: number, a: number, m: number, b: number) {
 
 // ---------- submodelos (puros; `w` decide si son centrales o muestreados) ----------
 export const HORIZONTE = 30, ANIO0 = 2027;
-/** Factor de la red en un año: lineal de fe_sen_2024 (2024) a fe_sen_2050 (2050), constante después. tCO2e/MWh = kg/kWh. */
-export function feRed(anio: number, fe24: number, fe50: number) { const u = Math.min(1, Math.max(0, (anio - 2024) / 26)); return fe24 + (fe50 - fe24) * u; }
-/** tCO2e evitadas en 30 años por kWh/año desplazados, con red decreciente o fija. */
-export function creditoRed30(kwhAnio: number, fe24: number, fe50: number, decreciente = true) {
-  let s = 0; for (let k = 0; k < HORIZONTE; k++) s += (kwhAnio / 1000) * (decreciente ? feRed(ANIO0 + k, fe24, fe50) : fe24); return s;
+/** Trayectoria anual del factor de la red (tCO2e/MWh por año, como texto): S2 central y S3 conservador (retiro del carbón 2035/2040). */
+export interface Trayectoria { s2: Record<string, number>; s3?: Record<string, number>; u?: number; escala?: number }
+/** Factor de la red en un año. Con trayectoria (coeficientes fe_sen_trayectoria_S2/S3, ZEB-A): valor del año, S2 + u·(S3 − S2);
+ *  antes del primer año de la tabla, fe_sen_2024; después del último, el último. Sin trayectoria: lineal de fe_sen_2024 (2024) a
+ *  fe_sen_2050 (2050), constante después. tCO2e/MWh = kg/kWh. */
+export function feRed(anio: number, fe24: number, fe50: number, tray?: Trayectoria) {
+  if (tray?.s2) {
+    const ks = Object.keys(tray.s2).map(Number).sort((a, b) => a - b);
+    if (anio < ks[0]) return fe24;
+    const y = String(Math.min(anio, ks[ks.length - 1]));
+    const a = tray.s2[y], b = tray.s3?.[y] ?? a; return (a + (tray.u ?? 0) * (b - a)) * (tray.escala ?? 1);
+  }
+  const u = Math.min(1, Math.max(0, (anio - 2024) / 26)); return fe24 + (fe50 - fe24) * u;
+}
+/** tCO2e evitadas en 30 años por kWh/año desplazados, con red decreciente (trayectoria anual si existe) o fija. */
+export function creditoRed30(kwhAnio: number, fe24: number, fe50: number, decreciente = true, tray?: Trayectoria) {
+  let s = 0; for (let k = 0; k < HORIZONTE; k++) s += (kwhAnio / 1000) * (decreciente ? feRed(ANIO0 + k, fe24, fe50, tray) : fe24); return s;
+}
+/** Riego neto anual (L/m²·año) por coeficiente de cultivo ks, interpolado en la tabla de Z07 (riego_neto_ks_*; ZEB-B §2.2). */
+const TABLA_KS: [number, string, number][] = [[0.1, 'riego_neto_ks_0_1', 48], [0.2, 'riego_neto_ks_0_2', 154], [0.3, 'riego_neto_ks_0_3', 272], [0.5, 'riego_neto_ks_0_5', 520], [0.8, 'riego_neto_ks_0_8', 910]];
+function riegoNetoKs(ks: number, w: { v: (id: string, d: number) => number }) {
+  const t = TABLA_KS; if (ks <= t[0][0]) return w.v(t[0][1], t[0][2]) * (ks / t[0][0]);
+  for (let i = 1; i < t.length; i++) if (ks <= t[i][0]) { const f = (ks - t[i - 1][0]) / (t[i][0] - t[i - 1][0]); return w.v(t[i - 1][1], t[i - 1][2]) * (1 - f) + w.v(t[i][1], t[i][2]) * f; }
+  return w.v(t[t.length - 1][1], t[t.length - 1][2]) * (ks / t[t.length - 1][0]);
 }
 
 interface Inventario {
@@ -101,9 +130,11 @@ function inventario(esc: EscenaNeteo, prep: Prep, e: Elite | null, C: Coef): Inv
 function calcular(inv: Inventario, w: Mundo, C: Coef, contexto: { sombraBase: number; sombraProp: number; ptsVereda: number }) {
   const out: Record<string, number> = {};
   // --- carbono (tCO2e a 30 años; positivo = emite) ---
-  const fe24 = w.v('fe_sen_2024', 0.2017), fe50 = w.v('fe_sen_2050', 0.03);
-  const kwhPV = inv.pvKwpSombra * w.v('pv_rendimiento_santiago', 1500);
-  const incPV = (inv.pvKwp * w.v('ei_pv', 1500)) / 1000;
+  const fe24 = w.v('fe_sen_2024', 0.2131), fe50 = w.v('fe_sen_2050', 0.03);
+  // trayectoria anual S2 con su nivel anclado al factor observado de 2024 (muestreado en su rango)
+  const t0 = w.tray(); const tray = t0 ? { ...t0, escala: fe24 / w.fijo('fe_sen_2024', 0.2131) } : undefined;
+  const kwhPV = inv.pvKwpSombra * w.v('pv_rendimiento_santiago', 1730);
+  const incPV = (inv.pvKwp * w.v('ei_pv', 1050)) / 1000;
   const incTV = ((inv.techoVerde + inv.biosolar + inv.techoIntensivo) * w.v('ei_techo_verde_extensivo', 25)) / 1000;
   const incArb = (inv.arboles * w.v('ei_arbol_plantado', 50)) / 1000;
   // fachadas, techo frío y suelos: incorporado del catálogo del prototipo (sin id en coeficientes.json todavía)
@@ -112,23 +143,26 @@ function calcular(inv: Inventario, w: Mundo, C: Coef, contexto: { sombraBase: nu
   for (const [t, a] of Object.entries(inv.suelo)) incOtros += (a * (C.suelo[t]?.co2_incorp_kg_m2 ?? (t === 'pavimento_permeable_calle' ? C.suelo.pavimento_permeable.co2_incorp_kg_m2 : 0))) / 1000;
   incOtros += (inv.techoFrio * (C.techos.techo_frio?.co2_incorp_kg_m2 ?? 0)) / 1000;
   const incorporado = incPV + incTV + incArb + incOtros;
-  const credPV = creditoRed30(kwhPV, fe24, fe50, true);
-  const credAhorro = creditoRed30(inv.kwhAhorro, fe24, fe50, true);
+  const credPV = creditoRed30(kwhPV, fe24, fe50, true, tray);
+  const credAhorro = creditoRed30(inv.kwhAhorro, fe24, fe50, true, tray);
   // secuestro: copa de árboles (crece linealmente hasta 10 años) + suelo y techos verdes (tC/ha·año)
   const seqCopa = w.v('seq_copa_kgC_m2', 0.28) * w.v('descuento_seq_santiago', 0.65) * w.v('c_a_co2', 3.667);  // kgCO2/m² copa·año
   const areaVerdeSuelo = (inv.suelo.miyawaki ?? 0) + (inv.suelo.pradera_nativa ?? 0) + (inv.suelo.jardin_lluvia ?? 0) + (inv.suelo.parque ?? 0);
   const seqSuelo = (w.v('seq_suelo_jardin_nativo_tC_ha', 0.5) * w.v('c_a_co2', 3.667) * (areaVerdeSuelo + inv.techoVerde + inv.biosolar + inv.techoIntensivo)) / 1e4; // tCO2/año
-  const anios: number[] = []; const acumulado: number[] = []; let acu = incorporado; let seqTot = 0;
+  const anios: number[] = []; const acumulado: number[] = []; let acu = incorporado; let seqTot = 0; let acuS3 = incorporado;
+  const trayS3 = tray ? { ...tray, u: 1 } : undefined;
   for (let k = 0; k < HORIZONTE; k++) {
     const crec = Math.min(1, (k + 1) / 10);
     const seq = (inv.copaM2 * seqCopa * crec) / 1000 + seqSuelo;
-    const evit = ((kwhPV + inv.kwhAhorro) / 1000) * feRed(ANIO0 + k, fe24, fe50);
+    const evit = ((kwhPV + inv.kwhAhorro) / 1000) * feRed(ANIO0 + k, fe24, fe50, tray);
     acu += -seq - evit; seqTot += seq; anios.push(k + 1); acumulado.push(acu);
+    acuS3 += -seq - ((kwhPV + inv.kwhAhorro) / 1000) * feRed(ANIO0 + k, fe24, fe50, trayS3);
   }
   out['carbono.neto_30a_t'] = acumulado[HORIZONTE - 1];
+  if (tray) out['carbono.neto_30a_red_s3_t'] = acuS3;   // RICS: reportar también la red conservadora (S3, carbón fuera en 2040)
   out['carbono.incorporado_t'] = incorporado;
   out['carbono.credito_pv_30a_t'] = credPV + credAhorro;
-  out['carbono.credito_pv_30a_red_fija_t'] = creditoRed30(kwhPV + inv.kwhAhorro, fe24, fe50, false);
+  out['carbono.credito_pv_30a_red_fija_t'] = creditoRed30(kwhPV + inv.kwhAhorro, fe24, fe50, false, tray);
   out['carbono.captura_t_anio'] = (inv.copaM2 * seqCopa) / 1000 + seqSuelo;
   out['carbono.o2_t_anio'] = (out['carbono.captura_t_anio'] / w.v('c_a_co2', 3.667)) * (32 / 12);
   out['energia.pv_kwh_anio'] = kwhPV;
@@ -143,24 +177,36 @@ function calcular(inv: Inventario, w: Mundo, C: Coef, contexto: { sombraBase: nu
     + (inv.suelo.pavimento_permeable ?? 0) * (cHorm - w.v('c_escorrentia_adoquin_permeable', 0.6))
     + (inv.suelo.pavimento_permeable_calle ?? 0) * (cAsf - w.v('c_escorrentia_adoquin_permeable', 0.6));
   out['agua.escorrentia_invierno_m3'] = Math.max(0, dEsc * pp);   // ~85 % de la lluvia de Santiago cae de abr a sep
-  const et0Ver = w.v('et0_enero_santiago_mm_dia', 5.5) * 120 / 1000;   // dic–mar ≈ 120 días (m)
+  // Riego (ZEB, M6). Antes: ET0 de enero × 120 días × ks / eficiencia para todo, que subestimaba el techo verde ~3 veces.
+  // Ahora: suelo y fachadas con el riego neto anual por ks de Z07 (tabla riego_neto_ks_*, escalada por ET0 anual / 1.320 mm) ÷ eficiencia;
+  // techo extensivo y biosolar con el riego bruto medido en un techo de Santiago (riego_techo_extensivo_mm_anio, 442–598 L/m²·año,
+  // Manual UCEN 2024); techo intensivo con ks 0,5. En Santiago la lluvia efectiva cubre el invierno: el riego anual es el de la temporada seca.
   const ks = (w.v('wucols_ks', 0.2, [0.1, 0.5]) as number);   // especies nativas de bajo requerimiento
   const efi = w.v('eficiencia_riego_goteo', 0.9);
-  const areaRiego = areaVerdeSuelo + inv.techoVerde + inv.biosolar + inv.techoIntensivo + (inv.fachada.fachada_verde ?? 0) + (inv.fachada.brise_jardinera ?? 0) * 0.3 + (inv.fachada.enredadera_cables ?? 0) * 0.2 + inv.copaM2 * 0.5;   // fachadas: fracción de su área que es sustrato regado (supuesto)
-  out['agua.riego_verano_m3'] = (areaRiego * et0Ver * ks) / efi;
+  const escalaEt0 = w.v('et0_anual_santiago_mm', 1320) / 1320;
+  const riegoSuelo = (riegoNetoKs(ks, w) * escalaEt0) / efi / 1000;                       // m³/m²·año
+  const riegoTecho = w.v('riego_techo_extensivo_mm_anio', 520) / 1000;                    // bruto medido (m³/m²·año)
+  const riegoIntensivo = (riegoNetoKs(0.5, w) * escalaEt0) / efi / 1000;
+  const areaSuelo = areaVerdeSuelo + (inv.fachada.fachada_verde ?? 0) + (inv.fachada.brise_jardinera ?? 0) * 0.3 + (inv.fachada.enredadera_cables ?? 0) * 0.2 + inv.copaM2 * 0.5;   // fachadas: fracción de su área que es sustrato regado (supuesto)
+  out['agua.riego_verano_m3'] = areaSuelo * riegoSuelo + (inv.techoVerde + inv.biosolar) * riegoTecho + inv.techoIntensivo * riegoIntensivo;
   if (inv.cosechaM3 > 0) out['agua.neta_m3'] = Math.min(inv.cosechaM3, out['agua.escorrentia_invierno_m3']) - out['agua.riego_verano_m3'];
   // --- calor: ΔUTCI medio en vereda a las 15:00 del 21-ene por la sombra nueva de árboles ---
   out['calor.sombra_vereda_frac'] = contexto.sombraProp;
-  out['calor.utci_vereda_c'] = (contexto.sombraProp - contexto.sombraBase) * w.v('dutci_sombra_arbol', -6);
+  out['calor.utci_vereda_c'] = (contexto.sombraProp - contexto.sombraBase) * w.v('dutci_sombra_arbol', -5);
   // --- biodiversidad: BAF (Berlín) sobre la parcela ---
   const A = Math.max(1, inv.areaParcela);
-  const baf = ((inv.techoVerde + inv.biosolar) * w.v('baf_techo_verde_extensivo', 0.5) + inv.techoIntensivo * w.v('baf_techo_verde_intensivo', 0.8)
-    + Object.values(inv.fachada).reduce((a, b) => a + b, 0) * w.v('baf_muro_verde', 0.7) * 0   // muro: BAF lo cuenta por m² de muro; se informa aparte
-    + (areaVerdeSuelo + (inv.suelo.jardin_lluvia ?? 0) * 0) * w.v('baf_veg_conectada_suelo', 1.0)
-    + (inv.suelo.pavimento_permeable ?? 0) * w.v('baf_semiabierto', 0.5)) / A;
-  const bafMuro = (Object.values(inv.fachada).reduce((a, b) => a + b, 0) * w.v('baf_muro_verde', 0.7)) / A;
+  // Pesos BAF de Berlín 2022 por superficie (ZEB-B §2.1), fijos (son política, no incertidumbre): miyawaki y jardín de lluvia con
+  // estratos completos 1,0; pradera 0,6; parque (césped con árboles) 0,5; pavimento permeable sin vegetación 0,2; trepadoras con suelo 0,5.
+  const fj = (id: string, d: number) => w.fijo(id, d);
+  const baf = ((inv.techoVerde + inv.biosolar) * fj('baf_techo_verde_extensivo', 0.5) + inv.techoIntensivo * fj('baf_techo_verde_intensivo', 0.8)
+    + ((inv.suelo.miyawaki ?? 0) + (inv.suelo.jardin_lluvia ?? 0)) * fj('baf_veg_conectada_suelo', 1.0)
+    + (inv.suelo.pradera_nativa ?? 0) * fj('baf_pradera_extensiva', 0.6)
+    + (inv.suelo.parque ?? 0) * fj('baf_cesped_cortado', 0.5)
+    + (inv.suelo.pavimento_permeable ?? 0) * fj('baf_pavimento_permeable_sin_veg', 0.2)) / A;
+  const bafMuro = Object.entries(inv.fachada).reduce((s, [t, a]) => s + a * (t === 'enredadera_cables' ? fj('baf_muro_trepadora_suelo', 0.5) : fj('baf_muro_verde', 0.7)), 0) / A;
   out['biodiversidad.baf'] = baf + Math.min(bafMuro, 0.1);   // muro verde: aporte acotado (el BAF de Berlín lo limita por área de muro)
-  out['aire.mp25_kg_anio'] = (inv.copaM2 * w.v('remocion_pm25_g_m2', 0.28)) / 1000 * 3;  // ×3: concentración de Santiago vs EE. UU. (nota del coeficiente)
+  // escala de concentración Santiago / EE. UU. = 22 / 10 = 2,2 (ZEB-B §2.1; antes ×3 fijo, que sobrestimaba la remoción un 36 %)
+  out['aire.mp25_kg_anio'] = (inv.copaM2 * w.v('remocion_pm25_g_m2', 0.28)) / 1000 * (w.v('c_pm25_santiago', 22) / w.v('c_pm25_eeuu_ref', 10));
   out['costo.capex_uf'] = inv.capex;
   return out;
 }
@@ -175,13 +221,14 @@ export function regla102030(especies: string[], umbrales: [number, number, numbe
 
 const META: Record<string, { nombre: string; unidad: string; mejorEs: 'mayor' | 'menor'; estrato: Metrica['estrato']; detalle?: string }> = {
   'carbono.neto_30a_t': { nombre: 'Carbono neto a 30 años', unidad: 'tCO₂e', mejorEs: 'menor', estrato: 'ciudad', detalle: 'incorporado − energía evitada con red que se descarboniza − captura; negativo = netea' },
+  'carbono.neto_30a_red_s3_t': { nombre: 'Carbono neto a 30 años, red conservadora (S3)', unidad: 'tCO₂e', mejorEs: 'menor', estrato: 'ciudad', detalle: 'misma propuesta con la red que se descarboniza más lento (carbón fuera en 2040); RICS pide reportarla' },
   'carbono.incorporado_t': { nombre: 'Carbono incorporado (obra)', unidad: 'tCO₂e', mejorEs: 'menor', estrato: 'ciudad' },
   'carbono.credito_pv_30a_t': { nombre: 'Emisiones evitadas por energía (30 años, red decreciente)', unidad: 'tCO₂e', mejorEs: 'mayor', estrato: 'ciudad' },
   'carbono.captura_t_anio': { nombre: 'Captura de CO₂ (copa y suelo)', unidad: 'tCO₂/año', mejorEs: 'mayor', estrato: 'suelo', detalle: 'un árbol maduro captura ~10–30 kgCO₂/año: compararlo con evitar cemento' },
   'carbono.o2_t_anio': { nombre: 'Oxígeno producido', unidad: 't O₂/año', mejorEs: 'mayor', estrato: 'aire', detalle: 'el oxígeno del aire no escasea; es la captura de carbono en otra unidad' },
   'energia.pv_kwh_anio': { nombre: 'Energía solar (con sombra de vecinos)', unidad: 'kWh/año', mejorEs: 'mayor', estrato: 'ciudad' },
   'agua.escorrentia_invierno_m3': { nombre: 'Escorrentía evitada (invierno)', unidad: 'm³/año', mejorEs: 'mayor', estrato: 'agua' },
-  'agua.riego_verano_m3': { nombre: 'Riego de verano', unidad: 'm³/año', mejorEs: 'menor', estrato: 'agua' },
+  'agua.riego_verano_m3': { nombre: 'Riego de verano', unidad: 'm³/año', mejorEs: 'menor', estrato: 'agua', detalle: 'riego de la temporada seca (en Santiago, casi todo el anual): suelo por ks (Z07), techo verde 442–598 L/m²·año medido (UCEN)' },
   'agua.neta_m3': { nombre: 'Agua neta (con cosecha)', unidad: 'm³/año', mejorEs: 'mayor', estrato: 'agua' },
   'calor.sombra_vereda_frac': { nombre: 'Vereda en sombra 15:00, 21-ene', unidad: 'fracción', mejorEs: 'mayor', estrato: 'aire' },
   'calor.utci_vereda_c': { nombre: 'ΔUTCI medio en vereda 15:00, 21-ene', unidad: '°C', mejorEs: 'menor', estrato: 'aire', detalle: 'bajo copa el UTCI baja varios grados; esto es el promedio de toda la vereda' },
@@ -229,19 +276,20 @@ export function evaluarCompleto(esc: EscenaNeteo, base: EscenaNeteo, prep: Prep,
   const metricas: Record<string, Metrica> = {};
   const usados = [...w0.usados];
   const fuentesDe: Record<string, string[]> = {
-    'carbono.neto_30a_t': ['fe_sen_2024', 'fe_sen_2050', 'pv_rendimiento_santiago', 'ei_pv', 'ei_techo_verde_extensivo', 'ei_arbol_plantado', 'seq_copa_kgC_m2', 'descuento_seq_santiago', 'c_a_co2', 'seq_suelo_jardin_nativo_tC_ha'],
+    'carbono.neto_30a_red_s3_t': ['fe_sen_trayectoria_S3', 'pv_rendimiento_santiago', 'ei_pv'],
+    'carbono.neto_30a_t': ['fe_sen_2024', 'fe_sen_trayectoria_S2', 'fe_sen_trayectoria_S3', 'pv_rendimiento_santiago', 'ei_pv', 'ei_techo_verde_extensivo', 'ei_arbol_plantado', 'seq_copa_kgC_m2', 'descuento_seq_santiago', 'c_a_co2', 'seq_suelo_jardin_nativo_tC_ha'],
     'carbono.incorporado_t': ['ei_pv', 'ei_techo_verde_extensivo', 'ei_arbol_plantado'],
-    'carbono.credito_pv_30a_t': ['fe_sen_2024', 'fe_sen_2050', 'pv_rendimiento_santiago'],
+    'carbono.credito_pv_30a_t': ['fe_sen_2024', 'fe_sen_trayectoria_S2', 'pv_rendimiento_santiago'],
     'carbono.captura_t_anio': ['seq_copa_kgC_m2', 'descuento_seq_santiago', 'c_a_co2', 'seq_suelo_jardin_nativo_tC_ha'],
     'carbono.o2_t_anio': ['seq_copa_kgC_m2', 'descuento_seq_santiago', 'seq_suelo_jardin_nativo_tC_ha'],
     'energia.pv_kwh_anio': ['pv_rendimiento_santiago'],
     'agua.escorrentia_invierno_m3': ['pp_anual_santiago_mm', 'c_escorrentia_hormigon', 'c_escorrentia_asfalto', 'c_escorrentia_techo_verde_ext', 'c_escorrentia_parque_plaza', 'c_escorrentia_jardin_lluvia', 'c_escorrentia_adoquin_permeable'],
-    'agua.riego_verano_m3': ['et0_enero_santiago_mm_dia', 'wucols_ks', 'eficiencia_riego_goteo'],
-    'agua.neta_m3': ['pp_anual_santiago_mm', 'et0_enero_santiago_mm_dia'],
+    'agua.riego_verano_m3': ['riego_neto_ks_0_2', 'riego_techo_extensivo_mm_anio', 'et0_anual_santiago_mm', 'wucols_ks', 'eficiencia_riego_goteo'],
+    'agua.neta_m3': ['pp_anual_santiago_mm', 'riego_neto_ks_0_2', 'riego_techo_extensivo_mm_anio'],
     'calor.sombra_vereda_frac': [],
     'calor.utci_vereda_c': ['dutci_sombra_arbol'],
-    'biodiversidad.baf': ['baf_techo_verde_extensivo', 'baf_techo_verde_intensivo', 'baf_veg_conectada_suelo', 'baf_semiabierto', 'baf_muro_verde', 'baf_meta_residencial'],
-    'aire.mp25_kg_anio': ['remocion_pm25_g_m2'],
+    'biodiversidad.baf': ['baf_techo_verde_extensivo', 'baf_techo_verde_intensivo', 'baf_veg_conectada_suelo', 'baf_pradera_extensiva', 'baf_cesped_cortado', 'baf_pavimento_permeable_sin_veg', 'baf_muro_verde', 'baf_muro_trepadora_suelo'],
+    'aire.mp25_kg_anio': ['remocion_pm25_g_m2', 'c_pm25_santiago', 'c_pm25_eeuu_ref'],
     'costo.capex_uf': [],
   };
   const extra: Record<string, { fuente: string; conf: Confianza }> = {

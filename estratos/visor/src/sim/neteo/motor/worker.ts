@@ -3,7 +3,8 @@
 // La corrida avanza en tramos de ~40 ms; entre tramos cede el hilo (para atender `cancelar`) y cada 250 ms emite `avance`.
 import type { AlWorker, DelWorker, DisponerPrograma, EscenaNeteo, Finalista, RestriccionesNeteo } from './tipos';
 import { COEF_PROTOTIPO, registrarEspecies, buffers, crearCorrida, elegirFinalistas, materializar, preparar, registrarPrograma, resumen, TECHOS, FACHADAS, SUELOS, genomaVacio, type Coef, type Elite, type Prep } from './motor';
-import { parsearRestricciones, violaciones } from './restricciones';
+import { parsearRestricciones, violaciones, cargarNormas, normasRegistradas } from './restricciones';
+import { cargarViabilidad, viabilidadRegistrada, viabilidadYNormas } from './viabilidad';
 import { evaluarCompleto, frenteAReferencia, cargarCoeficientes, type CoefCompletos } from './evaluador';
 import { aplicarSombra } from './sombra';
 import { cargarReglasAcceso } from './accesibilidad';
@@ -34,6 +35,9 @@ ctx.onmessage = async (ev) => {
       if (msg.coef) C = msg.coef as Coef;
       K = K ?? (await cargarCoeficientes().catch(() => null));
       if (!reglasAcceso) reglasAcceso = await cargarReglasAcceso().catch(() => null);
+      // ZEB (M6): viabilidad y tramitación por intervención, y datos de las normas nuevas (humedales, lumínica)
+      if (!viabilidadRegistrada()) await cargarViabilidad().catch(() => null);
+      if (!normasRegistradas()) await cargarNormas().catch(() => null);
       // eje Acceso: paquetes estimados de una escena en vivo (extras.paquetesAcceso) o, si no vienen, los precalculados de H por id
       const pa = (msg.extras as any)?.paquetesAcceso;
       if (pa !== undefined) registrarPaquetesDeEscena(escena.id ?? '', pa);
@@ -52,6 +56,7 @@ ctx.onmessage = async (ev) => {
       const c = corridas.get(msg.idCorrida); if (!c || !escena) throw new Error('corrida desconocida');
       const e = c.archivo.get(msg.celda.join(',')); if (!e) throw new Error('celda vacía');
       const esc = materializar(escena, c.prep, e.g, e.m, C);
+      viabilidadYNormas(esc, c.R, C.techos as any);   // anota viabilidad y tramitación en cada intervención
       const b = buffers(esc);
       enviar({ tipo: 'escena', idCorrida: msg.idCorrida, celda: msg.celda, escena: esc, buffers: b }, [b.pv.buffer, b.fachadas.buffer, b.plantas.buffer]);
     }
@@ -98,7 +103,9 @@ async function optimizar(R: RestriccionesNeteo, iter: number, semilla: number, i
     const esc = materializar(escena!, prep, f.e.g, f.e.m, C);
     const metricas = evaluarCompleto(esc, escena!, prep, f.e, K, C, { muestras: 200, semilla });
     metricas.frente_a_referencia = frenteAReferencia(f.e.mp['costo.capex_uf'], res.refs);
-    return { nombre: f.nombre, etiqueta: f.etiqueta, celda: f.e.celda, aptitud: f.e.fit, sustituto: f.e.mp, metricas, cumple: violaciones(f.e.mp, R, res.refs, 1e-3).length === 0, avisos: metricas.avisos };
+    const vn = viabilidadYNormas(esc, R, C.techos as any);
+    return { nombre: f.nombre, etiqueta: f.etiqueta, celda: f.e.celda, aptitud: f.e.fit, sustituto: f.e.mp, metricas, cumple: violaciones(f.e.mp, R, res.refs, 1e-3).length === 0 && vn.cumpleNormas,
+      avisos: [...metricas.avisos, ...vn.avisos], viabilidad: vn.viabilidad, normas: vn.normas };
   });
   enviar({ tipo: 'finalistas', idCorrida: id, lista, pareto: res.pareto.map(e => e.celda), evals: res.evals, ms: Math.round(performance.now() - t0), referencias: res.refs, descartadas: res.descartadas, avisos });
 }

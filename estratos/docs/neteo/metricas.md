@@ -384,3 +384,73 @@ agentes de What If, no del modelo.
    `materia`.
 4. ks de WUCOLS, LAI y Vd por especie en `especies.json`, que es del agente de especies.
 5. Un estudio hedónico de Santiago y la clasificación hídrica de especies del MINVU (Tomo III).
+
+## Cambios ZEB (agente M6, 05-12-2026)
+
+Fuente: la investigación "Zero Extra Budget" (informes ZEB-A, ZEB-B y ZEB-C en `investigacion/equipo/`). Las decisiones donde A y B
+discrepan están en `data/neteo/zeb/DECISIONES.md`. El archivo anterior quedó en `data/neteo/coeficientes.v1.json`.
+
+**Coeficientes (54 cambios).** Red 0,2017 → **0,2131** tCO2e/MWh, con trayectoria anual S2 y un escenario conservador S3 que se
+reporta aparte. FV 1.500 → **1.730** kWh/kWp·año (paneles a 20° al norte). FV incorporada 1.500 → **1.050** kgCO2e/kWp. Hormigón
+270 → **320** kgCO2e/m³. Acero EAF 0,69 → **0,287** (EPD AZA). ET0 1.250 → **1.320** mm/año y enero 5,5 → **6,0** mm/día. Sombra
+de árbol −6 → **−5 °C** UTCI. Jardín de lluvia: escorrentía 0,1 → 0,3. BAF: pavimento permeable **0,2**, césped **0,5**,
+pradera **0,6**, trepadoras con suelo **0,5**.
+
+**Fórmulas que cambian en `motor/evaluador.ts`:**
+- Red: `feRed(año)` lee `fe_sen_trayectoria_S2` y escala su nivel por `fe_sen_2024` muestreado / 0,2131. Ya no es lineal
+  2024 → 2050. La métrica nueva `carbono.neto_30a_red_s3_t` recalcula la misma propuesta con S3 (carbón fuera en 2040), como pide RICS.
+- Riego (sigue con el id `agua.riego_verano_m3`; en Santiago la lluvia efectiva cubre el invierno, así que el riego anual es el de la
+  temporada seca):
+  `riego = A_suelo × riego_neto(ks) × ET0/1.320 / eficiencia + A_techo_ext × riego_techo_extensivo_mm_anio + A_techo_int × riego_neto(0,5) × ET0/1.320 / eficiencia`.
+  `riego_neto(ks)` se interpola en la tabla de Z07 (48 / 154 / 272 / 520 / 910 L/m²·año para ks 0,1 / 0,2 / 0,3 / 0,5 / 0,8). El
+  techo extensivo usa lo medido en un techo de Santiago (520 L/m²·año, rango 442–598, Manual UCEN). Antes la fórmula subestimaba el
+  techo unas 3 veces.
+- MP2,5: `remoción × copa × (c_pm25_santiago / c_pm25_eeuu_ref)` = ×2,2. Antes era ×3 fijo.
+- BAF: un peso por superficie (miyawaki y jardín de lluvia 1,0, pradera 0,6, parque 0,5, pavimento permeable 0,2, trepadoras 0,5,
+  paneles 0,7). Los pesos se leen fijos, sin Monte Carlo, porque son política y no física.
+
+**Restricciones nuevas (`motor/restricciones.ts`, con cifra y fuente en `ResultadoNorma`):**
+- Carga del techo por tipo de cubierta: 133 kg/m² por defecto en un edificio existente y 600 en obra nueva (NCh3171 + NCh1537, Z14).
+  Un tope antiguo de 150 se acota a 133 salvo que se pida "con cálculo estructural", y entonces la intervención queda como trámite.
+- Reglamentación térmica OGUC 4.1.10 / DS 15, zona D: U de techo ≤ 0,38, U de muro ≤ 0,80 y vidrio ≤ 80 % al norte, 57 % al
+  oriente y poniente y 44 % al sur. Aplica en los modos 2 y 3, y en el 1 solo si la propuesta toca fachadas.
+- Humedales urbanos (Ley 21.202): lo nuevo que cae dentro del polígono se quita al materializar.
+- Norma Lumínica (DS 1/2022): luz nueva ≤ 2.700 K, y ≤ 2.200 K en las comunas protegidas.
+- Alerta SEIA desde 80 viviendas en el modo 3.
+
+**Viabilidad y tramitación (`motor/viabilidad.ts`):** cada intervención materializada lleva `viabilidad` (revisión, trámite o no
+viable) y `tramitacion` (trámite, quién aprueba y plazo). Cada finalista lleva un semáforo: verde si todo es revisión, ámbar si hay
+algún trámite y rojo si algo no es viable.
+
+### m1 Cerro Navia, "calle vivible", finalista recomendada: `demo/` (congelada) frente a la versión regenerada
+
+| Métrica | demo (coef. v1) | ZEB | Cambio | Causa principal |
+|---|---|---|---|---|
+| Inversión (UF) | 2.400 | 2.400 | 0 % | La restricción X ± 2 % no cambió |
+| Carbono neto a 30 años (tCO2e) | −73 | −73 | 0 % | Lo dominan la copa y el suelo; esta finalista no tiene FV |
+| Carbono neto a 30 años con red S3 (tCO2e) | — | −73 | nueva | — |
+| Carbono incorporado (tCO2e) | 8,6 | 8,4 | −2 % | Otra mezcla de techos (sin biosolar, por el tope de 133) |
+| Emisiones evitadas por energía (tCO2e) | 0,64 | 0,73 | +14 % | Red 0,2131 con trayectoria S2 |
+| Año de neteo (central, p10–p90) | 7 (7–12) | 7 (7–12) | igual | — |
+| Riego de verano (m³/año) | 350 | 410 | +17 % | Riego por ks (Z07) y techo extensivo medido (UCEN) |
+| Escorrentía evitada en invierno (m³/año) | 1,5 | 0,39 | −74 % | Menos techo verde en la nueva corrida (cifra chica) |
+| ΔUTCI en vereda a las 15:00 (°C) | −0,78 | −0,64 | −18 % | Sombra de árbol −6 → −5 °C |
+| Vereda en sombra | 16 % | 16 % | igual | Geometría |
+| MP2,5 removido (kg/año) | 4,0 | 2,9 | −28 % | ×3 → ×2,2 |
+| BAF | 0,00064 | 0,00057 | −11 % | Pesos por superficie |
+| Personas con ruta accesible | 150 | 140 | −7 % | Otra semilla de la corrida tras el cambio de topes |
+| Demanda con ruta (personas-destino) | 730 | 700 | −4 % | Ídem |
+
+Esta finalista tiene semáforo **ámbar**: trepadoras, brise con jardinera y techo verde requieren trámite (asamblea de copropietarios y,
+en el brise, declaración jurada con calculista). Ninguna intervención es inviable. Los árboles y las obras de vereda son revisión del
+municipio y del SERVIU. Cumple las tres normas que aplican: la térmica (toca fachadas, pero las intervenciones del catálogo solo
+agregan capas), la de humedales (no hay ninguno a menos de 5 km) y la lumínica (la propuesta no agrega luminarias).
+
+En el caso A de las pruebas, con mucha FV, el carbono neto a 30 años pasa de **−1.700 a −820 tCO2e**. La red real se descarboniza más
+rápido que la recta 2024 → 2050 (S2: 0,12 en 2030 y 0,05 en 2035), así que cada kWh solar evita menos. La FV incorporada más baja y el
+rendimiento más alto compensan solo en parte.
+
+**Pendiente:**
+- Los 20 genes de obra gruesa de "mismo presupuesto" esperan un inventario de partidas (ver DECISIONES.md).
+- El sustituto rápido (`COEF_PROTOTIPO`) sigue con el riego y las cargas del prototipo; el evaluador completo ya usa los nuevos.
+- Meta de BAF según la ocupación del predio (0,6 / 0,45 / 0,3) y ks por especie desde `especies.json`.

@@ -8,7 +8,7 @@ import type {
   PiezaColocada, ResultadoPrograma, RestriccionesNeteo,
 } from './tipos';
 import { STRIDE } from './tipos';
-import { cota, violaciones, type Refs } from './restricciones';
+import { cota, violaciones, cargaTechoMax, quitarEnHumedales, type Refs } from './restricciones';
 import { aplicarAccesibilidad, ubicarArbol } from './accesibilidad';
 import { accesoDe, accesoPara, paquetesObligatorios, completarOSoltar, ajustarAPresupuesto, evaluarBits, greedyPaquetes, type Acceso } from './acceso';
 
@@ -382,14 +382,22 @@ function escalar(g: Genoma, k: number): Genoma {
   h.calle.arboles = Math.min(1, h.calle.arboles * k); h.calle.permeable = Math.min(1, h.calle.permeable * k); return h;
 }
 
+/** Tope de carga del techo por edificio (ZEB-C): por tipo de cubierta y etapa; 133 kg/m² por defecto en un edificio existente. Cacheado por R. */
+const cacheTopes = new WeakMap<RestriccionesNeteo, { esc?: EscenaNeteo; n: number; v: number[] }>();
+function topesCarga(R: RestriccionesNeteo, escena: EscenaNeteo | undefined, eds: { id: string }[]): number[] {
+  const c = cacheTopes.get(R); if (c && c.esc === escena && c.n === eds.length) return c.v;
+  const cub = new Map((escena?.edificios ?? []).map(e => [e.id, e.cubierta]));
+  const v = eds.map(e => cargaTechoMax(R, escena, cub.get(e.id))); cacheTopes.set(R, { esc: escena, n: eds.length, v }); return v;
+}
 /** Impone todas las duras. ok=false si no se puede (igualdad inalcanzable, programa que no cabe, cota ≥ no cumplida). */
 export function reparar(g: Genoma, p: Prep, R: RestriccionesNeteo, C: Coef, refs: Refs, escena?: EscenaNeteo): Reparado {
   let h = clon(g); const M = new Set(R.mutable); const excl = new Set(R.edificios_excluidos ?? []);
   if (M.has('programa') && escena) { const pr = aplicarPrograma(h, p, R, escena); if (!pr.ok) { const m = evaluar(h, p, C); return { g: h, m, mp: plano(m), ok: false, motivo: pr.motivo }; } }
   const pe = prepDe(h, p);
+  const topes = topesCarga(R, escena, pe.edificios);
   pe.edificios.forEach((e, i) => {
     const t = C.techos[TECHOS[h.techo[i].t]];
-    if (!M.has('techos') || excl.has(e.id) || (R.carga_techo_max_kg_m2 != null && t.carga_kg_m2 > R.carga_techo_max_kg_m2)
+    if (!M.has('techos') || excl.has(e.id) || t.carga_kg_m2 > topes[i]
       || (t.pv && !e.aptoPV) || (t.habitat && !e.aptoVerde && !t.pv) || (t.pv && t.habitat && !e.aptoVerde)) h.techo[i] = { t: 0, f: 0 };
     if (!M.has('fachadas') || excl.has(e.id)) h.fachada[i] = { t: 0, f: 0 };
   });
@@ -728,6 +736,7 @@ export function materializar(escena: EscenaNeteo, p0: Prep, g: Genoma, m: Metric
     { fase: 'crecer', t0: 9, dur: 7, objetivos: ['vegetacion'], efecto: 'cada planta escala de 0 a su altura en t_aparicion + 1,5 s (ease-out)' },
   ] };
   out.metricas = m;
+  quitarEnHumedales(out);   // restricción dura de humedales urbanos (Ley 21.202, M6): nada nuevo dentro del polígono
   return out;
 }
 

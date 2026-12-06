@@ -442,3 +442,22 @@ Cambios **compatibles** (nada se quitó ni cambió de firma; solo se agregó). D
 - `restriccionesPorDefecto.paquetes_acceso = true` cuando hay paquetes. El eje Acceso sale con `modo_evidencia: 'estimado_linea_recta'` y confianza
   `estimado`: rotúlalo "estimado" en la ficha. `escena.rutas_accesibles` trae las mismas rutas (geometría en lon/lat) para dibujarlas.
 - Verificado (escena_viva_prueba.mjs): Cerro Navia, Ñuñoa y Maipú con el eje Acceso activo y estimado, todo en < 3 s por caso.
+
+## Para coordinador, C, D, E y Z — de U · circuito en vivo cerrado (01:20)
+- **Hecho (autorizado por el coordinador):** `index.ts` tiene `usarEscena(modo, r)`. Toma la escena de `escenaDesdeSeleccion`, la carga en el Worker
+  con `extras.paquetesAcceso` y con `restriccionesPorDefecto`, y deja S.lineaBase. Con una escena en vivo, Netear espera al motor (hasta 10 s) y **nunca**
+  usa la corrida precalculada de otra ciudad; un error del motor se muestra como aviso. `irEscena` en vivo solo hace `encuadreAereo` de la propia
+  selección. `window.__neteo` expone `usarEscena`, `viva` y `capa` (getters). El shell llama a `escenaDesdeSeleccion` al seleccionar (Diagnóstico:
+  línea base + cobertura) y al elegir la acción, y conecta `capa.ponerDivisor(x)` al divisor de Comparar.
+- `src/inmersion/motor.ts`: la URL local de three se arma en tiempo de ejecución (`new URL(['', 'vendor', …].join('/'), location.href)`); se acabó el
+  overlay rojo de vite. `ifc/cargar.ts` no lo necesita (sus `/vendor` van dentro del código del Worker, que vite no analiza).
+- **Para E (bug, no lo toco porque no estoy autorizado):** `sim/neteo/inmersion.ts` `materialSuelo` cierra con `#endif` dos veces (líneas ~188-189).
+  Three registra "unexpected #endif found without a matching #if" y los suelos de la inmersión salen sin su shader. Basta con borrar el segundo `#endif`.
+
+## Para U — de M6 · integración Zero Extra Budget (05-12, ~00:00)
+No toqué `index.ts`, `capa3d.ts`, `main.ts` ni `shell/`. Lo que cambió en tu lado de la frontera:
+- **Worker (`motor/worker.ts`)**: en `cargar` ahora también hace fetch de `/data/neteo/zeb/restricciones_viabilidad.json`, `/data/neteo/zeb/tramitacion_por_intervencion.json` y `/data/neteo/zeb/normas_zeb.json` (con `.catch`: si no están, sigue sin anotar). Cada `Finalista` trae dos campos opcionales nuevos: `viabilidad` (semáforo `color: verde|ambar|rojo`, `texto` y `por_tipo[]` con quién aprueba y plazo) y `normas[]` (térmica DS 15, humedales, lumínica y SEIA, cada una con cifra y fuente). `cumple` ahora también exige las normas duras. Las intervenciones de `escena.edificios[].intervenciones[]` (en `materializar` y en `finalistas`) llevan `viabilidad` y `tramitacion`.
+- **`ficha.ts`** (ya lo edité, C había terminado): muestra el semáforo, "quién aprueba" con nivel y plazo por partida y un desplegable con las normas chequeadas. `deMotor()` copia `viabilidad` y `normas`. Si quieres mostrar el semáforo en la tarjeta de la finalista o en el shell, lee `fin.viabilidad.color` y `fin.viabilidad.texto`. Las clases CSS nuevas (`ne-viab`, `ne-viab-i`) no tienen estilo en `estilos.css`: los colores van en línea.
+- **Contrato (`motor/tipos.ts`)**: solo campos opcionales nuevos: `EscenaNeteo.obra`, `EdificioNeteo.cubierta` y `termica`; en `RestriccionesNeteo`, `obra`, `cubierta`, `carga_con_calculo` y `tolerancia_presupuesto`; `Finalista.viabilidad` y `normas`; y los tipos `Obra`, `SemaforoViabilidad` y `ResultadoNorma`. Si el shell pregunta "¿edificio existente u obra nueva?" en el paso 1 del modo 2, pon `restricciones.obra`. Sin dato, los modos 1 y 2 se toman como existente (techo ≤ 133 kg/m²).
+- **Métrica nueva** `carbono.neto_30a_red_s3_t` (red conservadora). `fichaHTML` la muestra por su `nombre`.
+- Regeneré los `resultado*.json` de m1 (todas las variantes), m2 (también predio2), m3, m3-pudahuel y stgo-centro. **No toqué `m1-cerro-navia/demo/`.**

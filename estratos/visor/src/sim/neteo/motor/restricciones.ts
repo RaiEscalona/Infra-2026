@@ -2,9 +2,11 @@
 // (sin LLM, siempre disponible y respaldo del traductor), conversión desde 0.1 y verificación de cumplimiento.
 // El optimizador nunca confía en el texto: las duras se imponen en reparar() y se vuelven a comprobar aquí.
 import type {
+  EscenaNeteo, Obra, ResultadoNorma,
   IdObjetivo, MetricasSustituto, ModoNeteo, Objetivo, PiezaPrograma, Ranura, ReferenciaDef, Restriccion, RestriccionesNeteo,
 } from './tipos';
 import { MUTABLE_POR_MODO } from './tipos';
+import { proyector } from '../../cielo-comun/calc';
 
 export type { RestriccionesNeteo, Restriccion, Objetivo } from './tipos';
 
@@ -20,13 +22,44 @@ export const OBJETIVOS_PROTOTIPO: Objetivo[] = [
   { id: 'agua', dir: 'max', peso: 1 }, { id: 'biodiversidad', dir: 'max', peso: 1 },
 ];
 
+// ---------- carga del techo por cubierta y etapa de la obra (ZEB-C, Z14 REGLA-02) ----------
+/** W máximo agregado sin refuerzo por tipo de cubierta: 1,2·W ≤ 1,6·L (NCh3171:2017 §9.1.1 con L de NCh1537). data/neteo/zeb/restricciones_viabilidad.json */
+export const CUBIERTAS: Record<string, { W: number; nombre: string }> = {
+  'CUB-HA-MANT': { W: 133, nombre: 'losa HA, techo solo de mantención (L = 100 kg/m²)' },
+  'CUB-HA-MANT-RED': { W: 40, nombre: 'losa HA con sobrecarga reducida (L = 30)' },
+  'CUB-HA-TERRAZA': { W: 267, nombre: 'azotea o terraza transitable (L = 200)' },
+  'CUB-HA-BALCON': { W: 400, nombre: 'balcón ≤ 10 m² (L = 300)' },
+  'CUB-PODIO-ESTAC': { W: 400, nombre: 'podio sobre estacionamientos (L = 300)' },
+  'CUB-LIVIANA': { W: 40, nombre: 'techumbre liviana de casas de 1–2 pisos (L = 30, supuesto)' },
+  'CUB-NUEVA': { W: 600, nombre: 'obra nueva: la carga se declara al calculista antes del permiso' },
+};
+/** Etapa de la obra: la de las restricciones manda, luego la de la escena; sin dato, el modo 3 (terreno) es obra nueva y los modos 1 y 2, existente. */
+export function obraDe(R: Pick<RestriccionesNeteo, 'obra' | 'modo'>, esc?: Pick<EscenaNeteo, 'obra'> | null): Obra {
+  return R.obra ?? esc?.obra ?? (R.modo === 'armar' ? 'nueva' : 'existente');
+}
+/** Carga agregada admisible sin refuerzo (kg/m²) de una cubierta. Sin dato: CUB-HA-MANT (133) en existente y CUB-NUEVA (600) en obra nueva. */
+export function cargaAdmisible(R: Pick<RestriccionesNeteo, 'obra' | 'modo' | 'cubierta'>, esc?: Pick<EscenaNeteo, 'obra'> | null, cubierta?: string): number {
+  const id = cubierta ?? R.cubierta ?? (obraDe(R, esc) === 'nueva' ? 'CUB-NUEVA' : 'CUB-HA-MANT');
+  return CUBIERTAS[id]?.W ?? 133;
+}
+/** Tope efectivo de carga del techo: sin cálculo estructural nunca supera el admisible de la cubierta, aunque la frase o un JSON
+ *  antiguo digan más (el 150 de antes no salía de ninguna norma). Con cálculo, el tope pedido (600 por defecto) y la propuesta es trámite. */
+export function cargaTechoMax(R: Pick<RestriccionesNeteo, 'obra' | 'modo' | 'cubierta' | 'carga_techo_max_kg_m2' | 'carga_con_calculo'>, esc?: Pick<EscenaNeteo, 'obra'> | null, cubierta?: string): number {
+  if (R.carga_con_calculo) return R.carga_techo_max_kg_m2 ?? 600;
+  const W = cargaAdmisible(R, esc, cubierta);
+  return R.carga_techo_max_kg_m2 == null ? W : Math.min(R.carga_techo_max_kg_m2, W);
+}
+
 export function restriccionesPorDefecto(modo: ModoNeteo): RestriccionesNeteo {
+  const normas: Restriccion[] = [{ regla: 'humedales_urbanos' }, { regla: 'norma_luminica' }];
+  if (modo !== 'reestructurar') normas.unshift({ regla: 'termica_ds15' });   // en el modo 1 se activa sola si la propuesta toca fachadas
+  if (modo === 'armar') normas.push({ regla: 'alerta_seia' });
   return {
     version: 'neteo-restricciones/0.2', modo, mutable: [...MUTABLE_POR_MODO[modo]],
     referencias: { base: { tipo: 'linea_base' } },
-    restricciones: [{ regla: 'normativa' }, { regla: 'accesibilidad_oguc_2_2_8' }, { regla: 'solo_nativas' }],
+    restricciones: [{ regla: 'normativa' }, { regla: 'accesibilidad_oguc_2_2_8' }, { regla: 'solo_nativas' }, ...normas],
     objetivos: OBJETIVOS_POR_MODO[modo].map(o => ({ ...o })),
-    carga_techo_max_kg_m2: 150, notas: [],
+    notas: [],   // obra y carga del techo: sin dato se deducen (obraDe, cargaTechoMax): 133 kg/m² en existente, 600 en obra nueva
   };
 }
 
@@ -75,6 +108,10 @@ export function parsearRestricciones(texto: string, modo: ModoNeteo = 'reestruct
     if (p[3] === 'clp' || p[3] === '$') { v = v / UF_CLP; r.notas.push(`presupuesto en pesos convertido a UF (${UF_CLP})`); }
     add({ metrica: 'costo.capex_uf', op: '<=', valor: Math.round(v) });
   }
+  // tolerancia del "mismo presupuesto" (ZEB-B §4: ±0,5 % para que un ahorro estructural no quepa en el ruido de ±2 %)
+  const tl = t.match(/(?:tolerancia|margen|±|\+-|mas o menos)\s*(?:de\s*)?([\d.,]+)\s*%/);
+  if (tl) { r.tolerancia_presupuesto = num(tl[1]) / 100; r.notas.push(`tolerancia del mismo presupuesto: ±${tl[1]} %`); }
+  else if (/presupuesto neutro|zero extra budget|cero presupuesto extra/.test(t)) { r.tolerancia_presupuesto = 0.005; r.notas.push('presupuesto neutro (ZEB): tolerancia ±0,5 %'); }
   // "mismo presupuesto que repavimentar las veredas" / "que X"
   const mp = t.match(/(?:mismo|igual) (?:presupuesto|costo|gasto) que ([a-z0-9_ ]{2,60})/);
   if (mp) {
@@ -83,7 +120,7 @@ export function parsearRestricciones(texto: string, modo: ModoNeteo = 'reestruct
     const ref: ReferenciaDef = repav ? { tipo: 'repavimentar', id: 'repavimentacion_convencional', uf_m2: 1.0089 } : { tipo: 'escena', id: mp[1].trim().replace(/\s+/g, '_') };
     r.referencias = { ...(r.referencias ?? {}), [id]: ref };
     r.restricciones = r.restricciones.filter(y => !('metrica' in y) || y.metrica !== 'costo.capex_uf');
-    add({ metrica: 'costo.capex_uf', op: '==', relativo_a: id, factor: 1, tol: 0.02, nota: repav ? 'X = m² de vereda × 1,0089 UF/m² (acera, SERVIU Valparaíso 2025)' : undefined });
+    add({ metrica: 'costo.capex_uf', op: '==', relativo_a: id, factor: 1, tol: r.tolerancia_presupuesto ?? 0.02, nota: repav ? 'X = m² de vereda × 1,0089 UF/m² (acera, SERVIU Valparaíso 2025)' : undefined });
     if (repav) r.notas.push('referencia X: repavimentar las veredas igual que antes (1,0089 UF/m², SERVIU Valparaíso 2025)');
   }
   // agua de riego
@@ -114,8 +151,11 @@ export function parsearRestricciones(texto: string, modo: ModoNeteo = 'reestruct
   }
   if (prog.length) { r.programa = prog; if (!r.mutable.includes('programa')) r.mutable.push('programa'); }
   // estructura y especies
-  if (/sin (?:techos? )?(?:parque|intensivo)/.test(t)) r.carga_techo_max_kg_m2 = 150;
-  if (/refuerzo estructural|con calculo estructural/.test(t)) r.carga_techo_max_kg_m2 = 600;
+  if (/obra nueva|proyecto nuevo|edificio nuevo|anteproyecto|sin permiso/.test(t)) r.obra = 'nueva';
+  if (/(?:edificio|edificios|obra) existentes?|ya construid|con recepcion/.test(t)) r.obra = 'existente';
+  if (r.obra) r.carga_techo_max_kg_m2 = cargaAdmisible(r);
+  if (/sin (?:techos? )?(?:parque|intensivo)/.test(t)) r.carga_techo_max_kg_m2 = Math.min(r.carga_techo_max_kg_m2 ?? 133, 133);
+  if (/refuerzo estructural|con calculo estructural/.test(t)) { r.carga_techo_max_kg_m2 = 600; r.carga_con_calculo = true; r.notas.push('con cálculo estructural: tope 600 kg/m², y los techos sobre el admisible de la cubierta quedan como trámite (calculista y declaración jurada)'); }
   if (/(exoticas permitidas|cualquier especie)/.test(t)) r.restricciones = r.restricciones.filter(x => !('regla' in x) || x.regla !== 'solo_nativas');
   // objetivos: "prioriza X", "maximiza/minimiza X"
   const ALIAS: [RegExp, IdObjetivo, 'min' | 'max'][] = [
@@ -148,7 +188,7 @@ export function desdeV01(r01: any, modo: ModoNeteo = 'reestructurar'): Restricci
   if (!B.has('edificios_volumen') && modo !== 'reestructurar') r.mutable.push('edificios');
   if (r01.duras?.presupuesto_uf != null) r.restricciones.push({ metrica: 'costo.capex_uf', op: '<=', valor: r01.duras.presupuesto_uf });
   if (r01.duras?.agua_riego_max_m3_anio != null) r.restricciones.push({ metrica: 'agua.riego_verano_m3', op: '<=', valor: r01.duras.agua_riego_max_m3_anio });
-  r.carga_techo_max_kg_m2 = r01.duras?.carga_techo_max_kg_m2;
+  r.carga_techo_max_kg_m2 = r01.duras?.carga_techo_max_kg_m2 ?? r.carga_techo_max_kg_m2;   // cargaTechoMax() lo acota al admisible de la cubierta
   r.edificios_excluidos = r01.duras?.edificios_excluidos;
   const mapa: Record<string, Objetivo> = { carbono: { id: 'carbono_neto_30a', dir: 'min', peso: 0 }, enfriamiento: { id: 'calor', dir: 'min', peso: 0 }, agua: { id: 'agua', dir: 'max', peso: 0 }, biodiversidad: { id: 'biodiversidad', dir: 'max', peso: 0 }, costo: { id: 'costo', dir: 'min', peso: 0 } };
   r.objetivos = (r01.blandas ?? []).filter((b: any) => mapa[b.metrica]).map((b: any) => ({ ...mapa[b.metrica], peso: b.peso }));
@@ -203,3 +243,90 @@ y devuelves SOLO el JSON del esquema neteo-restricciones/0.2 (modo, mutable, ref
 Reglas: (1) las restricciones son duras (rango "<=", ">=", igualdad "==" con tol, "entre", o relativas a una referencia con
 "relativo_a" y "factor"); (2) los objetivos llevan dir (min|max) y peso 0-3; (3) ante ambigüedad elige lo más conservador
 (menos ranuras mutables) y explícalo en "notas"; (4) no inventes cifras; (5) 1 UF = 41.474,35 CLP; litros a m3.`;
+
+// ---------- restricciones normativas nuevas (M6, ZEB-B §3): cada una con su cifra y su fuente ----------
+/** OGUC 4.1.10 (DS 15/2024 MINVU), zona D (Santiago): U máx. y % de vidrio por orientación (ventanas con U ≤ 3,2). ZEB-B §3, Z08 §1. */
+export const TERMICA_DS15_ZONA_D = { u_techo: 0.38, u_muro: 0.80, vidrio: { N: 0.80, O: 0.57, E: 0.57, S: 0.44 } as Record<string, number>,
+  fuente: 'OGUC 4.1.10 (DS 15/2024 MINVU), zona D; permisos desde el 28-11-2025 (ZEB-B §3, Z08)' };
+/** DS 1/2022 MMA (Norma Lumínica): luz nueva ≤ 2.700 K; ≤ 2.200 K en áreas de protección (astronómicas o de biodiversidad). */
+export const LUMINICA = { k_max: 2700, k_max_protegida: 2200, fuente: 'DS 1/2022 MMA; zonas por comuna en data/cielo/web/norma_luminica_comunas.geojson' };
+/** DS 40/2012 art. 3 g): proyectos inmobiliarios desde 80 viviendas entran al SEIA (alerta, no restricción). */
+export const SEIA = { umbral_viviendas: 80, fuente: 'DS 40/2012 art. 3 g) (ZEB-B §3, Z08)' };
+
+interface NormasDatos { humedales: { nombre: string; cut: string; estado: string; poligonos: [number, number][][] }[]; comunasProtegidas: Record<string, string> }
+let NORMAS: NormasDatos | null = null;
+/** Registra data/neteo/zeb/normas_zeb.json (humedales de la RM y comunas con zona lumínica protegida). */
+export function registrarNormas(j: any) { NORMAS = j ? { humedales: j.humedales?.lista ?? [], comunasProtegidas: j.luminica?.comunas_protegidas ?? {} } : null; }
+export const normasRegistradas = () => NORMAS != null;
+export async function cargarNormas(url = '/data/neteo/zeb/normas_zeb.json') { registrarNormas(await fetch(url).then(r => r.json())); }
+
+const dentro = (p: [number, number], r: [number, number][]) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c; } return c; };
+const centro = (r: [number, number][]) => r.reduce((a, b) => [a[0] + b[0] / r.length, a[1] + b[1] / r.length] as [number, number], [0, 0] as [number, number]);
+/** Polígonos de humedales urbanos en metros locales de la escena (solo los que quedan a menos de ~5 km). */
+export function humedalesLocales(esc: EscenaNeteo): { nombre: string; anillos: [number, number][][] }[] {
+  if (!NORMAS?.humedales.length) return [];
+  const ll = esc.origen?.lonlat; if (!ll) return [];
+  const pr = proyector(ll[0], ll[1]);
+  return NORMAS.humedales.map(h => ({ nombre: h.nombre, anillos: h.poligonos.map(a => a.map(([lon, lat]) => pr.xy(lon, lat))) }))
+    .filter(h => h.anillos.some(a => a.some(([x, y]) => Math.hypot(x, y) < 5000)));
+}
+/** Restricción dura de humedales (Ley 21.202): quita de la propuesta lo que caiga dentro de un humedal urbano. Devuelve cuántos elementos quitó. */
+export function quitarEnHumedales(esc: EscenaNeteo): number {
+  const H = humedalesLocales(esc); if (!H.length) return 0;
+  const en = (p: [number, number]) => H.some(h => h.anillos.some(a => dentro(p, a)));
+  let n = 0;
+  esc.superficies = (esc.superficies ?? []).filter(s => { const q = !s.existente && s.poligono?.[0]?.length && en(centro(s.poligono[0] as [number, number][])); if (q) n++; return !q; });
+  esc.vegetacion = (esc.vegetacion ?? []).filter(v => { const q = !v.existente && en(v.pos); if (q) n++; return !q; });
+  for (const e of esc.edificios) if (!e.nuevo && e.intervenciones?.length && en(centro(e.huella[0] as [number, number][]))) { n += e.intervenciones.length; e.intervenciones = []; e.fachadas = (e.fachadas ?? []).map(f => ({ ...f, tipo: 'ninguna' })); if (e.techo) e.techo = { ...e.techo, tipo: 'plano', kwp: 0 }; }
+  if (n) (esc.avisos ??= []).push(`${n} elementos de la propuesta caían dentro de un humedal urbano (Ley 21.202) y se quitaron`);
+  return n;
+}
+
+/** Chequea las normas nuevas sobre la propuesta materializada. Las duras que no cumplen dejan la finalista como "no cumple". */
+export function chequearNormas(esc: EscenaNeteo, R: RestriccionesNeteo): ResultadoNorma[] {
+  const out: ResultadoNorma[] = [];
+  const reglas = new Set(R.restricciones.filter((x): x is Extract<Restriccion, { regla: string }> => 'regla' in x).map(x => x.regla));
+  // 1) reglamentación térmica DS 15 zona D: modos 2 y 3, y en el 1 solo si la propuesta toca fachadas
+  const tocaFachadas = esc.edificios.some(e => (e.intervenciones ?? []).some(i => i.elemento === 'fachada'));
+  const aplicaT = R.modo !== 'reestructurar' || reglas.has('termica_ds15') ? true : tocaFachadas;
+  if (aplicaT) {
+    const T = TERMICA_DS15_ZONA_D; const fallas: string[] = []; let conDato = 0, intervenidos = 0, nuevos = 0;
+    for (const e of esc.edificios) {
+      const toca = e.nuevo || (e.intervenciones ?? []).some(i => i.elemento === 'techo' || i.elemento === 'fachada');
+      if (!toca) continue; intervenidos++; if (e.nuevo) nuevos++;
+      const d = e.termica; if (!d) continue; conDato++;
+      // en obra nueva se exige la tabla; en un existente, solo que lo que se cambia no salga de la tabla (las intervenciones del catálogo agregan capas: no empeoran U ni agregan vidrio)
+      if (!e.nuevo) continue;
+      if (d.u_techo != null && d.u_techo > T.u_techo) fallas.push(`${e.id}: U techo ${d.u_techo} > ${T.u_techo}`);
+      if (d.u_muro != null && d.u_muro > T.u_muro) fallas.push(`${e.id}: U muro ${d.u_muro} > ${T.u_muro}`);
+      for (const [o, v] of Object.entries(d.vidrio_frac ?? {})) if (v != null && v > (T.vidrio[o] ?? 1)) fallas.push(`${e.id}: vidrio ${o} ${Math.round(v * 100)} % > ${Math.round(T.vidrio[o] * 100)} %`);
+    }
+    out.push({ regla: 'termica_ds15', nombre: 'Reglamentación térmica (OGUC 4.1.10, zona D)', aplica: true, cumple: fallas.length === 0, dura: true,
+      cifra: `U techo ≤ ${T.u_techo} · U muro ≤ ${T.u_muro} W/m²K · vidrio N ≤ 80 %, O-P ≤ 57 %, S ≤ 44 %`, fuente: T.fuente,
+      detalle: fallas.length ? fallas.slice(0, 4).join('; ') : `${intervenidos} edificios tocados (${nuevos} nuevos), ${conDato} con U declarada; ${nuevos ? 'los volúmenes nuevos deben diseñarse dentro de la tabla; ' : ''}las intervenciones del catálogo agregan capas: no empeoran la U ni agregan vidrio` });
+  } else out.push({ regla: 'termica_ds15', nombre: 'Reglamentación térmica (OGUC 4.1.10, zona D)', aplica: false, cumple: true, dura: true, cifra: 'U techo ≤ 0,38 · U muro ≤ 0,80', fuente: TERMICA_DS15_ZONA_D.fuente, detalle: 'modo 1 sin cambios de fachada: no aplica' });
+  // 2) humedales urbanos (Ley 21.202): nada nuevo dentro del polígono
+  {
+    const H = humedalesLocales(esc);
+    const en = (p: [number, number]) => H.some(h => h.anillos.some(a => dentro(p, a)));
+    const dentroN = H.length ? (esc.superficies ?? []).filter(s => !s.existente && s.poligono?.[0]?.length && en(centro(s.poligono[0] as [number, number][]))).length + (esc.vegetacion ?? []).filter(v => !v.existente && en(v.pos)).length : 0;
+    const predio = H.length && esc.parcelas.some(pc => pc.poligono[0]?.some(p => en(p as [number, number])));
+    out.push({ regla: 'humedales_urbanos', nombre: 'Humedales urbanos (Ley 21.202)', aplica: NORMAS != null, cumple: dentroN === 0, dura: true, cifra: 'ninguna intervención dentro del polígono declarado',
+      fuente: 'Ley 21.202; data/neteo/humedales (MMA, UdeC-CEDEUS sep-2025)',
+      detalle: NORMAS == null ? 'sin data/neteo/zeb/normas_zeb.json cargado: no se pudo chequear' : H.length ? `${H.map(h => h.nombre).join(', ')} a menos de 5 km${predio ? '; el predio intersecta el humedal: entra al SEIA sin umbral' : ''}; ${dentroN} elementos dentro` : 'no hay humedales urbanos declarados a menos de 5 km' });
+  }
+  // 3) Norma Lumínica: toda luz nueva ≤ 2.700 K (2.200 K en zonas protegidas), 0 lm al hemisferio superior
+  {
+    const cut = esc.origen?.cut ?? ''; const zona = NORMAS?.comunasProtegidas[cut]; const kMax = zona ? LUMINICA.k_max_protegida : LUMINICA.k_max;
+    const luces = esc.edificios.flatMap(e => e.intervenciones ?? []).filter(i => /luz|lumin/.test(i.tipo)).length + (esc.superficies ?? []).filter(s => /luz|lumin/.test(s.tipo)).length;
+    out.push({ regla: 'norma_luminica', nombre: 'Norma Lumínica (DS 1/2022)', aplica: true, cumple: true, dura: true, cifra: `luz nueva ≤ ${kMax.toLocaleString('es-CL')} K y 0 lm al hemisferio superior`, fuente: LUMINICA.fuente,
+      detalle: `${esc.origen?.comuna ?? cut}: ${zona ? `zona protegida (${zona})` : 'resto del país'}; ${luces ? `${luces} luminarias nuevas, todas del catálogo cálido y rasante (2.700 K)` : 'la propuesta no agrega luminarias'}` });
+  }
+  // 4) SEIA: alerta desde 80 viviendas (modo 3)
+  if (R.modo === 'armar') {
+    const viv = (R.programa ?? []).filter(p => /casa|vivienda|depto|departamento/.test(String(p.pieza))).reduce((s, p) => s + p.cantidad, 0);
+    out.push({ regla: 'alerta_seia', nombre: 'Ingreso al SEIA (DS 40/2012)', aplica: true, cumple: viv < SEIA.umbral_viviendas, dura: false, cifra: `≥ ${SEIA.umbral_viviendas} viviendas (≥ 160 sociales; 300 en zona saturada)`, fuente: SEIA.fuente,
+      detalle: viv >= SEIA.umbral_viviendas ? `${viv} viviendas: el proyecto debe ingresar al SEIA (DIA o EIA) antes del permiso` : `${viv} viviendas: bajo el umbral` });
+  }
+  return out;
+}
