@@ -32,6 +32,14 @@ function mayor(g: Polygon | MultiPolygon): Polygon {
   for (const c of g.coordinates) { const x = turf.area({ type: 'Feature', geometry: { type: 'Polygon', coordinates: c }, properties: {} } as any); if (x > a) { a = x; best = c; } }
   return { type: 'Polygon', coordinates: best };
 }
+function distBordeKm(p: [number, number], g: Polygon | MultiPolygon): number {
+  const kx = 111.32 * Math.cos((p[1] * Math.PI) / 180), ky = 110.54; let m = Infinity;
+  for (const pol of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) for (const r of pol) for (let i = 0; i < r.length - 1; i++) {
+    const ax = (r[i][0] - p[0]) * kx, ay = (r[i][1] - p[1]) * ky, dx = (r[i + 1][0] - r[i][0]) * kx, dy = (r[i + 1][1] - r[i][1]) * ky;
+    const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return m;
+}
 const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; };
 
 interface Cand { geom: any; props: any; fuente: string; id?: string | null; altura?: { v: number | null; fuente: string; conf: Conf } }
@@ -40,8 +48,9 @@ export async function resolverEdificio(map: MLMap, p: [number, number], px?: { x
   const elegir = (cands: Cand[]) => {
     const dentro = cands.find((c) => turf.booleanPointInPolygon(p, { type: 'Feature', geometry: c.geom, properties: {} } as any));
     if (dentro) return { c: dentro, contiene: true, d: 0 };
-    let b: Cand | undefined, dm = 0.03;
-    for (const c of cands) { const d = turf.distance(p, turf.centroid({ type: 'Feature', geometry: c.geom, properties: {} } as any)); if (d < dm) { dm = d; b = c; } }
+    // Solo un edificio cuyo BORDE esté a ≤ 5 m del clic (clic en la vereda junto a la fachada); un clic en la calle no elige nada (QA3).
+    let b: Cand | undefined, dm = 0.005;
+    for (const c of cands) { const d = distBordeKm(p, c.geom); if (d < dm) { dm = d; b = c; } }
     return b ? { c: b, contiene: false, d: dm * 1000 } : null;
   };
   let r: { c: Cand; contiene: boolean; d: number } | null = null;

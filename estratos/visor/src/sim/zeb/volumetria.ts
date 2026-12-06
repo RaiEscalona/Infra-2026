@@ -49,8 +49,9 @@ export async function volumetria(ed: EdificioSel): Promise<{ malla: MallaIfc; re
     lados.push({ i: i + 1, guid, orient: o, azimut: Math.round(az), largo: L, alto: h, area: L * h });
     els.push({ guid, clase: 'IFCWALL', nombre: `Fachada ${ORIENT_TXT[o]} (lado ${i + 1}, ${L.toFixed(1)} m)`, piso: null, volumen_m3: L * h * 0.2, fuente_volumen: 'huella × altura del mapa (estimado)', partidas: [] });
   });
-  // (1) Ventanas SUPUESTAS por regla: un piso cada 2,8 m y ~25 % de vidrio por fachada (rango típico de vivienda 20-35 %), vanos de 1,4 × 1,3 m.
-  const PISO = 2.8, WWR = 0.25, VW = 1.4, VH = 1.3, pisos = Math.max(1, Math.round(h / PISO));
+  // (1) Ventanas SUPUESTAS por regla: piso a piso según uso (vivienda 2,6 m: altura libre mínima OGUC 4.1.1 + losa; Prat-Lira mide 2,50 m;
+  //     oficinas y comercio 3,5 m, supuesto), ~25 % de vidrio por fachada y ~25 % de vidrio por fachada (rango típico de vivienda 20-35 %), vanos de 1,4 × 1,3 m.
+  const uso = String(ed.props?.class ?? ed.props?.clase ?? ed.props?.subtype ?? ''), PISO = /office|commercial|retail|oficina|comerc/i.test(uso) ? 3.5 : 2.6, WWR = 0.25, VW = 1.4, VH = 1.3, pisos = Math.max(1, Math.round(h / PISO));
   let nv = 0;
   pts.forEach((a, i) => {
     const b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 2.5) return;
@@ -62,7 +63,7 @@ export async function volumetria(ed: EdificioSel): Promise<{ malla: MallaIfc; re
       const tri = [cx - dx, y0, cz - dz, cx + dx, y0, cz + dz, cx + dx, y0 + VH, cz + dz, cx - dx, y0, cz - dz, cx + dx, y0 + VH, cz + dz, cx - dx, y0 + VH, cz - dz];
       const guid = `${ed.id}#v${++nv}`, li = lote(guid, 'ventana', [0.55, 0.7, 0.82, 0.5], tri);
       elementos.push({ expressId: 2000 + nv, guid, ifcTipo: 'IFCWINDOW', tipo: 'ventana', partes: [{ lote: li, inicio: 0, cuenta: 6 }] });
-      els.push({ guid, clase: 'IFCWINDOW', nombre: `Ventana supuesta ${ORIENT_TXT[o]} piso ${k + 1}`, piso: `Piso ${k + 1}`, volumen_m3: 0, fuente_volumen: 'regla: 25 % de vidrio, un piso cada 2,8 m (supuesto)', partidas: [] });
+      els.push({ guid, clase: 'IFCWINDOW', nombre: `Ventana supuesta ${ORIENT_TXT[o]} piso ${k + 1}`, piso: `Piso ${k + 1}`, volumen_m3: 0, fuente_volumen: `regla: 25 % de vidrio, un piso cada ${PISO} m (supuesto)`, partidas: [] });
     }
   });
   // (2) Equipos de techo SUPUESTOS: en edificios de 9 m o más, 1 a 3 bloques (clima, estanques, salas de máquinas) que ocupan ~20 % de la cubierta.

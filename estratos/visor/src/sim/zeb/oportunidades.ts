@@ -7,8 +7,8 @@ import { fmtCLP, fmtKg } from './calculo';
 import type { EdificioSel } from '../../edificio_sel';
 import { ORIENT_TXT, azimut, orientDe } from './volumetria';
 
-export type Medida = 'trepadoras' | 'aislacion' | 'paneles' | 'verde';
-export const MEDIDA_TXT: Record<Medida, string> = { trepadoras: 'Fachada con trepadoras', aislacion: 'Aislación de cubierta', paneles: 'Paneles solares', verde: 'Plantas en la cubierta' };
+export type Medida = 'trepadoras' | 'paneles' | 'verde';
+export const MEDIDA_TXT: Record<Medida, string> = { trepadoras: 'Fachada con trepadoras', paneles: 'Paneles solares', verde: 'Plantas en la cubierta' };
 export interface Variante { medida: Medida; orient?: string }
 export interface Cara { guid: string; orient: string; azimut: number; ancho: number; alto: number }
 export interface DatosEdificio {
@@ -21,7 +21,6 @@ export interface Evaluacion { id: string; titulo: string; estado: 'Estimado' | '
 // Exposición solar en Santiago (hemisferio sur): el norte recibe sol todo el año, el poniente la tarde de verano. Orden cualitativo, no horas de sol.
 const EXPO: Record<string, [number, string]> = { N: [3, 'sol todo el año'], NO: [3, 'sol de mediodía y tarde'], O: [3, 'sol de tarde en verano'], NE: [2, 'sol de mañana y mediodía'],
   E: [2, 'sol de mañana'], SO: [1, 'sol bajo de tarde en verano'], SE: [1, 'sol bajo de mañana en verano'], S: [0, 'casi sin sol directo'] };
-const GD_SANTIAGO = 843;   // grados-día de calefacción base 15 °C, Quinta Normal (Z06, EPW de Santiago)
 
 /** Caras de fachada agrupadas por orientación (de la volumetría o de las caras exteriores de un IFC). */
 export function carasDe(fachadas: { guid: string; normal: number[]; ancho: number; alto: number }[]): Cara[] {
@@ -44,20 +43,8 @@ export function evaluar(d: DatosEdificio, cat: Catalogo, v: Variante): Evaluacio
   out.push({ id: 'trepadoras', titulo: 'Fachada vegetada con trepadoras', estado: 'Requiere datos', medidas: ['trepadoras'],
     porQue: `Bajan la temperatura superficial del paño y suman hábitat; se compara con una celosía sobre el mismo lado (${ORIENT_TXT[o] ?? o}).`,
     dato: `Superficie del paño desde la huella × altura; contexto de calor y verde del entorno (Landsat LST, Sentinel NDVI).`,
-    falta: ['Ventanas reales (sin IFC se suponen: 25 % de vidrio, un piso cada 2,8 m)', 'Espacio para plantar al pie (jardinera o suelo)', 'Riego disponible (en fachada no hay dato de consumo por especie)', 'Anclajes y soporte (cables o malla) en el muro', 'Especie: ver el catálogo de nativas de Z04'],
+    falta: ['Ventanas reales (sin IFC se suponen: 25 % de vidrio, un piso cada 2,6 m en vivienda o 3,5 m en oficinas)', 'Espacio para plantar al pie (jardinera o suelo)', 'Riego disponible (en fachada no hay dato de consumo por especie)', 'Anclajes y soporte (cables o malla) en el muro', 'Especie: ver el catálogo de nativas de Z04'],
     resultados: [['Superficie intervenida', m2(areaOrient(d.caras, o))], ['Celosía en el mismo paño', m2(areaOrient(d.caras, o))], ['Costo, riego y CO₂e', 'Requiere datos (sin precio chileno verificado de fachada vegetada)']] });
-  const ais = cat.partidas['aislacion'], ok = d.insumos.uActual != null && d.insumos.uPropuesta != null && d.insumos.sistema;
-  const kwh = ok ? ((d.insumos.uActual! - d.insumos.uPropuesta!) * d.areaTecho * GD_SANTIAGO * 24) / 1000 : 0;
-  const resA: [string, string][] = [['Área de cubierta', `${m2(d.areaTecho)} (${d.areaTechoFuente})`]];
-  if (ok) {
-    resA.push(['Ahorro de energía', `${Math.round(kwh).toLocaleString('es-CL')} kWh/año (ΔU × área × ${GD_SANTIAGO} grados-día × 24 h; sin rendimiento del equipo)`]);
-    resA.push(['Emisiones futuras', d.insumos.sistema === 'electrico' ? `${fmtKg(-kwh * 0.2468)} el primer año (red 2025, 0,2468 kgCO₂e/kWh)` : 'Requiere el factor de emisión del combustible y el rendimiento de la caldera']);
-    resA.push(['CO₂e de instalar', ais ? `+${fmtKg(d.areaTecho * 1.09)} si es lana de vidrio 50 mm (EPD Volcán, por cada 50 mm)` : 'Requiere datos']);
-    resA.push(['Costo', ais ? `material ${fmtCLP(d.areaTecho * 2298)} (lana de vidrio 50 mm, Volcán 2026); instalación: requiere cotización` : 'Requiere datos']);
-  } else resA.push(['Ahorro, CO₂e y costo', 'Requiere datos: ingresa la U actual y la propuesta y el sistema de calefacción']);
-  out.push({ id: 'aislacion', titulo: 'Aislación de cubierta', estado: ok ? 'Estimado' : 'Requiere datos', medidas: ['aislacion'],
-    porQue: 'La cubierta es la superficie más expuesta del último piso; en Santiago la norma vigente (DS 15) exige U ≤ 0,38 W/m²K en techos.', dato: `Área de techo: ${d.areaTechoFuente}.`,
-    falta: [...(ok ? [] : ['U actual de la cubierta (W/m²K)', 'U propuesta', 'Sistema de calefacción']), 'Consumo real del edificio para validar', 'Estado de la impermeabilización'], resultados: resA });
   if (fv) {
     const util = d.areaTecho * fv.fraccion_techo_util.valor, kwp = Math.floor((2 * util) / fv.m2_por_kwp.valor) / 2;
     const kwhPv = kwp * fv.rendimiento.valor * fv.factor_orientacion.valor;
@@ -103,7 +90,7 @@ export function propuesta(THREE: any, v: Variante, anclajes: { fachadas: any[]; 
   const g = new THREE.Group(), res: string[] = [];
   const caras = anclajes.fachadas.filter((f) => orientDe(azimut(f.normal[0], f.normal[2])) === v.orient);
   const mat = (c: number, o: any = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, ...o });
-  for (const f of v.medida === 'aislacion' || v.medida === 'paneles' || v.medida === 'verde' ? [] : caras) {
+  for (const f of v.medida === 'paneles' || v.medida === 'verde' ? [] : caras) {
     res.push(f.guid);
     const n = new THREE.Vector3(f.normal[0], 0, f.normal[2]).normalize(), t = new THREE.Vector3(-n.z, 0, n.x), c = new THREE.Vector3(...f.punto);
     const base = c.clone().addScaledVector(new THREE.Vector3(0, 1, 0), -f.alto / 2), rotY = Math.atan2(t.x, t.z);
@@ -122,10 +109,10 @@ export function propuesta(THREE: any, v: Variante, anclajes: { fachadas: any[]; 
       caja(f.ancho, 0.5, 0.6, mat(0x6b4f35), base.clone().addScaledVector(n, 0.4).setY(base.y + 0.25));
     }
   }
-  if (v.medida === 'aislacion' || v.medida === 'paneles' || v.medida === 'verde') for (const tc of anclajes.techos) {
+  if (v.medida === 'paneles' || v.medida === 'verde') for (const tc of anclajes.techos) {
     res.push(tc.guid);
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(tc.superficie, 3)); geo.computeVertexNormals();
-    if (v.medida === 'aislacion') { const me = new THREE.Mesh(geo, mat(0xe8d27a, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); me.position.y += 0.12; g.add(me); }
+    if ((v.medida as string) === 'aislacion') { const me = new THREE.Mesh(geo, mat(0xe8d27a, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); me.position.y += 0.12; g.add(me); }
     else {
       const b = new THREE.Box3().setFromBufferAttribute(geo.getAttribute('position')), ejeX = b.max.x - b.min.x >= b.max.z - b.min.z, M = new THREE.Matrix4(), Q = new THREE.Quaternion();
       const pos: [number, number][] = []; const dentro = (x: number, z: number) => { let ins = false; const P = tc.poligono as [number, number][];

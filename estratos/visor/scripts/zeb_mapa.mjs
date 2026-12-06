@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';
-const casos = [['vinculado', [-70.64866, -33.45284]], ['aproximado', [-70.6455, -33.4505]]];
+const casos = [['vinculado', [-70.64866, -33.45284]], ['aproximado', [-70.64527, -33.450335]]];
 const b = await chromium.launch({ executablePath: '/usr/bin/chromium-browser', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 1500, height: 900 } }); const err = [];
 p.on('pageerror', (e) => err.push(String(e))); p.on('console', (m) => { if (m.type() === 'error' && !/tile|pmtiles|404|Failed to load/i.test(m.text())) err.push(m.text().slice(0, 200)); });

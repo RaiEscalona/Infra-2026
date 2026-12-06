@@ -287,13 +287,11 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const lado = v.medida === 'trepadoras';
     ficha.innerHTML = `
       ${d.ed ? `<p><small>Edificio <b>${esc(d.ed.id)}</b> · ${esc(d.ed.fuente)} · altura ${d.ed.altura_m != null ? Math.round(d.ed.altura_m) + ' m' : 'sin dato'} (${esc(d.ed.alturaFuente)}, confianza ${d.ed.confianza})</small></p>` : ''}
-      <p><small>${res.nombre === 'Modelo aproximado del mapa' ? 'Ventanas y equipos de techo <b>supuestos por regla</b> (25 % de vidrio por fachada; equipos en ~20 % de la cubierta): paneles y plantas los evitan. ' : ''}Base de comparación: seguir usando y manteniendo el edificio desde hoy. A la izquierda el edificio actual; a la derecha la propuesta, con ${lado ? 'el lado' : 'la cubierta'} intervenido en naranjo.</small></p>
+      <p><small>${res.nombre === 'Modelo aproximado del mapa' ? 'Ventanas y equipos de techo <b>supuestos por regla</b> (25 % de vidrio por fachada, un piso cada 2,6 m en vivienda o 3,5 m en oficinas; equipos en ~20 % de la cubierta): paneles y plantas los evitan. ' : ''}Base de comparación: seguir usando y manteniendo el edificio desde hoy. A la izquierda el edificio actual; a la derecha la propuesta, con ${lado ? 'el lado' : 'la cubierta'} intervenido en naranjo.</small></p>
       <label>Medida <select id="op-med">${(Object.keys(MEDIDA_TXT) as Medida[]).map((m) => `<option value="${m}" ${m === v.medida ? 'selected' : ''}>${esc(MEDIDA_TXT[m])}</option>`).join('')}</select></label>
       ${lado ? `<label style="margin-left:8px">Lado <select id="op-lado">${os.map((o) => `<option value="${o}" ${o === v.orient ? 'selected' : ''}>${o}</option>`).join('')}</select></label>` : ''}
       ${tarjetaHTML(ev, esc, { abierta: true })}
-      ${v.medida === 'aislacion' ? `<div class="restr"><label>U actual (W/m²K)</label><input id="op-u1" type="number" step="0.05" value="${d.insumos.uActual ?? ''}">
-        <label>U propuesta</label><input id="op-u2" type="number" step="0.05" value="${d.insumos.uPropuesta ?? ''}">
-        <label>Calefacción</label><select id="op-sis"><option value=""></option><option value="electrico" ${d.insumos.sistema === 'electrico' ? 'selected' : ''}>eléctrica</option><option value="gas" ${d.insumos.sistema === 'gas' ? 'selected' : ''}>gas</option></select></div>` : ''}
+      
       ${op!.alCargarIfc ? `<p><label class="zb">Cargar un IFC para este edificio <input id="op-ifc" type="file" accept=".ifc" style="display:none"></label></p>` : ''}`;
     const re = () => { ponerOportunidad(); pintar(); };
     ficha.querySelector<HTMLSelectElement>('#op-med')!.onchange = (e) => { v.medida = (e.target as HTMLSelectElement).value as Medida; re(); };
