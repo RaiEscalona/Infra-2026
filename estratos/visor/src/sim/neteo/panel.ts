@@ -45,7 +45,7 @@ export const OBJETIVOS: { id: IdObjetivo; n: string; dir: 'min' | 'max'; color: 
   { id: 'costo', n: 'Costo', dir: 'min', color: COL.ciudad, u: 'UF', honesto: 'Cuántos costos tienen fuente chilena y cuántos son conversiones' },
   { id: 'superficie', n: 'Superficie útil', dir: 'max', color: COL.ciudad, u: 'm²', honesto: 'Modos 2 y 3' },
 ];
-const RANURAS: Ranura[] = ['calles', 'edificios', 'fachadas', 'techos', 'volumen', 'suelo', 'programa'];   // volumen: Edificio → Optimizar (U)
+const RANURAS: Ranura[] = ['calles', 'arboles_vereda', 'edificios', 'fachadas', 'techos', 'volumen', 'suelo', 'programa'];   // volumen: Edificio → Optimizar (U)
 const REGLAS: Record<string, string> = {
   normativa: 'Normativa PRC + OGUC', ruta_accesible: 'Primero la ruta accesible (CESFAM, paradero, plaza)', accesibilidad_oguc_2_2_8: 'Vereda libre ≥ 1,20 m (OGUC 2.2.8)', solo_nativas: 'Solo nativas',
   no_empeorar_acceso: 'Ningún tramo empeora', termica_ds15: 'Aislación térmica (DS 15)', norma_luminica: 'Norma lumínica (cielos oscuros)',
@@ -123,7 +123,7 @@ export function lineaBaseHTML(s: EstadoNeteo): string {
 /** Encabezado de un paso: qué hacer y una línea de ayuda. */
 export const cabPaso = (t: string, p: string) => `<header class="nx-paso"><h3>${t}</h3><p>${p}</p></header>`;
 const seccion = (k: string, cuerpo: string, extra = '') => `<section class="nx-sec"><div class="ne-k">${k}${extra}</div>${cuerpo}</section>`;
-const RANURA_N: Record<string, string> = { calles: 'Calles', edificios: 'Edificios', fachadas: 'Fachadas', techos: 'Techos', volumen: 'Volumen', suelo: 'Suelo', programa: 'Programa' };
+const RANURA_N: Record<string, string> = { calles: 'Calles', arboles_vereda: 'Árboles en veredas', edificios: 'Edificios', fachadas: 'Fachadas', techos: 'Techos', volumen: 'Volumen', suelo: 'Suelo', programa: 'Programa' };
 
 // ---------------------------------------------------------------- Encargo
 function chipR(r: Restriccion, i: number, s: EstadoNeteo): string {
@@ -177,7 +177,7 @@ function encargoHTML(s: EstadoNeteo): string {
   const sinInt = s.sinInterpretar.map((t) => `<span class="ne-chip gris" title="Esta parte del encargo no se tradujo a una regla: ajústala con los controles">No entendí: «${esc(t)}»</span>`).join('');
   // F3 (QA3 B2/G1): error del IFC a la vista con «Elegir otro archivo»; mientras se ubica, el único Netear es el de la tarjeta del mapa
   const ifcErr = s.ifcError ? `<div class="ne-ifc-err" role="alert" style="border:1px solid #e0705a;background:rgba(224,112,90,.12);border-radius:8px;padding:10px 12px;margin-top:8px"><b>No se pudo leer el IFC.</b><div style="margin:4px 0 8px">${esc(s.ifcError)}</div><label class="ne-ifc"><input type="file" accept=".ifc" data-ifc hidden><span class="nx-btn" role="button" tabindex="0">Elegir otro archivo</span></label><div class="ne-dim" style="margin-top:6px">No se optimiza nada hasta que subas un IFC válido.</div></div>` : '';
-  const ifcPend = s.ifcPendiente ? `<div class="ne-ifc-pend" role="status" style="border:1px solid var(--line,#3a3a48);border-radius:8px;padding:10px 12px;margin-top:8px"><b>${esc(s.ifcPendiente)} leído.</b> Ubícalo y revisa la validación en la tarjeta sobre el mapa; luego pulsa <b>«4 · Netear este proyecto»</b> ahí. Se optimiza el modelo IFC.</div>` : '';
+  const ifcPend = s.ifcPendiente ? `<div class="ne-ifc-pend" role="status" style="border:1px solid var(--line,#3a3a48);border-radius:8px;padding:10px 12px;margin-top:8px"><b>${esc(s.ifcPendiente)} leído.</b> Ubícalo en la tarjeta del mapa y pulsa <b>«Netear este proyecto»</b>.</div>` : '';
   const ifcH = s.modo === 'optimizar' ? (s.ifcError ? ifcErr : `<label class="ne-ifc"><input type="file" accept=".ifc,.json" data-ifc hidden><span class="nx-btn sec" role="button" tabindex="0">${s.ifcNombre ? '↻ ' + esc(s.ifcNombre) : '↑ Subir IFC'}</span><span class="ne-dim">${s.ifcNombre ? `Se optimiza el modelo IFC ${esc(s.ifcNombre)}` : 'Opcional: sin IFC se usa el edificio del mapa'}</span></label>${ifcPend}`) : '';
   const listo = (!!s.base || s.motor !== 'listo') && !s.ifcError && !s.ifcPendiente;
   return `${cabPaso('Escribe el encargo', 'Di qué quieres lograr y qué no se toca. Puedes afinarlo con los controles de abajo.')}
@@ -187,7 +187,7 @@ function encargoHTML(s: EstadoNeteo): string {
     ${s.modo === 'armar' ? programaHTML(s) : ''}
     ${objetivosHTML(s)}
     <div class="nx-pie col">${s.ifcError || s.ifcPendiente ? '' : `<button class="ne-netear" data-a="netear" ${listo ? '' : 'disabled'}>Netear →</button>`}
-    <div class="ne-meta">${(window as any).__neteoDemo?.() ? 'Ejemplo: reproduce la corrida grabada de 20.000 combinaciones · 3 mejores' : s.motor === 'listo' ? 'Prueba unas 20.000 combinaciones y deja las 3 mejores · Ctrl+Enter' : 'Usa la corrida ya calculada · 3 alternativas'}</div></div>`;
+    <div class="ne-meta">${(window as any).__neteoDemo?.() ? '20.000 combinaciones · 3 mejores' : s.motor === 'listo' ? 'Prueba unas 20.000 combinaciones y deja las 3 mejores · Ctrl+Enter' : 'Usa la corrida ya calculada · 3 alternativas'}</div></div>`;
 }
 
 // ---------------------------------------------------------------- Alternativas

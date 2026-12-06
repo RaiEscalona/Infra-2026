@@ -99,7 +99,7 @@ function mapaSel() {
   ponerCartel('boveda', {
     titulo: 'Bóveda · luz que delata',
     linea: S.region ? 'Vista regional: el halo de cada ciudad (círculo punteado) y el brillo que llega a cada observatorio.'
-      : 'Cada hexágono (~3 km) es la luz que esa parte de la ciudad emite de noche, medida por satélite. Más cerca que z13,5 toda la pantalla cabría en una sola celda: la vista se queda a esta distancia para comparar tu celda con sus vecinas.',
+      : 'Luz que emite de noche cada hexágono de ~3 km (satélite).',
     rampa: { titulo: `Luz emitida por celda, ${a} (miles de habitantes-equivalentes)`, colores: RAMPA_DN.map((x) => x[1]), marcas: ['0', milesHab(3000), milesHab(9000), milesHab(17000), `≥ ${milesHab(30000)}`] },
     leyenda: S.sel ? [{ color: '#c4b5fd', texto: 'celda de tu selección', forma: 'linea' }] : undefined,
   }, selHtml, S.region ? volverASel : undefined);

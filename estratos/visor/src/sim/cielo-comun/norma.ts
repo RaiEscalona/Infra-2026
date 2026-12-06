@@ -36,10 +36,12 @@ export function fichaNorma(z?: ZonaNorma): string {
   const cab = z
     ? `<div class="note"><b>${z.comuna}</b> (${z.region}) · ${ape(z) ? `<span style="color:#fbbf24">Área de Protección Especial</span>: ${z.area_astronomica ? `área astronómica ${z.subzona.includes('<100') ? 'a menos de 100 km de un sitio' : 'a 100 km o más'}` : 'protección de biodiversidad'}` : 'Resto del país'}. Fuente: ${z.fuente ?? 'DS 1/2022'}.</div>`
     : '<div class="note">Sondea un punto o dibuja un proyecto para saber qué zona de la norma le toca.</div>';
-  return `<div class="sec">Norma Lumínica DS 1/2022 · ficha del proyecto</div>${cab}
+  // F12 (V5 §7): la ficha legal va plegada; abierta solo si el usuario la pide
+  const nDato = REQS.filter((r) => r.input).length;
+  return `<details class="cc-norma"><summary class="sec" style="cursor:pointer">Norma lumínica DS 1/2022 · ${REQS.length} requisitos · ${nDato} con dato</summary>${cab}
     <div class="note">Escribe lo que declara el proyecto en los campos y la ficha marca ✓ o ✗; el resto se verifica con el certificado o en terreno.</div>
     <ul class="dsn">${REQS.map((r, i) => `<li data-i="${i}"><span class="ok na">·</span><span><b>${r.tipo}</b> — ${r.texto(z)}<small>${r.art} DS 1/2022 MMA</small>
-      ${r.input ? `<label><input data-id="${r.input.id}" type="number" placeholder="${r.input.ph}"> <small style="display:inline">${r.input.unidad}</small></label>` : ''}</span></li>`).join('')}</ul>`;
+      ${r.input ? `<label><input data-id="${r.input.id}" type="number" placeholder="${r.input.ph}"> <small style="display:inline">${r.input.unidad}</small></label>` : ''}</span></li>`).join('')}</ul></details>`;
 }
 
 export function fichaRefrescar(el: HTMLElement, z?: ZonaNorma) {

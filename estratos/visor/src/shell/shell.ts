@@ -68,7 +68,7 @@ export function initShell() {
       <button class="nt-ifc" id="nt-ifc-b" type="button" title="Sube un IFC para optimizarlo">↑ Subir IFC</button><input type="file" id="nt-ifc" accept=".ifc" hidden tabindex="-1">
       <div class="nt-foto"><button id="nt-foto" title="${FOTO_FUENTE ? 'Fotorrealista (3D Tiles)' : 'Fotorrealista: cómo activarlo'}">◈ Fotorrealista</button>
         <div class="nt-foto-m" id="nt-foto-m"><p>${esc(COMO_ACTIVAR)}</p><a href="?fotorreal=muestra" id="nt-foto-muestra">Ver muestra sin key →</a></div></div>
-      <div class="nt-ej"><button id="nt-ej-b" aria-expanded="false" aria-haspopup="menu" aria-controls="nt-ej-m">Ejemplos ▾</button><div class="nt-ej-m" id="nt-ej-m" role="menu" aria-label="Ejemplos">${(Object.keys(MODOS) as Modo[]).map((m) => `<button data-ej="${m}" role="menuitem" tabindex="-1"><b>${MODOS[m].ej}</b><small>${MODOS[m].ejSub}</small></button>`).join('')}</div></div>
+      <div class="nt-ej" hidden style="display:none"><button id="nt-ej-b" aria-expanded="false" aria-haspopup="menu" aria-controls="nt-ej-m">Ejemplos ▾</button><div class="nt-ej-m" id="nt-ej-m" role="menu" aria-label="Ejemplos">${(Object.keys(MODOS) as Modo[]).map((m) => `<button data-ej="${m}" role="menuitem" tabindex="-1"><b>${MODOS[m].ej}</b><small>${MODOS[m].ejSub}</small></button>`).join('')}</div></div>
       <span class="nt-ayuda" id="nt-ayuda">Marca un lugar en el mapa</span>
       <button class="nt-explorar" id="nt-explorar" title="Abre el explorador con todas las simulaciones y capas">Explorar datos →</button>
     </header>
@@ -131,11 +131,11 @@ function bienvenida() {
   document.body.insertAdjacentHTML('beforeend', `<section id="nt-bienv" role="dialog" aria-labelledby="nt-bienv-t" aria-describedby="nt-bienv-p">
     <button class="nb-x" id="nt-bienv-x" aria-label="Cerrar la bienvenida">✕</button>
     <h2 id="nt-bienv-t">NET<i>E</i>O</h2>
-    <p id="nt-bienv-p">Neteamos la huella de un lugar —calor, carbono, agua y acceso a pie— y lo hacemos más vivible, bajo tus restricciones: tu presupuesto, la norma y lo que no se toca.</p>
-    <div class="nb-acc"><button class="nb-pri" id="nt-bienv-ej">▶ Ver el ejemplo de Cerro Navia</button><button class="nb-sec" id="nt-bienv-marcar">Marcar un lugar en el mapa</button></div>
+    <p id="nt-bienv-p">Mejoramos un lugar —calor, carbono, agua y acceso a pie— sin salirnos de tu presupuesto ni de la norma.</p>
+    <div class="nb-acc"><button class="nb-pri" id="nt-bienv-marcar">Marcar un lugar en el mapa</button></div>
   </section>`);
   $('nt-bienv-x').onclick = () => cerrarBienvenida();
-  $('nt-bienv-ej').onclick = () => { cerrarBienvenida(); ejemplo('reestructurar'); };
+  // producción (decisión de Jean): sin entrada visible al ejemplo; el modo demo sigue disponible por código (shell.ejemplo)
   $('nt-bienv-marcar').onclick = () => { cerrarBienvenida(); herramienta('poligono'); };
   // se cierra sola con el primer clic en el mapa
   const enganchar = () => { const map = V()?.map; if (!map) return void setTimeout(enganchar, 300); map.once('click', () => cerrarBienvenida()); };
@@ -246,12 +246,15 @@ function menu() {
   $('nt-menu').innerHTML = `<div class="nm-h"><span>¿Qué hacer aquí?</span><button class="nm-x" title="Cerrar">✕</button></div>
     <div class="nm-t">${esc(sel.titulo ?? 'Selección')}${area ? ` · ${fmtArea(area)}` : ''}</div>
     ${acc('reestructurar')}${acc('optimizar', !puedeOpt, puedeOpt ? '' : 'elige un edificio o sube un IFC')}${acc('armar')}
-    <button data-plan="1"><b>Plan municipal (optimizado, 4 años)</b><small>qué cambiar primero en la zona, por orden de prioridad</small></button>`;
+    <button data-plan="1"><b>Plan municipal · 4 años</b><small>qué cambiar primero en la zona, por orden de prioridad</small></button>
+    ${sel.edificio ? '<div class="nm-bim" role="group" aria-label="Este edificio en BIM 3D"><button data-bim="ver"><b>Abrir en BIM 3D</b><small>antes y después, materiales y carbono</small></button><button data-bim="op"><b>Oportunidades</b><small>sombra, techo, paneles</small></button></div>' : ''}`;
   $('nt-menu').classList.add('on');
   $('nt-menu').querySelector<HTMLElement>('.nm-x')!.setAttribute('aria-label', 'Cerrar el menú');
   $('nt-menu').querySelector<HTMLElement>('.nm-x')!.onclick = () => $('nt-menu').classList.remove('on');
   $('nt-menu').querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => (b.onclick = () => accion(b.dataset.m as Modo)));
   $('nt-menu').querySelector<HTMLButtonElement>('[data-plan]')!.onclick = planMunicipal;
+  // BIM 06-12: «Abrir en BIM 3D» y «Oportunidades» viven en este mismo menú (antes el clic derecho abría otro menú que quedaba tapado)
+  $('nt-menu').querySelectorAll<HTMLButtonElement>('[data-bim]').forEach((b) => (b.onclick = () => { $('nt-menu').classList.remove('on'); b.dataset.bim === 'ver' ? V()?.abrirBim?.(null) : V()?.probarOportunidades?.(); }));
   posicionarMenu();
 }
 function posicionarMenu() {
@@ -349,8 +352,12 @@ async function ejemplo(m: Modo) {
 }
 function subirIfc(f: File) {
   ifcPendiente = f;
-  $('nt-ayuda').textContent = `${f.name}: selecciona el predio o edificio donde va (o usa el ejemplo)`;
-  if (sel) { menu(); accion('optimizar'); } else herramienta('edificio');
+  if (sel) { $('nt-ayuda').textContent = `${f.name} recibido`; menu(); accion('optimizar'); return; }
+  herramienta('edificio');
+  // F12 (V5 §3): aviso claro y acercar a donde el clic sobre un predio funciona (z15+)
+  const avisoIfc = `${f.name} recibido · haz clic en el predio donde va`;
+  $('nt-ayuda').textContent = avisoIfc; setTimeout(() => { if (ifcPendiente === f && !sel) $('nt-ayuda').textContent = avisoIfc; }, 600);
+  const map = V()?.map; if (map && map.getZoom() < 15.5) map.easeTo({ zoom: 16, duration: 1200 });
 }
 function cargarLB(m: Modo) {
   const url = `/data/neteo/escenas/${MODOS[m].dir}/linea_base.json`;
@@ -394,7 +401,7 @@ async function planMunicipal() {
       planObs?.disconnect();
       const fin = () => { const pl = host.querySelector('#s50-plan'); const est = host.querySelector('#s50-estado')?.textContent ?? '';
         if ((pl && pl.textContent!.trim()) || /error|fall/i.test(est)) { clearInterval(planTimer); pr.classList.add('listo'); pr.classList.toggle('error', /error|fall/i.test(est) && !(pl && pl.textContent!.trim()));
-          const t = document.getElementById('np-t'); if (t) t.textContent = `${/error|fall/i.test(est) && !(pl && pl.textContent!.trim()) ? 'terminó con error' : 'plan listo'} en ${Math.round((performance.now() - t0) / 1000)} s`; planObs?.disconnect(); } };
+          const t = document.getElementById('np-t'); if (t) t.textContent = `${/error|fall/i.test(est) && !(pl && pl.textContent!.trim()) ? 'terminó con error' : 'plan listo'} en ${Math.round((performance.now() - t0) / 1000)} s`; if (pl && pl.textContent!.trim()) pr.hidden = true; planObs?.disconnect(); } };
       planObs = new MutationObserver(fin); planObs.observe(host, { childList: true, subtree: true, characterData: true });
     });
   } catch (e) { el.innerHTML += `<div class="nz-nota">No se pudo abrir el planificador: ${esc(String((e as any)?.message ?? e))}</div>`; }
@@ -413,10 +420,12 @@ function habilitado(p: Paso) {
   return true;
 }
 let firma = '';
+const hayIfc = () => modo === 'optimizar' && !!(S()?.ifcPendiente || S()?.ifcNombre || document.querySelector('.nifc'));
 function sincronizar() {
   const s = S();
+  if (torreOn && hayIfc()) torre(false);
   if (s && modo && paso === 'encargo' && s.vista !== 'encargo') irPaso('netear', false);  // NETEAR desde el panel de C
-  const f = `${paso}|${modo}|${fins().length}|${s?.elegida}|${s?.variante}|${preparando}|${error}`;
+  const f = `${paso}|${modo}|${fins().length}|${s?.elegida}|${s?.variante}|${preparando}|${error}|${s?.ifcNombre ?? ''}`;
   if (f !== firma) { firma = f; renderCabecera(); V()?.sims?.renderEntrar?.(); if (paso === 'comparar') renderComparar(); }
 }
 export function irPaso(p: Paso, accionar = true) {
@@ -435,8 +444,12 @@ export function irPaso(p: Paso, accionar = true) {
   render();
 }
 /** La torre de estratos manda en Diagnóstico; al netear y comparar se oculta para que se vea el después. */
+let torreOn = true;
 function torre(on: boolean) {
   const map = V()?.map; if (!map) return;
+  // F12 (V5 §3): con un modelo IFC en escena la torre lo taparía: se oculta
+  if (on && hayIfc()) on = false;
+  torreOn = on;
   for (const id of ['col', 'col-hl', 'col-halo-glow', 'col-sub', 'col-sub-l']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
 }
 function render() {
@@ -465,9 +478,15 @@ function recorteH(): string {
 function renderCabecera() {
   const h = $('nt-lado-h'); if (!h) return;
   const idx = PASOS.findIndex(([p]) => p === paso);
-  const t = sel ? `${esc(sel.titulo ?? 'Selección')}${sel.zona ? ` · ${fmtArea(areaM2(sel.zona))}` : ''}` : '';
-  const kicker = paso === 'plan' ? 'Plan municipal (4 años)' : modo ? ({ reestructurar: 'Reestructurar', optimizar: 'Optimizar edificio', armar: 'Armar' } as Record<Modo, string>)[modo] : 'Tu selección';
-  const html = `<div class="nl-t"><div><span class="k">${kicker}</span><b title="${t}">${t}</b>${sel?.sub ? `<small>${esc(sel.sub)}</small>` : ''}</div>
+  // F11: con un IFC neteado la cabecera habla del proyecto IFC (no del edificio del mapa que reemplaza)
+  const ifcN: string | undefined = modo === 'optimizar' ? S()?.ifcNombre : undefined;
+  const edIfc = ifcN ? (S()?.base?.edificios ?? []).find((x: any) => x.id === S()?.base?.ifc?.edificio_id) : null;
+  const t = ifcN ? `Proyecto IFC${edIfc ? ` · ${fmtArea(edIfc.area_m2)}` : ''}` : sel ? esc(sel.titulo ?? 'Selección') : '';
+  // F12 (V5 §2): título y subtítulo sin repetir el nombre; el área va en el subtítulo
+  const subSel = sel ? [sel.zona ? fmtArea(areaM2(sel.zona)) : '', sel.sub && sel.sub.trim() !== (sel.titulo ?? '').trim() && !(sel.zona && /^[\d.,\s]+(km²|ha|m²)$/.test(sel.sub.trim())) ? sel.sub : ''].filter(Boolean).join(' · ') : '';
+  const sub = ifcN ? `${ifcN}${edIfc ? ` · ${Math.round(edIfc.altura_m)} m de alto${edIfc.pisos ? ` · ${edIfc.pisos} piso${edIfc.pisos === 1 ? '' : 's'}` : ''}` : ''}` : subSel;
+  const kicker = paso === 'plan' ? 'Plan municipal' : modo ? ({ reestructurar: 'Reestructurar', optimizar: 'Optimizar edificio', armar: 'Armar' } as Record<Modo, string>)[modo] : 'Tu selección';
+  const html = `<div class="nl-t"><div><span class="k">${kicker}</span><b title="${t}">${t}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>
       <div class="nl-iconos">${paso !== 'plan' && modo ? '<button class="nl-ico" id="nl-ir" title="Centrar la cámara en la selección" aria-label="Centrar la cámara en la selección">◎</button>' : ''}<button class="nl-ico" id="nl-x" title="Cerrar el panel (Esc)" aria-label="Cerrar el panel">✕</button></div></div>
     ${modo && paso !== 'plan' ? `<div class="nl-modo"><button class="nx-link" id="nl-q" title="Reestructurar, Optimizar o Armar">Cambiar de modo</button></div>` : ''}
     <nav class="nl-steps" aria-label="Pasos" ${paso === 'plan' ? 'hidden' : ''}>${PASOS.map(([p, nn], i) => `<button data-p="${p}" class="${p === paso ? 'on' : i < idx ? 'hecho' : ''}" ${p === paso ? 'aria-current="step"' : ''} ${habilitado(p) ? '' : `aria-disabled="true" aria-describedby="nl-por-${p}" title="${porQue(p)}"`}><i>${i < idx && habilitado(p) ? '✓' : i + 1}</i><span>${nn}</span></button>`).join('')}</nav>
@@ -497,8 +516,9 @@ const num = (x: any) => { const y = v(x); const n = typeof y === 'object' && y ?
 const nf = (x: number | null, d = 0) => (x == null ? '—' : x.toLocaleString('es-CL', { maximumFractionDigits: d }));
 const CONF: Record<string, string> = { medido: '●', modelado: '◐', estimado: '○' };
 function cifra(val: string, u: string, l: string, src?: any) {
+  if (val === '—' || /^—\//.test(val)) return '';   // F12 (V5 §2): sin dato, sin tarjeta
   const f = src && typeof src === 'object' && src.fuente ? `${CONF[src.confianza] ?? ''} Fuente: ${fuenteHumana(String(src.fuente).split(/[(,;]/)[0].trim())}` : '';
-  return `<div class="nz-cifra"><div class="v">${val}${u ? `<small>${u}</small>` : ''}</div><div class="l">${l}</div>${f ? `<div class="f" title="${esc(src?.fuente ?? '')}">${esc(f)}</div>` : ''}</div>`;
+  return `<div class="nz-cifra"><div class="v">${val}${u ? `<small>${u}</small>` : ''}</div><div class="l">${l}${f ? ` <span class="nz-fi" title="${esc(f)}" style="opacity:.55;cursor:help">ⓘ</span>` : ''}</div></div>`;
 }
 interface Eje { id: string; n: string; color: string; re: RegExp }
 const EJES: Eje[] = [
@@ -543,7 +563,7 @@ function renderDiagnostico() {
   const s2050 = sel?.zona ? `<div class="nz-chips" style="margin:0 0 12px"><button class="nz-chip ${diag2050 ? 'on' : ''}" data-s2050="1" title="Escena base sector 2050: objetos con ID estable, tipo, fuente y confianza (clic en un objeto para su ficha)">Objetos (diagnóstico)</button></div>` : '';
   const cargandoLB = !lb && !!vivaDiag && !sel?.ejemplo ? '<div class="nx-cargando" style="margin-bottom:16px"><i class="nx-spin"></i><span>Leyendo las cifras de tu selección…</span></div>' : '';
   $('nt-diag').innerHTML = `${cabPaso('Así está hoy', 'Cifras de tu selección por tema. Toca una capa para verla en el mapa.')}${cargandoLB}${ej}${cob}${s2050}${cuerpo}${fuentes ? `<details class="nx-det"><summary>Método y fuentes</summary><ul class="nx-det-c nz-lista">${fuentes}</ul></details>` : ''}
-    <div class="nx-pie">${modo ? '<button class="nx-btn" id="nd-enc">Encargo →</button>' : '<button class="nx-btn" id="nd-q">¿Qué hacer aquí? →</button>'}</div>`;
+    <div class="nx-pie">${modo ? '<button class="nx-btn" id="nd-enc">Encargo →</button>' : '<button class="nx-btn" id="nd-q">Elegir acción →</button>'}</div>`;
   const el = $('nt-diag');
   el.querySelectorAll<HTMLButtonElement>('[data-capa]').forEach((b) => (b.onclick = async () => {
     b.classList.add('cargando'); const on = !b.classList.contains('on');
@@ -690,8 +710,7 @@ function renderValidar() {
     ? (asambleaHTML || '<div class="nx-cargando"><i class="nx-spin"></i><span>Leyendo la asamblea grabada…</span></div>')
     : modo === 'reestructurar'
       ? `<div class="nz-nota"><b>La simulación de vecinos está disponible para el ejemplo de Cerro Navia.</b> Para esta zona aún no se corre en vivo: los 200 vecinos sintéticos se arman con el Censo de cada comuna y cada corrida tiene costo.</div>
-         <div class="nz-nota" style="margin-top:8px">Lo que sí puedes hacer aquí: descargar la propuesta y su tabla (abajo) para llevarla a una consulta real, o abrir el ejemplo de Cerro Navia para ver cómo votan.</div>
-         <div class="nx-pie" style="margin-top:8px"><button class="nx-btn sec" id="nv-ej">Ver el ejemplo de Cerro Navia</button></div>`
+         <div class="nz-nota" style="margin-top:8px">Lo que sí puedes hacer aquí: descargar la propuesta y su tabla (abajo) para llevarla a una consulta real.</div>`
       : '<div class="nz-nota">La asamblea de vecinos sintéticos (What If Chile) existe solo para Reestructurar en el ejemplo de Cerro Navia.</div>';
   $('nt-val').innerHTML = `${cabPaso('Revisa si se puede construir', 'Normativa, opinión de vecinos y archivos para llevar la propuesta.')}
     <div class="nv-card"><h4>Normativa <span>camino del permiso</span></h4>

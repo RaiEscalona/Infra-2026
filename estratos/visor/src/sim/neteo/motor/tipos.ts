@@ -82,7 +82,8 @@ export interface EscenaNeteo {
 
 // ============================== RESTRICCIONES neteo-restricciones/0.2 ==============================
 export type ModoNeteo = 'reestructurar' | 'optimizar' | 'armar';
-export type Ranura = 'calles' | 'edificios' | 'fachadas' | 'techos' | 'suelo' | 'programa' | 'volumen';
+/** 'arboles_vereda' (F11): árboles nuevos en las veredas que dejan 1,20 m libres, sin tocar calzadas (ni orejas ni pavimento de calle). */
+export type Ranura = 'calles' | 'edificios' | 'fachadas' | 'techos' | 'suelo' | 'programa' | 'volumen' | 'arboles_vereda';
 export const MUTABLE_POR_MODO: Record<ModoNeteo, Ranura[]> = {
   reestructurar: ['fachadas', 'techos', 'suelo'],
   optimizar: ['fachadas', 'techos', 'suelo', 'edificios'],

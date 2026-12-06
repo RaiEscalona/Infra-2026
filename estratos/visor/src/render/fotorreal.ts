@@ -475,7 +475,24 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
         if (quieto >= 1000) return ok(true); if (performance.now() - t0 > ms) return ok(false); setTimeout(f, 200); }; f(); });
     },
     creditos() {
-      try { return [...new Set<string>((tiles.getAttributions?.() ?? []).map((a: any) => a.value).filter((v: any) => typeof v === 'string' && v))].join(' · '); } catch { return ''; }
+      // ion entrega la atribución de Google como HTML (logo + proveedores): el texto va a la línea de créditos y los logos
+      // quedan en fr.__logos para pintarlos como imagen (términos de Google: logo + atribuciones agregadas en una línea)
+      try {
+        const at = (tiles.getAttributions?.() ?? []).filter((a: any) => typeof a.value === 'string' && a.value);
+        const clave = at.map((a: any) => a.value).join('|');
+        if (clave === (api as any).__credClave) return (api as any).__credTxt;
+        const txt: string[] = [], logos: string[] = [];
+        for (const a of at) {
+          if (a.type === 'image') logos.push(a.value);
+          else if (a.type === 'html') {
+            const d = new DOMParser().parseFromString(a.value, 'text/html');
+            d.querySelectorAll('img').forEach((i) => { const s = i.getAttribute('src'); if (s) logos.push(s); });
+            const t = d.body.textContent?.replace(/\s+/g, ' ').trim(); if (t) txt.push(t);
+          } else txt.push(a.value);
+        }
+        (api as any).__credClave = clave; (api as any).__logos = [...new Set(logos)];
+        return ((api as any).__credTxt = [...new Set(txt)].join(' · '));
+      } catch { return ''; }
     },
     stats: () => ({ ...tiles.stats, h0, errorTarget: tiles.errorTarget, cacheMB: Math.round((tiles.lruCache.cachedBytes ?? 0) / 2 ** 20), cacheItems: tiles.lruCache.itemSet?.size ?? 0 }),
     alCambiar(cb) { oyentes.add(cb); return () => oyentes.delete(cb); },
@@ -552,6 +569,7 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
   const cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false; cam.userData.r2mapa = true;
   let renderer: any = null, glActual: any = null, camAgregada = false, movia = false, ultimaCarga = performance.now();
   let opac = 0, nitida = false, nitidaEstricta = false, ultNitidez = 0, ultCuadro = performance.now(), edifVisibles: boolean | null = null;
+  let esperaNitidez = 0;
   let mostrando = false, ultCambio = 0, zonaMalla: boolean | null = null, edifOcultosEnCuadro = -1, nCuadro = 0;
   // sobrevive a ocultar()/mostrar() y se comparte con la inmersión (fr.__zonasNitidas): puntos donde la malla ya se vio nítida.
   // F8 (V1 F-1): antes eran celdas fijas de ~400 m; al salir de la inmersión el centro caía en la celda vecina y volvían las cajas.
@@ -604,7 +622,10 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
         ultNitidez = ahora0; const q = fr.calidad(); const fg = q.visibles ? q.gruesas / q.visibles : 1;
         // F8 (V1 F-4): además la cola casi vacía (≥ 90 % de lo necesario ya listo). Con la red lenta, un instante con pocas teselas
         // (o sin teselas refinables: p95 = 0) daba "nítida" en falso: la malla entraba gruesa y a los 2 s volvían las cajas
-        nitida = q.visibles > 0 && q.sseP95 <= 1.6 * q.errorTarget && fg <= 0.05 && fr.progreso().fraccion >= 0.9;
+        const fx = fr.progreso().fraccion;
+        // V5 #7: con la carga TERMINADA lo que hay es lo mejor que va a llegar (p. ej. Santiago centro a z17 quedaba en p95 ≈ 35
+        // con objetivo 20 y nunca pasaba el corte de 32: cajas para siempre). Entonces basta p95 ≤ 3·objetivo.
+        nitida = q.visibles > 0 && fg <= 0.05 && fx >= 0.9 && (q.sseP95 <= 1.6 * q.errorTarget || (!fr.cargando() && fx >= 0.97 && q.sseP95 <= 3 * q.errorTarget));
         // en movimiento el objetivo se relaja (×2,5): esa nitidez sirve para mostrar, pero solo marca la zona la del objetivo real
         nitidaEstricta = nitida && q.errorTarget <= (op.errorTarget ?? 20) + 0.01;
       }
@@ -634,8 +655,12 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       const dt = Math.min(0.1, (ahora0 - ultCuadro) / 1000); ultCuadro = ahora0;
       if (objetivo === 0) opac = Math.max(0, opac - dt * FUNDIDO_POR_S);
       else if (puedeSubir) opac = Math.min(1, opac + dt * FUNDIDO_POR_S);
+      // V5 #5: el dither es solo para el fundido (≤ 0,5 s): cerca del objetivo se fija exacto (nunca en reposo a 0,98)
+      if (objetivo === 1 && opac > 0.97) opac = 1; else if (objetivo === 0 && opac < 0.03) opac = 0;
       const enFundido = opac !== objetivo;
-      if (!(tiles as any).__enInmersion) U.uR2Opac.value = opac * modoAnalisis;   // F5a: modo análisis (ponerModoAnalisis)
+      if (!(tiles as any).__enInmersion) U.uR2Opac.value = opac * (document.body.classList.contains('modo-neteo') ? 1 : modoAnalisis);   // en NETEO nunca tramado (Jean 05:25: quedaba pegado al volver de Explorar)   // F5a: modo análisis (ponerModoAnalisis)
+      // producción: la base R3 propia (main.ts) se ve hasta que la malla quedó entera y vuelve en cuanto empieza a irse
+      (map as any).__mallaOpac?.(opac, objetivo);
       op.alCreditos?.(creditos());
       if (z < Z_MALLA_ON - 0.8 && opac <= 0) { if (enFundido || edifVisibles !== true) map.triggerRepaint(); return; }   // ni update ni dibujo: cientos de fps
       const tr = (map as any).transform;
@@ -659,14 +684,17 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       // distancia HORIZONTAL desde el centro de la vista en el suelo (no desde la cámara: a z16 la cámara está a ~1 km de altura
       // y todo quedaba tramado); el borde se desvanece entre el 80 % y el 100 % de `lejos`
       const L = (tiles as any).__lejos, cc = map.getCenter(), [cx, cz] = fr.local([cc.lng, cc.lat]);
-      U.uR2Cam.value.set(cx, 0, cz); U.uR2Lejos.value.set(L * 0.8, L * 1.0);
+      U.uR2Cam.value.set(cx, 0, cz); U.uR2Lejos.value.set(L, L * 1.0005);   // V5 #5: corte limpio a `lejos`, sin banda tramada
       tiles.update();   // también con la malla oculta (desde Z_MALLA_ON − 0,8): así se carga y puede llegar nítida
       (fr as any)._calibrar();
-      if (opac > 0) { renderer.resetState(); renderer.render(escena, cam); }
+      if (opac > 0) { renderer.resetState(); if (opac < 1 && (map as any).__r3Visible) gl.clear(gl.DEPTH_BUFFER_BIT); renderer.render(escena, cam); }
       msUpdate += performance.now() - t0; cuadros++;
       const ahora = performance.now();
       if (fr.cargando()) ultimaCarga = ahora;
       if (ahora - ultimaCarga < 1500 || enFundido || (objetivo === 1 && opac < 1)) map.triggerRepaint();
+      // V5 #7: esperando nitidez en zona de malla, sin carga en curso, el mapa dejaba de repintar y la decisión no se volvía a
+      // evaluar (la malla no llegaba nunca): se re-evalúa cada 500 ms mientras tanto
+      else if (zonaMalla && !mostrando && !esperaNitidez) { esperaNitidez = setTimeout(() => { esperaNitidez = 0; map.triggerRepaint(); }, 500) as any; }
     },
     onRemove() { try { renderer?.dispose(); } catch { /* */ } renderer = null; glActual = null; },
   };

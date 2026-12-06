@@ -170,9 +170,40 @@ function edificiosModoFoto(on: boolean) {
   (map as any).__fotoOn = on;
   const L: any = map.getLayer('edificios'); if (!L) return;
   if (!rangoEdif || !on) rangoEdif = rangoEdif ?? [L.minzoom ?? 0, L.maxzoom ?? 24];
-  map.setLayerZoomRange('edificios', rangoEdif[0], on && edifOcultosPorMalla ? rangoEdif[0] : rangoEdif[1]);
+  map.setLayerZoomRange('edificios', rangoEdif[0], on && (edifOcultosPorMalla || r3Cubre()) ? rangoEdif[0] : rangoEdif[1]);
   if (on) setEdificios(($('#chk-buildings') as HTMLInputElement).checked ? 'visible' : 'none');
 }
+// ---------------------------------------------------------------- base R3 en modo Fotorrealista (producción)
+// La ciudad 3D propia de Gran Santiago (3D Tiles en /data/render/tiles3d/santiago, servida desde nuestro CloudFront) es la base
+// inmediata mientras llega la malla de Google: reemplaza a los extruidos grises dentro de su cobertura, se ve hasta que la malla
+// quedó entera (opacidad 1, con fundido encima, ver fotorreal.ts) y vuelve en cuanto la malla empieza a irse. Nada de Google se
+// precarga ni se guarda: esto solo usa datos nuestros.
+const R3_BBOX = [-70.88, -33.69, -70.35, -33.21];   // caja del tileset R3 (root.boundingVolume) en lon/lat
+let r3: import('./render/ciudad3d').CapaCiudad3D | null = null, r3Pidiendo = false, r3Falla = false, mallaEntera = false;
+function r3Cubre() { if (!r3 || !fotoOn) return false; const c = map.getCenter(); return c.lng >= R3_BBOX[0] && c.lng <= R3_BBOX[2] && c.lat >= R3_BBOX[1] && c.lat <= R3_BBOX[3]; }
+function r3Sync() {
+  const on = fotoOn && !mallaEntera && r3Cubre();
+  r3?.ponerVisible(on); (map as any).__r3Visible = !!r3 && on;
+}
+async function baseR3() {
+  if (r3 || r3Pidiendo || r3Falla || new URLSearchParams(location.search).get('r3') === 'off') return r3Sync();
+  r3Pidiendo = true;
+  try {
+    const m = await import('./render/ciudad3d');
+    if (await m.hayCiudad3D()) {
+      const t0 = performance.now();
+      r3 = await m.crearCapaCiudad3D(map, { antesDe: map.getLayer('fotorreal-3d') ? 'fotorreal-3d' : undefined, ocultarCapas: [] });
+      (window as any).__r3 = r3; (window as any).__r3Creada = { ms: Math.round(performance.now() - t0), t: Math.round(performance.now()) };
+    } else r3Falla = true;
+  } catch (e) { r3Falla = true; console.warn('[r3] base no disponible', e); }
+  r3Pidiendo = false;
+  r3Sync(); if (fotoOn) edificiosModoFoto(true);
+}
+(map as any).__mallaOpac = (o: number, objetivo: number) => {
+  const entera = objetivo === 1 && o >= 1;
+  if (entera !== mallaEntera) { mallaEntera = entera; r3Sync(); if (entera) (window as any).__tMallaEntera = Math.round(performance.now()); }   // medición
+};
+map.on('moveend', () => { if (!fotoOn || !r3) return; const antes = (map as any).__r3Visible; r3Sync(); if (antes !== (map as any).__r3Visible) edificiosModoFoto(true); });
 function pickBuildings() {
   if (!overture?.bounds) return;
   // Bajo z13 los edificios no se ven: no se cambia de fuente (quitar y volver a poner la capa al alejarse y volver
@@ -225,6 +256,21 @@ function pintarAtrib() {
     m.style.cssText = 'margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;opacity:.85';
     st.appendChild(m);
   }
+  // términos de Google: con la malla visible, su logo junto al mapa y las atribuciones de las teselas en una línea
+  let g = document.getElementById('atrib-google');
+  if (!g) {
+    g = document.createElement('div'); g.id = 'atrib-google'; g.setAttribute('aria-label', 'Google');
+    g.style.cssText = 'position:fixed;left:12px;bottom:32px;z-index:6;pointer-events:none;display:none;filter:drop-shadow(0 1px 2px #000a)';
+    document.body.appendChild(g);
+  }
+  const logos: string[] = atrib3d ? ((window as any).__fotorreal?.__logos ?? []) : [];
+  const claveG = atrib3d ? logos.join('|') || 'texto' : '';
+  if (g.dataset.k !== claveG) {
+    g.dataset.k = claveG; g.textContent = '';
+    for (const src of logos) { const i = document.createElement('img'); i.src = src; i.alt = 'Google'; i.style.cssText = 'height:16px;display:block'; g.appendChild(i); }
+    if (atrib3d && !logos.length) { g.textContent = 'Google'; g.style.font = '500 15px/1 Roboto,Arial,sans-serif'; g.style.color = '#fff'; }
+    g.style.display = atrib3d ? 'block' : 'none';
+  }
   if (m) {
     m.style.display = a && a.offsetParent === null ? '' : 'none';
     m.textContent = '© Esri · © OSM' + (atrib3d ? ` · ${atrib3d}` : '');
@@ -245,12 +291,13 @@ seg.addEventListener('click', async (e) => {
   VECTOR_ONLY.forEach((id) => map.setLayoutProperty(id, 'visibility', vec ? 'visible' : 'none'));
   map.setPaintProperty('hillshade', 'hillshade-exaggeration', vec ? 0.6 : 0.25);
   if (base === 'foto') {
-    fotoOn = true; map.setTerrain(null); edificiosModoFoto(true);
+    fotoOn = true; document.body.classList.add('modo-foto'); map.setTerrain(null); edificiosModoFoto(true);
+    baseR3();
     try { await enablePhotoreal(map, (c) => { atrib3d = c; pintarAtrib(); }); } catch (err) { hint(String(err), 4000); }
   } else {
     if (($('#chk-terrain') as HTMLInputElement).checked) map.setTerrain({ source: 'dem', exaggeration: Number(($('#exag') as HTMLInputElement).value) });
     if (fotoOn) edificiosModoFoto(false);
-    fotoOn = false; edifOcultosPorMalla = false; atrib3d = ''; pintarAtrib();
+    fotoOn = false; document.body.classList.remove('modo-foto'); r3Sync(); edifOcultosPorMalla = false; atrib3d = ''; pintarAtrib();
     if (($('#chk-buildings') as HTMLInputElement).checked) setEdificios('visible');
   }
 });
@@ -789,6 +836,8 @@ const cerrarMenuEd = () => { menuEd?.remove(); menuEd = null; };
 map.on('contextmenu', async (e: MapMouseEvent) => {
   e.preventDefault(); cerrarMenuEd();
   const ed = await elegirEdificio([e.lngLat.lng, e.lngLat.lat], e.point); if (!ed) return;
+  // BIM 06-12: en NETEO el shell ya abre «¿Qué hacer aquí?» con «Abrir en BIM 3D» adentro: un solo menú, sin solapes
+  if (document.body.classList.contains('modo-neteo')) return;
   menuEd = document.createElement('div'); menuEd.setAttribute('role', 'menu');
   menuEd.style.cssText = `position:absolute;left:${e.point.x}px;top:${e.point.y}px;z-index:30;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:4px;display:flex;flex-direction:column;box-shadow:0 6px 18px #0008`;
   menuEd.innerHTML = '<button type="button" class="btn" role="menuitem" data-acc="op">Probar oportunidades</button><button type="button" class="btn" role="menuitem" data-acc="bim">Abrir en BIM 3D</button>';

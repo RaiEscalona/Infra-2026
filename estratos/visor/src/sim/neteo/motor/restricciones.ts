@@ -91,11 +91,14 @@ export function parsearRestricciones(texto: string, modo: ModoNeteo = 'reestruct
   }
   if (/(?:permit|libera|se puede[n]? (?:cambiar|tocar)).{0,20}calles/.test(t) && !quitar.includes('calles')) mut.add('calles');
   for (const q of quitar) mut.delete(q);
+  // F11: "árboles en (las) veredas" → ranura arboles_vereda; "sin tocar calzadas" → calles fuera (los árboles van solo en vereda)
+  if (/arboles? (?:en (?:las |la )?veredas?|de vereda)/.test(t) && !/(?:no|sin) (?:poner |plantar |agregar )?arboles/.test(t)) mut.add('arboles_vereda');
+  if (/(?:no|sin) (?:cambiar|tocar|modificar|intervenir) (?:las |la )?calzadas?/.test(t)) mut.delete('calles');
   if (/no tocar (?:los )?edificios/.test(t) && !solo) { mut.delete('techos'); mut.delete('fachadas'); mut.delete('edificios'); r.notas.push('"no tocar edificios": sin techos, fachadas ni volumen'); }
   if (/(?:cambiar|modificar|cambio de|tocar)(?: el)? volumen|volumen (?:modificable|mutable|libre)|terrazas en cascada|podio escalonado/.test(t) && !/(?:no|sin) (?:cambiar|modificar|tocar) (?:el )?volumen/.test(t)) { mut.add('volumen'); r.notas.push('volumen modificable: terrazas en cascada o podio escalonado con la superficie útil a ±2 %'); }
   if (/(?:no|sin) (?:cambiar|modificar|tocar) (?:el )?volumen/.test(t)) { mut.delete('volumen'); mut.delete('edificios'); r.notas.push('volumen fijo'); }
   if (modo === 'armar') mut.add('programa');
-  r.mutable = (['calles', 'edificios', 'fachadas', 'techos', 'suelo', 'programa', 'volumen'] as Ranura[]).filter(x => mut.has(x));
+  r.mutable = (['calles', 'arboles_vereda', 'edificios', 'fachadas', 'techos', 'suelo', 'programa', 'volumen'] as Ranura[]).filter(x => mut.has(x));
 
   const add = (x: Restriccion) => {
     // reemplaza otra restricción sobre la misma métrica y operador

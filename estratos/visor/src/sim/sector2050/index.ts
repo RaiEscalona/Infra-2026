@@ -78,6 +78,8 @@ const MEDIDA_TXT: Record<string, [string, string]> = {
   parking_a_plaza: ['estacionamiento convertido en plaza', 'estacionamientos convertidos en plazas'],
 };
 const OP_TXT: Record<string, string> = { add: '', modify: ' (mejora de lo existente)', remove: ' (se retira)' };
+/** «CERRO NAVIA» → «Cerro Navia» (los nombres SINIM vienen en mayúsculas). */
+const titulo = (t: string) => (t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : t);
 const plural = (n: number, uno: string, varios: string) => `${fmt(n, 0)} ${n === 1 ? uno : varios}`;
 /** Lista de obras del plan en frases: «12 árboles nuevos en las veredas», «1 techo con paneles solares (mejora de lo existente)». */
 function obrasEnPalabras(acciones: { medida: string[]; op: string }[]): string[] {
@@ -242,10 +244,10 @@ async function vistaInicial(map: MLMap, geom: Polygon | MultiPolygon) {
 }
 function leyendaInicial(corte: CorteListo) {
   const n: Record<string, number> = {}; for (const o of corte.objetos) n[o.tipo] = (n[o.tipo] ?? 0) + 1;
-  leyenda({ titulo: 'El sector 2050 · hoy', explica: 'Lo que hay hoy en este pedazo de ciudad (contorno), por tipo. Es la materia prima del plan: árboles, techos, luminarias, calles que se pueden mejorar.',
+  leyenda({ titulo: 'El sector 2050 · hoy', explica: 'Lo que hay hoy en la zona, por tipo.',
     seleccion: { etiqueta: corte.pedazos.map((p) => p.nombre).join(' + '), valor: `${num(corte.objetos.length, 0)} objetos`, color: '#a78bfa' },
     items: Object.entries(n).sort((a, b) => b[1] - a[1]).map(([t, k]) => ({ color: COLOR_TIPO[t] ?? '#888', etiqueta: NOMBRE_TIPO[t] ?? t, n: k, forma: ['arbol', 'luminaria', 'sitio', 'techo'].includes(t) ? 'punto' as const : ['tramo', 'vereda', 'cable', 'fachada'].includes(t) ? 'linea' as const : 'cuadro' as const })),
-    nota: 'Pasa el cursor por un objeto para ver qué es (clic: su ficha). Pulsa «Calcular el plan para esta zona» en el panel: verás qué conviene hacer y en qué año.' });
+    nota: 'Clic en un objeto: su ficha.' });
 }
 function leyendaPlan() {
   if (!C?.plan || !C.sol) return;
@@ -292,7 +294,7 @@ async function correr(el: HTMLElement, ctx: Pick<Contexto, 'data'>, sel: Selecci
     const lista = $('s50-frente'); lista.innerHTML = '';
     const boton = (s: Solucion) => {
       const b = document.createElement('button'); b.className = 's50-pt';
-      b.textContent = `${plural(s.elegidas.length, 'obra', 'obras')} · $${fmt(s.costo, 0)} M · sombra ${fmt(s.adapt, 0)} · ahorro de energía $${fmt(s.mitig)} M/año${gapTxt(s.gap)}`;
+      b.textContent = `${plural(s.elegidas.length, 'obra', 'obras')} · $${fmt(s.costo, 0)} M${s.mitig > 0.05 ? ` · ahorran $${fmt(s.mitig)} M al año` : ''}${s.adapt >= 1 ? ` · sombra ${fmt(s.adapt, 0)}` : ''}`;
       b.title = 'Sombra: puntos de sombra nueva en veredas y techos. Ahorro: millones de pesos al año en energía y emisiones evitadas.';
       b.onclick = () => { elegirPlan(s); resumen(el); };
       lista.appendChild(b);
@@ -331,7 +333,7 @@ async function correr(el: HTMLElement, ctx: Pick<Contexto, 'data'>, sel: Selecci
     }).catch(err => log(`${m.p.umbral_rs_utm.toLocaleString('es-CL')} UTM: ` + esc(String(err))));
   } catch (err) {
     clearInterval(tick); prog(100, 'No se pudo calcular: ' + String((err as Error).message ?? err)); el.querySelector('#s50-prog')?.classList.add('mal');
-    if (btn) { btn.disabled = false; btn.textContent = 'Calcular el plan para esta zona'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Calcular plan →'; }
     log(`<b style="color:#ff6b6b">error</b>: ${esc(String((err as Error).message ?? err))}`);
   }
 }
@@ -340,8 +342,7 @@ async function correr(el: HTMLElement, ctx: Pick<Contexto, 'data'>, sel: Selecci
 function porQue(s: Solucion): string {
   if (!C) return '';
   const B = C.corte.pedazos.reduce((a, pd) => a + (pd.B_ref ?? 0), 0);
-  const nombres = C.corte.pedazos.map((pd) => esc(pd.nombre)).join(' y ');
-  const pres = `El presupuesto viene de la inversión municipal anual de ${nombres} (SINIM) repartida por población: a esta zona le tocan $${fmt(B, 0)} M en el plazo elegido.`;
+  const pres = `Presupuesto: $${fmt(B, 0)} M (inversión municipal SINIM, por población).`;
   if (!s.elegidas.length) return `${pres} Con ese monto y las reglas vigentes ninguna obra posible mejora la zona.`;
   const uso = B > 0 ? s.costo / B : 0;
   if (uso > 0.9) return `${pres} El plan usa $${fmt(s.costo, 0)} M: ${s.elegidas.length < 5 ? 'por eso son pocas obras, ' : ''}el dinero alcanza justo para ${s.elegidas.length === 1 ? 'esta' : 'estas'}.`;
@@ -354,18 +355,22 @@ function resumen(el: HTMLElement) {
   const p = C.plan, s = C.sol;
   C.man && !C.man.planes.includes(p.plan_id) && C.man.planes.push(p.plan_id);
   const r = rangoAnios(p);
-  const filas = Object.entries(s.indicadores).map(([cut, v]) => `<tr><td>${cut === 'total' ? '<b>total</b>' : esc(C!.corte.pedazos.find(x => x.cut === cut)?.nombre ?? cut)}</td><td>${fmt(v.adapt ?? 0, 0)}</td><td>${fmt(v.mitig ?? 0)}</td><td>${fmt(v.capex_mclp ?? 0, 0)}</td><td>${fmt(v.residentes_ruido ?? 0, 0)}</td></tr>`).join('');
+  // F12 (V5 §5): sin ids de depuración en pantalla y sin columnas en 0
+  console.debug('[sector2050]', p.plan_id, p.run_id);
+  const ind = Object.values(s.indicadores);
+  const col = (k: 'adapt' | 'mitig' | 'capex_mclp' | 'residentes_ruido') => ind.some((v) => Math.abs((v as any)[k] ?? 0) >= 0.5);
+  const cols: ['adapt' | 'mitig' | 'capex_mclp' | 'residentes_ruido', string, number][] = ([['adapt', 'sombra', 0], ['mitig', 'ahorro M$/año', 1], ['capex_mclp', 'inversión M$', 0], ['residentes_ruido', 'vecinos bajo 65/55 dB', 0]] as ['adapt' | 'mitig' | 'capex_mclp' | 'residentes_ruido', string, number][]).filter(([k]) => col(k));
+  const filas = Object.entries(s.indicadores).map(([cut, v]) => `<tr><td>${cut === 'total' ? '<b>total</b>' : esc(titulo(C!.corte.pedazos.find(x => x.cut === cut)?.nombre ?? cut))}</td>${cols.map(([k, , d]) => `<td>${fmt((v as any)[k] ?? 0, d)}</td>`).join('')}</tr>`).join('');
   $('s50-plan').innerHTML = `
-    <div><b>${esc(p.plan_id)}</b> · ${esc(p.run_id)}</div>
     ${p.acciones.length < 5 ? `<div class="s50-pocas" style="margin:6px 0;padding:7px 9px;border-left:3px solid #fbbf24;background:rgba(251,191,36,.1);border-radius:6px;font-size:12.5px"><b>${p.acciones.length ? `Pocas obras: el plan solo propone ${plural(p.acciones.length, 'obra', 'obras')}.` : 'El plan no propone obras.'}</b> ${p.acciones.length ? `En el mapa ${p.acciones.length === 1 ? 'está marcada' : 'están marcadas'} con ${p.acciones.length === 1 ? 'un pin' : 'pines'}. ` : ''}Abajo, por qué.</div>` : ''}
     <div class="s50-obras"><b>${p.acciones.length ? `El plan propone ${plural(p.acciones.length, 'obra', 'obras')}:` : 'El plan no propone obras.'}</b>${p.acciones.length ? `<ul>${obrasEnPalabras(p.acciones).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>
     <div class="s50-porque" style="font-size:12px;opacity:.85">${porQue(s)}</div>
-    <table class="s50-t"><tr><th>zona</th><th>sombra</th><th>ahorro M$/año</th><th>inversión M$</th><th>vecinos protegidos del ruido</th></tr>${filas}</table>
+    <table class="s50-t"><tr><th>zona</th>${cols.map(([, t]) => `<th>${t}</th>`).join('')}</tr>${filas}</table>
     ${s.utm.filter(u => u.capex_mclp > 0).length ? `<div style="font-size:12px">Proyectos sobre ${(C.modelo?.p.umbral_rs_utm ?? 2500).toLocaleString('es-CL')} UTM necesitan evaluación del Ministerio de Desarrollo Social: ${s.utm.filter(u => u.capex_mclp > 0).map(u => `${esc(C!.corte.pedazos.find(x => x.cut === u.cut)?.nombre ?? u.cut)}, ${esc(u.familia.replace(/_/g, ' '))}: $${fmt(u.capex_mclp, 0)} M${u.tope_mclp ? ` (tope sin evaluación $${fmt(u.tope_mclp, 0)} M)` : ', con evaluación'}`).join('; ')}</div>` : ''}
     ${s.activas.length ? `<div>restricciones activas: ${s.activas.map(esc).join('; ')}</div>` : ''}
     <label>año <input type="range" id="s50-anio" min="${r.min}" max="${r.max}" step="1" value="${C.anio}"><output id="s50-anio-o">${C.anio}</output></label>
     <div style="font-size:11px;opacity:.7">años con obras: ${r.marcas.join(', ')} · «Antes» muestra la zona hoy y «Después», con el plan</div>
-    <div id="s50-hash" style="font-size:11px;opacity:.7"></div>
+    <div id="s50-hash" hidden></div>
     <div class="s50-bot"><button id="s50-curva">curva valor-presupuesto</button><button id="s50-dl">plan.json + run_manifest.json</button></div>
     <div id="s50-curva-o"></div>
     <div id="s50-rs" style="font-size:11px"></div>
@@ -374,7 +379,7 @@ function resumen(el: HTMLElement) {
       <label>sombra <input type="range" id="s50-ref-a" min="${C.frente.nadir.adapt}" max="${C.frente.ideal.adapt}" step="any" value="${s.adapt}"></label>
       <label>energía <input type="range" id="s50-ref-m" min="${C.frente.nadir.mitig}" max="${Math.max(C.frente.ideal.mitig, C.frente.nadir.mitig + 1e-6)}" step="any" value="${s.mitig}"></label>
       <span id="s50-ref-o" style="font-size:11px;opacity:.7"></span></div>` : ''}
-    <div class="s50-bot"><button id="s50-fondos">valor de postular a fondos (§8.5)</button></div><div id="s50-fondos-o" style="font-size:11px"></div>
+    <div class="s50-bot"><button id="s50-fondos">valor de postular a fondos</button></div><div id="s50-fondos-o" style="font-size:11px"></div>
     <div><b>observación vecinal</b> (respuesta fundada, art. 34 Ley 21.455)<br><textarea id="s50-obs" rows="2" style="width:100%" placeholder="ej.: queremos más árboles en esta cuadra"></textarea><button id="s50-obs-b">responder</button><div id="s50-obs-o" style="font-size:11px"></div></div>
     <div id="s50-salidas"></div>`;
   const sl = $('s50-anio') as HTMLInputElement;
@@ -505,13 +510,13 @@ export function montarPlan(el: HTMLElement, sel: Seleccion, ctx: Partial<Context
         .s50-prog .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#3ddc84);transition:width .6s ease-out}
         .s50-prog.mal .b i{background:#ef4444}.s50 details summary{cursor:pointer;color:#8b8798;font-size:11px;margin:6px 0}</style>
       <div class="s50">
-        <div class="note" style="margin-bottom:6px">El mapa muestra lo que hay hoy en ${sel.zona && !(enExplorar && zonaFueraDeEscala(sel.zona.geometry)) ? 'tu zona' : 'un cuadrado de 300 × 300 m alrededor de tu punto'}. El plan elige qué obras conviene hacer (árboles, techos, luminarias, calles) con la plata de la comuna y las dibuja año a año.</div>
+        <div class="note" style="margin-bottom:6px">Qué obras hacer primero con la plata de la comuna, año a año.${sel.zona && !(enExplorar && zonaFueraDeEscala(sel.zona.geometry)) ? '' : ' Zona: 300 × 300 m en torno a tu punto.'}</div>
         <div class="s50-f">
           <label for="s50-actor">Quién paga</label><select id="s50-actor"><option value="municipio">El municipio</option><option value="privado">Un privado</option></select>
           <label for="s50-H">Plazo para hacer las obras</label><select id="s50-H"><option value="3">3 años</option><option value="4" selected>4 años</option><option value="10">10 años</option><option value="25">25 años</option></select>
-          <label for="s50-meta-ruido" title="Cuántos vecinos deben quedar bajo 65 dB de día y 55 dB de noche (OMS)">Meta de ruido: vecinos protegidos (bajo 65 dB de día / 55 dB de noche)</label><input id="s50-meta-ruido" type="number" min="0" step="10" value="" placeholder="sin meta" style="width:84px">
+          <label for="s50-meta-ruido" title="Cuántos vecinos deben quedar bajo 65 dB de día y 55 dB de noche (OMS)">Meta de ruido (vecinos bajo 65/55 dB)</label><input id="s50-meta-ruido" type="number" min="0" step="10" value="" placeholder="sin meta" style="width:84px">
         </div>
-        <button id="s50-run">Calcular el plan para esta zona</button>
+        <button id="s50-run">Calcular plan →</button>
         <div class="s50-prog" id="s50-prog" hidden><div class="b"><i></i></div><span></span></div>
         <div id="s50-frente"></div>
         <div id="s50-plan"></div>

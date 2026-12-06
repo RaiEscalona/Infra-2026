@@ -548,7 +548,7 @@ async function crearCiudad3D(ancla0: LonLat): Promise<Ciudad3D> {
 }
 
 // ================================================================== capa del mapa
-export interface CapaCiudad3D { id: string; c3: Ciudad3D; quitar(): void; stats(): Record<string, number> }
+export interface CapaCiudad3D { id: string; c3: Ciudad3D; quitar(): void; stats(): Record<string, number>; /** sin quitar la capa: oculta no actualiza ni dibuja ni precarga */ ponerVisible(on: boolean): void; visible(): boolean }
 
 /**
  * Capa custom de MapLibre (renderingMode 3d, mismo contexto y profundidad). Se inserta bajo las etiquetas. Repinta solo
@@ -571,8 +571,10 @@ export async function crearCapaCiudad3D(map: MLMap, op: { antesDe?: string; erro
   let msUpdate = 0, cuadros = 0;
   const radio = op.radioPrecarga ?? 900;
   let terrenoPrevio: boolean | null = null;
+  let visible = true;
 
   const alMover = () => {
+    if (!visible) return;
     const cc = map.getCenter();
     const [x, z] = c3.local([cc.lng, cc.lat]);
     if (Math.hypot(x, z) > 1500) c3.anclar([cc.lng, cc.lat], 'mapa');
@@ -587,6 +589,7 @@ export async function crearCapaCiudad3D(map: MLMap, op: { antesDe?: string; erro
     id, type: 'custom', renderingMode: '3d',
     onAdd(_m: MLMap, gl: WebGL2RenderingContext) { crear(gl); },
     render(gl: WebGL2RenderingContext, args: any) {
+      if (!visible) return;
       if (!renderer || glActual !== gl) crear(gl);
       const t0 = performance.now();
       const conTerreno = !!(map as any).terrain;
@@ -636,7 +639,9 @@ export async function crearCapaCiudad3D(map: MLMap, op: { antesDe?: string; erro
       c3.precargar(null);
       escena.remove(c3.raiz);
     },
-    stats: () => ({ ...c3.stats(), msPorCuadro: cuadros ? +(msUpdate / cuadros).toFixed(2) : 0, cuadros }),
+    stats: () => ({ ...c3.stats(), msPorCuadro: cuadros ? +(msUpdate / cuadros).toFixed(2) : 0, cuadros, visible: +visible }),
+    ponerVisible(on: boolean) { if (on === visible) return; visible = on; if (on) alMover(); else c3.precargar(null); map.triggerRepaint(); },
+    visible: () => visible,
   };
 }
 

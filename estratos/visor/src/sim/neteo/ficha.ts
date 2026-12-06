@@ -9,20 +9,20 @@ export interface DefMetrica { n: string; u: string; mejor: 'mayor' | 'menor'; es
 export const METR: Record<string, DefMetrica> = {
   'costo.capex_uf': { n: 'Inversión', u: 'UF', mejor: 'menor', estrato: 'ciudad' },
   'costo.mantencion_uf_anio': { n: 'Mantención', u: 'UF/año', mejor: 'menor', estrato: 'ciudad' },
-  'carbono.neto_30a_t': { n: 'Carbono neto 30 años', u: 'tCO₂e', mejor: 'menor', estrato: 'ciudad', signo: true },
+  'carbono.neto_30a_t': { n: 'Carbono 30 años', u: 'tCO₂e', mejor: 'menor', estrato: 'ciudad', signo: true },
   'carbono.incorporado_t': { n: 'Carbono de la obra', u: 'tCO₂e', mejor: 'menor', estrato: 'ciudad' },
   'carbono.evitado_30a_t': { n: 'Evitado (cemento y energía)', u: 'tCO₂e', mejor: 'mayor', estrato: 'ciudad' },
   'carbono.captura_t_anio': { n: 'Captura de CO₂', u: 't/año', mejor: 'mayor', estrato: 'suelo' },
   'carbono.o2_t_anio': { n: 'Oxígeno producido', u: 't/año', mejor: 'mayor', estrato: 'aire' },
-  'calor.utci_vereda_c': { n: 'Calor en la vereda (UTCI 15 h)', u: '°C', mejor: 'menor', estrato: 'aire', signo: true },
-  'calor.sombra_vereda_frac': { n: 'Vereda en sombra 15 h', u: '%', mejor: 'mayor', estrato: 'aire' },
+  'calor.utci_vereda_c': { n: 'Calor en vereda (UTCI)', u: '°C', mejor: 'menor', estrato: 'aire', signo: true },
+  'calor.sombra_vereda_frac': { n: 'Sombra en vereda', u: '%', mejor: 'mayor', estrato: 'aire' },
   'calor.dlst_c': { n: 'Temperatura de superficie', u: '°C', mejor: 'menor', estrato: 'aire', signo: true },
   'calor.dt_c': { n: 'Temperatura de superficie', u: '°C', mejor: 'menor', estrato: 'aire', signo: true },
   'calor.fresca_frac': { n: 'Superficie fresca', u: '%', mejor: 'mayor', estrato: 'aire' },
   'biodiversidad.n_especies': { n: 'Especies nativas', u: '', mejor: 'mayor', estrato: 'suelo' },
   'aire.copa_m2': { n: 'Copa de árboles', u: 'm²', mejor: 'mayor', estrato: 'aire' },
   'programa.parque_m2': { n: 'Parque', u: 'm²', mejor: 'mayor', estrato: 'suelo' },
-  'agua.escorrentia_invierno_m3': { n: 'Lluvia que no escurre', u: 'm³/año', mejor: 'mayor', estrato: 'agua' },
+  'agua.escorrentia_invierno_m3': { n: 'Lluvia retenida', u: 'm³/año', mejor: 'mayor', estrato: 'agua' },
   'agua.riego_verano_m3': { n: 'Riego de verano', u: 'm³/año', mejor: 'menor', estrato: 'agua' },
   'agua.neta_m3': { n: 'Agua neta', u: 'm³/año', mejor: 'mayor', estrato: 'agua', signo: true },
   'biodiversidad.baf': { n: 'Factor de biotopo', u: '', mejor: 'mayor', estrato: 'suelo' },
@@ -31,11 +31,11 @@ export const METR: Record<string, DefMetrica> = {
   'aire.mp25_kg_anio': { n: 'MP2,5 removido', u: 'kg/año', mejor: 'mayor', estrato: 'aire' },
   'acceso.personas': { n: 'Personas con ruta accesible y con sombra', u: 'pers.', mejor: 'mayor', estrato: 'gente' },
   'acceso.tramos_empeorados': { n: 'Tramos de vereda empeorados', u: '', mejor: 'menor', estrato: 'gente' },
-  'acceso.demanda': { n: 'Viajes a pie con ruta (personas-destino)', u: 'pers.-destino', mejor: 'mayor', estrato: 'gente' },
+  'acceso.demanda': { n: 'Viajes a pie con ruta', u: 'pers.-destino', mejor: 'mayor', estrato: 'gente' },
   'acceso.ruta_continua_m': { n: 'Ruta accesible continua', u: 'm', mejor: 'mayor', estrato: 'gente' },
   'acceso.cruces_accesibles_frac': { n: 'Cruces con rebaje accesible', u: '%', mejor: 'mayor', estrato: 'gente' },
   'acceso.ruta_sombra_frac': { n: 'Ruta accesible con sombra', u: '%', mejor: 'mayor', estrato: 'gente' },
-  'acceso.vereda_mal_estado_2011': { n: 'Tramos con vereda mala (2011) sin reparar', u: 'tramos', mejor: 'menor', estrato: 'gente' },
+  'acceso.vereda_mal_estado_2011': { n: 'Veredas malas sin reparar', u: 'tramos', mejor: 'menor', estrato: 'gente' },
   'belleza.indice': { n: 'Atractivo', u: '0–1', mejor: 'mayor', estrato: 'gente' },
   'superficie.util_m2': { n: 'Superficie útil', u: 'm²', mejor: 'mayor', estrato: 'ciudad' },
   'energia.pv_kwh_anio': { n: 'Energía solar', u: 'kWh/año', mejor: 'mayor', estrato: 'ciudad' },
@@ -314,7 +314,8 @@ export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef:
   const bueno = (x: Fila) => !x.delta || x.delta.central === 0 ? '' : (x.delta.central > 0) === (x.mejorEs === 'mayor') ? 'mejor' : 'peor';
   const heroH = hero.map((x) => `<div class="kpi ne-kpi ${bueno(x)}"><div class="v">${fmtM(x.id, x.delta!.central, true)}<small> ${esc(x.unidad === '%' ? 'pp' : x.unidad)}</small></div>
       <div class="l">${esc(x.nombre)} ${chip(x.conf)}</div>${x.unidad === '%' ? `<div class="ne-band">${pct(x.id, x.base)} → ${pct(x.id, x.prop)}</div>` : ''}${Number.isFinite(x.delta!.p10) ? `<div class="ne-band">p10–p90 ${fmtM(x.id, x.delta!.p10, true)} a ${fmtM(x.id, x.delta!.p90, true)}</div>` : ''}</div>`).join('');
-  const rows = fs.map((x) => `<tr class="${bueno(x)}" title="${esc(x.fuentes)}"><td>${esc(x.nombre)}${x.unidad ? ` <span class="ne-dim">${esc(x.unidad)}</span>` : ''}</td>
+  // F12 (V5 §4): sin filas en que hoy y la propuesta son 0
+  const rows = fs.filter((x) => !(Number(x.base ?? 0) === 0 && Number(x.prop ?? 0) === 0)).map((x) => `<tr class="${bueno(x)}" title="${esc(x.fuentes)}"><td>${esc(x.nombre)}${x.unidad ? ` <span class="ne-dim">${esc(x.unidad)}</span>` : ''}</td>
       <td>${fmtM(x.id, x.base)}</td><td>${fmtM(x.id, x.prop)}</td><td class="d">${x.delta ? fmtM(x.id, x.delta.central, true) : '—'}${x.delta && Number.isFinite(x.delta.p10) ? `<small>${fmtM(x.id, x.delta.p10, true)}…${fmtM(x.id, x.delta.p90, true)}</small>` : ''}</td>
       <td>${chip(x.conf)}</td></tr>`).join('');
   const ps = partidas(f, opc.escena);
@@ -328,11 +329,11 @@ export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef:
   const visibles = todos.filter((a) => !/^PV descontado por sombra de vecinos/.test(a) && !/asociación, no causa/.test(a));
   // V2 1c: los supuestos de datos van plegados y en palabras; arriba solo lo que cambia la decisión
   const supuestos = [...new Set(visibles.map(supuestoHumano).filter((x): x is string => !!x))];
-  const avisos = visibles.filter((a) => supuestoHumano(a) == null).map((a) => sinJerga(humano(a)));
+  const avisos = visibles.filter((a) => supuestoHumano(a) == null).map((a) => /agua no se netea/i.test(a) ? 'Sin cosecha de lluvia: el agua no se compensa.' : sinJerga(humano(a)));
   const tecnicos = todos.filter((a) => /asociación, no causa/.test(a));
   const frente = ev.frente_a_referencia;
   return `<div class="ne-ficha">
-    <div class="ne-ficha-h"><span class="mono">MANZANA NETA</span><b>${esc(opc.titulo)}</b>${f.origen === 'precalculado' ? '<span class="ne-pre" title="Corrida grabada del motor: las cifras no cambian entre ensayos">corrida grabada</span>' : ''}</div>
+    <div class="ne-ficha-h"><b>${esc(opc.titulo)}</b>${f.origen === 'precalculado' ? '<span class="ne-pre" title="Corrida grabada del motor: las cifras no cambian entre ensayos">grabada</span>' : ''}</div>
     ${frente ? `<div class="ne-frente">${frenteTexto(frente)}</div>` : ''}
     <div class="kpis ne-kpis">${heroH}</div>
     ${sinBanda ? '<div class="ne-nota">Sin banda p10–p90: estas cifras son del prototipo; el evaluador con Monte Carlo (M2) las reemplaza.</div>' : ''}

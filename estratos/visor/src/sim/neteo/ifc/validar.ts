@@ -198,7 +198,8 @@ const CSS = `
 .nifc button.prim{background:#a78bfa;color:#140b2e;border:0;font-weight:600;padding:8px}.nifc button:disabled{opacity:.4;cursor:default}
 .nifc-sem{display:flex;flex-direction:column;gap:5px}.nifc-sem div{display:grid;grid-template-columns:12px 1fr auto;gap:6px;align-items:start}
 .nifc-sem i{width:10px;height:10px;border-radius:50%;margin-top:3px}.nifc-sem i.verde{background:#22c55e}.nifc-sem i.ambar{background:#f59e0b}.nifc-sem i.rojo{background:#ef4444}
-.nifc-sem em{font-style:normal;color:#9ca3af;display:block;font-size:10.5px}.nifc-sem code{font-size:11px;color:#e5e7eb;white-space:nowrap}
+.nifc-sem em{font-style:normal;color:#9ca3af;display:block;font-size:10.5px}.nifc-ubicar .nifc-sem em{display:none}.nifc-ubicar .nifc-sem div{cursor:help}
+.nifc-leido{font-size:13px;color:#e9e3f7}.nifc-leido b{color:#fff}.nifc-det summary{cursor:pointer;color:#9ca3af;font-size:11px}.nifc-det[open] summary{margin-bottom:6px}.nifc-sem code{font-size:11px;color:#e5e7eb;white-space:nowrap}
 `;
 
 /** Panel del modo 2 con los 5 pasos. Precalienta web-ifc al montarse (carga diferida: solo ocurre si el usuario entra al modo 2). */
@@ -217,12 +218,13 @@ export function montarIfc(el: HTMLElement, op: OpcionesFlujo): FlujoIfc {
   el.innerHTML = `<style>${CSS}</style><div class="nifc">
     <div class="nifc-pasos">${['Subir', 'Ubicar', 'Validar', 'Netear', 'Mirar'].map((t, i) => `<span data-p="${i + 1}">${i + 1} ${t}</span>`).join('')}</div>
     <label class="nifc-drop">Arrastra un <b>.ifc</b> aquí o sobre el mapa<small>IFC2X3 / IFC4 · se lee en tu navegador, no se sube a ningún servidor</small><input type="file" accept=".ifc" hidden></label>
-    <div class="nifc-ficha" hidden></div>
+    <div class="nifc-leido" hidden></div>
+    <details class="nifc-det" hidden><summary>Detalle técnico</summary><div class="nifc-ficha"></div></details>
     <div class="nifc-aviso" hidden></div>
     <div class="nifc-giro" hidden><button data-g="-1" title="Girar −1° (tecla [)">−1°</button><input type="number" step="1" title="Norte del proyecto (°)"><span>°</span><button data-g="1" title="Girar +1° (tecla ])">+1°</button><span class="nifc-nota">flechas: 0,5 m · Shift: libre</span></div>
     <div class="nifc-sem" hidden></div>
-    <button class="prim" data-a="netear" disabled>4 · Netear este proyecto</button>
-    <button data-a="mirar" hidden>5 · Mirar desde aquí</button>
+    <button class="prim" data-a="netear" disabled>Netear este proyecto</button>
+    <button data-a="mirar" hidden>Mirar desde aquí</button>
     <div class="nifc-nota" data-n></div></div>`;
   const $ = <T extends HTMLElement>(q: string) => el.querySelector(q) as T;
   const drop = $<HTMLLabelElement>('.nifc-drop'), input = drop.querySelector('input') as HTMLInputElement;
@@ -232,10 +234,10 @@ export function montarIfc(el: HTMLElement, op: OpcionesFlujo): FlujoIfc {
   const pintarPasos = () => { el.querySelectorAll<HTMLElement>('.nifc-pasos span').forEach((x) => { const p = +x.dataset.p!; x.className = p === s.paso ? 'on' : p < s.paso ? 'ok' : ''; }); op.alCambiar?.({ ...s }); };
   const pintarSem = () => {
     sem.hidden = !s.chequeos.length;
-    sem.innerHTML = s.chequeos.map((c) => `<div title="${c.fuente} · ${c.confianza}"><i class="${c.estado}"></i><span>${c.nombre}<em>${c.detalle}</em></span><code>${c.valor}</code></div>`).join('');
+    sem.innerHTML = s.chequeos.map((c) => `<div title="${op.soloUbicar ? `${c.detalle} — ` : ''}${c.fuente} · ${c.confianza}"><i class="${c.estado}"></i><span>${c.nombre}<em>${c.detalle}</em></span><code>${c.valor}</code></div>`).join('');
     const p = peor(s.chequeos);
     bNet.disabled = !s.chequeos.length || p === 'rojo';
-    bNet.textContent = p === 'ambar' && !aceptoAmbar ? '4 · Aceptar ámbar y netear' : '4 · Netear este proyecto';
+    bNet.textContent = p === 'ambar' && !aceptoAmbar ? 'Aceptar avisos y netear' : 'Netear este proyecto';
   };
   const validar = async () => {
     if (!col) return [];
@@ -264,14 +266,21 @@ export function montarIfc(el: HTMLElement, op: OpcionesFlujo): FlujoIfc {
     } });
     s.pose = col.pose;
     const conteo = Object.entries(m.conteo).filter(([, v]) => v).map(([k, v]) => `${v} ${k.replace('Ifc', '')}`).join(', ');
-    ficha.hidden = false;
+    // F12 (V5 §3): tres líneas a la vista («Modelo leído: N elementos» y medidas); la ficha técnica va plegada
+    const det = $<HTMLDetailsElement>('.nifc-det'), leido = $<HTMLDivElement>('.nifc-leido');
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const e of m.elementos) for (const q of e.huella ?? []) if (Number.isFinite(q[0]) && Number.isFinite(q[1])) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+    const dims = Number.isFinite(x0) ? ` · ${Math.round(x1 - x0)} × ${Math.round(y1 - y0)} m` : '';
+    leido.hidden = false; det.hidden = false;
+    leido.innerHTML = `<b>Modelo leído: ${m.elementos.length.toLocaleString('es-CL')} elementos</b><br>${m.archivo}${m.pisos.length ? ` · ${m.pisos.length} piso${m.pisos.length === 1 ? '' : 's'}` : ''}${dims}`;
     ficha.innerHTML = `<b>Archivo</b><span>${m.archivo} (${f1(m.bytes / 1024)} KB)</span><b>Esquema</b><span>${m.esquema}</span>
       <b>Programa</b><span>${m.aplicacion ?? '—'}</span><b>Autor</b><span>${m.autor ?? '—'}</span><b>Pisos</b><span>${m.pisos.map((p) => p.nombre).join(', ') || '—'}</span>
       <b>Elementos</b><span>${conteo}</span><b>Unidad</b><span>${m.unidad.nombre}</span><b>Lectura</b><span>${s.msCarga ?? m.ms.total} ms (web-ifc ${m.ms.worker} ms)</span>`;
     const d = col.diag;
     aviso.hidden = false; aviso.className = 'nifc-aviso' + (d.estado === 'ok' ? ' ok' : '');
-    aviso.innerHTML = d.estado === 'ok' ? 'Ubicación del archivo ●' : `<b>${d.mensaje}</b><br>Haz clic sobre el predio para soltarlo; arrastra la manija blanca para girarlo.`;
-    for (const a of m.avisos) aviso.innerHTML += `<br><span class="nifc-nota">${a}</span>`;
+    aviso.innerHTML = d.estado === 'ok' ? 'Ubicación del archivo ●' : op.soloUbicar ? 'Haz clic sobre el predio para soltarlo; arrastra la manija blanca para girarlo.' : `<b>${d.mensaje}</b><br>Haz clic sobre el predio para soltarlo; arrastra la manija blanca para girarlo.`;
+    if (op.soloUbicar) { if (d.estado !== 'ok') ficha.insertAdjacentHTML('beforeend', `<b>Ubicación</b><span>${d.mensaje}</span>`); for (const a of m.avisos) ficha.insertAdjacentHTML('beforeend', `<b>Aviso</b><span>${a}</span>`); }
+    else for (const a of m.avisos) aviso.innerHTML += `<br><span class="nifc-nota">${a}</span>`;
     giro.hidden = false; rotIn.value = String(Math.round(col.pose.rot));
     if (d.estado === 'ok') await validar();
     else if (op.poseInicial) { col.fijarPose(op.poseInicial); clearTimeout(timerVal); await validar(); }
@@ -306,7 +315,8 @@ export function montarIfc(el: HTMLElement, op: OpcionesFlujo): FlujoIfc {
   bNet.addEventListener('click', () => netear());
   bMir.addEventListener('click', () => { s.paso = 5; pintarPasos(); op.alMirar?.(); });
 
-  if (op.soloUbicar) drop.hidden = true;
+  // F12 (V5 §3): un solo asistente. La tarjeta del mapa solo ubica; los pasos viven en el panel NETEO
+  if (op.soloUbicar) { drop.hidden = true; el.querySelector('.nifc-pasos')?.remove(); el.querySelector('.nifc')?.classList.add('nifc-ubicar'); }
   pintarPasos();
   return {
     cargarArchivo, cargarModelo,

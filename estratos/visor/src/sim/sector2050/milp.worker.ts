@@ -5,10 +5,14 @@
 //   { id, op: 'iis', cols? }        → { id, ok, r: { filas, cols } | null }
 import { crearMotorLocal, type Motor } from './motor_highs';
 export const HIGHS_VERSION = '1.15.4';
-const BASE = `https://cdn.jsdelivr.net/npm/highs@${HIGHS_VERSION}/build/`;
+const BASE_CDN = `https://cdn.jsdelivr.net/npm/highs@${HIGHS_VERSION}/build/`;
+// producción: copia local en /vendor (sin depender de jsDelivr); el CDN queda solo de respaldo. La ruta se arma en tiempo de
+// ejecución para que vite (dev) no la intercepte como import de /public.
+const BASE_LOCAL = new URL(['', 'vendor', `highs@${HIGHS_VERSION}`, 'build', ''].join('/'), location.href).href;
+const cargarDe = (base: string) => import(/* @vite-ignore */ base + 'highs.mjs').then((m: any) => m.default({ locateFile: (f: string) => base + f }));
 
 let mp: Promise<Motor> | null = null;
-const motor = () => (mp ??= import(/* @vite-ignore */ BASE + 'highs.mjs').then((m: any) => m.default({ locateFile: (f: string) => BASE + f })).then(crearMotorLocal));
+const motor = () => (mp ??= cargarDe(BASE_LOCAL).catch(() => cargarDe(BASE_CDN)).then(crearMotorLocal));
 
 self.onmessage = async (ev: MessageEvent) => {
   const { id, op } = ev.data as { id: number; op: string };

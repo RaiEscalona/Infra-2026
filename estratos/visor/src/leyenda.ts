@@ -183,7 +183,7 @@ export function leyenda(cfg: Leyenda | null) {
 }
 // F9: leyenda base de los módulos que no ponen una propia (NETEO en Explorar). Solo aparece si el módulo no puso la suya.
 const POR_DEFECTO: Record<string, Leyenda> = {
-  neteo: { dueno: 'neteo', titulo: 'NETEO · antes y después',
+  neteo: { dueno: 'neteo', sobreMalla: false, titulo: 'NETEO · antes y después',
     explica: 'La propuesta para tu selección: qué obras se hacen (árboles, techos, fachadas, calles) y cómo netea carbono, calor, agua y acceso con la plata disponible.',
     items: [{ color: '#3ddc84', etiqueta: 'Obra nueva (se agrega)' }, { color: '#4fa3ff', etiqueta: 'Mejora de lo existente' }, { color: '#ff5d5d', etiqueta: 'Se retira' },
       { color: '#a78bfa', etiqueta: 'Tu selección (contorno lila)', forma: 'linea' }],

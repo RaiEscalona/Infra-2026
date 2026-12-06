@@ -10,7 +10,9 @@ type Data = (r: string) => string;
 type Aviso = (txt: string) => void;
 
 let catP: Promise<Catalogo> | null = null;
-export const catalogo = (data: Data) => (catP ??= fetch(data('zeb/catalogo.json')).then((r) => { if (!r.ok) throw new Error('falta data/zeb/catalogo.json'); return r.json(); }));
+// BIM 06-12: el catálogo (64 KB) viaja dentro del mismo chunk que el visor (sin ida y vuelta de red, y abre aunque data/zeb/ no esté
+// publicado: en producción respondía 403). Se sigue editando en data/zeb/catalogo.json con scripts/zeb/catalogo.py; el build lo recoge.
+export const catalogo = (_data: Data) => (catP ??= import('../../../../data/zeb/catalogo.json').then((m) => (m.default ?? m) as unknown as Catalogo));
 export async function edificios(data: Data): Promise<EdificioIdx[]> {
   const r = await fetch(data('zeb/edificios.json')); if (!r.ok) return [];
   return ((await r.json()).edificios ?? []) as EdificioIdx[];
@@ -84,6 +86,7 @@ import type { Map as MLMap } from 'maplibre-gl';
 import type { EdificioSel } from '../../edificio_sel';
 import { borrarIfcLocal, guardarIfcLocal, leerIfcLocal } from './ifc_local';
 import { volumetria } from './volumetria';
+import { mostrarCarga } from './carga';
 import { CSS_OP, carasDe, evaluar, orientaciones, tarjetaHTML, type DatosEdificio, type Variante } from './oportunidades';
 
 export interface Vinculo { edificio_id: string; zeb: string; tipo: 'especifico' | 'bloque_tipo'; nota: string }
@@ -108,6 +111,14 @@ export function datosEdificio(ed: EdificioSel, map: MLMap | null): DatosEdificio
 
 /** Abre el visor antes/después del edificio: con IFC vinculado al inmueble, ese modelo; si no, la volumetría «Modelo aproximado del mapa». */
 export async function abrirEnBim(data: Data, ed: EdificioSel, variante: Variante | null, map: MLMap | null, aviso: Aviso = () => {}, alCerrar?: () => void): Promise<VisorZeb> {
+  // BIM 06-12: progreso real en pantalla (antes solo un aviso efímero, y un fallo de red dejaba al usuario esperando sin saber)
+  const carga = mostrarCarga('Abriendo el edificio en BIM 3D'); let k = 0;
+  const avisoP: Aviso = (t) => { if (t) carga.paso(t, Math.min(0.9, 0.25 + 0.2 * k++)); };
+  carga.paso('Preparando el motor 3D y los materiales…', 0.12);
+  try { const v = await abrirEnBimInterno(data, ed, variante, map, avisoP, alCerrar); carga.cerrar(); return v; }
+  catch (e: any) { carga.error(`No se pudo abrir el visor: ${e?.message ?? e}`, () => { abrirEnBim(data, ed, variante, map, aviso, alCerrar).catch(() => {}); }); throw e; }
+}
+async function abrirEnBimInterno(data: Data, ed: EdificioSel, variante: Variante | null, map: MLMap | null, aviso: Aviso, alCerrar?: () => void): Promise<VisorZeb> {
   const cat = await catalogo(data), datos = datosEdificio(ed, map);
   const v: Variante = variante ?? { medida: 'paneles' };
   const reabrir = (nv: Variante) => abrirEnBim(data, ed, nv, map, aviso, alCerrar).catch((e) => aviso(`No se pudo abrir el visor: ${e?.message ?? e}`));

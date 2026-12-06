@@ -417,7 +417,7 @@ const modulo: ModuloSim = {
     initCapas(ctx.map);
     panelEl = ctx.panel('Cielo Común · cielo, sol y estrellas desde la calle');
     panelEl.innerHTML = `<div class="note">Sondea una calle (zoom ≥ 15) o dibuja un proyecto para ver su cielo y su sol.</div>
-      <div class="ctlrow"><button type="button" id="cc-ir">Ir a Providencia</button></div>${fichaNorma(undefined)}`;
+      <div class="ctlrow"><button type="button" id="cc-ir" class="btn">Ir a Providencia</button></div>${fichaNorma(undefined)}`;
     // la cámara es del usuario: solo se mueve con este botón
     const ir = panelEl.querySelector<HTMLButtonElement>('#cc-ir');
     if (ir) ir.onclick = () => ctx.map.easeTo({ center: [-70.6106, -33.4245], zoom: 16.4, pitch: 62, bearing: -25, duration: 1600 });
@@ -443,7 +443,7 @@ let tEsc: any;
 function leyendaCC() {
   const r = ultimo?.extra.resumen;
   leyenda({ dueno: 'cielo-comun', titulo: 'Cielo Común · cielo y sol que quedan',
-    explica: 'Cada punto del suelo se colorea por cuánto cielo se ve desde ahí (lila claro = cielo abierto). Con un proyecto, el rojo muestra horas de sol que pierde el vecino.',
+    explica: 'Cuánto cielo se ve desde cada punto. Rojo: sol que pierde el vecino.',
     seleccion: r ? { etiqueta: 'Cielo visible en tu punto', valor: `${Math.round(r.svf * 100)} %`, color: LILA } : undefined,
     escala: { titulo: 'Cielo visible (factor de vista del cielo)', colores: ['#1e1b4b', '#4c1d95', '#7c3aed', LILA, '#ede9fe'], min: '10 %', max: '95 %' },
     items: [{ color: '#f59e0b', etiqueta: 'Vecino que pierde 1 h de sol', forma: 'cuadro' }, { color: '#ef4444', etiqueta: 'Pierde 2 h o más', forma: 'cuadro' }, { color: LILA, etiqueta: 'Tu proyecto', forma: 'cuadro' }],

@@ -51,9 +51,10 @@ function borde(a: P[]): P[] {
 }
 /** Qué se intervino en el edificio, en palabras (para la etiqueta del modo estimado). */
 function queSeHizo(b: EdificioNeteo): string {
-  const t: Record<string, string> = { verde: 'techo verde', biosolar: 'techo biosolar', fv: 'paneles solares', frio: 'techo frío', pv: 'paneles solares' };
+  const t: Record<string, string> = { verde: 'techo verde', biosolar: 'techo biosolar', fv: 'paneles solares', frio: 'techo frío', pv: 'paneles solares',
+    techo_verde_nativo: 'techo verde', techo_parque: 'techo parque', techo_frio: 'techo frío', solar_pv: 'techo solar' };
   const partes: string[] = [];
-  if (b.techo?.tipo && b.techo.tipo !== 'plano') partes.push(t[b.techo.tipo] ?? `techo ${b.techo.tipo}`);
+  if (b.techo?.tipo && b.techo.tipo !== 'plano') partes.push(t[b.techo.tipo] ?? `techo ${String(b.techo.tipo).replace(/_/g, ' ')}`);
   const nf = b.fachadas?.length ?? 0; if (nf) partes.push(nf === 1 ? '1 fachada' : `${nf} fachadas`);
   return partes.join(' y ') || 'edificio en foco';
 }
@@ -200,9 +201,12 @@ export function etiquetasEstimado(map: MLMap, informe: InformeEdificio[], Marker
     if (!inf.estimado) continue;
     const el = document.createElement('div');
     el.className = 'neteo-estimado';
-    el.style.cssText = 'font:11px/1.25 system-ui,sans-serif;color:#1b1530;background:rgba(237,231,255,.92);border:1px dashed #8b6cff;border-radius:6px;padding:3px 6px;max-width:190px;pointer-events:auto;cursor:help;box-shadow:0 1px 4px rgba(0,0,0,.25)';
-    el.textContent = `≈ ${inf.queSeHizo} · altura no verificada contra la malla`;
-    el.title = `${inf.queSeHizo}: ${inf.motivo}. El costo y el efecto ya están contados en el plan; el dibujo es aproximado.`;
+    // V5 #2: marca discreta (un «≈» de 16 px) con el detalle en el tooltip; antes eran hasta 6 rótulos de texto amontonados
+    el.style.cssText = 'font:600 11px/16px system-ui,sans-serif;color:#4b3a99;background:rgba(237,231,255,.85);border:1px solid rgba(139,108,255,.7);border-radius:50%;width:16px;height:16px;text-align:center;pointer-events:auto;cursor:help;box-shadow:0 1px 2px rgba(0,0,0,.2)';
+    el.textContent = '≈';
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', 'Dibujo aproximado');
+    el.title = `Dibujo aproximado (${inf.queSeHizo}): ${inf.motivo}. El costo y el efecto ya están contados en el plan.`;
     try { ms.push(new Marker({ element: el, anchor: 'bottom' }).setLngLat(inf.centro).addTo(map)); } catch { /* mapa sin DOM */ }
   }
   return () => { for (const m of ms) try { m.remove(); } catch { /* */ } };

@@ -41,12 +41,12 @@ const getJ = (ctx: Contexto, r: string) => fetch(ctx.data(r)).then((x) => { if (
 /** F9: leyenda común de Fuego y aire. */
 function leyendaFA() {
   leyenda({ dueno: 'fuego-aire', titulo: 'Fuego y aire',
-    explica: 'Fuego: manzanas habitadas junto a vegetación que puede arder (interfaz urbano-forestal). Aire: cuánto frenan el viento los edificios (verde agua claro = corredor de aire).',
+    explica: 'Fuego: casas junto a vegetación que arde. Aire: cuánto frenan el viento los edificios.',
     items: [{ color: ROJO, etiqueta: 'Mezcla con el bosque (más riesgo)' }, { color: AMBAR, etiqueta: 'Interfaz de fuego (≤ 2,4 km de vegetación)' },
       { color: '#fca5a5', etiqueta: 'Huella de incendios grandes', forma: 'linea' }, { color: '#fde68a', etiqueta: 'Borde ciudad–cerro', forma: 'linea' },
       { color: '#f0abfc', etiqueta: 'Estación SINCA (MP2,5, µg/m³)', forma: 'punto' }],
     escala: { titulo: 'Rugosidad del viento (z0)', colores: ['#5eead4', '#14b8a6', '#115e59', '#0b1f24'], min: '0 m · corre', max: '2 m · se frena' },
-    nota: 'Haz clic en un punto: el panel dice si cae en la interfaz y cómo circula el aire ahí. Las capas de fuego se ven mejor alejándose (z11–13).' });
+    nota: 'Clic en un punto: riesgo de fuego y aire ahí.' });
 }
 const CAPAS_FUEGO = ['fa-wui-fill', 'fa-wui-line', 'fa-huella', 'fa-huella-l', 'fa-borde-glow', 'fa-borde-core'];
 const CAPAS_AIRE = ['fa-grid', 'fa-grid-canal', 'fa-sinca-halo', 'fa-sinca', 'fa-sinca-l'];
@@ -175,7 +175,7 @@ function renderPanel(ctx: Contexto) {
     <div class="kpis">
       ${AREAS.map((a) => r?.[a] ? `<div class="kpi warn"><div class="v">${fmt(r[a].viv_wui)} <small>viv.</small></div><div class="l">en interfaz de fuego · ${r[a].nombre} (${fmt(100 * r[a].viv_wui / Math.max(1, r[a].viv_total), 1)} %) ◐</div></div>` : '').join('')}
     </div>
-    ${ev.huella_ha ? `<div class="note">Viña 2024: ${fmt(ev.detecciones)} detecciones VIIRS (2–6 feb) cubren ~${fmt(ev.huella_ha)} ha de píxeles; ahí vivían ${fmt(ev.per_en_huella)} personas en ${fmt(ev.viv_en_huella)} viviendas (Censo 2024). Con cobertura de 2021 (antes del fuego), el ${fmt(ev.pct_viv_huella_primera_linea, 1)} % de esas viviendas estaba en primera línea (≤ 500 m del bosque o en mezcla), contra ${fmt(ev.pct_viv_area_primera_linea, 1)} % del resto de la conurbación. ○ huella de píxeles de 375 m, no perímetro oficial.</div>` : ''}
+    ${ev.huella_ha ? `<div class="note">Viña 2024: ${fmt(ev.per_en_huella)} personas vivían donde ardió (VIIRS + Censo).</div><details class="metodo"><summary>Más</summary><div class="note">${fmt(ev.detecciones)} detecciones VIIRS (2–6 feb) cubren ~${fmt(ev.huella_ha)} ha de píxeles; ahí vivían ${fmt(ev.per_en_huella)} personas en ${fmt(ev.viv_en_huella)} viviendas (Censo 2024). Con cobertura de 2021 (antes del fuego), el ${fmt(ev.pct_viv_huella_primera_linea, 1)} % de esas viviendas estaba en primera línea (≤ 500 m del bosque o en mezcla), contra ${fmt(ev.pct_viv_area_primera_linea, 1)} % del resto de la conurbación. ○ huella de píxeles de 375 m, no perímetro oficial.</div></details>` : ''}
     <div class="sec">Aire · Gran Santiago</div>
     ${vs ? `<div style="display:flex;flex-direction:column;gap:6px;align-items:stretch"><div style="display:flex;justify-content:center">${rosaSvg(vs)}</div><ul class="lst" style="width:100%">
       <li><span>Viento de la tarde (desde)</span><b>${rumbo(vs.dir_tarde)} ${vs.dir_tarde}°</b></li>

@@ -59,8 +59,10 @@ const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(
 function buildUi() {
   const sims = document.createElement('section');
   sims.id = 'sims';
-  sims.innerHTML = `<div class="acc-h mono"><span>Simulaciones</span><span class="n" id="sims-n">0</span></div><div id="sims-list"><div class="empty">Cargando módulos…</div></div>`;
+  sims.innerHTML = `<div class="acc-h mono"><span>Simulaciones</span><span class="n" id="sims-n">0</span><button class="ghost" id="sims-plegar" type="button" title="Plegar o desplegar la lista" aria-label="Plegar o desplegar la lista">‹</button></div><div id="sims-list"><div class="empty">Cargando módulos…</div></div>`;
   document.getElementById('sims-slot')!.appendChild(sims);
+  // F12 (V5 §7): la lista se pliega a nombres cortos para no tapar el mapa
+  document.getElementById('sims-plegar')!.onclick = () => plegarLista(!document.body.classList.contains('sims-plegado'));
   // móvil (QA5 B1): #layers-panel se oculta bajo 900 px; un botón abre la lista como cajón
   const bm = document.createElement('button'); bm.id = 'sims-movil'; bm.className = 'mono'; bm.textContent = 'Simulaciones ▾';
   bm.onclick = () => document.body.classList.toggle('sims-abierto');
@@ -77,7 +79,12 @@ function buildUi() {
   body.sim-activo #hint,body.sims-abierto #hint{display:none!important}
   #btn-volver{top:100px!important;left:auto!important;right:12px;transform:none!important}
 }
-#globalbar label.no-aplica,#globalbar .seg.no-aplica{display:none}`;
+#globalbar label.no-aplica,#globalbar .seg.no-aplica{display:none}
+/* producción: con Fotorrealista la barra flotante no mueve nada (la malla no usa el sol del escenario): se oculta. Los módulos
+   que sí usan hora, fecha, año o A/B la reciben dentro de su panel (#globalbar.en-panel), solo mientras están activos. */
+body.modo-foto #globalbar:not(.en-panel){display:none!important}
+#globalbar.en-panel{position:static!important;transform:none!important;display:flex!important;flex-wrap:wrap;gap:8px 12px;margin:0 0 10px;padding:8px 10px!important;border-radius:8px;font-size:11px;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.08)!important;width:auto!important}
+#globalbar.en-panel input[type=range]{width:96px}`;
   document.head.appendChild(stm);
 
   const bar = document.createElement('div');
@@ -105,6 +112,17 @@ function buildUi() {
   ip.appendChild(host);
 }
 
+/** F12 (V5 §7): preguntas de la lista en una línea corta (la pregunta completa sigue en el panel del módulo). */
+const PREG_CORTA: Record<string, string> = {
+  neteo: 'Netear una cuadra con esta plata', 'cielo-comun': 'Cielo y sol que quedan en la calle', subsuelo: 'Cómo vibra y drena este suelo',
+  boveda: 'Luz que les quita el cielo a los observatorios', 'fuego-aire': 'Dónde la ciudad toca el fuego', barrio: 'Cuánto aprieta este proyecto al barrio',
+  sector2050: 'Qué obras conviene hacer primero', materia: 'Cuánto material pesa lo construido', normativa: 'Qué se puede construir aquí',
+  asamblea: 'Qué opinarían los vecinos',
+};
+function plegarLista(on: boolean) {
+  document.body.classList.toggle('sims-plegado', on);
+  const b = document.getElementById('sims-plegar'); if (b) b.textContent = on ? '›' : '‹';
+}
 function renderList() {
   const list = document.getElementById('sims-list')!;
   document.getElementById('sims-n')!.textContent = String(regs.filter((r) => r.ok).length);
@@ -116,7 +134,7 @@ function renderList() {
       const dots = r.mod.estratos.map((e) => `<i style="background:${EST.get(e)?.color}" title="${EST.get(e)?.nombre}"></i>`).join('');
       return `<button class="sim ${r.ok ? '' : 'err'}" data-id="${esc(r.mod.id)}">
         <span class="sim-h"><span class="dots">${dots}</span><b>${esc(r.mod.nombre)}</b></span>
-        <span class="sim-q">${esc(r.error ? 'No cargó: ' + r.error : r.mod.pregunta)}</span></button>`;
+        <span class="sim-q">${esc(r.error ? 'No cargó: ' + r.error : PREG_CORTA[r.mod.id] ?? r.mod.pregunta)}</span></button>`;
     }).join('') + '<div class="empty" id="sims-vacio">Elige una simulación para verla en el mapa.</div>';
     list.querySelectorAll<HTMLElement>('.sim').forEach((el) => (el.onclick = () => activar(el.dataset.id!)));
   }
@@ -132,8 +150,19 @@ const ESCALAS: Record<string, { zoomMin: number; zoomMax: number }> = {
 };
 /** QA5 M6: la barra muestra solo los controles que cambian algo en el módulo activo (fecha y hora siempre: mueven el sol). */
 const USA_BARRA: Record<string, ('anio' | 'ab')[]> = { neteo: ['anio', 'ab'], boveda: ['anio'], sector2050: ['anio', 'ab'], asamblea: ['ab'] };
+/** Controles propios por módulo (producción): van DENTRO del panel del módulo activo, también con Fotorrealista. */
+const CONTROLES_PANEL: Record<string, ('fecha' | 'hora' | 'anio' | 'ab')[]> = {
+  'cielo-comun': ['fecha', 'hora'], boveda: ['anio'], barrio: ['fecha'], sector2050: ['anio', 'ab'], asamblea: ['ab'],
+};
 function barraPara(id: string | null) {
-  const usa = id ? USA_BARRA[id] ?? [] : ['anio', 'ab'];
+  const bar = document.getElementById('globalbar'); if (!bar) return;
+  const propios = id ? CONTROLES_PANEL[id] : undefined;
+  const r = propios ? regs.find((x) => x.mod.id === id && x.ok) : undefined;
+  const usa: string[] = r ? propios! : ['fecha', 'hora', ...(id ? USA_BARRA[id] ?? [] : ['anio', 'ab'])];
+  if (r && r.el.parentElement) { if (bar.nextElementSibling !== r.el) r.el.parentElement.insertBefore(bar, r.el); bar.classList.add('en-panel'); }
+  else if (bar.classList.contains('en-panel') || bar.parentElement !== document.body) { bar.classList.remove('en-panel'); document.body.appendChild(bar); }
+  document.getElementById('g-fecha')?.closest('label')?.classList.toggle('no-aplica', !usa.includes('fecha'));
+  document.getElementById('g-hora')?.closest('label')?.classList.toggle('no-aplica', !usa.includes('hora'));
   document.getElementById('g-anio')?.closest('label')?.classList.toggle('no-aplica', !usa.includes('anio'));
   document.getElementById('g-ab')?.classList.toggle('no-aplica', !usa.includes('ab'));
 }
@@ -172,6 +201,9 @@ const nocheOn = () => !!document.querySelector('#basemap-seg button[data-base=no
 let nocheAntesDe: boolean | null = null; // estado del modo noche antes de activar el protagonista (bóveda lo enciende)
 function activar(id: string) {
   const nuevo = protagonista === id ? null : id;
+  // F12 (V5 §7): al elegir un módulo «Empezar» se cierra solo y la lista se pliega
+  if (nuevo) { document.getElementById('onboarding')?.classList.add('hidden'); const t = document.getElementById('info-title'); if (t && /empezar/i.test(t.textContent ?? '')) t.textContent = ''; }
+  plegarLista(!!nuevo);
   camaraAlCambiar(protagonista, nuevo);
   if (protagonista && nocheAntesDe === false) {
     // el módulo que sale encendió el modo noche (bóveda lo hace al cargar, a veces después de apagarse): se apaga ahora y en 3 s

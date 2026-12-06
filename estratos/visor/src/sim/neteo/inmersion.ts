@@ -497,7 +497,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     luz.shadow.bias = -0.0004; luz.shadow.normalBias = 0.35;
     scene.add(luz, luz.target);
 
-    let sombraSucia = true; let cancelarDron = () => {}; const seleccionMapa: any[] = [];   // F4 (QA4 M6): el mapa de sombras se recalcula solo cuando cambia algo (el sol está quieto)
+    let sombraSucia = true; let cancelarDron = () => {}; let calleSinMalla = () => {}; let dronApi: null | { enDron: () => boolean; bajar: () => Promise<void> } = null; const seleccionMapa: any[] = [];   // F4 (QA4 M6): el mapa de sombras se recalcula solo cuando cambia algo (el sol está quieto)
     const entornoProc: any[] = []; let anillosEntorno: P[][] = []; let frInm: any = null; let c3Inm: any = null; const sueloEscena: any[] = []; let edifEntorno: { ring: P[]; h: number }[] = [];
     // R1: puente a la malla de Google (R2): con fuente activa se pide en paralelo y, si llega lista, reemplaza el entorno procedural
     // Se activa cuando R2 la declare lista (globalThis.__fotorrealInmersion = true, o ?inmgoogle en la URL): con la malla a medio
@@ -681,20 +681,30 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         } });
         return rt;
       };
-      const contar = (buf: Uint8Array) => {
-        let v = 0, n = 0, sr = 0, sg = 0, sb = 0;
-        for (let i = 0; i < buf.length; i += 4) { const r = buf[i], g = buf[i + 1], b = buf[i + 2]; sr += r; sg += g; sb += b; n++; if (g > r * 1.04 + 2 && g > b * 1.04 + 2) v++; }
-        (estado as any).gviDbg = [sr, sg, sb].map((x) => Math.round(x / n));
+      // V5 #8: antes se contaban píxeles «más verdes que rojos y azules», y el follaje oliva de las nativas, las jardineras y los
+      // muros vivos casi no pasaba el umbral (Cerro Navia «Después» 0,1 %). Ahora la vegetación se identifica por OBJETO:
+      // cada estado se dibuja dos veces, con y sin las mallas de plantas, y es verde visible todo píxel que cambia al quitarlas
+      // (lo tapado por un edificio no cambia, así que la oclusión se respeta). Plantas = árboles y matas (nuevos y existentes),
+      // árboles realistas, muros vivos y jardineras; no cuentan sombras, alcorques ni el mulch del suelo.
+      const esPlanta = (o: any) => { const n = String(o.name ?? ''); return /^neteo-veg-(?!sombras)|^neteo-muros-vivos|^neteo-fachadas-cajas|^r2-arboles-(siluetas|tarjetas)/.test(n); };
+      const plantasM: any[] = []; scene.traverse((o: any) => { if ((o.isMesh || o.isPoints) && esPlanta(o)) plantasM.push(o); });
+      const vis0 = plantasM.map((o) => o.visible);
+      const sinPlantas = (f: () => any) => { plantasM.forEach((o) => (o.visible = false)); try { return f(); } finally { plantasM.forEach((o, i) => (o.visible = vis0[i])); } };
+      const contar = (con: Uint8Array, sin: Uint8Array) => {
+        let v = 0; const n = con.length / 4;
+        for (let i = 0; i < con.length; i += 4) if (Math.abs(con[i] - sin[i]) + Math.abs(con[i + 1] - sin[i + 1]) + Math.abs(con[i + 2] - sin[i + 2]) > 18) v++;
         return (100 * v) / n;
       };
-      // un estado por cuadro (18 vistas cada uno), restaurando los uniforms antes de ceder
+      // un estado por cuadro (18 vistas cada uno, con y sin plantas), restaurando los uniforms antes de ceder
       const lado0 = U.uLado.value, fr0 = U.uFrente.value; const cuadro = () => new Promise((r) => requestAnimationFrame(r));
-      const rN = (veg as any).realistas?.nuevos; U.uLado.value = -1; U.uFrente.value = 1e5; rN?.ponerMostrar(0); const rtA = dibujar(); rN?.ponerMostrar(1); U.uLado.value = lado0; U.uFrente.value = fr0; renderer.setRenderTarget(prevRT);
+      const rN = (veg as any).realistas?.nuevos; U.uLado.value = -1; U.uFrente.value = 1e5; rN?.ponerMostrar(0); const rtA = dibujar(); const rtA0 = sinPlantas(dibujar); rN?.ponerMostrar(1); U.uLado.value = lado0; U.uFrente.value = fr0; renderer.setRenderTarget(prevRT);
       await cuadro();
-      U.uLado.value = 0; rN?.ponerMostrar(1); const rtD = dibujar(); e.sucio(); U.uLado.value = lado0; U.uFrente.value = fr0; renderer.setRenderTarget(prevRT);
-      const bA = new Uint8Array(W * 6 * H * 3 * 4), bD = new Uint8Array(bA.length);
-      await Promise.all([leerPixelesAsync(renderer, rtA, 0, 0, W * 6, H * 3, bA), leerPixelesAsync(renderer, rtD, 0, 0, W * 6, H * 3, bD)]);
-      estado.gvi.antes = contar(bA); estado.gvi.despues = contar(bD);
+      U.uLado.value = 0; rN?.ponerMostrar(1); const rtD = dibujar(); const rtD0 = sinPlantas(dibujar); e.sucio(); U.uLado.value = lado0; U.uFrente.value = fr0; renderer.setRenderTarget(prevRT);
+      const L = W * 6 * H * 3 * 4; const bA = new Uint8Array(L), bA0 = new Uint8Array(L), bD = new Uint8Array(L), bD0 = new Uint8Array(L);
+      await Promise.all([leerPixelesAsync(renderer, rtA, 0, 0, W * 6, H * 3, bA), leerPixelesAsync(renderer, rtA0, 0, 0, W * 6, H * 3, bA0), leerPixelesAsync(renderer, rtD, 0, 0, W * 6, H * 3, bD), leerPixelesAsync(renderer, rtD0, 0, 0, W * 6, H * 3, bD0)]);
+      estado.gvi.antes = contar(bA, bA0); estado.gvi.despues = contar(bD, bD0);
+      (estado as any).gviDbg = { mallas: plantasM.length, nombres: [...new Set(plantasM.map((o) => o.name))] };
+      rtA0.dispose(); rtD0.dispose();
       rtA.dispose(); rtD.dispose(); e.sucio(); pintar();
     };
 
@@ -904,7 +914,9 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       // cambia con un fundido suave. Antes: 25–28 s de velo y, al cumplirse el tope, malla gruesa con triángulos estirados.
       const TOPE_DRON = 12000, TOPE_TARDE = 45000;
       const avisoDron = document.createElement('div');
-      avisoDron.style.cssText = 'position:absolute;left:16px;bottom:14px;font:10px ui-monospace,monospace;letter-spacing:.12em;color:rgba(255,255,255,.78);text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;transition:opacity .6s';
+      // V5 #8: sin texto técnico visible («vista de respaldo · malla real · 47 %»): un punto gris de 7 px con el estado en el title
+      avisoDron.style.cssText = 'position:absolute;left:16px;bottom:16px;width:7px;height:7px;border-radius:50%;background:rgba(200,200,205,.75);box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:auto;cursor:help;transition:opacity .6s';
+      avisoDron.setAttribute('role', 'img'); avisoDron.setAttribute('aria-label', 'Estado de la malla real');
       let esperaMalla: Promise<void> | null = null, cancelarMalla = false;
       const fundirAMalla = async (r: any) => {
         velo.style.transition = 'opacity .3s ease'; velo.textContent = ''; velo.style.opacity = '0.55';
@@ -915,7 +927,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       };
       const cargarMallaDron = (F: any) => (esperaMalla ??= (async () => {
         const r = await F.fotorrealEnInmersion(e).catch(() => null);
-        if (!r) { avisoDron.textContent = 'vista de respaldo: la malla real no está disponible'; return; }
+        if (!r) { avisoDron.title = 'vista simplificada'; return; }
         // oculta mientras carga (la cola de teselas no depende de la visibilidad): nunca se ve la malla gruesa
         r.fr.raiz.visible = false;
         (r.fr.tiles as any).__errorDeseado = 12;   // a 30–60 m basta un error de pantalla de 12 px
@@ -925,13 +937,13 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
           const pr = r.fr.progreso(), q = r.fr.calidad?.(), dt = performance.now() - t0;
           if (q && q.visibles >= 20 && q.gruesas === 0 && pr.fraccion >= 0.95 && !r.fr.cargando()) { ok = true; motivo = 'nítido'; break; }
           if (dt > TOPE_TARDE) { motivo = 'tope 45 s'; break; }
-          avisoDron.textContent = dt < TOPE_DRON ? barra.texto('vista de respaldo · malla real') : 'vista de respaldo: la malla real aún no queda nítida';
+          avisoDron.title = dt < TOPE_DRON ? barra.texto('cargando ciudad') : 'vista simplificada';
           await new Promise((res) => setTimeout(res, 250));
         }
         if (cancelarMalla && !ok) motivo = 'cancelada';
         (window as any).__neteoInmDron = { ok, motivo, ms: Math.round(performance.now() - t0), calidad: r.fr.calidad?.(), progreso: r.fr.progreso?.() };
-        if (ok) { avisoDron.textContent = 'malla real · 100 %'; await fundirAMalla(r); setTimeout(() => { avisoDron.style.opacity = '0'; }, 1200); }
-        else { r.fr.raiz.visible = true; r.quitar(); avisoDron.textContent = 'vista de respaldo: la malla real no quedó nítida'; esperaMalla = null; }
+        if (ok) { avisoDron.title = 'ciudad lista'; await fundirAMalla(r); setTimeout(() => { avisoDron.style.opacity = '0'; }, 1200); }
+        else { r.fr.raiz.visible = true; r.quitar(); avisoDron.title = 'vista simplificada'; esperaMalla = null; }
       })());
       const subir = async () => {
         const pd = poseDron();
@@ -945,12 +957,16 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         if (!fr) {
           const F = await import('../../render/fotorreal').catch(() => null);
           if (F?.fuenteFotorreal?.()) { cancelarMalla = false; void cargarMallaDron(F); }
-          else { avisoDron.textContent = 'vista de respaldo: sin malla real'; e.ui.appendChild(avisoDron); }
+          else { avisoDron.title = 'vista simplificada'; e.ui.appendChild(avisoDron); }
         }
       };
       const bajar = async () => { if (!fr) cancelarMalla = true; avisoDron.style.opacity = '0'; await tween(poseAct(), poseCalle(), 1800, () => entornoCalle(true)); enDron = false; pintarBtn(); };
       btn.onclick = async () => { if (ocupado) return; ocupado = true; btn.disabled = true; try { if (enDron) await bajar(); else await subir(); } finally { ocupado = false; btn.disabled = false; } };
       cancelarDron = () => { cancelarMalla = true; };
+      // V5 #8 (decisión ya tomada): bajo 30 m NUNCA la malla de Google, sea cual sea el camino (recorrido, WASD, malla que llega
+      // tarde): si la cámara baja de 30 m con la malla a la vista, vuelve la escena modelada y el botón queda en «Subir a vista dron»
+      calleSinMalla = () => { if (fr && fr.fr?.raiz?.visible && camera.position.y < 30) { entornoCalle(true); if (enDron) { enDron = false; pintarBtn(); } } };
+      dronApi = { enDron: () => enDron, bajar: async () => { if (ocupado) return; ocupado = true; btn.disabled = true; try { await bajar(); } finally { ocupado = false; btn.disabled = false; } } };
       (window as any).__neteoInmDronApi = { subir, bajar, enDron: () => enDron, conMalla: () => !!fr };
     }
     const largo = 24;
@@ -961,7 +977,8 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     const riel = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
     // techo verde con línea de vista libre: el (punto, rumbo) donde más techo intervenido se ve, mirando 14° hacia arriba
     const techo = vista.mejorT.sc > 0.0002 ? { desde: [vista.mejorT.x, -vista.mejorT.y], az: vista.mejorT.az, alt: 11, x: 0, z: 0, frac: vista.mejorT.sc } : null;
-    const recorrido = () => { estado.riel = estado.riel ? null : { t0: performance.now() }; pintar(); };
+    // V5 #8: el recorrido es a nivel de calle: si se pide desde la vista dron, primero baja (y deja la escena modelada)
+    const recorrido = async () => { if (!estado.riel && dronApi?.enDron()) await dronApi.bajar(); estado.riel = estado.riel ? null : { t0: performance.now() }; pintar(); };
 
     // ---------------- interfaz
     const ui = document.createElement('div');
@@ -1118,6 +1135,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         }
         setTimeout(medirGVI, 400);
       }
+      calleSinMalla();
       if (estado.riel && g?.fase === 'libre') {
         const u = Math.min(1, (performance.now() - estado.riel.t0) / (DUR_RIEL * 1000)); const s = easeInOut(u);
         const p = riel.getPointAt(s), tg = riel.getTangentAt(Math.min(0.999, s + 0.001));

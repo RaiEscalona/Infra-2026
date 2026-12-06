@@ -6,7 +6,9 @@ import { DEG, dirAltAz } from './motor';
 
 export const ASTRO_URL = 'https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/esm/astronomy.js';
 let astroP: Promise<any> | null = null;
-export const cargarAstro = () => (astroP ??= import(/* @vite-ignore */ ASTRO_URL));
+// producción: copia local en /vendor (sin jsDelivr); el CDN queda de respaldo. Ruta armada en ejecución (ver motor.ts).
+const astroLocal = () => new URL(['', 'vendor', 'astronomy-engine@2.1.19', 'esm', 'astronomy.js'].join('/'), location.href).href;
+export const cargarAstro = () => (astroP ??= import(/* @vite-ignore */ astroLocal()).catch(() => import(/* @vite-ignore */ ASTRO_URL)));
 
 // ---------------------------------------------------------------- fotometría (misma fórmula en JS y GLSL)
 /** mag/arcsec² (V) → nanoLambert (Garstang 1986; usado por Krisciunas y Schaefer 1991). */

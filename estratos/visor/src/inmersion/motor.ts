@@ -225,8 +225,9 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   // aviso discreto (esquina) cuando la malla real no llegó: la vista es el respaldo procedural
   const avisoRespaldo = () => {
     const d = document.createElement('div');
-    d.style.cssText = 'position:absolute;left:16px;bottom:14px;font:10px ui-monospace,monospace;letter-spacing:.12em;color:rgba(255,255,255,.72);text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none';
-    d.textContent = 'vista de respaldo: la malla real no cargó a tiempo'; ui.appendChild(d);
+    // V5 #8: sin texto técnico a la vista; un punto gris con el motivo en el title
+    d.style.cssText = 'position:absolute;left:16px;bottom:16px;width:7px;height:7px;border-radius:50%;background:rgba(200,200,205,.75);box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:auto;cursor:help';
+    d.title = 'vista simplificada'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'vista de respaldo'); ui.appendChild(d);
   };
   let salirFn: () => void = () => {};
   // F4 (QA4 G2/G3): UNA barra para toda la preparación (NETEO y Cielo). Parte en 0, sube de forma continua (curva de tiempo

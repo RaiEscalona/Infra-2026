@@ -600,7 +600,10 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
     R.referencias!.X = { tipo: 'repavimentar', id: 'repavimentacion_convencional', uf_m2: UF_ACERA, m2_vereda: Math.round(areaVeredas), valores: { 'costo.capex_uf': X } };
     R.restricciones.unshift({ metrica: 'costo.capex_uf', op: '==', relativo_a: 'X', factor: 1.0, tol: 0.02 });
     // el texto dice exactamente lo que se puede cambiar (V2 7a: decía "solo fachadas y techos" con Suelo ✓); mismo criterio que el ejemplo
-    R.texto_original = 'Fachadas, techos y suelo (sin tocar calles), con el mismo presupuesto que repavimentar las veredas igual que antes';
+    // F11 (decisión del coordinador): en vivo, el encargo por defecto suma árboles en las veredas que dejan 1,20 m libres, sin tocar
+    // calzadas; texto y mutables dicen lo mismo. El ejemplo congelado de Cerro Navia (demo/) no pasa por aquí y conserva sus cifras.
+    R.mutable = ['arboles_vereda', 'fachadas', 'techos', 'suelo'];
+    R.texto_original = 'Fachadas, techos, suelo y árboles en veredas (sin tocar calzadas), con el mismo presupuesto que repavimentar las veredas igual que antes';
     R.notas!.push(`X = ${X} UF (${Math.round(areaVeredas)} m² × ${UF_ACERA}), anchos de vereda estimados`);
   } else if (modo === 'optimizar') {
     R.objetivos = [{ id: 'carbono_neto_30a', dir: 'min', peso: 2 }, { id: 'calor', dir: 'min', peso: 2 }];

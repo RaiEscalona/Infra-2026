@@ -218,3 +218,19 @@ body.inmersion #topbar, body.inmersion .panel, body.inmersion #globalbar, body.i
 /* paneles con alto según contenido: no tapan el mapa con cajas vacías */
 .panel { bottom: auto; max-height: calc(100% - 150px); }
 .kpi .v.txt { font-size: 16px; line-height: 1.2; }
+/* F12 (V5 §7): Explorar tapa menos. Paneles más angostos; la lista de simulaciones se pliega a nombres cortos al elegir un módulo */
+#layers-panel { width: 248px; }
+#info-panel { width: 320px; }
+@media (min-width: 1800px) { #info-panel { width: 360px; } #layers-panel { width: 264px; } }
+#sims .acc-h { gap: 8px; } #sims .acc-h .n { margin-left: auto; }
+#sims-plegar { padding: 0 7px; line-height: 18px; }
+body.modo-explorar #leyenda-sim { left: 272px; width: 264px; }
+body.sims-plegado #layers-panel { width: 184px; }
+body.sims-plegado #capas-acc, body.sims-plegado .sim-q, body.sims-plegado #sims-vacio { display: none; }
+body.sims-plegado .sim { padding: 6px 8px; }
+body.sims-plegado .sim-h { min-width: 0; }
+body.sims-plegado .sim-h b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.sims-plegado.modo-explorar #leyenda-sim { left: 208px; }
+/* F12 (V5 §0): en Explorar los controles de zoom no quedan detrás del panel derecho */
+body.modo-explorar:has(#info-panel:not(.hidden)) .maplibregl-ctrl-bottom-right { right: 336px; }
+@media (min-width: 1800px) { body.modo-explorar:has(#info-panel:not(.hidden)) .maplibregl-ctrl-bottom-right { right: 376px; } }

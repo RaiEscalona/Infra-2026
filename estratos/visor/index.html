@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NETEO · Estratos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <!-- producción (neteo.japs.ing): el fotorrealista abre sesión en ion y luego pide teselas a Google; se adelanta DNS+TLS -->
+  <link rel="preconnect" href="https://api.cesium.com" crossorigin />
+  <link rel="preconnect" href="https://assets.ion.cesium.com" crossorigin />
+  <link rel="preconnect" href="https://tile.googleapis.com" crossorigin />
+  <link rel="dns-prefetch" href="https://api.cesium.com" />
+  <link rel="dns-prefetch" href="https://assets.ion.cesium.com" />
+  <link rel="dns-prefetch" href="https://tile.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
@@ -61,7 +68,7 @@
         <ol class="steps">
           <li><b>Elige una simulación</b><span>a la izquierda: cielo, subsuelo, aire, materia, norma…</span></li>
           <li><b>Haz clic en el mapa</b><span>con Sondear, o en una comuna con Explorar</span></li>
-          <li><b>Lee la columna</b><span>de la roca a las estrellas, y prueba fecha, año y A/B abajo</span></li>
+          <li><b>Lee la columna</b><span>de la roca a las estrellas, y usa los controles de cada simulación en su panel</span></li>
         </ol>
         <button class="btn" id="onb-ok">Entendido</button>
       </div>

@@ -228,9 +228,9 @@ export function panelHTML(r: ResultadoAsamblea): string {
     <small>IC 95 % ${ic(p.apoyo)} · ${pct(p.apoyo.indeciso)} indecisos · ${pct(p.apoyo.contra)} en contra · n = ${p.apoyo.n}${k ? ` · frente a repavimentar: ${p.frenteAAntes.haciaFavor} suben, ${p.frenteAAntes.haciaContra} bajan` : ''}</small>
     <div class="nt-asm-bar" role="img" aria-label="${escH(p.etiqueta)}: ${pct(p.apoyo.favor)} a favor"><i style="width:${(p.apoyo.favor * 100).toFixed(1)}%"></i></div></div>`;
   return `<section class="nt-asm" aria-label="Asamblea simulada de las propuestas">
-  <h4>¿Qué dirían los vecinos? <small>(exploración, no encuesta · mismo presupuesto, mismos ${r.antes.n} vecinos sintéticos)</small></h4>
+  <h4>¿Qué dirían los vecinos? <small>(exploración, no encuesta · mismos ${r.antes.n} vecinos sintéticos · frases generadas por el modelo)</small></h4>
   ${r.propuestas.map(fila).join('')}
-  <ul class="nt-asm-frases">${r.frases.map((f) => `<li>«${escH(f.texto)}» <small>${escH(f.postura)} · ${escH(f.propuesta)} · ${escH(f.comuna)}, ${f.edad} años · <em>${escH(f.rotulo)}</em></small></li>`).join('')}</ul>
+  <ul class="nt-asm-frases">${r.frases.map((f) => `<li title="${escH(f.rotulo)}">«${escH(f.texto)}» <small>${escH(f.postura)} · ${escH(f.propuesta)} · ${escH(f.comuna)}, ${f.edad} años</small></li>`).join('')}</ul>
   <p class="nt-asm-nota">${escH(r.fuente)} · ${r.origen === 'grabación' ? `corrida previa grabada (${escH(new Date(r.fecha).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' }))})` : 'corrida en vivo'}.</p>
   <details><summary>Límites</summary><ul>${r.advertencias.map((a) => `<li>${escH(a)}</li>`).join('')}</ul></details>
 </section>`;
@@ -288,12 +288,12 @@ export async function asambleaDeEncargo(url: (r: string) => string, encargo: str
   const sinVoto = encargo && !(encargo in RONDA_DE) ? `<p class="nt-asm-nota">Este encargo no se votó: se muestran las rondas votadas como referencia.</p>` : '';
   const alt = alternativa > 0 && ronda ? `<p class="nt-asm-nota">Los vecinos votaron la alternativa A de este encargo.</p>` : '';
   return `<section class="nt-asm" aria-label="Asamblea simulada de vecinos">
-  <h4>¿Qué dirían los vecinos? <small>${escH(titulo)}</small></h4>
+  <h4>¿Qué dirían los vecinos? <small>${escH(titulo)}${frases.length ? ' · frases generadas por el modelo' : ''}</small></h4>
   ${sinVoto}${alt}
   ${filas.map(fila).join('')}
   ${ronda === 1 ? `<p class="nt-asm-clave">${escH(C8)}</p>` : ''}
-  ${frases.length ? `<ul class="nt-asm-frases">${frases.map((f) => `<li>«${escH(f.texto)}» <small>${escH(f.postura)} · ${escH(f.comuna)}, ${f.edad} años · <em>${escH(f.rotulo)}</em></small></li>`).join('')}</ul>` : ''}
-  <p class="nt-asm-nota">${rF.antes.n} vecinos sintéticos de What If Chile (Cerro Navia, Renca y Pudahuel, a 1,5 km) · exploración, no encuesta.</p>
+  ${frases.length ? `<ul class="nt-asm-frases">${frases.map((f) => `<li title="${escH(f.rotulo)}">«${escH(f.texto)}» <small>${escH(f.postura)} · ${escH(f.comuna)}, ${f.edad} años</small></li>`).join('')}</ul>` : ''}
+  <p class="nt-asm-nota" title="What If Chile · Cerro Navia, Renca y Pudahuel, a 1,5 km">${rF.antes.n} vecinos sintéticos · exploración, no encuesta</p>
   <details><summary>Límites</summary><ul>${rF.advertencias.map((a) => `<li>${escH(a)}</li>`).join('')}</ul></details>
 </section>`;
 }

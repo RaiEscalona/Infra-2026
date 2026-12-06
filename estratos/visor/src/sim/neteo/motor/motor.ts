@@ -46,6 +46,7 @@ export interface Prep {
   callesPeatonales: { id: string; nombre: string; eje: P[]; largo: number; ancho: number }[];   // solo las que admiten árboles nuevos (M3)
   callesSinArbol: { nombre: string; motivo: string }[];
   callesLocales: { id: string; nombre: string; eje: P[]; largo: number; ancho: number; calzada: number }[];   // veredas de calles locales (solo con calles mutables)          // peatonales donde un árbol dejaría < 1,20 m libres
+  soloVereda?: boolean;   // F11: árboles en veredas sin tocar calzadas (sin orejas ni pavimento de calle)
   calles: CallePrep[]; m2Vereda: number; nSlots: number; nExistentes: number;
   acceso: Acceso | null;   // paquetes de ruta (M4) de la escena, si H los publicó
   foco: number[];          // índices de los edificios seleccionados (Edificio → Optimizar); vacío = toda la escena
@@ -79,6 +80,18 @@ function prepEdificio(id: string, huella: P[], altura: number, areaM2: number, p
   return { id, altura, areaTecho: areaM2 * 0.75, aristas, fachadaUtil: fu, anillo: r, areaHuella: areaM2, m2Util: areaM2 * np * 0.85, factorSombra: 1, aptoPV: true, aptoVerde: true };
 }
 
+/** Veredas de calles locales donde caben árboles nuevos. Con «calles» mutables: todas (en vereda si quedan 1,20 m libres, si no en
+ *  oreja en la calzada). F11: con solo «arboles_vereda» (encargo por defecto de Reestructurar en vivo) la calzada no se toca, así que
+ *  entran solo las veredas que dejan 1,20 m libres con alcorque (ACC-01); las demás quedan en callesSinArbol con su motivo. */
+function callesLocalesDe(escena: EscenaNeteo, R: RestriccionesNeteo | undefined, sinArbol: { nombre: string; motivo: string }[]) {
+  const calles = !!R?.mutable.includes('calles'), vereda = !!R?.mutable.includes('arboles_vereda');
+  if (!calles && !vereda) return [];
+  const L = escena.calles.filter(c => CALZADA_SUPUESTA[c.clase] != null && largoEje(c.eje) > 5).map(c => ({ id: c.id, nombre: c.nombre || c.id, eje: c.eje, largo: largoEje(c.eje), ancho: c.ancho_vereda_m ?? ANCHO_VEREDA_SUPUESTO[c.clase] ?? 1.8, calzada: CALZADA_SUPUESTA[c.clase] }));
+  if (calles) return L;
+  const vistos = new Set<string>();
+  return L.filter(c => { const u = ubicarArbol(c.ancho, false); if (!u.ubicacion && c.nombre && !vistos.has(c.nombre) && sinArbol.length < 12) { vistos.add(c.nombre); sinArbol.push({ nombre: c.nombre, motivo: u.motivo }); } return u.ubicacion === 'vereda'; });
+}
+
 export function preparar(escena: EscenaNeteo, R?: RestriccionesNeteo): Prep {
   const anilloManzana: P[] = escena.parcelas[0].poligono[0];
   const anillos: P[][] = escena.edificios.map(e => e.huella[0]);
@@ -110,7 +123,7 @@ export function preparar(escena: EscenaNeteo, R?: RestriccionesNeteo): Prep {
   const foco = resolverFoco(escena, R);
   const alturas = escena.edificios.map(e => e.altura_m);
   for (const i of foco) { const e = escena.edificios[i]; const ep = prepEdificio(e.id, e.huella[0], e.altura_m, e.area_m2, e.pisos, anillos, i, alturas); ep.aptoPV = edificios[i].aptoPV; ep.aptoVerde = edificios[i].aptoVerde; ep.visib = visibilidad(ep, escena); edificios[i] = ep; }
-  return { foco, edificios, areaManzana, areaLibre: Math.max(0, areaManzana - ocupada), anilloManzana, anillosParcelas, callesPeatonales, callesSinArbol, callesLocales: R?.mutable.includes('calles') ? escena.calles.filter(c => CALZADA_SUPUESTA[c.clase] != null && largoEje(c.eje) > 5).map(c => ({ id: c.id, nombre: c.nombre || c.id, eje: c.eje, largo: largoEje(c.eje), ancho: c.ancho_vereda_m ?? ANCHO_VEREDA_SUPUESTO[c.clase] ?? 1.8, calzada: CALZADA_SUPUESTA[c.clase] })) : [], acceso: R?.paquetes_acceso === false ? null : accesoPara(accesoDe(escena), !R || R.mutable.includes('calles')), calles, m2Vereda, nSlots, nExistentes };
+  return { foco, edificios, areaManzana, areaLibre: Math.max(0, areaManzana - ocupada), anilloManzana, anillosParcelas, callesPeatonales, callesSinArbol, callesLocales: callesLocalesDe(escena, R, callesSinArbol), soloVereda: !!R && !R.mutable.includes('calles') && R.mutable.includes('arboles_vereda'), acceso: R?.paquetes_acceso === false ? null : accesoPara(accesoDe(escena), !R || R.mutable.includes('calles')), calles, m2Vereda, nSlots, nExistentes };
 }
 
 /** Índices de los edificios foco: por id, o el que contiene el punto lon/lat (si ninguno, el de centroide más cercano a ≤ 25 m). */
@@ -548,7 +561,9 @@ export function reparar(g: Genoma, p: Prep, R: RestriccionesNeteo, C: Coef, refs
   }
   if (!M.has('suelo')) h.suelo = h.suelo.map(() => 0);
   const s = h.suelo.reduce((a, b) => a + b, 0); if (s > 1) h.suelo = h.suelo.map(x => x / s);
-  if (!M.has('calles') || (p.callesPeatonales.length === 0 && !(p.callesLocales ?? []).length)) h.calle = { arboles: 0, permeable: 0 };
+  if ((!M.has('calles') && !M.has('arboles_vereda')) || (p.callesPeatonales.length === 0 && !(p.callesLocales ?? []).length)) h.calle = { arboles: 0, permeable: 0 };
+  // F11: árboles en veredas sin tocar calzadas → sin pavimento permeable de calle (va en la calzada)
+  if (!M.has('calles') && M.has('arboles_vereda') && (p.callesPeatonales.length || (p.callesLocales ?? []).length)) h.calle.permeable = 0;
   // obras de accesibilidad (M4): son de vereda; se permiten si calles o suelo son mutables. El cruce elevado toca la calzada:
   // solo con calles mutables. Luego "completar o soltar" y, si las obras solas exceden el presupuesto, se sueltan paquetes.
   const A = p.acceso;
@@ -901,11 +916,22 @@ export function materializar(escena: EscenaNeteo, p0: Prep, g: Genoma, m: Metric
   out.vegetacion = (escena.vegetacion ?? []).filter(v => v.existente).map(v => ({ ...v }));
   out.superficies = (escena.superficies ?? []).filter(x => x.existente).map(x => ({ ...x }));
   if (res && res.area_parque_m2 > 0) for (const pz of res.piezas.filter(x => x.pieza === 'parque')) out.superficies.push({ tipo: 'parque', area_m2: +Math.abs(area(cerrar(pz.huella))).toFixed(1), poligono: [cerrar(pz.huella)], habitat: 'bosque_esclerofilo' });
+  // F11: tope fijo de 400 marcadores para TODO el suelo plantado (antes 400 por tipo, y el que saturaba deformaba la mezcla):
+  // si la propuesta pide más, todos los tipos se escalan por el mismo factor, así el muestreo conserva la composición real
+  // (un marcador = 4 m² de miyawaki o 10 m² de pradera o jardín de lluvia, como antes; restos al mayor resto)
+  const plantados = SUELOS.map((sn, k) => ({ sn, a: p.areaLibre * g.suelo[k] })).filter(x => x.a >= 5 && (x.sn === 'miyawaki' || x.sn === 'pradera_nativa' || x.sn === 'jardin_lluvia'));
+  const marcBruto = plantados.map(x => x.a / (x.sn === 'miyawaki' ? 4 : 10)); const totBruto = marcBruto.reduce((a, b) => a + b, 0);
+  const marcN = new Map<string, number>(); {
+    const f = totBruto > TOPE_MARCADORES ? TOPE_MARCADORES / totBruto : 1; const base = marcBruto.map(x => Math.floor(x * f));
+    let resto = Math.min(TOPE_MARCADORES, Math.round(totBruto * f)) - base.reduce((a, b) => a + b, 0);
+    marcBruto.map((x, i) => ({ i, r: x * f - base[i] })).sort((a, b) => b.r - a.r).forEach(({ i }) => { if (resto > 0) { base[i]++; resto--; } });
+    plantados.forEach((x, i) => marcN.set(x.sn, base[i]));
+  }
   SUELOS.forEach((sn, k) => {
     const a = p.areaLibre * g.suelo[k]; if (a < 5) return;
     out.superficies!.push({ tipo: sn, area_m2: +a.toFixed(1), habitat: C.suelo[sn].habitat });
     if (sn === 'miyawaki' || sn === 'pradera_nativa' || sn === 'jardin_lluvia') {
-      const esp = C.especies_nativas[C.suelo[sn].habitat] ?? []; const nMarc = Math.min(400, Math.round(a / (sn === 'miyawaki' ? 4 : 10)));
+      const esp = C.especies_nativas[C.suelo[sn].habitat] ?? []; const nMarc = marcN.get(sn) ?? 0;
       for (let n = 0, intentos = 0; n < nMarc && intentos < nMarc * 60; intentos++) {
         const q: P = [bb[0] + r() * (bb[2] - bb[0]), bb[1] + r() * (bb[3] - bb[1])]; if (!libre(q)) continue;
         out.vegetacion!.push({ pos: [+q[0].toFixed(1), +q[1].toFixed(1)], tipo: sn, especie: esp[Math.floor(r() * esp.length)], altura_m: sn === 'miyawaki' ? +(3 + r() * 7).toFixed(1) : +(0.3 + r()).toFixed(1), ubicacion: 'predio', regla: `suelo:${sn}` }); n++;
@@ -928,7 +954,7 @@ export function materializar(escena: EscenaNeteo, p0: Prep, g: Genoma, m: Metric
   }
   for (const c of p.callesLocales ?? []) {
     const n = Math.floor(((c.largo * 2) / ac.espaciado_m) * g.calle.arboles); if (n === 0) continue;
-    const u0 = ubicarArbol(c.ancho, true); const off = u0.ubicacion === 'vereda' ? c.calzada / 2 + c.ancho / 2 : c.calzada / 2 - 0.8;
+    const u0 = ubicarArbol(c.ancho, !p.soloVereda); if (!u0.ubicacion) continue; const off = u0.ubicacion === 'vereda' ? c.calzada / 2 + c.ancho / 2 : c.calzada / 2 - 0.8;
     for (let j = 0; j < n; j++) {
       const lado = j % 2 ? 1 : -1; const s = ((Math.floor(j / 2) + 0.5) / Math.ceil(n / 2)) * c.largo; let acu = 0;
       for (let i = 0; i < c.eje.length - 1; i++) {
@@ -949,7 +975,10 @@ export function materializar(escena: EscenaNeteo, p0: Prep, g: Genoma, m: Metric
   }
   // G19 (doc 19 §3.2, fuente 1): la especie del árbol de calle sale del ancho de vereda donde va (dato o supuesto por clase)
   const anchoCalle = new Map<string, number>([...p.callesPeatonales.map(c => [c.nombre, c.ancho] as [string, number]), ...(p.callesLocales ?? []).map(c => [c.nombre, c.ancho] as [string, number])]);
-  balancearEspecies(out.vegetacion!, n => (n ? anchoCalle.get(n) : undefined));
+  // F11: la mezcla de especies depende del lugar (comuna, gradiente de precipitación y distancia a cerro y río; ver sitioEspecies)
+  const sitio = sitioEspecies((escena.origen as any)?.lonlat, (escena.origen as any)?.comuna);
+  balancearEspecies(out.vegetacion!, n => (n ? anchoCalle.get(n) : undefined), sitio);
+  if (sitio) (out as any).especies_lugar = { aridez: +sitio.aridez.toFixed(2), frescor: +sitio.frescor.toFixed(2), ladera: +sitio.ladera.toFixed(2), nota: sitio.nota };
   // obras de accesibilidad compradas (M4): para la capa 3D, la ficha y "por qué está aquí"
   if (g.acceso && p0.acceso) {
     const A = p0.acceso; const ll = out.origen?.lonlat; const kx = ll ? 111320 * Math.cos((ll[1] * Math.PI) / 180) : 0;
@@ -985,13 +1014,14 @@ export function materializar(escena: EscenaNeteo, p0: Prep, g: Genoma, m: Metric
 //  - copa objetivo = 2,4 × ancho de vereda (4-12 m): la vereda de 1,8 m pide copa chica (boldo, espino, molle), la de 5 m copa grande
 //    (peumo, pimiento, lingue). La regla 10-20-30 se sigue cumpliendo dentro del grupo apto.
 //  - la altura y el radio de copa dibujados (y usados por la sombra) salen del rango adulto de la especie, con semilla por posición.
-interface Esp { nombre: string; genero: string; familia: string; copa: number; copaMax: number; alt: [number, number]; copaR: [number, number]; wucols: string; riesgos: string[] }
+interface Esp { nombre: string; genero: string; familia: string; copa: number; copaMax: number; alt: [number, number]; copaR: [number, number]; wucols: string; riesgos: string[]; habitat: string }
 let POOLS: Record<string, Esp[]> | null = null;
 export function registrarEspecies(j: any) {
   const L: any[] = (j?.especies ?? []).filter((e: any) => String(e.origen).startsWith('nativ') && e.recomendada !== false);
   const rango = (x: any, d: number): [number, number] => Array.isArray(x) && x.length === 2 ? [+x[0], +x[1]] : [d, d];
   const de = (f: (e: any) => boolean): Esp[] => L.filter(f).map(e => { const cr = rango(e.copa_diametro_m, 6); return { nombre: `${e.nombre_cientifico} (${String(e.nombre_comun).toLowerCase()})`, genero: String(e.nombre_cientifico).split(' ')[0], familia: e.familia,
-    copa: (cr[0] + cr[1]) / 2, copaMax: cr[1], alt: rango(e.altura_adulta_m, 8), copaR: cr, wucols: String(e.agua?.wucols ?? 'M'), riesgos: (e.riesgos ?? []).map((r: any) => String(r).toLowerCase()) }; });
+    copa: (cr[0] + cr[1]) / 2, copaMax: cr[1], alt: rango(e.altura_adulta_m, 8), copaR: cr, wucols: String(e.agua?.wucols ?? 'M'), riesgos: (e.riesgos ?? []).map((r: any) => String(r).toLowerCase()),
+    habitat: `${e.tolerancias?.suelo ?? ''} ${e.tolerancias?.sequia ? 'sequia ' + e.tolerancias.sequia : ''} ${e.notas ?? ''}`.toLowerCase() }; });
   const usa = (e: any, u: string) => (e.uso_neteo ?? []).includes(u);
   POOLS = {
     arbol_calle: de(e => e.tipo === 'arbol' && (usa(e, 'calle') || usa(e, 'parque'))),
@@ -1024,19 +1054,71 @@ function aptas(pool: Esp[], ancho: number | undefined, ubicacion?: string) {
   const ventana = orden.filter(e => e.copa >= D * 0.6 && e.copa <= D * 1.3);
   return ventana.length >= 10 ? ventana : orden.slice(0, Math.min(orden.length, 10));
 }
+// ---------- F11: especies según el lugar ----------
+// data/ no trae piso vegetacional (Luebert y Pliscoff) ni suelo por predio, así que se usan proxies, y se dice así:
+//  - aridez: gradiente oeste-este de precipitación de la cuenca (Pudahuel ≈ 260 mm, Quinta Normal ≈ 312 mm, Las Condes ≈ 390 mm;
+//    normales DMC, ajuste lineal por longitud) → espinal y matorral de suelo pobre (espino, tevo, huingán, romerillo, colliguay);
+//  - frescor: cercanía al río Mapocho (eje aproximado) y menor aridez → bosque esclerófilo de quebrada (peumo, belloto, naranjillo, maqui);
+//  - ladera: cercanía a cerros isla (Santa Lucía, San Cristóbal, Blanco, Renca, Calán) → suelo pedregoso y bien drenado (quillay, boldo, molle, guayacán).
+// La afinidad de cada especie sale de su ficha en especies.json (WUCOLS y tolerancias.suelo / notas de hábitat), no de una lista a mano.
+export interface SitioEspecies { aridez: number; frescor: number; ladera: number; nota: string }
+const CERROS: [number, number, string][] = [[-70.6436, -33.4405, 'Santa Lucía'], [-70.6305, -33.4235, 'San Cristóbal'], [-70.6460, -33.4240, 'Blanco'], [-70.7220, -33.3920, 'Renca'], [-70.5550, -33.4100, 'Calán']];
+const MAPOCHO: [number, number][] = [[-70.53, -33.385], [-70.58, -33.405], [-70.61, -33.4265], [-70.635, -33.432], [-70.655, -33.4335], [-70.68, -33.428], [-70.71, -33.42], [-70.74, -33.412], [-70.77, -33.42], [-70.80, -33.44]];
+const kmLL = (a: [number, number], b: [number, number]) => Math.hypot((a[0] - b[0]) * 92.9, (a[1] - b[1]) * 110.9);
+export function sitioEspecies(ll?: [number, number], comuna?: string): SitioEspecies | null {
+  if (!ll || !isFinite(ll[0]) || !isFinite(ll[1])) return null;
+  const pp = 312 + 520 * (ll[0] + 70.68); const aridez = Math.min(1, Math.max(0, (380 - pp) / 120));
+  let dRio = Infinity; for (let i = 0; i < MAPOCHO.length - 1; i++) { const a = MAPOCHO[i], b = MAPOCHO[i + 1]; for (let t = 0; t <= 1; t += 0.05) dRio = Math.min(dRio, kmLL(ll, [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])])); }
+  const c = CERROS.map(x => ({ d: kmLL(ll, [x[0], x[1]]), n: x[2] })).sort((a, b) => a.d - b.d)[0];
+  const frescor = Math.exp(-dRio / 0.6) * (1 - 0.6 * aridez); const ladera = Math.exp(-c.d / 0.8);
+  return { aridez, frescor, ladera, nota: `Especies según el lugar${comuna ? ` (${String(comuna).toLowerCase()})` : ''} por proxy, sin piso vegetacional en los datos: ≈ ${Math.round(pp)} mm/año por gradiente oeste-este, río a ${dRio.toFixed(1)} km, cerro ${c.n} a ${c.d.toFixed(1)} km.` };
+}
+const XER: Record<string, number> = { VL: 1, L: 0.6, M: 0.2, H: 0 };
+/** Afinidad 0-3 de una especie con el lugar (dato de su ficha × proxy del lugar). */
+function afinidad(e: Esp, s: SitioEspecies) {
+  const x = XER[e.wucols] ?? 0.4; const h = e.habitat;
+  const seco = /pobre|degradad|compactad|arcill|salin|espin|matorral/.test(h) ? 1 : 0;
+  const fresco = /fresco|profundo|quebrada|umbr|h[uú]med|ribera|anegam|riego/.test(h) ? 1 : 0;
+  const ladera = /pedregos|rocos|ladera|cerro|bien drenado|muy drenado/.test(h) ? 1 : 0;
+  return s.aridez * (x + seco) + s.frescor * 2 * ((1 - x) + fresco) + s.ladera * 2 * ladera;
+}
+/** Cuotas por especie para el lugar: peso exp(2·afinidad), ninguna > 10 % (regla 10-20-30) si el grupo alcanza. */
+function cuotasLugar(pool: Esp[], s: SitioEspecies) {
+  const w = pool.map(e => Math.exp(2 * afinidad(e, s))); const cap = Math.max(0.1, 1 / pool.length);
+  const q = new Array(pool.length).fill(0); let libres = pool.map((_, i) => i), resto = 1;
+  for (let it = 0; it < pool.length && libres.length; it++) {
+    const W = libres.reduce((a, i) => a + w[i], 0); const sobre = libres.filter(i => (resto * w[i]) / W > cap);
+    if (!sobre.length) { libres.forEach(i => (q[i] = (resto * w[i]) / W)); break; }
+    sobre.forEach(i => { q[i] = cap; resto -= cap; }); libres = libres.filter(i => !sobre.includes(i));
+  }
+  return new Map(pool.map((e, i) => [e.nombre, q[i]]));
+}
 const hashPos = (q: P, k = 0) => { const s = Math.sin(q[0] * 12.9898 + q[1] * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
 /** Reasigna especies a la vegetación nueva eligiendo siempre la de menor uso (y luego la de género y familia menos usados) dentro
  *  del grupo apto para su tipo y contexto: ninguna especie pasa del 10 %, ningún género del 20 % ni familia del 30 % si el grupo
  *  alcanza. El desempate es la cercanía de la copa a la copa objetivo de esa vereda (dato), no el orden del catálogo. */
-export function balancearEspecies(veg: VegetacionNeteo[], anchoDe?: (calle: string | undefined) => number | undefined) {
+// (TOPE_MARCADORES: tope fijo de marcadores de suelo plantado por propuesta)
+export function balancearEspecies(veg: VegetacionNeteo[], anchoDe?: (calle: string | undefined) => number | undefined, sitio?: SitioEspecies | null) {
   poolsNode(); if (!POOLS) return;
   const cE = new Map<string, number>(), cG = new Map<string, number>(), cF = new Map<string, number>();
+  // F11: miyawaki, pradera y jardín de lluvia ya no se reparten parejo entre las mismas especies: cada lugar tiene su mezcla
+  // (cuotas por afinidad de hábitat, ninguna especie > 10 %) y los marcadores la reproducen por el método del mayor déficit.
+  if (sitio) for (const tipo of ['miyawaki', 'pradera_nativa', 'jardin_lluvia']) {
+    const pool = POOLS[tipo]; const vs = veg.filter(v => !v.existente && v.tipo === tipo); if (!pool?.length || !vs.length) continue;
+    const q = cuotasLugar(pool, sitio); const usados = new Map<string, number>();
+    vs.forEach((v, n) => {
+      let mejor = pool[0], md = -Infinity;
+      for (const e of pool) { const d = (q.get(e.nombre) ?? 0) * (n + 1) - (usados.get(e.nombre) ?? 0); if (d > md + 1e-9) { md = d; mejor = e; } }
+      v.especie = mejor.nombre; usados.set(mejor.nombre, (usados.get(mejor.nombre) ?? 0) + 1);
+    });
+  }
   for (const v of veg) {
     if (v.existente) continue; const base = POOLS[v.tipo]; if (!base?.length) continue;
+    if (sitio && v.tipo !== 'arbol_calle' && v.tipo in { miyawaki: 1, pradera_nativa: 1, jardin_lluvia: 1 }) continue;
     const calle = v.tipo === 'arbol_calle'; const ancho = calle ? anchoDe?.(v.calle) : undefined;
     const pool = calle ? aptas(base, ancho, v.ubicacion) : base; const D = calle ? copaObjetivo(ancho, v.ubicacion) : 0;
     let mejor = pool[0], pm = Infinity;
-    for (const e of pool) { const k = (cE.get(e.nombre) ?? 0) * 100 + (cG.get(e.genero) ?? 0) * 10 + (cF.get(e.familia) ?? 0) + (calle ? Math.min(0.99, Math.abs(e.copa - D) / 12) : 0); if (k < pm) { pm = k; mejor = e; } }
+    for (const e of pool) { const k = (cE.get(e.nombre) ?? 0) * 100 + (cG.get(e.genero) ?? 0) * 10 + (cF.get(e.familia) ?? 0) + (calle ? Math.min(0.9, Math.abs(e.copa - D) / 12) + (sitio ? 0.09 * (1 - afinidad(e, sitio) / 3) : 0) : 0); if (k < pm) { pm = k; mejor = e; } }
     v.especie = mejor.nombre; cE.set(mejor.nombre, (cE.get(mejor.nombre) ?? 0) + 1); cG.set(mejor.genero, (cG.get(mejor.genero) ?? 0) + 1); cF.set(mejor.familia, (cF.get(mejor.familia) ?? 0) + 1);
     if (calle) {   // tamaño a ~15 años: entre el 35 % y el 65 % del rango adulto de la especie, con semilla por posición (determinista)
       const h = hashPos(v.pos), u = 0.35 + 0.3 * h;
@@ -1046,6 +1128,7 @@ export function balancearEspecies(veg: VegetacionNeteo[], anchoDe?: (calle: stri
   }
 }
 
+const TOPE_MARCADORES = 400;
 const UBIC = { vereda: 0, oreja: 1, bandejon: 2, predio: 3 } as const;
 const TIPOS_PLANTA = ['miyawaki', 'jardin_lluvia', 'pradera_nativa', 'arbol_calle', 'arbol_existente'];
 /** Instancias listas para Three.js (layout en tipos.ts STRIDE). */

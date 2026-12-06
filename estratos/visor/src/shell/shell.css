@@ -50,10 +50,11 @@ body.modo-neteo #sondaje { padding: 0 16px 12px; }
 .nt-ayuda { flex: 1; min-width: 0; text-align: center; color: var(--tx-3); font: 11px var(--mono); letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nt-explorar { border: 1px solid var(--line-2); font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 .nt-explorar:hover { color: #fff; border-color: var(--acc); }
-#nt-volver-neteo { position: absolute; top: 12px; right: 12px; z-index: 7; display: none; background: var(--acc); color: #120b24; border: 0;
+#nt-volver-neteo { position: absolute; top: 12px; left: 12px; z-index: 7; display: none; background: var(--acc); color: #120b24; border: 0;
   font: 600 11px var(--mono); letter-spacing: .12em; padding: 10px 14px; border-radius: 8px; cursor: pointer; }
 body.modo-explorar #nt-volver-neteo { display: block; }
-body.modo-explorar #topbar { right: 150px; }
+/* F12 (V5 §0): el botón ocupa el lugar de la marca, a la izquierda; ya no tapa «Proyecto» */
+body.modo-explorar #topbar .brand { visibility: hidden; width: 172px; min-width: 172px; padding: 0; border: 0; flex: none; }
 
 /* ---------------------------------------------------------------- menú contextual junto a la selección */
 #nt-menu { position: absolute; left: 0; top: 0; z-index: 5; width: 252px; background: rgba(12, 10, 20, .92); border: 1px solid rgba(167, 139, 250, .45);
@@ -334,3 +335,15 @@ body.modo-neteo:not([data-paso='']) .maplibregl-ctrl-bottom-right { right: 384px
   #nt-bienv .nb-acc button { flex: 1 1 100%; min-height: 44px; }
 }
 .nl-recorte { margin: 8px 0 12px; font-size: 13px; }
+/* F12 (V5 §2): rótulos de los pasos en sans sin tracking ni mayúsculas, para que no se peguen («DIAGNÓSTICOENCARGO») */
+body .nl-steps { gap: 4px; }
+body .nl-steps button span { text-transform: none; letter-spacing: 0; font-family: var(--sans); font-size: 11px; white-space: nowrap; }
+body .ne-chip.duro .ne-dim { display: none; }
+
+/* BIM 06-12: acciones BIM dentro de «¿Qué hacer aquí?» (una sola superficie; la barra suelta se oculta en NETEO) */
+#nt-menu .nm-bim { display: grid; grid-template-columns: 1.3fr 1fr; gap: 6px; margin-top: 6px; }
+#nt-menu .nm-bim button { text-align: left; background: rgba(167, 139, 250, .08); border: 1px solid rgba(167, 139, 250, .35); color: var(--tx); border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit; }
+#nt-menu .nm-bim button:hover, #nt-menu .nm-bim button:focus-visible { border-color: var(--acc); background: rgba(167, 139, 250, .16); }
+#nt-menu .nm-bim b { display: block; font: 600 13px var(--mono); color: #fff; }
+#nt-menu .nm-bim small { color: var(--tx-3); font-size: 11px; }
+body.modo-neteo #edif-acciones { display: none !important; }

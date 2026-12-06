@@ -57,7 +57,9 @@ ${op.modo === 'barrido' ? 'attribute float aBarr; attribute float aTipo; varying
 ${GLSL_CRECER}`);
     const crec = op.modo === 'escala' ? 'transformed *= aNac.y < 0.0 ? 1.0 : crecerRebote(uT, aNac.x, aNac.y) * uMostrar;   // aNac.y < 0: existente (antes y después)'
       : op.modo === 'ejeY' ? 'transformed.y *= progreso(uT, aNac.x, aNac.y) * uMostrar;'
-      : 'vBarr = aBarr; vTipo = aTipo; vPosB = position; vProg = progreso(uT, aNac.x, aNac.y) * uMostrar; transformed.y += (1.0 - smoothstep(0.0, 0.25, vProg - aBarr)) * 0.6;';
+      : 'vBarr = aBarr; vTipo = aTipo; vPosB = position; vProg = progreso(uT, aNac.x, aNac.y) * uMostrar; transformed.y += (1.0 - smoothstep(0.0, 0.25, vProg - aBarr)) * (1.0 - smoothstep(0.85, 1.0, vProg)) * 0.6;';
+    // F11: el frente (0,6 m) se asienta al terminar; antes el borde (aBarr = 1) quedaba alzado 0,6 m para siempre y el mulch del
+    // miyawaki se veía como piezas cafés enormes a la altura de los ojos (inmersión de Cerro Navia)
     vs = vs.replace('#include <begin_vertex>', `#include <begin_vertex>\nvNuevo = aNac.y < 0.0 ? 0.0 : 1.0;\n${crec}`);
     if (op.arbol) {
       vs = vs.replace('#include <color_vertex>', `

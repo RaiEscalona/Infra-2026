@@ -343,14 +343,14 @@ function ponerLeyenda() {
   const n = V.conteo(); const resp = n.favor + n.indeciso + n.contra;
   const sinBackend = agentes.length && agentes[0].i < 0;
   leyenda({
-    titulo: 'Asamblea · vecinos simulados', explica: QUE_SON + ' El color es su postura frente a la propuesta.',
+    titulo: 'Asamblea · vecinos simulados', explica: 'Cada punto: un vecino sintético (~10 reales). Color: su postura.',
     seleccion: resp ? { etiqueta: `Apoyo en tu zona (${resp} respondieron)`, valor: `${Math.round((n.favor / resp) * 100)} % a favor`, color: V.COLOR.favor }
       : sel ? { etiqueta: 'Vecinos 14+ en el área', valor: com ? fmt(perfilPonderado(com.pesos).personas, 0) : '…', color: V.COLOR.sin } : undefined,
     items: [
-      { color: V.COLOR.favor, etiqueta: 'A favor (5 a 7)', forma: 'punto', n: n.favor },
-      { color: V.COLOR.indeciso, etiqueta: 'Neutral (4)', forma: 'punto', n: n.indeciso },
-      { color: V.COLOR.contra, etiqueta: 'En contra (1 a 3)', forma: 'punto', n: n.contra },
-      { color: V.COLOR.sin, etiqueta: sinBackend ? 'Vecinos sin consultar (clic: su perfil)' : 'Aún sin opinar', forma: 'punto', n: n.sin },
+      { color: V.COLOR.favor, etiqueta: 'A favor (5 a 7)', forma: 'punto', n: n.favor || undefined },
+      { color: V.COLOR.indeciso, etiqueta: 'Neutral (4)', forma: 'punto', n: n.indeciso || undefined },
+      { color: V.COLOR.contra, etiqueta: 'En contra (1 a 3)', forma: 'punto', n: n.contra || undefined },
+      { color: V.COLOR.sin, etiqueta: sinBackend ? 'Vecinos sin consultar (clic: su perfil)' : 'Aún sin opinar', forma: 'punto', n: n.sin || undefined },
     ],
     nota: resp ? 'Haz clic en un punto para ver su perfil y lo que respondió. Las columnas suman las posturas por comuna.' : sel ? 'Consulta la propuesta (o reproduce una grabación) para ver qué opina cada uno.' : 'Haz clic en el mapa o ubica un proyecto para convocar a sus vecinos.',
   });
@@ -416,7 +416,9 @@ function renderCrudo() {
 }
 
 function estadoHtml() {
-  return `<div class="estado"><i class="${motor ? '' : 'off'}"></i>${motor ? `What If en vivo · ${esc(motor.nombre)} (${esc(motor.modelo)})` : motorRevisado ? 'Sin backend de What If: usa una grabación de corrida real' : 'Buscando What If…'}</div>`;
+  // F12 (V5 §7): sin motor en vivo no se muestra nota interna; las grabaciones de abajo bastan
+  if (!motor && motorRevisado) return '';
+  return `<div class="estado"><i class="${motor ? '' : 'off'}"></i>${motor ? `What If en vivo · ${esc(motor.nombre)} (${esc(motor.modelo)})` : 'Buscando What If…'}</div>`;
 }
 function grabacionesHtml() {
   if (!lista.length) return '';

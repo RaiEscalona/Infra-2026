@@ -53,7 +53,7 @@ const ENCARGOS: Record<ModoNeteo, DefEncargo[]> = {
       lugar: 'Otro presupuesto: 2,6 × repavimentar (todas las veredas malas de 2011 + rutas obligatorias + sombra)' },
     { id: 'ambiciosa', n: 'Ambiciosa ×10', sufijo: '_ambiciosa', dirDemo: DEMO_M1 }],
   optimizar: [],
-  armar: [{ id: '', n: 'Colina' }, { id: 'pudahuel', n: 'Ver caso de rechazo (Pudahuel)', dir: 'neteo/escenas/m3-eriazo-pudahuel', nombre: 'Eriazo de Pudahuel', lugar: '48 ha en zona L del PRC (no permite vivienda)', mismoEncargo: true }],
+  armar: [{ id: '', n: 'Colina' }, { id: 'pudahuel', n: 'Pudahuel (rechazo)', dir: 'neteo/escenas/m3-eriazo-pudahuel', nombre: 'Eriazo de Pudahuel', lugar: '48 ha en zona L del PRC (no permite vivienda)', mismoEncargo: true }],
 };
 const encargoDef = () => ENCARGOS[S.modo].find((e) => e.id === S.encargo) ?? { id: '', n: '' };
 /** Grabaciones de la asamblea (agente I) por encargo del modo 1. */
@@ -170,6 +170,31 @@ let corridaId = '';
 let pedidoParse = '';
 let capa: any = null;
 let capaBim: any = null;       // U: malla real del IFC (ifc/malla_capa.ts de R2), colocada con la pose de ubicar.ts
+/** F11: mientras hay un IFC neteado, el mapa base no dibuja los edificios que el proyecto reemplaza (si no, la torre del mapa
+ *  tapa el modelo IFC y sus intervenciones). Guarda el filtro previo de cada capa para restaurarlo al salir del IFC. */
+let ocultosIfc: { capa: string; previo: any }[] = [];
+function restaurarOcultosIfc() {
+  const m = ctxG?.map; if (!m) { ocultosIfc = []; return; }
+  for (const o of ocultosIfc) try { if (m.getLayer(o.capa)) m.setFilter(o.capa, o.previo ?? null); } catch { /* */ }
+  ocultosIfc = [];
+}
+function ocultarReemplazadosIfc(puntos: [number, number][]) {
+  restaurarOcultosIfc(); const m = ctxG?.map; if (!m || !puntos.length) return;
+  const geo = { type: 'MultiPoint', coordinates: puntos };
+  for (const capaId of ['edificios', 'santiago-prismas']) {
+    if (!m.getLayer(capaId)) continue;
+    const previo = m.getFilter(capaId) ?? null;
+    try { m.setFilter(capaId, ['all', ['>', ['distance', geo], 0], ...(previo ? [previo] : [])] as any); ocultosIfc.push({ capa: capaId, previo }); } catch { /* MapLibre sin `distance` */ }
+  }
+}
+/** F11: el BIM real muestra las intervenciones que eligió el motor sobre el modelo IFC (fachadas y techo). */
+function intervencionesEnBim(escena: EscenaNeteo | null) {
+  const id = (S.base as any)?.ifc?.edificio_id; if (!capaBim || !id) return;
+  const e = escena?.edificios?.find((x) => x.id === id);
+  const iv = (e?.intervenciones ?? []) as any[];
+  const techo = iv.find((x) => x.elemento === 'techo')?.tipo as string | undefined;
+  try { capaBim.ponerIntervenciones?.({ fachadas: iv.some((x) => x.elemento === 'fachada'), techo: !!techo, techoTipo: techo && /solar|pv|bio/.test(techo) ? 'fv' : 'verde' }); } catch (err) { console.warn('[neteo] BIM intervenciones', err); }
+}
 let viva = false;
 let genEscena = 0;
 let focoViva: Partial<RestriccionesNeteo> | null = null;   // U: Edificio → Optimizar (foco y tope de carga); sobrevive a la reinterpretación del texto             // U: cada aplicarModo/usarEscena invalida las cargas anteriores (una carga de ejemplo lenta no pisa la escena en vivo)              // U: escena construida en vivo desde la selección (escena_viva.ts); nunca se usa el precalculado
@@ -202,7 +227,7 @@ async function cargarDatosEscena(modo: ModoNeteo) {
 
 async function aplicarModo(modo: ModoNeteo, conservarTexto = false) {
   focoViva = null; viva = false; (S as any).viva = false; editado = false; const gen = ++genEscena;
-  S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor; S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined; S.ifcError = undefined; S.ifcPendiente = undefined;
+  S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor; S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined; S.ifcError = undefined; S.ifcPendiente = undefined; restaurarOcultosIfc();
   const d = ESCENAS[modo];
   if (!conservarTexto) S.texto = d.texto;
   S.encargos = ENCARGOS[modo].map(({ id, n }) => ({ id, n }));
@@ -242,14 +267,14 @@ function prepararViva(modo: ModoNeteo) {
   viva = true; (S as any).viva = true; ++genEscena; S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion);
   S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.encargo = ''; S.encargos = []; S.base = null;
   S.motor = worker ? 'cargando' : S.motor; S.trabajando = 'Construyendo la escena de tu selección…';
-  capa?.quitar?.(); capa = null; repintar();
+  capa?.quitar?.(); capa = null; realce?.quitarRealce(ctxG?.map); repintar();
 }
 /** U: usa una escena construida en vivo desde la selección (escena_viva.ts: escena, lineaBase, restriccionesPorDefecto, paquetesAcceso).
  *  Como aplicarModo, pero sin escena de ejemplo ni corrida precalculada: el motor netea ahí mismo. */
 async function usarEscena(modo: ModoNeteo, r: { escena: EscenaNeteo; lineaBase?: any; restriccionesPorDefecto?: RestriccionesNeteo; paquetesAcceso?: any; nombre?: string; lugar?: string; foco?: { lonlat?: [number, number]; edificios?: string[] }; existente?: boolean }) {
   viva = true; (S as any).viva = true; ++genEscena; editado = false;
   S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor;
-  S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined; S.ifcError = undefined; S.ifcPendiente = undefined; S.asamblea = undefined;
+  S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined; S.ifcError = undefined; S.ifcPendiente = undefined; S.asamblea = undefined; restaurarOcultosIfc();
   S.encargo = ''; S.encargos = [];
   const R = r.restriccionesPorDefecto ?? presetR(modo, ESCENAS[modo].texto);
   // Edificio → Optimizar: el motor concentra el cambio en el edificio (A); volumen solo si el usuario lo marca
@@ -263,7 +288,7 @@ async function usarEscena(modo: ModoNeteo, r: { escena: EscenaNeteo; lineaBase?:
     centro: ll ?? ESCENAS[modo].centro, zoom: 17, X: typeof X === 'number' ? X : null, normaAviso: avisoNorma(r.escena) };
   S.base = r.escena; S.lineaBase = r.lineaBase ?? null; S.trabajando = undefined;
   datos[modo] = undefined;   // la escena de ejemplo del modo se vuelve a leer si se elige un ejemplo
-  capa?.quitar?.(); capa = null;
+  capa?.quitar?.(); capa = null; realce?.quitarRealce(ctxG?.map);
   repintar();
   await cargarEnMotor(r.escena, r.paquetesAcceso ? { paquetesAcceso: r.paquetesAcceso } : {});
 }
@@ -415,10 +440,14 @@ function repetirPrecalculado() {
 // ---------------------------------------------------------------- capa 3D en el mapa (D)
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let realce: typeof import('./realce_mapa') | null = null;
 async function mostrarEnMapa(escena: EscenaNeteo, buffers: any) {
   const m = await opcional('./capa3d.ts');
   const montar = fn(m, ['montarCapa3d', 'montar', 'crearCapa3d', 'capa3d']) ?? (typeof m?.default === 'function' ? m.default : null);
   if (!montar || !ctxG) return;
+  if (S.ifcNombre) intervencionesEnBim(escena);   // F11: el modelo IFC real lleva las intervenciones de la alternativa elegida
+  // V5 #6: lo intervenido en color pleno (verde vegetal, lila lo demás) y sin las cajas grises del mapa encima
+  try { realce ??= await import('./realce_mapa'); realce.pintarIntervenidos(ctxG.map, escena, { ocultarMapa: !S.ifcNombre }); realce.ponerVarianteRealce(ctxG.map, S.variante); } catch (e) { console.warn('[neteo] realce', e); }
   try {
     if (capa && typeof capa.actualizar === 'function') capa.actualizar(escena, buffers);
     else { capa?.quitar?.(); capa = await montar(ctxG.map, escena, { buffers, variante: S.variante, reducido: reducido(), base: S.base }); }
@@ -428,8 +457,13 @@ async function mostrarEnMapa(escena: EscenaNeteo, buffers: any) {
       netearPendiente = false;
       // el "después" queda fijo en el selector global A/B (notifica a todos los módulos y a esta capa)
       const bB = document.querySelector<HTMLButtonElement>('#g-ab button[data-v="B"]');
-      if (ctxG.escenario().variante !== 'B') { if (bB) bB.click(); else { ctxG.escenario().variante = 'B'; S.variante = 'B'; capa.ponerVariante?.('B'); } }
-      capa.reproducir?.(); capa.encuadreAereo?.({ animar: !reducido() });   // única vez que la cámara se mueve sola: la pidió Netear
+      if (ctxG.escenario().variante !== 'B') { if (bB) bB.click(); else { ctxG.escenario().variante = 'B'; S.variante = 'B'; capa.ponerVariante?.('B'); realce?.ponerVarianteRealce(ctxG.map, 'B'); } }
+      capa.reproducir?.();
+      // F11: con un IFC el encuadre va al modelo (un proyecto de pocos pisos queda oculto entre torres en la vista de la zona)
+      const llIfc = S.ifcNombre ? (S.base as any)?.origen?.lonlat as [number, number] | undefined : undefined;
+      if (llIfc) ctxG.map.flyTo({ center: llIfc, zoom: 19.4, pitch: 40, bearing: ctxG.map.getBearing(), duration: reducido() ? 0 : 1600, essential: true });
+      // V5 #6: la cámara va a lo intervenido (no a la zona entera); si no hay nada intervenido, el encuadre aéreo de siempre
+      else if (!(realce?.encuadrarPropuesta(ctxG.map, escena, S.modo, !reducido()))) capa.encuadreAereo?.({ animar: !reducido() });   // única vez que la cámara se mueve sola: la pidió Netear
     }
     if (reducido()) capa?.saltar?.();
   } catch (e) { console.warn('[neteo] capa3d', e); }
@@ -495,6 +529,7 @@ const acciones: Acciones = {
       const mc = await opcional('./ifc/cargar.ts');
       const cargar = fn(mc, ['cargarIfc', 'cargar', 'ifcAEscena']);
       if (!cargar) throw new Error('la carga de IFC (ifc/cargar.ts) aún no está disponible');
+      const base0 = S.base;
       let escena: EscenaNeteo = await cargar(file, { map: ctxG!.map, centro: S.escena.centro, ...(viva && S.base ? { base: S.base } : {}) });
       const mu = await opcional('./ifc/ubicar.ts');
       const ubicar = fn(mu, ['ubicarIfc', 'ubicar']);
@@ -511,13 +546,22 @@ const acciones: Acciones = {
           const ll = mub.localALonlat({ origenUtm: o, centroIfc: malla.centroPlanta, nivelTerreno: 0 }, [pose.x, pose.y]) as [number, number];
           capaBim?.quitar?.(); capaBim = await mcap.crearCapaBim(ctxG.map, malla, ll, pose.rot);
         }
+        // F11: el edificio del mapa que el IFC reemplaza deja de dibujarse (su centro y el del IFC; el filtro usa `distance`)
+        if (pose && o) {
+          const mub = await import('./ifc/ubicar'); const marco = { origenUtm: o, centroIfc: [0, 0] as [number, number], nivelTerreno: 0 };
+          const quedan = new Set(escena.edificios.map((x) => x.id));
+          const centro = (h: any): [number, number] | null => { const r = (Array.isArray(h?.[0]?.[0]) ? h[0] : h) as [number, number][]; if (!r?.length) return null; return [r.reduce((a, p) => a + p[0], 0) / r.length, r.reduce((a, p) => a + p[1], 0) / r.length]; };
+          const pts = [[pose.x, pose.y] as [number, number], ...((base0?.edificios ?? []).filter((x) => !quedan.has(x.id)).map((x) => centro(x.huella)).filter(Boolean) as [number, number][])];
+          ocultarReemplazadosIfc(pts.map((p) => mub.localALonlat(marco as any, p) as [number, number]));
+        }
       } catch (e) { console.warn('[neteo] BIM real', e); }
       // el IFC es el edificio a optimizar: el foco en el edificio del mapa ya no aplica
       // F10 (V3 4d): con IFC solo el modelo IFC es intervenible: es el foco (y la referencia X del tope de gasto se calcula sobre él)
       const idIfc = (escena as any).ifc?.edificio_id ?? escena.edificios[0]?.id;
       focoViva = idIfc ? { foco: { edificios: [idIfc] } } : null; delete (S.R as any).carga_techo_max_kg_m2;
       if (focoViva) { Object.assign(S.R, focoViva, { mutable: ['fachadas', 'techos', ...(S.R.mutable ?? []).filter((x) => x === 'volumen')] as any }); delete (S.R as any).entorno; S.R = presupuestoEdificio(S.R); } else delete (S.R as any).foco;
-      S.base = escena; S.ifcNombre = file.name; S.ifcPendiente = undefined; S.vista = 'encargo'; S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = [];
+      S.base = escena; S.ifcNombre = file.name; S.ifcPendiente = undefined;
+      { const ed = escena.edificios.find((x) => x.id === idIfc); S.escena = { ...S.escena, nombre: `Proyecto IFC · ${file.name}`, lugar: ed ? `${Math.round(ed.area_m2).toLocaleString('es-CL')} m² de planta · ${Math.round(ed.altura_m)} m de alto${ed.pisos ? ` · ${ed.pisos} piso${ed.pisos === 1 ? '' : 's'}` : ''}` : S.escena.lugar }; } S.vista = 'encargo'; S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = [];
       datos.optimizar = { base: escena, resultado: datos.optimizar?.resultado, restricciones: null, lineaBase: null, respaldo: false };
       S.trabajando = undefined; repintar();
       await cargarEnMotor(escena);
@@ -577,7 +621,7 @@ const modulo: ModuloSim = {
     ctx.alCambiarEscenario((e) => {
       capa?.ponerEscenario?.(e);
       const v = e.variante ?? 'A'; if (v === S.variante) return;
-      S.variante = v; capa?.ponerVariante?.(v);
+      S.variante = v; capa?.ponerVariante?.(v); realce?.ponerVarianteRealce(ctxG?.map, v);
       if (activo && root && S.vista !== 'encargo') repintar();
     });
     // coeficientes para los rótulos de magnitud (captura y O₂ frente a evitar cemento)
@@ -599,7 +643,7 @@ const modulo: ModuloSim = {
       capa?.mostrar?.(true); habilitarPorque(true);
     } else {
       delete e.etiquetasAB;
-      capa?.mostrar?.(false); capa?.quitar?.(); capa = null; quitarCobertura(ctx.map); habilitarPorque(false);
+      capa?.mostrar?.(false); capa?.quitar?.(); capa = null; realce?.quitarRealce(ctxG?.map); quitarCobertura(ctx.map); habilitarPorque(false);
     }
   },
   async leer() { return lecturas(); },
