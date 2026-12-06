@@ -1,0 +1,397 @@
+/* ============================================================================
+   Estratos · tema claro "mapa protagonista"
+   Commit de main revisado: `3a3646a` (Limpieza final V5). Ver 09_estilo_visual.md.
+
+   CAPA AGNÓSTICA A LAS FUNCIONES. No nombra ninguna función del producto.
+   Cada pieza de la interfaz, actual o futura, declara tres cosas:
+     data-ui="<rol>"          qué ES        (panel, chip, boton, lectura, aviso…)
+     data-variante="<v>"      qué variante  (primario, secundario, fantasma, icono…)
+     data-zona="<zona>"       DÓNDE va      (nav, herramientas, seleccion, tiempo…)
+   y su estado lo dice con ARIA (aria-pressed, aria-current, aria-expanded,
+   aria-disabled, aria-busy). Este archivo pinta a partir de eso; nunca de
+   clases de estado como ".on".
+
+   Cargar DESPUÉS del CSS actual. Los tokens viejos de 06 quedan como alias
+   al final, para migrar rol por rol sin romper nada.
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  /* Superficies. Toda superficie sobre el mapa es OPACA: nada de blur. */
+  --sf-0: #f3f2ee;            /* = tierra del mapa; fondo mientras carga */
+  --sf-1: #ffffff;            /* panel, tarjeta, menú, hoja, diálogo, chip */
+  --sf-2: #f1f3f4;            /* pozo: campo, pista del segmentado, fila resaltada */
+  --sf-3: #e8eaed;            /* presionado; interruptor encendido (con borde de tinta) */
+  --sf-hover: #f1f3f4;
+  --sf-inv: #303134;          /* toast y tooltip: el único bloque oscuro */
+  --scrim: rgba(32, 33, 36, .32);
+
+  /* Texto: contraste medido (analisis_paleta.py) */
+  --tx-1: #202124;            /* 16,1:1 blanco · 13,4 sobre --sf-3 */
+  --tx-2: #5f6368;            /*  6,1:1 blanco ·  5,0 sobre --sf-3 */
+  --tx-3: #6b6f75;            /*  5,1:1 blanco ·  4,5 sobre --sf-2 · NUNCA sobre --sf-3 */
+  --tx-dis: #9aa0a6;          /* deshabilitado (exento de 1.4.3), siempre con el motivo en --tx-2 */
+  --tx-inv: #f1f3f4;          /* sobre --sf-inv: 11,7:1 */
+  --tx-inv-link: #c9b6ff;     /* acción dentro del toast: 7,2:1 */
+
+  /* Líneas */
+  --ln-1: #e8eaed;            /* divisor decorativo dentro de un panel */
+  --ln-ctl: #80868b;          /* borde de campo o control sin sombra: 3,7:1 (WCAG 1.4.11) */
+
+  /* Tres canales que nunca se mezclan */
+  --acc: #6b21a8;             /* HACER: solo el relleno del botón primario. 8,7:1 con blanco */
+  --acc-hover: #581c87;
+  --acc-press: #4c1d95;
+  --acc-tx: #ffffff;
+  --ink: #202124;             /* ELEGIDO: selección en el mapa, borde del encendido, foco */
+  --ink-halo: #ffffff;
+  --ink-fill: rgba(32, 33, 36, .08);
+  /* DATOS: solo los --est-* (más abajo) */
+
+  /* Estado: siempre con ícono Y palabra */
+  --ok-tx: #146c2e;  --ok-bg: #e6f4ea;     /* 5,8:1 */
+  --warn-tx: #8a5a00; --warn-bg: #fef7e0;  /* 5,5:1 */
+  --bad-tx: #b3261e;  --bad-bg: #fce8e6;   /* 5,6:1 */
+  --info-tx: #3a3f9e; --info-bg: #eef0ff;  /* procedencia (p. ej. "resultado grabado"): 7,8:1 */
+
+  /* Estratos sobre fondo claro. ≥ 3,15:1 sobre blanco, --sf-2 y tierra.
+     ΔE00 mínima 10,2 en visión normal, deuteranopía, protanopía y tritanopía
+     (06 oscuro: 8,3). Glifo blanco dentro de la muestra (≥ 3,5:1).
+     Color SIEMPRE con glifo y nombre; el nombre va en --tx-1, nunca en su color. */
+  --est-roca:   #57534e;  /* ▰ */
+  --est-agua:   #3b82f6;  /* ≈ */
+  --est-suelo:  #059669;  /* ▤ */
+  --est-ciudad: #71717a;  /* ▦ */
+  --est-aire:   #155e75;  /* ≋ */
+  --est-luz:    #b45309;  /* ✷ */
+  --est-cielo:  #4f46e5;  /* ☾ */
+  --est-gente:  #ec4899;  /* ◍ */
+  --est-norma:  #991b1b;  /* § */
+
+  /* Elevación: tres niveles y nada más */
+  --e-1: 0 1px 2px rgba(60, 64, 67, .30), 0 1px 3px 1px rgba(60, 64, 67, .15);
+  --e-2: 0 1px 2px rgba(60, 64, 67, .30), 0 2px 6px 2px rgba(60, 64, 67, .15);
+  --e-3: 0 4px 8px 3px rgba(60, 64, 67, .15), 0 1px 3px rgba(60, 64, 67, .30);
+
+  /* Forma */
+  /* Redondeo sobrio: la píldora (999) queda SOLO para insignias pequeñas. */
+  --r-1: 4px;   /* muestra de estrato, etiqueta */
+  --r-2: 8px;   /* botón, chip, campo, fila en hover, menú */
+  --r-3: 10px;  /* segmentado, aviso, toast */
+  --r-4: 12px;  /* panel, hoja, diálogo, buscador, tarjetas de la fila superior */
+  --r-pill: 999px; /* solo insignias */
+
+  /* Espacio (escala de 4 de 06 §1.5) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --map-margen: 12px;   /* de cada pieza flotante al borde */
+  --map-gap: 8px;       /* entre piezas flotantes */
+
+  /* Alturas y anchos */
+  --h-ctl: 40px;        /* 48 en táctil (ver §6) */
+  --h-chip: 36px;
+  --h-busca: 48px;
+  --h-fila: 52px;
+  --w-izq: 320px;       /* panel de catálogo / navegación de capas */
+  --top: 68px;          /* bajo la fila superior (12 + 48 + 8) */
+  --bot: 44px;          /* sobre la barra de estado (32 + 12) */
+  --w-der: 384px;       /* panel del contenido de la selección */
+  --w-riel: 56px;       /* panel izquierdo plegado */
+
+  /* Área visible del mapa: el JS la actualiza al abrir o cerrar paneles,
+     y usa los mismos valores como padding de cámara (map.easeTo({padding})). */
+  --vis-l: 0px;
+  --vis-r: 0px;
+  --vis-b: 0px;         /* en móvil: alto actual de la hoja */
+
+  /* Tipografía */
+  --f-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, monospace;   /* solo coordenadas, atajos, anotaciones */
+  --t-lugar:   600 22px/28px var(--f-ui);   /* nombre de lo seleccionado */
+  --t-titulo:  600 16px/22px var(--f-ui);   /* título de panel o de estado vacío */
+  --t-seccion: 600 13px/18px var(--f-ui);   /* rótulo de sección, en frase (no MAYÚSCULAS) */
+  --t-texto:   400 14px/20px var(--f-ui);
+  --t-ctl:     500 14px/20px var(--f-ui);
+  --t-cifra:   600 20px/24px var(--f-ui);   /* con tabular-nums */
+  --t-meta:    400 12px/16px var(--f-ui);
+  --t-min:     500 11px/14px var(--f-ui);   /* nada por debajo de 11 px */
+
+  /* Movimiento */
+  --m-curva: cubic-bezier(.2, 0, 0, 1);
+  --m-rapido: 120ms;    /* hover, chips */
+  --m-medio: 200ms;     /* menús, paneles, cámara */
+  --m-hoja: 240ms;      /* hoja inferior */
+
+  /* Capas (06 §1.5) */
+  --z-mapa-ui: 10;      /* herramientas, controles de vista, menú anclado */
+  --z-panel: 20;        /* paneles, tiempo */
+  --z-barra: 30;        /* barra superior, estado */
+  --z-pop: 40;          /* menús desplegables */
+  --z-dialogo: 50;
+  --z-aviso: 110;       /* toast: por encima de todo */
+}
+
+/* Fondos oscuros (satélite, fotorrealista, noche): los estratos vuelven a la
+   paleta oscura de 06. La INTERFAZ no cambia de tema: las tarjetas siguen blancas. */
+[data-fondo="satelite"], [data-fondo="fotorrealista"], [data-fondo="noche"] {
+  --est-roca: #a8a29e; --est-agua: #38bdf8; --est-suelo: #65a30d;
+  --est-ciudad: #e5e7eb; --est-aire: #67e8f9; --est-luz: #facc15;
+  --est-cielo: #818cf8; --est-gente: #f9a8d4; --est-norma: #f87171;
+}
+
+/* ---------- 2. Base ------------------------------------------------------ */
+html { background: var(--sf-0); color: var(--tx-1); font: var(--t-texto); -webkit-font-smoothing: antialiased; }
+.num, [data-num] { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ink-halo), 0 0 0 4px var(--ink); border-radius: inherit; }
+[data-ui] { box-sizing: border-box; }
+[data-ui] svg[aria-hidden] { flex: none; width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.75; fill: none; }
+
+/* ---------- 3. Roles ----------------------------------------------------- */
+
+/* Superficies flotantes: opacas, sin borde, la sombra las separa */
+[data-ui="panel"], [data-ui="tarjeta"], [data-ui="barra-app"], [data-ui="menu"],
+[data-ui="menu-anclado"], [data-ui="control-mapa"], [data-ui="eje-tiempo"],
+[data-ui="barra-estado"], [data-ui="leyenda"], [data-ui="hoja"], [data-ui="dialogo"] {
+  background: var(--sf-1); color: var(--tx-1); border: 0;
+}
+[data-ui="panel"], [data-ui="hoja"]           { border-radius: var(--r-4); box-shadow: var(--e-2); overflow: auto; overscroll-behavior: contain; }
+[data-ui="tarjeta"]                            { border-radius: var(--r-3); box-shadow: var(--e-1); padding: var(--s3); }
+[data-ui="menu"], [data-ui="menu-anclado"]     { border-radius: var(--r-3); box-shadow: var(--e-2); padding: var(--s2) 0; z-index: var(--z-pop); }
+[data-ui="dialogo"]                            { border-radius: var(--r-4); box-shadow: var(--e-3); }
+[data-ui="dialogo"]::backdrop                  { background: var(--scrim); }
+[data-ui="barra-app"], [data-ui="eje-tiempo"],
+[data-ui="control-mapa"]                       { border-radius: var(--r-4); box-shadow: var(--e-2); }
+[data-ui="barra-estado"], [data-ui="leyenda"]  { border-radius: var(--r-3); box-shadow: var(--e-1); font: var(--t-meta); color: var(--tx-2); }
+
+/* Dentro de un panel no hay tarjetas anidadas: aire + una línea */
+[data-ui="encabezado-panel"] { position: sticky; top: 0; z-index: 1; background: var(--sf-1); padding: var(--s4) var(--s4) var(--s2); display: flex; align-items: flex-start; gap: var(--s2); }
+[data-ui="encabezado-panel"] h2 { font: var(--t-lugar); margin: 0; flex: 1; text-wrap: balance; }
+[data-ui="seccion"] { padding: var(--s3) var(--s4); }
+[data-ui="seccion"] + [data-ui="seccion"] { border-top: 1px solid var(--ln-1); }
+[data-ui="seccion"] > h3, [data-ui="rotulo"] { font: var(--t-seccion); color: var(--tx-1); margin: 0 0 var(--s2); }
+
+/* Botón: una sola receta, cuatro variantes */
+[data-ui="boton"] {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: var(--h-ctl); padding: 0 16px; border-radius: var(--r-2);
+  font: var(--t-ctl); cursor: pointer; border: 1px solid transparent; background: transparent; color: var(--tx-1);
+  transition: background-color var(--m-rapido) var(--m-curva), border-color var(--m-rapido) var(--m-curva), color var(--m-rapido) var(--m-curva), box-shadow var(--m-rapido) var(--m-curva);
+}
+[data-ui="boton"][data-variante="primario"]   { background: var(--acc); color: var(--acc-tx); }
+[data-ui="boton"][data-variante="primario"]:hover:not([aria-disabled="true"])  { background: var(--acc-hover); }
+[data-ui="boton"][data-variante="primario"]:active:not([aria-disabled="true"]) { background: var(--acc-press); }
+[data-ui="boton"][data-variante="secundario"] { background: var(--sf-1); border-color: var(--ln-ctl); }
+[data-ui="boton"][data-variante="fantasma"]   { color: var(--tx-2); }
+[data-ui="boton"][data-variante="icono"]      { width: var(--h-ctl); padding: 0; color: var(--tx-2); }
+[data-ui="boton"]:not([data-variante="primario"]):hover:not([aria-disabled="true"])  { background: var(--sf-hover); }
+[data-ui="boton"]:not([data-variante="primario"]):active:not([aria-disabled="true"]) { background: var(--sf-3); }
+/* Una sola acción primaria por vista: el acento no se usa en ningún otro rol. */
+
+/* Chip: filtro o acción corta, en píldora */
+[data-ui="chip"] {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  height: var(--h-chip); padding: 0 14px 0 10px; border-radius: var(--r-2);
+  background: var(--sf-1); border: 1px solid var(--ln-1); box-shadow: var(--e-1);
+  font: var(--t-ctl); font-size: 13px; color: var(--tx-1); cursor: pointer; white-space: nowrap;
+}
+[data-ui="chip"]::after { content: ""; position: absolute; inset: -2px 0; }            /* área táctil 40 */
+[data-ui="chip"]:hover { background: var(--sf-hover); }
+[data-ui="chip"][aria-pressed="true"] { background: var(--sf-3); border-color: var(--ink); font-weight: 600; }
+[data-ui="chip"][aria-pressed="true"]::before {                                         /* ✓: el estado no depende del color */
+  content: ""; width: 14px; height: 14px; flex: none;
+  background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+[data-ui="fila-chips"] { display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: none; padding: 4px 2px; scroll-padding-inline: var(--s3); }
+
+/* Segmentado: opción única (pestañas, Hoy/Propuesta, Básico/Completo…) */
+[data-ui="segmentado"] { display: inline-flex; padding: 3px; gap: 2px; background: var(--sf-2); border-radius: var(--r-3); }
+[data-ui="segmentado"] > * { min-height: 34px; padding: 0 14px; border: 0; border-radius: 7px; background: transparent; color: var(--tx-2); font: var(--t-ctl); font-size: 13px; cursor: pointer; }
+[data-ui="segmentado"] > :is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current="page"]) { background: var(--sf-1); color: var(--tx-1); font-weight: 600; box-shadow: var(--e-1); }
+
+/* Barra de herramientas del mapa: chips de herramienta en una fila */
+[data-ui="barra-herramientas"] { display: flex; gap: var(--s2); align-items: center; }
+[data-ui="barra-herramientas"] > [data-ui="chip"] svg { width: 18px; height: 18px; }
+
+/* Búsqueda: píldora de 48 */
+[data-ui="busqueda"] { display: flex; align-items: center; gap: var(--s2); height: var(--h-busca); padding: 0 var(--s4); border-radius: var(--r-4); background: var(--sf-1); box-shadow: var(--e-2); }
+[data-ui="busqueda"] input { flex: 1; border: 0; outline: 0; background: transparent; font: 400 15px/20px var(--f-ui); color: var(--tx-1); }
+[data-ui="busqueda"] input::placeholder { color: var(--tx-3); }
+
+/* Fila de lectura: muestra · etiqueta (+grupo) · valor (+confianza) */
+[data-ui="lectura"] { display: grid; grid-template-columns: 24px 1fr auto; gap: var(--s3); align-items: center; min-height: var(--h-fila); padding: var(--s2) var(--s4); border-radius: var(--r-2); }
+[data-ui="lectura"] + [data-ui="lectura"] { box-shadow: inset 52px 1px 0 -51px var(--ln-1); }  /* divisor con sangría al texto */
+[data-ui="lectura"] [data-parte="valor"]    { font: var(--t-cifra); font-variant-numeric: tabular-nums; text-align: right; }
+[data-ui="lectura"] [data-parte="etiqueta"] { font: var(--t-texto); }
+[data-ui="lectura"] [data-parte="grupo"], [data-ui="lectura"] [data-parte="confianza"] { font: var(--t-meta); color: var(--tx-2); }
+
+/* Muestra de estrato: color + glifo blanco (+ nombre al lado, en --tx-1) */
+[data-ui="estrato"] { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: var(--r-1); color: #fff; font: 600 12px/1 var(--f-ui); background: var(--est, var(--tx-3)); }
+[data-ui="estrato"][data-estrato="roca"]   { --est: var(--est-roca); }
+[data-ui="estrato"][data-estrato="agua"]   { --est: var(--est-agua); }
+[data-ui="estrato"][data-estrato="suelo"]  { --est: var(--est-suelo); }
+[data-ui="estrato"][data-estrato="ciudad"] { --est: var(--est-ciudad); }
+[data-ui="estrato"][data-estrato="aire"]   { --est: var(--est-aire); }
+[data-ui="estrato"][data-estrato="luz"]    { --est: var(--est-luz); }
+[data-ui="estrato"][data-estrato="cielo"]  { --est: var(--est-cielo); }
+[data-ui="estrato"][data-estrato="gente"]  { --est: var(--est-gente); }
+[data-ui="estrato"][data-estrato="norma"]  { --est: var(--est-norma); }
+
+/* Confianza: glifo + palabra, siempre juntos */
+[data-ui="confianza"] { display: inline-flex; gap: 4px; align-items: center; font: var(--t-meta); color: var(--tx-2); white-space: nowrap; }
+
+/* Opción grande elegible (alternativas, verbos…) */
+[data-ui="tarjeta-opcion"] { display: block; width: 100%; text-align: left; padding: var(--s3) var(--s4); border-radius: var(--r-3); background: var(--sf-1); border: 1px solid var(--ln-1); cursor: pointer; }
+[data-ui="tarjeta-opcion"]:hover { background: var(--sf-hover); }
+[data-ui="tarjeta-opcion"][aria-pressed="true"] { border: 2px solid var(--ink); padding: calc(var(--s3) - 1px) calc(var(--s4) - 1px); }
+
+/* Aviso: banda con tono. Nunca solo color: ícono + palabra */
+[data-ui="aviso"] { display: flex; gap: var(--s2); align-items: flex-start; padding: var(--s3) var(--s4); border-radius: var(--r-3); font: var(--t-texto); }
+[data-ui="aviso"][data-tono="info"]    { background: var(--info-bg); color: var(--info-tx); }
+[data-ui="aviso"][data-tono="ejemplo"] { background: var(--info-bg); color: var(--info-tx); }
+[data-ui="aviso"][data-tono="parcial"] { background: var(--warn-bg); color: var(--warn-tx); }
+[data-ui="aviso"][data-tono="error"]   { background: var(--bad-bg);  color: var(--bad-tx); }
+[data-ui="aviso"][data-tono="ok"]      { background: var(--ok-bg);   color: var(--ok-tx); }
+
+/* Insignia (contador, paso, procedencia corta) */
+[data-ui="insignia"] { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--r-pill); background: var(--sf-3); color: var(--tx-1); font: var(--t-min); font-variant-numeric: tabular-nums; }
+[data-ui="insignia"][data-tono] { background: var(--warn-bg); color: var(--warn-tx); }
+
+/* Tabla compacta */
+[data-ui="tabla"] { border-collapse: collapse; width: 100%; font: var(--t-texto); font-size: 13px; font-variant-numeric: tabular-nums; }
+[data-ui="tabla"] th { font: var(--t-meta); color: var(--tx-2); text-align: left; padding: var(--s2); border-bottom: 1px solid var(--ln-1); position: sticky; top: 0; background: var(--sf-1); }
+[data-ui="tabla"] td { padding: var(--s2); border-bottom: 1px solid var(--ln-1); }
+[data-ui="tabla"] [aria-selected="true"] { background: var(--sf-2); }
+
+/* Toast: único bloque oscuro, uno a la vez */
+[data-ui="toast"] { background: var(--sf-inv); color: var(--tx-inv); border-radius: var(--r-3); box-shadow: var(--e-3); padding: var(--s3) var(--s4); min-height: 48px; display: flex; align-items: center; gap: var(--s3); font: var(--t-texto); max-width: 480px; }
+[data-ui="toast"] a, [data-ui="toast"] button { color: var(--tx-inv-link); background: none; border: 0; font: var(--t-ctl); cursor: pointer; }
+
+/* Selección múltiple: casillas clásicas + contador bajo el rótulo ("3 de 4 seleccionados").
+   No usar candados ni chips para marcar/desmarcar opciones. */
+[data-ui="casilla"] { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+[data-ui="casilla"] input { accent-color: var(--ink); width: 16px; height: 16px; margin: 0; }
+[data-ui="contador"] { font: var(--t-meta); color: var(--tx-2); font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
+
+/* Restricción fija (norma, condición del lugar): NO es una opción. Lista sin
+   controles, con borde lateral, y una línea que dice que no se elige. */
+[data-ui="reglas"] { list-style: none; margin: 0; padding: 0 0 0 12px; border-left: 2px solid var(--ln-1); }
+[data-ui="reglas"] > li { padding: 4px 0; font: var(--t-texto); }
+[data-ui="reglas"] > li > [data-parte="fuente"] { display: block; font: var(--t-meta); color: var(--tx-2); }
+
+/* Valor numérico (presupuesto, umbral…): deslizador + campo con la cifra libre,
+   nunca solo dos o tres valores fijos. */
+[data-ui="valor-libre"] { display: flex; align-items: center; gap: 12px; }
+[data-ui="valor-libre"] input[type="number"] { width: 86px; text-align: right; font-variant-numeric: tabular-nums; border: 1px solid var(--ln-ctl); border-radius: var(--r-2); padding: 6px 8px; }
+
+/* Identidad: logo + nombre de la app + lugar que se mira (cambia con la selección).
+   Vive en la tarjeta de la zona "acciones", separada de los comandos por [data-ui="separador"]. */
+[data-ui="marca"] { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font: var(--t-ctl); color: var(--tx-1); }
+[data-ui="marca"] > [data-parte="lugar"] { color: var(--tx-2); max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+
+/* Lengüeta para abrir/cerrar un panel lateral (escritorio). La flecha apunta hacia donde se moverá el panel. */
+[data-ui="asa-panel"] { width: 24px; height: 56px; padding: 0; border: 0; border-radius: var(--r-2) 0 0 var(--r-2); background: var(--sf-1); color: var(--tx-2); box-shadow: -2px 0 6px rgba(60, 64, 67, .15); display: grid; place-items: center; cursor: pointer; }
+[data-ui="asa-panel"]:hover { background: var(--sf-hover); color: var(--tx-1); }
+[data-ui="asa-panel"][aria-expanded="false"] > svg { transform: rotate(180deg); }
+
+/* Estados del sistema */
+[data-ui="vacio"] { text-align: center; padding: var(--s8) var(--s6); color: var(--tx-2); }
+[data-ui="vacio"] h2 { font: var(--t-titulo); color: var(--tx-1); margin: var(--s3) 0 var(--s2); }
+[data-ui="esqueleto"] { background: var(--sf-2); border-radius: var(--r-1); min-height: 12px; }
+[aria-busy="true"] { cursor: progress; }
+[data-ui="motivo"] { font: var(--t-meta); color: var(--tx-2); }   /* por qué algo está deshabilitado: siempre visible */
+
+/* Anotación de investigación (apagable con [data-anot="off"] en <html>) */
+[data-ui="anotacion"] { font: 500 11px/14px var(--f-mono); color: var(--tx-2); background: var(--sf-1); border: 1px dashed var(--ln-ctl); border-radius: 4px; padding: 1px 5px; }
+[data-anot="off"] [data-ui="anotacion"] { display: none; }
+
+/* Estados comunes a TODOS los roles interactivos */
+[aria-expanded] > svg[data-chevron] { transition: transform var(--m-rapido) var(--m-curva); }
+[aria-expanded="true"] > svg[data-chevron] { transform: rotate(180deg); }
+[aria-disabled="true"] { color: var(--tx-dis) !important; cursor: not-allowed; box-shadow: none; }
+[data-ui="boton"][data-variante="primario"][aria-disabled="true"] { background: var(--sf-3); }
+
+/* ---------- 4. Zonas: dónde va cada TIPO de contenido --------------------
+   El mapa ocupa el 100 % de la ventana. Todo lo demás flota en una zona.
+   Dos filas son de toda la ventana: la superior (nav · espacios · acciones)
+   y la barra de estado. Entre ellas, los paneles laterales y todo lo que
+   va sobre el mapa se alinea al ÁREA VISIBLE (ventana − paneles abiertos).
+   Regla de estabilidad: la navegación (espacios) y las herramientas NO se
+   mueven al abrir o cerrar paneles; solo se corre lo que vive sobre el mapa.
+   Regla de arranque: el panel de la selección parte CERRADO y se abre con la
+   primera selección.
+   Regla de contexto: un control que solo afecta a un contenido (p. ej. año,
+   fecha) vive dentro de ese contenido, no en una barra global.
+   Regla de filtros: un filtro vive junto a lo que filtra (chips sobre la lista
+   filtrada), no en un panel lateral aparte.
+   Regla de capas: el fondo del mapa y las capas de datos comparten UN control
+   (zona "fondo", abajo a la izquierda), como el selector "Capas" de los mapas web.
+   Regla de clic en el mapa: marcar un lugar no abre nada flotante sobre el
+   mapa; el contenido va al panel de la selección (el mapa queda limpio).
+   Secciones largas de una selección (listas de 10+) parten plegadas.
+   Fila superior derecha: UNA tarjeta (identidad · comandos · ayuda), no varias
+   píldoras sueltas. Abrir/cerrar un panel lateral se hace con una lengüeta en
+   su borde (zona "asa"), no con botones que compiten en la fila superior.
+   Clic en el mapa desde un flujo (proponer, comparar, validar) vuelve al espacio
+   de exploración con el panel de ese lugar.
+   Identidad: nombre de la app + lugar que se mira, arriba a la derecha, junto a
+   las acciones globales. No hay panel izquierdo fijo: la zona "catalogo" queda
+   solo para contenidos que de verdad necesiten una lista larga.
+   Presupuesto: área visible ≥ 60 % del ancho; el 40 % × 40 % central solo lo
+   tapan "anclado" y "dialogo". Una función nueva elige su zona por tipo de
+   contenido; si no encaja, va al panel "catalogo" o a la paleta de comandos.
+   ------------------------------------------------------------------------- */
+[data-ui="mapa"] { position: fixed; inset: 0; }
+[data-zona] { position: absolute; }
+
+[data-zona="nav"]          { top: var(--map-margen); left: var(--map-margen); width: var(--w-izq); z-index: var(--z-barra); }     /* búsqueda + entrada al catálogo */
+[data-zona="espacios"]     { top: var(--map-margen); left: 50%; transform: translateX(-50%); z-index: var(--z-barra); } /* FIJO: no se mueve al abrir o cerrar paneles */ /* navegación entre espacios de trabajo */
+[data-zona="acciones"]     { top: var(--map-margen); right: var(--map-margen); display: flex; gap: var(--map-gap); z-index: var(--z-barra); } /* UNA tarjeta: identidad · comandos · ayuda */
+[data-zona="asa"]          { top: calc(var(--top) + var(--s6)); right: max(0px, calc(var(--vis-r) - var(--map-margen))); z-index: calc(var(--z-panel) + 1); transition: right var(--m-medio) var(--m-curva); } /* lengüeta pegada al borde del panel de selección; con el panel cerrado, al borde de la ventana */
+[data-zona="herramientas"] { top: var(--top); left: 50%; transform: translateX(-50%); z-index: var(--z-mapa-ui); } /* FIJO, bajo los espacios de trabajo */ /* + filtros rápidos en la misma fila */
+[data-zona="catalogo"]     { top: var(--top); left: var(--map-margen); width: var(--w-izq); max-height: calc(100% - var(--top) - var(--bot)); z-index: var(--z-panel); } /* alto = contenido */
+[data-zona="seleccion"]    { top: var(--top); bottom: var(--bot); right: var(--map-margen); width: var(--w-der); z-index: var(--z-panel); } /* el ÚNICO panel a alto completo */
+[data-zona="anclado"]      { z-index: var(--z-mapa-ui); max-width: 280px; } /* top/left en px desde map.project(); a 16 px del objeto, al lado opuesto al panel más cercano */
+[data-zona="tiempo"]       { bottom: calc(var(--vis-b) + var(--bot) + var(--map-margen)); left: calc(var(--vis-l) + (100% - var(--vis-l) - var(--vis-r)) / 2); transform: translateX(-50%); max-width: min(600px, calc(100% - var(--vis-l) - var(--vis-r) - 2 * var(--map-margen))); z-index: var(--z-panel); }
+[data-zona="fondo"]        { bottom: calc(var(--vis-b) + var(--bot) + var(--map-margen)); left: calc(var(--vis-l) + var(--map-margen)); z-index: var(--z-mapa-ui); } /* miniatura de 64 px que abre las variantes de fondo */
+[data-zona="vista"]        { bottom: calc(var(--vis-b) + var(--bot) + var(--map-margen)); right: calc(var(--vis-r) + var(--map-margen)); display: flex; flex-direction: column; gap: var(--map-gap); z-index: var(--z-mapa-ui); } /* zoom, brújula, fondo */
+[data-zona="estado"]       { bottom: 0; left: 0; right: 0; min-height: 32px; z-index: var(--z-barra); border-radius: 0; box-shadow: 0 -1px 0 var(--ln-1), 0 -2px 8px rgba(60,64,67,.08); } /* barra de borde a borde */ /* pistas, leyendas, atribución */
+[data-zona="aviso"]        { bottom: calc(var(--vis-b) + var(--bot) + 92px); left: calc(var(--vis-l) + (100% - var(--vis-l) - var(--vis-r)) / 2); transform: translateX(-50%); z-index: var(--z-aviso); }
+[data-zona="dialogo"]      { inset: 0; display: grid; place-items: start center; padding-top: 12vh; z-index: var(--z-dialogo); }
+
+/* Cuando el panel de selección está abierto, el JS fija --vis-r = ancho + 2·margen.
+   Bajo 1280 px, si los dos paneles están abiertos, el catálogo se pliega a su riel. */
+@media (max-width: 1279px) { [data-zona="catalogo"][data-plegable] { width: var(--w-riel); } }
+
+/* ---------- 5. Móvil (< 600 px): hoja inferior de 3 topes --------------- */
+@media (max-width: 599px) {
+  :root { --map-margen: 8px; --h-ctl: 48px; --vis-l: 0px; --vis-r: 0px; }
+  [data-zona="nav"] { left: var(--map-margen); right: var(--map-margen); width: auto; }
+  [data-zona="espacios"] { display: none; }        /* pasan a un menú dentro de la búsqueda (2.º camino: paleta) */
+  [data-zona="herramientas"] { left: 0; right: 0; padding: 0 var(--map-margen); overflow-x: auto; }
+  [data-zona="catalogo"], [data-zona="seleccion"] {
+    top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 100dvh; max-height: none;
+    border-radius: var(--r-4) var(--r-4) 0 0; padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(calc(100dvh - var(--hoja, 112px)));
+    transition: transform var(--m-hoja) var(--m-curva);
+  }
+  [data-tope="asomo"] { --hoja: 112px; }  [data-tope="medio"] { --hoja: 50dvh; }  [data-tope="lleno"] { --hoja: calc(100dvh - 8px); }
+  [data-zona="anclado"] { display: none; }         /* su contenido es la primera sección de la hoja */
+  [data-zona="estado"] { display: none; }          /* sus ítems pasan al menú "Más" y a la paleta */
+  [data-ui="asa"] { display: grid; place-items: center; height: 48px; width: 100%; background: none; border: 0; }
+  [data-ui="asa"]::before { content: ""; width: 32px; height: 4px; border-radius: 2px; background: var(--ln-ctl); }
+}
+@media (pointer: coarse) { :root { --h-ctl: 48px; } [data-ui="chip"]::after { inset: -6px 0; } }
+
+/* ---------- 6. Preferencias del sistema -------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+@media (forced-colors: active) {
+  [aria-pressed="true"], [aria-current="page"], [aria-checked="true"] { outline: 2px solid CanvasText; }
+  [data-ui="estrato"] { forced-color-adjust: none; }
+}
+
+/* ---------- 7. Alias de 06 (migración rol por rol) ---------------------- */
+:root { --tx-sec: var(--tx-2); --foco: var(--ink); --sel: var(--ink); }
