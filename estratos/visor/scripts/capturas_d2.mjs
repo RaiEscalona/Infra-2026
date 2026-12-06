@@ -39,7 +39,7 @@ try {
     await page.evaluate(([c, az, d, h]) => {
       const m = window.__visor.map; const k = Math.PI / 180;
       const from = [c[0] + (d * Math.sin(az * k)) / (111320 * Math.cos(c[1] * k)), c[1] + (d * Math.cos(az * k)) / 110540];
-      const cam = m.calculateCameraOptionsFromTo(from, h, c, 34);
+      const cam = m.calculateCameraOptionsFromTo(from, h, c, 42);
       m.jumpTo(cam);
     }, [centro, az, d, h]);
     await idle(); await page.waitForTimeout(1500);
@@ -48,9 +48,9 @@ try {
       await shot(`${nombre}-${v === 'A' ? 'antes' : 'despues'}`);
     }
   };
-  await vista(270, 200, 55, 'oeste-200m');
-  await vista(90, 200, 55, 'este-200m');
-  await vista(0, 180, 60, 'norte-180m');
+  await vista(262, 180, 80, 'oeste-200m');
+  await vista(98, 180, 80, 'este-200m');
+  await vista(12, 170, 80, 'norte-180m');
   const fps = await page.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const m = window.__visor.map; const f = () => { m.triggerRepaint(); n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else r(Math.round(n / ((performance.now() - t0) / 1000))); }; requestAnimationFrame(f); }));
   console.log('fps (headless, repintando):', fps, 'stats', JSON.stringify(await page.evaluate(() => window.__neteo.capa?.stats?.())));
   if (process.env.INM !== '0') {

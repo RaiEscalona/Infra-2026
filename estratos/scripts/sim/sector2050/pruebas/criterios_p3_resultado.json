@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-06T03:58:40.603Z",
- "reglas": "1.0.0+d469079c8898",
+ "fecha": "2026-12-06T05:20:26.469Z",
+ "reglas": "1.0.0+c55f76458d66",
  "resultados": [
   {
    "nombre": "0 lógica de tres valores (Kleene)",
@@ -55,7 +55,7 @@
   {
    "nombre": "13 salidas mínimas con ID del plan, fecha y CSV",
    "cumple": true,
-   "detalle": "resumen (6038 B html, 3 filas csv) · ficha_idi (3602 B html, 2 filas csv) · paccc (6797 B html, 3 filas csv) · respuesta_fundada (7075 B html, 6 filas csv) · camino_permiso (4988 B html, 10 filas csv)"
+   "detalle": "resumen (6038 B html, 3 filas csv) · ficha_idi (3806 B html, 2 filas csv) · paccc (6797 B html, 3 filas csv) · respuesta_fundada (7075 B html, 6 filas csv) · camino_permiso (4988 B html, 10 filas csv)"
   }
  ]
 }

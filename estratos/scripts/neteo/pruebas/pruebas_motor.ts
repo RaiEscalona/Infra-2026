@@ -306,8 +306,8 @@ for (const id of ['m1-cerro-navia', 'm2-ifc', 'stgo-centro']) {
   const p = preparar(escT, R); aplicarSombra(p, escT); const c = crearCorrida(p, R, C, { iter: 20000, semilla: 7, escena: escT }); c.paso(20000);
   const res = c.resultado(); const rec = elegirFinalistas(res, 5).find(f => f.nombre === 'recomendada'); const i = p.foco[0];
   const eF = rec ? materializar(escT, p, rec.e.g, rec.e.m, C).edificios[i] : undefined;
-  const vis = new Set((eF?.fachadas ?? []).filter(f => ['brise_jardinera', 'fachada_verde'].includes(f.tipo) && f.z_hasta - f.z_desde >= 8.9).map(f => f.orientacion));
-  ok(!!rec && vis.size >= 2, 'con el presupuesto del edificio la recomendada usa brise-soleil o fachada verde (no trepadoras) en ≥ 2 orientaciones',
+  const vis = new Set((eF?.fachadas ?? []).filter(f => f.tipo === 'brise_jardinera' && f.z_hasta - f.z_desde >= (eF!.altura_m - f.z_desde) / 3 - 0.2).map(f => f.orientacion));
+  ok(!!rec && vis.size >= 2, 'con el presupuesto del edificio la recomendada usa brise-soleil en ≥ 1/3 de la altura de las 2 caras más visibles',
     `X ${Math.round(res.refs.X['costo.capex_uf'])} UF, capex ${Math.round(rec?.e.m.costo_uf ?? 0)} UF; ${[...new Set((eF?.fachadas ?? []).map(f => `${f.tipo} ${f.orientacion} ${f.z_desde}–${f.z_hasta} m`))].join('; ')}; techo ${eF?.techo?.tipo} ${eF?.techo?.fraccion}`);
 }
 void cota; void violaciones; void plano; void evaluar;

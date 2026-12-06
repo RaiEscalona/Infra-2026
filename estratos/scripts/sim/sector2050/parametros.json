@@ -17,11 +17,12 @@
   "cable_paso_m": 35,
   "receptor_paso_m": 2,
   "anios_ventana": 4,
-  "f_inv": 0.15,
-  "f_inv_nota": "S: fracción de la disponibilidad presupuestaria municipal que se supone inversión. SINIM no trae el gasto en inversión en sinim.parquet; pendiente bajar de datos.sinim.gov.cl.",
-  "mant_clp_m2_anio": 1500,
-  "mant_nota": "S: costo de mantención de áreas verdes en CLP por m² y año (supuesto editable) × m² de parques y plazas SINIM 2024.",
-  "altura_arbol_osm_m": 8,
+  "f_inv": 0.035,
+  "f_inv_nota": "B (respaldo): solo para comunas sin IADM22 en SINIM. Mediana 2023-2025 del Gran Santiago de IADM22 / (IADM10 × pob) = 0,026-0,037 (doc 17 C §1). Antes 0,15 (S), que sobrestimaba ×5,8 en Santiago. El valor por comuna sale de data/social/indicadores/sinim_presupuesto_rm.csv (sinim_presupuesto.py).",
+  "mant_clp_m2_anio": 4100,
+  "mant_nota": "B (respaldo): mediana 2024 del Gran Santiago de ITER008/MAVM = 4.112 CLP/m²·año (26 comunas, filtro 500-20.000; doc 17 C §1). Doble chequeo: contrato de Recoleta 4.920 con IVA (D §1). Solo para comunas sin ITER008 válido; antes 1.500 (S).",
+  "altura_arbol_osm_m": 7.5,
+  "altura_arbol_nota": "B: catastro de Las Condes, 7,51 m en 90.983 árboles; OSM centro 7,7 m (doc 17 A §3). La copa de 6 m sigue S.",
   "copa_arbol_osm_m": 6,
   "techo_libre_frac": 0.7,
   "techo_albedo": 0.2,
@@ -36,6 +37,6 @@
   "clases_fiscal_municipal": ["townhall"],
   "clases_copropiedad": ["apartments"],
   "clases_privado": ["house", "detached", "semidetached_house", "terrace", "bungalow", "commercial", "retail", "office", "industrial", "warehouse", "hotel", "supermarket", "garage", "garages"],
-  "aporte_min_espacio_publico_pct": {"13101": 5, "13123": 11, "13112": 0},
-  "aporte_nota": "Res. Ex. 1323/2025: solo Santiago (5 %), Providencia (11 %) y La Pintana (0 %) transcritas; el resto queda null (verificar con SERVIU/MINVU)."
+  "aporte_min_espacio_publico_pct": {"13101":5,"13102":3,"13103":0,"13104":1,"13105":0,"13106":2,"13107":6,"13108":2,"13109":2,"13110":1,"13111":0,"13112":0,"13113":4,"13114":10,"13115":12,"13116":0,"13117":0,"13118":2,"13119":1,"13120":3,"13121":0,"13122":2,"13123":11,"13124":2,"13125":3,"13126":1,"13127":2,"13128":2,"13129":2,"13130":2,"13131":0,"13132":13,"13201":0,"13202":3,"13203":3,"13301":3,"13302":3,"13303":2,"13401":1,"13402":2,"13403":3,"13404":1,"13501":1,"13502":5,"13503":1,"13504":2,"13505":1,"13601":1,"13602":1,"13603":1,"13604":1,"13605":1},
+  "aporte_nota": "A: Res. Ex. 1323/2025 SEREMI MINVU RM, Anexo N° 1 (52 comunas), transcrita en doc 17 C §2c."
 }

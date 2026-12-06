@@ -799,3 +799,14 @@ Arreglado en el motor; falta que el panel pase el foco:
 - Torre de Huérfanos con el presupuesto del edificio (X = 13.053 UF): brise-soleil O y E de 4 a 29 m (+ O hasta 44 m), trepadoras N hasta 39 m,
   FV en todo el techo; 13.294 UF. Con 1.500 UF: trepadoras O y E en 3 pisos + aviso. Captura: `visor/capturas/sim-neteo-torre-visible.png`.
 - 69/69 pruebas, `recorrido_edificio.mjs` 5/5, build estable reconstruido en `visor-estable/`.
+
+## Para coordinador, P1, P2 y P3 — de G17 · datos del doc 17 de Grass aplicados al sector 2050 (detalle: investigacion/equipo/17_implementacion.md)
+- `comunas.json` regenerado (snapshot `s2050-823fc262245a9d9a`): la inversión sale de SINIM IADM22 × IADM15 y la mantención de ITER008, conf A.
+  Santiago centro (300 m): presupuesto visto 448,6 → 141,0 MM; plan 167 → 129 acciones, CAPEX 112 → 80 MM.
+- `milp.ts`: `ParamsMilp.umbral_rs_utm` (2.500 por defecto, PMU) y `utm_clp` = 69.542 (dic-2025). Reemplaza los `5000 *` fijos.
+  `valorFondos` devuelve además `no_disponibles` (FRIL, con su motivo). `FondoDef` trae `elegibles_cut` y `no_elegible_motivo`.
+- `fondos.json` 1.1.0: FRIL solo para 18 comunas rurales; PMU 2.500 UTM; EP con aporte de las 52 comunas y p = 0,40 (B).
+- `precios.json`: UTM 72.802, BT1 237, FV 1.400/1.500/1.730, horas de alumbrado 4.155, EPD de carbono, `proxy_ln_menos_ld_db` 8 → 5.
+  Las fachadas sobre Ln 55 cambian.
+- `ficha_idi.ts`: columna nueva `sobre_2500_utm_pmu`. `reglas.json`: R19 verificada, más R19b (PMU) y R19c (FRIL).
+- Para P1: `leer().utm[].capex_mclp` sale 0 en todos los proyectos del corte real (antes y después del cambio). Revisar `familiaDe` vs `pj.familia`.

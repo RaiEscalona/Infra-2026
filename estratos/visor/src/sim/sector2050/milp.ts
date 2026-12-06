@@ -19,8 +19,12 @@ import type { Motor, ModeloCSR, ResCorrida, FilaTemp } from './motor_highs';
 export interface ParamsMilp {
   /** Capacidad anual adicional de mantención = f_margen × Mant_ref (§8.2, S). */
   f_margen: number;
-  /** CLP por UTM citada (5.000 UTM ≈ $348,8 millones en 2026 → 69.760; verificar mes). */
+  /** CLP por UTM para los umbrales de 2026: UTM de diciembre del año anterior (69.542, SII), como fijan la NIP y la glosa PMU (doc 17 C §4-5). */
   utm_clp: number; utm_fuente: string;
+  /** Tope duro por proyecto (comuna, familia) sin evaluación ex ante, en UTM (doc 15 §A2, doc 17 C §4): 2.500 = glosa 05 del PMU,
+   *  el único fondo de obras menores abierto a las comunas urbanas (el FRIL 2026 las excluye). La NIP exime hasta 5.000 UTM a los
+   *  proyectos solo con subtítulo 31 propio: poner 5000 para ese caso. */
+  umbral_rs_utm: number; umbral_rs_fuente: string;
   /** Demora de la evaluación ex ante (RS) y costo del estudio preinversional como fracción del CAPEX (S). */
   demora_RS_meses: number; estudio_frac: number;
   /** Transmisividad por medida (§5.2). */
@@ -45,19 +49,20 @@ export interface ParamsMilp {
    *  con 5 % terminan en la raíz, rápido y reproducible; la interfaz muestra "a lo más X % del óptimo". */
   gaps: { holguras: number; pagos: number; frente: number; navegar: number; final: number };
   gap_final: number;
-  /** Proyectos 'cut|familia' a los que se les levanta el tope de 5.000 UTM (con demora RS y estudio): contrafactual §A2. */
+  /** Proyectos 'cut|familia' a los que se les levanta el tope de umbral_rs_utm (con demora RS y estudio): contrafactual §A2. */
   rs_libres: string[];
   /** z_f binaria (solo para la resolución final del plan elegido, §A1). */
   z_binaria: boolean;
   n_frente: number;
   /** Fondo externo "girado" (§8.5, respaldo determinista): las medidas elegibles pueden pagarse con el fondo después de su demora;
    *  el municipio pone el aporte mínimo de su comuna como contraparte. null = sin fondo. */
-  fondo: { id: string; monto_mclp: number; elegibles: string[]; demora_meses: number; aporte: Record<string, number> } | null;
+  fondo: { id: string; monto_mclp: number; elegibles: string[]; demora_meses: number; aporte: Record<string, number>; cuts?: string[] } | null;
   /** Peso del desempate de costo (fracción del rango del objetivo). */
   peso_costo: number;
 }
 export const PARAMS_DEF: ParamsMilp = {
-  f_margen: 0.05, utm_clp: 69760, utm_fuente: 'UTM 2026 (≈ $348,8 M por 5.000 UTM; verificar mes)',
+  f_margen: 0.05, utm_clp: 69542, utm_fuente: 'UTM diciembre 2025 = 69.542 CLP (SII), la que valoriza los umbrales 2026 (NIP 2026; glosa PMU)',
+  umbral_rs_utm: 2500, umbral_rs_fuente: 'Ley de Presupuestos 2026, 05-05-03 glosa 05 (PMU): exentos del informe MDSF bajo 2.500 UTM (B, proyecto de ley). NIP 2026 §2.1.2: 5.000 UTM para subt. 31 propio',
   demora_RS_meses: 9, estudio_frac: 0.02,
   tau: { arbol_vereda: 0.2, arbol_porte_bajo: 0.2, toldo: 0, parking_a_plaza: 0.2 },
   vida_util_def: 20, Lstar_d: 65, Lstar_n: 55,
@@ -193,7 +198,7 @@ export function construir(e: EntradaMilp): Modelo {
   const candIdx = new Map(cands.map((c, i) => [c.id, i]));
   const vars: VarX[] = [];
   const varsDeCand = new Map<number, VarX[]>();
-  const U = 5000 * p.utm_clp / 1e6;
+  const U = p.umbral_rs_utm * p.utm_clp / 1e6;
 
   // Proyectos (comuna, familia) y su CAPEX potencial, para decidir quién lleva variante con RS.
   const capexProy = new Map<string, number>();
@@ -245,7 +250,7 @@ export function construir(e: EntradaMilp): Modelo {
     }
     // Variante financiada por el fondo (§8.5): solo medidas elegibles, no incentivos, después de la demora del fondo.
     const fo = p.fondo;
-    if (fo && !esIncentivo(c) && medidasDe(e, c).every(md => fo.elegibles.includes(md) || fo.elegibles.includes('*'))) {
+    if (fo && !esIncentivo(c) && medidasDe(e, c).every(md => fo.elegibles.includes(md) || fo.elegibles.includes('*')) && (!fo.cuts || c.paga.every(pg => fo.cuts!.includes(pg.cut)))) {
       const iniF = ini + fo.demora_meses;
       for (const t of T) {
         if (iniF > e.horizontes.H_ejec * 12 || (t.desde + t.anios) * 12 <= iniF || v.por_tramo?.[t.b] === 'excluida') continue;
@@ -531,10 +536,10 @@ export function leer(m: Modelo, r: ResCorrida): Solucion {
     const usado = sel.filter(xv => xv.b === t.b).reduce((a, xv) => a + xv.costo * (cands[xv.k].paga.find(pg => pg.cut === pd.cut)?.frac ?? 0), 0);
     if (usado > 0.97 * presupuestoTramo(pd, t, m.p.B_factor[pd.cut] ?? 1)) activas.push(`presupuesto de ${pd.nombre} en el tramo ${t.b + 1}`);
   }
-  const U = 5000 * m.p.utm_clp / 1e6;
+  const U = m.p.umbral_rs_utm * m.p.utm_clp / 1e6;
   const utm = m.proyectos.map(pj => {
     const cap = sel.filter(xv => !xv.fondo && familiaDe(m.e, cands[xv.k]) === pj.familia && !esIncentivo(cands[xv.k])).reduce((a, xv) => a + xv.capex * (cands[xv.k].paga.find(pg => pg.cut === pj.cut)?.frac ?? 0), 0);
-    if (!pj.libre && cap > U * 0.98) activas.push(`tope de 5.000 UTM del proyecto ${pj.cut}/${pj.familia}`);
+    if (!pj.libre && cap > U * 0.98) activas.push(`tope de ${m.p.umbral_rs_utm.toLocaleString('es-CL')} UTM del proyecto ${pj.cut}/${pj.familia}`);
     return { cut: pj.cut, familia: pj.familia, capex_mclp: cap, tope_mclp: pj.libre ? null : U, con_rs: pj.libre };
   });
   return {
@@ -715,7 +720,7 @@ export interface ResultadoRS { proyectos: string[]; adapt: number; mitig: number
  */
 export async function contrafactualRS(e: EntradaMilp, motor: Motor, fr: Frente, elegido: Solucion): Promise<{ resultados: ResultadoRS[]; mejor: ResultadoRS | null; aviso?: string }> {
   const m0 = construir(e);
-  const keys = m0.proyectos.filter(p => p.capex_potencial > 5000 * m0.p.utm_clp / 1e6).map(p => `${p.cut}|${p.familia}`);
+  const keys = m0.proyectos.filter(p => p.capex_potencial > m0.p.umbral_rs_utm * m0.p.utm_clp / 1e6).map(p => `${p.cut}|${p.familia}`);
   if (!keys.length) return { resultados: [], mejor: null };
   const combos: string[][] = keys.length <= 3 ? Array.from({ length: (1 << keys.length) - 1 }, (_, b) => keys.filter((_, i) => ((b + 1) >> i) & 1)) : keys.map(k => [k]);
   const ref = { adapt: elegido.adapt, mitig: elegido.mitig };
@@ -727,7 +732,7 @@ export async function contrafactualRS(e: EntradaMilp, motor: Motor, fr: Frente, 
   }
   await asegurar(m0, motor);   // deja cargado el modelo principal
   const mejor = out.filter(r => r.delta_adapt > 0 || r.delta_mitig > 0).sort((a, b) => (b.delta_adapt / Math.max(1e-9, fr.ideal.adapt) + b.delta_mitig / Math.max(1e-9, fr.ideal.mitig)) - (a.delta_adapt / Math.max(1e-9, fr.ideal.adapt) + a.delta_mitig / Math.max(1e-9, fr.ideal.mitig)))[0] ?? null;
-  return { resultados: out, mejor, ...(keys.length > 3 ? { aviso: `${keys.length} proyectos pueden cruzar 5.000 UTM: se evalúan de a uno (no exacto)` } : {}) };
+  return { resultados: out, mejor, ...(keys.length > 3 ? { aviso: `${keys.length} proyectos pueden cruzar ${m0.p.umbral_rs_utm.toLocaleString('es-CL')} UTM: se evalúan de a uno (no exacto)` } : {}) };
 }
 
 /** Curva valor-presupuesto (§8.3, §A7): etapa 1 a 3 s y arranque desde el factor anterior. */
@@ -748,7 +753,8 @@ export async function curvaPresupuesto(e: EntradaMilp, motor: Motor, cut: string
 }
 
 // ── Fondos externos (§8.5), respaldo determinista ───────────────────────────────────────────────
-export interface FondoDef { id: string; nombre: string; modelado: boolean; elegibles: string[]; demora_meses: { c: number }; p_adjudicacion: { v: number; conf: string }; tope: { v?: number | null; hi?: number; unidad: string }; aporte_municipal_min?: { v?: number; por_cut?: Record<string, number> } }
+export interface FondoDef { id: string; nombre: string; modelado: boolean; elegibles: string[];
+  /** Comunas que pueden postular (doc 17 C §2a); ausente = todas. */ elegibles_cut?: string[]; no_elegible_motivo?: string; demora_meses: { c: number }; p_adjudicacion: { v: number; conf: string }; tope: { v?: number | null; hi?: number; unidad: string }; aporte_municipal_min?: { v?: number; por_cut?: Record<string, number> } }
 export interface ValorFondo { id: string; nombre: string; p: number; monto_mclp: number; demora_meses: number; si_gana: { adapt: number; mitig: number; costo: number; acciones_fondo: number }; delta_adapt: number; delta_mitig: number; esperado_adapt: number; esperado_mitig: number; nota: string }
 export function montoFondoMclp(f: FondoDef, utm_clp: number, uf_clp = 39500): number {
   const u = f.tope.unidad ?? '';
@@ -756,17 +762,25 @@ export function montoFondoMclp(f: FondoDef, utm_clp: number, uf_clp = 39500): nu
   return (/UF/.test(u) ? v * uf_clp : v * utm_clp) / 1e6;
 }
 /** Valor de postular a cada fondo modelado (máx. 4): el mismo punto con el fondo ganado; valor esperado = p × Δ (p es S). */
-export async function valorFondos(e: EntradaMilp, motor: Motor, fr: Frente, ref: { adapt: number; mitig: number }, fondos: FondoDef[], uf_clp = 39500, elegido?: Solucion): Promise<{ base: Solucion; fondos: ValorFondo[] }> {
+export async function valorFondos(e: EntradaMilp, motor: Motor, fr: Frente, ref: { adapt: number; mitig: number }, fondos: FondoDef[], uf_clp = 39500, elegido?: Solucion): Promise<{ base: Solucion; fondos: ValorFondo[]; no_disponibles: { id: string; nombre: string; motivo: string }[] }> {
   const p0: ParamsMilp = { ...PARAMS_DEF, ...(e.params ?? {}) } as ParamsMilp;
   const m0 = construir({ ...e, params: { ...(e.params ?? {}), fondo: null } });
   const nb = await navegar(m0, motor, { ...fr, wz: undefined }, ref, { arranque: elegido?.x ?? null });
   const base = elegido && elegido.adapt + elegido.mitig >= nb.adapt + nb.mitig ? elegido : nb;
   const out: ValorFondo[] = [];
-  for (const f of fondos.filter(x => x.modelado).slice(0, 4)) {
-    const cuts = e.pedazos.map(p => p.cut);
+  const no_disponibles: { id: string; nombre: string; motivo: string }[] = [];
+  const cutsCorte = e.pedazos.map(p => p.cut);
+  // Un fondo que ninguna comuna del corte puede postular no se gira (FRIL 2026 en el Gran Santiago); su motivo queda a la vista.
+  const disponibles = fondos.filter(x => x.modelado).filter(f => {
+    if (!f.elegibles_cut || cutsCorte.some(c => f.elegibles_cut!.includes(c))) return true;
+    no_disponibles.push({ id: f.id, nombre: f.nombre, motivo: f.no_elegible_motivo ?? `ninguna comuna del corte (${cutsCorte.join(', ')}) puede postular` });
+    return false;
+  });
+  for (const f of disponibles.slice(0, 4)) {
+    const cuts = cutsCorte.filter(c => !f.elegibles_cut || f.elegibles_cut.includes(c));
     const aporte = Object.fromEntries(cuts.map(c => [c, f.aporte_municipal_min?.por_cut?.[c] ?? f.aporte_municipal_min?.v ?? 0]));
     const monto = montoFondoMclp(f, p0.utm_clp, uf_clp);
-    const m = construir({ ...e, params: { ...(e.params ?? {}), fondo: { id: f.id, monto_mclp: monto, elegibles: f.elegibles, demora_meses: f.demora_meses.c, aporte } } });
+    const m = construir({ ...e, params: { ...(e.params ?? {}), fondo: { id: f.id, monto_mclp: monto, elegibles: f.elegibles, demora_meses: f.demora_meses.c, aporte, ...(f.elegibles_cut ? { cuts } : {}) } } });
     const s = await navegar(m, motor, { ...fr, wz: undefined }, ref);
     const p = f.p_adjudicacion.v;
     const nf = s.elegidas.filter(x => x.fondo).length;
@@ -774,8 +788,8 @@ export async function valorFondos(e: EntradaMilp, motor: Motor, fr: Frente, ref:
     out.push({ id: f.id, nombre: f.nombre, p, monto_mclp: monto, demora_meses: f.demora_meses.c,
       si_gana: { adapt: s.adapt, mitig: s.mitig, costo: s.costo, acciones_fondo: nf },
       delta_adapt: dA, delta_mitig: dM, esperado_adapt: p * dA, esperado_mitig: p * dM,
-      nota: `prob. de adjudicación ${p} (${f.p_adjudicacion.conf}: sin datos); monto = tope del fondo; contraparte = aporte mínimo de la comuna` });
+      nota: `prob. de adjudicación ${p} (${f.p_adjudicacion.conf}${f.p_adjudicacion.conf === 'S' ? ': sin datos' : ''}); monto = tope del fondo; contraparte = aporte mínimo de la comuna${f.elegibles_cut && cuts.length < cutsCorte.length ? `; solo postulan ${cuts.join(', ')}` : ''}` });
   }
   await asegurar(m0, motor);
-  return { base, fondos: out };
+  return { base, fondos: out, no_disponibles };
 }

@@ -106,7 +106,7 @@ export function materialMuro(THREE: any, u: UniformesAnim) {
     uniforms: {
       uT: u.uT, uMostrar: u.uMostrar, uRealce: u.uRealce, uDiv: u.uDiv, uAncho: u.uAncho,
       uSol: { value: new THREE.Vector3(...SOL) },
-      uV1: { value: new THREE.Color('#3f5a32') }, uV2: { value: new THREE.Color('#6f8f4e') }, uV3: { value: new THREE.Color('#9db36a') },
+      uV1: { value: new THREE.Color('#2e5a28') }, uV2: { value: new THREE.Color('#4f8c38') }, uV3: { value: new THREE.Color('#9cc659') },
       uFlor: { value: new THREE.Color('#e0662a') }, uFlorA: { value: 0.0 },
     },
     vertexShader: /* glsl */ `
@@ -134,13 +134,22 @@ void main() {
   float h = (vUV.y - vMuro.x) / max(alto, 0.1);
   // cobertura: muro vivo con bordes irregulares (sin rectángulo perfecto); trepadora en bandas verticales que suben desde el pie
   float cob;
+  float hf = h;   // fracción para el frente de crecimiento (sube; en las cortinas de jardinera baja)
   if (vMuro.z < 0.5) {
     cob = 0.62 + 0.38 * n;
+  } else if (vMuro.z < 1.5) {
+    // trepadora sobre cables: bandas anchas que casi se tocan (≈ 75 % de cobertura), más ralas en el último tercio
+    float banda = abs(fract(vUV.x / 1.1 + 0.18 * fbm3(vec3(vUV.y * 0.4, semilla, 1.0))) - 0.5) * 2.0;
+    cob = (1.0 - smoothstep(0.62, 0.95, banda)) * (0.78 + 0.22 * n) * (1.0 - 0.3 * smoothstep(0.7, 1.0, h));
   } else {
-    float banda = abs(fract(vUV.x / 1.3 + 0.15 * fbm3(vec3(vUV.y * 0.4, semilla, 1.0))) - 0.5) * 2.0;
-    cob = (1.0 - smoothstep(0.35, 0.75, banda)) * (0.75 + 0.25 * n) * (1.0 - 0.45 * smoothstep(0.55, 1.0, h));
+    // D2 · cortina de la jardinera: mata sobre el borde y follaje que cae 0,5–2 m con largo variable (borde inferior irregular)
+    float top = vMuro.y - vUV.y;
+    float caida = 0.9 + 1.5 * pow(fbm3(vec3(vUV.x * 0.75, semilla, 3.0)), 1.2) + 0.45 * ruido3(vec3(vUV.x * 3.1, semilla, 5.0));
+    float copete = 0.22 * fbm3(vec3(vUV.x * 2.2, semilla, 7.0));
+    cob = (top > copete && top < caida) ? 0.72 + 0.28 * n : 0.0;
+    hf = top / max(alto, 0.1);
   }
-  float frente = vProg * 1.15 - h - 0.12 * fbm3(q * 2.0);
+  float frente = vProg * 1.15 - hf - 0.12 * fbm3(q * 2.0);
   if (cob < 0.42 || frente < 0.0) discard;
   float hoja = fbm3(q * 3.1 + 11.0);
   vec3 c = mix(uV1, uV2, smoothstep(0.35, 0.65, n));
@@ -149,7 +158,7 @@ void main() {
   float flor = step(0.86, fbm3(q * 5.3 + 2.0)) * uFlorA;
   c = mix(c, uFlor, flor);
   float dif = max(dot(normalize(vN), uSol), 0.0);
-  c *= 0.55 + 0.6 * dif;
+  c *= 0.72 + 0.5 * dif;
   c *= 0.85 + 0.15 * smoothstep(0.0, 0.08, frente);        // borde de crecimiento más oscuro
   c += vec3(0.62, 0.52, 1.0) * uRealce * 0.12;
   gl_FragColor = vec4(c, 1.0);
@@ -224,4 +233,63 @@ export function texturaSombra(THREE: any) {
   gr.addColorStop(0, 'rgb(230,230,230)'); gr.addColorStop(0.5, 'rgb(150,150,150)'); gr.addColorStop(1, 'rgb(0,0,0)');   // gris = alfa (alphaMap lee G)
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); return t;
+}
+
+/**
+ * D2 · piel del edificio en foco: en el «después» la torre cambia de material (tono cálido de arenisca, antepechos de
+ * terracota, ventanas con montantes) y en el «antes» desaparece y queda el gris del mapa. Sube de abajo hacia arriba con
+ * `uT` (fase fachadas) y con `uMostrar` (fundido antes/después). Atributos: aUV (u perímetro en m, v altura en m), aNac (t0, dur),
+ * aPiel (alto total del edificio en m, 1 = losa de techo).
+ */
+export function materialPiel(THREE: any, u: UniformesAnim) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uT: u.uT, uMostrar: u.uMostrar, uRealce: u.uRealce, uDiv: u.uDiv, uAncho: u.uAncho, uSol: { value: new THREE.Vector3(...SOL) },
+      uMuro: { value: new THREE.Color('#ecd2b0') }, uAntepecho: { value: new THREE.Color('#d6a57c') }, uVidrio: { value: new THREE.Color('#4d6576') },
+      uMontante: { value: new THREE.Color('#efe6d6') }, uTecho: { value: new THREE.Color('#e9e2d4') },
+    },
+    vertexShader: /* glsl */ `
+uniform float uT; uniform float uMostrar;
+attribute vec2 aUV; attribute vec2 aNac; attribute vec2 aPiel;
+varying vec2 vUV; varying vec2 vPiel; varying float vProg; varying vec3 vN; varying vec3 vP;
+${GLSL_CRECER}
+void main() {
+  vUV = aUV; vPiel = aPiel; vN = normal; vP = position;
+  vProg = progreso(uT, aNac.x, aNac.y) * uMostrar;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`,
+    fragmentShader: /* glsl */ `
+${GLSL_DIV}
+uniform float uRealce; uniform vec3 uSol; uniform vec3 uMuro; uniform vec3 uAntepecho; uniform vec3 uVidrio; uniform vec3 uMontante; uniform vec3 uTecho;
+varying vec2 vUV; varying vec2 vPiel; varying float vProg; varying vec3 vN; varying vec3 vP;
+${GLSL_CRECER}
+void main() {
+  if (ladoAntes()) discard;
+  float alto = max(vPiel.x, 1.0);
+  float hRel = vPiel.y > 0.5 ? 1.0 : vUV.y / alto;
+  float frente = vProg * 1.08 - hRel;
+  if (vProg <= 0.0 || frente < 0.0) discard;
+  vec3 c;
+  if (vPiel.y > 0.5) {
+    c = uTecho * (0.9 + 0.1 * ruido3(vP * 0.6));
+  } else {
+    float zp = mod(vUV.y, 3.0);                       // piso de 3 m
+    float xm = mod(vUV.x, 1.5);                       // módulo de ventana de 1,5 m
+    bool vano = zp > 1.0 && zp < 2.6 && xm > 0.3 && xm < 1.35 && vUV.y > 3.0 && vUV.y < alto - 1.2;
+    c = zp < 0.95 ? uAntepecho : uMuro;
+    if (vano) {
+      float cielo = 0.55 + 0.45 * (zp - 0.95) / 1.8;   // reflejo del cielo más claro arriba
+      c = mix(uVidrio, vec3(0.62, 0.72, 0.8), 0.4 * cielo);
+    }
+    c *= 0.93 + 0.1 * ruido3(vec3(floor(vUV.x / 1.5), floor(vUV.y / 3.0), 1.0));
+  }
+  vec3 n = normalize(vN);
+  float dif = max(dot(n, uSol), 0.0);
+  c *= 0.68 + 0.5 * dif;
+  c *= 0.9 + 0.1 * smoothstep(0.0, 0.04, frente);
+  c += vec3(${LILA.join(', ')}) * uRealce * 0.06;
+  gl_FragColor = vec4(c, 1.0);
+}`,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+  });
 }

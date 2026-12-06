@@ -1,52 +1,278 @@
 {
- "version": "1.0.0",
+ "version": "1.1.0",
  "generado": "2026-12-06",
  "dueño": "P3 (doc 14 §8.5)",
- "como_se_usa": "Fondos externos de la etapa 2 (§8.5): como máximo 4 modelados (16 escenarios). Las probabilidades de adjudicación NO tienen datos: son parámetros S que el usuario mueve, con aviso. Si highs-js no alcanza, cada fondo pasa a ser una llave determinista (K_FONDO_<id>) con monto y demora.",
- "aviso": "Sin datos de adjudicación: toda probabilidad es un supuesto. Los requisitos marcados 'verificar' vienen de research_notes/costos_financiamiento.md y no se leyeron en las bases oficiales en esta sesión.",
+ "como_se_usa": "Fondos externos de la etapa 2 (§8.5): como máximo 4 modelados (16 escenarios). Las probabilidades de adjudicación NO tienen datos: son parámetros S que el usuario mueve, con aviso. Si highs-js no alcanza, cada fondo pasa a ser una llave determinista (K_FONDO_<id>) con monto y demora. Desde 1.1.0 (G17, doc 17 C §2-4): cada fondo puede traer 'elegibles_cut' (comunas que pueden postular); si ninguna comuna del corte está, el fondo no se gira y su motivo ('no_elegible_motivo') sale en la traza y en el panel.",
+ "aviso": "Probabilidades: EP con dato nacional (B); PMU y FNDR siguen S. FRIL 2026 excluye las comunas urbanas (A). Topes leídos en las bases (doc 17 C §2-4).",
  "fondos": [
   {
-   "id": "FRIL", "nombre": "Fondo Regional de Iniciativa Local", "administra": "GORE / CORE (FNDR)", "modelado": true,
-   "tope": { "v": 5000, "unidad": "UTM por proyecto", "fuente": "Bajo el umbral de 5.000 UTM, exento de evaluación ex ante (NIP)", "conf": "B" },
-   "aporte_municipal_min": { "v": 0, "unidad": "fracción", "fuente": "S", "conf": "S" },
-   "exige": ["Acuerdo del concejo que comprometa la mantención por toda la vida útil (la mantención tiene que caber en Mant_inc_c si se gana)", "Proyecto de infraestructura local menor a 5.000 UTM"],
-   "elegibles": ["arbol_vereda", "arbol_porte_bajo", "toldo", "led_calido_fco", "parking_a_plaza", "zona30", "asfalto_silencioso"],
-   "elegibles_conf": "S",
-   "demora_meses": { "lo": 5, "c": 7, "hi": 9 }, "demora_fuente": "~5-9 meses hasta el convenio (doc 14 §6.4)",
-   "p_adjudicacion": { "v": 0.5, "fuente": "S: sin datos de adjudicación", "conf": "S" },
-   "verificar": ["bases FRIL vigentes del GORE RM 2026", "lista de tipologías elegibles", "aporte municipal exigido"]
+   "id": "FRIL",
+   "nombre": "Fondo Regional de Iniciativa Local",
+   "administra": "GORE / CORE (FNDR)",
+   "modelado": true,
+   "tope": {
+    "v": 5000,
+    "unidad": "UTM por proyecto (UTM al 1-ene; 348.755.000 CLP en 2026)",
+    "fuente": "GORE RM, instructivo FRIL Res. N° 694 del 11-05-2026: 'monto igual o inferior a 5000 U.T.M., cada uno'",
+    "url": "https://www.gobiernosantiago.cl/wp-content/uploads/2026/10/154-INSTRUCTIVO_FRIL_RES_N_694_F_11_05_2026-accesible.pdf",
+    "conf": "A"
+   },
+   "aporte_municipal_min": {
+    "v": 0,
+    "unidad": "fracción",
+    "fuente": "S",
+    "conf": "S"
+   },
+   "exige": [
+    "Proyecto de infraestructura local de hasta 5.000 UTM (sin fraccionar por etapas)",
+    "Si hay cofinanciamiento municipal, aprobación del Concejo",
+    "Ingreso de antecedentes al BIP",
+    "Compromiso de mantención: supuesto nuestro (el instructivo 2026 no lo trae explícito)"
+   ],
+   "elegibles": [
+    "zona30",
+    "asfalto_silencioso",
+    "led_calido_fco",
+    "arbol_vereda",
+    "arbol_porte_bajo",
+    "parking_a_plaza",
+    "toldo"
+   ],
+   "elegibles_conf": "B",
+   "demora_meses": {
+    "lo": 8,
+    "c": 10,
+    "hi": 12
+   },
+   "demora_fuente": "Postulación hasta 25-ago-2026, resolución desde 16-dic-2026, inversión en 2027 (Res. 694/2026)",
+   "p_adjudicacion": {
+    "v": 0.5,
+    "fuente": "S para las 18 rurales (marco asignado por comuna, depende de admisibilidad); 0 en el Gran Santiago por exclusión (A)",
+    "conf": "S"
+   },
+   "verificar": [
+    "la focalización rural es decisión anual del CORE: revisar la convocatoria 2027"
+   ],
+   "elegibles_cut": [
+    "13202",
+    "13203",
+    "13301",
+    "13302",
+    "13303",
+    "13402",
+    "13403",
+    "13404",
+    "13501",
+    "13502",
+    "13503",
+    "13504",
+    "13505",
+    "13601",
+    "13602",
+    "13603",
+    "13604",
+    "13605"
+   ],
+   "elegibles_cut_fuente": {
+    "fuente": "Res. 694/2026 GORE RM: 'Se exceptúan de esta convocatoria las comunas urbanas de la Región Metropolitana.' 18 comunas rurales, $1.000 MM cada una (doc 17 C §2a)",
+    "conf": "A"
+   },
+   "no_elegible_motivo": "FRIL 2026 no disponible: el GORE RM (Res. 694/2026) exceptúa de la convocatoria a las comunas urbanas de la RM; solo postulan 18 comunas rurales"
   },
   {
-   "id": "PMU", "nombre": "Programa Mejoramiento Urbano y Equipamiento Comunal", "administra": "SUBDERE", "modelado": true,
-   "tope": { "v": 5000, "unidad": "UTM por proyecto", "fuente": "doc 14 §8.5: la regla de 5.000 UTM sin RS está SIN CONFIRMAR para PMU", "conf": "S" },
-   "aporte_municipal_min": { "v": 0, "unidad": "fracción", "fuente": "S", "conf": "S" },
-   "exige": ["Postulación del municipio en la plataforma SUBDERE", "Obras de mejoramiento urbano y equipamiento comunal"],
-   "elegibles": ["arbol_vereda", "arbol_porte_bajo", "toldo", "led_calido_fco", "parking_a_plaza"],
+   "id": "PMU",
+   "nombre": "Programa Mejoramiento Urbano y Equipamiento Comunal",
+   "administra": "SUBDERE",
+   "modelado": true,
+   "tope": {
+    "v": 2500,
+    "unidad": "UTM por proyecto (UTM dic. año anterior; 173.855.000 CLP para 2026)",
+    "fuente": "Ley de Presupuestos 2026, partida 05-05-03 glosa 05 (proyecto DIPRES): 'Los proyectos de costo total inferior a 2.500 UTM quedarán exentos del informe' del MDSF. 84 de 86 PMU aprobados en 2026 quedan bajo el umbral. 3.000 UTM en el proyecto 2027",
+    "url": "https://www.dipres.gob.cl/597/articles-386795_doc_pdf.pdf",
+    "conf": "B"
+   },
+   "aporte_municipal_min": {
+    "v": 0,
+    "unidad": "fracción",
+    "fuente": "S",
+    "conf": "S"
+   },
+   "exige": [
+    "Postulación del municipio en la plataforma SUBDERE",
+    "Obras de mejoramiento urbano y equipamiento comunal (empleo, seguridad, calidad de vida de población vulnerable; DS 946/1993)",
+    "Compromiso municipal de gastos de operación y mantención (manual PMU)",
+    "Acuerdo del concejo si se comprometen recursos propios"
+   ],
+   "elegibles": [
+    "arbol_vereda",
+    "arbol_porte_bajo",
+    "toldo",
+    "led_calido_fco",
+    "parking_a_plaza"
+   ],
    "elegibles_conf": "S",
-   "demora_meses": { "lo": 4, "c": 6, "hi": 9 }, "demora_fuente": "S",
-   "p_adjudicacion": { "v": 0.5, "fuente": "S: sin datos de adjudicación", "conf": "S" },
-   "verificar": ["si rige la exención de 5.000 UTM sin RS (SUBDERE)", "tipologías elegibles"]
+   "demora_meses": {
+    "lo": 4,
+    "c": 6,
+    "hi": 9
+   },
+   "demora_fuente": "S",
+   "p_adjudicacion": {
+    "v": 0.5,
+    "fuente": "S: sin tasa postulados/aprobados pública (SUBDERE en Línea pide login). Proxy C: 30 de 34 comunas del Gran Santiago recibieron algún PMU los 3 años 2023-2025 (no es la probabilidad de un proyecto)",
+    "conf": "S"
+   },
+   "verificar": [
+    "texto promulgado de la Ley 21.796 (se leyó el proyecto)",
+    "Guía Operativa PMU vigente",
+    "tasa de aprobación (requiere login)"
+   ],
+   "monto_tipico_clp": {
+    "v": 156000000,
+    "fuente": "Mediana de 86 PMU aprobados T1+T2 2026 (SUBDERE, Art. 14 a)",
+    "conf": "B"
+   }
   },
   {
-   "id": "EP_MINVU", "nombre": "Programa Espacios Públicos MINVU", "administra": "MINVU / SERVIU", "modelado": true,
-   "tope": { "lo": 3000, "hi": 30000, "unidad": "UF por proyecto", "fuente": "Res. Ex. 1323/2025 (research_notes/costos_financiamiento.md)", "conf": "B" },
-   "aporte_municipal_min": { "por_cut": { "13101": 0.05, "13123": 0.11, "13112": 0.0 }, "resto": null, "unidad": "fracción", "fuente": "Res. Ex. 1323/2025: Santiago 5 %, Providencia 11 %, La Pintana 0 % (resto sin transcribir)", "conf": "B" },
-   "exige": ["Proyecto de espacio público de escala barrial o comunal", "Aporte municipal mínimo según la comuna", "Diseño aprobado por SERVIU"],
-   "elegibles": ["parking_a_plaza", "arbol_vereda", "arbol_porte_bajo", "toldo"],
+   "id": "EP_MINVU",
+   "nombre": "Programa Espacios Públicos MINVU",
+   "administra": "MINVU / SERVIU",
+   "modelado": true,
+   "tope": {
+    "lo": 3000,
+    "hi": 30000,
+    "unidad": "UF por proyecto (costo sectorial incl. diseño; UF del 30-05-2025)",
+    "fuente": "Res. Ex. 1323/2025 SEREMI MINVU RM, Llamado Regular 2025-2026",
+    "url": "https://seremirm.minvu.gob.cl/wp-content/uploads/2025/06/Res_Ex_1323_30052025_Llamado_Regular_2025_comp.pdf",
+    "conf": "A"
+   },
+   "aporte_municipal_min": {
+    "por_cut": {
+     "13101": 0.05,
+     "13102": 0.03,
+     "13103": 0.0,
+     "13104": 0.01,
+     "13105": 0.0,
+     "13106": 0.02,
+     "13107": 0.06,
+     "13108": 0.02,
+     "13109": 0.02,
+     "13110": 0.01,
+     "13111": 0.0,
+     "13112": 0.0,
+     "13113": 0.04,
+     "13114": 0.1,
+     "13115": 0.12,
+     "13116": 0.0,
+     "13117": 0.0,
+     "13118": 0.02,
+     "13119": 0.01,
+     "13120": 0.03,
+     "13121": 0.0,
+     "13122": 0.02,
+     "13123": 0.11,
+     "13124": 0.02,
+     "13125": 0.03,
+     "13126": 0.01,
+     "13127": 0.02,
+     "13128": 0.02,
+     "13129": 0.02,
+     "13130": 0.02,
+     "13131": 0.0,
+     "13132": 0.13,
+     "13201": 0.0,
+     "13202": 0.03,
+     "13203": 0.03,
+     "13301": 0.03,
+     "13302": 0.03,
+     "13303": 0.02,
+     "13401": 0.01,
+     "13402": 0.02,
+     "13403": 0.03,
+     "13404": 0.01,
+     "13501": 0.01,
+     "13502": 0.05,
+     "13503": 0.01,
+     "13504": 0.02,
+     "13505": 0.01,
+     "13601": 0.01,
+     "13602": 0.01,
+     "13603": 0.01,
+     "13604": 0.01,
+     "13605": 0.01
+    },
+    "unidad": "fracción",
+    "fuente": "Res. Ex. 1323/2025, Anexo N° 1: las 52 comunas de la RM (doc 17 C §2c)",
+    "conf": "A"
+   },
+   "exige": [
+    "Proyecto de espacio público en área central de entidad urbana con deterioro (DS 27/2025)",
+    "Aporte municipal mínimo según la comuna",
+    "Diseño aprobado por SERVIU",
+    "Compromiso del concejo de mantención y operación"
+   ],
+   "elegibles": [
+    "parking_a_plaza",
+    "arbol_vereda",
+    "arbol_porte_bajo",
+    "toldo"
+   ],
    "elegibles_conf": "S",
-   "demora_meses": { "lo": 9, "c": 12, "hi": 18 }, "demora_fuente": "S",
-   "p_adjudicacion": { "v": 0.4, "fuente": "S: sin datos de adjudicación", "conf": "S" },
-   "verificar": ["tabla completa de aporte mínimo por comuna en la Res. Ex. 1323/2025", "monto mínimo y máximo vigentes"]
+   "demora_meses": {
+    "lo": 9,
+    "c": 12,
+    "hi": 18
+   },
+   "demora_fuente": "S",
+   "p_adjudicacion": {
+    "v": 0.4,
+    "fuente": "DS 27/2025 V. y U., consid. c): 'brecha del 60% de iniciativas que no logran financiamiento' (nacional). 0,24 si se exige llegar a ejecución (consid. d: 172 de 289)",
+    "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/04/08/44419/01/2792214.pdf",
+    "conf": "B"
+   },
+   "verificar": [
+    "llamado 2026-2027 (no publicado al 6-dic-2026)"
+   ],
+   "tope_ejecucion_directa_uf": {
+    "v": 6000,
+    "fuente": "Res. Ex. 1323/2025: ejecución directa solo con diseño terminado hasta 6.000 UF",
+    "conf": "A"
+   }
   },
   {
-   "id": "FNDR", "nombre": "Fondo Nacional de Desarrollo Regional (proyectos sobre 5.000 UTM)", "administra": "GORE / CORE", "modelado": false,
-   "tope": { "v": null, "unidad": "—", "fuente": "Sobre 5.000 UTM requiere RS del SNI", "conf": "B" },
-   "exige": ["Recomendación favorable (RS) del Sistema Nacional de Inversiones", "Priorización del CORE"],
-   "elegibles": ["*"], "elegibles_conf": "S",
-   "demora_meses": { "lo": 12, "c": 18, "hi": 30 }, "demora_fuente": "S",
-   "p_adjudicacion": { "v": 0.3, "fuente": "S", "conf": "S" },
+   "id": "FNDR",
+   "nombre": "Fondo Nacional de Desarrollo Regional (proyectos sobre 5.000 UTM)",
+   "administra": "GORE / CORE",
+   "modelado": false,
+   "tope": {
+    "v": null,
+    "unidad": "—",
+    "fuente": "Sobre 5.000 UTM requiere RS del SNI",
+    "conf": "B"
+   },
+   "exige": [
+    "Recomendación favorable (RS) del Sistema Nacional de Inversiones",
+    "Priorización del CORE"
+   ],
+   "elegibles": [
+    "*"
+   ],
+   "elegibles_conf": "S",
+   "demora_meses": {
+    "lo": 12,
+    "c": 18,
+    "hi": 30
+   },
+   "demora_fuente": "S",
+   "p_adjudicacion": {
+    "v": 0.3,
+    "fuente": "S",
+    "conf": "S"
+   },
    "nota": "Postulable, sin modelar en la versión mínima (F ≤ 4 y su demora suele exceder un tramo).",
-   "verificar": ["plazos reales del ciclo FNDR en la RM"]
+   "verificar": [
+    "plazos reales del ciclo FNDR en la RM"
+   ]
   }
  ]
 }

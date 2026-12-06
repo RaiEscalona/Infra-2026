@@ -12,6 +12,7 @@ import { instancias as instVeg, especie, type AMundo } from './vegetacion';
 import { instancias as instFach } from './fachadas';
 import { resumenPaquetes } from './motor/accesibilidad';
 import { leerPixelesAsync } from '../../render/lectura_async';
+import { barraProgreso } from '../../render/barra';
 import { edificiosCeldas } from '../../render/entorno_celdas';
 import { sueloSatelital, mallaEdificiosPro } from '../../render/fotorreal_procedural';
 
@@ -856,19 +857,21 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
             // la espera NUNCA se pega (Jean, 02:00): sale con nítido, o si el progreso no sube en 8 s, o a los 25 s en total;
             // entra con la malla si lo visible ya está cubierto, y si no, con R3/procedural y un aviso discreto
             const t0 = performance.now(); let ultListas = -1, tSube = t0, ok = false, motivo = 'nítido';
+            const barra = barraProgreso(r.fr, 25000, t0);
             while (true) {
               const pr = r.fr.progreso(), q = r.fr.calidad?.();
-              velo.textContent = `preparando la vista dron · ${Math.round(100 * Math.min(1, pr.fraccion))} %`;
+              velo.textContent = barra.texto('preparando la vista dron');
               if (pr.listas > ultListas) { ultListas = pr.listas; tSube = performance.now(); }
               if (q && q.visibles >= 20 && q.gruesas === 0 && pr.fraccion >= 0.95 && !r.fr.cargando()) { ok = true; break; }
               if (performance.now() - tSube > 8000) { motivo = 'estancado 8 s'; break; }
               if (performance.now() - t0 > 25000) { motivo = 'tope 25 s'; break; }
               await new Promise((res) => setTimeout(res, 250));
             }
+            velo.textContent = barra.fin('preparando la vista dron');
             const q = r.fr.calidad?.(), pr = r.fr.progreso?.();
             const cubre = !!q && q.visibles >= 20 && q.gruesas <= 3;
             (window as any).__neteoInmDron = { ok, motivo, cubre, ms: Math.round(performance.now() - t0), calidad: q, progreso: pr };
-            if (ok || cubre) { fr = r; limpiarDron = () => r.quitar(); } else { r.quitar(); }
+            if (ok || cubre) { fr = r; limpiarDron = () => { r.fr.raiz.visible = true; r.quitar(); }; } else { r.fr.raiz.visible = true; r.quitar(); }   // la malla vuelve VISIBLE al mapa
           }
           if (fr) entornoCalle(false);
           enDron = true; pintarBtn();

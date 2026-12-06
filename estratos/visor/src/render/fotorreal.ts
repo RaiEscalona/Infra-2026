@@ -608,6 +608,9 @@ export async function fotorrealEnInmersion(esc: { THREE: any; scene: any; camera
   // ojos de la precarga (si R1/U no la lanzó al seleccionar, se lanza aquí)
   if (!tiles.cameras.some((c: any) => c.userData?.r2precarga)) void precargarZona([esc.lon, esc.lat], { fuente });
   for (const c of camsMapa) tiles.deleteCamera(c);
+  // Three reasigna el padre al hacer add(): se recuerda la escena del mapa para devolverle la malla al salir
+  // (sin esto, al salir de la inmersión el mapa quedaba sin malla: satélite plano sin edificios — captura de Jean 02:14)
+  const padrePrevio = fr.raiz.parent;
   esc.scene.add(fr.raiz);
   tiles.setCamera(esc.camera);
   const v = new esc.THREE.Vector2();
@@ -626,7 +629,7 @@ export async function fotorrealEnInmersion(esc: { THREE: any; scene: any; camera
   esc.sucio();
   return {
     fr,
-    quitar() { vivo = false; off(); esc.scene.remove(fr.raiz); fr.vaciarColas(); try { tiles.deleteCamera(esc.camera); } catch { /* */ } (tiles as any).__errorDeseado = errPrevio; (tiles as any).__lejos = lejosPrevio; (tiles as any).__enInmersion = false; for (const c of camsMapa) tiles.setCamera(c); },
+    quitar() { vivo = false; off(); esc.scene.remove(fr.raiz); if (padrePrevio) padrePrevio.add(fr.raiz); fr.vaciarColas(); try { tiles.deleteCamera(esc.camera); } catch { /* */ } (tiles as any).__errorDeseado = errPrevio; (tiles as any).__lejos = lejosPrevio; (tiles as any).__enInmersion = false; for (const c of camsMapa) tiles.setCamera(c); },
   };
 }
 

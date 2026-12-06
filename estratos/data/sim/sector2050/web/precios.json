@@ -1,66 +1,343 @@
 {
-  "version": "sector2050-precios/1.0.0",
-  "dueno": "P2 (etapa ②)",
-  "doc": "investigacion/equipo/14_diseno_etapas_2_a_8_grass.md §2.1, §4.2, §5.4",
-  "nota": "Cada valor es Citado {v, fuente, url?, conf}. Escala de confianza del doc 13: A oficial probado · B oficial no probado o abierto incompleto · C inferido · S supuesto editable. 'verificar' marca lo que no se confirmó en fuente primaria.",
-  "moneda": {
-    "UF_clp": { "v": 41474.35, "fuente": "mindicador.cl (Banco Central/CMF), 2026-12-05 · data/neteo/costos/costos_unitarios.json", "url": "https://mindicador.cl/api", "conf": "A" },
-    "USD_clp": { "v": 1026.1, "fuente": "Dólar observado 2026-12-04, mindicador.cl · data/neteo/costos/costos_unitarios.json", "url": "https://mindicador.cl/api", "conf": "A" },
-    "UTM_clp": { "v": 69760, "fuente": "≈ U5000 de $348,8 millones citado en doc 14 §8.2 (5.000 UTM); verificar el mes de la UTM usada", "conf": "S" },
-    "IVA": { "v": 0.19, "fuente": "DL 825, art. 14", "conf": "A" }
+ "version": "sector2050-precios/1.0.0",
+ "dueno": "P2 (etapa ②)",
+ "doc": "investigacion/equipo/14_diseno_etapas_2_a_8_grass.md §2.1, §4.2, §5.4",
+ "nota": "Cada valor es Citado {v, fuente, url?, conf}. Escala de confianza del doc 13: A oficial probado · B oficial no probado o abierto incompleto · C inferido · S supuesto editable. 'verificar' marca lo que no se confirmó en fuente primaria.",
+ "moneda": {
+  "UF_clp": {
+   "v": 41474.35,
+   "fuente": "mindicador.cl (Banco Central/CMF), 2026-12-05 · data/neteo/costos/costos_unitarios.json",
+   "url": "https://mindicador.cl/api",
+   "conf": "A"
   },
-  "actor": {
-    "publico": {
-      "tasa": { "v": 0.055, "fuente": "Precios Sociales 2026, SNI (tasa social de descuento)", "url": "https://sni.gob.cl/wp-content/uploads/Precios-Sociales-2026.pdf", "conf": "A" },
-      "clp_kwh": { "v": 124.8, "fuente": "Precios Sociales 2026, SNI: precio social de la energía en baja tensión (pesos al 31-12-2025)", "url": "https://sni.gob.cl/wp-content/uploads/Precios-Sociales-2026.pdf", "conf": "A" },
-      "clp_tco2_no_elec": { "v": 71801, "fuente": "Precios Sociales 2026, SNI: precio social del carbono; solo carbono NO eléctrico (el eléctrico ya está en 124,8 CLP/kWh)", "url": "https://sni.gob.cl/wp-content/uploads/Precios-Sociales-2026.pdf", "conf": "A" },
-      "con_iva": { "v": false, "fuente": "Metodología SNI: costos sin IVA", "conf": "A" }
-    },
-    "privado": {
-      "tasa": { "v": 0.08, "fuente": "Supuesto editable (doc 14 §2.1)", "conf": "S" },
-      "clp_kwh": { "v": 190, "fuente": "Tarifa BT1 de la distribuidora (Enel) — supuesto; verificar la tarifa vigente (doc 14 §17)", "conf": "S" },
-      "clp_tco2_no_elec": { "v": 0, "fuente": "Doc 14 §2.1: para el privado no se monetiza; se reporta en toneladas", "conf": "S" },
-      "con_iva": { "v": true, "fuente": "Precio de mercado con IVA (doc 14 §2.1)", "conf": "A" }
-    }
+  "USD_clp": {
+   "v": 1026.1,
+   "fuente": "Dólar observado 2026-12-04, mindicador.cl · data/neteo/costos/costos_unitarios.json",
+   "url": "https://mindicador.cl/api",
+   "conf": "A"
   },
-  "energia": {
-    "fv_kwh_kwp_anio": { "v": { "lo": 1510, "c": 1730, "hi": 1830 }, "fuente": "data/neteo/coeficientes.json#pv_rendimiento_santiago: PVGIS v5.3 (JRC) ERA5, pérdidas 14 %, 10°, norte. El doc 14 §5.4 propone 1.400 (1.350-1.500, B): se usa el de NETEO por instrucción de reutilizar coeficientes; diferencia anotada en PEDIDOS.md", "url": "https://re.jrc.ec.europa.eu/pvg_tools/en/", "conf": "B" },
-    "fe_red_tco2_mwh": { "v": { "lo": 0.2131, "c": 0.2468, "hi": 0.2796 }, "fuente": "data/neteo/coeficientes.json#fe_sen_2025: CNE vía HuellaChile 2025 v2 (MMA). El doc 14 §5.4 cita 0,2017 (2024, Cochilco)", "conf": "A" },
-    "fe_red_trayectoria_id": { "v": "fe_sen_trayectoria_S3", "fuente": "data/neteo/coeficientes.json (Z03, interpolación propia PELP, conservadora); para reportar CO₂ por año del slider", "conf": "C" },
-    "horas_alumbrado_anio": { "v": 4100, "fuente": "Doc 14 §5.4: ~4.100 h/año (supuesto)", "conf": "S" },
-    "potencia_luminaria_base_w": { "v": { "lo": 100, "c": 150, "hi": 250 }, "fuente": "Supuesto: sodio alta presión de 150 W en vía local (catastro RIS Alumbrado pendiente; R13)", "conf": "S" },
-    "flujo_luminaria_base_lm": { "v": 15000, "fuente": "Supuesto: lámpara de sodio de 150 W ≈ 15.000 lm", "conf": "S" },
-    "fhs_base_frac": { "v": { "lo": 0.03, "c": 0.1, "hi": 0.2 }, "fuente": "Supuesto: flujo hemisférico superior de luminarias antiguas sin full cut-off; luminaria generada sin catastro", "conf": "S" }
+  "UTM_clp": {
+   "v": 72802,
+   "mes": "2026-12",
+   "fuente": "SII utm2026.htm, diciembre 2026 (= mindicador.cl). Los umbrales 2026 (NIP, PMU) usan la UTM de dic-2025 = 69.542 (reglas.json → parametros.utm_clp)",
+   "url": "https://www.sii.cl/valores_y_fechas/utm/utm2026.htm",
+   "conf": "A"
   },
-  "carbono": {
-    "seq_kgco2_m2copa_anio": { "v": { "lo": 0.26, "c": 0.667, "hi": 1.03 }, "fuente": "cp: data/neteo/coeficientes.json seq_copa_kgC_m2 (0,28; 0,14-0,28, Nowak 2013) × c_a_co2 3,667 × descuento_seq_santiago (0,65; 0,5-1,0). El doc 14 §5.4 redondea a ~1 kgCO₂/m²", "conf": "C" },
-    "ei_arbol_kgco2_u": { "v": { "lo": 20, "c": 50, "hi": 150 }, "fuente": "data/neteo/coeficientes.json#ei_arbol_plantado (supuesto)", "conf": "S" },
-    "ei_fv_kgco2_kwp": { "v": { "lo": 800, "c": 1050, "hi": 1500 }, "fuente": "data/neteo/coeficientes.json#ei_pv: IEA PVPS Task 12 (2023)", "conf": "B" },
-    "ei_plaza_kgco2_m2": { "v": { "lo": 15, "c": 25, "hi": 45 }, "fuente": "cp: acera de hormigón e=0,10 m × ef_hormigon_cl 320 kgCO₂e/m³ (coeficientes.json) sobre ~70 % de la plaza + demolición ei_demolicion 20 kg/m² × fracción; supuesto", "conf": "S" },
-    "ei_toldo_kgco2_u": { "v": { "lo": 150, "c": 400, "hi": 900 }, "fuente": "Supuesto: estructura de acero ~200 kg × ef_acero_promedio 1,92 tCO₂/t (coeficientes.json)", "conf": "S" },
-    "ei_asfalto_kgco2_m2": { "v": { "lo": 3, "c": 6, "hi": 10 }, "fuente": "Supuesto: recapado de 4 cm de mezcla asfáltica (sin DAP chilena)", "conf": "S" },
-    "ei_techo_frio_kgco2_m2": { "v": { "lo": 0.5, "c": 1.5, "hi": 3 }, "fuente": "Supuesto: pintura elastomérica reflectante", "conf": "S" },
-    "ei_led_kgco2_u": { "v": { "lo": 20, "c": 40, "hi": 80 }, "fuente": "Supuesto: luminaria LED de aluminio", "conf": "S" },
-    "ei_zona30_kgco2_ml": { "v": { "lo": 0.5, "c": 2, "hi": 5 }, "fuente": "Supuesto: resaltos de hormigón y demarcación prorrateados por ml", "conf": "S" }
-  },
-  "ruido": {
-    "meta_ld_db": { "v": 65, "fuente": "Criterio del Mapa de Ruido MMA 2023 (D10)", "url": "https://ruido.mma.gob.cl/mapas-de-ruido/", "conf": "B" },
-    "meta_ln_db": { "v": 55, "fuente": "Criterio del Mapa de Ruido MMA 2023 (D10)", "url": "https://ruido.mma.gob.cl/mapas-de-ruido/", "conf": "B" },
-    "referencia_oms_ln_db": { "v": 45, "fuente": "OMS 2018, Environmental Noise Guidelines (tráfico, noche): línea de referencia, no meta", "url": "https://www.who.int/europe/publications/i/item/9789289053563", "conf": "A" },
-    "proxy_ld10m_por_clase_db": { "v": { "motorway": 78, "trunk": 75, "primary": 72, "secondary": 69, "tertiary": 66, "unclassified": 62, "residential": 59, "living_street": 54, "service": 55, "unknown": 60 }, "fuente": "PROXY, no CNOSSOS: Ld a 10 m del eje por clase de vía (supuesto calibrado a ojo con rangos típicos de mapas estratégicos europeos); reemplazar por Mapa MMA 2023 donde exista", "conf": "S" },
-    "proxy_ln_menos_ld_db": { "v": 8, "fuente": "PROXY: Ln ≈ Ld − 8 dB en tráfico urbano (supuesto)", "conf": "S" },
-    "proxy_bus_db_por_10bus_h": { "v": 1.5, "fuente": "PROXY: +10·log10(1 + 0,0412·buses/h) ≈ +1,5 dB por 10 buses/h (supuesto; GTFS DTPM pendiente)", "conf": "S" },
-    "radio_reparto_m": { "v": 100, "fuente": "Doc 14 §5.3: tramos a menos de 100 m de la fachada", "conf": "S" },
-    "dist_min_m": { "v": 5, "fuente": "Supuesto: distancia mínima fachada-eje para no dividir por ~0", "conf": "S" },
-    "d0_m": { "v": 10, "fuente": "Distancia de referencia de la emisión (fuente lineal: energía ∝ 1/d)", "conf": "S" }
-  },
-  "sombra": {
-    "dias": { "v": ["2026-12-21", "2027-01-21", "2027-02-21"], "fuente": "Doc 14 §5.2: tres días de diseño de verano", "conf": "S" },
-    "hora_ini": { "v": 10, "fuente": "Doc 14 §5.2", "conf": "S" },
-    "hora_fin": { "v": 18, "fuente": "Doc 14 §5.2", "conf": "S" },
-    "paso_min": { "v": 30, "fuente": "Doc 14 §5.2 (parámetro)", "conf": "S" },
-    "alt_min_deg": { "v": 20, "fuente": "Doc 14 §5.2, coherente con el anillo de 150 m del doc 13", "conf": "S" },
-    "T_eval_vida_util": { "v": 25, "fuente": "Doc 14 §5.2: si H_eval = 'vida_util', el horizonte agregado de sombra es 25 años", "conf": "S" },
-    "bloques": { "v": [[1, 5], [6, 15], [16, null]], "fuente": "Doc 14 §5.2: años 1-5, 6-15 y 16-T_eval", "conf": "S" }
+  "IVA": {
+   "v": 0.19,
+   "fuente": "DL 825, art. 14",
+   "conf": "A"
   }
+ },
+ "actor": {
+  "publico": {
+   "tasa": {
+    "v": 0.055,
+    "fuente": "Precios Sociales 2026, SNI (tasa social de descuento)",
+    "url": "https://sni.gob.cl/wp-content/uploads/Precios-Sociales-2026.pdf",
+    "conf": "A"
+   },
+   "clp_kwh": {
+    "v": 124.8,
+    "fuente": "Precios Sociales 2026, SNI: precio social de la energía en baja tensión (pesos al 31-12-2025)",
+    "url": "https://sni.gob.cl/wp-content/uploads/Precios-Sociales-2026.pdf",
+    "conf": "A"
+   },
+   "clp_tco2_no_elec": {
+    "v": 71801,
+    "fuente": "Precios Sociales 2026, SNI: precio social del carbono; solo carbono NO eléctrico (el eléctrico ya está en 124,8 CLP/kWh)",
+    "url": "https://sni.gob.cl/wp-content/uploads/Precios-Sociales-2026.pdf",
+    "conf": "A"
+   },
+   "con_iva": {
+    "v": false,
+    "fuente": "Metodología SNI: costos sin IVA",
+    "conf": "A"
+   }
+  },
+  "privado": {
+   "tasa": {
+    "v": 0.08,
+    "fuente": "Supuesto editable (doc 14 §2.1)",
+    "conf": "S"
+   },
+   "clp_kwh": {
+    "v": 237,
+    "rango": {
+     "lo": 237,
+     "c": 240,
+     "hi": 256
+    },
+    "fuente": "Pliego BT1 de Enel desde el 1-dic-2026, comuna Santiago, con IVA (doc 17 D §3; leído en navegador)",
+    "conf": "A"
+   },
+   "clp_tco2_no_elec": {
+    "v": 0,
+    "fuente": "Doc 14 §2.1: para el privado no se monetiza; se reporta en toneladas",
+    "conf": "S"
+   },
+   "con_iva": {
+    "v": true,
+    "fuente": "Precio de mercado con IVA (doc 14 §2.1)",
+    "conf": "A"
+   }
+  }
+ },
+ "energia": {
+  "fv_kwh_kwp_anio": {
+   "v": {
+    "lo": 1400,
+    "c": 1500,
+    "hi": 1730
+   },
+   "fuente": "Explorador Solar (Min. Energía / U. de Chile): 1.482-1.514 kWh/kWp·año en 4 puntos de la RM; PVGIS (1.730) queda como cota alta: da 13-20 % más (doc 17 D §5). Cierra la diferencia anotada en PEDIDOS",
+   "url": "https://solar.minenergia.cl/",
+   "conf": "B"
+  },
+  "fe_red_tco2_mwh": {
+   "v": {
+    "lo": 0.2131,
+    "c": 0.2468,
+    "hi": 0.2796
+   },
+   "fuente": "data/neteo/coeficientes.json#fe_sen_2025: CNE vía HuellaChile 2025 v2 (MMA). El doc 14 §5.4 cita 0,2017 (2024, Cochilco)",
+   "conf": "A"
+  },
+  "fe_red_trayectoria_id": {
+   "v": "fe_sen_trayectoria_S3",
+   "fuente": "data/neteo/coeficientes.json (Z03, interpolación propia PELP, conservadora); para reportar CO₂ por año del slider",
+   "conf": "C"
+  },
+  "horas_alumbrado_anio": {
+   "v": 4155,
+   "rango": {
+    "lo": 3970,
+    "c": 4155,
+    "hi": 4282
+   },
+   "fuente": "Efemérides de Santiago según el umbral de encendido (doc 17 A §5); el 4.100 anterior cae dentro",
+   "conf": "B"
+  },
+  "potencia_luminaria_base_w": {
+   "v": {
+    "lo": 100,
+    "c": 150,
+    "hi": 250
+   },
+   "fuente": "Supuesto: sodio alta presión de 150 W en vía local (catastro RIS Alumbrado pendiente; R13)",
+   "conf": "S"
+  },
+  "flujo_luminaria_base_lm": {
+   "v": 15000,
+   "fuente": "Supuesto: lámpara de sodio de 150 W ≈ 15.000 lm",
+   "conf": "S"
+  },
+  "fhs_base_frac": {
+   "v": {
+    "lo": 0.03,
+    "c": 0.1,
+    "hi": 0.2
+   },
+   "fuente": "Supuesto: flujo hemisférico superior de luminarias antiguas sin full cut-off; luminaria generada sin catastro",
+   "conf": "S"
+  }
+ },
+ "carbono": {
+  "seq_kgco2_m2copa_anio": {
+   "v": {
+    "lo": 0.26,
+    "c": 0.667,
+    "hi": 1.03
+   },
+   "fuente": "cp: data/neteo/coeficientes.json seq_copa_kgC_m2 (0,28; 0,14-0,28, Nowak 2013) × c_a_co2 3,667 × descuento_seq_santiago (0,65; 0,5-1,0). El doc 14 §5.4 redondea a ~1 kgCO₂/m²",
+   "conf": "C"
+  },
+  "ei_arbol_kgco2_u": {
+   "v": {
+    "lo": 13,
+    "c": 20,
+    "hi": 45
+   },
+   "fuente": "EPD extranjeras verificadas (no hay fuente chilena abierta), doc 17 D §6",
+   "conf": "C"
+  },
+  "ei_fv_kgco2_kwp": {
+   "v": {
+    "lo": 800,
+    "c": 1050,
+    "hi": 1500
+   },
+   "fuente": "data/neteo/coeficientes.json#ei_pv: IEA PVPS Task 12 (2023)",
+   "conf": "B"
+  },
+  "ei_plaza_kgco2_m2": {
+   "v": {
+    "lo": 15,
+    "c": 25,
+    "hi": 45
+   },
+   "fuente": "cp: acera de hormigón e=0,10 m × ef_hormigon_cl 320 kgCO₂e/m³ (coeficientes.json) sobre ~70 % de la plaza + demolición ei_demolicion 20 kg/m² × fracción; supuesto",
+   "conf": "S"
+  },
+  "ei_toldo_kgco2_u": {
+   "v": {
+    "lo": 340,
+    "c": 500,
+    "hi": 900
+   },
+   "fuente": "EPD extranjeras verificadas (no hay fuente chilena abierta), doc 17 D §6; acero galvanizado 2,48 t/t",
+   "conf": "B"
+  },
+  "ei_asfalto_kgco2_m2": {
+   "v": {
+    "lo": 3.5,
+    "c": 6,
+    "hi": 7.5
+   },
+   "fuente": "EPD extranjeras verificadas (no hay fuente chilena abierta), doc 17 D §6",
+   "conf": "B"
+  },
+  "ei_techo_frio_kgco2_m2": {
+   "v": {
+    "lo": 0.3,
+    "c": 1.0,
+    "hi": 3.1
+   },
+   "fuente": "EPD extranjeras verificadas (no hay fuente chilena abierta), doc 17 D §6",
+   "conf": "B"
+  },
+  "ei_led_kgco2_u": {
+   "v": {
+    "lo": 25,
+    "c": 60,
+    "hi": 90
+   },
+   "fuente": "EPD extranjeras verificadas (no hay fuente chilena abierta), doc 17 D §6",
+   "conf": "B"
+  },
+  "ei_zona30_kgco2_ml": {
+   "v": {
+    "lo": 1,
+    "c": 3,
+    "hi": 8
+   },
+   "fuente": "EPD extranjeras verificadas (no hay fuente chilena abierta), doc 17 D §6",
+   "conf": "C"
+  }
+ },
+ "ruido": {
+  "meta_ld_db": {
+   "v": 65,
+   "fuente": "Criterio del Mapa de Ruido MMA 2023 (D10)",
+   "url": "https://ruido.mma.gob.cl/mapas-de-ruido/",
+   "conf": "B"
+  },
+  "meta_ln_db": {
+   "v": 55,
+   "fuente": "Criterio del Mapa de Ruido MMA 2023 (D10)",
+   "url": "https://ruido.mma.gob.cl/mapas-de-ruido/",
+   "conf": "B"
+  },
+  "referencia_oms_ln_db": {
+   "v": 45,
+   "fuente": "OMS 2018, Environmental Noise Guidelines (tráfico, noche): línea de referencia, no meta",
+   "url": "https://www.who.int/europe/publications/i/item/9789289053563",
+   "conf": "A"
+  },
+  "proxy_ld10m_por_clase_db": {
+   "v": {
+    "motorway": 78,
+    "trunk": 75,
+    "primary": 72,
+    "secondary": 69,
+    "tertiary": 66,
+    "unclassified": 62,
+    "residential": 59,
+    "living_street": 54,
+    "service": 55,
+    "unknown": 60
+   },
+   "fuente": "PROXY, no CNOSSOS: Ld a 10 m del eje por clase de vía (supuesto calibrado a ojo con rangos típicos de mapas estratégicos europeos); reemplazar por Mapa MMA 2023 donde exista",
+   "conf": "S"
+  },
+  "proxy_ln_menos_ld_db": {
+   "v": 5,
+   "fuente": "Medido Ln − Ld = 5,5 dB en 12 estaciones del MMA (doc 17 B §2). Antes 8 (S). Faltan los otros dos ajustes del proxy (ángulo subtendido por tramo y término de buses por clase de vía)",
+   "conf": "C"
+  },
+  "proxy_bus_db_por_10bus_h": {
+   "v": 1.5,
+   "fuente": "PROXY: +10·log10(1 + 0,0412·buses/h) ≈ +1,5 dB por 10 buses/h (supuesto; GTFS DTPM pendiente)",
+   "conf": "S"
+  },
+  "radio_reparto_m": {
+   "v": 100,
+   "fuente": "Doc 14 §5.3: tramos a menos de 100 m de la fachada",
+   "conf": "S"
+  },
+  "dist_min_m": {
+   "v": 5,
+   "fuente": "Supuesto: distancia mínima fachada-eje para no dividir por ~0",
+   "conf": "S"
+  },
+  "d0_m": {
+   "v": 10,
+   "fuente": "Distancia de referencia de la emisión (fuente lineal: energía ∝ 1/d)",
+   "conf": "S"
+  }
+ },
+ "sombra": {
+  "dias": {
+   "v": [
+    "2026-12-21",
+    "2027-01-21",
+    "2027-02-21"
+   ],
+   "fuente": "Doc 14 §5.2: tres días de diseño de verano",
+   "conf": "S"
+  },
+  "hora_ini": {
+   "v": 10,
+   "fuente": "Doc 14 §5.2",
+   "conf": "S"
+  },
+  "hora_fin": {
+   "v": 18,
+   "fuente": "Doc 14 §5.2",
+   "conf": "S"
+  },
+  "paso_min": {
+   "v": 30,
+   "fuente": "Doc 14 §5.2 (parámetro)",
+   "conf": "S"
+  },
+  "alt_min_deg": {
+   "v": 20,
+   "fuente": "Doc 14 §5.2, coherente con el anillo de 150 m del doc 13",
+   "conf": "S"
+  },
+  "T_eval_vida_util": {
+   "v": 25,
+   "fuente": "Doc 14 §5.2: si H_eval = 'vida_util', el horizonte agregado de sombra es 25 años",
+   "conf": "S"
+  },
+  "bloques": {
+   "v": [
+    [
+     1,
+     5
+    ],
+    [
+     6,
+     15
+    ],
+    [
+     16,
+     null
+    ]
+   ],
+   "fuente": "Doc 14 §5.2: años 1-5, 6-15 y 16-T_eval",
+   "conf": "S"
+  }
+ }
 }

@@ -148,6 +148,7 @@ FUENTES = {
     'monumentos': DATA / 'urbano/web/cmn_monumentos_poligonos.geojson',
     'luminica_ds1': DATA / 'sim/normativa/web/luminica_cut.json',
     'sinim2024': DATA / 'social/indicadores/sinim.parquet',
+    'sinim_presupuesto': DATA / 'social/indicadores/sinim_presupuesto_rm.csv',
     'google25d': DATA / 'sim/sector2050/alturas_google25d.parquet',
 }
 
@@ -519,20 +520,62 @@ sin = {r[0]: r for r in con.execute(f"""SELECT cut, disponibilidad_presupuestari
    superficie_parques_urbanos_2024_m2, superficie_plazas_2024_m2 FROM '{FUENTES['sinim2024']}'""").fetchall()}
 pobc = {r[0]: r for r in con.execute(f"""SELECT cut, sum(n_per), sum(n_edad_60_mas) FROM '{FUENTES['ine_censo2024_manzanas']}' GROUP BY cut""").fetchall()}
 lumi = json.loads(FUENTES['luminica_ds1'].read_text())
+# SINIM presupuesto 2023-2025 (doc 17 C §1; bajar con sinim_presupuesto.py). Inversión = IADM22 (subt. 31, devengado) × IADM15
+# (% con recursos propios): los fondos externos (PMU, EP) van aparte en fondos.json y no se cuentan dos veces.
+# Mantención = ITER008 (22.08.003 jardines, devengado); si falta o el CLP/m² sobre MAVM sale de 500-20.000, MAVM × mediana.
+SP = {}
+if FUENTES['sinim_presupuesto'].is_file():
+    for cut_, iadm22, prop, iter008, mavm in con.execute(f"""WITH s AS (SELECT cut, anio, codigo, try_cast(valor AS DOUBLE) v
+        FROM read_csv('{FUENTES['sinim_presupuesto']}', all_varchar=true) WHERE anio IN ('2023','2024','2025'))
+      SELECT cut, list(v ORDER BY anio) FILTER (codigo='IADM22'), list(v ORDER BY anio) FILTER (codigo='IADM15'),
+             list(v ORDER BY anio) FILTER (codigo='ITER008'), list(v ORDER BY anio) FILTER (codigo='MAVM') FROM s GROUP BY cut""").fetchall():
+        SP[cut_] = {'IADM22': iadm22 or [], 'IADM15': prop or [], 'ITER008': iter008 or [], 'MAVM': mavm or []}
+
+
+def inv_sinim(c):
+    """Inversión municipal con recursos propios, promedio 2023-2025, en millones CLP/año (None si SINIM no la trae)."""
+    d = SP.get(c)
+    if not d:
+        return None
+    v = [i * p / 100 / 1000 for i, p in zip(d['IADM22'], d['IADM15']) if i is not None and p is not None]
+    return sum(v) / len(v) if v else None
+
+
+def mant_sinim(c):
+    """(millones CLP/año, m² mantenidos) desde ITER008/MAVM, promedio de los años con CLP/m² plausible (500-20.000)."""
+    d = SP.get(c)
+    if not d:
+        return None, None
+    ok = [(j / 1000, m) for j, m in zip(d['ITER008'], d['MAVM']) if j and m and 500 <= j * 1000 / m <= 20000]
+    mv = [m for m in d['MAVM'] if m]
+    return (sum(j for j, _ in ok) / len(ok) if ok else None), (sum(mv) / len(mv) if mv else None)
+
+
 comunas = {}
 for k, c in enumerate(COM_CUT):
     s = sin.get(c); pc = pobc.get(c)
     pobcom = float(pc[1]) if pc and pc[1] else None
     disp = s[1] if s else None
-    inv = disp * pobcom * P['f_inv'] / 1000 if disp is not None and pobcom else None  # disponibilidad en miles CLP/hab → millones CLP
     m2v = ((s[3] or 0) + (s[4] or 0)) if s else None
-    mant = m2v * P['mant_clp_m2_anio'] / 1e6 if m2v else None
+    inv = inv_sinim(c)
+    if inv is not None:
+        inv_src, inv_conf = 'SINIM IADM22 (subt. 31, devengado) × IADM15 (% recursos propios), promedio 2023-2025, M$ nominales', 'A'
+    else:  # respaldo: disponibilidad en miles CLP/hab × pob × f_inv (mediana Gran Santiago) → millones CLP
+        inv = disp * pobcom * P['f_inv'] / 1000 if disp is not None and pobcom else None
+        inv_src, inv_conf = f"sinim2024 disponibilidad × pob × f_inv={P['f_inv']} (mediana Gran Santiago 2023-2025, SINIM IADM22)", 'B'
+    mant, mavm = mant_sinim(c)
+    if mant is not None:
+        mant_src, mant_conf = 'SINIM ITER008 (22.08.003 mantención de jardines, devengado), promedio 2023-2025 con CLP/m² en 500-20.000', 'A'
+    else:  # respaldo: m² mantenidos (MAVM o parques+plazas) × mediana Gran Santiago
+        base_m2 = mavm or m2v
+        mant = base_m2 * P['mant_clp_m2_anio'] / 1e6 if base_m2 else None
+        mant_src, mant_conf = f"SINIM {'MAVM' if mavm else 'parques+plazas 2024'} × {P['mant_clp_m2_anio']} CLP/m²·año (mediana Gran Santiago 2024, ITER008/MAVM)", 'B'
     simp = shapely.simplify(COM_G[k], 0.0001)
     comunas[c] = {
         'cut': c, 'nombre': COM_NOM[c], 'pob': pobcom, 'pob_60': float(pc[2]) if pc and pc[2] else None,
         'disponibilidad_por_hab_mclp': disp, 'gasto_total_mclp': s[2] if s else None, 'm2_parques_plazas': m2v,
-        'inversion_anual_ref_mclp': r1(inv, 1), 'inversion_src': 'sinim2024×f_inv', 'inversion_conf': 'S',
-        'mantencion_anual_ref_mclp': r1(mant, 1), 'mantencion_src': 'sinim2024×mant_clp_m2_anio', 'mantencion_conf': 'S',
+        'inversion_anual_ref_mclp': r1(inv, 1), 'inversion_src': inv_src, 'inversion_conf': inv_conf,
+        'mantencion_anual_ref_mclp': r1(mant, 1), 'mantencion_src': mant_src, 'mantencion_conf': mant_conf,
         'zona_luminica': (lumi.get(c) or {}).get('zona_norma'), 'zona_luminica_sub': (lumi.get(c) or {}).get('subzona'),
         'aporte_min_ep_pct': P['aporte_min_espacio_publico_pct'].get(c),
         'ruido_mapa_mma': None,
@@ -595,7 +638,7 @@ FUENTES_DESC = {
     'osm_arbolado': 'OpenStreetMap natural=tree (arbolado_osm.parquet)', 'osm_luminarias': 'OpenStreetMap highway=street_lamp',
     'osm_parking': 'OpenStreetMap amenity=parking de superficie (Overpass)', 'prc': 'PRC por comuna (data/sim/normativa)',
     'altura_ocuc': 'Altura máxima normativa (OCUC / PRMS 2010, altura_lite)', 'zch': 'IPT Zonas de Conservación Histórica', 'monumentos': 'CMN monumentos (polígonos)',
-    'luminica_ds1': 'DS 1/2022 MMA zona lumínica por comuna', 'sinim2024': 'SINIM 2024', 'google25d': 'Google Open Buildings 2.5D Temporal 2023 (CC BY 4.0)',
+    'luminica_ds1': 'DS 1/2022 MMA zona lumínica por comuna', 'sinim2024': 'SINIM 2024', 'sinim_presupuesto': 'SINIM datos municipales 2023-2025, RM (IADM22, IADM15, ITER008, MAVM…), SUBDERE, CC BY 2.0 CL', 'google25d': 'Google Open Buildings 2.5D Temporal 2023 (CC BY 4.0)',
     'limites_comunas': 'Límites comunales (data/base)', 'parametros': 'scripts/sim/sector2050/parametros.json (supuestos editables, confianza S)',
     'geometria': 'derivado geométrico de la huella o del eje', 'regla': 'regla de generación determinista (sector2050-gen)',
 }
@@ -618,7 +661,7 @@ snapshot = {
     'pendientes': [
         'SII detalle catastral (§0.2): sin acceso; dominio y material quedan C desde class de Overture',
         'Google Open Buildings 2.5D (§0.1): ' + ('integrado' if google else 'sin raster aún; se usa height_src de Estratos'),
-        'SINIM inversión y mantención (§5.4): no están en sinim.parquet; respaldo S con f_inv y mant_clp_m2_anio',
+        'SINIM inversión y mantención (§5.4): ' + ('IADM22×IADM15 e ITER008 por comuna (doc 17 C §1); respaldo B con f_inv y mant_clp_m2_anio' if SP else 'sin sinim_presupuesto_rm.csv: respaldo B con f_inv y mant_clp_m2_anio (correr sinim_presupuesto.py)'),
         'Mapa de ruido MMA (§4): sin descarga; ruido_mapa_mma = null',
         'Copas NDVI (§3.2): no implementadas; solo árboles OSM',
     ],

@@ -1,25 +1,29 @@
 {
- "version": "1.0.0+d469079c8898",
+ "version": "1.0.0+c55f76458d66",
  "generado_por": "scripts/sim/sector2050/compilar_reglas.py",
  "fuente": "scripts/sim/sector2050/reglas.yaml",
  "parametros": {
   "utm_clp": {
-   "v": 69760,
-   "fuente": "doc 14 §8.2: 5.000 UTM ≈ $348,8 millones en 2026 (el documento del GORE muestra dos valores)",
-   "conf": "S",
-   "verificar": "valor de la UTM del mes de postulación (SII)"
+   "v": 69542,
+   "fuente": "UTM de diciembre 2025 (SII utm2025.htm = mindicador.cl): la NIP 2026 y la glosa PMU valorizan los umbrales a diciembre del año anterior (doc 17 C §4-5). UTM dic-2026 = 72.802",
+   "conf": "A"
   },
   "u5000_utm": {
    "v": 5000,
-   "fuente": "NIP 2026, exención de evaluación ex ante bajo 5.000 UTM",
+   "fuente": "NIP 2026 §2.1.2 Nivel 0: exención de la evaluación ex ante bajo 5.000 UTM (subtítulo 31); FRIL RM: ≤ 5.000 UTM (Res. 694/2026)",
+   "conf": "A"
+  },
+  "umbral_pmu_utm": {
+   "v": 2500,
+   "fuente": "Ley de Presupuestos 2026, partida 05-05-03 glosa 05 (proyecto DIPRES): PMU exentos del informe MDSF bajo 2.500 UTM; 84 de 86 PMU aprobados en 2026 bajo el umbral (doc 17 C §2b)",
    "conf": "B",
-   "verificar": "instructivo de exención 5.000 UTM vigente"
+   "verificar": "texto promulgado de la Ley 21.796"
   },
   "fin_periodo_alcaldicio": {
    "v": 2028,
-   "fuente": "Periodo 2024-2028; próxima elección municipal (Servel)",
-   "conf": "S",
-   "verificar": "fecha exacta de la próxima elección municipal y de asunción (Servel)"
+   "fecha": "2028-12-06",
+   "fuente": "Ley 18.695 art. 57, 83 y 106 (BCN, versión 2026-08-12): el periodo corre desde el 6-dic de la elección; elección 2028-10-29, asunción 2028-12-06 (doc 17 C §7)",
+   "conf": "A"
   },
   "prob": {
    "alta": 0.9,
@@ -614,16 +618,78 @@
     "hasta": null
    },
    "cita": {
-    "norma": "NIP 2026",
-    "articulo": "exención 5.000 UTM",
-    "url": "https://sni.gob.cl/",
-    "version_consultada": "2026-12-05"
+    "norma": "NIP 2026 (Of. Ord. N°1 MH-MDSF 30-01-2026)",
+    "articulo": "2.1.2 Nivel 0",
+    "url": "https://sni.gob.cl/wp-content/uploads/NIP_2026.pdf",
+    "version_consultada": "2026-12-06 (PDF primario, pdftotext)"
    },
-   "extracto": null,
-   "fuente_texto": null,
-   "confianza": "verificar",
-   "verificar": true,
-   "mensaje": "No es una regla legal sobre el candidato: el MILP decide la binaria e_p con la suma del proyecto en toda la ventana (§8.4).",
+   "extracto": "… SNI se plasmará en cuatro niveles incrementales de profundidad en la evaluación ex ante (análisis técnico económico) que realiza el MDSF, a saber: 1. 2. 3. 4. Nivel 0: Exención de la evaluación ex ante para proyectos con costo menor a 5.000 UTM. Nivel 1: Análisis simplificado para proyectos de menor complejidad. Nivel 2: Análisis estándar. Nivel 3: Análisis enriquecido para proyectos de gran envergadura o complejidad. Los detalles acerca de cada nivel, incluyendo procedimientos e información mínima a proveer, se detallan en el Instructivo de proporcionalidad en la postulac…",
+   "fuente_texto": "pdf:nip2026",
+   "confianza": "verificada",
+   "verificar": false,
+   "mensaje": "No es una regla legal sobre el candidato: el MILP topa cada proyecto (comuna, familia) en toda la ventana. El umbral depende del financiamiento: 5.000 UTM con subtítulo 31 propio (NIP) y FRIL; 2.500 UTM por PMU (R19b). El MILP usa 2.500 por defecto (umbral_rs_utm).",
+   "tramite": null
+  },
+  {
+   "id": "R19b",
+   "nombre": "Proyecto PMU sobre 2.500 UTM",
+   "medidas": [
+    "*"
+   ],
+   "actores": [
+    "municipio"
+   ],
+   "aplica_si": "true",
+   "efecto": "informa",
+   "llave": null,
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "Ley de Presupuestos 2026 (proyecto DIPRES), partida 05-05-03",
+    "articulo": "glosa 05",
+    "url": "https://www.dipres.gob.cl/597/articles-386795_doc_pdf.pdf",
+    "version_consultada": "2026-12-06 (PDF primario, pdftotext)"
+   },
+   "extracto": "… La certificación para postular proyectos de inversión en estos campos deportivos referida a la posesión y uso de los mismos, podrá extenderla la municipalidad Los proyectos de costo total inferior a 2.500 UTM quedarán exentos del informe del Ministerio de respectiva. Desarrollo Social y Familia a que se refiere el Artículo 19 bis del D.L. Nº 1.263 de 1975. Esta asignación incluye: a) $ 12.258.668 empleo en la miles Cuenca para del contribuir al financiamiento de los programas de Carbón. La Subsecretaría de Desarrollo Regional y Administrativo, mediante Resolución dispondrá…",
+   "fuente_texto": "pdf:pmu_glosa_lp2026",
+   "confianza": "verificada",
+   "verificar": false,
+   "mensaje": "Un PMU sobre 2.500 UTM necesita informe del MDSF. Es el umbral que usa el MILP como tope duro por proyecto (umbral_rs_utm), porque el PMU es el fondo de obras menores abierto a las comunas urbanas.",
+   "tramite": null
+  },
+  {
+   "id": "R19c",
+   "nombre": "FRIL 2026 solo para comunas rurales",
+   "medidas": [
+    "*"
+   ],
+   "actores": [
+    "municipio"
+   ],
+   "aplica_si": "true",
+   "efecto": "informa",
+   "llave": null,
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "GORE RM, instructivo FRIL Res. N° 694 de 11-05-2026",
+    "articulo": "convocatoria 2026",
+    "url": "https://www.gobiernosantiago.cl/wp-content/uploads/2026/10/154-INSTRUCTIVO_FRIL_RES_N_694_F_11_05_2026-accesible.pdf",
+    "version_consultada": "2026-12-06 (PDF primario, pdftotext)"
+   },
+   "extracto": "…. Estas iniciativas serán evaluadas por el Gobierno Santiago, de acuerdo a la propuesta de distribución de recursos, la que será aprobada por Consejo Regional. Se exceptúan de esta convocatoria las comunas urbanas de la Región Metropolitana. Los proyectos que postulen a FRIL 2026, deberán considerar un monto igual o inferior a 5000 U.T.M., cada uno, valorizado al 1 de enero del año presupuestario vigente (esto es, inferiores o iguales a $348.755.000 calculados a enero de 2026), y no requerirán Informe Favorable del Ministerio de Desarrollo Social y Familia. Estas iniciativa…",
+   "fuente_texto": "pdf:fril_res694_2026",
+   "confianza": "verificada",
+   "verificar": false,
+   "mensaje": "El FRIL 2026 no está disponible en las 34 comunas del Gran Santiago (fondos.json → FRIL.elegibles_cut, solo 18 rurales): el panel de fondos lo marca no disponible. Revisar la convocatoria 2027.",
    "tramite": null
   },
   {

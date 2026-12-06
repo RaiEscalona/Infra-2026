@@ -203,11 +203,11 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
           e.camera.near = 0.5; e.camera.updateProjectionMatrix();   // nunca ver el interior de la malla de cerca
           mEd.visible = false; sue.visible = false;
           const noche = new THREE.Color(0.15, 0.16, 0.23);
-          const teñir = () => fr.fr.raiz.traverse((o: any) => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) if (m.isMeshBasicMaterial && !m.userData.r1Noche) { m.color.copy(noche); m.userData.r1Noche = true; } });
+          const teñir = () => fr.fr.raiz.traverse((o: any) => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) if (m.isMeshBasicMaterial && !m.userData.r1Noche) { m.userData.r1Color = m.color.getHex(); m.color.copy(noche); m.userData.r1Noche = true; } });
           teñir(); const off = fr.fr.alCambiar(teñir);
           const c = fr.fr.buscarCalle?.(ox, -oy, 20); if (c) { ox = c.x; oy = -c.z; e.ojoEn(ox, -oy, rumboCalle ?? rumbo); }
           const q0 = (window as any).__inmersion; if (q0) q0.cieloFotorreal = true;
-          const prevSalir = (window as any).__inmersion?.alSalirFr; void prevSalir; frQuitar = () => { off(); };
+          const prevSalir = (window as any).__inmersion?.alSalirFr; void prevSalir; frQuitar = () => { off(); fr.fr.raiz.traverse((o: any) => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) if (m.userData?.r1Noche) { m.color.setHex(m.userData.r1Color ?? 0xffffff); delete m.userData.r1Noche; } }); fr.fr.raiz.visible = true; };   // el mapa recupera la malla de día y visible
         } catch (err) { if (String(err).includes('pose-insegura')) { mEd.visible = true; sue.visible = true; } else console.warn('[cielo] fotorreal', err); }
       }
       await e.ceder();

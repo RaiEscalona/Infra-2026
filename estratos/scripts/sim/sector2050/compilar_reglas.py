@@ -7,7 +7,7 @@ la confianza baja a "verificar" y se avisa. Así "verificada" significa "leída 
   python3 scripts/sim/sector2050/compilar_reglas.py          (requiere PyYAML; si falta: uv run --with pyyaml python ...)
 """
 from __future__ import annotations
-import glob, hashlib, json, re, sys
+import glob, hashlib, json, re, sys, time
 from pathlib import Path
 
 import yaml
@@ -58,6 +58,12 @@ def texto(fuente: str) -> tuple[str, str] | None:
                 t = "\n".join(a.get("text") or "" for a in n.get("articles") or [])
                 out = (t, f"{d.get('fetched', '')[:10]} (Ley Chile vía Croma; versión {n.get('current_version_date')}, {n.get('version_kind')})")
                 break
+    elif fuente.startswith("pdf:"):  # PDF primario bajado a data/sim/sector2050/raw/textos/<nombre>.pdf (G17, doc 17)
+        f = ROOT / "data/sim/sector2050/raw/textos" / (fuente[4:] + ".pdf")
+        if f.is_file():
+            import subprocess
+            t = subprocess.run(["pdftotext", "-q", str(f), "-"], capture_output=True, text=True, timeout=60).stdout
+            out = (t, f"{time.strftime('%Y-%m-%d', time.localtime(f.stat().st_mtime))} (PDF primario, pdftotext)")
     elif fuente == "accesibilidad":
         d = json.loads((ROOT / "data/neteo/accesibilidad/reglas.json").read_text())
         out = (json.dumps(d, ensure_ascii=False), d["vigencia"]["texto_consultado"])

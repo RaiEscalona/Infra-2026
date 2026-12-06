@@ -442,14 +442,14 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
         const h = (z - z0) / alt; if (R() > (cables ? 0.95 - 0.5 * h : 0.85)) continue;
         const ss = s0 + (R() - 0.5) * (cables ? 0.3 : 0.6);
         const t0 = F.fachadas.t0 + 0.2 + h * F.fachadas.dur * 0.8;
-        plantas.push({ sil: 'arbusto', esp: e, X: M.W0[0] + M.t[0] * ss + M.n[0] * 0.3, Y: M.Y0 + z - 0.3, Z: M.W0[2] + M.t[2] * ss + M.n[2] * 0.3,
+        plantas.push({ sil: 'arbusto', esp: e, X: M.W0[0] + M.t[0] * ss + M.n[0] * 0.5, Y: M.Y0 + z - 0.3, Z: M.W0[2] + M.t[2] * ss + M.n[2] * 0.5,
           alto: 1.0 + R() * 0.4, ancho: (cables ? 0.9 : 1.1) + R() * 0.3, prof: 0.45, rot, inc: 0, t0, dur: 0.6, jit: [R(), R(), R()], sombra: false });
       }
     }
   }
 
   // 3) jardineras de fachada: plantas colgantes cada ~0,9 m, especies alternadas por piso (ritmo sin monotonía)
-  const ESP_JARD = ['romerillo', 'salvia_blanca', 'soldadito', 'pata_de_guanaco', 'tupa', 'mitique'].map((id) => POR_ID.get(id)!).filter(Boolean);
+  const ESP_JARD = ['romerillo', 'escallonia', 'soldadito', 'pata_de_guanaco', 'maqui', 'mitique'].map((id) => POR_ID.get(id)!).filter(Boolean);
   for (const ed of escena.edificios) for (const f of ed.fachadas) {
     if (f.tipo !== 'brise_jardinera' && f.tipo !== 'fachada_jardineras_balcon') continue;
     const M = marcoFachada(ed, f, aMundo); const niv = nivelesJardinera(f); const rot = Math.atan2(M.n[0], M.n[2]);
@@ -458,8 +458,8 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
       for (let i = 0; i < nPl; i++) {
         const s = (i + 0.5) / nPl * (M.L - 0.8) + 0.4;
         const e = ESP_JARD[(k * 2 + Math.floor(i / 4)) % ESP_JARD.length];
-        const alto = 0.75 + R() * 0.35;
-        agregar(e, 'colgante', M.W0[0] + M.t[0] * s + M.n[0] * 0.35, M.Y0 + z + 0.42, M.W0[2] + M.t[2] * s + M.n[2] * 0.35, alto, 0.9 + R() * 0.3,
+        const alto = 1.05 + R() * 0.5;   // D2: matas que desbordan la jardinera de 0,9 m de vuelo
+        agregar(e, 'colgante', M.W0[0] + M.t[0] * s + M.n[0] * 0.62, M.Y0 + z + 0.55, M.W0[2] + M.t[2] * s + M.n[2] * 0.62, alto, 1.15 + R() * 0.35,
           F.fachadas.t0 + 0.3 + ((z - f.z_desde) / Math.max(1, f.z_hasta - f.z_desde)) * F.fachadas.dur * 0.75 + R() * 0.2, 0.6, rot + (R() - 0.5) * 0.5, 0);
       }
     });

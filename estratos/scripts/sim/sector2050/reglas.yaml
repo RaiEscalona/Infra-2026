@@ -23,9 +23,10 @@ version: "1.0.0"
 version_consultada_defecto: "2026-12-05"
 
 parametros:
-  utm_clp: { v: 69760, fuente: "doc 14 §8.2: 5.000 UTM ≈ $348,8 millones en 2026 (el documento del GORE muestra dos valores)", conf: S, verificar: "valor de la UTM del mes de postulación (SII)" }
-  u5000_utm: { v: 5000, fuente: "NIP 2026, exención de evaluación ex ante bajo 5.000 UTM", conf: B, verificar: "instructivo de exención 5.000 UTM vigente" }
-  fin_periodo_alcaldicio: { v: 2028, fuente: "Periodo 2024-2028; próxima elección municipal (Servel)", conf: S, verificar: "fecha exacta de la próxima elección municipal y de asunción (Servel)" }
+  utm_clp: { v: 69542, fuente: "UTM de diciembre 2025 (SII utm2025.htm = mindicador.cl): la NIP 2026 y la glosa PMU valorizan los umbrales a diciembre del año anterior (doc 17 C §4-5). UTM dic-2026 = 72.802", conf: A }
+  u5000_utm: { v: 5000, fuente: "NIP 2026 §2.1.2 Nivel 0: exención de la evaluación ex ante bajo 5.000 UTM (subtítulo 31); FRIL RM: ≤ 5.000 UTM (Res. 694/2026)", conf: A }
+  umbral_pmu_utm: { v: 2500, fuente: "Ley de Presupuestos 2026, partida 05-05-03 glosa 05 (proyecto DIPRES): PMU exentos del informe MDSF bajo 2.500 UTM; 84 de 86 PMU aprobados en 2026 bajo el umbral (doc 17 C §2b)", conf: B, verificar: "texto promulgado de la Ley 21.796" }
+  fin_periodo_alcaldicio: { v: 2028, fecha: "2028-12-06", fuente: "Ley 18.695 art. 57, 83 y 106 (BCN, versión 2026-08-12): el periodo corre desde el 6-dic de la elección; elección 2028-10-29, asunción 2028-12-06 (doc 17 C §7)", conf: A }
   prob: { alta: 0.9, media: 0.6, baja: 0.3, sin_datos: 0.5, nota: "S: traducción de 'Alta/Media/Baja (S)' del doc 14 §6.4 a número; sin datos de resolución." }
 
 reglas:
@@ -213,9 +214,29 @@ reglas:
     actores: [municipio, organismo_publico]
     aplica_si: "true"
     efecto: informa
-    fuente: { norma: "NIP 2026", articulo: "exención 5.000 UTM", url: "https://sni.gob.cl/", texto: null }
-    confianza: verificar
-    mensaje: "No es una regla legal sobre el candidato: el MILP decide la binaria e_p con la suma del proyecto en toda la ventana (§8.4)."
+    fuente: { norma: "NIP 2026 (Of. Ord. N°1 MH-MDSF 30-01-2026)", articulo: "2.1.2 Nivel 0", url: "https://sni.gob.cl/wp-content/uploads/NIP_2026.pdf", texto: "pdf:nip2026", buscar: "Nivel 0: Exención de la evaluación ex ante para proyectos con costo menor a 5.000 UTM" }
+    confianza: verificada
+    mensaje: "No es una regla legal sobre el candidato: el MILP topa cada proyecto (comuna, familia) en toda la ventana. El umbral depende del financiamiento: 5.000 UTM con subtítulo 31 propio (NIP) y FRIL; 2.500 UTM por PMU (R19b). El MILP usa 2.500 por defecto (umbral_rs_utm)."
+
+  - id: R19b
+    nombre: Proyecto PMU sobre 2.500 UTM
+    medidas: ["*"]
+    actores: [municipio]
+    aplica_si: "true"
+    efecto: informa
+    fuente: { norma: "Ley de Presupuestos 2026 (proyecto DIPRES), partida 05-05-03", articulo: "glosa 05", url: "https://www.dipres.gob.cl/597/articles-386795_doc_pdf.pdf", texto: "pdf:pmu_glosa_lp2026", buscar: "Los proyectos de costo total inferior a 2.500 UTM quedarán exentos del informe" }
+    confianza: verificada
+    mensaje: "Un PMU sobre 2.500 UTM necesita informe del MDSF. Es el umbral que usa el MILP como tope duro por proyecto (umbral_rs_utm), porque el PMU es el fondo de obras menores abierto a las comunas urbanas."
+
+  - id: R19c
+    nombre: FRIL 2026 solo para comunas rurales
+    medidas: ["*"]
+    actores: [municipio]
+    aplica_si: "true"
+    efecto: informa
+    fuente: { norma: "GORE RM, instructivo FRIL Res. N° 694 de 11-05-2026", articulo: "convocatoria 2026", url: "https://www.gobiernosantiago.cl/wp-content/uploads/2026/10/154-INSTRUCTIVO_FRIL_RES_N_694_F_11_05_2026-accesible.pdf", texto: "pdf:fril_res694_2026", buscar: "Se exceptúan de esta convocatoria las comunas urbanas de la Región Metropolitana" }
+    confianza: verificada
+    mensaje: "El FRIL 2026 no está disponible en las 34 comunas del Gran Santiago (fondos.json → FRIL.elegibles_cut, solo 18 rurales): el panel de fondos lo marca no disponible. Revisar la convocatoria 2027."
 
   - id: R20
     nombre: Relación del actor con el objeto

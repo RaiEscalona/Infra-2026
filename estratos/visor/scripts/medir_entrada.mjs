@@ -10,7 +10,7 @@ const OUT = process.argv[3];
 const CASOS = (process.env.CASOS ?? 'm1,nunoa,providencia,huerfanos').split(',');
 // selecciones en vivo: [centro, zoom inicial] (providencia = caso de Jean: Seminario, #15.97/-33.438255/-70.633154)
 // huerfanos = caso de Jean (optimizar-edificio-12..14): un edificio seleccionado en Huérfanos, torres alrededor (selección chica)
-const VIVOS = { nunoa: [[-70.6008, -33.4553], 16.6], providencia: [[-70.633154, -33.438255], 15.97], huerfanos: [[-70.6450, -33.4386], 17.53, 0.00022], centro: [[-70.6506, -33.4378], 16.6], marin: [[-70.6408, -33.4489], 16.8] };
+const VIVOS = { nunoa: [[-70.6008, -33.4553], 16.6], providencia: [[-70.633154, -33.438255], 15.97], huerfanos: [[-70.6450, -33.4386], 17.53, 0.00022], centro: [[-70.6506, -33.4378], 16.6], marin: [[-70.6408, -33.4489], 16.8], teatinos: [[-70.6555, -33.4379], 18] };
 const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu', `--use-angle=${process.env.GL ?? 'vulkan'}`, '--enable-precise-memory-info'] });
 const res = { fecha: new Date().toISOString(), casos: {} };
 for (const caso of CASOS) {
@@ -36,7 +36,7 @@ for (const caso of CASOS) {
       await window.__neteo.usarEscena('reestructurar', r);
     }
     // como en la app: la precarga de la malla real empieza apenas hay selección (render/precarga.ts)
-    { const ll = caso === 'm1' ? [-70.738, -33.4204] : vivos[caso][0]; import('/src/render/precarga.ts').then((m) => m.precargarEn(ll)); }
+    { const ll = caso === 'm1' ? [-70.738, -33.4204] : vivos[caso][0]; import('/src/render/precarga.ts').then((m) => m.precargarEn(ll)).catch(() => {}); }
     window.__neteo.netear();
     await espera(() => window.__neteo.capa?.estado?.().enMapa, 30000);
     window.__neteo.capa?.saltar?.();
@@ -86,6 +86,37 @@ for (const caso of CASOS) {
   res.casos[caso + '_despues_fps'] = await page.evaluate(() => new Promise((r) => { let n = 0, mx = 0, p = performance.now(); const t0 = p; const f = (t) => { n++; mx = Math.max(mx, t - p); p = t; if (t - t0 < 3000) requestAnimationFrame(f); else r({ fps: +(n / 3).toFixed(1), max: +mx.toFixed(1) }); }; requestAnimationFrame(f); }));
   // vista dron (DRON=1): subir (primera vez: velo + espera de malla nítida), captura, bajar y volver a subir midiendo la curva
   let dron = null;
+  if (process.env.BARRA) {
+    // 3 entradas al dron muestreando el texto del velo cada 200 ms: 0 retrocesos y el 100 % solo en la última muestra
+    const entradas = [];
+    for (let i = 0; i < 3; i++) {
+      const r = await page.evaluate(async () => {
+        const muestras = []; const leer = () => { for (const d of document.querySelectorAll('.inm-ui-capa div')) { const t = d.textContent ?? ''; if (/^preparando la vista dron/.test(t) && getComputedStyle(d).opacity !== '0') return t; } return null; };
+        const iv = setInterval(() => { const t = leer(); if (t) muestras.push(t); }, 200);
+        await window.__neteoInmDronApi.subir(); clearInterval(iv); const t = leer(); if (t && t !== muestras[muestras.length - 1]) muestras.push(t);
+        await window.__neteoInmDronApi.bajar();
+        return muestras;
+      });
+      const nums = r.map((t) => (/afinando/.test(t) ? 95.5 : Number((t.match(/(\d+) %/) ?? [])[1])));
+      let retro = 0; for (let k = 1; k < nums.length; k++) if (nums[k] < nums[k - 1]) retro++;
+      const cien = nums.map((n, k) => (n === 100 ? k : -1)).filter((k) => k >= 0);
+      entradas.push({ muestras: r.length, retrocesos: retro, cien_en: cien, ultima: r[r.length - 1] ?? null, pasa: retro === 0 && cien.every((k) => k === nums.length - 1), primeras: r.slice(0, 4), ultimas: r.slice(-3) });
+    }
+    console.log(caso, 'BARRA', JSON.stringify(entradas));
+    // salir de la inmersión y comprobar que la malla vuelve al mapa (padre = escena del mapa, visible, sin extruidos encima)
+    const conMalla = await page.evaluate(() => window.__neteoInmDronApi?.conMalla?.());
+    await page.keyboard.press('Escape'); await page.waitForTimeout(4000);
+    const salida = await page.evaluate(() => {
+      const fr = window.__fotorreal; const raiz = fr?.raiz; let enInm = false, p = raiz?.parent; while (p) { if (p === window.__inmersion?.escena?.scene) enInm = true; p = p.parent; }
+      let raizVis = !!raiz?.visible; p = raiz?.parent; while (p && raizVis) { if (p.visible === false) raizVis = false; p = p.parent; }
+      const m = window.__visor.map; let ext = null; try { ext = m.getLayoutProperty('edificios', 'visibility') ?? 'visible'; } catch { /* */ }
+      return { hayMalla: !!raiz, padre: raiz?.parent ? (raiz.parent.type ?? 'Object3D') : null, enEscenaInmersion: enInm, visible: raizVis, extruidos: ext, fase: window.__inmersion?.fase };
+    });
+    salida.pasa = !salida.hayMalla || (!!salida.padre && !salida.enEscenaInmersion && salida.visible);
+    console.log(caso, 'SALIDA', JSON.stringify({ conMallaEnDron: conMalla, ...salida }));
+    res.salida ??= {}; res.salida[caso] = { conMallaEnDron: conMalla, ...salida };
+    res.barra ??= {}; res.barra[caso] = entradas;
+  }
   if (process.env.DRON) {
     const t0 = Date.now();
     await page.evaluate(() => window.__neteoInmDronApi?.subir());
