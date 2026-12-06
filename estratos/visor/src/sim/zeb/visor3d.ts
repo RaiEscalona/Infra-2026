@@ -168,7 +168,8 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   function ponerOportunidad() {
     if (!op) return;
     if (opG) { escenas[1].remove(opG); opG.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); }
-    const pr = propuesta(THREE, op.variante, malla.anclajes as any); opG = pr.grupo; opRes = new Set(pr.resaltar); escenas[1].add(opG);
+    const ventanas = malla.elementos.filter((em) => em.tipo === 'ventana' || em.tipo === 'puerta').map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.35));
+    const pr = propuesta(THREE, op.variante, malla.anclajes as any, ventanas); opG = pr.grupo; opRes = new Set(pr.resaltar); escenas[1].add(opG);
   }
   const recalcular = () => { restr.nivelMax = nivel; plan = planificar(res, cat, restr, ctxObra); ponerDiseno(); ponerCubierta(); pintar(); };
   // Paneles: se cubren las cubiertas más grandes hasta el área de los kWp del plan (aproximado: se pinta el paño completo).
@@ -282,7 +283,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const d = op!.datos, v = op!.variante; d.caras = d.caras.length ? d.caras : carasDe((malla.anclajes?.fachadas ?? []) as any);
     const os = orientaciones(d.caras); if (!v.orient || !os.includes(v.orient)) v.orient = os[0];
     const ev = evaluar(d, cat, v).find((x) => x.medidas.includes(v.medida))!;
-    const lado = v.medida !== 'aislacion' && v.medida !== 'paneles';
+    const lado = v.medida === 'celosia' || v.medida === 'trepadoras';
     ficha.innerHTML = `
       ${d.ed ? `<p><small>Edificio <b>${esc(d.ed.id)}</b> · ${esc(d.ed.fuente)} · altura ${d.ed.altura_m != null ? Math.round(d.ed.altura_m) + ' m' : 'sin dato'} (${esc(d.ed.alturaFuente)}, confianza ${d.ed.confianza})</small></p>` : ''}
       <p><small>Base de comparación: seguir usando y manteniendo el edificio desde hoy. A la izquierda el edificio actual; a la derecha la propuesta, con ${lado ? 'el lado' : 'la cubierta'} intervenido en naranjo.</small></p>
