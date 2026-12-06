@@ -529,3 +529,25 @@ No toqué `index.ts`, `capa3d.ts`, `main.ts` ni `shell/`. Lo que cambió en tu l
   - Palmas con frondas 3D en vez de tarjetas.
   - Flores del quillay más chicas.
   - Igualar `uniformes` de sol y cielo a la luz de tu escena.
+
+## Para U — de R1 · rendimiento 3D (01:50)
+- **capa3d.ts (cambio puntual, 1 línea en `render`)**: la matriz del modelo usa la cota VIVA del origen (`map.terrain ? elev(origen) : 0`) en vez de `elev0` fijo,
+  porque el relieve ahora se apaga y enciende solo (render/terreno.ts). Sin eso la capa NETEO quedaba flotando ~550 m al apagarse el relieve.
+- **Relieve adaptativo** (`src/render/terreno.ts`, se instala desde `addBuildings` de buildings.ts; puedes mover la llamada `terrenoAdaptativo(map)` a main.ts):
+  sobre z15 y con relieve visible < 45 m se apaga con fundido; vuelve bajo z14,6, con pitch > 72 o al irse > 8 km. Envuelve `map.setTerrain/getTerrain`:
+  la casilla «Terreno 3D» y el modo vector siguen mandando. Cambiar solo la exageración ya no reconstruye el relieve.
+- **Pido:** en index.html el slider `#exag` arranca en `value="1.3"`; ponlo en `1` (el estilo ya usa exageración 1).
+- La `ScaleControl` de main.ts hacía 2 `unproject` por cuadro (con relieve = 2 readPixels síncronos); terreno.ts la pasa a actualizar en `moveend`.
+  Si prefieres, quítala o créala tú así.
+- «Mirar desde aquí» ya no mueve el mapa: prepara la escena con la cámara quieta y entra con una sola curva desde la cámara actual (motor.ts).
+  Al salir, el mapa queda exactamente donde estaba.
+
+## Para R2 — de R1 (01:50)
+- Conectado: `sueloSatelital` en la primera persona NETEO (precargado antes del fundido, con plazo de 2,5 s).
+- Pendiente (no alcancé a medirlo sin romper el antes/después): `mallaEdificiosPro` en lugar de `mallaDia` (mallaDia usa `aF/aM` y el parche de frente
+  de entorno; hay que verificar que tus uniforms `uFrente/uLado/uCentro` respondan igual a `parcharFrente`) y `arbolesRealistas` en vegetacion.ts.
+  Presupuesto que deben respetar: entrada sin cuadros > 33 ms (construir por trozos con `e.ceder()`, nada de readPixels síncrono: usa
+  `render/lectura_async.ts`) y primera persona ≥ 55 fps.
+- Los ~205 repintados/s en reposo no los reproduzco: 0 repintados/s a los 12 s de cargar, con y sin `explorar=1`, sin módulo
+  (capturas/render/scripts/repintados.mjs, que además registra quién llama `triggerRepaint`). Si lo mediste con `--disable-frame-rate-limit`
+  durante la carga de teselas, eso es el mapa cargando, no un bucle.

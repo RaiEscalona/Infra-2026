@@ -1,0 +1,361 @@
+{
+ "version": "1.0.0+108f9a09b13b",
+ "llaves": [
+  {
+   "id": "K_CMN",
+   "autoridad": "Consejo de Monumentos Nacionales",
+   "plazo_meses": {
+    "lo": 2,
+    "c": 6,
+    "hi": 30
+   },
+   "costo": {
+    "lo": 0,
+    "c": 0,
+    "hi": 0
+   },
+   "prob_clase": "sin_datos",
+   "prob": {
+    "v": 0.5,
+    "fuente": "doc 14 §6.4 (sin_datos, S)",
+    "conf": "S"
+   },
+   "municipio_puede_solo": false,
+   "mecanismo": {
+    "norma": "Ley 17.288",
+    "articulo": "30",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=28892",
+    "version_consultada": "2026-12-05"
+   },
+   "nota": "60 días nominales; ~900 días observados (La Tercera, Contraloría)"
+  },
+  {
+   "id": "K_DOM_ZCH",
+   "autoridad": "DOM con informe de la SEREMI MINVU",
+   "plazo_meses": {
+    "lo": 1,
+    "c": 3,
+    "hi": 6
+   },
+   "costo": {
+    "lo": 0,
+    "c": 0,
+    "hi": 0
+   },
+   "prob_clase": "alta",
+   "prob": {
+    "v": 0.9,
+    "fuente": "doc 14 §6.4 (alta, S)",
+    "conf": "S"
+   },
+   "municipio_puede_solo": false,
+   "mecanismo": {
+    "norma": "LGUC",
+    "articulo": "60",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+    "version_consultada": "2026-12-05"
+   },
+   "nota": "Plazos S"
+  },
+  {
+   "id": "K_ZTC",
+   "autoridad": "Municipio (decreto) + informe previo SEREMITT",
+   "plazo_meses": {
+    "lo": 2,
+    "c": 3,
+    "hi": 4
+   },
+   "costo": {
+    "lo": 0,
+    "c": 0,
+    "hi": 0
+   },
+   "prob_clase": "alta",
+   "prob": {
+    "v": 0.9,
+    "fuente": "doc 14 §6.4 (alta, S)",
+    "conf": "S"
+   },
+   "municipio_puede_solo": false,
+   "mecanismo": {
+    "norma": "Ley de Tránsito",
+    "articulo": "146",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1007469",
+    "version_consultada": "2026-12-05"
+   },
+   "nota": "5 + ≤20 días hábiles de revisión (Res. Ex. 2671 MTT, verificar)"
+  },
+  {
+   "id": "K_SEREMITT_RED",
+   "autoridad": "SEREMITT / UOCT / DTPM",
+   "plazo_meses": {
+    "lo": 3,
+    "c": 6,
+    "hi": 12
+   },
+   "costo": {
+    "lo": 0,
+    "c": 0,
+    "hi": 0
+   },
+   "prob_clase": "media",
+   "prob": {
+    "v": 0.6,
+    "fuente": "doc 14 §6.4 (media, S)",
+    "conf": "S"
+   },
+   "municipio_puede_solo": false,
+   "mecanismo": {
+    "norma": "reglas_con_llave.md",
+    "articulo": "§5",
+    "url": "",
+    "version_consultada": "2026-12-05"
+   },
+   "nota": "Requisito por verificar"
+  },
+  {
+   "id": "K_LEY21172",
+   "autoridad": "Operador de telecomunicaciones, notificado por el municipio",
+   "plazo_meses": {
+    "lo": 3,
+    "c": 5,
+    "hi": 8
+   },
+   "costo": {
+    "lo": 0,
+    "c": 0,
+    "hi": 0
+   },
+   "prob_clase": "alta",
+   "prob": {
+    "v": 0.9,
+    "fuente": "doc 14 §6.4 (alta, S)",
+    "conf": "S"
+   },
+   "municipio_puede_solo": true,
+   "mecanismo": {
+    "norma": "Ley 21.172",
+    "articulo": "1",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1135160",
+    "version_consultada": "2026-12-05"
+   },
+   "nota": "La ley fija un máximo de 5 meses desde la calificación de desecho, salvo casos justificados (hi = 8, S)"
+  },
+  {
+   "id": "K_PERMISO_BNUP",
+   "autoridad": "Alcalde / concejo",
+   "plazo_meses": {
+    "lo": 1,
+    "c": 2,
+    "hi": 4
+   },
+   "costo": {
+    "lo": 0,
+    "c": 0,
+    "hi": 0
+   },
+   "prob_clase": "alta",
+   "prob": {
+    "v": 0.9,
+    "fuente": "doc 14 §6.4 (alta, S)",
+    "conf": "S"
+   },
+   "municipio_puede_solo": true,
+   "mecanismo": {
+    "norma": "Ley 18.695",
+    "articulo": "65",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=251693",
+    "version_consultada": "2026-12-05"
+   },
+   "nota": "Plazos S"
+  },
+  {
+   "id": "K_CONVENIO_MUNI",
+   "autoridad": "Ambos alcaldes y concejos",
+   "plazo_meses": {
+    "lo": 3,
+    "c": 6,
+    "hi": 12
+   },
+   "costo": {
+    "lo": 0,
+    "c": 0,
+    "hi": 0
+   },
+   "prob_clase": "media",
+   "prob": {
+    "v": 0.6,
+    "fuente": "doc 14 §6.4 (media, S)",
+    "conf": "S"
+   },
+   "municipio_puede_solo": false,
+   "mecanismo": {
+    "norma": "Diseño",
+    "articulo": "tramos compartidos (doc 13 §5.2)",
+    "url": "",
+    "version_consultada": "2026-12-05"
+   },
+   "nota": "Costo 50/50 como supuesto editable"
+  },
+  {
+   "id": "K_CONVENIO_ORGANO",
+   "autoridad": "Órgano dueño del inmueble (convenio)",
+   "plazo_meses": {
+    "lo": 3,
+    "c": 6,
+    "hi": 12
+   },
+   "costo": {
+    "lo": 0,
+    "c": 0,
+    "hi": 0
+   },
+   "prob_clase": "media",
+   "prob": {
+    "v": 0.6,
+    "fuente": "doc 14 §6.4 (media, S)",
+    "conf": "S"
+   },
+   "municipio_puede_solo": false,
+   "mecanismo": {
+    "norma": "Diseño",
+    "articulo": "tabla 2.1 (fiscal_otro)",
+    "url": "",
+    "version_consultada": "2026-12-05"
+   },
+   "nota": "Supuesto"
+  },
+  {
+   "id": "K_COPROP",
+   "autoridad": "Asamblea de copropietarios",
+   "plazo_meses": {
+    "lo": 1,
+    "c": 2,
+    "hi": 3
+   },
+   "costo": {
+    "lo": 0,
+    "c": 0,
+    "hi": 0
+   },
+   "prob_clase": "adopcion",
+   "prob": null,
+   "municipio_puede_solo": false,
+   "mecanismo": {
+    "norma": "Ley 21.442",
+    "articulo": "quórum de asamblea (verificar artículo)",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1174663",
+    "version_consultada": "2026-12-05"
+   },
+   "nota": "50 % + 1 o 66 % de los derechos según la materia; la probabilidad es p_adopcion"
+  },
+  {
+   "id": "K_ADOPCION",
+   "autoridad": "Propietario (decisión privada)",
+   "plazo_meses": {
+    "lo": 1,
+    "c": 3,
+    "hi": 6
+   },
+   "costo": {
+    "lo": 0,
+    "c": 0,
+    "hi": 0
+   },
+   "prob_clase": "adopcion",
+   "prob": null,
+   "municipio_puede_solo": false,
+   "mecanismo": {
+    "norma": "Diseño",
+    "articulo": "D8 incentivo con probabilidad de adopción",
+    "url": "",
+    "version_consultada": "2026-12-05"
+   },
+   "nota": "p_adopcion: casa 0,3 (S)"
+  },
+  {
+   "id": "K_CONCEJO_2_3",
+   "autoridad": "Concejo municipal (2/3)",
+   "plazo_meses": {
+    "lo": 1,
+    "c": 2,
+    "hi": 3
+   },
+   "costo": {
+    "lo": 0,
+    "c": 0,
+    "hi": 0
+   },
+   "prob_clase": "media",
+   "prob": {
+    "v": 0.6,
+    "fuente": "doc 14 §6.4 (media, S)",
+    "conf": "S"
+   },
+   "municipio_puede_solo": true,
+   "mecanismo": {
+    "norma": "Ley 18.695",
+    "articulo": "65 j)",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=251693",
+    "version_consultada": "2026-12-05"
+   },
+   "nota": "Verificar letra"
+  },
+  {
+   "id": "K_CATASTRO_LUM",
+   "autoridad": "Municipio (alumbrado público)",
+   "plazo_meses": {
+    "lo": 1,
+    "c": 3,
+    "hi": 6
+   },
+   "costo": {
+    "lo": 0,
+    "c": 0,
+    "hi": 0
+   },
+   "prob_clase": "alta",
+   "prob": {
+    "v": 0.9,
+    "fuente": "doc 14 §6.4 (alta, S)",
+    "conf": "S"
+   },
+   "municipio_puede_solo": true,
+   "mecanismo": {
+    "norma": "RIS Alumbrado Público 2025",
+    "articulo": "—",
+    "url": "",
+    "version_consultada": "2026-12-05"
+   },
+   "nota": "Levantar catastro de luminarias (verificar requisito)"
+  },
+  {
+   "id": "K_VERIFICAR",
+   "autoridad": "La autoridad del dato faltante",
+   "plazo_meses": {
+    "lo": 1,
+    "c": 2,
+    "hi": 3
+   },
+   "costo": {
+    "lo": 0,
+    "c": 0,
+    "hi": 0
+   },
+   "prob_clase": "alta",
+   "prob": {
+    "v": 0.9,
+    "fuente": "doc 14 §6.4 (alta, S)",
+    "conf": "S"
+   },
+   "municipio_puede_solo": null,
+   "mecanismo": {
+    "norma": "Política de dato faltante",
+    "articulo": "doc 13 §6",
+    "url": "",
+    "version_consultada": "2026-12-05"
+   },
+   "nota": "Una por dato: K_VERIFICAR:<dato>"
+  }
+ ]
+}

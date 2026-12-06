@@ -14,6 +14,7 @@
 // Animación: cada instancia guarda su nacimiento (aNac) y el vertex shader la hace crecer con rebote suave según `uT`.
 import type { EscenaNeteo, EdificioNeteo, FachadaNeteo, P } from './motor/tipos';
 import { uniformesAnim, parchear, texturaSombra, DESFASE_ESCANEO, SOL, type UniformesAnim } from './shaders';
+import { arbolesRealistas, type ArbolesRealistas, type ArbolEntrada } from '../../render/fotorreal_arboles';
 
 /** (x, y) en metros locales de la escena → [X, Y, Z] en el mundo de Three (Y arriba; Y = cota del suelo en ese punto). */
 export type AMundo = (x: number, y: number) => [number, number, number];
@@ -29,6 +30,8 @@ export interface Instancias {
   duracion?: number;                    // duración total de la animación en s (escaneo + fases de la escena)
   uniformes?: UniformesAnim;
   stats?: { instancias: number; mallas: number; triangulos: number };
+  /** R1: árboles realistas de R2 (racimos de hojas + impostores). `nuevos` es lo que revela el después. */
+  realistas?: { existentes: ArbolesRealistas | null; nuevos: ArbolesRealistas | null };
 }
 
 // ============================== catálogo de especies (de data/neteo/especies.json, compactado) ==============================
@@ -369,7 +372,7 @@ export const zBase = (f: FachadaNeteo) => ((f.tipo === 'enredadera_cables' && f.
 // ============================== constructor ==============================
 interface Planta { sil: Silueta; esp: Especie; X: number; Y: number; Z: number; alto: number; ancho: number; rot: number; inc: number; t0: number; dur: number; jit: number[]; sombra: boolean; prof?: number }
 
-export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opciones: { mes?: number; sombras?: boolean } = {}): Instancias {
+export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opciones: { mes?: number; sombras?: boolean; realistas?: boolean } = {}): Instancias {
   const u = uniformesAnim(); const F = tiemposFases(escena); const R = rng(9173);
   const plantas: Planta[] = [];
   const agregar = (esp: Especie, sil: Silueta, X: number, Y: number, Z: number, alto: number, ancho: number, t0: number, dur: number, rot = R() * Math.PI * 2, inc = (R() - 0.5) * 0.08) =>
@@ -465,9 +468,25 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
   // 4) suelos
   const suelo = construirSuelos(THREE, escena, aMundo, u, F, plantas, R);
 
+  // ---------- R1: árboles (estrato arbóreo) como árboles realistas de R2; el resto sigue en mallas instanciadas ----------
+  const usarReal = opciones.realistas ?? (globalThis as any).__neteoArbolesFacetados !== true;
+  const lisExist: ArbolEntrada[] = [], lisNuevos: ArbolEntrada[] = []; let t0Nuevos = Infinity, t1Nuevos = 0;
+  if (usarReal) for (let i = plantas.length - 1; i >= 0; i--) {
+    const p = plantas[i]; if (!ESTRATO_ARBOL.has(p.sil)) continue;
+    const a: ArbolEntrada = { x: p.X, y: p.Y, z: p.Z, especie: p.esp.id, altura: p.alto, copa: p.ancho, semilla: i * 7919 + 13 };
+    if (p.dur < 0) lisExist.push(a); else { lisNuevos.push(a); t0Nuevos = Math.min(t0Nuevos, p.t0); t1Nuevos = Math.max(t1Nuevos, p.t0 + p.dur); }
+    plantas.splice(i, 1);
+  }
+  const realE = lisExist.length ? arbolesRealistas(THREE, lisExist, { mes: opciones.mes }) : null;
+  const realN = lisNuevos.length ? arbolesRealistas(THREE, lisNuevos, { mes: opciones.mes }) : null;
+  for (const r of [realE, realN]) if (r) for (const ob of r.objetos) { ob.userData.realista = true; ob.frustumCulled = false; }
+  // crecimiento de los nuevos: todos juntos entre el primer y el último t0 (el realista tiene un solo uMostrar por conjunto)
+  let tAct = 1e9, mostrarAct = 1;
+  const aplicarReal = () => { if (realN) realN.ponerMostrar(mostrarAct * Math.min(1, Math.max(0, (tAct - t0Nuevos) / Math.max(1.5, t1Nuevos - t0Nuevos)))); };
+
   // ---------- mallas instanciadas por silueta ----------
   const grupos = new Map<Silueta, Planta[]>(); for (const p of plantas) { if (!grupos.has(p.sil)) grupos.set(p.sil, []); grupos.get(p.sil)!.push(p); }
-  const objetos: any[] = [...suelo.objetos]; let tris = suelo.triangulos; const mallas: { m: any; ps: Planta[]; lods: any[] | null }[] = [];
+  const objetos: any[] = [...suelo.objetos, ...(realE?.objetos ?? []), ...(realN?.objetos ?? [])]; let tris = suelo.triangulos; const mallas: { m: any; ps: Planta[]; lods: any[] | null }[] = [];
   const o = new THREE.Object3D();
   for (const [sil, ps] of grupos) {
     const geo = moldear(THREE, sil, 0); const geo1 = ESTRATO_ARBOL.has(sil) ? moldear(THREE, sil, 1) : null;
@@ -513,20 +532,21 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
       });
       m.instanceColor.needsUpdate = true; fl.needsUpdate = true;
     }
-    suelo.ponerMes(mm);
+    suelo.ponerMes(mm); realE?.ponerMes(mm); realN?.ponerMes(mm);
   };
   ponerMes(opciones.mes ?? 1);
 
   return {
     objetos, uniformes: u, duracion: F.duracion,
-    ponerT: (t) => { u.uT.value = t; },
-    ponerMostrar: (f) => { u.uMostrar.value = f; },
-    ponerVariante: (v) => { u.uMostrar.value = v === 'B' ? 1 : 0; },
+    ponerT: (t) => { u.uT.value = t; tAct = t; aplicarReal(); },
+    ponerMostrar: (f) => { u.uMostrar.value = f; mostrarAct = f; aplicarReal(); },
+    ponerVariante: (v) => { u.uMostrar.value = v === 'B' ? 1 : 0; mostrarAct = u.uMostrar.value; aplicarReal(); },
     ponerMes,
-    ponerDetalle: (n: number) => { for (const x of mallas) if (x.lods) x.m.geometry = x.lods[Math.min(1, Math.max(0, n))]; },
+    ponerDetalle: (n: number) => { for (const x of mallas) if (x.lods) x.m.geometry = x.lods[Math.min(1, Math.max(0, n))]; realE?.ponerDetalle(n); realN?.ponerDetalle(n); },
+    realistas: { existentes: realE, nuevos: realN },
     ponerRealce: (f: number) => { u.uRealce.value = f; },
-    liberar: () => { for (const ob of objetos) { ob.geometry?.dispose(); ob.material?.alphaMap?.dispose(); ob.material?.map?.dispose(); ob.material?.dispose(); } },
-    stats: { instancias: plantas.length, mallas: objetos.length, triangulos: Math.round(tris) },
+    liberar: () => { realE?.liberar(); realN?.liberar(); for (const ob of objetos) { if (ob.userData?.realista) continue; ob.geometry?.dispose(); ob.material?.alphaMap?.dispose(); ob.material?.map?.dispose(); ob.material?.dispose(); } },
+    stats: { instancias: plantas.length + lisExist.length + lisNuevos.length, mallas: objetos.length, triangulos: Math.round(tris), arbolesRealistas: lisExist.length + lisNuevos.length } as any,
   };
 }
 

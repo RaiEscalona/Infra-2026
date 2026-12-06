@@ -1,0 +1,883 @@
+{
+ "version": "1.0.0+108f9a09b13b",
+ "generado_por": "scripts/sim/sector2050/compilar_reglas.py",
+ "fuente": "scripts/sim/sector2050/reglas.yaml",
+ "parametros": {
+  "utm_clp": {
+   "v": 69760,
+   "fuente": "doc 14 §8.2: 5.000 UTM ≈ $348,8 millones en 2026 (el documento del GORE muestra dos valores)",
+   "conf": "S",
+   "verificar": "valor de la UTM del mes de postulación (SII)"
+  },
+  "u5000_utm": {
+   "v": 5000,
+   "fuente": "NIP 2026, exención de evaluación ex ante bajo 5.000 UTM",
+   "conf": "B",
+   "verificar": "instructivo de exención 5.000 UTM vigente"
+  },
+  "fin_periodo_alcaldicio": {
+   "v": 2028,
+   "fuente": "Periodo 2024-2028; próxima elección municipal (Servel)",
+   "conf": "S",
+   "verificar": "fecha exacta de la próxima elección municipal y de asunción (Servel)"
+  },
+  "prob": {
+   "alta": 0.9,
+   "media": 0.6,
+   "baja": 0.3,
+   "sin_datos": 0.5,
+   "nota": "S: traducción de 'Alta/Media/Baja (S)' del doc 14 §6.4 a número; sin datos de resolución."
+  }
+ },
+ "reglas": [
+  {
+   "id": "R01",
+   "nombre": "Uso prohibido en la zona PRC",
+   "medidas": [
+    "parking_a_plaza"
+   ],
+   "actores": null,
+   "aplica_si": "objeto.dominio != 'bnup' and objeto.area_verde_prohibida == true",
+   "efecto": "excluye",
+   "llave": null,
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "OGUC",
+    "articulo": "2.1.31",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201",
+    "version_consultada": "2026-12-05 (BCN XML vía Croma extract)"
+   },
+   "extracto": "… se cumplirá en otra área verde o parque existente en la comuna, según disponga la Municipalidad. INCISO ELIMINADO. 2.1.30. (DEL ART. PRIMERO) Artículo 2.1.31. El tipo de uso Area Verde definida en los Instrumentos de Planificación Territorial se refiere a los parques, plazas y áreas libres destinadas a área verde, que no son Bienes Nacionales de uso público, cualquiera sea su propietario, ya sea una persona natural o jurídica, pública o privada. En las áreas verdes señaladas en el inciso anterior, que no se hubieren materializado como tales, se podrá autorizar la construcc…",
+   "fuente_texto": "oguc",
+   "confianza": "interpretada",
+   "verificar": false,
+   "mensaje": "El uso área verde en un predio que no es BNUP depende de la zona del PRC; en BNUP rige el uso Espacio Público (OGUC 2.1.30). Los usos del PRC son texto libre (uso_simpl heurístico): si la zona no está, queda condicionada.",
+   "tramite": null
+  },
+  {
+   "id": "R02",
+   "nombre": "Paneles a más de 2 m sobre la azotea",
+   "medidas": [
+    "fv"
+   ],
+   "actores": null,
+   "aplica_si": "candidato.params.altura_panel_m > 2",
+   "efecto": "excluye",
+   "llave": null,
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "OGUC",
+    "articulo": "2.6.3",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201",
+    "version_consultada": "2026-12-05 (BCN XML vía Croma extract)"
+   },
+   "extracto": "… jardineras y elementos ornamentales, en tanto no sobrepasen la mitad de la altura de las barandas o paramentos perimetrales, como a albergar la instalación de paneles solares, los que no podrán sobrepasar los 2 m de altura desde el nivel de la azotea. Las barandas o paramentos perimetrales de la azotea del último piso del edificio no podrán tener una altura mayor a 1,5 m desde el nivel de piso terminado, debiendo tener a lo menos un 80% de transparencia y no ser escalables. El piso mecánico no se contabilizará para la altura máxima permitida ni para el coeficiente de const…",
+   "fuente_texto": "oguc",
+   "confianza": "verificada",
+   "verificar": false,
+   "mensaje": "La azotea puede albergar paneles solares que no sobrepasen 2 m desde su nivel; sobre 2 m cuentan como fachada sin vano y deben cumplir rasantes. El candidato se dimensiona a ≤ 2 m.",
+   "tramite": null
+  },
+  {
+   "id": "R03",
+   "nombre": "Elementos sobre la altura máxima en más del 25 % de la azotea",
+   "medidas": [
+    "fv",
+    "techo_frio"
+   ],
+   "actores": null,
+   "aplica_si": "objeto.altura + candidato.params.altura_panel_m > objeto.altura_ocuc_m and candidato.params.frac_azotea > regla.frac_max",
+   "efecto": "excluye",
+   "llave": null,
+   "constantes": {
+    "frac_max": 0.25
+   },
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "OGUC",
+    "articulo": "2.6.3",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201",
+    "version_consultada": "2026-12-05 (BCN XML vía Croma extract)"
+   },
+   "extracto": "…a de edificación máxima permitida, siempre que dichos elementos se encuentren contemplados en el proyecto aprobado, cumplan con las rasantes correspondientes y no ocupen más del 25% de la superficie de la azotea del último piso del edificio. Adicionalmente, dentro del porcentaje señalado, se podrán incluir elementos arquitectónicos o construcciones abiertas tales como, iluminación ornamental, pérgolas o quinchos, al igual que construcciones cerradas, las que solo podrán ser destinadas a servicios higiénicos. Las referidas construcciones o elementos exteriores deberán cumpli…",
+   "fuente_texto": "oguc",
+   "confianza": "verificada",
+   "verificar": false,
+   "mensaje": "Lo que sobrepasa la altura máxima no puede ocupar más del 25 % de la azotea. Sin altura OCUC del predio no se puede descartar: queda condicionada (verificar altura máxima con la DOM).",
+   "tramite": null
+  },
+  {
+   "id": "R04",
+   "nombre": "FV de autoconsumo siempre admitida",
+   "medidas": [
+    "fv"
+   ],
+   "actores": null,
+   "aplica_si": "true",
+   "efecto": "permite",
+   "llave": null,
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "OGUC",
+    "articulo": "2.1.24",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201",
+    "version_consultada": "2026-12-05 (BCN XML vía Croma extract)"
+   },
+   "extracto": "…nte tecnología solar fotovoltaica, de manera individual o colectiva, que inyecten los excedentes de energía que de esta forma generen a la red de distribución, se entenderán siempre admitidas, como parte de las instalaciones eléctricas interiores en los predios en que se soliciten los permisos para los proyectos respectivos de cualquier destino, siempre que se declare así en la solicitud y se ajusten a la capacidad máxima instalada y demás requisitos establecidos en el artículo 149 bis del decreto con fuerza de ley Nº 4, del Ministerio de Economía, Fomento y Reconstrucción,…",
+   "fuente_texto": "oguc",
+   "confianza": "verificada",
+   "verificar": false,
+   "mensaje": "La FV de autoconsumo con inyección de excedentes se entiende siempre admitida como instalación interior (OGUC 2.1.24) y no requiere permiso previo, sino un expediente posterior (OGUC 5.1.2, verificar el numeral en el texto vigente; la extracción de BCN del Título 5 llegó trunca).",
+   "tramite": "Expediente FV a la DOM sin permiso previo (OGUC 5.1.2 n.º 5 y 9, Z15 EE-04), Solicitud de Conexión a la distribuidora y declaración ante la SEC (verificar el formulario SEC vigente)"
+  },
+  {
+   "id": "R05",
+   "nombre": "Tope de 300 kW por inmueble (net billing)",
+   "medidas": [
+    "fv"
+   ],
+   "actores": null,
+   "aplica_si": "candidato.params.kWp > regla.kwp_max",
+   "efecto": "tope",
+   "llave": null,
+   "constantes": {
+    "kwp_max": 300
+   },
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "Ley 21.118",
+    "articulo": "único (art. 149 bis LGSE)",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1125560",
+    "version_consultada": "2026-12-06 (Ley Chile vía Croma; versión 2018-11-17, Única)"
+   },
+   "extracto": "…para su implementación serán determinados por la norma técnica respectiva. La capacidad instalada por cada inmueble o instalación de un cliente o usuario final no podrá superar los 300 kilowatts.\". e) Intercálase en el inciso quinto, que pasa a ser séptimo, a continuación de la expresión \"establecidas por el reglamento\", la frase \"y la normativa vigente\". f) Modifícase el inciso séptimo, que pasa a ser noveno, de la manera que sigue: i. Intercálase, después de la frase \"deberán ser descontadas de\", la siguiente: \"los cargos por suministro eléctrico de\". ii. Agrégase la sigu…",
+   "fuente_texto": "croma:1125560",
+   "confianza": "verificada",
+   "verificar": false,
+   "mensaje": "La capacidad instalada por inmueble no puede superar 300 kW para acogerse a la generación distribuida para autoconsumo.",
+   "tramite": null
+  },
+  {
+   "id": "R06",
+   "nombre": "Zona Típica o Monumento Histórico",
+   "medidas": [
+    "fv",
+    "techo_frio",
+    "arbol_vereda",
+    "arbol_porte_bajo",
+    "toldo",
+    "parking_a_plaza",
+    "led_calido_fco",
+    "zona30",
+    "asfalto_silencioso"
+   ],
+   "actores": null,
+   "aplica_si": "objeto.mh == true",
+   "efecto": "condiciona",
+   "llave": "K_CMN",
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "Ley 17.288",
+    "articulo": "30",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=28892",
+    "version_consultada": "2026-12-05 (BCN XML vía Croma extract)"
+   },
+   "extracto": "…se declare de interés público la protección y conservación del aspecto típico y pintoresco de dichas poblaciones o lugares o de determinadas zonas de ellas. 29 ARTICULO 30° La declaración que previene el artículo anterior se hará por medio de decreto y sus efectos serán los siguientes: 1.- Para hacer construcciones nuevas en una zona declarada típica o pintoresca, o para ejecutar obras de reconstrucción o de mera conservación, se requerirá la autorización previa del Consejo de Monumentos Nacionales, la que sólo se concederá cuando la obra guarde relación con el estilo arqui…",
+   "fuente_texto": "monumentos",
+   "confianza": "verificada",
+   "verificar": false,
+   "mensaje": "Toda obra en Zona Típica o Monumento Histórico requiere autorización previa del Consejo de Monumentos Nacionales (capa CMN: MH y ZT).",
+   "tramite": null
+  },
+  {
+   "id": "R07",
+   "nombre": "Inmueble o Zona de Conservación Histórica",
+   "medidas": [
+    "fv",
+    "techo_frio",
+    "arbol_vereda",
+    "arbol_porte_bajo",
+    "toldo",
+    "parking_a_plaza",
+    "led_calido_fco"
+   ],
+   "actores": null,
+   "aplica_si": "objeto.zch == true",
+   "efecto": "condiciona",
+   "llave": "K_DOM_ZCH",
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "LGUC",
+    "articulo": "60",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+    "version_consultada": "2026-12-05 (BCN XML vía Croma extract)"
+   },
+   "extracto": "…ento de edificios y las características arquitectónicas de los proyectos a realizarse en sectores vinculados con monumentos nacionales, en inmuebles o zonas de conservación histórica o en sectores en que el plan regulador exija la adopción de una determinada morfología o un particular estilo arquitectónico de fachadas. Estos planos de detalle serán elaborados y aprobados conforme señala el artículo precedente, con los siguientes cambios: a) Deberán contener una breve memoria y disposiciones reglamentarias. b) Se deberá realizar una o más audiencias públicas en los barrios o…",
+   "fuente_texto": "lguc",
+   "confianza": "verificada",
+   "verificar": false,
+   "mensaje": "En ICH o ZCH la obra requiere autorización de la DOM con informe de la SEREMI MINVU (LGUC art. 60; OGUC 5.1.4, verificar numeral).",
+   "tramite": null
+  },
+  {
+   "id": "R08",
+   "nombre": "Obra no estructural de cubierta",
+   "medidas": [
+    "techo_frio"
+   ],
+   "actores": null,
+   "aplica_si": "true",
+   "efecto": "permite",
+   "llave": null,
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "OGUC",
+    "articulo": "5.1.2",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201",
+    "version_consultada": "2026-12-05 (Z15 modification_permits_cl)"
+   },
+   "extracto": "…n) y notario\", \"ref\": \"Ley 21.442 art. 15 n.3; Z15 CP-01/CP-04\", \"plazo\": \"5 a 15 días de citación\", \"cuando\": \"edificio en copropiedad\", \"id\": \"COPROP66\"}]}, {\"intervencion\": \"techo_frio_alto_albedo\", \"existente_con_recepcion\": {\"tramite\": \"nada\", \"etiqueta\": \"Sin trámite\", \"aprueba\": [], \"plazo\": \"0 días\", \"costo\": \"0\", \"z15\": \"EE-01/EE-03/EE-05\", \"conf\": \"alta\", \"plantilla\": \"nada\", \"aprueba_ficha\": \"Copropietarios (Ley 21.442) · Nadie (sin trámite)\", \"pasos_camino\": [\"DOM_CIP\"]}, \"permiso_sin_recepcion\": {\"tramite\": \"aviso\", \"etiqueta\": \"Variación menor: se informa con …",
+   "fuente_texto": "tramitacion",
+   "confianza": "interpretada",
+   "verificar": false,
+   "mensaje": "Pintar o recubrir la cubierta con material de alto albedo es obra no estructural sin permiso (lectura de Z15 sobre OGUC 5.1.2; el texto del Título 5 no se pudo leer completo).",
+   "tramite": "Sin trámite en un edificio con recepción (Z15 EE-01/EE-03/EE-05); variación menor si el permiso no tiene recepción (OC-04)"
+  },
+  {
+   "id": "R09",
+   "nombre": "Zona de tránsito calmado (velocidad 30 km/h)",
+   "medidas": [
+    "zona30"
+   ],
+   "actores": null,
+   "aplica_si": "true",
+   "efecto": "condiciona",
+   "llave": "K_ZTC",
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "Ley de Tránsito (DFL 1/2007)",
+    "articulo": "145-146",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1007469",
+    "version_consultada": "2026-12-05"
+   },
+   "extracto": null,
+   "fuente_texto": null,
+   "confianza": "verificar",
+   "verificar": true,
+   "mensaje": "Fijar 30 km/h exige decreto municipal con informe previo de la SEREMITT (arts. 145-146; Res. Ex. 2671 MTT). Croma no trae el DFL 1/2007 (found: false): artículos sin leer en fuente primaria.",
+   "tramite": null
+  },
+  {
+   "id": "R10",
+   "nombre": "Vía estructurante o con buses",
+   "medidas": [
+    "zona30"
+   ],
+   "actores": null,
+   "aplica_si": "objeto.clase in ['trunk', 'primary', 'secondary'] or objeto.buses_h > 0",
+   "efecto": "condiciona",
+   "llave": "K_SEREMITT_RED",
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "reglas_con_llave.md §5 (PRMS + GTFS DTPM)",
+    "articulo": "—",
+    "url": "",
+    "version_consultada": "2026-12-05"
+   },
+   "extracto": null,
+   "fuente_texto": null,
+   "confianza": "verificar",
+   "verificar": true,
+   "mensaje": "En vías estructurantes o con recorridos de buses, la zona 30 requiere coordinación con SEREMITT, UOCT y DTPM. Si no hay buses/h (GTFS pendiente), queda condicionada por dato faltante.",
+   "tramite": null
+  },
+  {
+   "id": "R11",
+   "nombre": "Estacionamiento en BNUP de vía con transporte público",
+   "medidas": [
+    "parking_a_plaza"
+   ],
+   "actores": null,
+   "aplica_si": "objeto.dominio == 'bnup' and objeto.buses_h > 0",
+   "efecto": "condiciona",
+   "llave": "K_SEREMITT_RED",
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "reglas_con_llave.md §5",
+    "articulo": "—",
+    "url": "",
+    "version_consultada": "2026-12-05"
+   },
+   "extracto": null,
+   "fuente_texto": null,
+   "confianza": "verificar",
+   "verificar": true,
+   "mensaje": "Quitar estacionamientos en BNUP de una vía con transporte público requiere coordinación con la SEREMITT.",
+   "tramite": null
+  },
+  {
+   "id": "R12",
+   "nombre": "Luminaria nueva conforme al DS 1",
+   "medidas": [
+    "led_calido_fco"
+   ],
+   "actores": null,
+   "aplica_si": "true",
+   "efecto": "permite",
+   "llave": null,
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "DS 1/2022 MMA",
+    "articulo": "5, 6 y 11",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1197027",
+    "version_consultada": "2026-12-05 (Ley Chile vía Croma; versión 2024-10-19, Única)"
+   },
+   "extracto": "…o 11. Plazos de Cumplimiento. 1. Para Fuentes Emisoras Existentes. Las fuentes emisoras existentes deberán dar cumplimiento a los límites de la presente norma, al momento del recambio de dicha fuente emisora. Sin perjuicio de lo anterior, para las fuentes emisoras existentes en Áreas Astronómicas, el cumplimiento de la norma no podrá exceder un plazo máximo de 5 años contado desde la entrada en vigencia del presente decreto. Por su parte, las fuentes emisoras existentes en Áreas de Protección para la Biodiversidad señaladas en el inciso segundo de la letra k) del artículo 3…",
+   "fuente_texto": "normativa:1197027",
+   "confianza": "verificada",
+   "verificar": false,
+   "mensaje": "Las fuentes existentes deben cumplir la norma al momento del recambio (art. 11); flujo al hemisferio superior 0 (art. 6 n.º 1.2) y certificación SEC (art. 12). La revisión de agosto de 2026 está pendiente de verificar.",
+   "tramite": null
+  },
+  {
+   "id": "R13",
+   "nombre": "Catastro de luminarias antes del recambio",
+   "medidas": [
+    "led_calido_fco"
+   ],
+   "actores": null,
+   "aplica_si": "objeto.generado == true or objeto.tecnologia == null",
+   "efecto": "condiciona",
+   "llave": "K_CATASTRO_LUM",
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "RIS Alumbrado Público 2025 (MDSF)",
+    "articulo": "—",
+    "url": "",
+    "version_consultada": "2026-12-05"
+   },
+   "extracto": null,
+   "fuente_texto": null,
+   "confianza": "verificar",
+   "verificar": true,
+   "mensaje": "El recambio exige catastro de luminarias; una luminaria generada (S) o sin tecnología conocida no permite dimensionar el ahorro.",
+   "tramite": null
+  },
+  {
+   "id": "R14",
+   "nombre": "Retiro de cables en desuso a costa del operador",
+   "medidas": [
+    "retiro_cables_desuso"
+   ],
+   "actores": null,
+   "aplica_si": "true",
+   "efecto": "condiciona",
+   "llave": "K_LEY21172",
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "Ley 21.172",
+    "articulo": "1 (art. 18 Ley 18.168)",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1135160",
+    "version_consultada": "2026-12-06 (Ley Chile vía Croma; versión 2019-08-20, Única)"
+   },
+   "extracto": "…se trate, la zona afectada, el estado en que se encuentren o el lapso que lleven en tal situación, entre otros. El plazo para proceder a su ordenación o retiro no podrá superar los cinco meses desde la calificación de desecho, salvo en aquellos casos justificados que se señalen en la citada normativa. Cualquier daño o perjuicio que se genere producto de estos trabajos será de exclusiva responsabilidad de la concesionaria o permisionaria. El incumplimiento de esta obligación será sancionado de conformidad a las disposiciones de la ley N° 18.287, que establece procedimiento a…",
+   "fuente_texto": "croma:1135160",
+   "confianza": "verificada",
+   "verificar": false,
+   "mensaje": "Los elementos en desuso son desechos que la concesionaria debe retirar a su costa en un plazo que no puede superar cinco meses desde la calificación de desecho.",
+   "tramite": null
+  },
+  {
+   "id": "R15",
+   "nombre": "Ancho libre peatonal después de la obra",
+   "medidas": [
+    "arbol_vereda",
+    "arbol_porte_bajo",
+    "toldo"
+   ],
+   "actores": null,
+   "aplica_si": "objeto.ancho_libre_m - regla.ocupa_m < regla.ancho_min_m",
+   "efecto": "excluye",
+   "llave": null,
+   "constantes": {
+    "ancho_min_m": 1.2,
+    "ocupa_m": {
+     "arbol_vereda": 1.0,
+     "arbol_porte_bajo": 0.8,
+     "toldo": 0.3
+    }
+   },
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "OGUC",
+    "articulo": "2.2.8 (DS 30/2023)",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201",
+    "version_consultada": "BCN, OGUC vigente (get_norma_json idNorma=8201), descargado 2026-12-05"
+   },
+   "extracto": "…sim/neteo/motor/accesibilidad.ts) lee cada regla por id; 'valor' es el umbral; 'tipo' dura = no se puede apagar con la frase del usuario.\", \"resumen_umbral\": {\"ruta_vereda_ancho_min_m\": 1.2, \"ruta_vereda_ancho_excepcional_min_m\": 0.9, \"acera_existente_no_exigible_bajo_m\": 0.9, \"altura_libre_min_m\": 2.1, \"separacion_rejillas_alcorques_max_cm\": 1.5, \"desnivel_lateral_max_sin_baranda_m\": 0.3, \"superficie_ruta\": [\"hormigon\", \"asfalto\", \"adoquin_junta_cerrada\", \"pavimento_drenante_continuo\", \"baldosa\"], \"ruta_parque_ancho_min_m\": 2.0, \"podotactil_guia_desde_ancho_m\": {\"vereda\": …",
+   "fuente_texto": "accesibilidad",
+   "confianza": "interpretada",
+   "verificar": false,
+   "mensaje": "La ruta accesible en vereda exige 1,2 m libres (OGUC 2.2.8 n.º 1, texto DS 30/2023 leído en BCN el 2026-12-05; data/neteo/accesibilidad/reglas.json ACC-01). La ocupación del alcorque o del poste es supuesto (S).",
+   "tramite": null
+  },
+  {
+   "id": "R16",
+   "nombre": "Uso de BNUP por terceros",
+   "medidas": [
+    "toldo",
+    "parking_a_plaza",
+    "arbol_vereda",
+    "arbol_porte_bajo"
+   ],
+   "actores": [
+    "organismo_publico",
+    "privado"
+   ],
+   "aplica_si": "objeto.dominio == 'bnup'",
+   "efecto": "condiciona",
+   "llave": "K_PERMISO_BNUP",
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "Ley 18.695",
+    "articulo": "63 f) y 65",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=251693",
+    "version_consultada": "2026-12-05"
+   },
+   "extracto": null,
+   "fuente_texto": null,
+   "confianza": "interpretada",
+   "verificar": false,
+   "mensaje": "Un tercero que ocupa BNUP necesita permiso o concesión municipal (Ley 18.695; Croma no trae el DFL 1/2006: verificar letras exactas del art. 65).",
+   "tramite": null
+  },
+  {
+   "id": "R17",
+   "nombre": "Escasez hídrica cambia la especie",
+   "medidas": [
+    "arbol_vereda",
+    "arbol_porte_bajo"
+   ],
+   "actores": null,
+   "aplica_si": "ctx.escasez_hidrica == true",
+   "efecto": "penaliza",
+   "llave": null,
+   "constantes": {},
+   "ajuste": {
+    "especie": "nativa de bajo riego",
+    "opex_factor": 0.6,
+    "copa_madura_factor": 0.8,
+    "conf": "S"
+   },
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "Decretos de escasez hídrica DGA",
+    "articulo": "—",
+    "url": "https://dga.mop.gob.cl/",
+    "version_consultada": "2026-12-05"
+   },
+   "extracto": null,
+   "fuente_texto": null,
+   "confianza": "verificar",
+   "verificar": true,
+   "mensaje": "En comunas con decreto de escasez hídrica se recomienda especie nativa de bajo riego: cambia g(a) y el OPEX (ajuste S).",
+   "tramite": null
+  },
+  {
+   "id": "R18",
+   "nombre": "Decisión comunitaria formal (veto o medida fija)",
+   "medidas": [
+    "*"
+   ],
+   "actores": null,
+   "aplica_si": "true",
+   "efecto": "decision",
+   "llave": null,
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "Documento cargado por la comunidad",
+    "articulo": "—",
+    "url": "",
+    "version_consultada": "2026-12-05"
+   },
+   "extracto": null,
+   "fuente_texto": null,
+   "confianza": "documento",
+   "verificar": false,
+   "mensaje": "Plebiscito vinculante, contrato de barrio QMB, presupuesto participativo adjudicado o acuerdo de concejo: es lo único que veta o fija una acción (comunidad.ts).",
+   "tramite": null
+  },
+  {
+   "id": "R19",
+   "nombre": "Proyecto sobre 5.000 UTM",
+   "medidas": [
+    "*"
+   ],
+   "actores": [
+    "municipio",
+    "organismo_publico"
+   ],
+   "aplica_si": "true",
+   "efecto": "informa",
+   "llave": null,
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "NIP 2026",
+    "articulo": "exención 5.000 UTM",
+    "url": "https://sni.gob.cl/",
+    "version_consultada": "2026-12-05"
+   },
+   "extracto": null,
+   "fuente_texto": null,
+   "confianza": "verificar",
+   "verificar": true,
+   "mensaje": "No es una regla legal sobre el candidato: el MILP decide la binaria e_p con la suma del proyecto en toda la ventana (§8.4).",
+   "tramite": null
+  },
+  {
+   "id": "R20",
+   "nombre": "Relación del actor con el objeto",
+   "medidas": [
+    "*"
+   ],
+   "actores": null,
+   "aplica_si": "relacion != 'directo'",
+   "efecto": "condiciona",
+   "llave": "POR_RELACION",
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "Diseño (doc 14 §2.1)",
+    "articulo": "tabla 2.1",
+    "url": "",
+    "version_consultada": "2026-12-05"
+   },
+   "extracto": null,
+   "fuente_texto": null,
+   "confianza": "diseño",
+   "verificar": false,
+   "mensaje": "Permiso, convenio o incentivo: la llave depende del dominio del objeto y del actor (tabla 2.1).",
+   "tramite": null
+  },
+  {
+   "id": "R21",
+   "nombre": "Compromiso que cruza el periodo alcaldicio",
+   "medidas": [
+    "*"
+   ],
+   "actores": [
+    "municipio"
+   ],
+   "aplica_si": "ctx.anio > ctx.fin_periodo",
+   "efecto": "condiciona",
+   "llave": "K_CONCEJO_2_3",
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": null,
+    "hasta": null
+   },
+   "cita": {
+    "norma": "Ley 18.695",
+    "articulo": "65 j)",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=251693",
+    "version_consultada": "2026-12-05"
+   },
+   "extracto": null,
+   "fuente_texto": null,
+   "confianza": "interpretada",
+   "verificar": false,
+   "mensaje": "Compromisos que exceden el periodo alcaldicio requieren acuerdo de 2/3 del concejo (verificar letra del art. 65 y la fecha de término del periodo).",
+   "tramite": null
+  },
+  {
+   "id": "R22",
+   "nombre": "DS 14/2024 reemplaza al DS 38 para fuentes fijas",
+   "medidas": [
+    "zona30",
+    "asfalto_silencioso"
+   ],
+   "actores": null,
+   "aplica_si": "ctx.anio >= 2028",
+   "efecto": "informa",
+   "llave": null,
+   "constantes": {},
+   "ajuste": null,
+   "vigencia": {
+    "desde": "2028-08-27",
+    "hasta": null
+   },
+   "cita": {
+    "norma": "DS 14/2024 MMA",
+    "articulo": "1 y 3",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1221783",
+    "version_consultada": "2026-12-06 (Ley Chile vía Croma; versión 2028-08-27, Con Vigencia Diferida por Fecha)"
+   },
+   "extracto": "… ruido diseñada para operar en un lugar fijo o determinado. Así, la norma ha aplicado desde sus inicios a una gran cantidad y variedad en el tipo y magnitud de fuentes fijas de ruido, que van desde actividades productivas como industrias manufactureras y/o extractivas, faenas constructivas, infraestructura energética como parques eólicos y/o líneas de transmisión eléctricas, hasta actividades comerciales como discotecas, talleres, panaderías, entre otras. 7.- Que, para el diseño regulatorio de esta norma no se consideran fuentes fijas de ruido a: a) Las fuentes móviles ni s…",
+   "fuente_texto": "croma:1221783",
+   "confianza": "verificada",
+   "verificar": false,
+   "mensaje": "El DS 14 (vigencia diferida al 27-08-2028) regula fuentes fijas, igual que el DS 38: ninguno regula el ruido del tráfico, por eso la meta de ruido usa el criterio del mapa MMA (Ld 65 / Ln 55) y no el DS.",
+   "tramite": null
+  }
+ ],
+ "tramites_por_medida": {
+  "fv": {
+   "intervencion_neteo": "techo_solar_fv",
+   "tramite": "aviso",
+   "etiqueta": "Aviso: expediente FV a la DOM + Solicitud de Conexión a la distribuidora + energización ante la SEC",
+   "aprueba": [
+    "DOM",
+    "DISTRIBUIDORA",
+    "SEC"
+   ],
+   "plazo": "sin plazo DOM; plazos de conexión de la distribuidora no verificados",
+   "costo": "sin derechos DOM",
+   "base": "EE-04 (OGUC 5.1.2 n.5 y n.9)",
+   "conf": "alta",
+   "pasos_camino": [
+    "DOM_CIP",
+    "CMN"
+   ]
+  },
+  "techo_frio": {
+   "intervencion_neteo": "techo_frio_alto_albedo",
+   "tramite": "nada",
+   "etiqueta": "Sin trámite",
+   "aprueba": [],
+   "plazo": "0 días",
+   "costo": "0",
+   "base": "EE-01/EE-03/EE-05",
+   "conf": "alta",
+   "pasos_camino": [
+    "DOM_CIP"
+   ]
+  },
+  "arbol_vereda": {
+   "intervencion_neteo": "calle_arbol_copa_grande",
+   "tramite": "autorizacion_externa",
+   "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+   "aprueba": [
+    "MUNI",
+    "SERVIU"
+   ],
+   "plazo": "no verificado (fuera del alcance de Z15)",
+   "costo": "no verificado",
+   "base": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+   "conf": "baja",
+   "pasos_camino": [
+    "MUNI"
+   ]
+  },
+  "arbol_porte_bajo": {
+   "intervencion_neteo": "calle_arbol_columnar",
+   "tramite": "autorizacion_externa",
+   "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+   "aprueba": [
+    "MUNI",
+    "SERVIU"
+   ],
+   "plazo": "no verificado (fuera del alcance de Z15)",
+   "costo": "no verificado",
+   "base": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+   "conf": "baja",
+   "pasos_camino": [
+    "MUNI"
+   ]
+  },
+  "toldo": {
+   "intervencion_neteo": "calle_pergola_sombra",
+   "tramite": "autorizacion_externa",
+   "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+   "aprueba": [
+    "MUNI",
+    "SERVIU"
+   ],
+   "plazo": "no verificado (fuera del alcance de Z15)",
+   "costo": "no verificado",
+   "base": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+   "conf": "baja",
+   "pasos_camino": [
+    "MUNI"
+   ]
+  },
+  "led_calido_fco": {
+   "intervencion_neteo": "calle_luz_calida_rasante",
+   "tramite": "autorizacion_externa",
+   "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+   "aprueba": [
+    "MUNI",
+    "SERVIU"
+   ],
+   "plazo": "no verificado (fuera del alcance de Z15)",
+   "costo": "no verificado",
+   "base": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+   "conf": "baja",
+   "pasos_camino": [
+    "MUNI",
+    "SMA"
+   ]
+  },
+  "zona30": {
+   "intervencion_neteo": "calle_superilla_pacificada",
+   "tramite": "autorizacion_externa",
+   "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+   "aprueba": [
+    "MUNI",
+    "SERVIU"
+   ],
+   "plazo": "no verificado (fuera del alcance de Z15)",
+   "costo": "no verificado",
+   "base": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+   "conf": "baja",
+   "pasos_camino": [
+    "MUNI",
+    "SEREMITT"
+   ]
+  }
+ },
+ "precedentes": {
+  "R14": [
+   {
+    "id": "D295N26",
+    "fecha": "2026-05-20",
+    "materia": "No se advierten reparos de juridicidad que formular respecto de lo informado por la Subsecretaría de Telecomunicaciones en materia de retiro de líneas de telecomunicaciones en desuso.",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/D295N26/html",
+    "consulta": "cables en desuso retiro"
+   },
+   {
+    "id": "020276N19",
+    "fecha": "2019-07-30",
+    "materia": "Confirma dictamen N° 2.811, de 2019, de este origen, que se pronunció sobre la juridicidad de las disposiciones que indica de la Ordenanza sobre Instalación de Líneas de Distribución de Energía Eléctrica, Telecomunicaciones, Transmisión de Señales o Datos en Bien Nacional de Uso Público, aprobada po",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/020276N19/html",
+    "consulta": "cables en desuso retiro"
+   },
+   {
+    "id": "002811N19",
+    "fecha": "2019-01-25",
+    "materia": "Sobre la juridicidad de las disposiciones que se indican, de la ordenanza sobre instalación de líneas de distribución de energía eléctrica, telecomunicaciones, transmisión de señales o datos en bien nacional de uso público, aprobada por el decreto alcaldicio N° 1.102, de 2017, de la Municipalidad de",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/002811N19/html",
+    "consulta": "cables en desuso retiro"
+   },
+   {
+    "id": "000883N19",
+    "fecha": "2019-01-11",
+    "materia": "El Presidente de la República, en ejercicio de la potestad reglamentaria, puede regular el tratamiento que debe darse a las líneas de servicios de telecomunicaciones que, situadas en bienes nacionales de uso público, han caído en desuso. Aún no se han dictado los decretos supremos necesarios para de",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/000883N19/html",
+    "consulta": "cables en desuso retiro"
+   }
+  ],
+  "paccc": [
+   {
+    "id": "D391N26",
+    "fecha": "2026-07-29",
+    "materia": "Plan de Acción Comunal de Cambio Climático debe ser aprobado por el concejo municipal.",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/D391N26/html",
+    "consulta": "plan de acción comunal de cambio climático"
+   },
+   {
+    "id": "E74165N25",
+    "fecha": "2025-05-06",
+    "materia": "Ley N° 21.455, Ley Marco de Cambio Climático, no contempla a quien le corresponde aplicar la sanción establecida en el inciso final de su artículo 12, lo que constituye un vacío legal.",
+    "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E74165N25/html",
+    "consulta": "plan de acción comunal de cambio climático"
+   }
+  ]
+ },
+ "avisos": [],
+ "brecha_declarada": "Sin ordenanzas comunales (arbolado, publicidad, ruido) ni parámetros PRC fuera de los usos: no se generan reglas que no se puedan citar."
+}

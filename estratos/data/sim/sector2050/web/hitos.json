@@ -1,0 +1,56 @@
+{
+ "version": "1.0.0",
+ "generado": "2026-12-06",
+ "dueño": "P3 (doc 14 §2.3)",
+ "como_se_usa": "Un hito es una meta con año, fuente e indicador. 'Encaminado' = fracción de la trayectoria lineal desde la línea base en t0 hasta la meta en el año del hito que cubre el plan (salidas/comun.ts: encaminado()). El diseño no depende de 2050 (D17): 2050 es solo una referencia. Los hitos marcados 'verificar' no se muestran como hecho.",
+ "hitos": [
+  {
+   "id": "carbono_neutralidad_2050", "nombre": "Carbono neutralidad", "tipo": "meta", "anio": 2050, "meta": 0,
+   "indicador": "co2_total_corte", "unidad": "tCO₂e/año netas",
+   "fuente": "Ley 21.455, art. 4° (Meta de mitigación: «A más tardar el año 2050 se deberá alcanzar la neutralidad de emisiones de gases de efecto invernadero»)",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1177286", "conf": "A",
+   "version_consultada": "2026-12-06 (Ley Chile vía Croma; versión 2025-07-11)",
+   "linea_base": { "v": null, "fuente": "HuellaChile comunal por habitante (confianza C)", "conf": "S", "verificar": "HuellaChile no está descargado: sin línea base del corte el avance no se calcula" },
+   "estado": "meta verificada; línea base pendiente"
+  },
+  {
+   "id": "ndc_2030", "nombre": "NDC 2030 (hito intermedio de emisiones)", "tipo": "meta", "anio": 2030, "meta": null,
+   "indicador": "co2_total_corte", "unidad": "tCO₂e/año", "fuente": "NDC Chile 2025", "url": "https://cambioclimatico.mma.gob.cl/documentos/ndc-chile-2025.pdf", "conf": "S",
+   "verificar": "cifras exactas del hito 2030 en el documento NDC antes de cargarlas", "estado": "verificar"
+  },
+  {
+   "id": "ndc_2035", "nombre": "NDC 2035 (hito intermedio de emisiones)", "tipo": "meta", "anio": 2035, "meta": null,
+   "indicador": "co2_total_corte", "unidad": "tCO₂e/año", "fuente": "NDC Chile 2025", "url": "https://cambioclimatico.mma.gob.cl/documentos/ndc-chile-2025.pdf", "conf": "S",
+   "verificar": "cifras exactas del hito 2035 en el documento NDC antes de cargarlas", "estado": "verificar"
+  },
+  {
+   "id": "piva_gore_rm", "nombre": "Áreas verdes GORE RM (Plan de Infraestructura Verde y Azul, 10 años)", "tipo": "meta", "anio": 2036, "meta": 11.7,
+   "indicador": "area_verde_m2_hab", "unidad": "m² de área verde pública por habitante",
+   "linea_base": { "v": 3.7, "fuente": "PIVA GORE RM (promedio regional)", "conf": "B" },
+   "fuente": "Plan de Infraestructura Verde y Azul del GORE RM, 1-dic-2026 (research_notes/costos_financiamiento.md)", "conf": "B",
+   "verificar": "leer el documento del GORE en fuente primaria (año base, si la meta es regional o comunal, y el año exacto de término)", "estado": "cargable"
+  },
+  {
+   "id": "ds1_luminica_recambio", "nombre": "Norma lumínica: cada luminaria cumple al recambio", "tipo": "meta_al_recambio", "anio": 2041, "meta": 100,
+   "indicador": "luz_pct_cumple", "unidad": "% de luminarias que cumplen el DS 1",
+   "fuente": "DS 1/2022 MMA, art. 11 n.º 1 («Las fuentes emisoras existentes deberán dar cumplimiento … al momento del recambio»); art. 6 n.º 1.2 (FHS 0)",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1197027", "conf": "A", "version_consultada": "2026-12-05 (Ley Chile vía Croma, módulo normativa)",
+   "nota_anio": "La RM no es Área Astronómica: no hay año legal fijo. 2041 = 2026 + vida útil de la luminaria (15 años, S).",
+   "verificar": "revisión del DS 1 de agosto de 2026 (Diario Oficial)", "estado": "en revisión"
+  },
+  {
+   "id": "ds14_ruido_vigencia", "nombre": "DS 14/2024 reemplaza al DS 38 (fuentes fijas)", "tipo": "regla_vigencia", "anio": 2028, "fecha": "2028-08-27", "meta": null,
+   "indicador": "regla R22", "unidad": "—",
+   "fuente": "DS 14/2024 MMA (publicado 2026-02-27, vigencia diferida al 2028-08-27), arts. 1 y 3: regula fuentes fijas, no el tráfico",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1221783", "conf": "A", "version_consultada": "2026-12-06 (Ley Chile vía Croma)",
+   "estado": "regla de la etapa ③, no meta"
+  },
+  {
+   "id": "paccc_plazo_legal", "nombre": "Plan de Acción Comunal de Cambio Climático", "tipo": "plazo_legal", "anio": 2026, "fecha": "2026-06-13", "meta": null,
+   "indicador": "PACCC vigente en la comuna", "unidad": "sí/no",
+   "fuente": "Ley 21.455, art. 12 (plazo de cuatro años desde la publicación, 2022-06-13); Contraloría D391N26: el PACCC debe ser aprobado por el concejo",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1177286", "conf": "A", "version_consultada": "2026-12-06 (Ley Chile y Contraloría vía Croma)",
+   "verificar": "qué comunas del corte tienen PACCC aprobado (se muestra como contexto, no como regla)", "estado": "plazo vencido el 2026-06-13"
+  }
+ ]
+}

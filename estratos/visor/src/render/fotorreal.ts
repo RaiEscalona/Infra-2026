@@ -123,9 +123,18 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
   tiles.registerPlugin(new P.GLTFExtensionsPlugin({ dracoLoader: draco }));
   // Calidad a nivel calle sin ahogar la GPU: el plugin de Google pone errorTarget 40 (aéreo); el mapa usa 16 y la inmersión 6.
   tiles.errorTarget = 16;
+  (tiles as any).__errorDeseado = 16;
   tiles.lruCache.minBytesSize = 0.35 * 2 ** 30; tiles.lruCache.maxBytesSize = 0.6 * 2 ** 30;
   tiles.lruCache.maxSize = 4000;
   tiles.downloadQueue.maxJobs = 24; tiles.parseQueue.maxJobs = 4; // parseo en el hilo principal: pocos a la vez para no trabar
+  // Cesium ion con el asset de Google registra por dentro un GoogleCloudAuthPlugin con "recommended settings" (errorTarget 40,
+  // colas 10/30) DESPUÉS de esto: se reaplica lo nuestro en cada update.
+  const updOrig = tiles.update.bind(tiles);
+  tiles.update = () => {
+    const e = (tiles as any).__errorDeseado; if (tiles.errorTarget !== e) tiles.errorTarget = e;
+    if (tiles.parseQueue.maxJobs !== 4) { tiles.parseQueue.maxJobs = 4; tiles.downloadQueue.maxJobs = 24; }
+    return updOrig();
+  };
 
   const oyentes = new Set<() => void>();
   function avisar() { for (const f of oyentes) f(); }
@@ -375,7 +384,7 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
     renderer.autoClear = false; glActual = gl;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
   }
-  tiles.errorTarget = op.errorTarget ?? 16;
+  (tiles as any).__errorDeseado = op.errorTarget ?? 16;
   const antes = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
   map.addLayer(capa, antes);
   map.triggerRepaint();
@@ -407,8 +416,8 @@ export async function fotorrealEnInmersion(esc: { THREE: any; scene: any; camera
   if (fr.THREE !== esc.THREE) console.warn('fotorreal: la inmersión usa otra instancia de Three');
   await fr.anclar([esc.lon, esc.lat]);
   const tiles = fr.tiles;
-  const errPrevio = tiles.errorTarget;
-  tiles.errorTarget = op.errorTarget ?? 6;
+  const errPrevio = (tiles as any).__errorDeseado;
+  (tiles as any).__errorDeseado = op.errorTarget ?? 6;
   esc.scene.add(fr.raiz);
   tiles.setCamera(esc.camera);
   const v = new esc.THREE.Vector2();
@@ -426,7 +435,7 @@ export async function fotorrealEnInmersion(esc: { THREE: any; scene: any; camera
   esc.sucio();
   return {
     fr,
-    quitar() { vivo = false; off(); esc.scene.remove(fr.raiz); try { tiles.deleteCamera(esc.camera); } catch { /* */ } tiles.errorTarget = errPrevio; },
+    quitar() { vivo = false; off(); esc.scene.remove(fr.raiz); try { tiles.deleteCamera(esc.camera); } catch { /* */ } (tiles as any).__errorDeseado = errPrevio; },
   };
 }
 

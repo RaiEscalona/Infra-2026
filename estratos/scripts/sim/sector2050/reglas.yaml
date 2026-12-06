@@ -1,0 +1,282 @@
+# El sector 2050 · etapa ③: reglas en tres estados (doc 14 §6). Dueño: P3.
+# Se compila con `python3 scripts/sim/sector2050/compilar_reglas.py` → data/sim/sector2050/web/{reglas,llaves}.json.
+#
+# Semántica (la implementa visor/src/sim/sector2050/reglas.ts):
+#   aplica_si  expresión en lógica de tres valores (verdadero / falso / desconocido). Un atributo null, ausente o con confianza S
+#              vale "desconocido". Si el resultado final es desconocido, la regla da `sin_dato` (nunca `pasa`).
+#   efecto     excluye    → si aplica: `falla`
+#              condiciona → si aplica: `condiciona` con `llave`
+#              permite    → si aplica: `pasa` (la regla se cita como base legal de la permisión)
+#              tope       → si aplica: `falla` (el candidato debía dimensionarse bajo el tope)
+#              penaliza   → nunca cambia el estado; deja un ajuste (`ajuste`) para la etapa ②
+#              decision   → R18: lo resuelve comunidad.ts (veto = `falla`, fijar = `pasa` + fija)
+#              informa    → nunca cambia el estado; queda en la traza
+#   confianza  verificada  = el texto se leyó en fuente primaria (el compilador exige encontrar `fuente.buscar` en el texto citado;
+#                            si no lo encuentra, la baja a "verificar")
+#              interpretada = la regla aplica un texto verificado con una lectura nuestra
+#              supuesto / diseño = decisión de modelación
+#              verificar   = no confirmada en fuente primaria (doc 14: hay que revisarla antes de mostrarla como hecho)
+#   Identificadores: objeto.<atributo> (Attr del doc 13), objeto.tipo, objeto.cut, objeto.generado, candidato.<campo>,
+#   candidato.params.<p>, actor.tipo, relacion, ctx.anio (año de ejecución), ctx.fin_periodo, ctx.escasez_hidrica, regla.<constante>.
+
+version: "1.0.0"
+version_consultada_defecto: "2026-12-05"
+
+parametros:
+  utm_clp: { v: 69760, fuente: "doc 14 §8.2: 5.000 UTM ≈ $348,8 millones en 2026 (el documento del GORE muestra dos valores)", conf: S, verificar: "valor de la UTM del mes de postulación (SII)" }
+  u5000_utm: { v: 5000, fuente: "NIP 2026, exención de evaluación ex ante bajo 5.000 UTM", conf: B, verificar: "instructivo de exención 5.000 UTM vigente" }
+  fin_periodo_alcaldicio: { v: 2028, fuente: "Periodo 2024-2028; próxima elección municipal (Servel)", conf: S, verificar: "fecha exacta de la próxima elección municipal y de asunción (Servel)" }
+  prob: { alta: 0.9, media: 0.6, baja: 0.3, sin_datos: 0.5, nota: "S: traducción de 'Alta/Media/Baja (S)' del doc 14 §6.4 a número; sin datos de resolución." }
+
+reglas:
+  - id: R01
+    nombre: Uso prohibido en la zona PRC
+    medidas: [parking_a_plaza]
+    aplica_si: "objeto.dominio != 'bnup' and objeto.area_verde_prohibida == true"
+    efecto: excluye
+    fuente: { norma: "OGUC", articulo: "2.1.31", url: "https://www.bcn.cl/leychile/navegar?idNorma=8201", texto: oguc, buscar: "El tipo de uso Area Verde definida en" }
+    confianza: interpretada
+    mensaje: "El uso área verde en un predio que no es BNUP depende de la zona del PRC; en BNUP rige el uso Espacio Público (OGUC 2.1.30). Los usos del PRC son texto libre (uso_simpl heurístico): si la zona no está, queda condicionada."
+
+  - id: R02
+    nombre: Paneles a más de 2 m sobre la azotea
+    medidas: [fv]
+    aplica_si: "candidato.params.altura_panel_m > 2"
+    efecto: excluye
+    fuente: { norma: "OGUC", articulo: "2.6.3", url: "https://www.bcn.cl/leychile/navegar?idNorma=8201", texto: oguc, buscar: "paneles solares, los que no podrán sobrepasar los 2 m de" }
+    confianza: verificada
+    mensaje: "La azotea puede albergar paneles solares que no sobrepasen 2 m desde su nivel; sobre 2 m cuentan como fachada sin vano y deben cumplir rasantes. El candidato se dimensiona a ≤ 2 m."
+
+  - id: R03
+    nombre: Elementos sobre la altura máxima en más del 25 % de la azotea
+    medidas: [fv, techo_frio]
+    aplica_si: "objeto.altura + candidato.params.altura_panel_m > objeto.altura_ocuc_m and candidato.params.frac_azotea > regla.frac_max"
+    constantes: { frac_max: 0.25 }
+    efecto: excluye
+    fuente: { norma: "OGUC", articulo: "2.6.3", url: "https://www.bcn.cl/leychile/navegar?idNorma=8201", texto: oguc, buscar: "no ocupen más del 25% de la superficie" }
+    confianza: verificada
+    mensaje: "Lo que sobrepasa la altura máxima no puede ocupar más del 25 % de la azotea. Sin altura OCUC del predio no se puede descartar: queda condicionada (verificar altura máxima con la DOM)."
+
+  - id: R04
+    nombre: FV de autoconsumo siempre admitida
+    medidas: [fv]
+    aplica_si: "true"
+    efecto: permite
+    fuente: { norma: "OGUC", articulo: "2.1.24", url: "https://www.bcn.cl/leychile/navegar?idNorma=8201", texto: oguc, buscar: "se entenderán\nsiempre admitidas" }
+    confianza: verificada
+    tramite: "Expediente FV a la DOM sin permiso previo (OGUC 5.1.2 n.º 5 y 9, Z15 EE-04), Solicitud de Conexión a la distribuidora y declaración ante la SEC (verificar el formulario SEC vigente)"
+    mensaje: "La FV de autoconsumo con inyección de excedentes se entiende siempre admitida como instalación interior (OGUC 2.1.24) y no requiere permiso previo, sino un expediente posterior (OGUC 5.1.2, verificar el numeral en el texto vigente; la extracción de BCN del Título 5 llegó trunca)."
+
+  - id: R05
+    nombre: Tope de 300 kW por inmueble (net billing)
+    medidas: [fv]
+    aplica_si: "candidato.params.kWp > regla.kwp_max"
+    constantes: { kwp_max: 300 }
+    efecto: tope
+    fuente: { norma: "Ley 21.118", articulo: "único (art. 149 bis LGSE)", url: "https://www.bcn.cl/leychile/navegar?idNorma=1125560", texto: "croma:1125560", buscar: "no podrá superar los 300 kilowatts" }
+    confianza: verificada
+    mensaje: "La capacidad instalada por inmueble no puede superar 300 kW para acogerse a la generación distribuida para autoconsumo."
+
+  - id: R06
+    nombre: Zona Típica o Monumento Histórico
+    medidas: [fv, techo_frio, arbol_vereda, arbol_porte_bajo, toldo, parking_a_plaza, led_calido_fco, zona30, asfalto_silencioso]
+    aplica_si: "objeto.mh == true"
+    efecto: condiciona
+    llave: K_CMN
+    fuente: { norma: "Ley 17.288", articulo: "30", url: "https://www.bcn.cl/leychile/navegar?idNorma=28892", texto: monumentos, buscar: "ARTICULO 30° La declaración que previene el artículo" }
+    confianza: verificada
+    mensaje: "Toda obra en Zona Típica o Monumento Histórico requiere autorización previa del Consejo de Monumentos Nacionales (capa CMN: MH y ZT)."
+
+  - id: R07
+    nombre: Inmueble o Zona de Conservación Histórica
+    medidas: [fv, techo_frio, arbol_vereda, arbol_porte_bajo, toldo, parking_a_plaza, led_calido_fco]
+    aplica_si: "objeto.zch == true"
+    efecto: condiciona
+    llave: K_DOM_ZCH
+    fuente: { norma: "LGUC", articulo: "60", url: "https://www.bcn.cl/leychile/navegar?idNorma=13560", texto: lguc, buscar: "conservación histórica" }
+    confianza: verificada
+    mensaje: "En ICH o ZCH la obra requiere autorización de la DOM con informe de la SEREMI MINVU (LGUC art. 60; OGUC 5.1.4, verificar numeral)."
+
+  - id: R08
+    nombre: Obra no estructural de cubierta
+    medidas: [techo_frio]
+    aplica_si: "true"
+    efecto: permite
+    fuente: { norma: "OGUC", articulo: "5.1.2", url: "https://www.bcn.cl/leychile/navegar?idNorma=8201", texto: tramitacion, buscar: "\"intervencion\": \"techo_frio_alto_albedo\"" }
+    confianza: interpretada
+    tramite: "Sin trámite en un edificio con recepción (Z15 EE-01/EE-03/EE-05); variación menor si el permiso no tiene recepción (OC-04)"
+    mensaje: "Pintar o recubrir la cubierta con material de alto albedo es obra no estructural sin permiso (lectura de Z15 sobre OGUC 5.1.2; el texto del Título 5 no se pudo leer completo)."
+
+  - id: R09
+    nombre: Zona de tránsito calmado (velocidad 30 km/h)
+    medidas: [zona30]
+    aplica_si: "true"
+    efecto: condiciona
+    llave: K_ZTC
+    fuente: { norma: "Ley de Tránsito (DFL 1/2007)", articulo: "145-146", url: "https://www.bcn.cl/leychile/navegar?idNorma=1007469", texto: null }
+    confianza: verificar
+    mensaje: "Fijar 30 km/h exige decreto municipal con informe previo de la SEREMITT (arts. 145-146; Res. Ex. 2671 MTT). Croma no trae el DFL 1/2007 (found: false): artículos sin leer en fuente primaria."
+
+  - id: R10
+    nombre: Vía estructurante o con buses
+    medidas: [zona30]
+    aplica_si: "objeto.clase in ['trunk', 'primary', 'secondary'] or objeto.buses_h > 0"
+    efecto: condiciona
+    llave: K_SEREMITT_RED
+    fuente: { norma: "reglas_con_llave.md §5 (PRMS + GTFS DTPM)", articulo: "—", url: "", texto: null }
+    confianza: verificar
+    mensaje: "En vías estructurantes o con recorridos de buses, la zona 30 requiere coordinación con SEREMITT, UOCT y DTPM. Si no hay buses/h (GTFS pendiente), queda condicionada por dato faltante."
+
+  - id: R11
+    nombre: Estacionamiento en BNUP de vía con transporte público
+    medidas: [parking_a_plaza]
+    aplica_si: "objeto.dominio == 'bnup' and objeto.buses_h > 0"
+    efecto: condiciona
+    llave: K_SEREMITT_RED
+    fuente: { norma: "reglas_con_llave.md §5", articulo: "—", url: "", texto: null }
+    confianza: verificar
+    mensaje: "Quitar estacionamientos en BNUP de una vía con transporte público requiere coordinación con la SEREMITT."
+
+  - id: R12
+    nombre: Luminaria nueva conforme al DS 1
+    medidas: [led_calido_fco]
+    aplica_si: "true"
+    efecto: permite
+    fuente: { norma: "DS 1/2022 MMA", articulo: "5, 6 y 11", url: "https://www.bcn.cl/leychile/navegar?idNorma=1197027", texto: "normativa:1197027", buscar: "al momento del recambio de dicha fuente emisora" }
+    confianza: verificada
+    mensaje: "Las fuentes existentes deben cumplir la norma al momento del recambio (art. 11); flujo al hemisferio superior 0 (art. 6 n.º 1.2) y certificación SEC (art. 12). La revisión de agosto de 2026 está pendiente de verificar."
+
+  - id: R13
+    nombre: Catastro de luminarias antes del recambio
+    medidas: [led_calido_fco]
+    aplica_si: "objeto.generado == true or objeto.tecnologia == null"
+    efecto: condiciona
+    llave: K_CATASTRO_LUM
+    fuente: { norma: "RIS Alumbrado Público 2025 (MDSF)", articulo: "—", url: "", texto: null }
+    confianza: verificar
+    mensaje: "El recambio exige catastro de luminarias; una luminaria generada (S) o sin tecnología conocida no permite dimensionar el ahorro."
+
+  - id: R14
+    nombre: Retiro de cables en desuso a costa del operador
+    medidas: [retiro_cables_desuso]
+    aplica_si: "true"
+    efecto: condiciona
+    llave: K_LEY21172
+    fuente: { norma: "Ley 21.172", articulo: "1 (art. 18 Ley 18.168)", url: "https://www.bcn.cl/leychile/navegar?idNorma=1135160", texto: "croma:1135160", buscar: "no podrá superar los cinco meses desde la calificación de desecho" }
+    confianza: verificada
+    mensaje: "Los elementos en desuso son desechos que la concesionaria debe retirar a su costa en un plazo que no puede superar cinco meses desde la calificación de desecho."
+
+  - id: R15
+    nombre: Ancho libre peatonal después de la obra
+    medidas: [arbol_vereda, arbol_porte_bajo, toldo]
+    aplica_si: "objeto.ancho_libre_m - regla.ocupa_m < regla.ancho_min_m"
+    constantes: { ancho_min_m: 1.2, ocupa_m: { arbol_vereda: 1.0, arbol_porte_bajo: 0.8, toldo: 0.3 } }
+    efecto: excluye
+    fuente: { norma: "OGUC", articulo: "2.2.8 (DS 30/2023)", url: "https://www.bcn.cl/leychile/navegar?idNorma=8201", texto: accesibilidad, buscar: "ruta_vereda_ancho_min_m" }
+    confianza: interpretada
+    mensaje: "La ruta accesible en vereda exige 1,2 m libres (OGUC 2.2.8 n.º 1, texto DS 30/2023 leído en BCN el 2026-12-05; data/neteo/accesibilidad/reglas.json ACC-01). La ocupación del alcorque o del poste es supuesto (S)."
+
+  - id: R16
+    nombre: Uso de BNUP por terceros
+    medidas: [toldo, parking_a_plaza, arbol_vereda, arbol_porte_bajo]
+    actores: [organismo_publico, privado]
+    aplica_si: "objeto.dominio == 'bnup'"
+    efecto: condiciona
+    llave: K_PERMISO_BNUP
+    fuente: { norma: "Ley 18.695", articulo: "63 f) y 65", url: "https://www.bcn.cl/leychile/navegar?idNorma=251693", texto: null }
+    confianza: interpretada
+    mensaje: "Un tercero que ocupa BNUP necesita permiso o concesión municipal (Ley 18.695; Croma no trae el DFL 1/2006: verificar letras exactas del art. 65)."
+
+  - id: R17
+    nombre: Escasez hídrica cambia la especie
+    medidas: [arbol_vereda, arbol_porte_bajo]
+    aplica_si: "ctx.escasez_hidrica == true"
+    efecto: penaliza
+    ajuste: { especie: "nativa de bajo riego", opex_factor: 0.6, copa_madura_factor: 0.8, conf: S }
+    fuente: { norma: "Decretos de escasez hídrica DGA", articulo: "—", url: "https://dga.mop.gob.cl/", texto: null }
+    confianza: verificar
+    mensaje: "En comunas con decreto de escasez hídrica se recomienda especie nativa de bajo riego: cambia g(a) y el OPEX (ajuste S)."
+
+  - id: R18
+    nombre: Decisión comunitaria formal (veto o medida fija)
+    medidas: ["*"]
+    aplica_si: "true"
+    efecto: decision
+    fuente: { norma: "Documento cargado por la comunidad", articulo: "—", url: "", texto: null }
+    confianza: documento
+    mensaje: "Plebiscito vinculante, contrato de barrio QMB, presupuesto participativo adjudicado o acuerdo de concejo: es lo único que veta o fija una acción (comunidad.ts)."
+
+  - id: R19
+    nombre: Proyecto sobre 5.000 UTM
+    medidas: ["*"]
+    actores: [municipio, organismo_publico]
+    aplica_si: "true"
+    efecto: informa
+    fuente: { norma: "NIP 2026", articulo: "exención 5.000 UTM", url: "https://sni.gob.cl/", texto: null }
+    confianza: verificar
+    mensaje: "No es una regla legal sobre el candidato: el MILP decide la binaria e_p con la suma del proyecto en toda la ventana (§8.4)."
+
+  - id: R20
+    nombre: Relación del actor con el objeto
+    medidas: ["*"]
+    aplica_si: "relacion != 'directo'"
+    efecto: condiciona
+    llave: POR_RELACION
+    fuente: { norma: "Diseño (doc 14 §2.1)", articulo: "tabla 2.1", url: "", texto: null }
+    confianza: diseño
+    mensaje: "Permiso, convenio o incentivo: la llave depende del dominio del objeto y del actor (tabla 2.1)."
+
+  # Extras fuera de R01-R20, citados en el doc 14 (§2.2 y §2.3).
+  - id: R21
+    nombre: Compromiso que cruza el periodo alcaldicio
+    medidas: ["*"]
+    actores: [municipio]
+    aplica_si: "ctx.anio > ctx.fin_periodo"
+    efecto: condiciona
+    llave: K_CONCEJO_2_3
+    fuente: { norma: "Ley 18.695", articulo: "65 j)", url: "https://www.bcn.cl/leychile/navegar?idNorma=251693", texto: null }
+    confianza: interpretada
+    mensaje: "Compromisos que exceden el periodo alcaldicio requieren acuerdo de 2/3 del concejo (verificar letra del art. 65 y la fecha de término del periodo)."
+
+  - id: R22
+    nombre: DS 14/2024 reemplaza al DS 38 para fuentes fijas
+    medidas: [zona30, asfalto_silencioso]
+    aplica_si: "ctx.anio >= 2028"
+    vigencia: { desde: "2028-08-27", hasta: null }
+    efecto: informa
+    fuente: { norma: "DS 14/2024 MMA", articulo: "1 y 3", url: "https://www.bcn.cl/leychile/navegar?idNorma=1221783", texto: "croma:1221783", buscar: "fuentes fijas de ruido" }
+    confianza: verificada
+    mensaje: "El DS 14 (vigencia diferida al 27-08-2028) regula fuentes fijas, igual que el DS 38: ninguno regula el ruido del tráfico, por eso la meta de ruido usa el criterio del mapa MMA (Ld 65 / Ln 55) y no el DS."
+
+# Llaves (doc 14 §6.4). plazo_meses = [lo, c, hi]; prob = alta|media|baja|sin_datos|adopcion; todo lo marcado S es supuesto.
+llaves:
+  - { id: K_CMN, autoridad: "Consejo de Monumentos Nacionales", plazo: [2, 6, 30], prob: sin_datos, conf_prob: S, solo: false,
+      mecanismo: { norma: "Ley 17.288", articulo: "30", url: "https://www.bcn.cl/leychile/navegar?idNorma=28892" },
+      nota: "60 días nominales; ~900 días observados (La Tercera, Contraloría)" }
+  - { id: K_DOM_ZCH, autoridad: "DOM con informe de la SEREMI MINVU", plazo: [1, 3, 6], prob: alta, conf_prob: S, solo: false,
+      mecanismo: { norma: "LGUC", articulo: "60", url: "https://www.bcn.cl/leychile/navegar?idNorma=13560" }, nota: "Plazos S" }
+  - { id: K_ZTC, autoridad: "Municipio (decreto) + informe previo SEREMITT", plazo: [2, 3, 4], prob: alta, conf_prob: S, solo: false,
+      mecanismo: { norma: "Ley de Tránsito", articulo: "146", url: "https://www.bcn.cl/leychile/navegar?idNorma=1007469" },
+      nota: "5 + ≤20 días hábiles de revisión (Res. Ex. 2671 MTT, verificar)" }
+  - { id: K_SEREMITT_RED, autoridad: "SEREMITT / UOCT / DTPM", plazo: [3, 6, 12], prob: media, conf_prob: S, solo: false,
+      mecanismo: { norma: "reglas_con_llave.md", articulo: "§5", url: "" }, nota: "Requisito por verificar" }
+  - { id: K_LEY21172, autoridad: "Operador de telecomunicaciones, notificado por el municipio", plazo: [3, 5, 8], prob: alta, conf_prob: S, solo: true,
+      mecanismo: { norma: "Ley 21.172", articulo: "1", url: "https://www.bcn.cl/leychile/navegar?idNorma=1135160" },
+      nota: "La ley fija un máximo de 5 meses desde la calificación de desecho, salvo casos justificados (hi = 8, S)" }
+  - { id: K_PERMISO_BNUP, autoridad: "Alcalde / concejo", plazo: [1, 2, 4], prob: alta, conf_prob: S, solo: true,
+      mecanismo: { norma: "Ley 18.695", articulo: "65", url: "https://www.bcn.cl/leychile/navegar?idNorma=251693" }, nota: "Plazos S" }
+  - { id: K_CONVENIO_MUNI, autoridad: "Ambos alcaldes y concejos", plazo: [3, 6, 12], prob: media, conf_prob: S, solo: false,
+      mecanismo: { norma: "Diseño", articulo: "tramos compartidos (doc 13 §5.2)", url: "" }, nota: "Costo 50/50 como supuesto editable" }
+  - { id: K_CONVENIO_ORGANO, autoridad: "Órgano dueño del inmueble (convenio)", plazo: [3, 6, 12], prob: media, conf_prob: S, solo: false,
+      mecanismo: { norma: "Diseño", articulo: "tabla 2.1 (fiscal_otro)", url: "" }, nota: "Supuesto" }
+  - { id: K_COPROP, autoridad: "Asamblea de copropietarios", plazo: [1, 2, 3], prob: adopcion, conf_prob: S, solo: false,
+      mecanismo: { norma: "Ley 21.442", articulo: "quórum de asamblea (verificar artículo)", url: "https://www.bcn.cl/leychile/navegar?idNorma=1174663" },
+      nota: "50 % + 1 o 66 % de los derechos según la materia; la probabilidad es p_adopcion" }
+  - { id: K_ADOPCION, autoridad: "Propietario (decisión privada)", plazo: [1, 3, 6], prob: adopcion, conf_prob: S, solo: false,
+      mecanismo: { norma: "Diseño", articulo: "D8 incentivo con probabilidad de adopción", url: "" }, nota: "p_adopcion: casa 0,3 (S)" }
+  - { id: K_CONCEJO_2_3, autoridad: "Concejo municipal (2/3)", plazo: [1, 2, 3], prob: media, conf_prob: S, solo: true,
+      mecanismo: { norma: "Ley 18.695", articulo: "65 j)", url: "https://www.bcn.cl/leychile/navegar?idNorma=251693" }, nota: "Verificar letra" }
+  - { id: K_CATASTRO_LUM, autoridad: "Municipio (alumbrado público)", plazo: [1, 3, 6], prob: alta, conf_prob: S, solo: true,
+      mecanismo: { norma: "RIS Alumbrado Público 2025", articulo: "—", url: "" }, nota: "Levantar catastro de luminarias (verificar requisito)" }
+  - { id: K_VERIFICAR, autoridad: "La autoridad del dato faltante", plazo: [1, 2, 3], prob: alta, conf_prob: S, solo: null,
+      mecanismo: { norma: "Política de dato faltante", articulo: "doc 13 §6", url: "" }, nota: "Una por dato: K_VERIFICAR:<dato>" }

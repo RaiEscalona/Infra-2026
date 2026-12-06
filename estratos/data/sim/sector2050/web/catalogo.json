@@ -1,0 +1,194 @@
+{
+  "version": "sector2050-catalogo/1.0.0",
+  "dueno": "P2 (etapa ②)",
+  "doc": "investigacion/equipo/14_diseno_etapas_2_a_8_grass.md §4.1, §4.2, §4.4, §5",
+  "nota": "Costos en CLP 2026 por unidad. 'iva_incluido' dice si la cifra de la fuente trae IVA: candidatos.ts la quita para el actor público (SNI, sin IVA) y la agrega para el privado (mercado, con IVA). Confianza A/B/C/S del doc 13. 'cp' = cálculo propio a partir de fuentes citadas. arbol_porte_bajo es la misma medida que arbol_vereda con otra especie (doc 14 §4.1): 9 medidas + 1 variante, 11 opciones.",
+  "medidas": [
+    {
+      "id": "arbol_vereda", "familia": "arbolado", "nombre_idi": "Construcción arbolado urbano en veredas", "aplica_a": ["sitio", "estacionamiento"],
+      "unidad": "u", "iva_incluido": true,
+      "capex": { "v": { "lo": 135000, "c": 165000, "hi": 200000 }, "fuente": "Listado SERVIU RM 2025, Res. Ex. 1323/2025 (cp con faenas, GG, utilidades e IVA: 135-195 mil); alto = Mercado Público 5067-217-L126 Estación Central 2026 (200.000/árbol, data/neteo/costos/costos_referencia.json)", "conf": "B" },
+      "opex_anual": { "v": { "lo": 15000, "c": 50564, "hi": 60000 }, "fuente": "Doc 14 §4.2: ~50.564/u manejo de árbol nuevo (proxy) + agua; bajo = data/neteo/intervenciones.json calle_arbol_copa_grande (15-40 mil, estimado)", "conf": "C" },
+      "vida_util": { "v": 40, "fuente": "Doc 14 §4.2 (supuesto)", "conf": "S" },
+      "duracion_obra_meses": { "v": 1, "fuente": "Supuesto", "conf": "S" },
+      "efectos": [
+        { "indicador": "sombra", "param": "copa_madura_m", "valor": { "v": { "lo": 6, "c": 8, "hi": 10 }, "fuente": "Supuesto: diámetro de copa madura de especie de vereda de porte medio (grupo de especie; cambia con R17 escasez hídrica)", "conf": "S" } },
+        { "indicador": "sombra", "param": "z_copa_m", "valor": { "v": 6, "fuente": "Supuesto: altura del centro de la copa (árbol de ~10 m)", "conf": "S" } },
+        { "indicador": "sombra", "param": "copa_plantacion_m", "valor": { "v": 1, "fuente": "Doc 14 §5.1: plantación de 2,5-3 m de altura, copa ~1 m", "conf": "S" } },
+        { "indicador": "sombra", "param": "anios_madurez", "valor": { "v": 15, "fuente": "Doc 14 §5.1: crecimiento logístico a madurez en 15 años", "conf": "S" } },
+        { "indicador": "sombra", "param": "tau", "valor": { "v": 0.2, "fuente": "Doc 14 §5.2: transmisividad de copa densa en verano", "conf": "S" } },
+        { "indicador": "co2_no_elec", "param": "seq_kgco2_m2copa_anio", "valor": { "v": "precios.carbono.seq_kgco2_m2copa_anio", "fuente": "Referencia a precios.json (se reporta; no se vende como medida de carbono, doc 14 §5.4)", "conf": "C" } },
+        { "indicador": "co2_incorp", "param": "ei_kgco2_u", "valor": { "v": "precios.carbono.ei_arbol_kgco2_u", "fuente": "Referencia a precios.json", "conf": "S" } }
+      ],
+      "render": { "forma": "copa", "color": "#3f8f4a", "altura_m": 10, "base_m": 3 }
+    },
+    {
+      "id": "arbol_porte_bajo", "familia": "arbolado", "nombre_idi": "Construcción arbolado urbano de porte bajo en veredas", "aplica_a": ["sitio"],
+      "unidad": "u", "iva_incluido": true, "variante_de": "arbol_vereda",
+      "capex": { "v": { "lo": 135000, "c": 165000, "hi": 200000 }, "fuente": "Igual que arbol_vereda (doc 14 §4.1: misma medida con otra especie)", "conf": "B" },
+      "opex_anual": { "v": { "lo": 15000, "c": 45000, "hi": 55000 }, "fuente": "Supuesto: manejo algo menor que arbol_vereda (copa menor)", "conf": "S" },
+      "vida_util": { "v": 30, "fuente": "Supuesto", "conf": "S" },
+      "duracion_obra_meses": { "v": 1, "fuente": "Supuesto", "conf": "S" },
+      "efectos": [
+        { "indicador": "sombra", "param": "copa_madura_m", "valor": { "v": { "lo": 3, "c": 4, "hi": 5 }, "fuente": "Supuesto: especie de porte bajo compatible con red aérea (data/neteo/intervenciones.json calle_arbol_columnar: copa máx. 5 m)", "conf": "S" } },
+        { "indicador": "sombra", "param": "z_copa_m", "valor": { "v": 3.5, "fuente": "Supuesto: árbol de ~5 m bajo la red aérea", "conf": "S" } },
+        { "indicador": "sombra", "param": "copa_plantacion_m", "valor": { "v": 1, "fuente": "Doc 14 §5.1", "conf": "S" } },
+        { "indicador": "sombra", "param": "anios_madurez", "valor": { "v": 12, "fuente": "Supuesto", "conf": "S" } },
+        { "indicador": "sombra", "param": "tau", "valor": { "v": 0.2, "fuente": "Doc 14 §5.2", "conf": "S" } },
+        { "indicador": "co2_no_elec", "param": "seq_kgco2_m2copa_anio", "valor": { "v": "precios.carbono.seq_kgco2_m2copa_anio", "fuente": "Referencia a precios.json", "conf": "C" } },
+        { "indicador": "co2_incorp", "param": "ei_kgco2_u", "valor": { "v": "precios.carbono.ei_arbol_kgco2_u", "fuente": "Referencia a precios.json", "conf": "S" } }
+      ],
+      "render": { "forma": "copa", "color": "#6aa84f", "altura_m": 5, "base_m": 1.8 }
+    },
+    {
+      "id": "toldo", "familia": "sombra_vereda", "nombre_idi": "Instalación sombreaderos en veredas", "aplica_a": ["sitio"],
+      "unidad": "u", "iva_incluido": true,
+      "capex": { "v": { "lo": 3700000, "c": 6700000, "hi": 9700000 }, "fuente": "Listado SERVIU RM 2025, Res. Ex. 1323/2025 (doc 14 §4.2: $3,7-9,7 millones/u)", "conf": "B" },
+      "opex_anual": { "v": { "lo": 74000, "c": 134000, "hi": 194000 }, "fuente": "Doc 14 §4.2: 2 % del CAPEX al año (supuesto)", "conf": "S" },
+      "vida_util": { "v": 10, "fuente": "Doc 14 §4.2 (supuesto)", "conf": "S" },
+      "duracion_obra_meses": { "v": 2, "fuente": "Supuesto", "conf": "S" },
+      "efectos": [
+        { "indicador": "sombra", "param": "lado_m", "valor": { "v": 5, "fuente": "Supuesto: cubierta cuadrada de 5 × 5 m (25 m²)", "conf": "S" } },
+        { "indicador": "sombra", "param": "altura_m", "valor": { "v": 3, "fuente": "Doc 14 §10: prisma delgado a ~3 m", "conf": "S" } },
+        { "indicador": "sombra", "param": "tau", "valor": { "v": 0, "fuente": "Doc 14 §5.2: toldo opaco (τ = 0), cobertura exacta", "conf": "S" } },
+        { "indicador": "co2_incorp", "param": "ei_kgco2_u", "valor": { "v": "precios.carbono.ei_toldo_kgco2_u", "fuente": "Referencia a precios.json", "conf": "S" } }
+      ],
+      "render": { "forma": "prisma", "color": "#d9a441", "altura_m": 3.1, "base_m": 3 }
+    },
+    {
+      "id": "fv", "familia": "energia_techos", "nombre_idi": "Instalación sistemas fotovoltaicos en techos", "aplica_a": ["techo"],
+      "unidad": "kWp", "iva_incluido": false,
+      "capex": { "v": { "lo": 611556, "c": 680000, "hi": 749053 }, "fuente": "Ministerio de Energía, Índice de Precios Sistemas FV 2025, Tabla 4, tramo 30-100 kW (596-730 USD/kWp sin IVA × 1.026,1; data/neteo/costos/costos_referencia.json). Por tamaño: ver capex_por_kwp", "url": "https://indicesdeprecios.energia.gob.cl/", "conf": "B" },
+      "capex_por_kwp": [
+        { "hasta_kwp": 5, "v": { "lo": 1466297, "c": 1525000, "hi": 1584298 }, "fuente": "Índice de Precios FV 2025, Tabla 4, 1-5 kW (1.429-1.544 USD/kWp sin IVA)", "conf": "B" },
+        { "hasta_kwp": 10, "v": { "lo": 1132814, "c": 1160000, "hi": 1186172 }, "fuente": "Índice de Precios FV 2025, Tabla 4, 5-10 kW", "conf": "B" },
+        { "hasta_kwp": 30, "v": { "lo": 940932, "c": 1047000, "hi": 1153336 }, "fuente": "Índice de Precios FV 2025, Tabla 4, 10-30 kW (917-1.124 USD/kWp, nota en costos_referencia.json)", "conf": "B" },
+        { "hasta_kwp": 1000000, "v": { "lo": 611556, "c": 680000, "hi": 749053 }, "fuente": "Índice de Precios FV 2025, Tabla 4, 30-100 kW (se usa también sobre 100 kW)", "conf": "B" }
+      ],
+      "opex_anual": { "v": { "lo": 5000, "c": 6800, "hi": 20000 }, "fuente": "Doc 14 §4.2: 1 % del CAPEX (supuesto); alto = data/neteo/intervenciones.json techo_solar_fv (8-20 mil/kWp/año, limpieza e inversor)", "conf": "S" },
+      "vida_util": { "v": 25, "fuente": "Doc 14 §4.2", "conf": "B" },
+      "duracion_obra_meses": { "v": 2, "fuente": "Supuesto", "conf": "S" },
+      "efectos": [
+        { "indicador": "energia", "param": "kwh_kwp_anio", "valor": { "v": "precios.energia.fv_kwh_kwp_anio", "fuente": "Referencia a precios.json (coeficientes.json#pv_rendimiento_santiago)", "conf": "B" } },
+        { "indicador": "energia", "param": "kwp_por_m2", "valor": { "v": 0.18, "fuente": "Doc 14 §4.3: ≈5,5 m²/kWp sobre el área libre (supuesto)", "conf": "S" } },
+        { "indicador": "co2_incorp", "param": "ei_kgco2_kwp", "valor": { "v": "precios.carbono.ei_fv_kgco2_kwp", "fuente": "Referencia a precios.json", "conf": "B" } }
+      ],
+      "render": { "forma": "capa_techo", "color": "#1d2a3a", "altura_m": 0.4 }
+    },
+    {
+      "id": "techo_frio", "familia": "techos_frios", "nombre_idi": "Mejoramiento cubiertas con techo frío", "aplica_a": ["techo"],
+      "unidad": "m2", "iva_incluido": true,
+      "capex": { "v": { "lo": 8000, "c": 12300, "hi": 25000 }, "fuente": "Sin cifra chilena (doc 14 §4.2): EPA Cool Roofs (8-16 USD/m² × 1.026,1, costos_referencia.json) y data/neteo/intervenciones.json techo_frio_alto_albedo (8-25 mil/m², estimado retail)", "url": "https://www.epa.gov/sites/default/files/2014-06/documents/coolroofscompendium.pdf", "conf": "S" },
+      "opex_anual": { "v": { "lo": 0, "c": 500, "hi": 2000 }, "fuente": "Doc 14 §4.2 (~0); alto = intervenciones.json (lavado anual, 500-2.000/m²)", "conf": "S" },
+      "vida_util": { "v": 10, "fuente": "Doc 14 §4.2 (supuesto)", "conf": "S" },
+      "duracion_obra_meses": { "v": 1, "fuente": "Supuesto", "conf": "S" },
+      "efectos": [
+        { "indicador": "co2_incorp", "param": "ei_kgco2_m2", "valor": { "v": "precios.carbono.ei_techo_frio_kgco2_m2", "fuente": "Referencia a precios.json", "conf": "S" } },
+        { "indicador": "energia", "param": "albedo_post", "valor": { "v": { "lo": 0.6, "c": 0.7, "hi": 0.8 }, "fuente": "data/neteo/intervenciones.json techo_frio_alto_albedo; no aporta a mitigación en la versión mínima (doc 14 §5.4): solo a la meta de cubierta fresca", "conf": "C" } }
+      ],
+      "render": { "forma": "capa_techo", "color": "#f1efe9", "altura_m": 0.1 }
+    },
+    {
+      "id": "zona30", "familia": "calmado_transito", "nombre_idi": "Mejoramiento seguridad vial zona de tránsito calmado 30 km/h", "aplica_a": ["tramo"],
+      "unidad": "ml", "iva_incluido": true,
+      "capex": { "v": { "lo": 18000, "c": 36600, "hi": 70000 }, "fuente": "cp: resalto vehicular 3.318.230/u cada 100 m (bajo: 200 m; alto: 50 m, supuesto) + demarcación termoplástica 47.994/m² × 0,05 m²/ml + señalética ~1.000/ml; SERVIU Valparaíso Res. Ex. 3803/2025 (data/neteo/accesibilidad/costos.json). Buscar en Mercado Público (doc 14 §17)", "conf": "C" },
+      "opex_anual": { "v": { "lo": 360, "c": 730, "hi": 1400 }, "fuente": "Supuesto: 2 % del CAPEX al año (bajo, doc 14 §4.2)", "conf": "S" },
+      "vida_util": { "v": 10, "fuente": "Doc 14 §4.2 (supuesto)", "conf": "S" },
+      "duracion_obra_meses": { "v": 3, "fuente": "Supuesto", "conf": "S" },
+      "efectos": [
+        { "indicador": "ruido_d", "param": "delta_db", "valor": { "v": { "lo": 1.6, "c": 2, "hi": 3 }, "fuente": "Doc 14 §5.3 (efectos_medidas.md): zona 30 = −2 dB (−1,6 a −3)", "conf": "A" } },
+        { "indicador": "ruido_n", "param": "delta_db", "valor": { "v": { "lo": 1.6, "c": 2, "hi": 3 }, "fuente": "Doc 14 §5.3", "conf": "A" } },
+        { "indicador": "co2_incorp", "param": "ei_kgco2_ml", "valor": { "v": "precios.carbono.ei_zona30_kgco2_ml", "fuente": "Referencia a precios.json", "conf": "S" } },
+        { "indicador": "energia", "param": "nota", "valor": { "v": "no reduce CO₂ (+1,5 % en la red); beneficio = ruido y seguridad", "fuente": "Doc 14 §5.4", "conf": "B" } }
+      ],
+      "render": { "forma": "linea", "color": "#7b5ea7", "ancho_px": 5 }
+    },
+    {
+      "id": "asfalto_silencioso", "familia": "calmado_transito", "nombre_idi": "Reposición carpeta asfáltica con mezcla silenciosa", "aplica_a": ["tramo"],
+      "unidad": "m2", "iva_incluido": true, "solo_con": "zona30",
+      "capex": { "v": { "lo": 57800, "c": 65600, "hi": 78800 }, "fuente": "cp: recapado 52.515/m² (SERVIU RM 2025) × factor de mezcla silenciosa 1,25 (1,1-1,5, supuesto; FHWA)", "conf": "C" },
+      "opex_anual": { "v": { "lo": 0, "c": 0, "hi": 0 }, "fuente": "Doc 14 §4.2 (—)", "conf": "S" },
+      "vida_util": { "v": 9, "fuente": "Doc 14 §4.2: 8-10 años (pierde ~1 dB en 6 años)", "conf": "C" },
+      "duracion_obra_meses": { "v": 2, "fuente": "Supuesto", "conf": "S" },
+      "efectos": [
+        { "indicador": "ruido_d", "param": "delta_db_con_zona30", "valor": { "v": { "lo": 2.5, "c": 3, "hi": 4.5 }, "fuente": "Doc 14 §5.3: zona 30 + asfalto silencioso = −3 dB combinado (menor que la suma: la velocidad rinde menos sobre asfalto silencioso); supuesto dentro de los rangos citados", "conf": "S" } },
+        { "indicador": "ruido_n", "param": "delta_db_con_zona30", "valor": { "v": { "lo": 2.5, "c": 3, "hi": 4.5 }, "fuente": "Doc 14 §5.3", "conf": "S" } },
+        { "indicador": "co2_incorp", "param": "ei_kgco2_m2", "valor": { "v": "precios.carbono.ei_asfalto_kgco2_m2", "fuente": "Referencia a precios.json", "conf": "S" } }
+      ],
+      "render": { "forma": "linea", "color": "#3b3355", "ancho_px": 8 }
+    },
+    {
+      "id": "led_calido_fco", "familia": "alumbrado", "nombre_idi": "Reposición luminarias LED cálidas full cut-off", "aplica_a": ["luminaria"],
+      "unidad": "u", "iva_incluido": true,
+      "capex": { "v": { "lo": 310000, "c": 355000, "hi": 400000 }, "fuente": "Doc 14 §4.2: casos municipales (Maipú), $310.000-400.000 por luminaria instalada", "conf": "B" },
+      "opex_anual": { "v": { "lo": 0, "c": 0, "hi": 0 }, "fuente": "Doc 14 §4.2: el ahorro de energía es el efecto, no un OPEX", "conf": "S" },
+      "vida_util": { "v": 15, "fuente": "Doc 14 §4.2 (supuesto)", "conf": "S" },
+      "duracion_obra_meses": { "v": 1, "fuente": "Supuesto", "conf": "S" },
+      "efectos": [
+        { "indicador": "energia", "param": "ahorro_frac", "valor": { "v": { "lo": 0.5, "c": 0.55, "hi": 0.59 }, "fuente": "Doc 14 §5.4: ahorro 50-59 % de energía", "conf": "B" } },
+        { "indicador": "energia", "param": "potencia_base_w", "valor": { "v": "precios.energia.potencia_luminaria_base_w", "fuente": "Referencia a precios.json", "conf": "S" } },
+        { "indicador": "luz_fhs", "param": "fhs_post", "valor": { "v": 0, "fuente": "DS 1/2022 MMA arts. 5-6: full cut-off (FHS 0) y ≤2.700 K", "conf": "A" } },
+        { "indicador": "co2_incorp", "param": "ei_kgco2_u", "valor": { "v": "precios.carbono.ei_led_kgco2_u", "fuente": "Referencia a precios.json", "conf": "S" } }
+      ],
+      "render": { "forma": "circulo", "color": "#f6c453" }
+    },
+    {
+      "id": "retiro_cables_desuso", "familia": "cables", "nombre_idi": "Retiro cables aéreos en desuso", "aplica_a": ["cable"],
+      "unidad": "ml", "iva_incluido": true,
+      "capex": { "v": { "lo": 0, "c": 0, "hi": 22797 }, "fuente": "Ley 21.172: a costa del operador (~$0 municipal, BCN Ley Fácil); alto = retiro de red aérea por el municipio $22.797/ml (SERVIU)", "url": "https://www.bcn.cl/leychile/navegar?idNorma=1128865", "conf": "B" },
+      "opex_anual": { "v": { "lo": 0, "c": 0, "hi": 0 }, "fuente": "Doc 14 §4.2 (—)", "conf": "S" },
+      "vida_util": { "v": 30, "fuente": "Supuesto: permanente; solo para anualizar", "conf": "S" },
+      "duracion_obra_meses": { "v": 1, "fuente": "Supuesto (el plazo de la llave K_LEY21172, ~5 meses, lo pone la etapa ③)", "conf": "S" },
+      "efectos": [
+        { "indicador": "cable", "param": "ml", "valor": { "v": "geometria", "fuente": "Metros de cable aéreo retirados = largo del tramo entre postes (doc 14 §5.5)", "conf": "C" } }
+      ],
+      "render": { "forma": "linea_retirada", "color": "#9e9e9e", "ancho_px": 2 }
+    },
+    {
+      "id": "parking_a_plaza", "familia": "espacio_publico", "nombre_idi": "Construcción plaza en estacionamiento de superficie", "aplica_a": ["estacionamiento"],
+      "unidad": "m2", "iva_incluido": true,
+      "capex": { "v": { "lo": 166000, "c": 197000, "hi": 228000 }, "fuente": "Estándar de calidad de la convocatoria Espacios Públicos MINVU RM 2025: 4-5,5 UF/m² (data/neteo/intervenciones.json parque_plaza_bolsillo); incluye pavimento, mobiliario y árboles", "conf": "B" },
+      "opex_anual": { "v": { "lo": 1625, "c": 2700, "hi": 4000 }, "fuente": "Mantención de área verde: 1.625 CLP/m²/año promedio nacional (Políticas Públicas UC, vía intervenciones.json) a ~4.000 (proxy Providencia 2017 reajustado, doc 14 §4.2, verificar)", "conf": "C" },
+      "vida_util": { "v": 30, "fuente": "Doc 14 §4.2 (supuesto)", "conf": "S" },
+      "duracion_obra_meses": { "v": 6, "fuente": "Supuesto", "conf": "S" },
+      "efectos": [
+        { "indicador": "area_verde", "param": "frac_area_verde", "valor": { "v": 1, "fuente": "Supuesto: la plaza completa cuenta como área verde pública (criterio MINVU-INE de plazas)", "conf": "S" } },
+        { "indicador": "sombra", "param": "m2_por_arbol", "valor": { "v": 40, "fuente": "Doc 14 §4.1: 1 árbol cada 40 m² (parámetro)", "conf": "S" } },
+        { "indicador": "co2_incorp", "param": "ei_kgco2_m2", "valor": { "v": "precios.carbono.ei_plaza_kgco2_m2", "fuente": "Referencia a precios.json", "conf": "S" } }
+      ],
+      "render": { "forma": "poligono", "color": "#8bc34a" }
+    }
+  ],
+  "opciones": [
+    { "id": "arbol_vereda", "medidas": ["arbol_vereda"], "tipo_objeto": "sitio" },
+    { "id": "arbol_porte_bajo", "medidas": ["arbol_porte_bajo"], "tipo_objeto": "sitio" },
+    { "id": "toldo", "medidas": ["toldo"], "tipo_objeto": "sitio" },
+    { "id": "fv", "medidas": ["fv"], "tipo_objeto": "techo" },
+    { "id": "techo_frio", "medidas": ["techo_frio"], "tipo_objeto": "techo" },
+    { "id": "fv+techo_frio", "medidas": ["fv", "techo_frio"], "tipo_objeto": "techo" },
+    { "id": "zona30", "medidas": ["zona30"], "tipo_objeto": "tramo" },
+    { "id": "zona30+asfalto_silencioso", "medidas": ["zona30", "asfalto_silencioso"], "tipo_objeto": "tramo" },
+    { "id": "led_calido_fco", "medidas": ["led_calido_fco"], "tipo_objeto": "luminaria" },
+    { "id": "retiro_cables_desuso", "medidas": ["retiro_cables_desuso"], "tipo_objeto": "cable" },
+    { "id": "parking_a_plaza", "medidas": ["parking_a_plaza"], "tipo_objeto": "estacionamiento" }
+  ],
+  "dimensionamiento": {
+    "kwp_por_m2": { "v": 0.18, "fuente": "Doc 14 §4.3 (≈5,5 m²/kWp)", "conf": "S" },
+    "tope_kw_net_billing": { "v": 300, "fuente": "Ley 21.118 (R05): sobre 300 kW por inmueble queda fuera de net billing", "url": "https://www.bcn.cl/leychile/navegar?idNorma=1125560", "conf": "A" },
+    "kwp_min": { "v": 1, "fuente": "Supuesto: bajo 1 kWp no se propone FV", "conf": "S" },
+    "techo_area_min_m2": { "v": 20, "fuente": "Supuesto: techos menores no generan candidatos", "conf": "S" },
+    "libre_frac_defecto": { "v": 0.7, "fuente": "Doc 13 §3.2: libre de obstáculos 70 % por defecto", "conf": "S" },
+    "calzada_ancho_m": { "v": { "primary": 14, "trunk": 16, "secondary": 10, "tertiary": 8, "residential": 7, "unclassified": 7, "living_street": 5, "service": 5, "unknown": 7 }, "fuente": "scripts/sim/sector2050/parametros.json (supuesto del generador)", "conf": "S" },
+    "velocidad_max_para_zona30_kmh": { "v": 30, "fuente": "Sin efecto si la vía ya es de 30 km/h o menos", "conf": "S" },
+    "clases_sin_zona30": { "v": ["motorway"], "fuente": "Supuesto físico: autopistas no se calman a 30 km/h", "conf": "S" },
+    "privado_radio_bnup_m": { "v": 30, "fuente": "Supuesto: un privado solo pide BNUP frente a su predio (sitios a menos de 30 m del ancla del predio)", "conf": "S" }
+  },
+  "privados": {
+    "costo_incentivo_frac": { "v": { "lo": 0.2, "c": 0.3, "hi": 0.4 }, "fuente": "Doc 14 §4.4: 30 % del CAPEX como subsidio (supuesto)", "conf": "S" },
+    "p_adopcion": {
+      "privado": { "v": 0.3, "fuente": "Doc 14 §4.4: privado unifamiliar 0,3 (supuesto sin datos de adopción)", "conf": "S" },
+      "copropiedad": { "v": 0.15, "fuente": "Doc 14 §4.4: copropiedad 0,15 (supuesto; asamblea Ley 21.442)", "conf": "S" },
+      "desconocido": { "v": 0.15, "fuente": "Supuesto conservador: dominio desconocido se trata como incentivo con la adopción más baja y la llave 'verificar dominio' (doc 13 §6)", "conf": "S" }
+    }
+  }
+}

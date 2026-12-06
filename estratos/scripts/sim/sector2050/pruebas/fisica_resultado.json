@@ -1,0 +1,81 @@
+{
+ "fecha": "2026-12-06T03:48:46.861Z",
+ "resultados": [
+  {
+   "nombre": "16.3a sombra de dos toldos superpuestos = área cubierta, sin doble conteo",
+   "cumple": true,
+   "detalle": "indicador(A∪B) = 42.0000 m²/paso; fuerza bruta = 42.0000; analítico = 42 (error de discretización con δ = 0.25 m: 0.00 %); A + B = 50.0000 (la superposición de ~8 m² se cuenta una vez); 3 grupos, 2016 pares"
+  },
+  {
+   "nombre": "16.3b sombra de dos árboles superpuestos: error ≤ 0,04 por paso frente a 1 − Πτ",
+   "cumple": true,
+   "detalle": "1409 pares (r,t) con dos copas; error máximo 0.0400 por paso (optimista, cota τ² = 0,04); error total ponderado 1.761 sobre 44.031; un solo árbol: coef = 0,8 exacto"
+  },
+  {
+   "nombre": "16.4a ruido sintético (2 tramos, solución cerrada)",
+   "cumple": true,
+   "detalle": "E0 = 1.624610e+7 (cerrado 1.624610e+7), 72.11 dB; con zona 30 + asfalto en seg:a (ρ = 0.5012): modelo 69.212 dB = recálculo 69.212 dB = cerrado 69.212 dB"
+  },
+  {
+   "nombre": "4.3 generación de candidatos (municipio, 500 × 500 m)",
+   "cumple": true,
+   "detalle": "1399 candidatos en 11 ms {\"retiro_cables_desuso\":141,\"led_calido_fco\":131,\"fv\":171,\"fv+techo_frio\":171,\"techo_frio\":171,\"zona30\":118,\"zona30+asfalto_silencioso\":118,\"arbol_porte_bajo\":126,\"arbol_vereda\":126,\"toldo\":126}; relación {\"directo\":886,\"incentivo\":504,\"convenio\":9}; 61 descartados; avisos: incentivos a privados: efecto esperado = p_adopción × efecto físico; p_adopción y costo del incentivo son supuestos S (§4.4)"
+  },
+  {
+   "nombre": "16.4b ruido exacto en el corte real: E_f modelo = recálculo por fachada (≤ 1e-6)",
+   "cumple": true,
+   "detalle": "564 fachadas, 40 tramos calmados; error relativo máximo 8.17e-16 (1.42e-14 dB); matriz (E⁰ − Σ efecto) vs recálculo 6.25e-16; método: energia_reparto_distancia/1.0 · proxy, no CNOSSOS (clase de vía + buses/h); fachadas sobre la meta: Ld 65 → 494, Ln 55 → 557"
+  },
+  {
+   "nombre": "15.1 medición de sombra (500 × 500 m, Santiago centro)",
+   "cumple": true,
+   "detalle": "{\"corte\":\"500 × 500 m, centro (-70.6506, -33.4378), Santiago\",\"corte_ms\":75,\"candidatos\":1399,\"candidatos_con_sombra\":378,\"receptores_vereda\":2738,\"pasos_solares\":51,\"bloques\":[\"1-5 (W=0.318)\",\"6-15 (W=0.430)\",\"16-25 (W=0.252)\"],\"pares_rt_libres\":78155,\"pares_rty_con_candidatos\":37561,\"grupos_cobertura\":2164,\"grupos_por_bloque\":{\"0\":498,\"1\":1128,\"2\":538},\"grupos_con_manzana\":2318,\"compresion\":17.4,\"sombra_ms\":201,\"sombra_ms_repeticiones\":[187,199],\"sombra_tiempos\":{\"receptores\":3,\"base\":128,\"cobertura\":201},\"matriz_ms\":226,\"efectos\":39491,\"base\":3867}"
+  },
+  {
+   "nombre": "4.3 poda por dominancia",
+   "cumple": true,
+   "detalle": "sintética: [{\"candidato_id\":\"cand:X:b\",\"dominada_por\":\"cand:X:a\",\"motivo\":\"dominada por a\"}]; corte real: 13 podadas de 1399 en 18 ms {\"toldo dominada por arbol_porte_bajo\":13}"
+  },
+  {
+   "nombre": "5.1 EAE y CAE de control",
+   "cumple": true,
+   "detalle": "EAE de un efecto constante sin demora = 1.055000 (≈ (1+r) por convención \"al inicio del año\"); CAE(1000, 10 años) = 132.67; con H_eval = 5 y valor residual lineal (500 al año 5) = 144.59 (cerrado)"
+  }
+ ],
+ "medicion": {
+  "corte": "500 × 500 m, centro (-70.6506, -33.4378), Santiago",
+  "corte_ms": 75,
+  "candidatos": 1399,
+  "candidatos_con_sombra": 378,
+  "receptores_vereda": 2738,
+  "pasos_solares": 51,
+  "bloques": [
+   "1-5 (W=0.318)",
+   "6-15 (W=0.430)",
+   "16-25 (W=0.252)"
+  ],
+  "pares_rt_libres": 78155,
+  "pares_rty_con_candidatos": 37561,
+  "grupos_cobertura": 2164,
+  "grupos_por_bloque": {
+   "0": 498,
+   "1": 1128,
+   "2": 538
+  },
+  "grupos_con_manzana": 2318,
+  "compresion": 17.4,
+  "sombra_ms": 201,
+  "sombra_ms_repeticiones": [
+   187,
+   199
+  ],
+  "sombra_tiempos": {
+   "receptores": 3,
+   "base": 128,
+   "cobertura": 201
+  },
+  "matriz_ms": 226,
+  "efectos": 39491,
+  "base": 3867
+ }
+}

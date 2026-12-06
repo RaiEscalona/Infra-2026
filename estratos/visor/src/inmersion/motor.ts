@@ -224,7 +224,8 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   // 3) espera: si la escena no está lista, órbita lenta (nunca congelado) y, pasados 2 s, un indicador sobrio
   let listo = false;
   const listoP = construirP.then(async () => {
-    try { await renderer.compileAsync?.(scene, camera); } catch { /* compila al primer cuadro */ }
+    // R1: sin compileAsync: su sondeo (checkMaterialsReady) enlazaba todos los programas en un solo cuadro (~170 ms medidos).
+    // Los programas se enlazan en el precalentamiento de abajo, uno por cuadro.
     scene.traverse((o: any) => { const m = o.material; for (const k in m ?? {}) if (m[k]?.isTexture) renderer.initTexture(m[k]); for (const u of Object.values(m?.uniforms ?? {}) as any[]) if (u?.value?.isTexture) renderer.initTexture(u.value); });
     await ceder();
     // precalentar: un cuadro completo a un render target oculto de 1×1 sube todos los buffers y termina de enlazar los

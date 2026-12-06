@@ -12,7 +12,7 @@ import { instancias as instVeg, especie, type AMundo } from './vegetacion';
 import { instancias as instFach } from './fachadas';
 import { resumenPaquetes } from './motor/accesibilidad';
 import { leerPixelesAsync } from '../../render/lectura_async';
-import { sueloSatelital } from '../../render/fotorreal_procedural';
+import { sueloSatelital, mallaEdificiosPro } from '../../render/fotorreal_procedural';
 
 // ---------------------------------------------------------------- parámetros
 const FECHA_SOL = new Date('2027-01-21T18:00:00Z');   // 21 de enero, 15:00 hora de verano de Chile (UTC−3): la hora de la sombra de H
@@ -48,6 +48,18 @@ function elegirObservador(esc: EscenaNeteo) {
   for (const v of esc.vegetacion ?? []) if (!v.existente && v.tipo !== 'arbol_existente') pesos.push({ c: v.pos, w: 0.15 });
   const veredas: any[] = (esc as any).veredas ?? [];
   let mejor: { p: P; dir: P; n: P; score: number; largo: number; calle: string } | null = null;
+  // R1: copas altas en una grilla de 8 m (antes se filtraba toda la vegetación por cada vereda y se recorría por cada paso:
+  // en m1 eran ~700 ms de hilo bloqueado justo después del clic)
+  const altasG = new Map<string, { pos: P; r: number }[]>();
+  for (const q of esc.vegetacion ?? []) if ((q.altura_m ?? 0) > 0.6) {
+    const r = Math.max(2.2, (q.radio_copa_m ?? 1.5) + 0.6); const k = `${Math.floor(q.pos[0] / 8)},${Math.floor(q.pos[1] / 8)}`;
+    (altasG.get(k) ?? altasG.set(k, []).get(k)!).push({ pos: q.pos, r });
+  }
+  const bajoCopa = (p: P) => {
+    const gx = Math.floor(p[0] / 8), gy = Math.floor(p[1] / 8);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of altasG.get(`${gx + i},${gy + j}`) ?? []) if (Math.hypot(q.pos[0] - p[0], q.pos[1] - p[1]) < q.r) return true;
+    return false;
+  };
   for (const v of veredas) {
     const e: P[] = v.eje; if (!e || e.length < 2) continue;
     const a = e[0], b = e[e.length - 1]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 18) continue;
@@ -59,11 +71,10 @@ function elegirObservador(esc: EscenaNeteo) {
       const dir: P = [t[0] * sgn, t[1] * sgn];
       const ini = sgn > 0 ? a : b;
       // primer punto sin copa encima (que la persona no quede dentro de un árbol)
-      const altas = (esc.vegetacion ?? []).filter((q) => (q.altura_m ?? 0) > 0.6);
       let s0 = Math.min(6, L * 0.15), p: P = [0, 0];
       for (; s0 < L * 0.5; s0 += 1.5) {
         p = [ini[0] + dir[0] * s0 + n[0] * w, ini[1] + dir[1] * s0 + n[1] * w];
-        if (!altas.some((q) => Math.hypot(q.pos[0] - p[0], q.pos[1] - p[1]) < Math.max(2.2, (q.radio_copa_m ?? 1.5) + 0.6))) break;
+        if (!bajoCopa(p)) break;
       }
       const ade: P = [p[0] + dir[0] * 16, p[1] + dir[1] * 16];
       let sc = 0;
@@ -199,6 +210,16 @@ const TECHOS = ['#d9d3c8'];
 
 interface Huella { ring: P[]; holes: P[][]; h: number; base: number }
 /** Extruye huellas (en x este / y norte del mundo) a una sola malla con color por edificio y coordenadas de fachada (aF). */
+/** R1 + R2: edificios con fachadas procedurales (ventanas por piso, zócalo, cornisa, techos a dos aguas) en vez de cajas lisas.
+ *  `window.__neteoEdifCajas = true` vuelve a las cajas de antes (mallaDia). */
+function edificiosDia(THREE: any, eds: Huella[], semilla: number) {
+  if ((window as any).__neteoEdifCajas) return mallaDia(THREE, eds, semilla);
+  const m = mallaEdificiosPro(THREE, eds.map((e) => ({ ring: e.ring as [number, number][], holes: e.holes as [number, number][][], h: Math.max(e.h, e.base + 2.4), base: e.base, uso: 3 })));
+  const u = m.material.uniforms;
+  u.uDia.value = 1; u.uNiebla.value.set(0xcdd3d6); u.uNieblaD.value = 0.0011; u.uCielo.value.set(0x9fb3c8); u.uCieloDia.value.set(0xb9c9dc);
+  m.frustumCulled = false; m.name = 'neteo-inm-edificios';
+  return m;
+}
 function mallaDia(THREE: any, eds: Huella[], semilla: number) {
   const pos: number[] = [], nor: number[] = [], col: number[] = [], fa: number[] = [], am: number[] = [];
   const C = new THREE.Color(), CT = new THREE.Color();
@@ -472,7 +493,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     await e.ceder();
     // edificios: los de la escena (exactos, son los que D viste) y, alrededor, los del mapa fuera de las manzanas
     const hEsc: Huella[] = E.edificios.map((b) => ({ ring: b.huella[0].map(aXY), holes: b.huella.slice(1).map((r) => r.map(aXY)), h: b.altura_m, base: 0 }));
-    scene.add(mallaDia(THREE, hEsc, 1));
+    scene.add(edificiosDia(THREE, hEsc, 1));
     await e.teselas();
     let nMapa = 0;
     try {
@@ -481,8 +502,8 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       const fuera = edificios.filter((b) => { const c = centroide(b.ring as P[]); return !anillos.some((a) => dentro(c, a)) && !hEsc.some((h) => dentro(c, h.ring)); });
       nMapa = fuera.length;
       // R1: por trozos de 300 edificios cediendo entre ellos (un solo bloque eran ~90 ms de hilo bloqueado)
-      for (let i0 = 0; i0 < fuera.length; i0 += 300) {
-        scene.add(mallaDia(THREE, fuera.slice(i0, i0 + 300).map((b) => ({ ring: b.ring as P[], holes: (b.holes ?? []) as P[][], h: b.h, base: b.base })), 5 + i0));
+      for (let i0 = 0; i0 < fuera.length; i0 += 120) {
+        scene.add(edificiosDia(THREE, fuera.slice(i0, i0 + 120).map((b) => ({ ring: b.ring as P[], holes: (b.holes ?? []) as P[][], h: b.h, base: b.base })), 5 + i0));
         await e.ceder();
       }
       const cm = callesMapa(THREE, ctx.map, lon, lat, 420);
@@ -504,7 +525,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     const solVista = new THREE.Vector3();
     const sin = (window as any).__neteoInmSin ?? {};
     const hojas = (window as any).__neteoInmHojas ? follaje(THREE, E, aMundo, solVista) : null;
-    for (const o of [...veg.objetos, ...fach.objetos, ...(hojas ? [hojas] : [])]) { scene.add(o); o.traverse((m: any) => { if (m.isMesh || m.isPoints) { parcharFrente(THREE, m, U, hechos); propuesta.push(m); } }); }
+    for (const o of [...veg.objetos, ...fach.objetos, ...(hojas ? [hojas] : [])]) { scene.add(o); o.traverse((m: any) => { if (m.userData?.realista) return; if (m.isMesh || m.isPoints) { parcharFrente(THREE, m, U, hechos); propuesta.push(m); } }); }
     if (hojas) hojas.castShadow = false;
     // estilo maqueta: copas suaves (normales promediadas por posición, sin flatShading) y lo nuevo leído por color y material
     const suavizar = (g: any) => {
@@ -564,9 +585,9 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       };
       // un estado por cuadro (18 vistas cada uno), restaurando los uniforms antes de ceder
       const lado0 = U.uLado.value, fr0 = U.uFrente.value; const cuadro = () => new Promise((r) => requestAnimationFrame(r));
-      U.uLado.value = -1; U.uFrente.value = 1e5; const rtA = dibujar(); U.uLado.value = lado0; U.uFrente.value = fr0; renderer.setRenderTarget(prevRT);
+      const rN = (veg as any).realistas?.nuevos; U.uLado.value = -1; U.uFrente.value = 1e5; rN?.ponerMostrar(0); const rtA = dibujar(); rN?.ponerMostrar(1); U.uLado.value = lado0; U.uFrente.value = fr0; renderer.setRenderTarget(prevRT);
       await cuadro();
-      U.uLado.value = 0; const rtD = dibujar(); U.uLado.value = lado0; U.uFrente.value = fr0; renderer.setRenderTarget(prevRT);
+      U.uLado.value = 0; rN?.ponerMostrar(1); const rtD = dibujar(); e.sucio(); U.uLado.value = lado0; U.uFrente.value = fr0; renderer.setRenderTarget(prevRT);
       const bA = new Uint8Array(W * 6 * H * 3 * 4), bD = new Uint8Array(bA.length);
       await Promise.all([leerPixelesAsync(renderer, rtA, 0, 0, W * 6, H * 3, bA), leerPixelesAsync(renderer, rtD, 0, 0, W * 6, H * 3, bD)]);
       estado.gvi.antes = contar(bA); estado.gvi.despues = contar(bD);
@@ -584,7 +605,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       const mG = new THREE.MeshBasicMaterial({ color: 0x00ff00, fog: false }), mK = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false, side: THREE.DoubleSide });
       const guardado: [any, any][] = [];
       scene.traverse((o: any) => {
-        if (!o.material || !(o.isMesh)) return; guardado.push([o, o.material]); const nom = String(o.name ?? '');
+        if (!o.material || !(o.isMesh) || o.userData?.realista) return; guardado.push([o, o.material]); const nom = String(o.name ?? '');
         o.material = /neteo-techos|neteo-fv/.test(nom) ? mB : (o.isInstancedMesh && o.geometry?.attributes?.aParte) ? mG : propuesta.includes(o) && /fachada|muro|cajas|lama|jardinera/.test(nom) ? mR : mK;
       });
       const fog0 = scene.fog; scene.fog = null; const rt0 = renderer.getRenderTarget(); const tm0 = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
@@ -759,8 +780,13 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     limpiar = () => { window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); veg.liberar?.(); fach.liberar?.(); delete (window as any).__neteoInm; };
 
     let gviHecho = false;
+    // R1: los árboles realistas nuevos (R2) no llevan el parche del frente: crecen con la onda del antes/después
+    const realN = (veg as any).realistas?.nuevos ?? null; let mostrarRealPrev = -1;
+    const mostrarReal = () => { const l = U.uLado.value, fr = Math.min(1, Math.max(0, U.uFrente.value / Math.max(1, radio)));
+      return l === 0 ? 1 : l === 1 ? fr : (U.uFrente.value >= 1e4 ? 0 : 1 - fr); };
     e.alCuadro((_t, dt) => {
       let cambio = false;
+      if (realN) { const m = mostrarReal(); if (Math.abs(m - realN.uniformes.uMostrar.value) > 1e-3) { realN.ponerMostrar(m); cambio = true; } } void mostrarRealPrev;
       solVista.copy(solMundo).transformDirection(camera.matrixWorldInverse);
       const g = (window as any).__inmersion;
       if (!gviHecho && g?.fase === 'libre') {

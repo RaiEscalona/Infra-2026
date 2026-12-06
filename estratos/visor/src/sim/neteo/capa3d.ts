@@ -111,6 +111,23 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
   let realceActivo = true, tFin = -1e9; let detalle = -1; let divisor: number | null = null;
 
   const camara = new THREE.Camera();
+  // R1: la cámara se descompone (posición + base + proyección) en vez de meter toda la MVP en projectionMatrix: así
+  // cameraPosition, la vista y la niebla son reales y funcionan los billboards y el LOD por distancia de los árboles de R2.
+  camara.matrixAutoUpdate = false; camara.matrixWorldAutoUpdate = false;
+  const descomponer = (M: any) => {
+    const e = M.elements;   // columna mayor: fila i, col j = e[j*4+i]
+    const f = (i: number, j: number) => e[j * 4 + i];
+    // centro de la cámara: filas 0, 1 y 3 de M·[x,y,z,1] = 0
+    const A = new THREE.Matrix3().set(f(0, 0), f(0, 1), f(0, 2), f(1, 0), f(1, 1), f(1, 2), f(3, 0), f(3, 1), f(3, 2));
+    const C = new THREE.Vector3(-f(0, 3), -f(1, 3), -f(3, 3)).applyMatrix3(A.invert());
+    const fw = new THREE.Vector3(f(3, 0), f(3, 1), f(3, 2)).normalize();          // w crece hacia adelante
+    const r = new THREE.Vector3(f(0, 0), f(0, 1), f(0, 2)); r.addScaledVector(fw, -r.dot(fw)).normalize();
+    const u = new THREE.Vector3().crossVectors(r, fw).multiplyScalar(-1);          // u = −(r × f) → base derecha, arriba, −adelante
+    if (u.dot(new THREE.Vector3(f(1, 0), f(1, 1), f(1, 2))) < 0) u.negate();
+    camara.matrixWorld.makeBasis(r, u, fw.clone().negate()).setPosition(C);
+    camara.matrixWorldInverse.copy(camara.matrixWorld).invert();
+    camara.projectionMatrix.copy(M).multiply(camara.matrixWorld); camara.projectionMatrixInverse.copy(camara.projectionMatrix).invert();
+  };
   let renderer: any = null; let glActual: any = null; let quitada = false;
   const crearRenderer = (gl: any) => {
     try { renderer?.dispose(); } catch { /* */ }
@@ -164,7 +181,7 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       const tr = (map as any).transform;
       const principal = args?.defaultProjectionData?.mainMatrix ?? args?.modelViewProjectionMatrix ?? args;
       M1.fromArray(principal); M2.fromArray(tr.getMatrixForModel(origen, (map as any).terrain ? elev(origen) : 0));   // R1: cota viva (el relieve se apaga/enciende con fundido sobre z15)
-      camara.projectionMatrix.copy(M1.multiply(M2)); camara.projectionMatrixInverse.copy(camara.projectionMatrix).invert();
+      descomponer(M1.multiply(M2));
       const ancho = (_gl as WebGL2RenderingContext).drawingBufferWidth; matVelo.uniforms.uAncho.value = ancho;
       for (const p of partes) if (p.uniformes) p.uniformes.uAncho.value = ancho;
       renderer.resetState();

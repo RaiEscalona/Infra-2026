@@ -148,6 +148,9 @@ $('#btn-volver').addEventListener('click', () => {
 
 // ---------------------------------------------------------------- edificios / terreno
 let overture: BuildingSource | null = null;
+let fotoOn = false;
+/** Visibilidad de los edificios extruidos, tolerante a que la capa aún no exista (se re-agrega al cambiar de fuente). */
+function setEdificios(vis: 'visible' | 'none') { if (map.getLayer('edificios')) map.setLayoutProperty('edificios', 'visibility', vis); }
 function pickBuildings() {
   if (!overture?.bounds) return;
   // Bajo z13 los edificios no se ven: no se cambia de fuente (quitar y volver a poner la capa al alejarse y volver
@@ -156,8 +159,8 @@ function pickBuildings() {
   const c = map.getCenter(), b = overture.bounds;
   const want = c.lng >= b[0] && c.lng <= b[2] && c.lat >= b[1] && c.lat <= b[3] ? overture : OSM_BUILDINGS;
   if (want === bsrc) return;
-  const vis = map.getLayoutProperty('edificios', 'visibility');
-  bsrc = want; addBuildings(map, bsrc, colorMode); if (vis === 'none') map.setLayoutProperty('edificios', 'visibility', 'none');
+  const vis = map.getLayer('edificios') ? map.getLayoutProperty('edificios', 'visibility') : 'visible';
+  bsrc = want; addBuildings(map, bsrc, colorMode); if (vis === 'none' || fotoOn) setEdificios('none');
   refreshBldUi();
 }
 function refreshBldUi() {
@@ -197,11 +200,12 @@ seg.addEventListener('click', async (e) => {
   VECTOR_ONLY.forEach((id) => map.setLayoutProperty(id, 'visibility', vec ? 'visible' : 'none'));
   map.setPaintProperty('hillshade', 'hillshade-exaggeration', vec ? 0.6 : 0.25);
   if (base === 'foto') {
-    map.setTerrain(null); map.setLayoutProperty('edificios', 'visibility', 'none');
+    fotoOn = true; map.setTerrain(null); setEdificios('none');
     try { await enablePhotoreal(map, (c) => ($('#attrib').textContent = `Google · ${c}`)); } catch (err) { hint(String(err), 4000); }
   } else {
     if (($('#chk-terrain') as HTMLInputElement).checked) map.setTerrain({ source: 'dem', exaggeration: Number(($('#exag') as HTMLInputElement).value) });
-    if (($('#chk-buildings') as HTMLInputElement).checked) map.setLayoutProperty('edificios', 'visibility', 'visible');
+    fotoOn = false;
+    if (($('#chk-buildings') as HTMLInputElement).checked) setEdificios('visible');
   }
 });
 
@@ -379,7 +383,15 @@ map.on('click', (e: MapMouseEvent) => {
   if (tool === 'sondear') { sondearPunto(p); return; }
   if (tool === 'edificio') {
     // predio/edificio: la huella del edificio bajo el cursor (Overture u OSM) es la zona
-    const b = map.getLayer('edificios') ? map.queryRenderedFeatures(e.point, { layers: ['edificios'] })[0] : undefined;
+    // fill-extrusion sobre terreno: queryRenderedFeatures a veces no devuelve nada; respaldo con las teselas cargadas y punto en polígono
+    const L = map.getLayer('edificios') as any;
+    let b: any = L ? map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: ['edificios'] })[0] : undefined;
+    if (!b && L) {
+      // en vista inclinada el punto del suelo bajo el cursor suele caer en la calle: el edificio que lo contiene o el más cercano (≤ 30 m)
+      const polys = map.querySourceFeatures(L.source, { sourceLayer: L.sourceLayer }).filter((g) => g.geometry.type === 'Polygon' || g.geometry.type === 'MultiPolygon');
+      b = polys.find((g) => turf.booleanPointInPolygon(p, g));
+      if (!b) { let dm = 0.03; for (const g of polys) { const d = turf.distance(p, turf.centroid(g)); if (d < dm) { dm = d; b = g; } } }
+    }
     if (!b || (b.geometry.type !== 'Polygon' && b.geometry.type !== 'MultiPolygon')) { hint('Ahí no hay un edificio: acércate (z15+) y haz clic sobre uno', 3000); return; }
     const g = { type: 'Feature', properties: { ...b.properties, _edificio: true }, geometry: b.geometry } as any;
     const h = Number(b.properties?.height ?? b.properties?.render_height ?? NaN);
@@ -450,8 +462,18 @@ async function setZone(f: Zone, titulo: string, sub?: string, cut?: string, opts
   renderZone();
   comunasGeo ??= await (await fetch('/fallback/comunas.geojson')).json();
   const coms = comunasGeo.features.filter((c: any) => turf.booleanIntersects(c, f)).map((c: any) => ({ cut: c.properties.cut, feature: c }));
-  // en NETEO la torre aparece en la selección (un solo pilar); el explorador mantiene un pilar por comuna
-  sondear({ tipo: 'zona', punto: turf.centroid(f as any).geometry.coordinates as [number, number], zona: f as any, cut: cut ?? (coms.length === 1 ? coms[0].cut : undefined) }, cut || neteoSel ? undefined : coms);
+  // en NETEO la torre aparece en la selección (un solo pilar); el explorador pone un pilar por pedazo corte ∩ comuna
+  // (pilaresPorPedazo de sector2050: mide solo el pedazo, no la comuna entera; si falla, un pilar por comuna como antes)
+  let pedazos: { cut: string; feature?: any; punto?: [number, number] }[] = coms;
+  if (!cut && !neteoSel && coms.length > 1) {
+    try {
+      const { pilaresPorPedazo } = await import('./sim/sector2050/corte');
+      const ps = await pilaresPorPedazo((f as any).geometry);
+      if (ps.length) pedazos = ps.map((p) => ({ cut: p.cut, punto: p.punto as [number, number] }));
+    } catch (e) { console.warn('[zona] pilaresPorPedazo', e); }
+    if (zone?.feature !== f) return;
+  }
+  sondear({ tipo: 'zona', punto: turf.centroid(f as any).geometry.coordinates as [number, number], zona: f as any, cut: cut ?? (coms.length === 1 ? coms[0].cut : undefined) }, cut || neteoSel ? undefined : pedazos);
 }
 
 function openInfo(title: string, html: string) {
