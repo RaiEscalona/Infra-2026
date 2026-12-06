@@ -5,7 +5,7 @@ import { cargarThree } from '../../inmersion/motor';
 import type { MallaIfc } from '../neteo/ifc/malla';
 import { triangulosElemento } from './malla_util';
 import { NIVELES, NIVEL_COLOR, NIVEL_TXT, cuentaElemento, fmtCLP, fmtKg, opcionElegida, type Catalogo, type Elemento, type Nivel, type Resultado } from './calculo';
-import { CSS_OP, MEDIDA_TXT, carasDe, evaluar, orientaciones, propuesta, tarjetaHTML, type DatosEdificio, type Medida, type Variante } from './oportunidades';
+import { CSS_OP, FRACCION_DEFECTO, MEDIDA_TXT, carasDe, evaluar, orientaciones, propuesta, tarjetaHTML, type DatosEdificio, type Medida, type Variante } from './oportunidades';
 import { CONTEXTO_DEFECTO, ETAPA_TXT, exportar, planificar, type Candidato, type ContextoObra, type Etapa, type Plan, type Restricciones } from './plan';
 
 type Modo = 'carbono' | 'cambios' | 'materiales';
@@ -170,7 +170,8 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     if (opG) { escenas[1].remove(opG); opG.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); }
     const ventanas = malla.elementos.filter((em) => em.tipo === 'ventana' || em.tipo === 'puerta').map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.35));
     const obst = malla.elementos.filter((em) => em.tipo === 'otro' || /equipo|sala de m|núcleo|parapeto/i.test(porGuid.get(em.guid)?.nombre ?? '')).map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.8));
-    const pr = propuesta(THREE, op.variante, malla.anclajes as any, ventanas, obst); opG = pr.grupo; opRes = new Set(pr.resaltar); escenas[1].add(opG);
+    const pr = propuesta(THREE, op.variante, malla.anclajes as any, ventanas, obst); opG = pr.grupo;
+    op.datos.geo = op.variante.medida === 'paneles' || op.variante.medida === 'verde' ? { medida: op.variante.medida, n: pr.n, total: pr.total } : undefined; opRes = new Set(pr.resaltar); escenas[1].add(opG);
   }
   const recalcular = () => { restr.nivelMax = nivel; plan = planificar(res, cat, restr, ctxObra); ponerDiseno(); ponerCubierta(); pintar(); };
   // Paneles: se cubren las cubiertas más grandes hasta el área de los kWp del plan (aproximado: se pinta el paño completo).
@@ -290,11 +291,16 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
       <p><small>${res.nombre === 'Modelo aproximado del mapa' ? 'Ventanas y equipos de techo <b>supuestos por regla</b> (25 % de vidrio por fachada, un piso cada 2,6 m en vivienda o 3,5 m en oficinas; equipos en ~20 % de la cubierta): paneles y plantas los evitan. ' : ''}Base de comparación: seguir usando y manteniendo el edificio desde hoy. A la izquierda el edificio actual; a la derecha la propuesta, con ${lado ? 'el lado' : 'la cubierta'} intervenido en naranjo.</small></p>
       <label>Medida <select id="op-med">${(Object.keys(MEDIDA_TXT) as Medida[]).map((m) => `<option value="${m}" ${m === v.medida ? 'selected' : ''}>${esc(MEDIDA_TXT[m])}</option>`).join('')}</select></label>
       ${lado ? `<label style="margin-left:8px">Lado <select id="op-lado">${os.map((o) => `<option value="${o}" ${o === v.orient ? 'selected' : ''}>${o}</option>`).join('')}</select></label>` : ''}
+      ${v.medida === 'paneles' || v.medida === 'verde' ? `<p><label for="op-fr">${v.medida === 'paneles' ? 'Paneles' : 'Jardineras'}: <b id="op-fr-txt">${Math.round((v.fraccion ?? FRACCION_DEFECTO) * 100)} %</b> del espacio útil libre${d.geo ? ` <small>(${d.geo.n} de ${d.geo.total})</small>` : ''}</label><br>
+        <input id="op-fr" type="range" min="0" max="100" step="5" value="${Math.round((v.fraccion ?? FRACCION_DEFECTO) * 100)}" style="width:100%" aria-label="Porcentaje del espacio útil libre de la cubierta"></p>` : ''}
       ${tarjetaHTML(ev, esc, { abierta: true })}
       
       ${op!.alCargarIfc ? `<p><label class="zb">Cargar un IFC para este edificio <input id="op-ifc" type="file" accept=".ifc" style="display:none"></label></p>` : ''}`;
     const re = () => { ponerOportunidad(); pintar(); };
     ficha.querySelector<HTMLSelectElement>('#op-med')!.onchange = (e) => { v.medida = (e.target as HTMLSelectElement).value as Medida; re(); };
+    const fr = ficha.querySelector<HTMLInputElement>('#op-fr');
+    if (fr) { fr.oninput = () => { v.fraccion = +fr.value / 100; ficha.querySelector('#op-fr-txt')!.textContent = `${fr.value} %`; ponerOportunidad(); pedir(); };
+      fr.onchange = () => { const y = ficha.scrollTop; renderFicha(); ficha.scrollTop = y; ficha.querySelector<HTMLInputElement>('#op-fr')?.focus(); }; }
     const sl = ficha.querySelector<HTMLSelectElement>('#op-lado'); if (sl) sl.onchange = () => { v.orient = sl.value; re(); };
     const num = (id: string) => { const x = parseFloat(ficha.querySelector<HTMLInputElement>(id)?.value ?? ''); return Number.isFinite(x) ? x : undefined; };
     for (const id of ['#op-u1', '#op-u2', '#op-sis']) { const el = ficha.querySelector<HTMLInputElement>(id); if (el) el.onchange = () => { d.insumos = { uActual: num('#op-u1'), uPropuesta: num('#op-u2'), sistema: ficha.querySelector<HTMLSelectElement>('#op-sis')!.value as any }; renderFicha(); }; }

@@ -4,7 +4,7 @@ const p = await b.newPage({ viewport: { width: 1500, height: 900 } }); const err
 p.on('pageerror', (e) => err.push(String(e)));
 await p.goto('http://127.0.0.1:5219/?explorar=1', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__visor?.map && window.__visor?.elegirEdificio, null, { timeout: 120000 });
-await p.evaluate(() => window.__visor.map.jumpTo({ center: [-70.6455, -33.4505], zoom: 17, pitch: 0 })); await p.waitForTimeout(8000);
+await p.evaluate(() => window.__visor.map.jumpTo({ center: [-70.6455, -33.4505], zoom: 17, pitch: 0 })); await p.waitForTimeout(15000);
 // un edificio alto (≥ 18 m) y grande, distinto del vinculado
 const P = await p.evaluate(() => { const m = window.__visor.map, L = m.getLayer('edificios');
   const fs = m.querySourceFeatures(L.source, { sourceLayer: L.sourceLayer }).filter((f) => f.geometry.type === 'Polygon' && Number(f.properties.height) >= 18);
@@ -14,7 +14,12 @@ const ed = await p.evaluate(async (P) => { const e = await window.__visor.elegir
 console.log('edificio', JSON.stringify(ed));
 for (const med of ['paneles', 'verde']) {
   await p.evaluate((med) => window.__visor.abrirBim({ medida: med }), med); await p.waitForSelector('#zeb-visor canvas', { timeout: 60000 }); await p.waitForTimeout(3000);
+  await p.evaluate(() => { const d = document.querySelector('#zeb-visor [role=slider], #zeb-visor .divisor, #zeb-div'); });
+  console.log(med, '60 %:', (await p.textContent('#zeb-ficha label[for=op-fr]')).replace(/\s+/g, ' ').trim(), '|', (await p.textContent('#zeb-ficha .res li')).replace(/\s+/g, ' ').trim());
   await p.screenshot({ path: `capturas/sim-zeb-mapa-techo-${med}.png` });
+  await p.locator('#op-fr').fill('30'); await p.locator('#op-fr').dispatchEvent('change'); await p.waitForTimeout(800);
+  console.log(med, '30 %:', (await p.textContent('#zeb-ficha label[for=op-fr]')).replace(/\s+/g, ' ').trim());
+  await p.screenshot({ path: `capturas/sim-zeb-mapa-techo-${med}-30.png` });
   await p.click('#zeb-cerrar'); await p.waitForTimeout(500);
 }
 console.log('errores:', err); await b.close();

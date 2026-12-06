@@ -9,11 +9,13 @@ import { ORIENT_TXT, azimut, orientDe, ejePrincipal, grillaAlineada } from './vo
 
 export type Medida = 'trepadoras' | 'paneles' | 'verde';
 export const MEDIDA_TXT: Record<Medida, string> = { trepadoras: 'Fachada con trepadoras', paneles: 'Paneles solares', verde: 'Plantas en la cubierta' };
-export interface Variante { medida: Medida; orient?: string }
+export interface Variante { medida: Medida; orient?: string; fraccion?: number }   // fraccion: parte del espacio útil libre de la cubierta (por defecto 0,6)
+export const FRACCION_DEFECTO = 0.6;
+export const JARDINERA_M2 = 1.2;   // jardinera de 0,6 × 2,0 m
 export interface Cara { guid: string; orient: string; azimut: number; ancho: number; alto: number }
 export interface DatosEdificio {
   ed: EdificioSel | null; caras: Cara[]; areaTecho: number; areaTechoFuente: string; pendienteTecho: number;
-  vecinosConAltura: number | null; entorno?: { dato: string; estado: string; detalle: string }[];
+  vecinosConAltura: number | null; geo?: { medida: Medida; n: number; total: number }; entorno?: { dato: string; estado: string; detalle: string }[];
   insumos: { uActual?: number; uPropuesta?: number; sistema?: 'electrico' | 'gas' | '' };
 }
 export interface Evaluacion { id: string; titulo: string; estado: 'Estimado' | 'Requiere datos'; porQue: string; dato: string; falta: string[]; resultados: [string, string][]; medidas: Medida[] }
@@ -46,24 +48,27 @@ export function evaluar(d: DatosEdificio, cat: Catalogo, v: Variante): Evaluacio
     falta: ['Ventanas reales (sin IFC se suponen: 25 % de vidrio, un piso cada 2,6 m en vivienda o 3,5 m en oficinas)', 'Espacio para plantar al pie (jardinera o suelo)', 'Riego disponible (en fachada no hay dato de consumo por especie)', 'Anclajes y soporte (cables o malla) en el muro', 'Especie: ver el catálogo de nativas de Z04'],
     resultados: [['Superficie intervenida', m2(areaOrient(d.caras, o))], ['Celosía en el mismo paño', m2(areaOrient(d.caras, o))], ['Costo, riego y CO₂e', 'Requiere datos (sin precio chileno verificado de fachada vegetada)']] });
   if (fv) {
-    const util = d.areaTecho * fv.fraccion_techo_util.valor, kwp = Math.floor((2 * util) / fv.m2_por_kwp.valor) / 2;
+    const fr = v.fraccion ?? FRACCION_DEFECTO, geo = d.geo?.medida === 'paneles' ? d.geo : null;
+    const kwp = geo ? Math.round(geo.n * 0.4 * 10) / 10 : Math.floor((2 * fr * d.areaTecho * fv.fraccion_techo_util.valor) / fv.m2_por_kwp.valor) / 2;
     const kwhPv = kwp * fv.rendimiento.valor * fv.factor_orientacion.valor;
     out.push({ id: 'paneles', titulo: 'Paneles solares', estado: kwp > 0 ? 'Estimado' : 'Requiere datos', medidas: ['paneles'],
       porQue: 'Cubierta disponible en una ciudad con alta radiación (PVGIS Santiago 1.733 kWh/kWp al año).',
       dato: `Área de techo ${m2(d.areaTecho)} (${d.areaTechoFuente}); supuestos visibles: ${Math.round(fv.fraccion_techo_util.valor * 100)} % de techo útil, ${fv.m2_por_kwp.valor} m²/kWp, −15 % por orientación.`,
       falta: ['Sombras de vecinos y elementos en la azotea', d.pendienteTecho ? `Pendiente real (el modelo da ${Math.round(d.pendienteTecho)}°)` : 'Pendiente y forma real de la cubierta (se supone plana)', 'Obstáculos reales (sin IFC se suponen equipos en ~20 % de la cubierta, que los paneles evitan)', 'Consumo del edificio (dimensionar para autoconsumo)', 'Capacidad estructural de la cubierta (12-15 kg/m² con fijación)'],
-      resultados: [['Potencia posible', `${kwp} kWp en ${m2(kwp * fv.m2_por_kwp.valor)}`], ['Energía', `${Math.round(kwhPv).toLocaleString('es-CL')} kWh el primer año`],
+      resultados: [['Potencia', geo ? `${kwp} kWp: ${geo.n} módulos de 400 Wp, el ${Math.round(fr * 100)} % de ${geo.total} posiciones libres` : `${kwp} kWp (${Math.round(fr * 100)} % del espacio útil estimado)`], ['Energía', `${Math.round(kwhPv).toLocaleString('es-CL')} kWh el primer año`],
         ['CO₂e de instalar', `+${fmtKg(kwp * fv.co2_kwp.valor)} (IEA PVPS, incluye inversor)`], ['Emisiones futuras', `${fmtKg(-kwhPv * fv.red.fe0.valor)} el primer año; la red baja hacia 2050`],
         ['Costo instalado', `${fmtCLP(kwp * fv.costo_kwp.valor)} (programa Casa Solar; mercado 1,0-4,0 M CLP/kWp)`]] });
   }
   const tv = cat.techo_verde;
   if (tv) {
-    const area = Math.floor(d.areaTecho * 0.8), plano = d.pendienteTecho <= tv.pendiente_max_grados;
+    const fr = v.fraccion ?? FRACCION_DEFECTO, geo = d.geo?.medida === 'verde' ? d.geo : null, plano = d.pendienteTecho <= tv.pendiente_max_grados;
+    // jardineras de 0,6 × 2,0 m en hileras con pasillo de 1,2 m (ocupan ~32 % de la cubierta libre)
+    const area = geo ? Math.round(geo.n * JARDINERA_M2) : Math.floor(fr * d.areaTecho * 0.8 * (JARDINERA_M2 / (2.1 * 1.8)));
     out.push({ id: 'verde', titulo: 'Plantas en la cubierta', estado: plano && area > 0 ? 'Estimado' : 'Requiere datos', medidas: ['verde'],
       porQue: 'Retiene agua lluvia, baja la temperatura de la cubierta y suma hábitat para polinizadores con especies nativas de secano (Z04).',
-      dato: `Área de techo ${m2(d.areaTecho)} (${d.areaTechoFuente}); se supone un 80 % plantable.`,
+      dato: `Área de techo ${m2(d.areaTecho)} (${d.areaTechoFuente}); plantas en jardineras de 0,6 × 2,0 m en hileras con pasillo de mantención.`,
       falta: ['Capacidad estructural de la cubierta (~120 kg/m² saturado)', 'Estado de la impermeabilización y barrera antirraíz', 'Zonas ocupadas (equipos de clima, estanques, salas de máquinas)', 'Acceso para mantención y punto de agua para riego'],
-      resultados: plano ? [['Superficie plantable', m2(area)], ['Costo', `${fmtCLP(area * tv.costo_m2.valor)} (precio estimado, sin cotización chilena)`],
+      resultados: plano ? [['Jardineras', geo ? `${geo.n} (el ${Math.round(fr * 100)} % de ${geo.total} posiciones libres), ${m2(area)} plantados` : `${m2(area)} plantados (${Math.round(fr * 100)} % del espacio útil estimado)`], ['Costo', `${fmtCLP(area * tv.costo_m2.valor)} (precio estimado, sin cotización chilena)`],
         ['Agua', `retiene ~${Math.round(tv.retencion.valor * 100)} % de la lluvia; riego ${Math.round((area * tv.riego_mm.valor) / 1000).toLocaleString('es-CL')} m³/año`],
         ['CO₂e de instalar', `+${fmtKg(area * tv.co2_m2.valor)} (supuesto); no se compensa con captura`]] : [['Pendiente', `${Math.round(d.pendienteTecho)}°: sobre ${tv.pendiente_max_grados}° un techo verde extensivo no se sostiene`]] });
   }
@@ -84,7 +89,11 @@ export const CSS_OP = `.op{border:1px solid #30363d;border-radius:8px;padding:8p
 .zb:hover{border-color:#2f81f7}.zb:focus-visible,.op summary:focus-visible{outline:3px solid #f0b429;outline-offset:1px}`;
 
 /** Geometría simple de la propuesta para la escena «después» (marco del visor). Devuelve el grupo y los GUID resaltados. */
-export function propuesta(THREE: any, v: Variante, anclajes: { fachadas: any[]; techos: any[] }, ventanas: any[] = [], obstaculos: any[] = []): { grupo: any; resaltar: string[] } {
+export function propuesta(THREE: any, v: Variante, anclajes: { fachadas: any[]; techos: any[] }, ventanas: any[] = [], obstaculos: any[] = []): { grupo: any; resaltar: string[]; n: number; total: number } {
+  let nUsadas = 0, nTotal = 0;
+  // toma la fracción pedida llenando hileras completas en orden (no salteado), para que se lea como «cuánto del techo»
+  const tomar = (pos: [number, number][], ang: number) => { const c = Math.cos(ang), s = Math.sin(ang); pos.sort((a, b) => (-a[0] * s + a[1] * c) - (-b[0] * s + b[1] * c) || (a[0] * c + a[1] * s) - (b[0] * c + b[1] * s));
+    const k = Math.round(pos.length * (v.fraccion ?? FRACCION_DEFECTO)); nTotal += pos.length; nUsadas += k; return pos.slice(0, k); };
   const ocupado = (x: number, y: number, z: number) => obstaculos.some((b) => b.containsPoint(new THREE.Vector3(x, y, z)));
   const hueco = (p: any) => ventanas.some((b) => b.containsPoint(p));   // cajas de ventanas ya agrandadas por el visor
   const g = new THREE.Group(), res: string[] = [];
@@ -118,22 +127,26 @@ export function propuesta(THREE: any, v: Variante, anclajes: { fachadas: any[]; 
       const b = new THREE.Box3().setFromBufferAttribute(geo.getAttribute('position')), P = tc.poligono as [number, number][], ang = ejePrincipal(P), M = new THREE.Matrix4(), Q = new THREE.Quaternion();
       const y = tc.pendiente_grados > 5 ? b.max.y : tc.cota, libre = (x: number, z: number) => !ocupado(x, y + 0.3, z);
       if (v.medida === 'verde') {
-        const cel = grillaAlineada(P, ang, 0.9, 0.9, 0.8, 0.8, 0.5, libre);
-        const pl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.34, 0), mat(0xffffff, { flatShading: true }), Math.max(1, cel.length)), suelo = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.08, 0.9), mat(0x5a4632), Math.max(1, cel.length));
+        // jardineras de 0,6 × 2,0 m a lo largo del eje, en hileras cada 1,8 m (pasillo de 1,2 m), con 3 plantas cada una
+        const jar = tomar(grillaAlineada(P, ang, 2.1, 1.8, 2.0, 0.6, 0.5, libre), ang);
+        const caja = new THREE.InstancedMesh(new THREE.BoxGeometry(2.0, 0.45, 0.6), mat(0x8a6a4a), Math.max(1, jar.length));
+        const pl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.3, 0), mat(0xffffff, { flatShading: true }), Math.max(1, jar.length * 3));
         const tonos = [0x5f8f3e, 0x7ba34a, 0x3f6e3a, 0x9bb55a, 0xb9a24a].map((x) => new THREE.Color(x)); Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -ang);
-        cel.forEach(([x, z], i) => { const r = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1;
-          M.compose(new THREE.Vector3(x, y + 0.05, z), Q, new THREE.Vector3(1, 1, 1)); suelo.setMatrixAt(i, M);
-          M.compose(new THREE.Vector3(x, y + 0.22, z), Q, new THREE.Vector3(1.1, 0.6 + r, 1.1)); pl.setMatrixAt(i, M); pl.setColorAt(i, tonos[Math.floor(r * 5)]); });
-        for (const im of [pl, suelo]) { im.count = cel.length; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.computeBoundingSphere(); im.frustumCulled = false; if (cel.length) g.add(im); }
+        const c = Math.cos(ang), s = Math.sin(ang);
+        jar.forEach(([x, z], i) => { M.compose(new THREE.Vector3(x, y + 0.23, z), Q, new THREE.Vector3(1, 1, 1)); caja.setMatrixAt(i, M);
+          for (let k = 0; k < 3; k++) { const r = Math.abs(Math.sin((i * 3 + k) * 12.9898) * 43758.5) % 1, u = (k - 1) * 0.65;
+            M.compose(new THREE.Vector3(x + u * c, y + 0.6 + r * 0.1, z + u * s), Q, new THREE.Vector3(1.1, 0.8 + r * 0.8, 1.1)); pl.setMatrixAt(i * 3 + k, M); pl.setColorAt(i * 3 + k, tonos[Math.floor(r * 5)]); } });
+        caja.count = jar.length; pl.count = jar.length * 3;
+        for (const im of [caja, pl]) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.computeBoundingSphere(); im.frustumCulled = false; if (jar.length) g.add(im); }
         continue;
       }
       // módulos de 1,0 × 1,7 m en hileras a lo largo del eje (1,05 m entre módulos, 2,2 m entre hileras para que no se sombreen), inclinados 10°
-      const pos = grillaAlineada(P, ang, 1.05, 2.2, 1.0, 1.7, 0.5, libre);
+      const pos = tomar(grillaAlineada(P, ang, 1.05, 2.2, 1.0, 1.7, 0.5, libre), ang);
       const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1.0, 0.04, 1.7), mat(0x1b3a7a, { roughness: 0.2, metalness: 0.7 }), Math.max(1, pos.length));
       Q.setFromEuler(new THREE.Euler(-0.17, -ang, 0, 'YXZ'));
       pos.forEach(([x, z], i) => { M.compose(new THREE.Vector3(x, y + 0.35, z), Q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, M); });
       im.count = pos.length; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.frustumCulled = false; if (pos.length) g.add(im);
     }
   }
-  return { grupo: g, resaltar: res };
+  return { grupo: g, resaltar: res, n: nUsadas, total: nTotal };
 }
