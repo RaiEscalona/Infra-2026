@@ -37,7 +37,11 @@ export function fichaIdi(e: EntradaSalida): Salida {
     ? `Punto elegido del frente adaptación–mitigación: adaptación ${num(e.plan.punto_frente.eje_adaptacion)} · mitigación ${num(e.plan.punto_frente.eje_mitigacion)} (las demás alternativas son los otros puntos del frente de la corrida ${esc(e.plan.run_id)}).`
     : 'Sin punto del frente registrado en el plan: las alternativas se listan con el frente de la corrida.';
   const filas = proyectos.map((p) => {
-    const pd = pob(p.cut); const ind = e.plan.indicadores[p.cut] ?? {};
+    const pd = pob(p.cut);
+    // efecto estimado del PROYECTO (sus acciones, en la fracción que paga la comuna), no el de toda la comuna
+    const ind: Partial<Record<string, Rango>> = {};
+    for (const a of p.acciones) { const f = a.costo.paga.find((x) => x.cut === p.cut)?.frac ?? 1;
+      for (const [k, r] of Object.entries(a.efectos_estimados)) { if (!r) continue; const o = ind[k] ?? { lo: 0, c: 0, hi: 0 }; ind[k] = { lo: o.lo + f * r.lo, c: o.c + f * r.c, hi: o.hi + f * r.hi }; } }
     const sobre = p.capex > U;
     return {
       p, pd, ind, sobre,
@@ -54,13 +58,13 @@ export function fichaIdi(e: EntradaSalida): Salida {
   const cuerpo = `
 <p class="sub">Ficha IDI y estudio preinversional simplificado · NIP 2026, Anexo N°1 (verificar los nombres oficiales de los campos) · un proyecto por comuna y familia de medida.</p>
 ${avisos.map((a) => `<p class="aviso">${esc(a)}</p>`).join('')}
-${incentivos_fuera ? `<p class="aviso">${incentivos_fuera} acciones de incentivo a privados no entran a esta ficha: no son inversión pública en infraestructura (doc 14 §4.4). Se ven, con su probabilidad de adopción, en el resumen y en la matriz PACCC.</p>` : ''}
+${incentivos_fuera ? `<p class="aviso">${incentivos_fuera} ${incentivos_fuera === 1 ? 'acción' : 'acciones'} de incentivo a privados no entran a esta ficha: no son inversión pública en infraestructura (doc 14 §4.4). Se ven, con su probabilidad de adopción, en el resumen y en la matriz PACCC.</p>` : ''}
 <h2>Alternativas</h2><p>${alternativas}</p>
 ${filas.map(({ p, pd, ind: I, sobre }) => `
 <h2>${esc(p.nombre)}</h2>
 <table>
-<tr><th>Proceso + objeto + localización</th><td>${esc(p.nombre)} (${p.acciones.length} acciones; medidas: ${esc([...p.medidas].join(', '))})</td></tr>
-<tr><th>Problema y diagnóstico</th><td>Efecto estimado del plan en la comuna: ${ind(I)}. Línea base por receptor en la matriz de impacto de la corrida.</td></tr>
+<tr><th>Proceso + objeto + localización</th><td>${esc(p.nombre)} (${p.acciones.length} ${p.acciones.length === 1 ? 'acción' : 'acciones'}; medidas: ${esc([...p.medidas].join(', '))})</td></tr>
+<tr><th>Problema y diagnóstico</th><td>Efecto estimado de las acciones del proyecto: ${ind(I)}. Línea base por receptor en la matriz de impacto de la corrida.</td></tr>
 <tr><th>Población objetivo</th><td>${pd ? `${num(pd.pob, 0)} habitantes del pedazo (${num(pd.pob_60, 0)} de 60 años o más), Censo 2024 repartido por edificio (confianza C)` : 'sin corte cargado'}</td></tr>
 <tr><th>Presupuesto</th><td>CAPEX ${mclp(p.capex)} · OPEX ${mclp(p.opex)}/año · CAE ${p.cae == null ? '— (falta candidato)' : `${mclp(p.cae)}/año`} a la tasa social de 5,5 %</td></tr>
 <tr><th>Ejecución</th><td>${[...p.tramos].sort().map((b) => `tramo ${b + 1} (${aniosTramo(b, e)})`).join(', ')}</td></tr>

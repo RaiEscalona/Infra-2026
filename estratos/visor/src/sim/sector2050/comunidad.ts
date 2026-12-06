@@ -9,7 +9,7 @@
 //      plan, línea base). Una observación pesa por la población de la manzana en que cae y nunca veta.
 // What If (§7.3): la corrida grabada de asamblea se reutiliza tal cual (../neteo/asamblea.ts), fuera del lazo de optimización.
 import type { Polygon } from 'geojson';
-import type { Candidato, Cita, CorteListo, Indicador, MatrizImpacto, MedidaId, Objeto, Plan, Veredicto } from './tipos';
+import type { Candidato, Cita, CorteListo, Indicador, MatrizImpacto, MedidaId, Objeto, Plan, Receptor, Veredicto } from './tipos';
 import type { Normativa } from './reglas';
 import * as geo from '../../geo';
 import { cargarGrabacion, resultadoDeGrabacion, GRABACION, ADVERTENCIAS, type ResultadoAsamblea } from '../neteo/asamblea';
@@ -25,6 +25,7 @@ export function hashInsumo(x: unknown): string {
 const dentro = (p: [number, number], pol?: Polygon) => !!pol && geo.booleanPointInPolygon(geo.point(p), { type: 'Feature', properties: {}, geometry: pol });
 const dist2 = (a: [number, number], b: [number, number]) => { const k = Math.cos((a[1] * Math.PI) / 180); const dx = (a[0] - b[0]) * k, dy = a[1] - b[1]; return dx * dx + dy * dy; };
 const M_POR_GRADO = 111320;
+const pl = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios);
 
 /** Base legal de toda respuesta fundada (texto leído en Ley Chile vía Croma, 2026-12-06; versión 2025-07-11). */
 export const ART34: Cita = { norma: 'Ley 21.455 (Ley Marco de Cambio Climático)', articulo: '34', url: 'https://www.bcn.cl/leychile/navegar?idNorma=1177286', version_consultada: '2026-12-06 (Ley Chile vía Croma; versión 2025-07-11)' };
@@ -166,6 +167,8 @@ export interface Contrafactual {
 export interface FuentesRespuesta {
   plan: Plan; candidatos: Candidato[]; veredictos: Veredicto[]; objetos: Objeto[]; normativa: Normativa;
   matriz?: MatrizImpacto;
+  /** Receptores del corte (CorteListo.receptores): permiten ubicar la línea base por posición. */
+  receptores?: Receptor[];
   /** Re-resolución con candidatos forzados o excluidos (§8.7). Sin ella, la capa "oportunidad" queda pendiente. */
   contrafactual?: (f: { incluir?: string[]; excluir?: string[] }) => Promise<Contrafactual | null>;
   /** Radio en metros para buscar objetos y receptores alrededor de un objeto puntual (S). */
@@ -218,7 +221,7 @@ export async function responder(o: Observacion, F: FuentesRespuesta): Promise<Re
       const ef = acc.reduce((s, a) => s + (a.efectos_estimados[ind]?.c ?? 0), 0);
       const capex = acc.reduce((s, a) => s + a.costo.capex.c, 0) / 1e6;
       return fin({ estado: 'acogida', capa: 'acogida', acciones: acc.map((a) => a.accion_id),
-        numeros: [{ clave: 'n', valor: acc.length, unidad: 'acciones', que: 'acciones del plan que cumplen lo pedido', origen: 'plan', ref: F.plan.plan_id },
+        numeros: [{ clave: 'n', valor: acc.length, unidad: pl(acc.length, 'acción', 'acciones'), que: 'acciones del plan que cumplen lo pedido', origen: 'plan', ref: F.plan.plan_id },
           { clave: 'ef', valor: ef, unidad: UNIDAD[ind] ?? '', que: `efecto estimado (${ind})`, origen: 'plan', ref: F.plan.plan_id },
           { clave: 'capex', valor: capex, unidad: 'millones de CLP', que: 'inversión de esas acciones', origen: 'plan', ref: F.plan.plan_id }],
         plantilla: 'Acogida: el plan ya incluye {n} en ese lugar ({acciones}), con un efecto estimado de {ef} y una inversión de {capex}.' });
@@ -231,9 +234,9 @@ export async function responder(o: Observacion, F: FuentesRespuesta): Promise<Re
       const ids = [...new Set(fallas.map((f) => f.regla_id))];
       const citas = ids.map((id) => fallas.find((f) => f.regla_id === id)!.cita);
       return fin({ estado: 'no_acogida', capa: 'viabilidad_legal', citas: [ART34, ...citas],
-        numeros: [{ clave: 'n', valor: cands.length, unidad: 'opciones evaluadas', que: 'candidatos de esa medida en ese lugar', origen: 'regla', ref: F.normativa.version }],
+        numeros: [{ clave: 'n', valor: cands.length, unidad: pl(cands.length, 'opción evaluada', 'opciones evaluadas'), que: 'candidatos de esa medida en ese lugar', origen: 'regla', ref: F.normativa.version }],
         reglas_citadas: ids.map((id) => `${id} ${F.normativa.reglas.reglas.find((r) => r.id === id)?.nombre ?? ''}`.trim()),
-        plantilla: 'No acogida por viabilidad legal: las {n} quedan excluidas por {reglas} (artículos en las citas).' });
+        plantilla: 'No acogida por viabilidad legal: quedan excluidas ({n}) por {reglas} (artículos en las citas).' });
     }
     const vivos = cands.filter((c) => ver.get(c.id)?.estado !== 'excluida');
     const ind = (medida && INDICADOR_MEDIDA[medida]) || 'sombra';
@@ -257,25 +260,26 @@ export async function responder(o: Observacion, F: FuentesRespuesta): Promise<Re
   if (cl.tipo === 'opone') {
     const acc = accionesDe(idsCands);
     if (!acc.length) return fin({ estado: 'considerada', capa: 'considerada',
-      numeros: [{ clave: 'n', valor: 0, unidad: 'acciones', que: 'acciones del plan con esa medida en ese lugar', origen: 'plan', ref: F.plan.plan_id }],
-      plantilla: 'Considerada: el plan tiene {n} con esa medida en ese lugar, así que respetarla no cambia el plan.' });
+      plantilla: 'Considerada: el plan no tiene acciones con esa medida en ese lugar, así que respetarla no cambia el plan.' });
     const cf = F.contrafactual ? await F.contrafactual({ excluir: acc.map((a) => a.candidato_id) }) : null;
-    const nums: Numero[] = [{ clave: 'n', valor: acc.length, unidad: 'acciones', que: 'acciones del plan que la observación objeta', origen: 'plan', ref: F.plan.plan_id }];
+    const nums: Numero[] = [{ clave: 'n', valor: acc.length, unidad: pl(acc.length, 'acción objetada', 'acciones objetadas'), que: 'acciones del plan que la observación objeta', origen: 'plan', ref: F.plan.plan_id }];
     if (!cf) return fin({ estado: 'pendiente', capa: 'considerada', acciones: acc.map((a) => a.accion_id), numeros: nums,
-      plantilla: 'Considerada: el plan incluye {n} objetadas ({acciones}); falta correr el contrafactual sin ellas para decir cuánto cuesta respetarla.' });
+      plantilla: 'Considerada: el plan incluye {n} ({acciones}); falta correr el contrafactual sin ellas para decir cuánto cuesta respetarla.' });
     nums.push({ clave: 'adapt', valor: -cf.delta_adapt, unidad: 'horas·m de sombra al año', que: 'sombra que se pierde al respetarla', origen: 'solver', ref: cf.run_id },
       { clave: 'mitig', valor: -cf.delta_mitig, unidad: 'millones de CLP al año', que: 'beneficio de mitigación que se pierde', origen: 'solver', ref: cf.run_id });
     return fin({ estado: 'considerada', capa: 'considerada', acciones: acc.map((a) => a.accion_id), numeros: nums,
-      plantilla: 'Considerada: el plan incluye {n} objetadas ({acciones}). Respetarla y re-optimizar resta {adapt} y {mitig}. La decisión la toma la autoridad; una observación no veta.' });
+      plantilla: 'Considerada: el plan incluye {n} ({acciones}). Respetarla y re-optimizar resta {adapt} y {mitig}. La decisión la toma la autoridad; una observación no veta.' });
   }
 
   // problema → diagnóstico con la línea base de la matriz y las acciones del plan que lo atacan
   const ind = cl.indicador ?? (medida && INDICADOR_MEDIDA[medida]) ?? 'sombra';
-  const recs = new Set<string>();
-  for (const x of F.objetos) if (objs.has(x.id)) recs.add(x.id);
-  const bases = (F.matriz?.base ?? []).filter((b) => b.indicador === ind && (recs.has(b.receptor_id) || [...recs].some((id) => b.receptor_id.includes(id))));
+  // receptores del lugar: por posición (si vienen del corte), el objeto mismo, o fachadas y puntos de vereda de un tramo (por su id)
+  const recs = new Set<string>(objs);
+  for (const r of F.receptores ?? []) if (r.pos && (o.poligono ? dentro(r.pos, o.poligono) : p ? Math.sqrt(dist2(r.pos, p)) * M_POR_GRADO <= R : false)) recs.add(r.id);
+  const segs = [...objs].filter((id) => id.startsWith('seg:')).map((id) => id.slice(4));
+  const bases = (F.matriz?.base ?? []).filter((b) => b.indicador === ind && (recs.has(b.receptor_id) || segs.some((s) => b.receptor_id.endsWith(`:${s}`) || b.receptor_id.includes(`:${s}:`))));
   const acc = F.plan.acciones.filter((a) => objs.has(a.target_id.replace(/^(tree|shade|plaza|pv):new:/, '')) || objs.has(F.candidatos.find((c) => c.id === a.candidato_id)?.objeto_id ?? '')).filter((a) => a.efectos_estimados[ind]);
-  const nums: Numero[] = [{ clave: 'nacc', valor: acc.length, unidad: 'acciones', que: `acciones del plan que actúan sobre ${ind} en ese lugar`, origen: 'plan', ref: F.plan.plan_id }];
+  const nums: Numero[] = [{ clave: 'nacc', valor: acc.length, unidad: pl(acc.length, 'acción', 'acciones'), que: `acciones del plan que actúan sobre ${ind} en ese lugar`, origen: 'plan', ref: F.plan.plan_id }];
   if (!bases.length) return fin({ estado: 'diagnostico', capa: 'diagnostico', acciones: acc.map((a) => a.accion_id), numeros: nums,
     plantilla: 'Diagnóstico: no hay línea base medida ni proxy para ese indicador en ese lugar dentro del corte; el plan tiene {nacc} que actúan sobre él ({acciones}).' });
   const media = bases.reduce((s, b) => s + b.valor, 0) / bases.length;

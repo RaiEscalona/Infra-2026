@@ -32,7 +32,7 @@ export interface Salida { id: string; titulo: string; nombre: string; html: stri
 
 // ─────────────────────────────────────────────── formato
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-export const mclp = (clp: number) => `${(clp / 1e6).toLocaleString('es-CL', { maximumFractionDigits: 1 })} M$`;
+export const mclp = (clp: number) => `${(clp / 1e6).toLocaleString('es-CL', { maximumFractionDigits: Math.abs(clp) < 1e7 ? 2 : 1 })} M$`;
 export const num = (n: number, d = 1) => n.toLocaleString('es-CL', { maximumFractionDigits: d });
 export const rango = (r: Rango | undefined, f: (n: number) => string = (n) => num(n)) => (!r ? '—' : r.lo === r.hi ? f(r.c) : `${f(r.c)} (${f(r.lo)}–${f(r.hi)})`);
 export const pct = (x: number) => `${num(x * 100, 0)} %`;
@@ -102,7 +102,7 @@ export function tablaHitos(e: EntradaSalida): string {
   if (!e.hitos?.length) return '<p class="sub">Sin hitos cargados (data/sim/sector2050/web/hitos.json).</p>';
   return `<table><tr><th>Hito</th><th>Año</th><th>Meta</th><th>Avance del plan</th><th>Fuente</th></tr>${e.hitos.map((h) => {
     const a = e.avance?.[h.id]; const f = a ? encaminado(h, a.base, a.con_plan) : null;
-    const meta = h.meta == null ? '<span class="verif">verificar</span>' : `${num(h.meta)} ${esc(h.unidad)}`;
+    const meta = h.meta != null ? `${num(h.meta)} ${esc(h.unidad)}` : h.tipo === 'meta' ? '<span class="verif">verificar</span>' : `<span class="sub">${esc(h.tipo === 'regla_vigencia' ? `vigencia ${h.fecha ?? h.anio}` : h.tipo === 'plazo_legal' ? `plazo ${h.fecha ?? h.anio}` : '—')}</span>`;
     const av = f == null ? `<span class="sub">${h.tipo === 'meta' ? 'sin línea base o sin valor del plan' : esc(h.estado ?? '—')}</span>` : `${pct(f)} de la trayectoria (${num(a!.base)} → ${num(a!.con_plan)})`;
     return `<tr><td>${esc(h.nombre)}</td><td class="n">${h.anio}</td><td>${meta}</td><td>${av}</td><td>${esc(h.fuente)}${h.conf === 'S' || h.verificar ? ` <span class="verif">verificar${h.verificar ? `: ${esc(h.verificar)}` : ''}</span>` : ''}</td></tr>`;
   }).join('')}</table>`;

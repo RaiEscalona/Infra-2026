@@ -32,7 +32,7 @@ ventana ${P.horizontes.t0}–${P.horizontes.t0 + P.horizontes.H_ejec - 1} · hor
 ${avisos.map((a) => `<p class="aviso">${esc(a)}</p>`).join('')}
 <h2>Qué cambia</h2><table><tr><th>Indicador</th><th>Efecto del plan (central, rango)</th></tr>
 ${(Object.keys(tot) as Indicador[]).map((k) => `<tr><td>${esc(NOMBRE[k] ?? k)}</td><td class="n">${rango(tot[k])}</td></tr>`).join('') || '<tr><td colspan="2" class="sub">sin indicadores</td></tr>'}</table>
-<h2>Cuánto cuesta</h2><p>Inversión ${mclp(capex)} · mantención nueva ${mclp(opex)}/año${inc.length ? ` · ${inc.length} programas de incentivo (costo esperado incluido en el presupuesto; el efecto depende de que los dueños adopten)` : ''}.</p>
+<h2>Cuánto cuesta</h2><p>Inversión ${mclp(capex)} · mantención nueva ${mclp(opex)}/año${inc.length ? ` · ${inc.length} ${inc.length === 1 ? 'programa' : 'programas'} de incentivo (costo esperado incluido en el presupuesto; el efecto depende de que los dueños adopten)` : ''}.</p>
 ${inc.length ? `<h2>Incentivos a privados (efecto esperado, no obra segura)</h2><table><tr><th>Acción</th><th>Medida</th><th>Probabilidad de adopción</th></tr>${inc.map((a) => `<tr class="inc"><td>${esc(a.accion_id)}</td><td>${esc(a.medida.join(' + '))}</td><td>${esc(adopcion(a, e).texto)}</td></tr>`).join('')}</table>` : ''}
 <h2>Qué quedó fuera y por qué</h2><table><tr><th>Motivo</th><th>Candidatos</th></tr>
 ${[...porRegla].sort((a, b) => b[1] - a[1]).map(([k, n]) => `<tr><td>Excluida por ${esc(k)} ${esc(nombreRegla(k))}</td><td class="n">${n}</td></tr>`).join('')}
