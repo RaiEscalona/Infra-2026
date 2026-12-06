@@ -34,7 +34,7 @@ todavía no existe: faltan 15 obras.»
   - Los árboles existentes (`existente`) se ven en los dos estados.
   - Mantener **B** muestra el antes al instante.
 - **Punto de vista por visibilidad real:**
-  - Candidatos en el eje de las calzadas cada 8 m, a ≥ 4,5 m de los muros y sin plantas en ≥ 2,2 m. Cada uno se prueba con
+  - Candidatos en el eje de las calzadas cada 8 m, a ≥ 6 m de los muros (hasta 56 repartidos) y sin plantas en ≥ 2,2 m. Cada uno se prueba con
     8 rumbos a 8° de altura, renderizando ids a 80×50 px.
   - Puntaje: píxeles de fachadas intervenidas + 1,5 × los de techos intervenidos o paneles, menos una penalización cuando los
     árboles ocupan más del 12 % del cuadro.

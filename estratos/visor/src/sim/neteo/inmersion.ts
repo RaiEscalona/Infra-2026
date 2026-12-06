@@ -576,12 +576,12 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         const dir: P = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];
         for (let t = 3; t < L - 2; t += 8) { const x = A[0] + dir[0] * t, y = A[1] + dir[1] * t; if (Math.hypot(x, y) < 110) cand.push({ x, y, dir }); }
       }
-      cand.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y)); cand.splice(48);   // presupuesto: ≤ 48 × 8 renders (criterio de 4 s)
+      { const paso = Math.max(1, Math.ceil(cand.length / 56)); const sel = cand.filter((_, i) => i % paso === 0); cand.splice(0, cand.length, ...sel); }   // presupuesto: ≤ 56 × 8 renders repartidos (criterio de 4 s)
       let mejor = { sc: -1e9, x: 0, y: 0, az: azMirada, dir: obs.dir as P }, mejorT = { sc: 0, x: 0, y: 0, az: 0 };
       let ic = 0;
       for (const c of cand) {
         if (++ic % 12 === 0) await e.ceder();   // no trabar el vuelo del mapa mientras se buscan vistas
-        const dm = distMuro(c.x, c.y); if (dm < 4.5) continue;
+        const dm = distMuro(c.x, c.y); if (dm < 6) continue;
         if (plantas.some((q) => Math.hypot(q[0] - c.x, q[1] - c.y) < q[2])) continue;
         cam.position.set(c.x, OJO, -c.y);
         for (let k = 0; k < 8; k++) {
@@ -590,7 +590,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
           let r = 0, g = 0, bl = 0; for (let i = 0; i < buf.length; i += 4) { if (buf[i] > 127) r++; else if (buf[i + 2] > 127) bl++; else if (buf[i + 1] > 127) g++; }
           const n = W * H; const fg = g / n;
           // más cambio estructural visible, pocos árboles tapando (si dominan, penaliza) y lejos del muro (hasta 12 m)
-          const sc = (r + 1.5 * bl) / n - 0.8 * Math.max(0, fg - 0.12) + 0.02 * Math.min(12, dm) / 12;
+          const sc = (r + 1.5 * bl) / n - 0.8 * Math.max(0, fg - 0.12) + 0.06 * Math.min(12, dm) / 12;
           if (sc > mejor.sc) mejor = { sc, x: c.x, y: c.y, az, dir: c.dir };
           if (bl / n > mejorT.sc) mejorT = { sc: bl / n, x: c.x, y: c.y, az };
         }
