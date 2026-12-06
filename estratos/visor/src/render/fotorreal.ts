@@ -568,7 +568,7 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
   const sol = new THREE.DirectionalLight(0xfff1dc, 1.4); sol.position.set(-0.4, 1, 0.3); escena.add(sol);
   const cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false; cam.userData.r2mapa = true;
   let renderer: any = null, glActual: any = null, camAgregada = false, movia = false, ultimaCarga = performance.now();
-  let opac = 0, nitida = false, usable = false, nitidaEstricta = false, ultNitidez = 0, ultCuadro = performance.now(), edifVisibles: boolean | null = null;
+  let opac = 0, nitida = false, usable = false, hayMalla = false, nitidaEstricta = false, ultNitidez = 0, ultCuadro = performance.now(), edifVisibles: boolean | null = null;
   let esperaNitidez = 0;
   let mostrando = false, ultCambio = 0, zonaMalla: boolean | null = null, edifOcultosEnCuadro = -1, nCuadro = 0;
   // sobrevive a ocultar()/mostrar() y se comparte con la inmersión (fr.__zonasNitidas): puntos donde la malla ya se vio nítida.
@@ -632,6 +632,7 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
         // F13: en reposo y con malla cargada, aunque no esté perfecta, se ve la MALLA (no R3 ni extruidos): basta que cubra la vista
         // con pocas teselas gruesas; R3 queda solo donde la malla aún no tiene nada
         usable = q.visibles >= 6 && fg <= 0.35 && (fx >= 0.6 || terminada);
+        hayMalla = q.visibles >= 3 && fg <= 0.6;   // Jean 10:07: algo de malla cubre la vista (aunque no esté perfecta)
         // en movimiento el objetivo se relaja (×2,5): esa nitidez sirve para mostrar, pero solo marca la zona la del objetivo real
         nitidaEstricta = nitida && q.errorTarget <= (op.errorTarget ?? 20) * 1.4 + 0.01 && !map.isMoving();
       }
@@ -645,6 +646,10 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       // histéresis por nitidez: una zona recién llegada que perdió nitidez mientras llegan las hijas va MEJORANDO; solo se
       // vuelve a extruidos si la carga terminó y aun así no quedó nítida
       if (!quiere && mostrando && zonaMalla && fr.cargando()) quiere = true;
+      // Jean (06-12 10:07): con la malla ya visible, NUNCA se cae a satélite plano por «nitidez» mientras haya malla cubriendo la
+      // vista (pasaba a z18 con la caché al tope o al moverse unos metros: se veía todo plano de la nada). Solo se oculta por
+      // escala (z < Z_MALLA_OFF) o si de verdad no queda malla en pantalla.
+      if (!quiere && mostrando && zonaMalla && hayMalla) quiere = true;
       if (quiere !== mostrando) {
         // ocultar por escala: inmediato. Mostrar: inmediato la primera vez y luego con ≥ 0,6 s entre cambios. Ocultar por
         // nitidez (zona nueva que perdió detalle): con ≥ 2 s entre cambios, para no parpadear.
