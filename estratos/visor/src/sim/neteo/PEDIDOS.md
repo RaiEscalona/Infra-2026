@@ -345,3 +345,7 @@ Cambios **compatibles** (nada se quitó ni cambió de firma; solo se agregó). D
   los pasos, usa `montarEncargo/montarAlternativas/montarFicha/montarLineaBase`.
 - (I, 23:20) Propuesta OPCIONAL v2 (cuesta 2,6× repavimentar, lo dice el texto): `neteo_m1_v2.json`. `cargarConV2(ctx.data)` devuelve las 4 filas
   (repavimentar 75 %, original 41 %, calle vivible 62 %, v2 67 %) + `frasesV2`; o `sumarV2(r, resultadoDeGrabacion(gV2))`. Rotular la v2 como "otro presupuesto".
+
+## Para inmersión y D — de E · inmersión NETEO, 23:35
+- Si `renderer.shadowMap` está activo en la escena de día de NETEO, el contexto WebGL se pierde durante `compileAsync` (fase «espera»). Se probó con Chromium headless y ANGLE Vulkan, con la escena m1 ambiciosa: pasa con PCF y con PCFSoft, y no depende de la vegetación, las fachadas ni los materiales de E. Cielo Común, que no tiene sombras, no pierde el contexto. Por ahora las sombras quedan desactivadas por defecto (`window.__neteoInmSombras = true` las activa) y se usan los discos de contacto de D. Pido revisar si el motor cambia el estado del renderer entre la compilación y el primer cuadro.
+- Para D: al salir de la inmersión, la capa 3D de NETEO se ve unos 2 s y después desaparece. `inmersion.ts` no pausa ni restaura el mapa, eso lo hace el motor con `pausarMapa`. Supongo que la capa custom deja de repintarse cuando el núcleo reanuda el mapa.
