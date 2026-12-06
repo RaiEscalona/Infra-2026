@@ -9,6 +9,7 @@ import { evaluarCompleto, frenteAReferencia, cargarCoeficientes, type CoefComple
 import { aplicarSombra } from './sombra';
 import { cargarReglasAcceso } from './accesibilidad';
 import { cargarAcceso, registrarPaquetesDeEscena } from './acceso';
+import { disponerPrograma as disponerProgramaEstatico } from './programa';
 
 const ctx = self as unknown as { postMessage: (m: DelWorker, t?: Transferable[]) => void; onmessage: ((ev: MessageEvent<AlWorker>) => void) | null };
 const enviar = (m: DelWorker, t?: Transferable[]) => ctx.postMessage(m, t);
@@ -22,8 +23,8 @@ let especiesCargadas = false;
 const corridas = new Map<string, { prep: Prep; R: RestriccionesNeteo; archivo: Map<string, Elite> }>();
 
 // programa.ts (agente A2) es opcional: si existe, se registra; si no, el modo 3 lo avisa.
-const rutaPrograma = './programa';
-import(/* @vite-ignore */ rutaPrograma).then((mod: { disponerPrograma?: DisponerPrograma }) => { if (mod.disponerPrograma) registrarPrograma(mod.disponerPrograma); }).catch(() => {});
+// Import estático (el import dinámico con ruta en variable funcionaba en dev pero daba 404 en el build de producción).
+registrarPrograma(disponerProgramaEstatico as unknown as DisponerPrograma);
 
 const ceder = () => new Promise<void>(r => setTimeout(r, 0));
 

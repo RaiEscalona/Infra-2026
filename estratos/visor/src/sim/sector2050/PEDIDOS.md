@@ -79,3 +79,21 @@ Formato: `[hora] DE → PARA: pedido` y debajo la respuesta.
   la comuna pone su aporte mínimo como contraparte y el resto va contra el tope del fondo; se re-resuelve el mismo punto y valor de postular = p × Δ (Δ = 0 si el fondo no financia ninguna acción: la diferencia sería ruido del solver).
   En Santiago centro el presupuesto propio no se agota, así que los tres fondos valen 0 (honesto: sin restricción de plata, un fondo no agrega nada). Pendiente: escenarios ω, EVPI y VSS.
 - [P1] Panel: sliders de punto de referencia (sombra y energía, entre nadir e ideal) → `navegar()` → plan nuevo; observación vecinal → `responder()`; botón de fondos; el frente muestra solo planes no dominados.
+- [P1] **Doc 15 Parte A aplicada en milp.ts** (+ `motor_highs.ts` nuevo, `milp.worker.ts` con protocolo cargar/correr/iis):
+  A1 `z_f` continua en el lazo; binaria solo en `resolverFinal()` (10 s, segundo plano); residentes que cumplen **exactos ex post** desde E_f (`residentes_ruido`), la cota con z continua aparte (`residentes_ruido_cota`).
+  A2 5.000 UTM = fila dura Σ capex ≤ U por proyecto (sin x⁰/x¹ ni e_p); `contrafactualRS()` levanta el tope con demora RS + estudio (2^n combinaciones si n ≤ 3, si no de a uno con aviso), en segundo plano.
+  A3 modelo persistente en CSR (`createModel` una vez; entre resoluciones costos, cotas, integralidad y `setSolution`); barrido ε descendente con arranque en caliente; punto sin incumbente se salta y se avisa. Sin lector LP.
+  A4 límites y gap por etapa (`lim`, `gaps`, `nodos` en ParamsMilp); el gap se muestra ("a lo más X % del óptimo") en cada plan, en la navegación y en el registro de resoluciones del panel.
+  A5 H_ejec > 4 con > 1.000 candidatos ⇒ gap 5 % y aviso.
+  **Desvío del doc 15 (criterio 7):** con cortes por tiempo los planes NO se repiten entre corridas (medido: "planes idénticos NO"). Cada etapa corta ahora por **gap y nodos** (deterministas) con el tiempo ×3 solo de respaldo; el frente y la navegación usan **gap 5 %** porque en el corte real el arranque en caliente ya está a 3-4 % y así terminan en la raíz (~1 s). Con eso el criterio 7 vuelve a pasar.
+- [P1] **Antes / después** (Node 26, highs-js 1.15.4 WASM, mismo binario que el Worker; corte real Santiago + Providencia 300 × 300 m volcado con `scripts/sector2050/volcar_entrada.mjs`, medido con `medir_real.ts`):
+  | caso | antes (LP texto, z binaria, disyunción UTM) | después |
+  |---|---|---|
+  | real, H_ejec 4 (1.829 cand.) | 43,2 s, 5 resoluciones, 3 topan (10-13 s), 1 plan | **19,5 s**: max ADAPT 9,2 s, max MITIG 0,05 s, 7 puntos del frente de 0,9-3,7 s (todos por gap, ninguno topa); 2 planes no dominados |
+  | real, H_ejec 10 (3 tramos) | 45,5 s, 4 de 5 topan | 27,4 s (con límites por tiempo, antes de pasar a nodos); gap 5 % por A5 |
+  | sintético §15.1 (2.000 cand.) | 66 s, la más lenta 14 s | **11,6 s**: frente 0,2-0,4 s por punto salvo el primero (4,8 s) |
+  El frente real sigue casi degenerado (sombra y energía no compiten con el presupuesto de referencia), así que varios puntos ε repiten plan: no es el solver.
+  No reproduje bench2.mjs de Grass en su carpeta (pide `npm i` de highs 1.16.0 ahí); medí nuestro código sobre nuestro corte, que es lo que pidió el coordinador.
+- [P1] **T3 en plan.ts:** `mostrarPlanNativo()` = una escritura (setData) por plan nuevo, fuente con `promoteId: 'id'`, geometría a madurez y `anio_ejec` por entidad; el año va por `['global-state','anio']` (alto de copas creciendo, aparición al ejecutarse) y el slider se agrupa en un `requestAnimationFrame` (`ponerAnio`); el A/B es visibilidad de capas (`ponerVariante`). `mostrarPlan(escena)` queda por compatibilidad.
+  **Criterio 3 §B.6** (`scripts/sector2050/medir_render.mjs`, Chromium con GPU vulkan, 1440 × 900, pitch 60): 30 planes seguidos → 0 cuadros sobre 50 ms (máx. 17-50 ms; el de 50 ms es el primer plan, que crea fuente y capas), p95 17 ms; slider de año 3 × 26 años → máx. 17 ms, sin escrituras de datos. El modo "antes" también pasaba en este corte (190 acciones): la diferencia de T3 es que el slider ya no reescribe geometría.
+- [P1] → coordinador / U: `scripts/recorrido_plan.mjs` en verde con todo lo anterior (`todo OK`, 0 errores de página). La opción `threads` ya no se pasa (el build de datos de highs-js no la soporta).

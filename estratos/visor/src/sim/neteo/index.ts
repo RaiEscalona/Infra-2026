@@ -128,7 +128,8 @@ let pedidoParse = '';
 let capa: any = null;
 let capaBim: any = null;       // U: malla real del IFC (ifc/malla_capa.ts de R2), colocada con la pose de ubicar.ts
 let viva = false;
-let genEscena = 0;             // U: cada aplicarModo/usarEscena invalida las cargas anteriores (una carga de ejemplo lenta no pisa la escena en vivo)              // U: escena construida en vivo desde la selección (escena_viva.ts); nunca se usa el precalculado
+let genEscena = 0;
+let focoViva: Partial<RestriccionesNeteo> | null = null;   // U: Edificio → Optimizar (foco y tope de carga); sobrevive a la reinterpretación del texto             // U: cada aplicarModo/usarEscena invalida las cargas anteriores (una carga de ejemplo lenta no pisa la escena en vivo)              // U: escena construida en vivo desde la selección (escena_viva.ts); nunca se usa el precalculado
 let netearPendiente = false;   // D: tras apretar Netear la capa queda en el DESPUÉS, anima y encuadra en aérea (una vez)
 let reproduccion = 0;
 
@@ -157,7 +158,7 @@ async function cargarDatosEscena(modo: ModoNeteo) {
 }
 
 async function aplicarModo(modo: ModoNeteo, conservarTexto = false) {
-  viva = false; const gen = ++genEscena;
+  focoViva = null; viva = false; (S as any).viva = false; const gen = ++genEscena;
   S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor; S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined;
   const d = ESCENAS[modo];
   if (!conservarTexto) S.texto = d.texto;
@@ -194,19 +195,22 @@ async function cargarAsamblea(modo: ModoNeteo) {
 }
 /** U: marca que viene una escena en vivo (antes de construirla): desde aquí nada puede caer en el ejemplo ni en la escena anterior. */
 function prepararViva(modo: ModoNeteo) {
-  viva = true; ++genEscena; S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion);
+  viva = true; (S as any).viva = true; ++genEscena; S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion);
   S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.encargo = ''; S.encargos = []; S.base = null;
   S.motor = worker ? 'cargando' : S.motor; S.trabajando = 'Construyendo la escena de tu selección…';
   capa?.quitar?.(); capa = null; repintar();
 }
 /** U: usa una escena construida en vivo desde la selección (escena_viva.ts: escena, lineaBase, restriccionesPorDefecto, paquetesAcceso).
  *  Como aplicarModo, pero sin escena de ejemplo ni corrida precalculada: el motor netea ahí mismo. */
-async function usarEscena(modo: ModoNeteo, r: { escena: EscenaNeteo; lineaBase?: any; restriccionesPorDefecto?: RestriccionesNeteo; paquetesAcceso?: any; nombre?: string; lugar?: string }) {
-  viva = true; ++genEscena;
+async function usarEscena(modo: ModoNeteo, r: { escena: EscenaNeteo; lineaBase?: any; restriccionesPorDefecto?: RestriccionesNeteo; paquetesAcceso?: any; nombre?: string; lugar?: string; foco?: { lonlat?: [number, number]; edificios?: string[] }; existente?: boolean }) {
+  viva = true; (S as any).viva = true; ++genEscena;
   S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor;
   S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined; S.asamblea = undefined;
   S.encargo = ''; S.encargos = [];
   const R = r.restriccionesPorDefecto ?? presetR(modo, ESCENAS[modo].texto);
+  // Edificio → Optimizar: el motor concentra el cambio en el edificio (A); volumen solo si el usuario lo marca
+  focoViva = r.foco ? { foco: r.foco, ...(r.existente !== false ? { carga_techo_max_kg_m2: 133 } : {}) } : null;
+  if (focoViva) Object.assign(R, focoViva, { mutable: ['fachadas', 'techos'] });
   S.R = R; S.texto = R.texto_original ?? ESCENAS[modo].texto; S.sinInterpretar = [];
   const ll = (r.escena as any)?.origen?.lonlat as [number, number] | undefined;
   const X = (R as any)?.referencias?.X?.valores?.['costo.capex_uf'];
@@ -304,7 +308,7 @@ function netear() {
   if (worker && S.motor === 'listo') {
     S.corrida = { id: corridaId, t0: performance.now(), evals: 0, celdas: 0, mejor: 0, mapa: [], ms: 0, origen: 'motor' };
     repintar(); alPanel();
-    post({ tipo: 'optimizar', restricciones: JSON.parse(JSON.stringify(S.R)), iter: 20000, semilla: 1, idCorrida: corridaId });
+    post({ tipo: 'optimizar', restricciones: JSON.parse(JSON.stringify(viva && focoViva ? { ...S.R, ...focoViva } : S.R)), iter: 20000, semilla: 1, idCorrida: corridaId });
     // si el motor no responde en 8 s se usa la corrida precalculada (la demo no puede quedar colgada)
     // el modo Armar (programa) tarda más: 15 s; el resto, 8 s
     const id = corridaId; const plazo = S.modo === 'armar' ? 15 : 8;
@@ -314,6 +318,8 @@ function netear() {
 
 /** Repite la corrida precalculada con su historial real (evals, celdas, mejor) y sus alternativas. No inventa nichos. */
 function repetirPrecalculado() {
+  // regla absoluta: con selección en vivo jamás se usa una corrida precalculada (son de las escenas de ejemplo, p. ej. Cerro Navia)
+  if (viva) { if (S.corrida) S.corrida.fin = performance.now(); S.fins = []; S.avisos = [`No se pudo netear esta selección: ${S.motorMsg ?? 'el motor en vivo no está disponible'}.`]; repintar(); return; }
   const D = datos[S.modo]; const res = D?.resultado;
   const nuevo = res?.version === 'neteo-resultado/0.1';
   const fins: FinVista[] = nuevo ? (res.finalistas ?? []).map((f: any) => deMotor(f, res.referencias?.base, 'precalculado')) : dePrototipo(res);
@@ -401,6 +407,7 @@ const acciones: Acciones = {
   },
   vista: (v: Vista) => { S.vista = v; repintar(); alPanel(); },
   mirar: async () => {
+    if (viva && !(S.fins.length && S.escenaRes)) { S.avisos = ['Primero netea esta selección: «Mirar desde aquí» usa la propuesta de tu selección.']; repintar(); return; }
     let b = document.getElementById('btn-entrar');
     if (!b) { await (window as any).__visor?.sims?.sondear?.(selDeEscena()); b = document.getElementById('btn-entrar'); }
     b?.click();
@@ -513,6 +520,8 @@ const modulo: ModuloSim = {
     const m = await opcional('./inmersion.ts');
     const f = fn(m, ['entrarNeteo', 'entrar', 'entrarInmersionNeteo']);
     if (!f) throw new Error('La inmersión de NETEO (inmersion.ts) aún no está disponible');
+    // con selección en vivo la inmersión usa SIEMPRE la propuesta de esta selección (sin ella, inmersion.ts caía en la escena m1)
+    if (viva && !(S.fins.length && S.escenaRes)) throw new Error('Primero netea esta selección');
     return f(ctx, sel, { escena: S.escenaRes, base: S.base, variante: S.variante, reducido: reducido(), alternativa: S.fins[S.elegida]?.etiqueta });
   },
 };

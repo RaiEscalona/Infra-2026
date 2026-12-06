@@ -212,7 +212,9 @@ export async function accion(m: Modo) {
     try { viva = await escenaViva(sel, m); } catch (e) { errViva = String((e as any)?.message ?? e); console.warn('[shell] escena_viva', e); }
   }
   if (viva?.escena && typeof N().usarEscena === 'function') {
-    await N().usarEscena(m, { ...viva, nombre: sel.titulo ?? 'Tu selección', lugar: sel.sub });
+    // Edificio → Optimizar: foco en el edificio elegido (obra existente: tope de carga del techo 133 kg/m²); con IFC el edificio es nuevo
+    const foco = m === 'optimizar' && sel.edificio ? { lonlat: sel.punto } : undefined;
+    await N().usarEscena(m, { ...viva, nombre: sel.titulo ?? 'Tu selección', lugar: sel.sub, foco, existente: !ifcPendiente });
     lineaBase = viva.lineaBase ?? null; cobertura = viva.cobertura ?? []; aviso = '';
     $('nt-ayuda').textContent = `Escena de tu selección lista en ${Math.round(viva.ms ?? 0)} ms`;
   } else if (sel.ejemplo) {
@@ -307,7 +309,7 @@ function sincronizar() {
   const s = S();
   if (s && modo && paso === 'encargo' && s.vista !== 'encargo') irPaso('netear', false);  // NETEAR desde el panel de C
   const f = `${paso}|${modo}|${fins().length}|${s?.elegida}|${s?.variante}|${preparando}|${error}`;
-  if (f !== firma) { firma = f; renderCabecera(); if (paso === 'comparar') renderComparar(); }
+  if (f !== firma) { firma = f; renderCabecera(); V()?.sims?.renderEntrar?.(); if (paso === 'comparar') renderComparar(); }
 }
 export function irPaso(p: Paso, accionar = true) {
   if (!habilitado(p)) return;

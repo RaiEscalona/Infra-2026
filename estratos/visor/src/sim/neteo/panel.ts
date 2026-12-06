@@ -44,7 +44,7 @@ export const OBJETIVOS: { id: IdObjetivo; n: string; dir: 'min' | 'max'; color: 
   { id: 'costo', n: 'Costo', dir: 'min', color: COL.ciudad, u: 'UF', honesto: 'Cuántos costos tienen fuente chilena y cuántos son conversiones' },
   { id: 'superficie', n: 'Superficie útil', dir: 'max', color: COL.ciudad, u: 'm²', honesto: 'Modos 2 y 3' },
 ];
-const RANURAS: Ranura[] = ['calles', 'edificios', 'fachadas', 'techos', 'suelo', 'programa'];
+const RANURAS: Ranura[] = ['calles', 'edificios', 'fachadas', 'techos', 'volumen', 'suelo', 'programa'];   // volumen: Edificio → Optimizar (U)
 const REGLAS: Record<string, string> = {
   normativa: 'Normativa PRC + OGUC', ruta_accesible: 'Primero la ruta accesible (CESFAM, paradero, plaza)', accesibilidad_oguc_2_2_8: 'Vereda libre ≥ 1,20 m (OGUC 2.2.8)', solo_nativas: 'Solo nativas',
   no_empeorar_acceso: 'Ningún tramo empeora',
@@ -61,7 +61,7 @@ export function render(root: HTMLElement, s: EstadoNeteo, a: Acciones) {
   const pasos: [Vista, string][] = [['encargo', 'Encargo'], ['alternativas', 'Alternativas'], ['detalle', 'Detalle']];
   const encH = s.encargos.length > 1 ? `<div class="ne-k mono">ENCARGO DE DEMOSTRACIÓN</div><div class="seg ne-encargos" role="group" aria-label="Encargo de demostración">${s.encargos.map((e) => `<button data-encargo="${esc(e.id)}" class="${e.id === s.encargo ? 'on' : ''}" aria-pressed="${e.id === s.encargo}">${esc(e.n)}</button>`).join('')}</div>` : '';
   const navH = `<nav class="ne-pasos">${pasos.map(([v, n], i) => `<button data-vista="${v}" class="${s.vista === v ? 'on' : ''}" ${v !== 'encargo' && !s.fins.length && !(v === 'alternativas' && s.corrida) ? 'disabled' : ''}><i>${i + 1}</i>${n}</button>`).join('')}</nav>`;
-  const motorH = s.motor === 'listo' ? '' : `<div class="ne-motor ${s.motor}">${s.motor === 'cargando' ? 'Preparando el motor…' : s.motor === 'ausente' ? 'Motor en vivo aún no disponible: se usa la corrida precalculada.' : (s.motorMsg?.startsWith('sin respuesta') ? `El motor en vivo tardó más de ${esc(s.motorMsg.replace(/\D+/g, ''))} s: se muestra la corrida precalculada de esta escena.` : 'Motor con error: ' + esc(s.motorMsg ?? '') + ' · se usa la corrida precalculada.')}</div>`;
+  const motorH = s.motor === 'listo' ? '' : (s as any).viva && s.motor !== 'cargando' ? `<div class="ne-motor error">Motor en vivo no disponible${s.motorMsg ? ' (' + esc(s.motorMsg) + ')' : ''}: no se puede netear esta selección. No se usa ninguna corrida precalculada.</div>` : `<div class="ne-motor ${s.motor}">${s.motor === 'cargando' ? 'Preparando el motor…' : s.motor === 'ausente' ? 'Motor en vivo aún no disponible: se usa la corrida precalculada.' : (s.motorMsg?.startsWith('sin respuesta') ? `El motor en vivo tardó más de ${esc(s.motorMsg.replace(/\D+/g, ''))} s: se muestra la corrida precalculada de esta escena.` : 'Motor con error: ' + esc(s.motorMsg ?? '') + ' · se usa la corrida precalculada.')}</div>`;
   let cuerpo = '';
   if (s.vista === 'encargo') cuerpo = lineaBaseHTML(s) + encargoHTML(s);
   else if (s.vista === 'alternativas') cuerpo = alternativasHTML(s);

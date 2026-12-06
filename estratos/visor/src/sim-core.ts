@@ -196,7 +196,7 @@ export async function initSims(m: MLMap, onEsc: (e: typeof escenario) => void) {
   }));
   regs.sort((a, b) => (a.mod.orden ?? 50) - (b.mod.orden ?? 50));
   renderList();
-  (window as any).__visor.sims = { regs, activar, protagonista: () => protagonista, memoria, ESCALAS, sondear, escenario, pausarMapa, salirInmersion };
+  (window as any).__visor.sims = { regs, activar, renderEntrar, protagonista: () => protagonista, memoria, ESCALAS, sondear, escenario, pausarMapa, salirInmersion };
 }
 
 // ---------------------------------------------------------------- columna
@@ -329,7 +329,9 @@ let saliendo: (() => void) | null = null;
 function renderEntrar() {
   const slot = document.getElementById('entrar-slot'); if (!slot) return;
   const r = regs.find((x) => x.ok && x.mod.id === protagonista);
-  if (!r?.mod.entrar || !ultimaSel) { slot.innerHTML = ''; return; }
+  // NETEO con selección en vivo: «Mirar desde aquí» solo cuando hay propuesta de esta selección (nunca la escena de ejemplo)
+  const nt = (window as any).__neteo;
+  if (!r?.mod.entrar || !ultimaSel || (r.mod.id === 'neteo' && nt?.viva && !(nt.S?.fins?.length && nt.S?.escenaRes))) { slot.innerHTML = ''; return; }
   slot.innerHTML = `<button class="btn btn-entrar" id="btn-entrar">${esc(ETIQ_ENTRAR[r.mod.id] ?? 'Entrar ↓')}</button>`;
   document.getElementById('btn-entrar')!.onclick = () => entrar(r);
 }

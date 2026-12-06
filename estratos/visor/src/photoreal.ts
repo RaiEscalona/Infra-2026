@@ -77,6 +77,12 @@ async function arrancarPorDefecto() {
       try { map.setTerrain(null); } catch { /* */ }
       await enablePhotoreal(map);
     }
+    // lejos (z < 14) la malla no se dibuja: no hay nada que esperar, basta con que el satélite esté cargado
+    if (map.getZoom() < 14) {
+      v.poner(60);
+      await new Promise<void>((ok) => { const t = setTimeout(ok, 8000); map.once('idle', () => { clearTimeout(t); ok(); }); map.triggerRepaint(); });
+      v.poner(100); v.quitar(); (window as any).__r2Inicio = { ms: Math.round(performance.now() - t0), lejos: true }; return;
+    }
     while (!(window as any).__fotorreal?.tiles?.root) { if (performance.now() - t0 > MAX) throw new Error('raíz'); await new Promise((r) => setTimeout(r, 100)); }
     const fr = (window as any).__fotorreal;
     let pct = 0;

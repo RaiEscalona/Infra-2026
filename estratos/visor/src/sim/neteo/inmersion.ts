@@ -447,6 +447,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     : cargarThree().then((T) => sueloSatelital(T, lon, lat, 900)).catch(() => null);
   const estado = { v: 'antes' as Estado, animando: false, gvi: { antes: NaN, despues: NaN }, riel: null as null | { t0: number }, teclas: new Set<string>() };
   let limpiar: () => void = () => {};
+  let limpiarDron: () => void = () => {};
 
   const construir = async (e: EscenaInmersion) => {
     const { THREE, scene, renderer, camera } = e;
@@ -486,7 +487,8 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     // Se activa cuando R2 la declare lista (globalThis.__fotorrealInmersion = true, o ?inmgoogle en la URL): con la malla a medio
     // cargar el entorno queda peor que el procedural (medido 03:10: manchas borrosas y calle vacía en headless).
     // (decisión de Jean 04:00: por defecto con token; espera el detalle hasta 15 s mostrando el progreso real)
-    const frP: Promise<any> = e.fotorreal();
+    // decisión de diseño (Jean, 05:10): a 1,7 m NUNCA la malla de Google (se ve derretida a nivel peatonal); va en la «vista dron»
+    const frP: Promise<any> = Promise.resolve(null);
     // suelo, manzanas, veredas y calles de la escena
     const suelo = new THREE.Mesh(new THREE.CircleGeometry(1500, 64).rotateX(-Math.PI / 2), materialSuelo(THREE, 'campo', '#cfc9be'));
     suelo.receiveShadow = true; suelo.position.y = -0.01; scene.add(suelo); entornoProc.push(suelo);
@@ -749,7 +751,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         const max = Math.max(...evals.map((v) => v.sc));
         const buenas = evals.filter((v) => v.sc >= (max > 0 ? max * 0.85 : max - 0.01)).sort((a, b) => a.dc - b.dc);
         const b0 = buenas[0]; mejor = { sc: b0.sc, x: b0.x, y: b0.y, az: b0.az, dir: b0.dir };
-        (mejor as any).est = Math.max(...evals.map((v) => v.est));
+        (mejor as any).est = b0.est;   // la visibilidad del cambio desde la vista ELEGIDA
       }
       for (const [o, m] of guardado) o.material = m;
       scene.fog = fog0; renderer.toneMapping = tm0; renderer.setClearColor(cc0, ca0); renderer.setRenderTarget(rt0); rt.dispose(); [mR, mB, mG, mK].forEach((m) => m.dispose());
@@ -762,7 +764,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         + (E.vegetacion ?? []).filter((v) => !v.existente && v.tipo !== 'arbol_existente' && v.tipo !== 'existente').length + (((E as any).suelos ?? []).length);
       const est = (vista.mejor as any).est ?? 1;
       const txt = !nInterv ? 'Esta alternativa no tiene intervenciones visibles en la calle: el antes y el después se ven iguales. Elige otra alternativa o revisa el encargo.'
-        : est < 0.004 ? 'Desde las veredas de la selección casi no se ven las intervenciones de esta alternativa (están en techos o lejos). Usa «Recorrido» o mira hacia arriba.' : '';
+        : est < 0.03 ? 'Desde las veredas de la selección casi no se ven las intervenciones de esta alternativa (están en techos o lejos). Usa «Recorrido» o mira hacia arriba.' : '';
       if (txt) {
         const av = document.createElement('div');
         av.style.cssText = 'position:absolute;left:50%;top:84px;transform:translateX(-50%);max-width:min(620px,80vw);padding:10px 16px;border-radius:10px;background:rgba(20,18,30,.72);color:#f1eefb;font:12px/1.5 ui-monospace,monospace;letter-spacing:.04em;text-align:center;pointer-events:none';
@@ -794,6 +796,70 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     // con la malla real: el punto libre de calle más cercano (sin árbol ni fachada encima) según la malla misma (R2)
     if (frInm?.fr?.buscarCalle) { const c = frInm.fr.buscarCalle(P0.x, -P0.y, 25); if (c) { P0.x = c.x; P0.y = -c.z; } }
     e.ojoEn(P0.x, -P0.y, azVista);
+
+    // ---------------- R1 · vista dron (25–40 m) con la malla real de Google; a nivel de calle, R3 o procedural
+    {
+      const focos2 = E.edificios.filter((b) => (b.intervenciones?.length ?? 0) + (b.fachadas?.length ?? 0) > 0).map((b) => aXY(centroide(limpio(b.huella[0]))));
+      const C: P = focos2.length ? [focos2.reduce((a, f) => a + f[0], 0) / focos2.length, focos2.reduce((a, f) => a + f[1], 0) / focos2.length] : [P0.x, P0.y];
+      const poseDron = () => {
+        let dx = P0.x - C[0], dy = P0.y - C[1]; const L = Math.hypot(dx, dy); if (L < 5) { const a = (azVista + 180) * Math.PI / 180; dx = Math.sin(a); dy = Math.cos(a); } else { dx /= L; dy /= L; }
+        const D = 55, H = 32; const x = C[0] + dx * D, y = C[1] + dy * D;
+        return { x, y: H, z: -y, az: azDe(C[0] - x, C[1] - y), alt: -Math.atan2(H - 4, D) * 180 / Math.PI };
+      };
+      let enDron = false, fr: any = null, ocupado = false;
+      const velo = document.createElement('div');
+      velo.style.cssText = 'position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s ease;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%, rgba(196,204,212,.97) 0%, rgba(150,160,172,.99) 70%, rgba(118,126,138,1) 100%);color:#2a2d36;font:11px ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase';
+      e.ui.appendChild(velo);
+      const tween = (a: any, b: any, ms: number, enMedio?: () => void) => new Promise<void>((res) => {
+        const t0 = performance.now(); let medio = false;
+        const f = (t: number) => {
+          const u = Math.min(1, (t - t0) / ms), k = easeInOut(u);
+          camera.position.set(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k);
+          e.mirada.az = (a.az + angDif(a.az, b.az) * k + 360) % 360; e.mirada.alt = a.alt + (b.alt - a.alt) * k; e.sucio();
+          if (!medio && u >= 0.5) { medio = true; enMedio?.(); }
+          if (u < 1) requestAnimationFrame(f); else res();
+        };
+        requestAnimationFrame(f);
+      });
+      const poseAct = () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z, az: e.mirada.az, alt: e.mirada.alt });
+      const poseCalle = () => ({ x: P0.x, y: OJO, z: -P0.y, az: azVista, alt: 7 });
+      const entornoCalle = (on: boolean) => { for (const m of entornoProc) if (m.userData?.r1Oculto !== true) m.visible = on && !c3Inm; if (c3Inm?.c3?.raiz) c3Inm.c3.raiz.visible = on; if (fr) fr.fr.raiz.visible = !on; e.sucio(); };
+      const btn = document.createElement('button'); btn.className = 'inm-ui';
+      btn.style.cssText = 'position:absolute;right:16px;top:64px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(20,22,30,.55);color:#fff;font:11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;pointer-events:auto';
+      const pintarBtn = () => { btn.textContent = enDron ? 'Bajar a la calle' : 'Subir a vista dron'; };
+      pintarBtn(); e.ui.appendChild(btn);
+      const subir = async () => {
+        const pd = poseDron();
+        const F = await import('../../render/fotorreal').catch(() => null);
+        if (F?.fuenteFotorreal?.() && !fr) {
+          // primera vez: velo con progreso real; se espera a que calidad() confirme nítido EN la pose dron (sin tope corto:
+          // la red de Jean es lenta). La cámara va a la pose dron detrás del velo para que la malla cargue para esa vista.
+          velo.style.pointerEvents = 'auto'; velo.style.opacity = '1'; velo.textContent = 'preparando la vista dron · 0 %';
+          await new Promise((r) => setTimeout(r, 360));
+          camera.position.set(pd.x, pd.y, pd.z); Object.assign(e.mirada, { az: pd.az, alt: pd.alt }); e.sucio();
+          const r = await F.fotorrealEnInmersion(e).catch(() => null);
+          if (r) {
+            r.fr.raiz.visible = true;
+            const tick = setInterval(() => { try { velo.textContent = `preparando la vista dron · ${Math.round(100 * Math.min(1, r.fr.progreso().fraccion))} %`; } catch { /* */ } }, 250);
+            const ok = await r.fr.esperarDetalle(120000).catch(() => false);
+            clearInterval(tick);
+            const q = r.fr.calidad?.(); (window as any).__neteoInmDron = { ok, calidad: q, progreso: r.fr.progreso?.() };
+            if (ok) { fr = r; limpiarDron = () => r.quitar(); } else { r.quitar(); }
+          }
+          if (fr) entornoCalle(false);
+          enDron = true; pintarBtn();
+          velo.style.opacity = '0'; velo.style.pointerEvents = 'none';
+          if (!fr) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:16px;bottom:14px;font:10px ui-monospace,monospace;letter-spacing:.12em;color:rgba(255,255,255,.75)'; d.textContent = 'vista dron sin malla real: no quedó nítida a tiempo'; e.ui.appendChild(d); }
+          return;
+        }
+        // ya cargada (o sin token): curva suave, el entorno se cambia en el punto medio de la subida
+        await tween(poseAct(), pd, 1800, () => { if (fr) entornoCalle(false); });
+        enDron = true; pintarBtn();
+      };
+      const bajar = async () => { await tween(poseAct(), poseCalle(), 1800, () => entornoCalle(true)); enDron = false; pintarBtn(); };
+      btn.onclick = async () => { if (ocupado) return; ocupado = true; btn.disabled = true; try { if (enDron) await bajar(); else await subir(); } finally { ocupado = false; btn.disabled = false; } };
+      (window as any).__neteoInmDronApi = { subir, bajar, enDron: () => enDron, conMalla: () => !!fr };
+    }
     const largo = 24;
     const pts = [0, 0.25, 0.5, 0.75, 1].map((f, i) => {
       const s2 = f * largo, lat0 = [0, 0.25, -0.15, 0.2, 0][i];
@@ -904,7 +970,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       estado.teclas.delete(k);
     };
     window.addEventListener('keydown', onDown); window.addEventListener('keyup', onUp);
-    limpiar = () => { try { c3Inm?.quitar?.(); } catch { /* */ } window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); veg.liberar?.(); fach.liberar?.(); delete (window as any).__neteoInm; };
+    limpiar = () => { try { c3Inm?.quitar?.(); } catch { /* */ } try { limpiarDron(); } catch { /* */ } window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); veg.liberar?.(); fach.liberar?.(); delete (window as any).__neteoInm; };
 
     let gviHecho = false;
     // R1: los árboles realistas nuevos (R2) no llevan el parche del frente: crecen con la onda del antes/después

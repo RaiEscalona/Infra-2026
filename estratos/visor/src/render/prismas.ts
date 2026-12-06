@@ -39,7 +39,8 @@ export function agregarPrismas(map: MLMap, antesDe = 'anchor-buildings') {
   // con el modo fotorrealista (Google 3D Tiles) main.ts oculta `edificios`: los prismas lo siguen, para no atravesar la malla real
   const seguir = () => {
     try {
-      const vis = map.getLayer('edificios') ? (map.getLayoutProperty('edificios', 'visibility') ?? 'visible') : 'visible';
+      // en fotorrealista (__fotoOn) se ocultan siempre: de lejos se ve el satélite limpio, como lo prefiere Jean
+      const vis = (map as any).__fotoOn ? 'none' : map.getLayer('edificios') ? (map.getLayoutProperty('edificios', 'visibility') ?? 'visible') : 'visible';
       if (map.getLayer(ID_PRISMAS) && (map.getLayoutProperty(ID_PRISMAS, 'visibility') ?? 'visible') !== vis) map.setLayoutProperty(ID_PRISMAS, 'visibility', vis);
     } catch { /* estilo cargando */ }
   };

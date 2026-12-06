@@ -236,6 +236,10 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     aviso: (txt) => { if (txt == null) { aviso.style.opacity = '0'; return; } aviso.textContent = txt; aviso.style.opacity = '1'; },
     fotorreal: (ms = 40000) => (frP ??= (async () => {
       if (op.fotorreal === false || location.search.includes('sinfotorreal')) return null;
+      // Medido 04:50 (capturas/render/google_intento): con esperarDetalle = true la vista a los ojos salió vacía (Ñuñoa) o con
+      // la malla derretida de baja resolución (Providencia). Hasta que R2 lo resuelva, la malla en primera persona se activa
+      // solo con globalThis.__fotorrealInmersion = true o ?inmgoogle; por defecto, el respaldo verificado (procedural/R3).
+      if (!((globalThis as any).__fotorrealInmersion === true || location.search.includes('inmgoogle'))) return null;
       const F = await import('../render/fotorreal').catch(() => null); if (!F?.fuenteFotorreal?.()) return null;
       const t0 = performance.now();
       // el bucle de dibujo del motor aún no corre en la preparación: precargarZona mueve cámaras virtuales (ojos y cenit) en el

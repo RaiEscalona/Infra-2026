@@ -184,9 +184,17 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
       const sue = suelo(THREE); scene.add(sue);
       {
         const fr = await frP;
-        if (fr) {
+        if (fr) try {
           // con la malla real: fuera las cajas y el suelo procedurales; la malla va en tono nocturno (sin ventanas inventadas:
           // solo se oscurece y enfría su color horneado de día), y el observador se ajusta a un punto libre de la calle real
+          // R1 (bug «cámara bajo la malla»): el ojo solo va sobre la malla si un raycast vertical confirma calle o plaza libre en
+          // la pose final (suelo ≈ 0 del marco calibrado y nada encima); si no, buscarCalle, y si tampoco, sin malla (respaldo)
+          const segura = (x: number, z: number) => { const s0 = fr.fr.alturaEn?.(x, z, 'suelo'), t0 = fr.fr.alturaEn?.(x, z, 'techo'); return s0 != null && Math.abs(s0) < 1.2 && (t0 == null || t0 - s0 < 0.6); };
+          let okPose = segura(ox, -oy);
+          if (!okPose) { const c = fr.fr.buscarCalle?.(ox, -oy, 30); if (c && segura(c.x, c.z)) { ox = c.x; oy = -c.z; e.ojoEn(ox, -oy, rumboCalle ?? rumbo); okPose = true; } }
+          (window as any).__inmersion.cieloPose = { segura: okPose };
+          if (!okPose) { fr.quitar(); throw new Error('pose-insegura'); }
+          e.camera.near = 0.5; e.camera.updateProjectionMatrix();
           mEd.visible = false; sue.visible = false;
           const noche = new THREE.Color(0.15, 0.16, 0.23);
           const teñir = () => fr.fr.raiz.traverse((o: any) => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) if (m.isMeshBasicMaterial && !m.userData.r1Noche) { m.color.copy(noche); m.userData.r1Noche = true; } });
@@ -194,7 +202,7 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
           const c = fr.fr.buscarCalle?.(ox, -oy, 20); if (c) { ox = c.x; oy = -c.z; e.ojoEn(ox, -oy, rumboCalle ?? rumbo); }
           const q0 = (window as any).__inmersion; if (q0) q0.cieloFotorreal = true;
           const prevSalir = (window as any).__inmersion?.alSalirFr; void prevSalir; frQuitar = () => { off(); };
-        }
+        } catch (err) { if (String(err).includes('pose-insegura')) { mEd.visible = true; sue.visible = true; } else console.warn('[cielo] fotorreal', err); }
       }
       await e.ceder();
       const mProy = proyEds.length ? mallaEdificios(THREE, proyEds, { proyecto: true }) : null;

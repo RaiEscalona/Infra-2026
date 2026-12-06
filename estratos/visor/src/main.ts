@@ -152,6 +152,17 @@ let overture: BuildingSource | null = null;
 let fotoOn = false;
 /** Visibilidad de los edificios extruidos, tolerante a que la capa aún no exista (se re-agrega al cambiar de fuente). */
 function setEdificios(vis: 'visible' | 'none') { if (map.getLayer('edificios')) map.setLayoutProperty('edificios', 'visibility', vis); }
+/** Fotorrealista: la malla de Google solo se dibuja desde z14 (lejos el satélite es más nítido). Para que de lejos la ciudad
+ *  siga en 3D, los edificios extruidos (y los prismas, que siguen su visibilidad) quedan visibles hasta z14,4 y se apagan
+ *  justo cuando entra la malla real. Fuera del modo se restaura su rango original. */
+let rangoEdif: [number, number] | null = null;
+function edificiosModoFoto(on: boolean) {
+  (map as any).__fotoOn = on;
+  const L: any = map.getLayer('edificios'); if (!L) return;
+  if (!rangoEdif || !on) rangoEdif = rangoEdif ?? [L.minzoom ?? 0, L.maxzoom ?? 24];
+  map.setLayerZoomRange('edificios', rangoEdif[0], on ? 14.4 : rangoEdif[1]);
+  if (on) setEdificios(($('#chk-buildings') as HTMLInputElement).checked ? 'visible' : 'none');
+}
 function pickBuildings() {
   if (!overture?.bounds) return;
   // Bajo z13 los edificios no se ven: no se cambia de fuente (quitar y volver a poner la capa al alejarse y volver
@@ -161,7 +172,7 @@ function pickBuildings() {
   const want = c.lng >= b[0] && c.lng <= b[2] && c.lat >= b[1] && c.lat <= b[3] ? overture : OSM_BUILDINGS;
   if (want === bsrc) return;
   const vis = map.getLayer('edificios') ? map.getLayoutProperty('edificios', 'visibility') : 'visible';
-  bsrc = want; addBuildings(map, bsrc, colorMode); if (vis === 'none' || fotoOn) setEdificios('none');
+  bsrc = want; rangoEdif = null; addBuildings(map, bsrc, colorMode); if (vis === 'none') setEdificios('none'); if (fotoOn) edificiosModoFoto(true);
   refreshBldUi();
 }
 function refreshBldUi() {
@@ -201,10 +212,11 @@ seg.addEventListener('click', async (e) => {
   VECTOR_ONLY.forEach((id) => map.setLayoutProperty(id, 'visibility', vec ? 'visible' : 'none'));
   map.setPaintProperty('hillshade', 'hillshade-exaggeration', vec ? 0.6 : 0.25);
   if (base === 'foto') {
-    fotoOn = true; map.setTerrain(null); setEdificios('none');
+    fotoOn = true; map.setTerrain(null); edificiosModoFoto(true);
     try { await enablePhotoreal(map, (c) => ($('#attrib').textContent = `Google · ${c}`)); } catch (err) { hint(String(err), 4000); }
   } else {
     if (($('#chk-terrain') as HTMLInputElement).checked) map.setTerrain({ source: 'dem', exaggeration: Number(($('#exag') as HTMLInputElement).value) });
+    if (fotoOn) edificiosModoFoto(false);
     fotoOn = false;
     if (($('#chk-buildings') as HTMLInputElement).checked) setEdificios('visible');
   }
@@ -382,7 +394,7 @@ map.on('click', (e: MapMouseEvent) => {
     return setZone(c as any, `Radio de ${r < 1 ? Math.round(r * 1000) + ' m' : r.toFixed(2) + ' km'}`, `${p[1].toFixed(4)}, ${p[0].toFixed(4)}`);
   }
   if (tool === 'sondear') { sondearPunto(p); return; }
-  if (tool === 'edificio') { elegirEdificio(p); return; }
+  if (tool === 'edificio') { ultimoClic = e.point; elegirEdificio(p); return; }
   if (tool === 'proyecto') {
     if (drawingFootprint) { drawPts.push(p); drawPreview(); return; }
     return placeProject(p);
@@ -686,6 +698,7 @@ async function toggleCapa(key: string, on: boolean) {
 /** Herramienta Edificio: consulta las FUENTES, no lo dibujado (con Fotorrealista los edificios extruidos están ocultos).
  *  1) objetos 'edificio' de la escena base sector 2050 en un cuadrado de ~80 m (punto en polígono, o el más cercano ≤ 30 m);
  *  2) respaldo: teselas de edificios cargadas (querySourceFeatures), con el mismo criterio. */
+let ultimoClic: { x: number; y: number } | null = null;
 async function elegirEdificio(p: [number, number]) {
   const poli = (g: any) => g && (g.type === 'Polygon' || g.type === 'MultiPolygon');
   const masCercano = (cands: { geom: any; props: any }[]) => {
@@ -694,7 +707,13 @@ async function elegirEdificio(p: [number, number]) {
     return b;
   };
   let elegido: { geom: any; props: any } | undefined;
-  try {
+  // 0) lo que el usuario ve bajo el cursor, si los edificios extruidos están visibles (en vista inclinada el clic cae en la pared de una torre)
+  const L0 = map.getLayer('edificios') as any;
+  if (L0 && map.getLayoutProperty('edificios', 'visibility') !== 'none' && ultimoClic) {
+    const f = map.queryRenderedFeatures([[ultimoClic.x - 3, ultimoClic.y - 3], [ultimoClic.x + 3, ultimoClic.y + 3]], { layers: ['edificios'] })[0];
+    if (f && poli(f.geometry)) elegido = { geom: f.geometry, props: f.properties };
+  }
+  if (!elegido) try {
     const { cortar } = await import('./sim/sector2050/corte');
     const d = 0.0008, q = { type: 'Polygon', coordinates: [[[p[0] - d, p[1] - d], [p[0] + d, p[1] - d], [p[0] + d, p[1] + d], [p[0] - d, p[1] + d], [p[0] - d, p[1] - d]]] };
     const c = await cortar(q as any);
