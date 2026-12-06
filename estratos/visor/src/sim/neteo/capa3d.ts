@@ -26,6 +26,7 @@ export interface Capa3d {
   ponerT(t: number): void;                 // congela la animación en t (capturas, depuración)
   ponerVariante(v: 'A' | 'B'): void;       // con fundido de 0,6 s
   ponerMes(mes: number): void;
+  ponerRealce(activo: boolean): void;      // halo lila tenue sobre lo nuevo al terminar (por defecto activo)
   ponerEscenario(e: Escenario): void;
   animando(): boolean;
   duracion: number;
@@ -93,6 +94,17 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
   const escaneo = new THREE.Mesh(gEsc, matEsc); escaneo.position.set((minX + maxX) / 2, 0, minZ); escaneo.frustumCulled = false; escaneo.renderOrder = 10; escaneo.visible = false;
   escena3.add(escaneo);
 
+  // velo del "antes": gris cálido translúcido sobre todo el cuadro (mapa incluido) que apaga y desatura al alternar a A
+  const matVelo = new THREE.ShaderMaterial({
+    uniforms: { uA: { value: 0 } },
+    vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform float uA; void main() { gl_FragColor = vec4(0.52, 0.52, 0.55, uA); }',
+    transparent: true, depthTest: false, depthWrite: false,
+  });
+  const gVelo = new THREE.PlaneGeometry(2, 2); const velo = new THREE.Mesh(gVelo, matVelo); velo.frustumCulled = false; velo.renderOrder = 100; velo.visible = false;
+  escena3.add(velo);
+  let realceActivo = true, tFin = -1e9; let detalle = -1;
+
   const camara = new THREE.Camera();
   let renderer: any = null;
   let t = duracion, reproduciendo = false, tInicio = 0, salto: { desde: number; en: number } | null = null;
@@ -106,7 +118,17 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
     escaneo.position.z = minZ - 10 + (maxZ - minZ + 20) * Math.min(1, Math.max(0, k));
     matEsc.uniforms.uA.value = Math.sin(Math.PI * Math.min(1, Math.max(0, k)));
   };
-  const aplicarMostrar = (f: number) => { for (const p of partes) p.ponerMostrar ? p.ponerMostrar(f) : p.ponerVariante(f > 0.5 ? 'B' : 'A'); };
+  const aplicarMostrar = (f: number) => {
+    for (const p of partes) p.ponerMostrar ? p.ponerMostrar(f) : p.ponerVariante(f > 0.5 ? 'B' : 'A');
+    matVelo.uniforms.uA.value = 0.42 * (1 - f); velo.visible = f < 0.99;
+  };
+  /** Realce: pulso de 1,5 s al terminar y luego un halo constante muy tenue. */
+  const aplicarRealce = (ahora: number) => {
+    const k = (ahora - tFin) / 1500; const base = realceActivo && t >= duracion ? 0.35 : 0;
+    const v = base + (realceActivo && k >= 0 && k < 1 ? 0.9 * (1 - k) * (1 - k) : 0);
+    for (const p of partes) p.ponerRealce?.(v * mostrar);
+    return realceActivo && k >= 0 && k < 1;
+  };
   aplicarT(t); aplicarMostrar(mostrar);
 
   const capa: any = {
@@ -122,9 +144,11 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       if (reproduciendo) {
         if (salto) t = salto.desde + (duracion - salto.desde) * Math.min(1, (ahora - salto.en) / 400);
         else t = (ahora - tInicio) / 1000;
-        if (t >= duracion) { t = duracion; reproduciendo = false; salto = null; } else seguir = true;
+        if (t >= duracion) { t = duracion; reproduciendo = false; salto = null; tFin = ahora; } else seguir = true;
         aplicarT(t);
       }
+      if (aplicarRealce(ahora)) seguir = true;
+      const n = map.getZoom() < 17.6 ? 1 : 0; if (n !== detalle) { detalle = n; for (const p of partes) p.ponerDetalle?.(n); }
       if (fundido) {
         const k = Math.min(1, (ahora - fundido.en) / 600); mostrar = fundido.desde + (fundido.hacia - fundido.desde) * (k * k * (3 - 2 * k));
         aplicarMostrar(mostrar); if (k >= 1) fundido = null; else seguir = true;
@@ -137,7 +161,7 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       renderer.render(escena3, camara);
       if (seguir) map.triggerRepaint();
     },
-    onRemove() { for (const p of partes) p.liberar?.(); gEsc.dispose(); matEsc.dispose(); renderer?.dispose(); renderer = null; },
+    onRemove() { for (const p of partes) p.liberar?.(); gEsc.dispose(); matEsc.dispose(); gVelo.dispose(); matVelo.dispose(); renderer?.dispose(); renderer = null; },
   };
   if (op.antesDe && map.getLayer(op.antesDe)) map.addLayer(capa, op.antesDe); else map.addLayer(capa);
 
@@ -150,9 +174,10 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
 
   const api: Capa3d = {
     id, duracion,
+    ponerRealce(a) { realceActivo = a; aplicarRealce(performance.now()); map.triggerRepaint(); },
     reproducir() { tInicio = performance.now(); t = 0; salto = null; reproduciendo = true; aplicarT(0); map.triggerRepaint(); },
     saltar() { if (!reproduciendo) return; salto = { desde: t, en: performance.now() }; map.triggerRepaint(); },
-    ponerT(tt) { reproduciendo = false; salto = null; t = tt; aplicarT(tt); map.triggerRepaint(); },
+    ponerT(tt) { reproduciendo = false; salto = null; t = tt; aplicarT(tt); aplicarRealce(performance.now()); map.triggerRepaint(); },
     ponerVariante(v) { fundido = { desde: mostrar, hacia: v === 'B' ? 1 : 0, en: performance.now() }; map.triggerRepaint(); },
     ponerMes(mm) { for (const p of partes) p.ponerMes?.(mm); map.triggerRepaint(); },
     ponerEscenario(e) {

@@ -1,8 +1,8 @@
 // Verifica que el primer cuadro de Three calce con el último del mapa: captura ambos con la misma cámara.
 // Uso: GL=vulkan node scripts/inmersion/fundido.mjs [base_url] → visor/capturas/inmersion/fundido-{mapa,three}.png
-import { chromium } from '/home/jeanfb/proyectos/infra-futuro/visor/node_modules/playwright-core/index.mjs';
+import { chromium } from '/home/jeanfb/proyectos/Infra-2026/estratos/visor/node_modules/playwright-core/index.mjs';
 const BASE = process.argv[2] ?? 'http://127.0.0.1:5199';
-const OUT = '/home/jeanfb/proyectos/infra-futuro/visor/capturas/inmersion';
+const OUT = '/home/jeanfb/proyectos/Infra-2026/estratos/visor/capturas/inmersion';
 const b = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu', `--use-angle=${process.env.GL ?? 'vulkan'}`] });
 const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
 p.on('pageerror', (e) => console.log('ERR', String(e)));

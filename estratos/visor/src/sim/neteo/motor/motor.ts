@@ -608,6 +608,15 @@ export function materializar(escena: EscenaNeteo, p0: Prep, g: Genoma, m: Metric
     if (ore) out.avisos = [...(out.avisos ?? []), `${ore} árboles van en orejas en la calzada: las veredas de ${(p.callesLocales[0]?.ancho ?? 1.8).toFixed(1)} m no dejan 1,20 m libres con alcorque (OGUC 2.2.8, DS 30/2023)`];
   }
   balancearEspecies(out.vegetacion!);
+  // obras de accesibilidad compradas (M4): para la capa 3D, la ficha y "por qué está aquí"
+  if (g.acceso && p0.acceso) {
+    const A = p0.acceso; const ll = out.origen?.lonlat; const kx = ll ? 111320 * Math.cos((ll[1] * Math.PI) / 180) : 0;
+    const ea = evaluarBits(A, g.acceso);
+    out.obras_acceso = A.obras.map((o, i) => ({ o, i })).filter(x => g.acceso![x.i]).map(({ o }) => ({ id: o.id, tipologia: o.tipologia, costo_uf: +o.costoUF.toFixed(2), evidencia: o.evidencia, lonlat: o.lonlat,
+      pos: ll ? [+((o.lonlat[0] - ll[0]) * kx).toFixed(1), +((o.lonlat[1] - ll[1]) * 110540).toFixed(1)] as P : undefined }));
+    out.rutas_accesibles = ea.completos.map(k => ({ id: A.paquetes[k].id, destino: A.paquetes[k].destino, largo_m: A.paquetes[k].largo, personas: A.paquetes[k].personas, geometria: A.paquetes[k].geometria }));
+    if (out.obras_acceso.length) cambios.push(...out.obras_acceso.map(x => x.id));
+  }
   // accesibilidad universal (M3): reglas duras sobre lo materializado; el panel muestra los avisos
   const anchos = new Map<string, number>([...p.callesPeatonales.map(c => [c.nombre, c.ancho] as [string, number]), ...(p.callesLocales ?? []).map(c => [c.nombre, c.ancho] as [string, number])]);
   const acc = aplicarAccesibilidad(out, n => anchos.get(n) ?? ANCHO_PASEO_SUPUESTO, false);

@@ -55,6 +55,10 @@ export interface EscenaNeteo {
   optimizacion?: unknown;
   avisos?: string[];
   confianza?: string;
+  /** Obras de accesibilidad compradas (M4): rebajes, ensanches de vereda, cruces elevados, bancas. `pos` en metros locales (aprox.). */
+  obras_acceso?: { id: string; tipologia: string; costo_uf: number; evidencia: string; lonlat: [number, number]; pos?: P }[];
+  /** Rutas accesibles completas (paquetes de H) con su geometría en lon/lat. */
+  rutas_accesibles?: { id: string; destino: string; largo_m: number; personas: Record<string, number>; geometria?: [number, number][] }[];
 }
 
 // ============================== RESTRICCIONES neteo-restricciones/0.2 ==============================

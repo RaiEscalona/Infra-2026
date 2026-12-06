@@ -1,0 +1,410 @@
+// NETEO: la ciudad, con las cuentas claras. Módulo del visor (ModuloSim 'neteo'): tres modos (Reestructurar, Optimizar, Armar)
+// con un solo motor de objetivos y restricciones (DISENO §2b). Este archivo es del agente C · visor y conecta lo que exportan
+// los demás: motor/worker.ts (A), capa3d.ts (D), inmersion.ts (E) e ifc/* (G). Si alguno aún no existe, el panel funciona con
+// las corridas precalculadas de data/neteo/ y lo dice en pantalla.
+import './estilos.css';
+import type { ModuloSim, Contexto, Seleccion, Lectura } from '../contrato';
+import { MUTABLE_POR_MODO, type DelWorker, type AlWorker, type EscenaNeteo, type ModoNeteo, type RestriccionesNeteo, type Restriccion, type PiezaPrograma } from './motor/tipos';
+import { render, pintarAvance, type EstadoNeteo, type InfoEscena, type Acciones, type Vista } from './panel';
+import { deMotor, dePrototipo, METR, type FinVista, type TablaCoef, type Coef } from './ficha';
+import { montarCobertura, quitarCobertura } from './cobertura';
+import { activarPorque, habilitarPorque } from './porque';
+
+// ---------------------------------------------------------------- módulos de otros agentes (opcionales: el build no falla si faltan)
+const WORKER = import.meta.glob('./motor/worker.ts', { query: '?worker', import: 'default' }) as Record<string, () => Promise<new () => Worker>>;
+const OPC = import.meta.glob(['./capa3d.ts', './inmersion.ts', './ifc/cargar.ts', './ifc/ubicar.ts', './ifc/validar.ts']) as Record<string, () => Promise<any>>;
+async function opcional(path: string): Promise<any | null> {
+  const f = OPC[path]; if (!f) return null;
+  try { return await f(); } catch (e) { console.warn(`[neteo] ${path} no cargó`, e); return null; }
+}
+const fn = (m: any, nombres: string[]) => { for (const n of nombres) if (typeof m?.[n] === 'function') return m[n] as (...a: any[]) => any; return null; };
+
+// ---------------------------------------------------------------- escenas de demostración (una por modo; PLAN §1)
+interface DefEscena extends InfoEscena { dir: string; respaldoUrl: string; respaldoBase: string; texto: string; pitch: number; bearing: number }
+const ESCENAS: Record<ModoNeteo, DefEscena> = {
+  reestructurar: {
+    id: 'm1-cerro-navia', dir: 'neteo/escenas/m1-cerro-navia', nombre: 'Cerro Navia', lugar: 'Manzanas alrededor de 13103081003045',
+    centro: [-70.738, -33.4204], zoom: 16.6, pitch: 58, bearing: -25,
+    respaldoUrl: 'neteo/escena_resultado_A.json', respaldoBase: 'neteo/escena_base_13101021005024.json',
+    texto: 'Solo fachadas y techos, sin tocar calles, con el mismo presupuesto que repavimentar las veredas igual que antes',
+  },
+  optimizar: {
+    id: 'm2-ifc', dir: 'neteo/escenas/m2-ifc', nombre: 'Proyecto IFC', lugar: 'IFC de muestra en un predio residencial de Cerro Navia',
+    centro: [-70.7372, -33.4205], zoom: 17.8, pitch: 62, bearing: 20,
+    respaldoUrl: 'neteo/escena_resultado_A.json', respaldoBase: 'neteo/escena_base_13101021005024.json',
+    texto: 'm² útiles al menos los del proyecto, presupuesto adicional hasta 8.000 UF, cumplir normativa y accesibilidad',
+  },
+  armar: {
+    id: 'm3-eriazo', dir: 'neteo/escenas/m3-eriazo', nombre: 'Sitio eriazo', lugar: 'Colina · 10,7 ha en zona que permite vivienda',
+    centro: [-70.6669, -33.3103], zoom: 16, pitch: 55, bearing: 0,
+    respaldoUrl: 'neteo/escena_resultado_A.json', respaldoBase: 'neteo/escena_base_13101021005024.json',
+    texto: '20 casas de 2 pisos y 60 m² con patio, y un parque de 2.000 m²',
+  },
+};
+
+/** Restricciones por defecto de cada modo (DISENO §2b). `mutable` sale de MUTABLE_POR_MODO del motor. */
+function presetR(modo: ModoNeteo, texto: string): RestriccionesNeteo {
+  const reglas: Restriccion[] = [{ regla: 'normativa' }, { regla: 'accesibilidad_oguc_2_2_8' }, { regla: 'no_empeorar_acceso' }];
+  const base = { version: 'neteo-restricciones/0.2' as const, modo, mutable: [...MUTABLE_POR_MODO[modo]], texto_original: texto, notas: [] as string[] };
+  if (modo === 'reestructurar') return { ...base, mutable: ['fachadas', 'techos'],
+    referencias: { base: { tipo: 'linea_base' }, X: { tipo: 'escena', id: 'repavimentacion_convencional' } },
+    restricciones: [{ metrica: 'costo.capex_uf', op: '==', relativo_a: 'X', factor: 1, tol: 0.02, nota: 'mismo presupuesto que repavimentar las veredas igual que antes (acera SERVIU 1,0089 UF/m²)' }, ...reglas, { regla: 'solo_nativas' }],
+    objetivos: [{ id: 'calor', dir: 'min', peso: 3 }, { id: 'acceso', dir: 'max', peso: 2 }] };
+  if (modo === 'optimizar') return { ...base,
+    referencias: { base: { tipo: 'linea_base' } },
+    restricciones: [{ metrica: 'superficie.util_m2', op: '>=', relativo_a: 'base', factor: 1 }, { metrica: 'costo.capex_uf', op: '<=', valor: 8000 }, ...reglas],
+    objetivos: [{ id: 'carbono_neto_30a', dir: 'min', peso: 2 }, { id: 'calor', dir: 'min', peso: 1 }] };
+  return { ...base,
+    restricciones: [...reglas, { regla: 'solo_nativas' }],
+    programa: [{ pieza: 'casa', cantidad: 20, caracteristicas: { m2: 60, pisos: 2, patio_min_m2: 20 } }, { pieza: 'parque', cantidad: 1, caracteristicas: { m2_min: 2000 } }],
+    objetivos: [{ id: 'calor', dir: 'min', peso: 2 }, { id: 'agua', dir: 'max', peso: 2 }, { id: 'biodiversidad', dir: 'max', peso: 1 }] };
+}
+
+/** Respaldo del parser del Worker: reconoce las frases de la demo (arquitectura_sistema.md §3.2). Gana el chip más estricto. */
+function interpretarLocal(texto: string, modo: ModoNeteo, prev: RestriccionesNeteo): { R: RestriccionesNeteo; sin: string[] } {
+  const t = texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const R = presetR(modo, texto); R.objetivos = prev.objetivos; R.restricciones = R.restricciones.filter((r) => 'regla' in r);
+  const num = (s: string) => Number(s.replace(/\./g, '').replace(',', '.'));
+  const usados: string[] = [];
+  if (/solo fachadas( y techos)?/.test(t)) { R.mutable = /techos/.test(t) ? ['fachadas', 'techos'] : ['fachadas']; usados.push('solo fachadas'); }
+  if (/(sin|no) (tocar|cambiar|modificar) (las )?calles/.test(t)) { R.mutable = R.mutable.filter((x) => x !== 'calles'); usados.push('calles'); }
+  else if (/(se puede|puedes|cambiar|tocar) (las )?calles/.test(t)) R.mutable = [...new Set([...R.mutable, 'calles' as const])];
+  if (/mismo presupuesto que/.test(t)) { R.referencias = { ...(R.referencias ?? {}), X: { tipo: 'escena', id: 'repavimentacion_convencional' } }; R.restricciones.unshift({ metrica: 'costo.capex_uf', op: '==', relativo_a: 'X', factor: 1, tol: 0.02 }); usados.push('presupuesto'); }
+  else { const m = /presupuesto(?: adicional)?(?: de| hasta| <=| ≤| maximo)?\s*([\d.,]+)\s*(mil)?\s*uf/.exec(t); if (m) { R.restricciones.unshift({ metrica: 'costo.capex_uf', op: '<=', valor: num(m[1]) * (m[2] ? 1000 : 1) }); usados.push('presupuesto'); } }
+  const ag = /agua\s*(?:<|≤|menor a|hasta)\s*([\d.,]+)\s*m3/.exec(t); if (ag) R.restricciones.push({ metrica: 'agua.riego_verano_m3', op: '<=', valor: num(ag[1]) });
+  if (/m(2|²) (utiles )?(al menos|minimo|>=|≥).{0,20}(proyecto|base)|m(2|²) utiles al menos/.test(t)) R.restricciones.unshift({ metrica: 'superficie.util_m2', op: '>=', relativo_a: 'base', factor: 1 });
+  if (/nativas/.test(t) && !R.restricciones.some((r) => 'regla' in r && r.regla === 'solo_nativas')) R.restricciones.push({ regla: 'solo_nativas' });
+  const prog: PiezaPrograma[] = [];
+  const ca = /(\d+)\s*casas?(?: de)?(?:\s*(\d+)\s*pisos?)?(?:\s*y)?(?:\s*(\d+)\s*m(?:2|²))?/.exec(t);
+  if (ca) prog.push({ pieza: 'casa', cantidad: Number(ca[1]), caracteristicas: { pisos: Number(ca[2] ?? 2), m2: Number(ca[3] ?? 60), patio_min_m2: /patio/.test(t) ? 20 : undefined } });
+  const pq = /parque de\s*([\d.,]+)\s*m(?:2|²)/.exec(t); if (pq) prog.push({ pieza: 'parque', cantidad: 1, caracteristicas: { m2_min: num(pq[1]) } });
+  if (prog.length) { R.programa = prog; if (!R.mutable.includes('programa')) R.mutable = ['programa', ...R.mutable]; } else if (modo !== 'armar') delete R.programa;
+  const sin: string[] = [];
+  const frag = texto.split(/[,;]| y (?=[a-záéíóú])/i).map((x) => x.trim()).filter(Boolean);
+  for (const f of frag) {
+    const g = f.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (!/(fachad|techo|calle|presupuesto|agua|m2|m²|nativ|casa|parque|normativ|accesib|patio|vereda|piso)/.test(g)) sin.push(f);
+  }
+  return { R, sin };
+}
+
+// ---------------------------------------------------------------- estado
+let ctxG: Contexto | null = null;
+let root: HTMLElement | null = null;
+let activo = false;
+const S: EstadoNeteo = {
+  modo: 'reestructurar', vista: 'encargo', texto: ESCENAS.reestructurar.texto, R: presetR('reestructurar', ESCENAS.reestructurar.texto), sinInterpretar: [],
+  escena: ESCENAS.reestructurar, motor: 'cargando', corrida: null, fins: [], elegida: 0, avisos: [], descartadas: 0, variante: 'A',
+  coef: null, escenaRes: null, base: null,
+};
+const datos: Partial<Record<ModoNeteo, { base: EscenaNeteo | null; resultado: any; restricciones: any; lineaBase: any; respaldo: boolean }>> = {};
+let worker: Worker | null = null;
+let workerListo: Promise<boolean> | null = null;
+let corridaId = '';
+let pedidoParse = '';
+let capa: any = null;
+let reproduccion = 0;
+
+const getJSON = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const repintar = () => { if (root) render(root, S, acciones); };
+/** Lleva el scroll del panel lateral al inicio de NETEO (no mueve la cámara). */
+const alPanel = () => root?.scrollIntoView({ block: 'start', behavior: reducido() ? 'auto' : 'smooth' });
+
+// ---------------------------------------------------------------- datos de cada escena
+async function cargarDatosEscena(modo: ModoNeteo) {
+  if (datos[modo]) return datos[modo]!;
+  const d = ESCENAS[modo]; const c = ctxG!;
+  const [base, resultado, restr, lb] = await Promise.all([
+    getJSON(c.data(`${d.dir}/base.json`)), getJSON(c.data(`${d.dir}/resultado.json`)), getJSON(c.data(`${d.dir}/restricciones.json`)), getJSON(c.data(`${d.dir}/linea_base.json`)),
+  ]);
+  const respaldo = !base || !resultado;
+  const out = {
+    base: (base ?? await getJSON(c.data(d.respaldoBase))) as EscenaNeteo | null,
+    resultado: resultado ?? await getJSON(c.data(d.respaldoUrl)), restricciones: restr, lineaBase: lb, respaldo,
+  };
+  datos[modo] = out;
+  return out;
+}
+
+async function aplicarModo(modo: ModoNeteo, conservarTexto = false) {
+  S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor; S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined;
+  const d = ESCENAS[modo];
+  if (!conservarTexto) S.texto = d.texto;
+  S.escena = { ...d };
+  S.R = presetR(modo, S.texto);
+  repintar();
+  const D = await cargarDatosEscena(modo);
+  if (S.modo !== modo) return;
+  if (D.restricciones?.version === 'neteo-restricciones/0.2') { S.R = D.restricciones; S.texto = D.restricciones.texto_original ?? S.texto; }
+  const X = D.restricciones?.referencias?.X?.valores?.['costo.capex_uf'];
+  S.escena = { ...S.escena, X: typeof X === 'number' ? X : null,
+    respaldo: D.respaldo ? 'Escena del modo aún sin precalcular: se usa la manzana de Santiago centro (prototipo) como respaldo.' : undefined,
+    normaAviso: avisoNorma(D.base) };
+  S.base = D.base;
+  const ll = D.base?.origen?.lonlat; if (ll && !D.respaldo) S.escena.centro = ll;
+  repintar();
+  if (D.base) cargarEnMotor(D.base);
+}
+function avisoNorma(b: EscenaNeteo | null): string | undefined {
+  const n = b?.parcelas?.[0]?.normativa; if (!n) return undefined;
+  if (n.usos_prohibidos?.some((u) => /residencial|vivienda/i.test(u))) return `La zona ${n.zona ?? ''} del PRC no permite vivienda: el motor rechazará las casas y lo dirá.`;
+  return undefined;
+}
+
+// ---------------------------------------------------------------- Worker del motor (A)
+function iniciarWorker(): Promise<boolean> {
+  if (workerListo) return workerListo;
+  workerListo = (async () => {
+    const carga = WORKER['./motor/worker.ts'];
+    if (!carga) { S.motor = 'ausente'; repintar(); return false; }
+    try {
+      const W = await carga(); worker = new W();
+      worker.onmessage = (ev: MessageEvent<DelWorker>) => alMensaje(ev.data);
+      worker.onerror = (e) => { S.motor = 'error'; S.motorMsg = e.message; repintar(); };
+      return true;
+    } catch (e) { S.motor = 'ausente'; S.motorMsg = String(e); repintar(); return false; }
+  })();
+  return workerListo;
+}
+
+async function cargarEnMotor(base: EscenaNeteo) {
+  if (!(await iniciarWorker()) || !worker) return;
+  S.motor = 'cargando'; repintar();
+  // coef: el motor usa sus propios coeficientes (formato del prototipo); data/neteo/coeficientes.json tiene otra forma
+  const [ia, ra] = await Promise.all([getJSON(ctxG!.data('neteo/accesibilidad/intervenciones_accesibles.json')), getJSON(ctxG!.data('neteo/accesibilidad/reglas.json'))]);
+  post({ tipo: 'cargar', escena: base, extras: { intervencionesAccesibles: ia ?? undefined, reglasAcceso: ra ?? undefined } });
+}
+const post = (m: AlWorker) => worker?.postMessage(m);
+
+function alMensaje(m: DelWorker) {
+  switch (m.tipo) {
+    case 'preparada': S.motor = 'listo'; S.motorMsg = undefined; repintar(); break;
+    case 'restricciones':
+      if (m.idPedido !== pedidoParse) return;
+      { const obj = S.R.objetivos; S.R = m.restricciones; if (!S.R.objetivos?.length) S.R.objetivos = obj; S.sinInterpretar = []; repintar(); }
+      break;
+    case 'avance':
+      if (m.idCorrida !== corridaId || !S.corrida) return;
+      Object.assign(S.corrida, { evals: m.evals, celdas: m.celdas, mejor: m.mejor, mapa: m.mapa, ms: m.ms });
+      if (root) pintarAvance(root, S);
+      break;
+    case 'finalistas': {
+      if (m.idCorrida !== corridaId || !S.corrida) return;
+      const ref = m.referencias?.base;
+      S.fins = m.lista.map((f) => deMotor(f, ref, 'motor'));
+      S.avisos = m.avisos ?? []; S.descartadas = m.descartadas ?? 0;
+      Object.assign(S.corrida, { evals: m.evals, fin: performance.now() });
+      S.elegida = 0; repintar();
+      if (S.fins[0]) post({ tipo: 'materializar', idCorrida: corridaId, celda: S.fins[0].celda });
+      break;
+    }
+    case 'escena':
+      if (m.idCorrida !== corridaId) return;
+      S.escenaRes = m.escena; mostrarEnMapa(m.escena, m.buffers); if (S.vista === 'detalle') repintar();
+      break;
+    case 'error':
+      console.error('[neteo] motor', m.mensaje);
+      if ((!m.idCorrida || m.idCorrida === corridaId) && S.corrida?.origen === 'motor' && !S.corrida.fin && !S.fins.length) { S.motor = 'error'; S.motorMsg = m.mensaje; repetirPrecalculado(); }
+      else { S.motor = S.motor === 'cargando' ? 'error' : S.motor; S.motorMsg = m.mensaje; repintar(); }
+      break;
+  }
+}
+
+// ---------------------------------------------------------------- NETEAR
+function netear() {
+  S.vista = 'alternativas'; S.fins = []; S.avisos = []; S.descartadas = 0; S.escenaRes = null;
+  corridaId = `c${Date.now().toString(36)}`;
+  if (worker && S.motor === 'listo') {
+    S.corrida = { id: corridaId, t0: performance.now(), evals: 0, celdas: 0, mejor: 0, mapa: [], ms: 0, origen: 'motor' };
+    repintar(); alPanel();
+    post({ tipo: 'optimizar', restricciones: JSON.parse(JSON.stringify(S.R)), iter: 20000, semilla: 1, idCorrida: corridaId });
+    // si el motor no responde en 8 s se usa la corrida precalculada (la demo no puede quedar colgada)
+    const id = corridaId; setTimeout(() => { if (corridaId === id && !S.fins.length) { post({ tipo: 'cancelar', idCorrida: id }); corridaId = `${id}-pre`; S.motorMsg = 'sin respuesta en 8 s'; S.motor = 'error'; repetirPrecalculado(); } }, 8000);
+  } else repetirPrecalculado();
+}
+
+/** Repite la corrida precalculada con su historial real (evals, celdas, mejor) y sus alternativas. No inventa nichos. */
+function repetirPrecalculado() {
+  const D = datos[S.modo]; const res = D?.resultado;
+  const nuevo = res?.version === 'neteo-resultado/0.1';
+  const fins: FinVista[] = nuevo ? (res.finalistas ?? []).map((f: any) => deMotor(f, res.referencias?.base, 'precalculado')) : dePrototipo(res);
+  const t0 = performance.now(); const id = corridaId;
+  // nuevo formato: el mapa de élites real de la corrida guardada; prototipo: solo las celdas conocidas de sus alternativas
+  const mapa = nuevo ? (res.mapa ?? []) : fins.map((f) => ({ celda: f.celda, aptitud: f.aptitud, m: { capex_uf: f.sus['costo.capex_uf'] ?? 0, carbono_neto_30a_t: NaN, utci_vereda_c: NaN, sombra_vereda_frac: NaN, agua_neta_m3: NaN, baf: NaN, acceso_personas: NaN } }));
+  const total = nuevo ? res.evals : res?.optimizacion?.evaluaciones;
+  const hist: { evals: number; celdas: number; mejor: number }[] = nuevo ? [] : res?.optimizacion?.historial ?? [];
+  const dur = 2200;
+  S.corrida = { id, t0, evals: 0, celdas: 0, mejor: 0, mapa: [], ms: 0, origen: 'precalculado', total };
+  repintar(); alPanel();
+  cancelAnimationFrame(reproduccion);
+  let ultimo = 0;
+  const paso = (now: number) => {
+    if (corridaId !== id || !S.corrida) return;
+    const u = Math.min(1, (now - t0) / dur);
+    if (now - ultimo > 120 || u >= 1) {   // ritmo de los mensajes `avance`
+      ultimo = now;
+      const h = hist[Math.min(hist.length - 1, Math.floor(u * hist.length))];
+      const n = Math.ceil(u * mapa.length);
+      Object.assign(S.corrida, h ? { evals: h.evals, celdas: h.celdas, mejor: h.mejor } : { evals: Math.round(u * (total ?? 0)), celdas: n });
+      S.corrida.mapa = mapa.slice(0, n);
+      if (root) pintarAvance(root, S);
+    }
+    if (u < 1) { reproduccion = requestAnimationFrame(paso); return; }
+    S.corrida.evals = total ?? S.corrida.evals; S.corrida.celdas = nuevo ? mapa.length : res?.optimizacion?.celdas_llenas ?? S.corrida.celdas;
+    S.corrida.fin = performance.now();
+    S.fins = fins.slice(0, 3); S.elegida = 0;
+    S.avisos = res?.avisos ?? []; S.descartadas = res?.descartadas ?? 0;
+    repintar();
+    S.escenaRes = fins[0]?.escena ?? (res?.version === 'neteo-escena/0.1' ? res : null);
+    if (S.escenaRes) mostrarEnMapa(S.escenaRes, null);
+  };
+  reproduccion = requestAnimationFrame(paso);
+}
+
+// ---------------------------------------------------------------- capa 3D en el mapa (D)
+const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function mostrarEnMapa(escena: EscenaNeteo, buffers: any) {
+  const m = await opcional('./capa3d.ts');
+  const montar = fn(m, ['montarCapa3d', 'montar', 'crearCapa3d', 'capa3d']) ?? (typeof m?.default === 'function' ? m.default : null);
+  if (!montar || !ctxG) return;
+  try {
+    if (capa && typeof capa.actualizar === 'function') capa.actualizar(escena, buffers);
+    else { capa?.quitar?.(); capa = await montar(ctxG.map, escena, { buffers, variante: S.variante, reducido: reducido(), base: S.base }); }
+    capa?.ponerVariante?.(S.variante);
+    if (reducido()) capa?.saltar?.();
+  } catch (e) { console.warn('[neteo] capa3d', e); }
+  if (S.R.objetivos.some((o) => o.id === 'acceso')) montarCobertura(ctxG.map, escena, ctxG.data); else quitarCobertura(ctxG.map);
+  activarPorque(ctxG.map, escena, S.base, ctxG.data);
+}
+
+// ---------------------------------------------------------------- acciones del panel
+const selDeEscena = (): Seleccion => ({ tipo: 'zona', punto: S.escena.centro, neteo: { modo: S.modo, escenaUrl: ctxG?.data(`${ESCENAS[S.modo].dir}/base.json`) } });
+const acciones: Acciones = {
+  modo: (m) => { if (m !== S.modo) aplicarModo(m); },
+  irEscena: () => {
+    // única acción que mueve la cámara (regla del visor): la pide el usuario con este botón
+    const e = ESCENAS[S.modo];
+    ctxG?.map.flyTo({ center: e.centro, zoom: e.zoom, pitch: e.pitch, bearing: e.bearing, duration: 1800, essential: true });
+    Promise.resolve((window as any).__visor?.sims?.sondear?.(selDeEscena())).then(alPanel);
+  },
+  netear,
+  interpretar: (t) => {
+    S.texto = t;
+    if (worker && S.motor === 'listo') { pedidoParse = `p${Date.now().toString(36)}`; post({ tipo: 'parsear', texto: t, modo: S.modo, idPedido: pedidoParse }); }
+    const { R, sin } = interpretarLocal(t, S.modo, S.R); S.R = R; S.sinInterpretar = sin; repintar();
+  },
+  elegir: (i) => {
+    S.elegida = i; const f = S.fins[i]; repintar();
+    if (!f) return;
+    if (f.escena) { S.escenaRes = f.escena; mostrarEnMapa(f.escena, null); }
+    else if (worker && S.corrida?.origen === 'motor') post({ tipo: 'materializar', idCorrida: corridaId, celda: f.celda });
+  },
+  vista: (v: Vista) => { S.vista = v; repintar(); alPanel(); },
+  mirar: async () => {
+    let b = document.getElementById('btn-entrar');
+    if (!b) { await (window as any).__visor?.sims?.sondear?.(selDeEscena()); b = document.getElementById('btn-entrar'); }
+    b?.click();
+  },
+  cambio: () => { S.R.texto_original = S.texto; repintar(); },
+  cargarIfc: async (file) => {
+    S.trabajando = `Leyendo ${file.name}…`; repintar();
+    try {
+      const mc = await opcional('./ifc/cargar.ts');
+      const cargar = fn(mc, ['cargarIfc', 'cargar', 'ifcAEscena']);
+      if (!cargar) throw new Error('la carga de IFC (ifc/cargar.ts) aún no está disponible');
+      let escena: EscenaNeteo = await cargar(file, { map: ctxG!.map, centro: S.escena.centro });
+      const mu = await opcional('./ifc/ubicar.ts');
+      const ubicar = fn(mu, ['ubicarIfc', 'ubicar']);
+      if (ubicar) escena = (await ubicar(ctxG!.map, escena, { centro: S.escena.centro })) ?? escena;
+      S.base = escena; S.ifcNombre = file.name; datos.optimizar = { base: escena, resultado: datos.optimizar?.resultado, restricciones: null, lineaBase: null, respaldo: false };
+      cargarEnMotor(escena);
+    } catch (e) { S.avisos = [String((e as any)?.message ?? e)]; console.warn('[neteo] IFC', e); }
+    S.trabajando = undefined; repintar();
+  },
+  reproducir: () => { capa?.reproducir?.(); },
+};
+
+// ---------------------------------------------------------------- lecturas para la columna
+function lecturas(): Lectura[] {
+  const f = S.fins[S.elegida]; if (!f) return [];
+  const out: Lectura[] = [];
+  const ids = ['acceso.personas', 'calor.utci_vereda_c', 'calor.dt_c', 'calor.dlst_c', 'carbono.neto_30a_t', 'proto.co2_neto_t_anio', 'agua.escorrentia_invierno_m3', 'proto.agua_retenida_m3', 'biodiversidad.baf', 'proto.especies_nativas'];
+  for (const id of ids) {
+    const v = f.sus[id]; const d = METR[id]; if (v == null || !d) continue;
+    const m = f.ev?.metricas?.[id]; const b = f.base[id];
+    const delta = m ? m.delta.central : b != null ? v - b : v;
+    out.push({
+      estrato: d.estrato, etiqueta: `NETEO · ${d.n}`, valor: Number(delta.toPrecision(2)), unidad: d.u,
+      nivel: Math.max(0.1, Math.min(1, Math.abs(delta) / (Math.abs(b ?? 0) + Math.abs(delta) || 1))),
+      confianza: m?.confianza ?? f.confianza, fuente: m?.fuentes?.join(', ') || f.fuente,
+      detalle: `Cambio con la alternativa ${f.etiqueta} frente a la línea base.`,
+    });
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- módulo
+const modulo: ModuloSim = {
+  id: 'neteo',
+  nombre: 'NETEO',
+  pregunta: '¿Qué le cambio a esta cuadra o a este proyecto para que netee carbono, calor, agua y acceso, con esta plata?',
+  estratos: ['ciudad', 'aire', 'agua', 'suelo', 'gente'],
+  orden: 5,
+  ciencia: {
+    metodo: 'Tres modos con un solo motor de objetivos y restricciones (neteo-restricciones/0.2): MAP-Elites con reparación sobre un sustituto rápido, '
+      + 'frente de Pareto sobre hasta 4 objetivos y evaluador completo con Monte Carlo (p10–p90) para las finalistas. Restricciones duras: '
+      + 'presupuesto (rango o igual a una referencia), normativa, ruta accesible OGUC 2.2.8 (≥ 1,20 m libres) y no empeorar ningún tramo.',
+    refs: [
+      'Mouret y Clune 2015, Illuminating search spaces by mapping elites, arXiv:1504.04909',
+      'Nowak et al. 2013, Environ. Pollut. 178:229, doi:10.1016/j.envpol.2013.03.019 (secuestro por copa)',
+      'Nowak, Hoehn y Crane 2007, Arboriculture & Urban Forestry 33:220 (O₂ = C × 32/12)',
+      'Felmer et al. 2022, Sustainability 14:1249, doi:10.3390/su14031249 (carbono incorporado, Chile)',
+      'OGUC art. 2.2.8 (texto vigente, DS 30/2023): ruta accesible',
+      'data/neteo/coeficientes.json (cada cifra cita su id)',
+    ],
+  },
+  async init(ctx) {
+    ctxG = ctx;
+    ctx.alCambiarEscenario((e) => {
+      capa?.ponerEscenario?.(e);
+      const v = e.variante ?? 'A'; if (v === S.variante) return;
+      S.variante = v; capa?.ponerVariante?.(v);
+      if (activo && root && S.vista !== 'encargo') repintar();
+    });
+    // coeficientes para los rótulos de magnitud (captura y O₂ frente a evitar cemento)
+    getJSON(ctx.data('neteo/coeficientes.json')).then((j) => {
+
+      const t: TablaCoef = new Map(); for (const c of j?.coeficientes ?? []) t.set(c.id, c as Coef);
+      S.coef = t; if (activo) repintar();
+    });
+  },
+  activar(ctx, on) {
+    activo = on;
+    const e = ctx.escenario();
+    if (on) {
+      e.etiquetasAB = ['Antes', 'Después'];   // pedido al núcleo: que el selector A/B lo lea (PEDIDOS.md)
+      root = ctx.panel('NETEO · la ciudad con las cuentas claras');
+      root.classList.add('ne-root');
+      S.variante = e.variante ?? 'A';
+      if (!datos[S.modo]) aplicarModo(S.modo, true); else repintar();
+      capa?.mostrar?.(true); habilitarPorque(true);
+    } else {
+      delete e.etiquetasAB;
+      capa?.mostrar?.(false); capa?.quitar?.(); capa = null; quitarCobertura(ctx.map); habilitarPorque(false);
+    }
+  },
+  async leer() { return lecturas(); },
+  async panel(_ctx, _sel, el) {
+    if (root && !el.contains(root)) { el.innerHTML = ''; el.appendChild(root); }
+    repintar();
+  },
+  async entrar(ctx, sel) {
+    const m = await opcional('./inmersion.ts');
+    const f = fn(m, ['entrarNeteo', 'entrar', 'entrarInmersionNeteo']);
+    if (!f) throw new Error('La inmersión de NETEO (inmersion.ts) aún no está disponible');
+    return f(ctx, sel, { escena: S.escenaRes, base: S.base, variante: S.variante, reducido: reducido(), alternativa: S.fins[S.elegida]?.etiqueta });
+  },
+};
+(window as any).__neteo = { S, acciones, netear, aplicarModo };
+export default modulo;

@@ -146,6 +146,11 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   const aviso = document.createElement('div');
   aviso.style.cssText = 'position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:9001;font:11px ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,231,245,.75);text-shadow:0 1px 8px #000;opacity:0;transition:opacity .8s ease;pointer-events:none';
   aviso.textContent = 'preparando el cielo';
+  // velo azul noche para la costura mapa ↔ Three: se lee como un parpadeo deliberado al caer la noche, no como un salto
+  const velo = document.createElement('div');
+  velo.style.cssText = 'position:fixed;inset:0;z-index:9002;pointer-events:none;opacity:0;transition:opacity .18s ease-in;background:radial-gradient(ellipse at 50% 45%, rgba(14,18,48,.80) 0%, rgba(6,8,26,.94) 70%, rgba(2,3,12,.98) 100%)';
+  document.body.appendChild(velo);
+  const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
   raiz.append(renderer.domElement, ui);
   document.body.append(raiz, aviso);
 
@@ -205,7 +210,16 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   // la cámara bajo el suelo o se traba). La cámara queda ~60 m sobre la calle mirando a lo largo de ella.
   const ZOOM_ENTREGA = 17.6, pitchEntrega = 74;
   const centroObs = pj.ll(ojoPos.x, -ojoPos.z);
-  if (vivo) await volar(map, { center: centroObs, zoom: ZOOM_ENTREGA, pitch: pitchEntrega, bearing: rumbo }, 2600 * R);
+  // durante el descenso el relieve del mapa pasa de su exageración (1,3 en el visor) a 1,0, igual que el suelo de Three
+  const terreno = (map as any).getTerrain?.() as { source: string; exaggeration?: number } | null;
+  const exag0 = terreno?.exaggeration ?? 1;
+  const rampaExag = (hasta: number, ms: number) => new Promise<void>((res) => {
+    if (!terreno || Math.abs(exag0 - 1) < 1e-3) return res();
+    const desde = (map as any).getTerrain?.()?.exaggeration ?? exag0, t0 = performance.now();
+    const paso = () => { const u = Math.min(1, (performance.now() - t0) / ms); try { map.setTerrain({ ...terreno, exaggeration: desde + (hasta - desde) * easeInOut(u) }); } catch { /* */ } if (u < 1) setTimeout(paso, 90); else res(); };
+    paso();
+  });
+  if (vivo) await Promise.all([volar(map, { center: centroObs, zoom: ZOOM_ENTREGA, pitch: pitchEntrega, bearing: rumbo }, 2600 * R), rampaExag(1, 2400 * R)]);
 
   // 3) espera: si la escena no está lista, órbita lenta (nunca congelado) y, pasados 2 s, un indicador sobrio
   let listo = false;
@@ -266,9 +280,18 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     raiz.style.filter = '';
     raiz.style.opacity = '0'; void raiz.offsetWidth; raiz.style.transition = 'opacity .7s ease';
   }
-  raiz.style.visibility = 'visible';
-  requestAnimationFrame(() => { raiz.style.opacity = '1'; });
-  const TF = 700 * R;
+  // costura: velo (175 ms) → Three aparece detrás del velo, desenfocado → velo se abre (175 ms) y el foco vuelve (450 ms)
+  velo.style.transition = 'opacity .175s ease-in'; velo.style.opacity = '1';
+  await esperar(185);
+  const cv = renderer.domElement as HTMLCanvasElement;
+  cv.style.transition = 'none'; cv.style.filter = 'blur(3px) brightness(0.85)';
+  raiz.style.transition = 'none'; raiz.style.visibility = 'visible'; raiz.style.opacity = '1';
+  void raiz.offsetWidth;
+  requestAnimationFrame(() => {
+    velo.style.transition = 'opacity .175s ease-out'; velo.style.opacity = '0';
+    cv.style.transition = 'filter .45s ease-out'; cv.style.filter = 'none';
+  });
+  const TF = 450 * R;
 
   // controles: arrastrar para mirar, rueda para el campo de visión, Esc para salir
   let arrastre: { x: number; y: number; alt: number; az: number } | null = null;
@@ -354,14 +377,18 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     // b) el mapa se pone exactamente en esa cámara, se dibuja y Three se desvanece encima
     (window as any).__visor?.sims?.pausarMapa?.(false);
     await new Promise<void>((r) => { const t = setTimeout(r, 400); map.once('render', () => { clearTimeout(t); setTimeout(r, 60); }); });
-    raiz.style.opacity = '0';
-    await new Promise((r) => setTimeout(r, 720 * R));
+    velo.style.transition = 'opacity .175s ease-in'; velo.style.opacity = '1';
+    await esperar(185);
+    raiz.style.transition = 'none'; raiz.style.opacity = '0';
+    velo.style.transition = 'opacity .175s ease-out'; velo.style.opacity = '0';
+    await esperar(190);
+    rampaExag(exag0, 1800 * R);
     vivo = false; activa = null; ponerFase('fuera');
     // c) vuelo de vuelta a la vista anterior
     map.easeTo({ ...vistaMapa, duration: 2200 * R, easing: easeInOut, essential: true });
     try { op.alSalir?.(); } catch (e) { console.error(e); }
     scene.traverse((o: any) => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x: any) => { for (const k in x) x[k]?.isTexture && x[k].dispose(); x.dispose?.(); }); });
-    renderer.dispose(); renderer.forceContextLoss?.(); raiz.remove(); aviso.remove();
+    renderer.dispose(); renderer.forceContextLoss?.(); raiz.remove(); aviso.remove(); velo.remove();
   };
   activa = salirFn;
   return salirFn;

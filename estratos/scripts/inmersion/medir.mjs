@@ -1,11 +1,11 @@
 // Frametimes de la inmersión con GPU real: transición de entrada, reposo, arrastre y salida.
 // Uso: GL=vulkan node scripts/inmersion/medir.mjs <etiqueta> [base_url] [--frames]  → visor/capturas/inmersion/frametimes/<etiqueta>.json
 // Con --frames guarda además ≥ 12 cuadros de la transición (visor/capturas/inmersion/transicion-NN.png) y de la salida.
-import { chromium } from '/home/jeanfb/proyectos/infra-futuro/visor/node_modules/playwright-core/index.mjs';
+import { chromium } from '/home/jeanfb/proyectos/Infra-2026/estratos/visor/node_modules/playwright-core/index.mjs';
 import fs from 'node:fs';
 const [etq = 'medicion', BASE = 'http://127.0.0.1:5199'] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const FRAMES = process.argv.includes('--frames');
-const OUT = '/home/jeanfb/proyectos/infra-futuro/visor/capturas/inmersion';
+const OUT = '/home/jeanfb/proyectos/Infra-2026/estratos/visor/capturas/inmersion';
 const b = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu', `--use-angle=${process.env.GL ?? 'vulkan'}`] });
 const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
 const errores = []; p.on('pageerror', (e) => errores.push(String(e)));

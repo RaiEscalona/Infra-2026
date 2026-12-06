@@ -23,6 +23,8 @@ export interface Instancias {
   ponerVariante(v: 'A' | 'B'): void;    // 'A' = antes (hoy), 'B' = después (propuesta)
   ponerMostrar?(f: number): void;       // 0..1 continuo (para fundir antes/después con una onda)
   ponerMes?(mes: number): void;         // 1..12: follaje y floración
+  ponerDetalle?(n: number): void;       // 0 = cerca (copas de 80 tri por lóbulo), 1 = lejos (20 tri): LOD por zoom
+  ponerRealce?(f: number): void;        // 0..1 halo lila tenue sobre lo nuevo
   liberar?(): void;
   duracion?: number;                    // duración total de la animación en s (escaneo + fases de la escena)
   uniformes?: UniformesAnim;
@@ -142,8 +144,8 @@ class Molde {
 }
 
 /** Geometría unitaria de cada silueta: base en y = 0, alto total 1, ancho de copa 1 (se escala por instancia). */
-function moldear(THREE: any, s: Silueta) {
-  const m = new Molde(THREE, ESTRATO_ARBOL.has(s) ? 1 : 0); const R = rng(s.length * 977 + s.charCodeAt(0));
+function moldear(THREE: any, s: Silueta, lod = 0) {
+  const m = new Molde(THREE, ESTRATO_ARBOL.has(s) && lod === 0 ? 1 : 0); const R = rng(s.length * 977 + s.charCodeAt(0));
   const anillo = (n: number, rad: number, y0: number, y1: number, r: number, ry: number, amp: number, yMin: number, yMax: number, fase = 0) => {
     for (let i = 0; i < n; i++) {
       const a = fase + (i / n) * Math.PI * 2 + R() * 0.5; const rr = rad * (0.8 + R() * 0.4);
@@ -332,8 +334,30 @@ function colorFollaje(THREE: any, e: Especie, mes: number, jit: number[]) {
   return c;
 }
 
+/** Parche verde del techo: el área de la intervención (techo.area_m2) centrada en la cubierta; si no hay área, el techo entero. */
+export function parcheTecho(ed: EdificioNeteo): P[] {
+  const a = desplazar(limpiarAnillo(ed.huella[0]), -0.6); const total = Math.abs(areaFirmada(a));
+  const area = ed.techo?.area_m2; if (!area || area >= total * 0.85 || a.length < 3) return a;
+  const k = Math.sqrt(Math.max(0.05, area / total)); const c = centroide(a);
+  return a.map((q) => [c[0] + (q[0] - c[0]) * k, c[1] + (q[1] - c[1]) * k] as P);
+}
+/** Maceteros con árbol pequeño en techos verdes (uno por ~30 m² de parche, máx. 6): los usan vegetacion (árbol) y fachadas (caja). */
+export function maceterosTecho(ed: EdificioNeteo): P[] {
+  const tipo = ed.techo?.tipo ?? 'plano'; if (!TECHO_VERDE.has(tipo)) return [];
+  const a = parcheTecho(ed); const area = Math.abs(areaFirmada(a)); if (area < 25) return [];
+  const adentro = desplazar(a, -1.2); const r: P[] = []; const n = Math.min(6, Math.floor(area / 30));
+  let minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
+  for (const q of a) { minx = Math.min(minx, q[0]); maxx = Math.max(maxx, q[0]); miny = Math.min(miny, q[1]); maxy = Math.max(maxy, q[1]); }
+  for (let y = miny + 2; y < maxy - 1 && r.length < n; y += 5.5) for (let x = minx + 2; x < maxx - 1 && r.length < n; x += 5.5) {
+    const q: P = [x + ((r.length * 1.7) % 1.5), y]; if (dentro(q, adentro)) r.push(q);
+  }
+  return r;
+}
+/** Cota desde la que parte una fachada verde: las trepadoras se enraízan al pie (intervenciones.json), el resto desde z_desde. */
+export const zBase = (f: FachadaNeteo) => ((f.tipo === 'enredadera_cables' && f.z_desde <= 4.5) ? 0.3 : f.z_desde);
+
 // ============================== constructor ==============================
-interface Planta { sil: Silueta; esp: Especie; X: number; Y: number; Z: number; alto: number; ancho: number; rot: number; inc: number; t0: number; dur: number; jit: number[]; sombra: boolean }
+interface Planta { sil: Silueta; esp: Especie; X: number; Y: number; Z: number; alto: number; ancho: number; rot: number; inc: number; t0: number; dur: number; jit: number[]; sombra: boolean; prof?: number }
 
 export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opciones: { mes?: number; sombras?: boolean } = {}): Instancias {
   const u = uniformesAnim(); const F = tiemposFases(escena); const R = rng(9173);
@@ -357,13 +381,13 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
   const ESP_TECHO = ['sedum', 'frankenia', 'pata_de_guanaco', 'coiron', 'oxalis', 'chagual', 'romerillo', 'alstroemeria'].map((id) => POR_ID.get(id)!).filter(Boolean);
   for (const ed of escena.edificios) {
     const tipo = ed.techo?.tipo ?? 'plano'; if (!TECHO_VERDE.has(tipo)) continue;
-    const anillo = limpiarAnillo(ed.huella[0]); if (anillo.length < 3) continue;
-    const dentroDe = desplazar(anillo, -0.9); const c = centroide(anillo);
+    const anillo = parcheTecho(ed); if (anillo.length < 3) continue;
+    const dentroDe = desplazar(anillo, -0.4); const c = centroide(anillo);
     const Yt = aMundo(c[0], c[1])[1] + ed.altura_m + 0.12;
     let minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
     for (const p of anillo) { minx = Math.min(minx, p[0]); maxx = Math.max(maxx, p[0]); miny = Math.min(miny, p[1]); maxy = Math.max(maxy, p[1]); }
     const area = Math.abs(areaFirmada(anillo)); const frac = tipo === 'biosolar' ? 0.5 : 1;
-    const n = Math.min(700, Math.round(area * frac * (tipo === 'biosolar' ? 0.3 : 0.5)));
+    const n = Math.min(700, Math.round(area * frac * (tipo === 'biosolar' ? 0.4 : 0.7)));
     const semilla = hash3(c[0], c[1], 1) * 100;
     for (let i = 0, intentos = 0; i < n && intentos < n * 6; intentos++) {
       const p: P = [minx + R() * (maxx - minx), miny + R() * (maxy - miny)]; if (!dentro(p, dentroDe)) continue;
@@ -376,9 +400,38 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
       }
       const e = ESP_TECHO[R() < 0.8 ? zona : Math.floor(R() * ESP_TECHO.length)]; const sil = silueta(e);
       const [X, , Z] = aMundo(p[0], p[1]);
-      const alto = (sil === 'tapiz' ? 0.25 : sil === 'roseta' ? 0.9 : sil === 'arbusto' ? 0.8 : 0.55) * (0.7 + R() * 0.6);
+      const alto = (sil === 'tapiz' ? 0.3 : sil === 'roseta' ? 1.0 : sil === 'arbusto' ? 1.1 : 0.7) * (0.7 + R() * 0.6);
       const barr = (p[0] - minx) / Math.max(1, maxx - minx);
       agregar(e, sil, X, Yt, Z, alto, alto * (sil === 'tapiz' ? 4.2 : 1.2), F.techos.t0 + 0.4 + barr * F.techos.dur * 0.8, 0.7);
+    }
+  }
+
+  // 2b) árbol pequeño en macetero (estrato alto del techo verde)
+  const ESP_MAC = ['boldo', 'maqui', 'quillay', 'litre', 'espino'].map((id) => POR_ID.get(id)!);
+  for (const ed of escena.edificios) {
+    const mac = maceterosTecho(ed); if (!mac.length) continue; const c = centroide(limpiarAnillo(ed.huella[0]));
+    const Yt = aMundo(c[0], c[1])[1] + ed.altura_m + 0.75;
+    mac.forEach((q, i) => {
+      const e = ESP_MAC[(i + Math.floor(hash3(c[0], c[1], 2) * 5)) % ESP_MAC.length]; const [X, , Z] = aMundo(q[0], q[1]); const al = 2.6 + R() * 1.2;
+      agregar(e, silueta(e), X, Yt, Z, al, al * 0.8, F.techos.t0 + F.techos.dur * 0.8 + i * 0.15, 1.2);
+    });
+  }
+
+  // 2c) trepadoras con volumen: matas aplanadas contra el muro, en bandas (cables) o en manchas (muro vivo), más densas abajo
+  const ESP_TREP = ['parthenocissus', 'hardenbergia', 'soldadito', 'clavel_del_campo', 'voqui'].map((id) => POR_ID.get(id)!).filter(Boolean);
+  for (const ed of escena.edificios) for (const f of ed.fachadas) {
+    const cables = f.tipo === 'enredadera_cables'; if (!cables && f.tipo !== 'fachada_verde') continue;
+    const M = marcoFachada(ed, f, aMundo); const rot = Math.atan2(M.n[0], M.n[2]); const z0 = zBase(f); const alt = Math.max(1, f.z_hasta - z0);
+    const pasoS = cables ? 1.3 : 0.9;
+    for (let s0 = 0.6; s0 < M.L - 0.4; s0 += pasoS) {
+      const e = ESP_TREP[Math.floor(hash3(s0, M.W0[0], M.W0[2]) * ESP_TREP.length)];
+      for (let z = z0 + 0.2; z < f.z_hasta - 0.2; z += 0.85) {
+        const h = (z - z0) / alt; if (R() > (cables ? 0.95 - 0.5 * h : 0.85)) continue;
+        const ss = s0 + (R() - 0.5) * (cables ? 0.3 : 0.6);
+        const t0 = F.fachadas.t0 + 0.2 + h * F.fachadas.dur * 0.8;
+        plantas.push({ sil: 'arbusto', esp: e, X: M.W0[0] + M.t[0] * ss + M.n[0] * 0.3, Y: M.Y0 + z - 0.3, Z: M.W0[2] + M.t[2] * ss + M.n[2] * 0.3,
+          alto: 1.0 + R() * 0.4, ancho: (cables ? 0.9 : 1.1) + R() * 0.3, prof: 0.45, rot, inc: 0, t0, dur: 0.6, jit: [R(), R(), R()], sombra: false });
+      }
     }
   }
 
@@ -404,26 +457,27 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
 
   // ---------- mallas instanciadas por silueta ----------
   const grupos = new Map<Silueta, Planta[]>(); for (const p of plantas) { if (!grupos.has(p.sil)) grupos.set(p.sil, []); grupos.get(p.sil)!.push(p); }
-  const objetos: any[] = [...suelo.objetos]; let tris = suelo.triangulos; const mallas: { m: any; ps: Planta[] }[] = [];
+  const objetos: any[] = [...suelo.objetos]; let tris = suelo.triangulos; const mallas: { m: any; ps: Planta[]; lods: any[] | null }[] = [];
   const o = new THREE.Object3D();
   for (const [sil, ps] of grupos) {
-    const geo = moldear(THREE, sil);
+    const geo = moldear(THREE, sil, 0); const geo1 = ESTRATO_ARBOL.has(sil) ? moldear(THREE, sil, 1) : null;
     const mat = parchear(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), u, { modo: 'escala', arbol: true, tronco: sil === 'palma' ? [0.25, 0.2, 0.15] : [0.13, 0.09, 0.06] });
     const m = new THREE.InstancedMesh(geo, mat, ps.length);
     const nac = new Float32Array(ps.length * 2); const flor = new Float32Array(ps.length * 4);
     ps.forEach((p, i) => {
-      o.position.set(p.X, p.Y, p.Z); o.rotation.set(p.inc, p.rot, p.inc * 0.5); o.scale.set(p.ancho, p.alto, p.ancho * (0.9 + p.jit[1] * 0.2));
+      o.position.set(p.X, p.Y, p.Z); o.rotation.set(p.inc, p.rot, p.inc * 0.5); o.scale.set(p.ancho, p.alto, p.ancho * (p.prof ?? (0.9 + p.jit[1] * 0.2)));
       o.updateMatrix(); m.setMatrixAt(i, o.matrix); nac[i * 2] = p.t0; nac[i * 2 + 1] = p.dur;
       m.setColorAt(i, new THREE.Color(p.esp.follaje));
     });
-    geo.setAttribute('aNac', new THREE.InstancedBufferAttribute(nac, 2));
-    geo.setAttribute('aFlor', new THREE.InstancedBufferAttribute(flor, 4));
+    const aN = new THREE.InstancedBufferAttribute(nac, 2), aF = new THREE.InstancedBufferAttribute(flor, 4);
+    geo.setAttribute('aNac', aN); geo.setAttribute('aFlor', aF);
+    if (geo1) { geo1.setAttribute('aNac', aN); geo1.setAttribute('aFlor', aF); }
     m.frustumCulled = false; m.name = `neteo-veg-${sil}`;
-    objetos.push(m); mallas.push({ m, ps }); tris += (geo.attributes.position.count / 3) * ps.length;
+    objetos.push(m); mallas.push({ m, ps, lods: geo1 ? [geo, geo1] : null }); tris += (geo.attributes.position.count / 3) * ps.length;
   }
 
   // ---------- sombras de contacto ----------
-  const conSombra = plantas.filter((p) => p.sombra && p.Y < 3 + (aMundo(0, 0)[1]));   // solo a nivel de suelo
+  const conSombra = plantas.filter((p) => p.sombra);
   if (opciones.sombras !== false && conSombra.length) {
     const g = new THREE.CircleGeometry(0.5, 18); g.rotateX(-Math.PI / 2); g.translate(0, 0.06, 0);
     const mat = parchear(new THREE.MeshBasicMaterial({ color: 0x0b1208, transparent: true, opacity: 0.42, alphaMap: texturaSombra(THREE), depthWrite: false }), u, { modo: 'escala' });
@@ -459,6 +513,8 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
     ponerMostrar: (f) => { u.uMostrar.value = f; },
     ponerVariante: (v) => { u.uMostrar.value = v === 'B' ? 1 : 0; },
     ponerMes,
+    ponerDetalle: (n: number) => { for (const x of mallas) if (x.lods) x.m.geometry = x.lods[Math.min(1, Math.max(0, n))]; },
+    ponerRealce: (f: number) => { u.uRealce.value = f; },
     liberar: () => { for (const ob of objetos) { ob.geometry?.dispose(); ob.material?.alphaMap?.dispose(); ob.material?.map?.dispose(); ob.material?.dispose(); } },
     stats: { instancias: plantas.length, mallas: objetos.length, triangulos: Math.round(tris) },
   };
@@ -583,7 +639,7 @@ function construirSuelos(THREE: any, escena: EscenaNeteo, aMundo: AMundo, u: Uni
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(L.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(L.c, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(L.uv, 2)); g.setAttribute('aNac', new THREE.Float32BufferAttribute(L.nac, 2));
-    g.setAttribute('aBarr', new THREE.Float32BufferAttribute(L.barr, 1)); g.computeVertexNormals();
+    g.setAttribute('aBarr', new THREE.Float32BufferAttribute(L.barr, 1)); g.setAttribute('aTipo', new THREE.Float32BufferAttribute(new Float32Array(L.barr.length), 1)); g.computeVertexNormals();
     // asegura normales hacia arriba (el triangulado puede venir en cualquier sentido)
     const nn = g.attributes.normal.array as Float32Array; for (let i = 0; i < nn.length; i += 3) { nn[i] = 0; nn[i + 1] = 1; nn[i + 2] = 0; }
     const base = k === 'agua' ? new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color('#1d3a44'), side: THREE.DoubleSide })

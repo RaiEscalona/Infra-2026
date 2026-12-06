@@ -1,6 +1,6 @@
 # Estado de Estratos / NETEO (se actualiza en cada subida)
 
-Última actualización: 2026-12-05 22:57
+Última actualización: 2026-12-05 23:00
 
 ## Terminado y en el repo
 - Visor 3D (núcleo, 8 módulos de Estratos, iteración 2 de UX y rendimiento, cámara por escala de módulo).
@@ -12,10 +12,16 @@
 
 - NETEO, IFC/BIM en vivo (`visor/src/sim/neteo/ifc/`): carga con web-ifc por CDN, detecta «Boston de Revit», ubica, rota, valida con semáforo y exporta cambios por GUID. Muestras en `data/neteo/ifc_muestras/`.
 
+- NETEO, módulo en el visor (`visor/src/sim/neteo/index.ts`, `panel.ts`, `ficha.ts`): selector de los 3 modos, objetivos con peso y comparación honesta CO₂/O₂ vs evitar cemento, encargo con chips, mapa de élites en vivo, 3 alternativas y ficha «manzana neta» (base/propuesta/Δ con p10–p90, quién paga, quién aprueba). Con respaldo precalculado si el motor tarda. Activa «NETEO» en Simulaciones.
+
 ## En curso (aún no está en el repo)
-- Panel NETEO (selector de modo, objetivos, encargo, alternativas, ficha «manzana neta»): `index.ts`, `panel.ts`, `ficha.ts`.
 
 - Antes/después en primera persona (`inmersion.ts`) y asamblea antes/después (`asamblea.ts`).
 - Motor: eje «Acceso» con paquetes de ruta y alternativa ambiciosa.
 - 3D: calidad visual del «después» y LOD.
 - Inmersión: fundido con la misma cámara y sin tirón.
+
+## Problemas conocidos
+- Algunas métricas del motor salen con unidades erróneas (fracción de vereda en sombra > 1, ΔT del modo 2); se están corrigiendo.
+- El modo 3 tarda > 8 s en vivo: el panel muestra la corrida precalculada.
+- El «después» de la escena de mismo presupuesto se ve con poco verde; vienen las variantes «calle vivible» y «ambiciosa».

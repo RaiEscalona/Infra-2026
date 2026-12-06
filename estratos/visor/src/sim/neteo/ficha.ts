@@ -1,0 +1,224 @@
+// NETEO · ficha "manzana neta" (estado Detalle) y piezas compartidas del panel: tabla de métricas, formato a 2 cifras
+// significativas, adaptador de resultados precalculados y "quién paga / quién aprueba". Dueño: agente C · visor.
+import type { Confianza, Dist, EscenaNeteo, Finalista, Metrica, ResultadoEvaluacion, IdObjetivo } from './motor/tipos';
+import { esc } from '../../datalayers';
+
+// ---------------------------------------------------------------- métricas que sabe mostrar el panel
+export interface DefMetrica { n: string; u: string; mejor: 'mayor' | 'menor'; estrato: 'ciudad' | 'aire' | 'agua' | 'suelo' | 'gente'; signo?: boolean }
+export const METR: Record<string, DefMetrica> = {
+  'costo.capex_uf': { n: 'Inversión', u: 'UF', mejor: 'menor', estrato: 'ciudad' },
+  'costo.mantencion_uf_anio': { n: 'Mantención', u: 'UF/año', mejor: 'menor', estrato: 'ciudad' },
+  'carbono.neto_30a_t': { n: 'Carbono neto 30 años', u: 'tCO₂e', mejor: 'menor', estrato: 'ciudad', signo: true },
+  'carbono.incorporado_t': { n: 'Carbono de la obra', u: 'tCO₂e', mejor: 'menor', estrato: 'ciudad' },
+  'carbono.evitado_30a_t': { n: 'Evitado (cemento y energía)', u: 'tCO₂e', mejor: 'mayor', estrato: 'ciudad' },
+  'carbono.captura_t_anio': { n: 'Captura de CO₂', u: 't/año', mejor: 'mayor', estrato: 'suelo' },
+  'carbono.o2_t_anio': { n: 'Oxígeno producido', u: 't/año', mejor: 'mayor', estrato: 'aire' },
+  'calor.utci_vereda_c': { n: 'Calor en la vereda (UTCI 15 h)', u: '°C', mejor: 'menor', estrato: 'aire', signo: true },
+  'calor.sombra_vereda_frac': { n: 'Vereda en sombra 15 h', u: '%', mejor: 'mayor', estrato: 'aire' },
+  'calor.dlst_c': { n: 'Temperatura de superficie', u: '°C', mejor: 'menor', estrato: 'aire', signo: true },
+  'calor.dt_c': { n: 'Temperatura de superficie', u: '°C', mejor: 'menor', estrato: 'aire', signo: true },
+  'calor.fresca_frac': { n: 'Superficie fresca', u: '%', mejor: 'mayor', estrato: 'aire' },
+  'biodiversidad.n_especies': { n: 'Especies nativas', u: '', mejor: 'mayor', estrato: 'suelo' },
+  'aire.copa_m2': { n: 'Copa de árboles', u: 'm²', mejor: 'mayor', estrato: 'aire' },
+  'programa.parque_m2': { n: 'Parque', u: 'm²', mejor: 'mayor', estrato: 'suelo' },
+  'agua.escorrentia_invierno_m3': { n: 'Lluvia que no escurre', u: 'm³/año', mejor: 'mayor', estrato: 'agua' },
+  'agua.riego_verano_m3': { n: 'Riego de verano', u: 'm³/año', mejor: 'menor', estrato: 'agua' },
+  'agua.neta_m3': { n: 'Agua neta', u: 'm³/año', mejor: 'mayor', estrato: 'agua', signo: true },
+  'biodiversidad.baf': { n: 'Factor de biotopo', u: '', mejor: 'mayor', estrato: 'suelo' },
+  'biodiversidad.shannon': { n: 'Diversidad de hábitats', u: 'H′', mejor: 'mayor', estrato: 'suelo' },
+  'biodiversidad.nativas_frac': { n: 'Plantas nativas', u: '%', mejor: 'mayor', estrato: 'suelo' },
+  'aire.mp25_kg_anio': { n: 'MP2,5 removido', u: 'kg/año', mejor: 'mayor', estrato: 'aire' },
+  'acceso.personas': { n: 'Personas con ruta accesible y con sombra', u: 'pers.', mejor: 'mayor', estrato: 'gente' },
+  'acceso.tramos_empeorados': { n: 'Tramos de vereda empeorados', u: '', mejor: 'menor', estrato: 'gente' },
+  'belleza.indice': { n: 'Atractivo', u: '0–1', mejor: 'mayor', estrato: 'gente' },
+  'superficie.util_m2': { n: 'Superficie útil', u: 'm²', mejor: 'mayor', estrato: 'ciudad' },
+  'energia.pv_kwh_anio': { n: 'Energía solar', u: 'kWh/año', mejor: 'mayor', estrato: 'ciudad' },
+  // resultados del prototipo (escena_resultado_*.json): se rotulan como tales
+  'proto.co2_neto_t_anio': { n: 'CO₂ evitado neto', u: 't/año', mejor: 'mayor', estrato: 'ciudad' },
+  'proto.agua_retenida_m3': { n: 'Lluvia retenida', u: 'm³/año', mejor: 'mayor', estrato: 'agua' },
+  'proto.especies_nativas': { n: 'Especies nativas', u: '', mejor: 'mayor', estrato: 'suelo' },
+  'proto.habitats': { n: 'Hábitats', u: '', mejor: 'mayor', estrato: 'suelo' },
+};
+const PROTO: Record<string, string> = {
+  costo_uf: 'costo.capex_uf', co2_neto_t_anio: 'proto.co2_neto_t_anio', deltaT_c: 'calor.dlst_c', riego_m3: 'agua.riego_verano_m3',
+  agua_retenida_m3: 'proto.agua_retenida_m3', especies_nativas: 'proto.especies_nativas', habitats: 'proto.habitats',
+  kwh_pv_anio: 'energia.pv_kwh_anio', shannon: 'biodiversidad.shannon',
+};
+const PROTO_BASE: Record<string, string> = { costo_uf: 'costo_uf', co2_neto_t_anio: 'co2_neto_t_anio', deltaT_c: 'deltaT_c', riego_m3: 'riego_m3',
+  agua_retenida_m3: 'agua_retenida_m3', especies_nativas: 'especies_nativas', habitats: 'habitats', kwh_pv_anio: 'kwh_pv_anio', shannon: 'shannon' };
+
+/** Objetivo → métricas que lo representan (la primera presente gana). */
+export const METRICA_DE: Record<IdObjetivo, string[]> = {
+  carbono_neto_30a: ['carbono.neto_30a_t', 'proto.co2_neto_t_anio'], evitar_cemento: ['carbono.evitado_30a_t'],
+  captura_co2: ['carbono.captura_t_anio'], produccion_o2: ['carbono.o2_t_anio'],
+  calor: ['calor.utci_vereda_c', 'calor.dt_c', 'calor.dlst_c', 'calor.sombra_vereda_frac'], aire: ['aire.mp25_kg_anio'],
+  agua: ['agua.escorrentia_invierno_m3', 'agua.neta_m3', 'proto.agua_retenida_m3'], agua_riego: ['agua.riego_verano_m3'],
+  biodiversidad: ['biodiversidad.baf', 'biodiversidad.n_especies', 'biodiversidad.shannon', 'proto.especies_nativas'], acceso: ['acceso.personas'],
+  belleza: ['belleza.indice'], costo: ['costo.capex_uf'], superficie: ['superficie.util_m2'],
+};
+
+// ---------------------------------------------------------------- formato
+/** 2 cifras significativas (regla M2), separador de miles chileno. */
+export function fmt(x: number | null | undefined, signo = false): string {
+  if (x == null || !Number.isFinite(x)) return '—';
+  if (x === 0) return '0';
+  const a = Math.abs(x);
+  const d = Math.floor(Math.log10(a));
+  const r = Number(a.toPrecision(2));
+  const txt = r.toLocaleString('es-CL', { maximumFractionDigits: Math.max(0, 1 - d), minimumFractionDigits: 0 });
+  return (x < 0 ? '−' : signo ? '+' : '') + txt;
+}
+export const fmtM = (id: string, x: number | null | undefined, signo = false) => {
+  if (x != null && (id.endsWith('_frac'))) return fmt(x * 100, signo);
+  return fmt(x, signo);
+};
+
+// ---------------------------------------------------------------- finalista para la vista (motor o precalculado)
+export interface FinVista {
+  nombre: string; etiqueta: string; celda: [number, number]; aptitud: number;
+  sus: Record<string, number>;           // propuesta por id de métrica
+  base: Record<string, number>;          // línea base por id (si se conoce)
+  ev?: ResultadoEvaluacion;              // evaluador completo con p10–p90 (M2)
+  cumple: boolean; avisos: string[];
+  origen: 'motor' | 'precalculado';
+  confianza: Confianza; fuente: string;  // fuente por defecto de las cifras sin Metrica
+  genoma?: Record<string, Record<string, number>>;
+  escena?: EscenaNeteo;                  // propuesta materializada (si viene con el resultado)
+}
+
+const ETIQ: Record<string, string> = { recomendada: 'Equilibrada', mas_vertical: 'Más vertical', mas_diversa: 'Más diversa', mas_carbono: 'Máximo carbono', mas_horizontal: 'Más a ras de suelo',
+  pareto_calor: 'Máximo frescor', pareto_carbono_neto_30a: 'Máximo carbono', pareto_acceso: 'Máximo acceso', pareto_agua: 'Máxima agua', pareto_biodiversidad: 'Máxima biodiversidad' };
+export const etiquetaDe = (n: string) => ETIQ[n] ?? n.replace(/^pareto_/, 'Pareto ').replace(/_/g, ' ');
+
+export function deMotor(f: Finalista, refBase?: Record<string, number>, origen: 'motor' | 'precalculado' = 'motor'): FinVista {
+  const base: Record<string, number> = { ...(refBase ?? {}) };
+  const ev = f.metricas?.metricas ? f.metricas : undefined;
+  for (const [id, m] of Object.entries(ev?.metricas ?? {})) base[id] = m.base.central;
+  const sus = { ...f.sustituto }; delete sus.gasto_vertical;
+  return {
+    nombre: f.nombre, etiqueta: etiquetaDe(f.nombre) !== f.nombre ? etiquetaDe(f.nombre) : (f.etiqueta || f.nombre), celda: f.celda, aptitud: f.aptitud, sus,
+    base, ev, cumple: f.cumple, avisos: f.avisos ?? [], origen, escena: (f as any).escena ?? undefined,
+    confianza: ev ? 'modelado' : 'estimado', fuente: ev ? 'motor NETEO · evaluador completo · data/neteo/coeficientes.json' : 'motor NETEO · sustituto rápido · data/neteo/coeficientes.json',
+  };
+}
+
+/** Resultado del prototipo (escena_resultado_*.json, optimizacion.alternativas) → FinVista[]. */
+export function dePrototipo(res: any): FinVista[] {
+  const o = res?.optimizacion; if (!o?.alternativas) return [];
+  const lb = o.linea_base ?? {};
+  return o.alternativas.map((a: any) => {
+    const sus: Record<string, number> = {}; const base: Record<string, number> = {};
+    for (const [k, v] of Object.entries(a.metricas ?? {})) if (PROTO[k] && typeof v === 'number') { sus[PROTO[k]] = v; const b = lb[PROTO_BASE[k]] ?? lb[k.replace('_m3', '')] ?? (k === 'agua_retenida_m3' ? lb.agua_retenida_m3 : undefined); if (typeof b === 'number') base[PROTO[k]] = b; }
+    return {
+      nombre: a.nombre, etiqueta: etiquetaDe(a.nombre), celda: a.celda, aptitud: a.aptitud, sus, base, cumple: true, avisos: [],
+      origen: 'precalculado' as const, confianza: 'estimado' as const, fuente: 'prototipo NETEO · coeficientes_prototipo.json', genoma: a.genoma_resumen,
+    };
+  });
+}
+
+// ---------------------------------------------------------------- quién paga, quién aprueba (DISENO §3 y §9.1)
+type Pagador = 'se paga sola' | 'incentivo' | 'fondo público';
+interface Partida { que: string; paga: Pagador; aprueba: string; fuente: string }
+const REGLAS_PAGO: { re: RegExp; p: Omit<Partida, 'que'> }[] = [
+  { re: /solar|pv|biosolar|parasol_fotovoltaico/, p: { paga: 'se paga sola', aprueba: 'DOM · copropietarios (Ley 21.442)', fuente: 'DISENO §9.1: retorno de 6 a 10 años a precio de autoconsumo, a verificar' } },
+  { re: /techo|cubierta/, p: { paga: 'incentivo', aprueba: 'Copropietarios (Ley 21.442) · revisar carga ≤ 150 kg/m²', fuente: 'DISENO §9.1: art. 184 LGUC, aportes Ley 20.958' } },
+  { re: /fachada|brise|enredadera|jardinera|muro/, p: { paga: 'incentivo', aprueba: 'DOM · copropietarios', fuente: 'DISENO §9.1: art. 184 LGUC, aportes Ley 20.958' } },
+  { re: /edificio|volumen|programa|casa|madera|hormigon/, p: { paga: 'incentivo', aprueba: 'DOM (permiso de edificación, PRC)', fuente: 'DISENO §3: la inmobiliaria paga; la DOM no exige más allá de la norma' } },
+  { re: /calle|vereda|arbol|miyawaki|pavimento|jardin_lluvia|suelo|parque|pradera|rebaje|biozanja|plaza/, p: { paga: 'fondo público', aprueba: 'Municipio (bien nacional de uso público) · SERVIU si toca pavimento', fuente: 'DISENO §9.1: estándar MINVU de espacio público 4 a 5,5 UF/m²' } },
+];
+export function partidas(f: FinVista, escena?: EscenaNeteo | null): Partida[] {
+  const tipos = new Set<string>();
+  for (const grupo of Object.values(f.genoma ?? {})) for (const [k, v] of Object.entries(grupo)) if (v > 0) tipos.add(k);
+  if (escena) {
+    for (const e of escena.edificios ?? []) { if (e.techo?.tipo && e.techo.tipo !== 'plano') tipos.add(e.techo.tipo); for (const fa of e.fachadas ?? []) tipos.add(fa.tipo); if (e.nuevo) tipos.add('programa'); }
+    for (const s of escena.superficies ?? []) tipos.add(s.tipo);
+    if ((escena.vegetacion ?? []).some((v) => v.calle || v.ubicacion === 'vereda' || v.ubicacion === 'oreja' || v.ubicacion === 'bandejon')) tipos.add('arbol_calle');
+  }
+  const out = new Map<string, Partida>();
+  for (const t of tipos) {
+    const r = REGLAS_PAGO.find((x) => x.re.test(t)); if (!r) continue;
+    const k = r.p.paga + '|' + r.p.aprueba;
+    const prev = out.get(k);
+    if (prev) prev.que += ', ' + t.replace(/_/g, ' '); else out.set(k, { que: t.replace(/_/g, ' '), ...r.p });
+  }
+  return [...out.values()];
+}
+
+// ---------------------------------------------------------------- captura / O₂ frente a evitar cemento (rótulo fijo)
+export interface Coef { valor: number; rango?: [number, number]; fuente?: string; confianza?: string }
+export type TablaCoef = Map<string, Coef>;
+/** m²·año de copa que capturan lo mismo que 1 m² de edificio de hormigón evitado. Calculado desde coeficientes.json. */
+export function equivalenciaCemento(c: TablaCoef | null) {
+  const seq = c?.get('seq_copa_kgC_m2'), desc = c?.get('descuento_seq_santiago'), k = c?.get('c_a_co2'), ei = c?.get('ei_m2_hormigon_cl');
+  if (!seq || !desc || !k || !ei) return null;
+  const cap = seq.valor * desc.valor * k.valor;                                       // kgCO₂ por m² de copa al año
+  const capLo = (seq.rango?.[0] ?? seq.valor) * (desc.rango?.[0] ?? desc.valor) * k.valor;
+  const capHi = (seq.rango?.[1] ?? seq.valor) * (desc.rango?.[1] ?? desc.valor) * k.valor;
+  const eiLo = ei.rango?.[0] ?? ei.valor, eiHi = ei.rango?.[1] ?? ei.valor;
+  return { cap, ei: ei.valor, m2anio: ei.valor / cap, lo: eiLo / capHi, hi: eiHi / capLo, o2: cap * (32 / 12) / k.valor };
+}
+export function comparadorHTML(id: 'captura_co2' | 'produccion_o2', c: TablaCoef | null, f?: FinVista | null): string {
+  const eq = equivalenciaCemento(c);
+  const fuentes = 'seq_copa_kgC_m2 × descuento_seq_santiago × c_a_co2 frente a ei_m2_hormigon_cl (coeficientes.json)';
+  let propio = '';
+  const cap = f?.sus['carbono.captura_t_anio'], evi = f?.sus['carbono.evitado_30a_t'];
+  if (f && cap != null && evi != null && evi > 0) {
+    const pct = (cap * 30) / evi;
+    propio = `<div class="ne-cmp-barras"><div><i style="width:${Math.min(100, pct * 100).toFixed(1)}%" class="cap"></i></div><div><i style="width:100%" class="evi"></i></div></div>
+      <div class="ne-cmp-l">Captura en 30 años <b>${fmt(cap * 30)} t</b> · evitar cemento <b>${fmt(evi)} t</b></div>`;
+  }
+  const base = eq
+    ? `1 m² de edificio de hormigón que no se construye evita <b>${fmt(eq.ei)} kgCO₂e</b>; capturar eso toma <b>${fmt(eq.m2anio)} m² de copa durante un año</b> <span class="ne-dim">(${fmt(eq.lo)}–${fmt(eq.hi)})</span>.`
+    : 'Evitar cemento pesa más que plantar: 167 a 420 kgCO₂e por m² de hormigón nuevo frente a 10 a 30 kgCO₂ por árbol maduro al año (DISENO §2b).';
+  const o2 = id === 'produccion_o2' ? `<div class="ne-cmp-fijo">El oxígeno del aire no escasea: es la captura de carbono en otra unidad (O₂ = C × 32/12, Nowak et al. 2007).</div>` : '';
+  return `<div class="ne-cmp" title="${esc(fuentes)}"><span class="ne-cmp-t">frente a evitar cemento</span>${o2}<div>${base}</div>${propio}</div>`;
+}
+
+// ---------------------------------------------------------------- ficha "manzana neta"
+const chip = (c: string) => `<span class="chip ${esc(c)}">${esc(c)}</span>`;
+interface Fila { id: string; nombre: string; unidad: string; base?: number; prop: number; delta: Dist | null; conf: string; fuentes: string; mejorEs: 'mayor' | 'menor' }
+function filas(f: FinVista): Fila[] {
+  if (f.ev?.metricas && Object.keys(f.ev.metricas).length) {
+    return Object.values(f.ev.metricas).map((m: Metrica) => ({
+      id: m.id, nombre: METR[m.id]?.n ?? m.nombre, unidad: m.unidad, base: m.base.central, prop: m.propuesta.central, delta: m.delta,
+      conf: m.confianza, fuentes: m.fuentes.join(', '), mejorEs: m.mejorEs,
+    }));
+  }
+  return Object.entries(f.sus).filter(([id]) => METR[id]).map(([id, v]) => {
+    const b = f.base[id];
+    return { id, nombre: METR[id].n, unidad: METR[id].u, base: b, prop: v, delta: b != null ? { central: v - b, p10: NaN, p90: NaN } : null,
+      conf: f.confianza, fuentes: f.fuente, mejorEs: METR[id].mejor };
+  });
+}
+const ORDEN = ['acceso.personas', 'calor.utci_vereda_c', 'calor.dt_c', 'calor.dlst_c', 'calor.fresca_frac', 'calor.sombra_vereda_frac', 'carbono.neto_30a_t', 'proto.co2_neto_t_anio',
+  'agua.escorrentia_invierno_m3', 'proto.agua_retenida_m3', 'agua.riego_verano_m3', 'biodiversidad.baf', 'proto.especies_nativas', 'costo.capex_uf'];
+
+export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef: TablaCoef | null; objetivos: IdObjetivo[]; titulo: string }): string {
+  const fs = filas(f).sort((a, b) => (ORDEN.indexOf(a.id) + 1 || 99) - (ORDEN.indexOf(b.id) + 1 || 99));
+  const hero = [...fs.filter((x) => x.delta && x.delta.central !== 0 && x.id !== 'costo.capex_uf'), ...fs.filter((x) => x.delta && x.delta.central === 0 && x.id !== 'costo.capex_uf')].slice(0, 4);
+  const sinBanda = fs.some((x) => x.delta && !Number.isFinite(x.delta.p10));
+  const bueno = (x: Fila) => !x.delta || x.delta.central === 0 ? '' : (x.delta.central > 0) === (x.mejorEs === 'mayor') ? 'mejor' : 'peor';
+  const heroH = hero.map((x) => `<div class="kpi ne-kpi ${bueno(x)}"><div class="v">${fmtM(x.id, x.delta!.central, true)}<small> ${esc(x.unidad)}</small></div>
+      <div class="l">${esc(x.nombre)} ${chip(x.conf)}</div>${Number.isFinite(x.delta!.p10) ? `<div class="ne-band">p10–p90 ${fmtM(x.id, x.delta!.p10, true)} a ${fmtM(x.id, x.delta!.p90, true)}</div>` : ''}</div>`).join('');
+  const rows = fs.map((x) => `<tr class="${bueno(x)}" title="${esc(x.fuentes)}"><td>${esc(x.nombre)}${x.unidad ? ` <span class="ne-dim">${esc(x.unidad)}</span>` : ''}</td>
+      <td>${fmtM(x.id, x.base)}</td><td>${fmtM(x.id, x.prop)}</td><td class="d">${x.delta ? fmtM(x.id, x.delta.central, true) : '—'}${x.delta && Number.isFinite(x.delta.p10) ? `<small>${fmtM(x.id, x.delta.p10, true)}…${fmtM(x.id, x.delta.p90, true)}</small>` : ''}</td>
+      <td>${chip(x.conf)}</td></tr>`).join('');
+  const ps = partidas(f, opc.escena);
+  const pagoH = ps.length ? ps.map((p) => `<li><span class="ne-paga ${p.paga.replace(/\s/g, '-').replace('ú', 'u')}">${esc(p.paga)}</span><b>${esc(p.que)}</b><span class="ne-aprueba">aprueba: ${esc(p.aprueba)}</span></li>`).join('')
+    : '<li class="ne-dim">Sin partidas identificadas en esta alternativa.</li>';
+  const fuentesH = fs.map((x) => `<li><b>${esc(x.nombre)}</b> — ${esc(x.conf)} · ${esc(x.fuentes)}</li>`).join('') + ps.map((p) => `<li><b>${esc(p.paga)}</b> — ${esc(p.fuente)}</li>`).join('');
+  const muestraCmp = opc.objetivos.includes('captura_co2') || opc.objetivos.includes('produccion_o2') || f.sus['carbono.captura_t_anio'] != null;
+  const avisos = [...new Set([...f.avisos, ...(f.ev?.avisos ?? [])])];
+  return `<div class="ne-ficha">
+    <div class="ne-ficha-h"><span class="mono">MANZANA NETA</span><b>${esc(opc.titulo)}</b>${f.origen === 'precalculado' ? '<span class="ne-pre">precalculado</span>' : ''}</div>
+    <div class="kpis ne-kpis">${heroH}</div>
+    ${sinBanda ? '<div class="ne-nota">Sin banda p10–p90: estas cifras son del prototipo; el evaluador con Monte Carlo (M2) las reemplaza.</div>' : ''}
+    ${avisos.length ? `<ul class="ne-avisos">${avisos.slice(0, 4).map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+    <div class="sec">Base · propuesta · Δ</div>
+    <table class="ne-tabla"><thead><tr><th></th><th>base</th><th>prop.</th><th>Δ</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    ${muestraCmp ? comparadorHTML('captura_co2', opc.coef, f) : ''}
+    <div class="sec">Quién paga · quién aprueba</div>
+    <ul class="ne-pagos">${pagoH}</ul>
+    <details class="metodo"><summary>ⓘ Fuentes de cada cifra</summary><ul class="lst">${fuentesH}</ul></details>
+  </div>`;
+}

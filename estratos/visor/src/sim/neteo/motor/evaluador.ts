@@ -77,7 +77,7 @@ interface Inventario {
   cosechaM3: number;                                // estanque de lluvia (no existe aún en el catálogo → 0)
 }
 function inventario(esc: EscenaNeteo, prep: Prep, e: Elite | null, C: Coef): Inventario {
-  const inv: Inventario = { pvKwp: 0, pvKwpSombra: 0, techoVerde: 0, techoIntensivo: 0, techoFrio: 0, biosolar: 0, fachada: {}, suelo: {}, arboles: 0, copaM2: 0, kwhAhorro: e?.m.kwh_ahorro_anio ?? 0, capex: e?.m.costo_uf ?? 0, areaParcela: esc.parcelas[0]?.area_m2 ?? 0, areaTechos: 0, areaLibre: prep.areaLibre, especies: [], cosechaM3: 0 };
+  const inv: Inventario = { pvKwp: 0, pvKwpSombra: 0, techoVerde: 0, techoIntensivo: 0, techoFrio: 0, biosolar: 0, fachada: {}, suelo: {}, arboles: 0, copaM2: 0, kwhAhorro: e?.m.kwh_ahorro_anio ?? 0, capex: e?.m.costo_uf ?? 0, areaParcela: esc.parcelas.reduce((s, x) => s + (x.area_m2 ?? 0), 0), areaTechos: 0, areaLibre: prep.areaLibre, especies: [], cosechaM3: 0 };
   for (const b of esc.edificios) {
     inv.areaTechos += b.area_m2;
     for (const f of b.fachadas ?? []) if (FACHADAS.includes(f.tipo) && f.tipo !== 'ninguna') {

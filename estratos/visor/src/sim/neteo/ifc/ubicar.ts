@@ -467,11 +467,13 @@ export async function cargarBase(opc: { base?: unknown; data?: (r: string) => st
 
 /** Pose sugerida: la del archivo si es válida; si no, centro del predio (de los tipo 'predio', el que menos sobresale) con el lado largo del edificio paralelo
  *  al lado largo del predio (se prueba también a 90° y se queda con la que menos sobresale), imantada a la calle. */
-export function poseSugerida(mod: ModeloIfc, base: EscenaNeteo | null, origenUtm?: P): Pose {
+export function poseSugerida(mod: ModeloIfc, base: EscenaNeteo | null, origenUtm?: P): Pose { return ajusteSugerido(mod, base, origenUtm).pose; }
+/** Igual que poseSugerida, pero también dice cuánto sobresale del predio en el mejor caso (m; 0 = cabe). */
+export function ajusteSugerido(mod: ModeloIfc, base: EscenaNeteo | null, origenUtm?: P): { pose: Pose; sobresale_m: number } {
   const res = resumirIfc(mod);
   const marco: Marco = { origenUtm: base?.origen.origen_utm ?? origenUtm ?? [0, 0], centroIfc: res.centro, nivelTerreno: res.nivelTerreno };
   const archivo = poseDelArchivo(mod, res, marco, diagnosticarGeoref(mod));
-  if (archivo || !base?.parcelas.length) return archivo ?? { x: 0, y: 0, rot: -(mod.georef.norte_grados ?? 0) };
+  if (archivo || !base?.parcelas.length) return { pose: archivo ?? { x: 0, y: 0, rot: -(mod.georef.norte_grados ?? 0) }, sobresale_m: archivo ? 0 : Infinity };
   // Predios candidatos (tipo 'predio'; si no hay, todas las parcelas): se queda con el que menos sobresale.
   const cands = base.parcelas.filter((p) => p.tipo === 'predio');
   const e0 = ejePrincipal(res.huella);
@@ -488,13 +490,29 @@ export function poseSugerida(mod: ModeloIfc, base: EscenaNeteo | null, origenUtm
       if (!mejor || f < mejor.f - 1e-6) mejor = { pose, f };
     }
   }
-  return mejor!.pose;
+  return { pose: mejor!.pose, sobresale_m: mejor!.f };
 }
+
+/** Escenas del modo 2 donde se prueba el IFC, en orden de preferencia (B: predio 1 de 319 m² y predio 2 de 578 m²). */
+export const ESCENAS_MODO2 = ['neteo/escenas/m2-ifc/base.json', 'neteo/escenas/m2-ifc/base_predio2.json'];
 
 /** Escena con el IFC puesto en la pose sugerida (la usa cargarIfc). Guarda el modelo para que ubicarIfc pueda reabrirlo. */
 export async function escenaInicial(mod: ModeloIfc, opc: { base?: unknown; data?: (r: string) => string } = {}): Promise<EscenaIfc> {
-  const base = await cargarBase(opc);
-  const escena = escenaParaNetear(mod, poseSugerida(mod, base), base, { origenUtm: base ? undefined : [0, 0] });
+  // Sin base explícita: prueba los predios del modo 2 y se queda con el primero donde el edificio cabe (o el que menos sobresale).
+  let base: EscenaNeteo | null = null, pose: Pose | null = null;
+  if (opc.base) { base = await cargarBase(opc); pose = poseSugerida(mod, base); }
+  else {
+    let mejor: { base: EscenaNeteo; pose: Pose; f: number } | null = null;
+    for (const ruta of ESCENAS_MODO2) {
+      const b = await cargarBase({ base: ruta, data: opc.data });
+      if (!b || (mejor && b.id === mejor.base.id)) continue;
+      const a = ajusteSugerido(mod, b);
+      if (!mejor || a.sobresale_m < mejor.f - 0.05) mejor = { base: b, pose: a.pose, f: a.sobresale_m };
+      if (mejor.f < 0.05) break;
+    }
+    base = mejor?.base ?? (await cargarBase(opc)); pose = mejor?.pose ?? poseSugerida(mod, base);
+  }
+  const escena = escenaParaNetear(mod, pose, base, { origenUtm: base ? undefined : [0, 0] });
   REG.set(escena, { modelo: mod, base });
   return escena;
 }

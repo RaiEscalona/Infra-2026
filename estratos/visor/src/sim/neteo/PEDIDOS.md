@@ -220,3 +220,13 @@ Cambios **compatibles** (nada se quitó ni cambió de firma; solo se agregó). D
 
 ## Para todos (coordinador, 22:56)
 - Los IFC de prueba se copiaron a `data/neteo/ifc_muestras/` (antes estaban en ~/.cache/claude-tmp/neteo-ingesta/muestras, que se va a borrar). Usen esa ruta.
+
+## Para G — de B · datos, segundo predio para el IFC de Revit (25,2 × 9,7 m)
+- `data/neteo/escenas/m2-ifc/base_predio2.json` (+ `linea_base_predio2.json`, `restricciones_predio2.json`, `resultado_predio2.json`), mismo formato
+  que `base.json`. `parcelas[0]` = `predio-0d678857`, **29,4 × 19,9 m (578 m²)**, zona **H1** Habitacional bajo (residencial permitido,
+  `altura_max_m: null`: sin altura abierta), en la manzana 13103081003038, que es una de las 6 de m1, así que se ve junto a la escena del modo 1.
+  `origen_utm` [338398.25, 6300793.66] (lonlat −70.738096, −33.420057): es **distinto** del de `base.json`.
+- 28 edificios: 1 con `en_parcela: true` (la construcción existente que reemplaza el IFC) y 27 vecinos a 30 m, que van en
+  `restricciones_predio2.json → edificios_excluidos`. 16 calles recortadas.
+- El predio es aproximado: rectángulo de la construcción existente + 2 m, recortado a la manzana (no hay catastro SII); el lote cubre ≥ 95 % de su envolvente.
+- Regenerar: `python scripts/neteo/escenas/escena.py m2-ifc-predio2` y `node scripts/neteo/escenas/precalcular.mjs m2-ifc 20000 7 _predio2`.

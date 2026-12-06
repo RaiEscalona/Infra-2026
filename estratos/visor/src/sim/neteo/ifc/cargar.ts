@@ -297,3 +297,6 @@ export function diagnosticarGeoref(m: ModeloIfc): DiagnosticoGeoref {
   }
   return { estado: 'ninguna', lonlat: null, mensaje: 'Este modelo no trae georreferencia. Ubícalo tú.' };
 }
+
+/** Alias pedido por C: carga + colocación sugerida + escena (misma función que cargarIfc). */
+export const ifcAEscena = (archivo: File | ArrayBuffer, opc: { base?: unknown; data?: (r: string) => string; map?: unknown } = {}) => cargarIfc(archivo, opc);
