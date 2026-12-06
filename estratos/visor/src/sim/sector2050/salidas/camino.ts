@@ -3,7 +3,7 @@
 // data/neteo/zeb/tramitacion_por_intervencion.json → pasos_camino), el corpus de Ley Chile (data/sim/normativa/web/corpus.json,
 // opcional para enlazar cada artículo) y el trámite por medida de NETEO (Z15), compilado en reglas.json → tramites_por_medida.
 import type { Cambio } from '../tipos';
-import { type EntradaSalida, type Salida, csv, documento, esc } from './comun';
+import { type EntradaSalida, type Salida, abrirSalida, entradaDesde, csv, documento, esc } from './comun';
 
 /** Pasos de camino() de visor/src/sim/normativa/index.ts (no exportado: pedido en PEDIDOS.md). Mismo orden y citas. */
 export const PASOS_NORMATIVA: Record<string, { autoridad: string; que: string; norma: string; articulo: string }> = {
@@ -63,3 +63,6 @@ ${e.plan.acciones.length ? '' : '<p>El plan no tiene acciones.</p>'}`;
   const cols = ['accion_id', 'orden', 'tramite', 'autoridad', 'articulo', 'url', 'plazo', 'fuente', 'verificar'];
   return { id: 'camino_permiso', titulo: 'Camino del permiso', nombre: `camino_permiso_${e.plan.plan_id}`, html: documento('Camino del permiso', cuerpo, e), csv: csv(cols, pasos as unknown as Record<string, unknown>[]), avisos };
 }
+
+/** Botón del panel de P1: arma la entrada desde el panel y abre la salida. */
+export default async function abrir(x: unknown): Promise<Salida> { const s = caminoPermiso(await entradaDesde(x)); abrirSalida(s); return s; }

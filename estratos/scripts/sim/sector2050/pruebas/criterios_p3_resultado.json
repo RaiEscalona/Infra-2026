@@ -1,0 +1,61 @@
+{
+ "fecha": "2026-12-06T03:58:40.603Z",
+ "reglas": "1.0.0+d469079c8898",
+ "resultados": [
+  {
+   "nombre": "0 lógica de tres valores (Kleene)",
+   "cumple": true,
+   "detalle": "8/8 casos"
+  },
+  {
+   "nombre": "2a sin altura OCUC: FV en techo a la altura máxima no sale permitida",
+   "cumple": true,
+   "detalle": "estado condicionada; R03 sin_dato; faltan altura_ocuc_m; llaves K_VERIFICAR:altura_ocuc_m (DOM); motivo «falta altura_ocuc_m · ~2 meses, p=0.90»"
+  },
+  {
+   "nombre": "2b control: con OCUC la regla decide (excluye a la altura máxima, permite bajo ella)",
+   "cumple": true,
+   "detalle": "altura 9 = OCUC 9 → excluida (excluida por R03); altura 3 → permitida"
+  },
+  {
+   "nombre": "2c adversarial: ningún \"permitida\" depende de un dato faltante",
+   "cumple": true,
+   "detalle": "8000 evaluaciones con datos faltantes al azar · 256 permitidas (256 con algún atributo faltante que ninguna regla necesitaba) · 0 violaciones"
+  },
+  {
+   "nombre": "2d datos reales La Pintana (sin OCUC): ninguna FV permitida",
+   "cumple": true,
+   "detalle": "290 FV (290 sin OCUC) → {\"permitida\":0,\"condicionada\":290,\"excluida\":0}; R03 {\"sin_dato\":290}; condicionadas solo por datos {\"altura_ocuc_m\":290,\"dominio\":286}"
+  },
+  {
+   "nombre": "2e datos reales Santiago centro (con OCUC): R03 decide y nada sin OCUC sale permitido",
+   "cumple": true,
+   "detalle": "114 FV (2 sin OCUC) → {\"permitida\":0,\"condicionada\":112,\"excluida\":2}; R03 {\"pasa\":110,\"sin_dato\":2,\"falla\":2}"
+  },
+  {
+   "nombre": "8 respuesta fundada: cita regla, número o contrafactual; ningún número del LLM",
+   "cumple": true,
+   "detalle": "[1] acogida/acogida: «Acogida: el plan ya incluye 1 acción en ese lugar (act:plan:1), con un efecto estimado de 120 pasos·receptor sombreados y una inversión de 0,15 millones de CLP.» (plan,plan,plan; citas Ley 21.455 (Ley Marco de Cambio Climático) 34) ║ [2] no_acogida/viabilidad_legal: «No acogida por viabilidad legal: quedan excluidas (1 opción evaluada) por R15 Ancho libre peatonal después de la obra (artículos en las citas).» (regla; citas Ley 21.455 (Ley Marco de Cambio Climático) 34 + OGUC 2.2.8 (DS 30/2023)) ║ [3] no_acogida/oportunidad: «No acogida por oportunidad: es viable, pero forzarla costaría 0,15 millones de CLP adicionales o restaría 35,5 horas·m de sombra al año en otra parte del corte, con el mismo presupuesto.» (solver,solver; citas Ley 21.455 (Ley Marco de Cambio Climático) 34) ║ [4] considerada/considerada: «Considerada: el plan incluye 1 acción objetada (act:plan:3). Respetarla y re-optimizar resta 35,5 horas·m de sombra al año y 0,4 millones de CLP al año. La decisión la toma la autoridad; una observación no veta.» (plan,solver,solver; citas Ley 21.455 (Ley Marco de Cambio Climático) 34) ║ [5] diagnostico/diagnostico: «Diagnóstico: la línea base en ese lugar es 63 dB; el plan tiene 1 acción que actúan sobre ese indicador (act:plan:3).» (plan,linea_base; citas Ley 21.455 (Ley Marco de Cambio Climático) 34) ║ [6] acogida/acogida: «Acogida: el plan ya incluye 1 acción en ese lugar (act:plan:1), con un efecto estimado de 120 pasos·receptor sombreados y una inversión de 0,15 millones de CLP.» (plan,plan,plan; citas Ley 21.455 (Ley Marco de Cambio Climático) 34) ║ pertinencia técnica → «No acogida por pertinencia técnica: el mejor efecto posible en ese lugar es 2 pasos·receptor sombreados, frente a 40 pasos·receptor sombreados por acción en el plan.» ║ sin contrafactual → pendiente; sin confirmar → pendiente; contrafactuales pedidos 2"
+  },
+  {
+   "nombre": "7.1 pesos automáticos (60+ y discapacidad × 1,5)",
+   "cumple": true,
+   "detalle": "w(rec:1) = 2.3 · cada persona mayor de 60 cuenta 1,5 veces; cada persona con discapacidad, 1,5 · avisos: 2"
+  },
+  {
+   "nombre": "7.1 decisión formal (R18): el veto excluye, fijar fija, una encuesta no puede vetar",
+   "cumple": true,
+   "detalle": "zona30 vetada → excluida (excluida por R18); árbol fijado → fija=true (permitida); encuesta → «tipo de decisión no admitido: encuesta_web (solo plebiscito_vinculante, contrato_barrio_qmb, presupuesto_participativo, acuerdo_concejo)»"
+  },
+  {
+   "nombre": "9 privados: el incentivo nunca entra a la ficha IDI y siempre muestra su p_adopción",
+   "cumple": true,
+   "detalle": "incentivos act:plan:2 · en IDI: 0 (sin candidatos: 0) · resumen y PACCC muestran p_adopción: true/true · sin candidatos: true/true"
+  },
+  {
+   "nombre": "13 salidas mínimas con ID del plan, fecha y CSV",
+   "cumple": true,
+   "detalle": "resumen (6038 B html, 3 filas csv) · ficha_idi (3602 B html, 2 filas csv) · paccc (6797 B html, 3 filas csv) · respuesta_fundada (7075 B html, 6 filas csv) · camino_permiso (4988 B html, 10 filas csv)"
+  }
+ ]
+}

@@ -181,11 +181,15 @@ export const fmtNumero = (n: number) => (Math.abs(n) >= 100 ? Math.round(n).toLo
 function rellenar(pl: string, ns: Numero[]): string {
   return pl.replace(/\{(\w+)\}/g, (_, k) => { const n = ns.find((x) => x.clave === k); if (!n) throw new Error(`número {${k}} sin origen`); return `${fmtNumero(n.valor)} ${n.unidad}`.trim(); });
 }
-/** Efecto físico de un candidato según la matriz: sombra = pasos·receptor cubiertos; resto = suma del valor central. */
+/** Efecto físico de un candidato según la matriz: sombra = pares (receptor, paso) que cubre (grupos comprimidos de P2 si vienen,
+ *  si no la cobertura cruda); resto = suma del valor central. null si la matriz no menciona al candidato (no se responde con un 0 falso). */
 function efectoMatriz(m: MatrizImpacto | undefined, cand: string, ind: Indicador): number | null {
   if (!m) return null;
-  if (ind === 'sombra') return m.cobertura.filter((c) => !c.base_cubierto && c.cands.includes(cand)).length;
-  return m.efecto.filter((e) => e.candidato_id === cand && e.indicador === ind).reduce((s, e) => s + e.valor.c, 0);
+  if (ind === 'sombra') {
+    if (m.grupos?.length) { const gs = m.grupos.filter((g) => g.cands.some((c) => c === cand || c.startsWith(`${cand}@`))); return gs.length ? gs.reduce((s, g) => s + (g.n_pares ?? 1), 0) : null; }
+    const cs = m.cobertura.filter((c) => !c.base_cubierto && c.cands.includes(cand)); return cs.length ? cs.length : null;
+  }
+  const es = m.efecto.filter((e) => e.candidato_id === cand && e.indicador === ind); return es.length ? es.reduce((s, e) => s + e.valor.c, 0) : null;
 }
 const INDICADOR_MEDIDA: Partial<Record<MedidaId, Indicador>> = { arbol_vereda: 'sombra', arbol_porte_bajo: 'sombra', toldo: 'sombra', fv: 'energia', techo_frio: 'sombra',
   zona30: 'ruido_n', asfalto_silencioso: 'ruido_n', led_calido_fco: 'luz_fhs', retiro_cables_desuso: 'cable', parking_a_plaza: 'area_verde' };
@@ -240,13 +244,15 @@ export async function responder(o: Observacion, F: FuentesRespuesta): Promise<Re
     }
     const vivos = cands.filter((c) => ver.get(c.id)?.estado !== 'excluida');
     const ind = (medida && INDICADOR_MEDIDA[medida]) || 'sombra';
-    const efCand = Math.max(...vivos.map((c) => efectoMatriz(F.matriz, c.id, ind) ?? 0));
-    const accPlan = F.plan.acciones.filter((a) => a.efectos_estimados[ind]);
-    const medio = accPlan.length ? accPlan.reduce((s, a) => s + (a.efectos_estimados[ind]?.c ?? 0), 0) / accPlan.length : null;
-    if (F.matriz && medio && efCand < (F.umbral_pertinencia ?? 0.25) * medio)
+    const efs = vivos.map((c) => efectoMatriz(F.matriz, c.id, ind)).filter((x): x is number => x != null);
+    const efCand = efs.length ? Math.max(...efs) : null;
+    // misma unidad a ambos lados: el efecto en la matriz del candidato pedido frente al de las acciones elegidas por el plan
+    const delPlan = F.plan.acciones.map((a) => efectoMatriz(F.matriz, a.candidato_id, ind)).filter((x): x is number => x != null);
+    const medio = delPlan.length ? delPlan.reduce((s, x) => s + x, 0) / delPlan.length : null;
+    if (F.matriz && medio && efCand != null && efCand < (F.umbral_pertinencia ?? 0.25) * medio)
       return fin({ estado: 'no_acogida', capa: 'pertinencia_tecnica',
         numeros: [{ clave: 'ef', valor: efCand, unidad: UNIDAD[ind] ?? '', que: 'mejor efecto físico posible en ese lugar', origen: 'matriz', ref: F.matriz.metodo_version },
-          { clave: 'medio', valor: medio, unidad: UNIDAD[ind] ?? '', que: 'efecto medio de las acciones del plan en ese indicador', origen: 'plan', ref: F.plan.plan_id }],
+          { clave: 'medio', valor: medio, unidad: UNIDAD[ind] ?? '', que: 'efecto medio (en la matriz) de las acciones elegidas por el plan', origen: 'matriz', ref: F.matriz.metodo_version }],
         plantilla: 'No acogida por pertinencia técnica: el mejor efecto posible en ese lugar es {ef}, frente a {medio} por acción en el plan.' });
     const cf = F.contrafactual ? await F.contrafactual({ incluir: [vivos[0].id] }) : null;
     if (!cf) return fin({ estado: 'pendiente', capa: 'oportunidad',

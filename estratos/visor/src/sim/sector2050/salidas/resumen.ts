@@ -1,7 +1,7 @@
 // Salida · Resumen para decidir (doc 14 §13). Para cualquier actor: una página con el efecto del plan, el costo, qué quedó
 // fuera y por qué, el avance hacia los hitos y la tabla de llaves. Las acciones de incentivo muestran siempre su p_adopción.
 import type { Indicador } from '../tipos';
-import { type EntradaSalida, type Salida, adopcion, csv, documento, esc, esIncentivo, mclp, num, rango, tablaHitos } from './comun';
+import { type EntradaSalida, type Salida, abrirSalida, entradaDesde, adopcion, csv, documento, esc, esIncentivo, mclp, num, rango, tablaHitos } from './comun';
 
 const NOMBRE: Record<Indicador, string> = { sombra: 'Sombra peatonal', ruido_d: 'Ruido diurno', ruido_n: 'Ruido nocturno', energia: 'Energía', co2_no_elec: 'CO₂ no eléctrico',
   co2_incorp: 'CO₂ incorporado', luz_fhs: 'Luz al cielo (FHS)', area_verde: 'Área verde', cable: 'Cable retirado' };
@@ -46,3 +46,6 @@ ${[...porRegla].sort((a, b) => b[1] - a[1]).map(([k, n]) => `<tr><td>Excluida po
   return { id: 'resumen', titulo: 'Resumen para decidir', nombre: `resumen_${P.plan_id}`, html: documento('Resumen para decidir', cuerpo, e), csv: csv(cols, filas), avisos };
 }
 
+
+/** Botón del panel de P1: arma la entrada desde el panel y abre la salida. */
+export default async function abrir(x: unknown): Promise<Salida> { const s = resumen(await entradaDesde(x)); abrirSalida(s); return s; }

@@ -107,3 +107,25 @@ export function tablaHitos(e: EntradaSalida): string {
     return `<tr><td>${esc(h.nombre)}</td><td class="n">${h.anio}</td><td>${meta}</td><td>${av}</td><td>${esc(h.fuente)}${h.conf === 'S' || h.verificar ? ` <span class="verif">verificar${h.verificar ? `: ${esc(h.verificar)}` : ''}</span>` : ''}</td></tr>`;
   }).join('')}</table>`;
 }
+
+// ─────────────────────────────────────────────── integración con el panel (index.ts de P1)
+/** Arma la entrada de una salida desde lo que pasa el panel de P1 ({ plan, manifiesto, corte, entrada, veredictos, … }) y
+ *  carga reglas, llaves, hitos y fondos servidos en /data. Las respuestas fundadas vienen en `respuestas` si las hay. */
+export async function entradaDesde(x: any, data: (r: string) => string = (r) => `/data/${r}`): Promise<EntradaSalida> {
+  const { cargarReglas } = await import('../reglas');
+  const getJ = async (r: string) => { try { const q = await fetch(data(r)); return q.ok ? await q.json() : null; } catch { return null; } };
+  const [normativa, hitos, fondos] = await Promise.all([cargarReglas(data).catch(() => undefined), getJ('sim/sector2050/web/hitos.json'), getJ('sim/sector2050/web/fondos.json')]);
+  return {
+    plan: x.plan, manifiesto: x.manifiesto, corte: x.corte, candidatos: x.candidatos ?? x.entrada?.candidatos, veredictos: x.veredictos ?? x.entrada?.veredictos,
+    catalogo: x.catalogo ?? x.entrada?.catalogo, normativa: x.normativa ?? normativa, hitos: x.hitos ?? hitos?.hitos, fondos: x.fondos ?? fondos?.fondos,
+    respuestas: x.respuestas, avance: x.avance,
+  };
+}
+/** Abre la salida en una pestaña (HTML imprimible) y deja el CSV a un clic, sin dependencias. */
+export function abrirSalida(s: Salida): void {
+  const csvUrl = URL.createObjectURL(new Blob([s.csv], { type: 'text/csv;charset=utf-8' }));
+  const barra = `<div style="position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:1px solid #ddd;font:12px system-ui"><a href="${csvUrl}" download="${esc(s.nombre)}.csv">Descargar CSV</a> · <a href="#" onclick="window.print();return false">Imprimir</a></div>`;
+  const html = s.html.replace('<body>', `<body>${barra}`);
+  const w = window.open(URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })), '_blank');
+  if (!w) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = `${s.nombre}.html`; a.click(); }
+}

@@ -44,6 +44,16 @@ def main() -> None:
         res = buscar(q)
         print(clave, [(x.get("norm_id"), x.get("norm_name"), (x.get("title") or "")[:70], x.get("publication_date")) for x in res[:6]])
         out["normas"][clave] = {"busqueda": q, "candidatos": [{k: x.get(k) for k in ("norm_id", "norm_name", "title", "publication_date", "article_count")} for x in res[:6]]}
+    # texto completo de las normas encontradas (1 crédito c/u) y dictámenes de Contraloría para las reglas y el PACCC
+    for nid in ["1177286", "1135160", "1125560", "1174663", "1221783", "251693", "1007469"]:   # los dos últimos: found=false (DFL anteriores al dataset)
+        r = croma.call("/cl/leychile/norm/v1", {"norm_id": nid, "limit": 500})
+        n = (r.get("data") or {}).get("norm") or {}
+        out["normas"].setdefault(nid, {})["texto"] = {"found": (r.get("data") or {}).get("found"), "nombre": n.get("name"), "version": n.get("current_version_date"), "articulos": len(n.get("articles") or [])}
+    for q in ["ley de tránsito texto refundido", "municipalidades orgánica constitucional texto refundido", "norma de emisión de ruidos fuentes"]:
+        croma.call("/cl/leychile/norms-search/v1", {"query": q, "per_page": 8})
+    for q in ["zona de tránsito calmado", "cables en desuso retiro", "permiso ocupación bien nacional de uso público",
+              "recambio luminarias LED alumbrado público", "plan de acción comunal de cambio climático"]:
+        croma.call("/cl/contraloria-cl/dictamenes-search/v1", {"query": q, "per_page": 10})
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print("gastado sector2050:", croma.gastado())
 

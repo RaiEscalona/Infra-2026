@@ -1,5 +1,5 @@
 {
- "version": "1.0.0+108f9a09b13b",
+ "version": "1.0.0+d469079c8898",
  "generado_por": "scripts/sim/sector2050/compilar_reglas.py",
  "fuente": "scripts/sim/sector2050/reglas.yaml",
  "parametros": {
@@ -66,10 +66,12 @@
     "fv"
    ],
    "actores": null,
-   "aplica_si": "candidato.params.altura_panel_m > 2",
+   "aplica_si": "regla.altura_panel_m > 2",
    "efecto": "excluye",
    "llave": null,
-   "constantes": {},
+   "constantes": {
+    "altura_panel_m": 1.2
+   },
    "ajuste": null,
    "vigencia": {
     "desde": null,
@@ -85,22 +87,22 @@
    "fuente_texto": "oguc",
    "confianza": "verificada",
    "verificar": false,
-   "mensaje": "La azotea puede albergar paneles solares que no sobrepasen 2 m desde su nivel; sobre 2 m cuentan como fachada sin vano y deben cumplir rasantes. El candidato se dimensiona a ≤ 2 m.",
+   "mensaje": "La azotea puede albergar paneles solares que no sobrepasen 2 m desde su nivel; sobre 2 m cuentan como fachada sin vano y deben cumplir rasantes. El catálogo dimensiona la FV con estructura de 1,2 m (S), así que la regla documenta el límite.",
    "tramite": null
   },
   {
    "id": "R03",
    "nombre": "Elementos sobre la altura máxima en más del 25 % de la azotea",
    "medidas": [
-    "fv",
-    "techo_frio"
+    "fv"
    ],
    "actores": null,
-   "aplica_si": "objeto.altura + candidato.params.altura_panel_m > objeto.altura_ocuc_m and candidato.params.frac_azotea > regla.frac_max",
+   "aplica_si": "objeto.altura + regla.altura_panel_m > objeto.altura_ocuc_m and candidato.params.m2_fv / candidato.params.area_m2 > regla.frac_max",
    "efecto": "excluye",
    "llave": null,
    "constantes": {
-    "frac_max": 0.25
+    "frac_max": 0.25,
+    "altura_panel_m": 1.2
    },
    "ajuste": null,
    "vigencia": {
@@ -117,7 +119,7 @@
    "fuente_texto": "oguc",
    "confianza": "verificada",
    "verificar": false,
-   "mensaje": "Lo que sobrepasa la altura máxima no puede ocupar más del 25 % de la azotea. Sin altura OCUC del predio no se puede descartar: queda condicionada (verificar altura máxima con la DOM).",
+   "mensaje": "Lo que sobrepasa la altura máxima no puede ocupar más del 25 % de la azotea (la FV, con 1,2 m de estructura S, cuenta como elemento sobre la azotea; el techo frío no agrega altura). Sin altura OCUC del predio no se puede descartar: queda condicionada (verificar altura máxima con la DOM).",
    "tramite": null
   },
   {
@@ -156,7 +158,7 @@
     "fv"
    ],
    "actores": null,
-   "aplica_si": "candidato.params.kWp > regla.kwp_max",
+   "aplica_si": "candidato.params.kwp > regla.kwp_max",
    "efecto": "tope",
    "llave": null,
    "constantes": {
@@ -631,7 +633,7 @@
     "*"
    ],
    "actores": null,
-   "aplica_si": "relacion != 'directo'",
+   "aplica_si": "relacion != 'directo' or objeto.dominio == 'desconocido'",
    "efecto": "condiciona",
    "llave": "POR_RELACION",
    "constantes": {},
@@ -650,7 +652,7 @@
    "fuente_texto": null,
    "confianza": "diseño",
    "verificar": false,
-   "mensaje": "Permiso, convenio o incentivo: la llave depende del dominio del objeto y del actor (tabla 2.1).",
+   "mensaje": "Permiso, convenio o incentivo: la llave depende del dominio del objeto y del actor (tabla 2.1). Con dominio desconocido nunca es directo: verificar dominio con SII o DOM (doc 13 §3.5).",
    "tramite": null
   },
   {

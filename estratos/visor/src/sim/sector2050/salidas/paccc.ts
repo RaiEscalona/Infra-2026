@@ -4,7 +4,7 @@
 // Guía PNUD/MMA 2023, Listados 9 y 10 (verificar nombres de columnas). Contraloría D391N26: el PACCC lo aprueba el concejo.
 // Las acciones de incentivo SÍ van aquí (son medidas del plan), siempre con su probabilidad de adopción.
 import type { Cambio, Indicador } from '../tipos';
-import { type EntradaSalida, type Salida, adopcion, aniosTramo, csv, documento, esc, esIncentivo, mclp, nombreComuna, nombreIdi, familiaDe, num, rango, tablaHitos } from './comun';
+import { type EntradaSalida, type Salida, abrirSalida, entradaDesde, adopcion, aniosTramo, csv, documento, esc, esIncentivo, mclp, nombreComuna, nombreIdi, familiaDe, num, rango, tablaHitos } from './comun';
 
 const OBJETIVO: Partial<Record<Indicador, string>> = { sombra: 'Adaptación: sombra peatonal ante calor extremo', ruido_d: 'Salud: ruido de tráfico diurno', ruido_n: 'Salud: ruido de tráfico nocturno',
   energia: 'Mitigación: energía y emisiones', co2_no_elec: 'Mitigación: emisiones no eléctricas', luz_fhs: 'Cielo nocturno y eficiencia (DS 1)', area_verde: 'Adaptación: área verde pública', cable: 'Espacio público: retiro de cables en desuso' };
@@ -60,3 +60,6 @@ ${bloques.join('') || '<p>El plan no tiene acciones.</p>'}
   const cols = ['comuna_cut', 'comuna', 'accion_id', 'nombre_medida', 'objetivo', 'alcance_territorial', 'beneficiarios', 'plazo', 'costo_fijo_clp', 'costo_operacional_anual_clp', 'fuente_financiamiento', 'instrumento', 'p_adopcion', 'llaves', 'indicador_formula', 'indicador_meta', 'unidad', 'frecuencia', 'medio_verificacion', 'responsable', 'plan_id'];
   return { id: 'paccc', titulo: 'Matriz de medidas y ficha de indicadores PACCC', nombre: `paccc_${e.plan.plan_id}`, html: documento('Matriz de medidas y ficha de indicadores PACCC', cuerpo, e), csv: csv(cols, filas), avisos };
 }
+
+/** Botón del panel de P1: arma la entrada desde el panel y abre la salida. */
+export default async function abrir(x: unknown): Promise<Salida> { const s = matrizPaccc(await entradaDesde(x)); abrirSalida(s); return s; }

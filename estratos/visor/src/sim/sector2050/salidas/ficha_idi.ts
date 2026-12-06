@@ -4,7 +4,7 @@
 // REGLA DURA (criterio 9): una acción de incentivo a privados NUNCA entra a la ficha IDI: no es inversión pública en
 // infraestructura (§4.4). Solo se informa cuántas quedaron fuera y dónde verlas (resumen y PACCC, con su p_adopción).
 import type { Cambio, Rango } from '../tipos';
-import { type EntradaSalida, type Salida, aniosTramo, caeDe, csv, documento, esc, esIncentivo, familiaDe, mclp, nombreComuna, nombreIdi, num, rango, utmDe } from './comun';
+import { type EntradaSalida, type Salida, abrirSalida, entradaDesde, aniosTramo, caeDe, csv, documento, esc, esIncentivo, familiaDe, mclp, nombreComuna, nombreIdi, num, rango, utmDe } from './comun';
 
 interface Proyecto { cut: string; familia: string; nombre: string; acciones: Cambio[]; capex: number; opex: number; cae: number | null; tramos: Set<number>; cmn: boolean; medidas: Set<string> }
 
@@ -76,3 +76,6 @@ ${proyectos.length ? '' : '<p>El plan no tiene acciones de inversión pública.<
   const cols = ['codigo_proyecto', 'nombre', 'comuna_cut', 'familia', 'n_acciones', 'poblacion_objetivo', 'poblacion_60_mas', 'capex_clp', 'opex_anual_clp', 'cae_clp_anio', 'tasa_descuento', 'anios_ejecucion', 'sobre_5000_utm', 'requiere_cmn', 'acciones', 'plan_id'];
   return { id: 'ficha_idi', titulo: 'Ficha IDI y estudio preinversional simplificado', nombre: `ficha_idi_${e.plan.plan_id}`, html: documento('Ficha IDI y estudio preinversional simplificado', cuerpo, e), csv: csv(cols, filas.map((f) => f.csv)), avisos };
 }
+
+/** Botón del panel de P1: arma la entrada desde el panel y abre la salida. */
+export default async function abrir(x: unknown): Promise<Salida> { const s = fichaIdi(await entradaDesde(x)); abrirSalida(s); return s; }

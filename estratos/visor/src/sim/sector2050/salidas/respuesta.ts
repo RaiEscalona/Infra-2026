@@ -1,7 +1,7 @@
 // Salida · Respuesta fundada a las observaciones vecinales (doc 14 §7.2 y §13; Ley 21.455 art. 34).
 // Imprime lo que produjo comunidad.ts: cada respuesta con su capa (viabilidad legal, pertinencia técnica, oportunidad o
 // diagnóstico), sus citas y la tabla de números con el origen de cada uno (solver, matriz, regla, plan, línea base).
-import { type EntradaSalida, type Salida, csv, documento, esc, num } from './comun';
+import { type EntradaSalida, type Salida, abrirSalida, entradaDesde, csv, documento, esc, num } from './comun';
 import { ART34 } from '../comunidad';
 
 const CAPA: Record<string, string> = { viabilidad_legal: 'Viabilidad legal', pertinencia_tecnica: 'Pertinencia técnica', oportunidad: 'Oportunidad', diagnostico: 'Diagnóstico', acogida: 'Acogida', considerada: 'Considerada' };
@@ -24,3 +24,6 @@ ${rs.map((r, i) => `<h2>Observación ${i + 1} · ${esc(r.estado)}${r.capa ? ` ·
     acciones: r.acciones.join(' '), peso_pob: r.peso_pob, plan_id: r.plan_id }));
   return { id: 'respuesta_fundada', titulo: 'Respuesta fundada a observaciones', nombre: `respuesta_fundada_${e.plan.plan_id}`, html: documento('Respuesta fundada a observaciones', cuerpo, e), csv: csv(cols, filas), avisos };
 }
+
+/** Botón del panel de P1: arma la entrada desde el panel y abre la salida. */
+export default async function abrir(x: unknown): Promise<Salida> { const s = respuestaFundada(await entradaDesde(x)); abrirSalida(s); return s; }
