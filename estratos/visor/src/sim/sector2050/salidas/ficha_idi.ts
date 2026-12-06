@@ -32,8 +32,6 @@ export function fichaIdi(e: EntradaSalida): Salida {
   if (!e.candidatos) avisos.push('Sin candidatos: el CAE no se muestra (no se recalcula sin la vida útil y la tasa del candidato).');
   const { proyectos, incentivos_fuera } = proyectosIdi(e);
   const U = 5000 * utmDe(e);
-  // PMU: glosa 05 de la Ley de Presupuestos 2026, exento del informe MDSF bajo 2.500 UTM (doc 17 C §4). El FRIL no está abierto a comunas urbanas.
-  const U_PMU = Number(e.normativa?.reglas.parametros.umbral_pmu_utm?.v ?? 2500) * utmDe(e);
   const pob = (cut: string) => e.corte?.pedazos.find((p) => p.cut === cut);
   const alternativas = e.plan.punto_frente
     ? `Punto elegido del frente adaptación–mitigación: adaptación ${num(e.plan.punto_frente.eje_adaptacion)} · mitigación ${num(e.plan.punto_frente.eje_mitigacion)} (las demás alternativas son los otros puntos del frente de la corrida ${esc(e.plan.run_id)}).`
@@ -44,14 +42,14 @@ export function fichaIdi(e: EntradaSalida): Salida {
     const ind: Partial<Record<string, Rango>> = {};
     for (const a of p.acciones) { const f = a.costo.paga.find((x) => x.cut === p.cut)?.frac ?? 1;
       for (const [k, r] of Object.entries(a.efectos_estimados)) { if (!r) continue; const o = ind[k] ?? { lo: 0, c: 0, hi: 0 }; ind[k] = { lo: o.lo + f * r.lo, c: o.c + f * r.c, hi: o.hi + f * r.hi }; } }
-    const sobre = p.capex > U, sobrePmu = p.capex > U_PMU;
+    const sobre = p.capex > U;
     return {
-      p, pd, ind, sobre, sobrePmu,
+      p, pd, ind, sobre,
       csv: {
         codigo_proyecto: `${e.plan.plan_id}:${p.cut}:${p.familia}`, nombre: p.nombre, comuna_cut: p.cut, familia: p.familia, n_acciones: p.acciones.length,
         poblacion_objetivo: pd?.pob ?? '', poblacion_60_mas: pd?.pob_60 ?? '', capex_clp: Math.round(p.capex), opex_anual_clp: Math.round(p.opex),
         cae_clp_anio: p.cae == null ? '' : Math.round(p.cae), tasa_descuento: e.plan.actor.tipo === 'privado' ? '' : 0.055,
-        anios_ejecucion: [...p.tramos].sort().map((b) => aniosTramo(b, e)).join(' / '), sobre_5000_utm: sobre ? 'si' : 'no', sobre_2500_utm_pmu: sobrePmu ? 'si' : 'no',
+        anios_ejecucion: [...p.tramos].sort().map((b) => aniosTramo(b, e)).join(' / '), sobre_5000_utm: sobre ? 'si' : 'no',
         requiere_cmn: p.cmn ? 'si' : 'no', acciones: p.acciones.map((a) => a.accion_id).join(' '), plan_id: e.plan.plan_id,
       },
     };
@@ -62,7 +60,7 @@ export function fichaIdi(e: EntradaSalida): Salida {
 ${avisos.map((a) => `<p class="aviso">${esc(a)}</p>`).join('')}
 ${incentivos_fuera ? `<p class="aviso">${incentivos_fuera} ${incentivos_fuera === 1 ? 'acción' : 'acciones'} de incentivo a privados no entran a esta ficha: no son inversión pública en infraestructura (doc 14 §4.4). Se ven, con su probabilidad de adopción, en el resumen y en la matriz PACCC.</p>` : ''}
 <h2>Alternativas</h2><p>${alternativas}</p>
-${filas.map(({ p, pd, ind: I, sobre, sobrePmu }) => `
+${filas.map(({ p, pd, ind: I, sobre }) => `
 <h2>${esc(p.nombre)}</h2>
 <table>
 <tr><th>Proceso + objeto + localización</th><td>${esc(p.nombre)} (${p.acciones.length} ${p.acciones.length === 1 ? 'acción' : 'acciones'}; medidas: ${esc([...p.medidas].join(', '))})</td></tr>
@@ -70,13 +68,12 @@ ${filas.map(({ p, pd, ind: I, sobre, sobrePmu }) => `
 <tr><th>Población objetivo</th><td>${pd ? `${num(pd.pob, 0)} habitantes del pedazo (${num(pd.pob_60, 0)} de 60 años o más), Censo 2024 repartido por edificio (confianza C)` : 'sin corte cargado'}</td></tr>
 <tr><th>Presupuesto</th><td>CAPEX ${mclp(p.capex)} · OPEX ${mclp(p.opex)}/año · CAE ${p.cae == null ? '— (falta candidato)' : `${mclp(p.cae)}/año`} a la tasa social de 5,5 %</td></tr>
 <tr><th>Ejecución</th><td>${[...p.tramos].sort().map((b) => `tramo ${b + 1} (${aniosTramo(b, e)})`).join(', ')}</td></tr>
-<tr><th>Umbral 5.000 UTM (NIP)</th><td>${sobre ? `<b>Supera</b> 5.000 UTM (${mclp(U)} a ${num(utmDe(e), 0)} CLP/UTM de dic. del año anterior): requiere evaluación ex ante del SNI (RS).` : `Bajo 5.000 UTM (${mclp(U)}): exento de evaluación ex ante con subtítulo 31, salvo las exclusiones del instructivo.`}
-<br>PMU (glosa 05, 2.500 UTM = ${mclp(U_PMU)}): ${sobrePmu ? '<b>supera</b>: por PMU necesita informe del MDSF.' : 'cabe en un PMU sin informe del MDSF.'}
+<tr><th>Umbral 5.000 UTM</th><td>${sobre ? `<b>Supera</b> 5.000 UTM (${mclp(U)} a ${num(utmDe(e), 0)} CLP/UTM, verificar el mes): requiere evaluación ex ante del SNI (RS).` : `Bajo 5.000 UTM (${mclp(U)}): exento de evaluación ex ante, salvo las exclusiones del instructivo.`}
 ${p.cmn ? ' <span class="verif">Incluye obras con autorización del CMN: revisar si la exención aplica (exclusiones CMN, SEIM, EIA).</span>' : ''}</td></tr>
 <tr><th>Acciones</th><td>${p.acciones.map((a) => esc(a.accion_id)).join(', ')}</td></tr>
 </table>`).join('')}
 ${proyectos.length ? '' : '<p>El plan no tiene acciones de inversión pública.</p>'}`;
-  const cols = ['codigo_proyecto', 'nombre', 'comuna_cut', 'familia', 'n_acciones', 'poblacion_objetivo', 'poblacion_60_mas', 'capex_clp', 'opex_anual_clp', 'cae_clp_anio', 'tasa_descuento', 'anios_ejecucion', 'sobre_5000_utm', 'sobre_2500_utm_pmu', 'requiere_cmn', 'acciones', 'plan_id'];
+  const cols = ['codigo_proyecto', 'nombre', 'comuna_cut', 'familia', 'n_acciones', 'poblacion_objetivo', 'poblacion_60_mas', 'capex_clp', 'opex_anual_clp', 'cae_clp_anio', 'tasa_descuento', 'anios_ejecucion', 'sobre_5000_utm', 'requiere_cmn', 'acciones', 'plan_id'];
   return { id: 'ficha_idi', titulo: 'Ficha IDI y estudio preinversional simplificado', nombre: `ficha_idi_${e.plan.plan_id}`, html: documento('Ficha IDI y estudio preinversional simplificado', cuerpo, e), csv: csv(cols, filas.map((f) => f.csv)), avisos };
 }
 

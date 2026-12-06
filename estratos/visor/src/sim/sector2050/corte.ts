@@ -243,9 +243,9 @@ function generarHijos(v: Objeto, tramo: Objeto, C: Ctx): { objs: Objeto[]; rec: 
   return { objs, rec };
 }
 
-function expandirSimple(tipo: TipoObjeto, r: any[], P?: any): Objeto {
+function expandirSimple(tipo: TipoObjeto, r: any[]): Objeto {
   if (tipo === 'arbol') { const [id, x, y, esp, cut] = r; const p: LL = [x / Q, y / Q];
-    return { id, tipo, ancla: p, geom: { type: 'Point', coordinates: p }, cut, generado: false, attrs: { especie: A(esp, 'osm_arbolado', esp ? 'B' : 'S'), altura_m: A(P?.altura_arbol_osm_m ?? 7.5, 'parametros:altura_arbol_osm_m (catastro Las Condes 7,51 m, doc 17 A §3)', 'B'), copa_m: A(P?.copa_arbol_osm_m ?? 6, 'parametros:copa_arbol_osm_m', 'S'), dominio: A<Dominio>('desconocido', 'OSM sin dominio', 'S') } }; }
+    return { id, tipo, ancla: p, geom: { type: 'Point', coordinates: p }, cut, generado: false, attrs: { especie: A(esp, 'osm_arbolado', esp ? 'B' : 'S'), altura_m: A(8, 'parametros:altura_arbol_osm_m', 'S'), copa_m: A(6, 'parametros:copa_arbol_osm_m', 'S'), dominio: A<Dominio>('desconocido', 'OSM sin dominio', 'S') } }; }
   if (tipo === 'luminaria') { const [id, x, y, tec, col, ti, cut] = r; const p: LL = [x / Q, y / Q];
     return { id, tipo, ancla: p, geom: { type: 'Point', coordinates: p }, cut, generado: false, attrs: { tecnologia: A(tec, 'osm_luminarias', tec ? 'B' : 'S'), color_luz: A(col, 'osm_luminarias', col ? 'B' : 'S'), tipo: A(ti, 'osm_luminarias', ti ? 'B' : 'S'), dominio: A<Dominio>('bnup', 'regla', 'C') } }; }
   if (tipo === 'estacionamiento') { const [id, ax, ay, anillo, area, cut, dom, acc, op] = r;
@@ -311,7 +311,7 @@ export async function cortar(geom: Polygon | MultiPolygon, opts: OpcionesCorte =
       }
       continue;
     }
-    meter(expandirSimple(tipo as TipoObjeto, r, C.P));
+    meter(expandirSimple(tipo as TipoObjeto, r));
   }
   objetos.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); contexto.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   marca('objetos');
@@ -350,11 +350,10 @@ export async function cortar(geom: Polygon | MultiPolygon, opts: OpcionesCorte =
       cut, nombre: cm?.nombre ?? cut,
       zona_luminica: A(cm?.zona_luminica ?? null, 'luminica_ds1', cm?.zona_luminica ? 'A' : 'S'),
       ruido_mapa_mma: A<boolean>(cm?.ruido_mapa_mma ?? null, 'Mapa de ruido MMA 2023 (pendiente)', 'S'),
-      aporte_min_espacio_publico_pct: A<number>(cm?.aporte_min_ep_pct ?? null, 'Res. Ex. 1323/2025 SEREMI MINVU RM, Anexo N° 1 (52 comunas)', cm?.aporte_min_ep_pct != null ? 'A' : 'S'),
+      aporte_min_espacio_publico_pct: A<number>(cm?.aporte_min_ep_pct ?? null, 'Res. Ex. 1323/2025 (transcripción parcial)', cm?.aporte_min_ep_pct != null ? 'A' : 'S'),
       pob_comuna: A(cm?.pob ?? null, 'ine_censo2024_manzanas', 'A'),
-      // Procedencia desde comunas.json (generar.py, doc 17 C §1): SINIM IADM22×IADM15 e ITER008 por comuna (A) o respaldo con mediana (B).
-      inversion_anual_ref_mclp: A(cm?.inversion_anual_ref_mclp ?? null, cm?.inversion_src ?? `sinim2024 disponibilidad × pob × f_inv=${P.f_inv}`, (cm?.inversion_conf as Conf) ?? 'S'),
-      mantencion_anual_ref_mclp: A(cm?.mantencion_anual_ref_mclp ?? null, cm?.mantencion_src ?? `sinim2024 m² áreas verdes × ${P.mant_clp_m2_anio} CLP/m²`, (cm?.mantencion_conf as Conf) ?? 'S'),
+      inversion_anual_ref_mclp: A(cm?.inversion_anual_ref_mclp ?? null, `sinim2024 disponibilidad × pob × f_inv=${P.f_inv} (SUPUESTO)`, 'S'),
+      mantencion_anual_ref_mclp: A(cm?.mantencion_anual_ref_mclp ?? null, `sinim2024 m² áreas verdes × ${P.mant_clp_m2_anio} CLP/m² (SUPUESTO)`, 'S'),
       anios_ventana: anios,
     };
     pedazos.push({ cut, nombre: entradas.nombre, objetos_ids: obs.map(x => x.id), pob: Math.round(pob * 100) / 100, pob_60: Math.round(pob60 * 100) / 100,
