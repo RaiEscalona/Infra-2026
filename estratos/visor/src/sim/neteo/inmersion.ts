@@ -481,12 +481,12 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     luz.shadow.bias = -0.0004; luz.shadow.normalBias = 0.35;
     scene.add(luz, luz.target);
 
-    const entornoProc: any[] = []; let anillosEntorno: P[][] = []; let frInm: any = null;
+    const entornoProc: any[] = []; let anillosEntorno: P[][] = []; let frInm: any = null; let c3Inm: any = null;
     // R1: puente a la malla de Google (R2): con fuente activa se pide en paralelo y, si llega lista, reemplaza el entorno procedural
     // Se activa cuando R2 la declare lista (globalThis.__fotorrealInmersion = true, o ?inmgoogle en la URL): con la malla a medio
     // cargar el entorno queda peor que el procedural (medido 03:10: manchas borrosas y calle vacía en headless).
     // (decisión de Jean 04:00: por defecto con token; espera el detalle hasta 15 s mostrando el progreso real)
-    const frP: Promise<any> = e.fotorreal(15000);
+    const frP: Promise<any> = e.fotorreal();
     // suelo, manzanas, veredas y calles de la escena
     const suelo = new THREE.Mesh(new THREE.CircleGeometry(1500, 64).rotateX(-Math.PI / 2), materialSuelo(THREE, 'campo', '#cfc9be'));
     suelo.receiveShadow = true; suelo.position.y = -0.01; scene.add(suelo); entornoProc.push(suelo);
@@ -553,7 +553,16 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     {
       const fr = await frP;
       if (fr) { for (const m of entornoProc) m.visible = false; frInm = fr; }   // el motor ya esperó el detalle; si no llegó, fr = null
-      (window as any).__neteoInmEntorno = { ...((window as any).__neteoInmEntorno ?? {}), google: !!fr };
+      // respaldo: la ciudad precalculada de R3 (local, ~0,3 s) antes que las cajas procedurales
+      let c3: any = null;
+      if (!fr && !location.search.includes('sinciudad3d')) {
+        try {
+          const C = await import('../../render/ciudad3d');
+          if (await C.hayCiudad3D()) { c3 = await Promise.race([C.ciudad3dEnInmersion(e, { plazoMs: 2500 }), new Promise((r) => setTimeout(() => r(null), 4000))]); }
+        } catch (err) { console.warn('[neteo-inm] ciudad3d', err); c3 = null; }
+        if (c3) { for (const m of entornoProc) if (m !== suelo) m.visible = false; c3Inm = c3; }
+      }
+      (window as any).__neteoInmEntorno = { ...((window as any).__neteoInmEntorno ?? {}), google: !!fr, ciudad3d: !!c3 };
     }
     // la propuesta: instancias compartidas de D (vegetación, suelos, techos, FV, jardineras, muros vivos)
     const sinD = (window as any).__neteoInmSin ?? {};
@@ -696,6 +705,17 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       // con mucho arbolado no queda ningún punto a 6 m de toda copa: se relaja a 2,5 m y luego a la fachada mínima
       if (validos.length < 3) validos = conDm.filter(({ c, dm }) => dm >= umbral && !plantas.some((q) => Math.hypot(q[0] - c.x, q[1] - c.y) < q[2] - 3.5));
       if (validos.length < 3) validos = conDm.filter(({ dm }) => dm >= Math.min(umbral, 6));
+      // sin calles útiles (p. ej. un edificio seleccionado en el centro, con torres alrededor): grilla de 6 m hasta 90 m del
+      // observador, fuera de edificios; gana lo más lejos de toda fachada (≥ 13 m si existe), mirando hacia la selección
+      if (validos.length < 3) {
+        const grilla: { c: { x: number; y: number; dir: P }; dm: number }[] = [];
+        for (let gx = -90; gx <= 90; gx += 6) for (let gy = -90; gy <= 90; gy += 6) {
+          if (Math.hypot(gx, gy) > 90 || anillos.some((r) => dentro([gx, gy], r))) continue;
+          const L = Math.hypot(gx, gy) || 1; grilla.push({ c: { x: gx, y: gy, dir: [-gx / L, -gy / L] as P }, dm: distMuro(gx, gy) });
+        }
+        const gmax = Math.max(0, ...grilla.map((v) => v.dm)); const u2 = Math.min(13, gmax * 0.85);
+        validos = grilla.filter((v) => v.dm >= u2).sort((a, b) => b.dm - a.dm).slice(0, 24);
+      }
       (window as any).__neteoInmVista = { candidatos: cand.length, validos: validos.length, umbral: +umbral.toFixed(1), dmMax: +dmMax.toFixed(1) };
       for (let l = 0; l < validos.length; l += K) {
         const lote = validos.slice(l, l + K);
@@ -884,7 +904,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       estado.teclas.delete(k);
     };
     window.addEventListener('keydown', onDown); window.addEventListener('keyup', onUp);
-    limpiar = () => { window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); veg.liberar?.(); fach.liberar?.(); delete (window as any).__neteoInm; };
+    limpiar = () => { try { c3Inm?.quitar?.(); } catch { /* */ } window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); veg.liberar?.(); fach.liberar?.(); delete (window as any).__neteoInm; };
 
     let gviHecho = false;
     // R1: los árboles realistas nuevos (R2) no llevan el parche del frente: crecen con la onda del antes/después

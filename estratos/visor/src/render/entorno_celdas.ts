@@ -42,7 +42,7 @@ let snapP: Promise<any> | null = null;
 let worker: Worker | null = null;
 
 /** Edificios en metros locales (x este, y norte) con origen en (lon, lat), hasta `radio` m. Promesa con plazo; [] si no hay datos. */
-export async function edificiosCeldas(lon: number, lat: number, radio = 700, base = '/data/', plazoMs = 4000): Promise<Edificio[]> {
+export async function edificiosCeldas(lon: number, lat: number, radio = 700, base = '/data/', plazoMs = 9000): Promise<Edificio[]> {
   snapP ??= fetch(base + 'sim/sector2050/web/snapshot.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const snap = await snapP; if (!snap?.grilla) return [];
   const g = snap.grilla; const [e, n] = lonlatAUtm([lon, lat]);

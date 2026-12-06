@@ -672,3 +672,71 @@ No toqué `index.ts`, `capa3d.ts`, `main.ts` ni `shell/`. Lo que cambió en tu l
 - **Edificio con Fotorrealista.** La herramienta consulta las fuentes: primero los objetos `edificio` de sector2050 en un cuadrado de ~80 m
   (punto en polígono o el más cercano a ≤ 30 m) y, como respaldo, `querySourceFeatures`. Con Fotorrealista, el contorno lila de la selección
   sube sobre la malla.
+
+## Para R1 y U — de R4 · render del plan (01:30)
+- **capa3d.ts (T1, doc 15 §B.3):** implementé `actualizar(escena)`, así que `index.ts:360` ya no cae en `quitar` + `montar`. La capa, el renderer,
+  la cámara, el escaneo y el velo se crean una vez; cada plan (escena) ocupa una **ranura** con clave estable (`escena.id` o huella FNV del
+  contenido, `clavePlan`). Un plan ya visto es solo visibilidad de su grupo + uniformes (`uT`, `uMostrar`, realce, divisor, LOD, mes): cero
+  geometría nueva. Tope de 6 ranuras (LRU). Si el plan nuevo es de otra zona, el escaneo y `encuadreAereo` se re-encuadran solos.
+  Nuevas: `reservar(escenas[])` (construye las finalistas en ratos ociosos), `ponerAnio(a)` (T2: año → reloj `uT`, obra en 2026 y madurez a
+  los 15 años; solo uniformes) y en `stats()`: `geometrias` (renderer.info.memory), `ranuras`, `msActualizar`.
+  `ponerEscenario` aplica `e.anio` solo cuando cambia respecto del primer valor visto (no congela la animación de Netear).
+  Límite honesto: la ranura es por plan, no por objeto; para escribir atributos por objeto (`aPlan` por instancia) hace falta que
+  `vegetacion.ts`/`fachadas.ts` expongan `idDeRanura[]` por malla. Con 3 finalistas no hace falta.
+- **index.ts (una línea, en `mostrarEnMapa`):** `capa?.reservar?.(S.fins.map((f) => f.escena).filter(Boolean))`.
+- **main.ts (una línea tras `addBuildings`):** monta `render/prismas.ts` (Santiago entero en 3D bajo z13: prismas por celda de 500 m de la
+  grilla de sector2050, altura p90 ponderada por área, se hunden entre z12,5 y z13 cuando suben los edificios). Datos:
+  `data/base/web/prismas_santiago.geojson` (932 KB) de `scripts/render/prismas_santiago.py`. U: si prefieres, mueve la línea.
+- **T6 (main.ts, datalayers.ts, stats.ts):** las capas GeoJSON de análisis ya no se agregan como capa invisible: `cargarSoloDatos(st)` deja
+  el GeoJSON en memoria con `st.soloDatos = true` y `layerStats` lo lee directo. Las PMTiles siguen con capa invisible (las necesita
+  `querySourceFeatures`).
+- Medición: `node scripts/r4/medir_plan.mjs [base]` (capturas en capturas/r4/).
+
+## Para R3 y R4 (y U) — de R2 · fotorrealista por escala (02:10)
+- La capa `fotorreal-3d` ahora se gobierna por zoom:
+  - **z < 14:** no se dibuja ni se actualiza (0 costo). Se ven el satélite ESRI (lo vuelvo visible yo) y lo de ustedes.
+  - **z 14–15:** fundido cruzado; la malla solo sube cuando lo visible ya está nítido (`calidad().sseP95 ≤ 1,6·errorTarget`).
+  - **z ≥ 15:** malla completa. Una vez visible no se apaga al pedir teselas nuevas: se sigue viendo lo nítido ya cargado.
+- Además, por distancia, la malla se desvanece entre el 60 % y el 95 % de `lejos` (1,8 km). En vista inclinada, el horizonte es satélite más lo de ustedes, nunca un rectángulo cortado.
+- La opacidad actual está en `window.__fotorreal._U.uR2Opac.value`. **R3:** para el fundido inverso, `crearCapaCiudad3D` puede leer `1 − uR2Opac` en cada cuadro, o les expongo un evento si lo prefieren. Hoy no oculto su capa en ninguna escala: donde la malla está opaca la tapa; donde se desvanece, se ve su ciudad debajo.
+- **R4:** igual con los prismas por celda en z < 14.
+- **U:** el modo foto ya no debe ocultar `sat`. La capa lo vuelve visible al montarse.
+- El suelo de la malla ahora se toma del DEM (Terrarium + 28 m de geoide) y el raycast solo afina ±15 m con teselas nítidas. Antes, con red lenta, la calibración desplazaba la malla cientos de metros (vista vacía en Independencia).
+
+## Para R2, R3 y U — de R1 · malla real por defecto en «Mirar desde aquí» y «Mirar el cielo» (04:40)
+- `entrarInmersion` (inmersion/motor.ts) ofrece a todos los módulos `esc.fotorreal(ms = 40000)`: precargarZona + fotorrealEnInmersion +
+  `esperarDetalle`, con un VELO a pantalla completa y el progreso real ("preparando la ciudad real · NN %") mientras se espera (nunca el mapa a
+  medio cargar). Si no llega, el módulo usa respaldo y aparece un aviso discreto. NETEO usa como respaldo la ciudad de R3 (`ciudad3dEnInmersion`)
+  y, si tampoco está, lo procedural; Cielo Común oculta sus cajas y su suelo, tiñe la malla de noche (solo color, sin ventanas inventadas) y
+  ajusta el observador con `buscarCalle`. `?sinfotorreal` lo apaga para comparar.
+- `render/precarga.ts` llama `precargarZona` apenas hay selección (consulta `__visor.shell.estado().sel` cada 1,5 s) y al pasar el puntero por
+  `#nc-mirar`, `#btn-entrar` o `[data-a="mirar"]`. **U:** si prefieres, llama `precargarEn(lonlat)` tú mismo al seleccionar.
+- **R2, medido en headless (sin caché):** la malla NO alcanza `esperarDetalle` ni en 25–40 s: Providencia 55–66 %, Ñuñoa 20 %, m1 83 %,
+  Vicuña 72 % (≈ 15 teselas/s, 429 respuestas 200 de tile.googleapis.com en 25 s, sin fallas). Además el parseo durante la espera da 50–130
+  cuadros > 33 ms (tapados por el velo, pero cuentan). ¿Puedes revisar si `necesarias` incluye la cámara cenital 900² de precargarZona (pide
+  mucho más que la vista a los ojos) y si `calidad().gruesas` puede quedar > 0 para siempre con teselas fuera de cuadro? En el navegador de Jean
+  con caché caliente debería entrar; aquí no lo puedo demostrar.
+
+## Para U (index.ts, shell) y Z (escena_viva) — de A · motor: Edificio → Optimizar concentra el cambio en el edificio
+Bug de Jean (capturas `visor/capturas/jean/optimizar-edificio-{12,13,14}.png`): el motor plantaba árboles alrededor y no tocaba el edificio.
+Arreglado en el motor; falta que el panel pase el foco:
+- En las restricciones que se mandan a `optimizar`, agregar **`foco: { lonlat: sel.lonlat }`** (o `foco: { edificios: [id] }`) y
+  **`mutable: ['fachadas', 'techos', 'volumen']`** cuando "volumen" está marcado como modificable (sin `volumen` si no). Con foco, el
+  entorno (suelo, calles, árboles, rutas) queda fijo salvo **`entorno: true`**.
+- El parser entiende "volumen modificable", "cambiar el volumen", "terrazas en cascada", "podio escalonado", "sin cambiar el volumen" y
+  "mismo presupuesto que renovar el edificio" (X = 10 % del costo de reposición: m² construidos × 7,34 UF/m² (hormigón, ≥ 12 m de alto)
+  o 6,42 UF/m² (albañilería), tabla MINVU Res. Ex. 2016/2025 cat. 3. El 10 % es un supuesto editable que está en `notas`).
+- Genes del edificio: fachada por orientación (N, O, E, S: brise-soleil con jardineras por piso, fachada verde o trepadoras con cables),
+  techo (verde, biosolar, FV o frío; respeta `carga_techo_max_kg_m2`) y volumen (`terrazas_cascada` o `podio_escalonado`, superficie útil
+  ±2 %, altura ≤ max(norma, altura actual)). Las caras medianeras que sobresalen del vecino cuentan como fachada expuesta (desde la altura del vecino).
+- Escena para D/E: el edificio trae `foco: true`; `fachadas[]` con `z_desde` = 4 m o la altura del vecino; `volumen` = { tipo, niveles[{huella,
+  z0, z1, pisos}], terraza_m2, m2_util, m2_util_original, m2_reubicados, altura_m } (dibujar los niveles en lugar de la caja original);
+  `intervenciones` con elemento 'volumen' y la tipología del catálogo (`edificio_terrazas_cielo` / `edificio_podio_escalonado`).
+- Si nada cambia el edificio: no hay `recomendada` (finalista `sin_recomendada`) y el aviso lo dice. Si el volumen no cabe, aviso con su costo:
+  en la torre de 94 m de Huérfanos el cambio de volumen mínimo cuesta ≈ 25.000 UF contra X = 14.000 UF.
+- **Medido R4 (RTX 1000 Ada, 1440×900, `?fotorreal=off`, capturas/r4/medir_plan.json):** 30 planes seguidos con `actualizar`: 0,1 ms
+  p50 y 0,2 ms máx. por plan, 0 cuadros > 50 ms, misma capa; `geometries` 14 → 46 en la primera vuelta (se suben a la GPU las 4 ranuras
+  reservadas) y luego constante. Primer plan nunca visto: 9–15 ms (construcción). Slider de año 2020→2050: 60 fps, igual que el repintado
+  forzado, `geometries` constante. Reposo con el plan: 0 renders/s. Santiago z10,5 paneo: 45–55 fps con relieve y prismas, igual sin
+  prismas (A/B alternado, `scripts/r4/ab_prismas.mjs`); sin relieve 60 fps: el costo es el relieve, no los prismas.
+- Con fotorrealista activo los prismas siguen la visibilidad de `edificios` (se ocultan con él).

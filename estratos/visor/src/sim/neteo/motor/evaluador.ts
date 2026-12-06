@@ -104,11 +104,13 @@ interface Inventario {
   areaParcela: number; areaTechos: number; areaLibre: number;
   especies: string[];
   cosechaM3: number;                                // estanque de lluvia (no existe aún en el catálogo → 0)
+  volReubic: number;                                // m² que el cambio de volumen rehace (V5)
 }
 function inventario(esc: EscenaNeteo, prep: Prep, e: Elite | null, C: Coef): Inventario {
-  const inv: Inventario = { pvKwp: 0, pvKwpSombra: 0, techoVerde: 0, techoIntensivo: 0, techoFrio: 0, biosolar: 0, fachada: {}, suelo: {}, arboles: 0, copaM2: 0, kwhAhorro: e?.m.kwh_ahorro_anio ?? 0, capex: e?.m.costo_uf ?? 0, areaParcela: esc.parcelas.reduce((s, x) => s + (x.area_m2 ?? 0), 0), areaTechos: 0, areaLibre: prep.areaLibre, especies: [], cosechaM3: 0 };
+  const inv: Inventario = { pvKwp: 0, pvKwpSombra: 0, techoVerde: 0, techoIntensivo: 0, techoFrio: 0, biosolar: 0, fachada: {}, suelo: {}, arboles: 0, copaM2: 0, kwhAhorro: e?.m.kwh_ahorro_anio ?? 0, capex: e?.m.costo_uf ?? 0, areaParcela: esc.parcelas.reduce((s, x) => s + (x.area_m2 ?? 0), 0), areaTechos: 0, areaLibre: prep.areaLibre, especies: [], cosechaM3: 0, volReubic: 0 };
   for (const b of esc.edificios) {
     inv.areaTechos += b.area_m2;
+    if (b.volumen) { inv.techoIntensivo += b.volumen.terraza_m2; inv.volReubic += b.volumen.m2_reubicados; }
     for (const f of b.fachadas ?? []) if (FACHADAS.includes(f.tipo) && f.tipo !== 'ninguna') {
       const L = Math.hypot(f.arista[1][0] - f.arista[0][0], f.arista[1][1] - f.arista[0][1]);
       inv.fachada[f.tipo] = (inv.fachada[f.tipo] ?? 0) + L * Math.max(0, f.z_hasta - f.z_desde);
@@ -142,6 +144,7 @@ function calcular(inv: Inventario, w: Mundo, C: Coef, contexto: { sombraBase: nu
   for (const [t, a] of Object.entries(inv.fachada)) incOtros += (a * (C.fachadas[t]?.co2_incorp_kg_m2 ?? 0)) / 1000;
   for (const [t, a] of Object.entries(inv.suelo)) incOtros += (a * (C.suelo[t]?.co2_incorp_kg_m2 ?? (t === 'pavimento_permeable_calle' ? C.suelo.pavimento_permeable.co2_incorp_kg_m2 : 0))) / 1000;
   incOtros += (inv.techoFrio * (C.techos.techo_frio?.co2_incorp_kg_m2 ?? 0)) / 1000;
+  incOtros += (inv.volReubic * (w.v('ei_m2_hormigon_cl', 167) + w.v('ei_demolicion', 20))) / 1000;   // cambio de volumen: obra nueva + demolición
   const incorporado = incPV + incTV + incArb + incOtros;
   const credPV = creditoRed30(kwhPV, fe24, fe50, true, tray);
   const credAhorro = creditoRed30(inv.kwhAhorro, fe24, fe50, true, tray);
@@ -278,7 +281,7 @@ export function evaluarCompleto(esc: EscenaNeteo, base: EscenaNeteo, prep: Prep,
   const fuentesDe: Record<string, string[]> = {
     'carbono.neto_30a_red_s3_t': ['fe_sen_trayectoria_S3', 'pv_rendimiento_santiago', 'ei_pv'],
     'carbono.neto_30a_t': ['fe_sen_2024', 'fe_sen_trayectoria_S2', 'fe_sen_trayectoria_S3', 'pv_rendimiento_santiago', 'ei_pv', 'ei_techo_verde_extensivo', 'ei_arbol_plantado', 'seq_copa_kgC_m2', 'descuento_seq_santiago', 'c_a_co2', 'seq_suelo_jardin_nativo_tC_ha'],
-    'carbono.incorporado_t': ['ei_pv', 'ei_techo_verde_extensivo', 'ei_arbol_plantado'],
+    'carbono.incorporado_t': ['ei_pv', 'ei_techo_verde_extensivo', 'ei_arbol_plantado', 'ei_m2_hormigon_cl', 'ei_demolicion'],
     'carbono.credito_pv_30a_t': ['fe_sen_2024', 'fe_sen_trayectoria_S2', 'pv_rendimiento_santiago'],
     'carbono.captura_t_anio': ['seq_copa_kgC_m2', 'descuento_seq_santiago', 'c_a_co2', 'seq_suelo_jardin_nativo_tC_ha'],
     'carbono.o2_t_anio': ['seq_copa_kgC_m2', 'descuento_seq_santiago', 'seq_suelo_jardin_nativo_tC_ha'],

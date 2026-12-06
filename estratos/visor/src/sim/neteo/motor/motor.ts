@@ -30,7 +30,7 @@ const largoEje = (eje: P[]) => { let l = 0; for (let i = 0; i < eje.length - 1; 
 
 // ---------- preparación ----------
 export type Orient = 'N' | 'O' | 'E' | 'S';
-export interface Arista { a: P; b: P; largo: number; orient: Orient; medianera: boolean }
+export interface Arista { a: P; b: P; largo: number; orient: Orient; medianera: boolean; zDesde?: number }   // zDesde: desde dónde la cara queda expuesta (sobre el vecino)
 export interface EdificioPrep {
   id: string; altura: number; areaTecho: number; aristas: Arista[]; fachadaUtil: Record<Orient, number>; anillo: P[];
   areaHuella: number; m2Util: number;
@@ -47,6 +47,7 @@ export interface Prep {
   callesLocales: { id: string; nombre: string; eje: P[]; largo: number; ancho: number; calzada: number }[];   // veredas de calles locales (solo con calles mutables)          // peatonales donde un árbol dejaría < 1,20 m libres
   calles: CallePrep[]; m2Vereda: number; nSlots: number; nExistentes: number;
   acceso: Acceso | null;   // paquetes de ruta (M4) de la escena, si H los publicó
+  foco: number[];          // índices de los edificios seleccionados (Edificio → Optimizar); vacío = toda la escena
 }
 
 /** Ancho de vereda supuesto por clase de calle cuando no hay dato (marcado `estimado`). */
@@ -55,7 +56,7 @@ export const ANCHO_PASEO_SUPUESTO = 6;
 export const CALZADA_SUPUESTA: Record<string, number> = { tertiary: 8, residential: 7, living_street: 5, unclassified: 7 };
 export const ANCHO_VEREDA_SUPUESTO: Record<string, number> = { primary: 3, secondary: 2.5, tertiary: 2, residential: 1.8, living_street: 1.5, unclassified: 1.8, service: 1.2 };
 
-function prepEdificio(id: string, huella: P[], altura: number, areaM2: number, pisos: number | undefined, otros: P[][], k: number): EdificioPrep {
+function prepEdificio(id: string, huella: P[], altura: number, areaM2: number, pisos: number | undefined, otros: P[][], k: number, alturasOtros?: number[]): EdificioPrep {
   let r: P[] = huella;
   if (area(r) < 0) r = [...r].reverse();
   const aristas: Arista[] = []; const fu = { N: 0, O: 0, E: 0, S: 0 };
@@ -66,9 +67,12 @@ function prepEdificio(id: string, huella: P[], altura: number, areaM2: number, p
     const ang = (Math.atan2(nx, ny) * 180) / Math.PI;
     const orient: Orient = ang > -45 && ang <= 45 ? 'N' : ang > 45 && ang <= 135 ? 'E' : ang < -45 && ang >= -135 ? 'O' : 'S';
     const m: P = [(a[0] + b[0]) / 2 + nx * 1.5, (a[1] + b[1]) / 2 + ny * 1.5];
-    const medianera = otros.some((o, j) => j !== k && puntoEnPoligono(m, o));
-    aristas.push({ a, b, largo, orient, medianera });
-    if (!medianera) fu[orient] += largo * Math.max(0, altura - 4);
+    const jv = otros.findIndex((o, j) => j !== k && puntoEnPoligono(m, o)); const medianera = jv >= 0;
+    // con alturas de los vecinos (edificio foco): la parte de la medianera que sobresale del vecino es fachada expuesta
+    const zDesde = medianera ? (alturasOtros ? Math.max(4, alturasOtros[jv] ?? altura) : altura) : 4;
+    const expuesta = medianera && alturasOtros && altura - zDesde > 3;
+    aristas.push({ a, b, largo, orient, medianera: medianera && !expuesta, zDesde });
+    if (!medianera || expuesta) fu[orient] += largo * Math.max(0, altura - zDesde);
   }
   const np = pisos ?? Math.max(1, Math.round(altura / 3));
   return { id, altura, areaTecho: areaM2 * 0.75, aristas, fachadaUtil: fu, anillo: r, areaHuella: areaM2, m2Util: areaM2 * np * 0.85, factorSombra: 1, aptoPV: true, aptoVerde: true };
@@ -102,7 +106,55 @@ export function preparar(escena: EscenaNeteo, R?: RestriccionesNeteo): Prep {
   const nSlots = R?.mutable.includes('programa') ? (R.programa ?? []).filter(x => x.pieza !== 'parque').reduce((s, x) => s + x.cantidad, 0) : 0;
   const nExistentes = edificios.length;
   for (let i = 0; i < nSlots; i++) edificios.push({ id: `slot-${i}`, altura: 0, areaTecho: 0, aristas: [], fachadaUtil: { N: 0, O: 0, E: 0, S: 0 }, anillo: [], areaHuella: 0, m2Util: 0, factorSombra: 1, aptoPV: true, aptoVerde: true, slot: true });
-  return { edificios, areaManzana, areaLibre: Math.max(0, areaManzana - ocupada), anilloManzana, anillosParcelas, callesPeatonales, callesSinArbol, callesLocales: R?.mutable.includes('calles') ? escena.calles.filter(c => CALZADA_SUPUESTA[c.clase] != null && largoEje(c.eje) > 5).map(c => ({ id: c.id, nombre: c.nombre || c.id, eje: c.eje, largo: largoEje(c.eje), ancho: c.ancho_vereda_m ?? ANCHO_VEREDA_SUPUESTO[c.clase] ?? 1.8, calzada: CALZADA_SUPUESTA[c.clase] })) : [], acceso: R?.paquetes_acceso === false ? null : accesoPara(accesoDe(escena), !R || R.mutable.includes('calles')), calles, m2Vereda, nSlots, nExistentes };
+  const foco = resolverFoco(escena, R);
+  const alturas = escena.edificios.map(e => e.altura_m);
+  for (const i of foco) { const e = escena.edificios[i]; const ep = prepEdificio(e.id, e.huella[0], e.altura_m, e.area_m2, e.pisos, anillos, i, alturas); ep.aptoPV = edificios[i].aptoPV; ep.aptoVerde = edificios[i].aptoVerde; edificios[i] = ep; }
+  return { foco, edificios, areaManzana, areaLibre: Math.max(0, areaManzana - ocupada), anilloManzana, anillosParcelas, callesPeatonales, callesSinArbol, callesLocales: R?.mutable.includes('calles') ? escena.calles.filter(c => CALZADA_SUPUESTA[c.clase] != null && largoEje(c.eje) > 5).map(c => ({ id: c.id, nombre: c.nombre || c.id, eje: c.eje, largo: largoEje(c.eje), ancho: c.ancho_vereda_m ?? ANCHO_VEREDA_SUPUESTO[c.clase] ?? 1.8, calzada: CALZADA_SUPUESTA[c.clase] })) : [], acceso: R?.paquetes_acceso === false ? null : accesoPara(accesoDe(escena), !R || R.mutable.includes('calles')), calles, m2Vereda, nSlots, nExistentes };
+}
+
+/** Índices de los edificios foco: por id, o el que contiene el punto lon/lat (si ninguno, el de centroide más cercano a ≤ 25 m). */
+export function resolverFoco(escena: EscenaNeteo, R?: RestriccionesNeteo): number[] {
+  const f = R?.foco; if (!f) return [];
+  if (f.edificios?.length) { const s = new Set(f.edificios); return escena.edificios.map((e, i) => (s.has(e.id) ? i : -1)).filter(i => i >= 0); }
+  if (f.lonlat && escena.origen?.lonlat) {
+    const o = escena.origen.lonlat; const kx = 111320 * Math.cos((o[1] * Math.PI) / 180);
+    const q: P = [(f.lonlat[0] - o[0]) * kx, (f.lonlat[1] - o[1]) * 110540];
+    const dentro = escena.edificios.findIndex(e => puntoEnPoligono(q, e.huella[0]));
+    if (dentro >= 0) return [dentro];
+    let best = -1, bd = 25; escena.edificios.forEach((e, i) => { const r = e.huella[0]; let x = 0, y = 0; for (const v of r) { x += v[0]; y += v[1]; } const d = Math.hypot(x / r.length - q[0], y / r.length - q[1]); if (d < bd) { bd = d; best = i; } });
+    return best >= 0 ? [best] : [];
+  }
+  return [];
+}
+
+// ---------- cambio de volumen (V5): terrazas en cascada o podio escalonado, superficie útil ±2 % ----------
+/** Costos y carbono del cambio de volumen (con fuente): terraza ajardinada del catálogo `intervenciones.json`
+ *  (edificio_terrazas_cielo 20–45 UF/m², central 32,5; edificio_podio_escalonado 8–16 UF/m², central 12; ambos `estimado`);
+ *  m² reubicados (se quitan de un nivel y se rehacen arriba) a 7,34 UF/m² (MINVU Res. Ex. 2016/2025, clase B cat. 3, tabla para
+ *  derechos municipales: subestima el costo real) y 167 kgCO₂e/m² de obra nueva (`ei_m2_hormigon_cl`) + 20 kg/m² de demolición. */
+export const VOLUMEN = { terrazas_cascada: { uf_m2_terraza: 32.5 }, podio_escalonado: { uf_m2_terraza: 12 }, uf_m2_obra: 7.34, kg_m2_obra: 167, kg_m2_demolicion: 20 } as const;
+export const TIPOS_VOLUMEN = ['ninguno', 'terrazas_cascada', 'podio_escalonado'] as const;
+export interface ResultadoVolumen { tipo: 'terrazas_cascada' | 'podio_escalonado'; fr: number[]; pisos: number[]; terraza: number; reubic: number; util: number; utilOriginal: number; altura: number; costo: number; incKg: number }
+export function volumenDe(e: EdificioPrep, v: { t: number; p: number } | undefined): ResultadoVolumen | null {
+  if (!v || v.t <= 0 || e.anillo.length < 4) return null;
+  const pisosO = Math.max(1, Math.round(e.altura / 3)); if (pisosO < 3) return null;
+  const hp = e.altura / pisosO; const A = e.areaHuella; const objetivo = A * pisosO;
+  const tipo = TIPOS_VOLUMEN[v.t] as 'terrazas_cascada' | 'podio_escalonado';
+  let fr: number[], pisos: number[];
+  if (tipo === 'terrazas_cascada') {
+    const L = Math.min(pisosO, 2 + Math.floor(v.p * 3)); fr = Array.from({ length: L }, (_, k) => 1 - 0.2 * k);
+    pisos = fr.map(() => Math.floor(pisosO / L)); pisos[0] += pisosO - pisos.reduce((a, b) => a + b, 0);
+  } else {
+    fr = [1, 0.6 - 0.15 * v.p]; const n0 = Math.max(1, Math.round(pisosO * 0.3)); pisos = [n0, pisosO - n0];
+  }
+  const util = () => fr.reduce((s, f, k) => s + A * f * pisos[k], 0);
+  for (let g = 0; g < 60 && util() < objetivo * 0.98; g++) pisos[pisos.length - 1]++;   // lo que se quita en las terrazas sube arriba
+  const u = util(); if (u > objetivo * 1.02 || u < objetivo * 0.98) return null;
+  const terraza = fr.slice(0, -1).reduce((s, f, k) => s + A * (f - fr[k + 1]), 0);
+  const reubic = fr.reduce((s, f, k) => s + A * (1 - f) * Math.min(pisos[k], pisosO), 0);
+  const altura = pisos.reduce((a, b) => a + b, 0) * hp;
+  const costo = terraza * VOLUMEN[tipo].uf_m2_terraza + reubic * VOLUMEN.uf_m2_obra;
+  return { tipo, fr, pisos, terraza, reubic, util: u, utilOriginal: objetivo, altura, costo, incKg: reubic * (VOLUMEN.kg_m2_obra + VOLUMEN.kg_m2_demolicion) };
 }
 
 // ---------- genoma ----------
@@ -116,11 +168,14 @@ export interface Genoma {
   calle: { arboles: number; permeable: number };
   programa?: GenomaPrograma;
   acceso?: Uint8Array;        // bitset de obras de accesibilidad (M4)
+  /** genes del edificio foco (uno por foco): fachada por orientación (N, O, E, S) y cambio de volumen */
+  fo?: { fach: { t: number; f: number }[]; vol: { t: number; p: number } }[];
 }
 export function genomaVacio(p: Prep): Genoma {
   const g: Genoma = { techo: p.edificios.map(() => ({ t: 0, f: 0 })), fachada: p.edificios.map(() => ({ t: 0, f: 0 })), suelo: SUELOS.map(() => 0), calle: { arboles: 0, permeable: 0 } };
   if (p.nSlots) g.programa = { disposicion: 0, orientacion: 0, tipologia: 0, reparto: 0, genes: new Array(p.nSlots).fill(0.5) };
   if (p.acceso) g.acceso = new Uint8Array(p.acceso.obras.length);
+  if (p.foco.length) g.fo = p.foco.map(() => ({ fach: [0, 1, 2, 3].map(() => ({ t: 0, f: 0 })), vol: { t: 0, p: 0 } }));
   return g;
 }
 export function genomaAleatorio(p: Prep, r: () => number): Genoma {
@@ -130,6 +185,7 @@ export function genomaAleatorio(p: Prep, r: () => number): Genoma {
     suelo: SUELOS.map(() => r() * 0.5), calle: { arboles: r(), permeable: r() },
   };
   if (p.nSlots) g.programa = { disposicion: r(), orientacion: r(), tipologia: r(), reparto: r(), genes: Array.from({ length: p.nSlots }, () => r()) };
+  if (p.foco.length) g.fo = p.foco.map(() => ({ fach: [0, 1, 2, 3].map(() => ({ t: Math.floor(r() * FACHADAS.length), f: r() })), vol: { t: r() < 0.3 ? 1 + Math.floor(r() * 2) : 0, p: r() } }));
   if (p.acceso) { const A = p.acceso; g.acceso = new Uint8Array(A.obras.length); A.paquetes.forEach(k => { if (r() < 0.15) for (const o of k.obras) g.acceso![o] = 1; }); }
   return g;
 }
@@ -137,6 +193,7 @@ const clon = (g: Genoma): Genoma => {
   const h: Genoma = { techo: g.techo.map(x => ({ t: x.t, f: x.f })), fachada: g.fachada.map(x => ({ t: x.t, f: x.f })), suelo: g.suelo.slice(), calle: { arboles: g.calle.arboles, permeable: g.calle.permeable } };
   if (g.programa) h.programa = { ...g.programa, genes: g.programa.genes.slice() };
   if (g.acceso) h.acceso = g.acceso.slice();
+  if (g.fo) h.fo = g.fo.map(x => ({ fach: x.fach.map(y => ({ t: y.t, f: y.f })), vol: { t: x.vol.t, p: x.vol.p } }));
   return h;
 };
 export function mutar(g: Genoma, p: Prep, r: () => number, tasa = 0.08): Genoma {
@@ -155,6 +212,10 @@ export function mutar(g: Genoma, p: Prep, r: () => number, tasa = 0.08): Genoma 
     pr.disposicion = m(pr.disposicion); pr.orientacion = m(pr.orientacion); pr.tipologia = m(pr.tipologia); pr.reparto = m(pr.reparto);
     pr.genes = pr.genes.map(x => (r() < tasa ? Math.min(0.999, Math.max(0, x + (r() - 0.5) * 0.4)) : x));
   }
+  if (h.fo) for (const x of h.fo) {   // genes del edificio foco: más mutación (son pocos y son lo que importa)
+    for (const y of x.fach) { if (r() < 0.25) y.t = Math.floor(r() * FACHADAS.length); if (r() < 0.25) y.f = Math.min(1, Math.max(0, y.f + (r() - 0.5) * 0.6)); }
+    if (r() < 0.15) x.vol.t = Math.floor(r() * TIPOS_VOLUMEN.length); if (r() < 0.2) x.vol.p = r();
+  }
   if (h.acceso && p.acceso) {   // mutación por paquete (agregar o quitar la ruta completa) y por obra suelta
     const A = p.acceso;
     if (r() < 0.4 && A.paquetes.length) { const k = A.paquetes[Math.floor(r() * A.paquetes.length)]; const v = r() < 0.6 ? 1 : 0; for (const o of k.obras) h.acceso[o] = v; }
@@ -168,6 +229,7 @@ export function cruzar(a: Genoma, b: Genoma, r: () => number): Genoma {
   if (r() < 0.5) h.suelo = [...b.suelo]; if (r() < 0.5) h.calle = { ...b.calle };
   if (h.programa && b.programa && r() < 0.5) h.programa = structuredClone(b.programa);
   if (h.acceso && b.acceso && r() < 0.5) h.acceso = b.acceso.slice();
+  if (h.fo && b.fo && r() < 0.5) h.fo = clon(b).fo;
   return h;
 }
 
@@ -212,12 +274,13 @@ export interface Metricas {
   fraccion_fresca: number; deltaT_c: number; shannon_habitats: number; n_habitats: number; n_especies: number;
   gasto_vertical: number; areas: Record<string, number>;
   transf: { indice: number; techos: number; fachadas: number; gvi: number; tipologias: number; pegote: boolean };
-  dutci_proxy: number; acceso_demanda: number; acceso_personas: number; acceso_uf: number; gasto_calle: number; acceso_a_medias: number;
+  vol_uf: number; dutci_proxy: number; acceso_demanda: number; acceso_personas: number; acceso_uf: number; gasto_calle: number; acceso_a_medias: number;
   secuestro_kg_anio: number; n_arboles: number; copa_m2: number; m2_util: number; area_parque_m2: number;
 }
 export function evaluar(g: Genoma, p0: Prep, C: Coef): Metricas {
   const p = prepDe(g, p0);
   const cl = C.clima; const Pp = cl.precip_mm_anio.valor / 1000; const fe = cl.fe_red_kgco2_kwh.valor; const vida = cl.vida_util_anios.valor;
+  let volUF = 0;
   let costo = 0, costoFach = 0, kwhPV = 0, kwhAh = 0, inc = 0, sec = 0, ret = 0, riego = 0, fresco = 0;
   const areas: Record<string, number> = {}; const add = (k: string, a: number) => { if (a > 0) areas[k] = (areas[k] ?? 0) + a; };
   p.edificios.forEach((e, i) => {
@@ -226,6 +289,18 @@ export function evaluar(g: Genoma, p0: Prep, C: Coef): Metricas {
       costo += a * t.uf_m2; inc += a * t.co2_incorp_kg_m2; sec += a * t.co2_secuestro_kg_m2_anio; kwhAh += a * t.kwh_ahorro_m2_anio;
       ret += a * Pp * t.retencion; riego += a * t.riego_m3_m2_anio; fresco += a * t.fresco; add(tn, a);
       if (t.pv) kwhPV += (a / cl.m2_por_kwp.valor) * cl.pv_kwh_kwp_anio.valor * (t.pv_factor ?? 1) * e.factorSombra;
+    }
+    const jf = p0.foco?.indexOf(i) ?? -1;
+    if (jf >= 0 && g.fo) {   // edificio foco: una tipología y fracción por orientación
+      (['N', 'O', 'E', 'S'] as const).forEach((o, k) => {
+        const y = g.fo![jf].fach[k]; const fnk = FACHADAS[y.t], fk = C.fachadas[fnk]; if (fnk === 'ninguna' || y.f <= 0) return;
+        const af = e.fachadaUtil[o] * y.f; if (af <= 0) return;
+        costo += af * fk.uf_m2; costoFach += af * fk.uf_m2; inc += af * fk.co2_incorp_kg_m2; kwhAh += af * fk.kwh_ahorro_m2_anio[o];
+        riego += af * fk.riego_m3_m2_anio; fresco += af * fk.fresco * 0.3; add(fnk, af);
+      });
+      const vr = volumenDe(e, g.fo[jf].vol);
+      if (vr) { costo += vr.costo; inc += vr.incKg; fresco += vr.terraza; riego += vr.terraza * C.techos.techo_parque.riego_m3_m2_anio; ret += vr.terraza * Pp * C.techos.techo_parque.retencion; sec += vr.terraza * C.techos.techo_parque.co2_secuestro_kg_m2_anio; add('terraza_verde', vr.terraza); volUF += vr.costo; }
+      return;
     }
     const fn = FACHADAS[g.fachada[i].t], f = C.fachadas[fn];
     if (fn !== 'ninguna' && g.fachada[i].f > 0) {
@@ -272,7 +347,9 @@ export function evaluar(g: Genoma, p0: Prep, C: Coef): Metricas {
     if (e.slot && !e.areaTecho) return;
     if (e.aptoVerde || e.aptoPV) { aTech += e.areaTecho; const tn = TECHOS[g.techo[i].t]; if (tn === 'techo_verde_nativo' || tn === 'biosolar' || tn === 'techo_parque') aTechV += e.areaTecho * g.techo[i].f; }
     const fu = e.fachadaUtil.N + e.fachadaUtil.O + e.fachadaUtil.E + e.fachadaUtil.S; aFach += fu;
-    if (FACHADAS[g.fachada[i].t] !== 'ninguna') aFachV += fu * g.fachada[i].f;
+    const jf2 = p0.foco?.indexOf(i) ?? -1;
+    if (jf2 >= 0 && g.fo) (['N', 'O', 'E', 'S'] as const).forEach((o, k) => { const y = g.fo![jf2].fach[k]; if (y.t > 0) aFachV += e.fachadaUtil[o] * y.f; });
+    else if (FACHADAS[g.fachada[i].t] !== 'ninguna') aFachV += fu * g.fachada[i].f;
   });
   const fTech = aTech > 0 ? aTechV / aTech : 0, fFach = aFach > 0 ? aFachV / aFach : 0;
   const verdeVisible = (areas.fachada_verde ?? 0) + (areas.brise_jardinera ?? 0) * 0.6 + (areas.enredadera_cables ?? 0) * 0.8 + (areas.arbol_calle ?? 0) * 1.5 + ((areas.miyawaki ?? 0) + (areas.jardin_lluvia ?? 0) + (areas.pradera_nativa ?? 0)) * 0.3;
@@ -284,7 +361,7 @@ export function evaluar(g: Genoma, p0: Prep, C: Coef): Metricas {
   const fraccion = Math.min(1, fresco / (p.areaManzana + L * 10));   // fracción en [0,1]: en un predio chico las fachadas suman más m² que el suelo
   const hab: Record<string, number> = {};
   for (const [k, a] of Object.entries(areas)) {
-    const h = C.techos[k]?.habitat ?? C.fachadas[k]?.habitat ?? C.suelo[k]?.habitat ?? (k === 'arbol_calle' ? 'arbolado_nativo' : null);
+    const h = C.techos[k]?.habitat ?? C.fachadas[k]?.habitat ?? C.suelo[k]?.habitat ?? (k === 'arbol_calle' ? 'arbolado_nativo' : k === 'terraza_verde' ? 'jardin_esclerofilo' : null);
     if (h) hab[h] = (hab[h] ?? 0) + a;
   }
   const tot = Object.values(hab).reduce((a, b) => a + b, 0); let H = 0;
@@ -300,7 +377,7 @@ export function evaluar(g: Genoma, p0: Prep, C: Coef): Metricas {
     deltaT_c: fraccion * C.enfriamiento.deltaT_por_fraccion_fresca, shannon_habitats: tot > 0 ? H : 0, n_habitats: Object.keys(hab).length,
     n_especies: nEsp, gasto_vertical: costo > 0 ? costoFach / costo : 0, areas,
     transf: { indice: transf, techos: fTech, fachadas: fFach, gvi, tipologias: tipos.length, pegote },
-    dutci_proxy: dutciProxy, acceso_demanda: accD, acceso_personas: accP, acceso_uf: accUF, gasto_calle: costo > 0 ? accUF / costo : 0, acceso_a_medias: accMed,
+    vol_uf: volUF, dutci_proxy: dutciProxy, acceso_demanda: accD, acceso_personas: accP, acceso_uf: accUF, gasto_calle: costo > 0 ? accUF / costo : 0, acceso_a_medias: accMed,
     secuestro_kg_anio: sec, n_arboles: nArb, copa_m2: nArb * (C.calle.arbol_calle.copa_m2 ?? 0) + (areas.miyawaki ?? 0),
     m2_util: res ? res.m2_util : p.edificios.reduce((s, e) => s + e.m2Util, 0), area_parque_m2: res?.area_parque_m2 ?? 0,
   };
@@ -378,6 +455,7 @@ const clonConPrep = (g: Genoma) => { const h = clon(g); const prev = prepDin.get
 function escalar(g: Genoma, k: number): Genoma {
   const h = clon(g); const prev = prepDin.get(g); if (prev) prepDin.set(h, prev);
   h.techo.forEach(x => (x.f = Math.min(1, x.f * k))); h.fachada.forEach(x => (x.f = Math.min(1, x.f * k)));
+  h.fo?.forEach(x => x.fach.forEach(y => (y.f = Math.min(1, y.f * k))));
   h.suelo = h.suelo.map(x => x * k); const s = h.suelo.reduce((a, b) => a + b, 0); if (s > 1) h.suelo = h.suelo.map(x => x / s);
   h.calle.arboles = Math.min(1, h.calle.arboles * k); h.calle.permeable = Math.min(1, h.calle.permeable * k); return h;
 }
@@ -401,6 +479,19 @@ export function reparar(g: Genoma, p: Prep, R: RestriccionesNeteo, C: Coef, refs
       || (t.pv && !e.aptoPV) || (t.habitat && !e.aptoVerde && !t.pv) || (t.pv && t.habitat && !e.aptoVerde)) h.techo[i] = { t: 0, f: 0 };
     if (!M.has('fachadas') || excl.has(e.id)) h.fachada[i] = { t: 0, f: 0 };
   });
+  // edificio foco: solo ese edificio cambia; el entorno (suelo, calles, rutas) solo si el encargo lo pide (R.entorno)
+  if (p.foco.length) {
+    const fs = new Set(p.foco);
+    pe.edificios.forEach((_, i) => { if (!fs.has(i)) { h.techo[i] = { t: 0, f: 0 }; h.fachada[i] = { t: 0, f: 0 }; } else h.fachada[i] = { t: 0, f: 0 }; });
+    if (!R.entorno) { h.suelo = h.suelo.map(() => 0); h.calle = { arboles: 0, permeable: 0 }; if (h.acceso) h.acceso.fill(0); }
+    if (h.fo) h.fo.forEach((x, j) => {
+      if (!M.has('fachadas') || excl.has(pe.edificios[p.foco[j]]?.id)) x.fach.forEach(y => { y.t = 0; y.f = 0; });
+      if (!(M.has('volumen') || M.has('edificios')) || excl.has(pe.edificios[p.foco[j]]?.id)) x.vol = { t: 0, p: 0 };
+      else { const vr = volumenDe(pe.edificios[p.foco[j]], x.vol); const amax = (escena?.parcelas ?? []).map(q => q.normativa?.altura_max_m).find(a => a != null);
+        const capHiV = Math.min(...R.restricciones.map(c => ('metrica' in c && c.metrica === 'costo.capex_uf' ? cota(c, refs)?.hi ?? Infinity : Infinity)));
+        if (!vr || (amax != null && vr.altura > Math.max(amax, pe.edificios[p.foco[j]].altura)) || vr.costo > capHiV * 0.95) x.vol = { t: 0, p: 0 }; }
+    });
+  }
   if (!M.has('suelo')) h.suelo = h.suelo.map(() => 0);
   const s = h.suelo.reduce((a, b) => a + b, 0); if (s > 1) h.suelo = h.suelo.map(x => x / s);
   if (!M.has('calles') || (p.callesPeatonales.length === 0 && !(p.callesLocales ?? []).length)) h.calle = { arboles: 0, permeable: 0 };
@@ -428,7 +519,7 @@ export function reparar(g: Genoma, p: Prep, R: RestriccionesNeteo, C: Coef, refs
   }
   // cotas superiores sobre métricas lineales en las fracciones: factor común cerrado k = min(límite / valor)
   let m = evaluar(h, p, C); let mp = plano(m); let k = 1;
-  const fijo = (met: string) => (met === 'costo.capex_uf' ? m.acceso_uf : 0);   // las obras de acceso no se escalan (son discretas)
+  const fijo = (met: string) => (met === 'costo.capex_uf' ? m.acceso_uf + m.vol_uf : 0);   // obras de acceso y cambio de volumen: discretos, no se escalan   // las obras de acceso no se escalan (son discretas)
   const cotas = R.restricciones.map(x => ({ x, c: cota(x, refs) })).filter(o => o.c && 'metrica' in o.x && MONOTONAS.includes((o.x as any).metrica));
   for (const { x, c } of cotas) { const met = (x as any).metrica; const v = mp[met], f = fijo(met); if (v > c!.hi && v - f > 0) k = Math.min(k, Math.max(0, c!.hi - f) / (v - f)); }
   if (k < 1) { h = escalar(h, k * 0.999); m = evaluar(h, p, C); mp = plano(m); }
@@ -479,6 +570,12 @@ export function evaluarReferencias(p: Prep, R: RestriccionesNeteo, C: Coef): Ref
     } else if (def.tipo === 'escena' && def.escena) {
       const p2 = preparar(def.escena); Object.assign(v, plano(evaluar(genomaVacio(p2), p2, C)));
     }
+    if (def.tipo === 'edificio') {   // costo de reposición del edificio foco (tabla MINVU) × fracción de renovación
+      const idx = p.foco.length ? p.foco : p.edificios.map((_, i) => i).filter(i => !p.edificios[i].slot);
+      const m2 = idx.reduce((s, i) => s + p.edificios[i].m2Util / 0.85, 0);   // m² construidos (m2Util = 85 % útil)
+      const ufm2 = def.uf_m2 ?? (idx.some(i => p.edificios[i].altura >= 12) ? 7.34 : 6.42);
+      v['costo.capex_uf'] = m2 * ufm2 * (def.fraccion ?? 1); v['edificio.m2_construidos'] = m2; v['edificio.uf_m2'] = ufm2;
+    }
     if (def.valores) for (const [k, x] of Object.entries(def.valores)) if (x != null) v[k] = x;
     refs[id] = v;
   }
@@ -521,6 +618,12 @@ export function crearCorrida(p: Prep, R: RestriccionesNeteo, C: Coef, opts: Opts
   };
   const transformadoras: Elite[] = [];   // semillas de envolvente completa ya reparadas: candidatas a "la que más transforma"
   for (const s of opts.semillas ?? []) intentar(s);
+  if (p.foco.length) {   // semillas del edificio: envolvente completa por orientación, con y sin cambio de volumen
+    for (const [tt, fa, vol] of [['techo_verde_nativo', ['brise_jardinera', 'fachada_verde', 'enredadera_cables', 'enredadera_cables'], 0], ['solar_pv', ['brise_jardinera', 'brise_jardinera', 'fachada_verde', 'enredadera_cables'], 1], ['techo_verde_nativo', ['fachada_verde', 'brise_jardinera', 'enredadera_cables', 'ninguna'], 2], ['techo_frio', ['enredadera_cables', 'enredadera_cables', 'enredadera_cables', 'enredadera_cables'], 0]] as const) {
+      const g = genomaVacio(p); for (const i of p.foco) g.techo[i] = { t: TECHOS.indexOf(tt), f: 1 };
+      g.fo = p.foco.map(() => ({ fach: fa.map(f => ({ t: FACHADAS.indexOf(f), f: 1 })), vol: { t: vol, p: 0.5 } })); intentar(g);
+    }
+  }
   if (objs.some(o => o.id === 'transformacion')) {   // semillas "transformadoras": techos verdes/biosolares en todos los aptos, fachadas completas
     for (const [tt, ff] of [['techo_verde_nativo', 'enredadera_cables'], ['biosolar', 'brise_jardinera'], ['techo_verde_nativo', 'brise_jardinera']] as const) {
       const g = genomaVacio(p);
@@ -577,7 +680,16 @@ export function crearCorrida(p: Prep, R: RestriccionesNeteo, C: Coef, opts: Opts
       const sc = new Map(elites.map(e => [e, puntajes(e.mp, ejes, N)]));
       const dom = (x: number[], y: number[]) => x.every((v, i) => v >= y[i]) && x.some((v, i) => v > y[i]);
       const pareto = elites.filter(e => !elites.some(o => o !== e && dom(sc.get(o)!, sc.get(e)!)));
-      return { elites, pareto, evals, descartadas, refs, N, historial, ejes, transformadoras, nombradas: ranurasNombradas(R), avisos: [] as string[] };
+      const avisos: string[] = [];
+      if (p.foco.length && (R.mutable.includes('volumen') || R.mutable.includes('edificios')) && !elites.some(e => e.g.fo?.some(x => x.vol.t > 0))) {
+        for (const i of p.foco) {
+          const ops = [1, 2].flatMap(t => [0, 0.5, 1].map(q => volumenDe(p.edificios[i], { t, p: q }))).filter((x): x is ResultadoVolumen => !!x);
+          const capHi = Math.min(...R.restricciones.map(c => ('metrica' in c && c.metrica === 'costo.capex_uf' ? cota(c, refs)?.hi ?? Infinity : Infinity)));
+          if (!ops.length) avisos.push('cambio de volumen no aplicable a este edificio (menos de 3 pisos o geometría insuficiente)');
+          else { const mn = ops.reduce((a, b) => (a.costo < b.costo ? a : b)); avisos.push(`el cambio de volumen (${mn.tipo === 'terrazas_cascada' ? 'terrazas en cascada' : 'podio escalonado'}, ${Math.round(mn.terraza)} m² de terrazas, ${Math.round(mn.reubic)} m² rehechos) cuesta al menos ${Math.round(mn.costo)} UF${Number.isFinite(capHi) ? `, más que el presupuesto (${Math.round(capHi)} UF)` : ''}: esta propuesta no cambia el volumen`); }
+        }
+      }
+      return { elites, pareto, evals, descartadas, refs, N, historial, ejes, transformadoras, nombradas: ranurasNombradas(R), foco: p.foco, avisos };
     },
   };
 }
@@ -600,7 +712,14 @@ export function ranurasNombradas(R: RestriccionesNeteo): ('techos' | 'fachadas')
 }
 /** Nº de techos y fachadas que la propuesta interviene de forma visible (mismo umbral que materializar: fracción > 0,02). */
 export function intervenidos(e: Elite) {
-  return { techos: e.g.techo.filter(x => x.t > 0 && x.f > 0.02).length, fachadas: e.g.fachada.filter(x => x.t > 0 && x.f > 0.02).length };
+  const fo = e.g.fo ?? [];
+  return { techos: e.g.techo.filter(x => x.t > 0 && x.f > 0.02).length,
+    fachadas: e.g.fachada.filter(x => x.t > 0 && x.f > 0.02).length + fo.reduce((s, x) => s + x.fach.filter(y => y.t > 0 && y.f > 0.02).length, 0),
+    volumen: fo.filter(x => x.vol.t > 0).length };
+}
+/** Con edificio foco: ¿la propuesta cambia ese edificio de forma visible (techo, alguna fachada o volumen)? */
+export function intervieneFoco(e: Elite, foco: number[]) {
+  return foco.some((i, j) => (e.g.techo[i]?.t > 0 && e.g.techo[i].f > 0.02) || (e.g.fo?.[j]?.fach.some(y => y.t > 0 && y.f > 0.02) ?? false) || (e.g.fo?.[j]?.vol.t ?? 0) > 0);
 }
 export function elegirFinalistas(res: ReturnType<ReturnType<typeof crearCorrida>['resultado']>, max = 5): { nombre: string; etiqueta: string; e: Elite }[] {
   const { pareto, ejes } = res; if (!res.elites.length) return [];
@@ -608,12 +727,13 @@ export function elegirFinalistas(res: ReturnType<ReturnType<typeof crearCorrida>
   const pone = (nombre: string, etiqueta: string, e?: Elite) => { if (e && !out.some(o => o.e === e) && out.length < max) out.push({ nombre, etiqueta, e }); };
   // si el encargo nombra fachadas o techos, solo es "recomendada" una propuesta que intervenga al menos uno de esos elementos
   const nombr = res.nombradas ?? [];
-  const tocaNombrado = (e: Elite) => { const n = intervenidos(e); return !nombr.length || nombr.some(x => n[x] > 0); };
+  const foco = res.foco ?? [];
+  const tocaNombrado = (e: Elite) => { if (foco.length) return intervieneFoco(e, foco); const n = intervenidos(e); return !nombr.length || nombr.some(x => n[x] > 0); };
   const elites = res.elites.filter(tocaNombrado);
   if (!elites.length) {
-    const msg = `ninguna propuesta interviene ${nombr.join(' ni ')} con este presupuesto y estas restricciones: no hay recomendada`;
+    const msg = foco.length ? 'ninguna propuesta cambia el edificio seleccionado (techo, fachadas o volumen) con este presupuesto y estas restricciones: no hay recomendada' : `ninguna propuesta interviene ${nombr.join(' ni ')} con este presupuesto y estas restricciones: no hay recomendada`;
     res.avisos?.push(msg);
-    pone('sin_recomendada', `Sin cambios en ${nombr.join(' ni ')}: ${msg}`, res.elites[0]);
+    pone('sin_recomendada', `Sin cambios en ${foco.length ? 'el edificio' : nombr.join(' ni ')}: ${msg}`, res.elites[0]);
     return out;
   }
   pone('recomendada', 'La recomendada', elites[0]);
@@ -647,6 +767,31 @@ export function materializar(escena: EscenaNeteo, p0: Prep, g: Genoma, m: Metric
       e.techo = { tipo: tn, fraccion: +g.techo[i].f.toFixed(2), area_m2: +(pe.areaTecho * g.techo[i].f).toFixed(1), habitat: C.techos[tn].habitat,
         kwp: C.techos[tn].pv ? +((pe.areaTecho * g.techo[i].f) / P.m2_por_kwp.valor).toFixed(1) : undefined, factor_sombra: C.techos[tn].pv ? +pe.factorSombra.toFixed(2) : undefined, ifc_guid: e.techo?.ifc_guid };
       e.intervenciones.push({ elemento: 'techo', tipo: tn, ifc_guid: e.techo?.ifc_guid ?? e.ifc_guid }); cambios.push(e.id);
+    }
+    const jf = p0.foco?.indexOf(i) ?? -1;
+    if (jf >= 0) e.foco = true;
+    if (jf >= 0 && g.fo) {
+      const usados: string[] = [];
+      (['N', 'O', 'E', 'S'] as const).forEach((o, k) => {
+        const y = g.fo![jf].fach[k]; const fnk = FACHADAS[y.t]; if (fnk === 'ninguna' || y.f <= 0.02) return;
+        for (const ar of pe.aristas.filter(x => x.orient === o && !x.medianera)) {
+          const z0 = ar.zDesde ?? 4; const alto = Math.max(0, pe.altura - z0); if (alto <= 0) continue;
+          e.fachadas.push({ arista: [ar.a, ar.b], orientacion: o, tipo: fnk, z_desde: +z0.toFixed(1), z_hasta: +(z0 + alto * y.f).toFixed(1), habitat: C.fachadas[fnk].habitat, ifc_guid: e.ifc_guid });
+        }
+        if (!usados.includes(fnk)) { usados.push(fnk); e.intervenciones!.push({ elemento: 'fachada', tipo: fnk, regla: `fachada ${o}`, ifc_guid: e.ifc_guid }); }
+      });
+      if (usados.length && !cambios.includes(e.id)) cambios.push(e.id);
+      const vr = volumenDe(pe, g.fo[jf].vol);
+      if (vr) {
+        const r0 = pe.anillo; const n = Math.max(1, r0.length - 1); let cx = 0, cy = 0; for (let q = 0; q < n; q++) { cx += r0[q][0]; cy += r0[q][1]; } cx /= n; cy /= n;
+        const hp = pe.altura / Math.max(1, Math.round(pe.altura / 3)); let z = 0;
+        e.volumen = { tipo: vr.tipo, terraza_m2: +vr.terraza.toFixed(0), m2_util: +vr.util.toFixed(0), m2_util_original: +vr.utilOriginal.toFixed(0), m2_reubicados: +vr.reubic.toFixed(0), altura_m: +vr.altura.toFixed(1),
+          niveles: vr.fr.map((f, k) => { const s = Math.sqrt(f); const z0 = z; z += vr.pisos[k] * hp; return { huella: r0.map(v => [+(cx + (v[0] - cx) * s).toFixed(2), +(cy + (v[1] - cy) * s).toFixed(2)] as P), z0: +z0.toFixed(1), z1: +z.toFixed(1), pisos: vr.pisos[k] }; }) };
+        e.altura_m = +vr.altura.toFixed(1);
+        e.intervenciones!.push({ elemento: 'volumen', tipo: vr.tipo === 'terrazas_cascada' ? 'edificio_terrazas_cielo' : 'edificio_podio_escalonado', regla: `cambio de volumen: superficie útil ${Math.round(vr.util)} m² (original ${Math.round(vr.utilOriginal)} m², ±2 %), ${Math.round(vr.terraza)} m² de terrazas verdes` });
+        if (!cambios.includes(e.id)) cambios.push(e.id);
+      }
+      return;
     }
     const fn = FACHADAS[g.fachada[i].t];
     if (fn !== 'ninguna' && g.fachada[i].f > 0.02) {

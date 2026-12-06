@@ -15,7 +15,7 @@ import { cargarReglas, filtrar, enriquecerPatrimonio, type Normativa } from './r
 import { registrarObservacion, confirmar, responder } from './comunidad';
 import { construir, frente, navegar, curvaPresupuesto, crearContrafactual, valorFondos, type FondoDef, type Contrafactual, type EntradaMilp, type Frente, type Modelo, type Solucion, resolverFinal, contrafactualRS } from './milp';
 import type { Motor, ResCorrida } from './motor_highs';
-import { compilar, aplicar, mostrarPlan, quitarPlan, rangoAnios, CAPAS_PLAN } from './plan';
+import { compilar, aplicar, mostrarPlanNativo, ponerAnio, quitarPlan, rangoAnios, CAPAS_PLAN } from './plan';
 import { manifiesto, runId, cadena, descargar, hashDe, VERSION_MILP, type Manifiesto, type Versiones } from './traza';
 import { HIGHS_VERSION } from './milp.worker';
 
@@ -120,9 +120,8 @@ function elegirPlan(sol: Solucion) {
 function pintar() {
   if (!C?.plan || !ctxG || !activo) return;
   const v = ctxG.escenario?.().variante ?? 'B';
-  const escena = aplicar(C.corte, C.plan, C.anio);
-  mostrarPlan(ctxG.map, escena, v);
-  const h = document.getElementById('s50-hash'); if (h) h.textContent = `escena ${escena.hash} · ${escena.objetos.length} objetos · año ${C.anio}`;
+  mostrarPlanNativo(ctxG.map, C.corte, C.plan, C.anio, v);   // una escritura por plan; año y A/B sin reescribir datos (doc 15 T3)
+  const h = document.getElementById('s50-hash'); if (h) h.textContent = `escena ${aplicar(C.corte, C.plan, C.anio).hash} · año ${C.anio}`;
 }
 
 function onClickPlan(e: MapMouseEvent) {
@@ -227,7 +226,7 @@ function resumen(el: HTMLElement) {
     <div><b>observación vecinal</b> (respuesta fundada, art. 34 Ley 21.455)<br><textarea id="s50-obs" rows="2" style="width:100%" placeholder="ej.: queremos más árboles en esta cuadra"></textarea><button id="s50-obs-b">responder</button><div id="s50-obs-o" style="font-size:11px"></div></div>
     <div id="s50-salidas"></div>`;
   const sl = $('s50-anio') as HTMLInputElement;
-  sl.oninput = () => { C!.anio = Number(sl.value); $('s50-anio-o').textContent = sl.value; pintar(); };
+  sl.oninput = () => { C!.anio = Number(sl.value); $('s50-anio-o').textContent = sl.value; if (ctxG) ponerAnio(ctxG.map, C!.anio); };   // rAF + global-state
   $('s50-dl').onclick = () => { descargar(`${p.plan_id.replace(/:/g, '_')}.json`, p); if (C!.man) descargar('run_manifest.json', C!.man); };
   $('s50-curva').onclick = async () => {
     const o = $('s50-curva-o'); o.textContent = 'calculando (6 resoluciones por comuna)…';

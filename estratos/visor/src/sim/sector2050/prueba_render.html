@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Sector 2050 · render del plan</title>
+<link rel="stylesheet" href="/node_modules/maplibre-gl/dist/maplibre-gl.css">
+<style>html,body,#m{margin:0;height:100%;background:#0b0d12}</style></head><body><div id="m"></div>
+<script type="module">
+// Criterio 3 del doc 15 §B.6 (P1): 30 planes aplicados seguidos y el slider de año de punta a punta; mide la duración de cada cuadro.
+// ?modo=antes → aplicar() + setData por plan y por año (como en 982b034); ?modo=despues → T3 (una escritura por plan, año por global-state + rAF).
+import maplibregl from 'maplibre-gl';
+import { prepararTuberia, motorWorker } from './index';
+import { frente } from './milp';
+import { compilar, aplicar, mostrarPlan, mostrarPlanNativo, ponerAnio } from './plan';
+const q = new URLSearchParams(location.search); const modo = q.get('modo') ?? 'despues';
+const lon = -70.6345, lat = -33.4372, lado = 300;
+const dLat = lado / 2 / 110574, dLon = lado / 2 / (111320 * Math.cos(lat * Math.PI / 180));
+const poly = { type: 'Polygon', coordinates: [[[lon - dLon, lat - dLat], [lon + dLon, lat - dLat], [lon + dLon, lat + dLat], [lon - dLon, lat + dLat], [lon - dLon, lat - dLat]]] };
+const map = new maplibregl.Map({ container: 'm', style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#11151c' } }] }, center: [lon, lat], zoom: 16.6, pitch: 60, bearing: -20 });
+const espera = (ms) => new Promise(r => setTimeout(r, ms));
+map.on('load', async () => {
+  const prep = await prepararTuberia({ data: (r) => `/data/${r}` }, poly, { horizontes: { H_ejec: 4, t0: 2027 } });
+  const fr = await frente(prep.modelo, motorWorker);
+  const ctxC = { entrada: prep.entrada, objetos: prep.objetos, snapshot_id: prep.corte.snapshot_id, run_id: prep.run_id, versiones: prep.versiones };
+  const base = compilar(fr.planes[0], ctxC);
+  // 30 planes distintos: subconjuntos deterministas de las acciones del plan base (cambia el plan_id)
+  const planes = Array.from({ length: 30 }, (_, i) => ({ ...base, plan_id: `${base.plan_id}:v${i}`, acciones: base.acciones.filter((_, j) => (j + i) % 3 !== 0 || i === 0) }));
+  // registro de cuadros
+  const cuadros = []; let t0 = performance.now(), on = true;
+  const tick = (t) => { cuadros.push(t - t0); t0 = t; if (on) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  const medir = async (fn) => { cuadros.length = 0; await espera(300); cuadros.length = 0; await fn(); await espera(500); return { n: cuadros.length, max_ms: Math.round(Math.max(...cuadros)), p95_ms: Math.round(cuadros.slice().sort((a, b) => a - b)[Math.floor(cuadros.length * 0.95)]), sobre50: cuadros.filter(c => c > 50).length, media_ms: +(cuadros.reduce((a, b) => a + b, 0) / cuadros.length).toFixed(1) }; };
+  const reposo = await medir(() => espera(1500));
+  const r30 = await medir(async () => { for (const p of planes) { if (modo === 'antes') mostrarPlan(map, aplicar(prep.corte, p, 2031), 'B'); else mostrarPlanNativo(map, prep.corte, p, 2031, 'B'); await espera(120); } });
+  const anios = [];
+  for (let a = 2027; a <= 2052; a++) anios.push(a);
+  const slider = await medir(async () => { for (let k = 0; k < 3; k++) for (const a of anios) { if (modo === 'antes') mostrarPlan(map, aplicar(prep.corte, planes[0], a), 'B'); else ponerAnio(map, a); await espera(16); } });
+  const fuentes = Object.keys(map.style.sourceCaches ?? map.style.tileManagers ?? {}).length;
+  on = false;
+  window.__res = { modo, acciones: base.acciones.length, reposo, planes30: r30, slider, fuentes, gl: map.painter?.context?.gl?.getParameter?.(0x1F01) };
+});
+</script></body></html>

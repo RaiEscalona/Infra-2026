@@ -44,7 +44,7 @@ const panear = (ms, c, rx, ry) => page.evaluate(({ ms, c, rx, ry }) => new Promi
 const salida = { fecha: new Date().toISOString(), base: BASE, extra: {} };
 
 // ---------- A. Santiago entero (prismas) ----------
-await page.goto(`${BASE}/?sinvuelo&vista=hash&t=${Date.now()}#10.5/-33.47/-70.65/-20/55`, { waitUntil: 'domcontentloaded' });
+await page.goto(`${BASE}/?sinvuelo&vista=hash&t=${Date.now()}${process.env.Q ? '&' + process.env.Q : ''}#10.5/-33.47/-70.65/-20/55`, { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => window.__visor?.ready, null, { timeout: 120000 });
 await page.waitForFunction(() => window.__visor?.sims?.regs?.length > 0, null, { timeout: 60000 }).catch(() => {});
 await page.evaluate(() => window.__visor.map.jumpTo({ center: [-70.65, -33.47], zoom: 10.5, pitch: 55, bearing: -20 }));
@@ -72,23 +72,29 @@ await page.evaluate(async () => {
 await idle(); await page.waitForTimeout(1500);
 await page.evaluate(() => window.__neteo.netear());
 await page.waitForFunction(() => window.__neteo.capa?.estado?.().enMapa, null, { timeout: 40000 }).catch(() => errores.push('capa NETEO no apareció'));
-await page.waitForFunction(() => (window.__neteo.S.fins ?? []).filter((f) => f.escena).length >= 2, null, { timeout: 40000 }).catch(() => errores.push('menos de 2 finalistas con escena'));
 await page.waitForTimeout(800);
 await page.evaluate(() => window.__neteo.capa?.saltar?.());
 await page.waitForTimeout(3000); await idle();
-salida.extra.finalistas = await page.evaluate(() => (window.__neteo.S.fins ?? []).filter((f) => f.escena).length);
+salida.extra.finalistas_con_escena = await page.evaluate(() => (window.__neteo.S.fins ?? []).filter((f) => f.escena).length);
 salida.extra.tiene_actualizar = await page.evaluate(() => typeof window.__neteo.capa?.actualizar === 'function');
 salida.extra.stats_inicio = await page.evaluate(() => window.__neteo.capa?.stats?.());
 salida.extra.neteo_reposo_renders_s = await renders(3000);
 if (SHOT) await page.screenshot({ path: `${SHOT}-neteo-plan0.png` });
 
 // ---------- C. 30 planes seguidos ----------
-await page.waitForTimeout(3000);   // reservas en ratos ociosos
+// planes = la escena resultado y 3 variantes (subconjuntos de vegetación y superficies) con id estable, como llegarían de re-soluciones
+salida.extra.primer_plan_nuevo_ms = await page.evaluate(() => {
+  const e = window.__neteo.S.escenaRes; const v = (k) => ({ ...e, id: `r4-v${k}`, vegetacion: (e.vegetacion ?? []).filter((_, i) => i % 3 !== k), superficies: (e.superficies ?? []).filter((_, i) => i % 4 !== k) });
+  window.__r4.planes = [e, v(0), v(1), v(2)];
+  const c = window.__neteo.capa; const t0 = performance.now(); c.actualizar(window.__r4.planes[1]); const ms = performance.now() - t0; c.actualizar(e);
+  c.reservar(window.__r4.planes); return +ms.toFixed(1);
+});
+await page.waitForTimeout(4000);   // reservas en ratos ociosos
 salida.extra.stats_tras_reserva = await page.evaluate(() => window.__neteo.capa?.stats?.());
 const capaAntes = await page.evaluate(() => window.__neteo.capa?.id);
 await fase('C-30-planes');
 salida.extra.planes = await page.evaluate(() => new Promise((res) => {
-  const c = window.__neteo.capa; const es = window.__neteo.S.fins.map((f) => f.escena).filter(Boolean);
+  const c = window.__neteo.capa; const es = window.__r4.planes;
   const ms = []; const g0 = c.stats().geometrias; let i = 0; let gMax = g0;
   const paso = () => {
     const t0 = performance.now(); c.actualizar(es[i % es.length]); ms.push(+(performance.now() - t0).toFixed(2));
@@ -101,7 +107,7 @@ salida.extra.misma_capa_tras_30 = (await page.evaluate(() => window.__neteo.capa
 if (SHOT) await page.screenshot({ path: `${SHOT}-neteo-plan-ultimo.png` });
 
 // ---------- D. Slider de año ----------
-await page.evaluate(() => window.__neteo.capa.actualizar(window.__neteo.S.fins.find((f) => f.escena).escena));
+await page.evaluate(() => window.__neteo.capa.actualizar(window.__neteo.S.escenaRes));
 await idle(); await page.waitForTimeout(500);
 await fase('D-repintado-forzado');
 await page.evaluate(() => new Promise((res) => { const m = window.__visor.map; const t0 = performance.now(); const f = () => { m.triggerRepaint(); if (performance.now() - t0 < 4000) requestAnimationFrame(f); else res(); }; f(); }));

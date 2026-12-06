@@ -139,7 +139,7 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
     construir: async (e: EscenaInmersion) => {
       const { THREE, scene } = e;
       // R1: malla real (Google, R2) como entorno, pedida ya: el motor espera el detalle mostrando el progreso; null = respaldo
-      const frP = e.fotorreal(12000);
+      const frP = e.fotorreal();   // hasta 40 s con velo y progreso (decisión de Jean: mejor esperar que ver algo feo)
       // R1: todos los edificios del entorno desde las celdas de sector2050 (Worker), no solo lo que el mapa tenga en pantalla
       const celdasEdP = edificiosCeldas(lon, lat, RADIO_MALLA, ctx.data('')).catch(() => [] as Edificio[]);
       const [cat, celdas, meta, comunas, gan] = await datos;

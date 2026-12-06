@@ -186,49 +186,95 @@ export function rangoAnios(plan: Plan, hitos: { anio: number }[] = [], vida_max 
   return { min: t0, max, marcas: [...new Set(marcas)] };
 }
 
-// ── Render MapLibre (§10) ───────────────────────────────────────────────────────────────────────
+// ── Render MapLibre nativo (§10; doc 15 T3) ─────────────────────────────────────────────────────
+// Un plan = UNA escritura de datos (setData) con la geometría a madurez y `anio_ejec` por entidad. El año no reescribe nada:
+// va como ['global-state','anio'] en las expresiones de pintura (MapLibre ≥ 5.6) y el slider se agrupa en un requestAnimationFrame.
+// El A/B es visibilidad de capas. promoteId: 'id' deja listo feature-state (picking, resaltado).
 const SRC = 's50-plan';
-const CAPAS = ['s50-base', 's50-plan', 's50-plan-linea', 's50-plan-punto', 's50-diff'];
+const CAPAS = ['s50-plan', 's50-plan-linea', 's50-plan-punto', 's50-diff'];
 const COLOR_ESTADO = { sin_cambio: '#8a8f98', agregado: '#3ddc84', modificado: '#4fa3ff', eliminado: '#ff5d5d' } as const;
+const ANIOS_MADUREZ = 15;
 
-function features(esc: Escena): FeatureCollection {
-  const fs: Feature[] = esc.objetos.filter(o => o.fase !== 'no_iniciada' || o.estado === 'eliminado' || o.estado === 'sin_cambio').map(o => ({
-    type: 'Feature', id: undefined, geometry: o.geom,
-    properties: {
-      id: o.id, tipo: o.tipo, estado: o.estado, fase: o.fase ?? 'ejecutada', accion_id: o.accion_id ?? '', medida: o.medida ?? '',
-      incentivo: o.incentivo ? 1 : 0, prob: o.prob ?? 1, altura: o.altura ?? 0, base: o.base ?? 0,
-      color: o.color ?? COLOR_ESTADO[o.estado], color_estado: COLOR_ESTADO[o.estado],
-      // opacidad: efecto esperado (incentivo/condicionada) más tenue; en obra a media opacidad
-      op: Math.max(0.25, Math.min(1, (o.prob ?? 1))) * (o.fase === 'en_obra' ? 0.5 : 1),
-    },
-  }));
+/** Escena del plan a madurez (año muy lejano), con lo necesario para animar por año en la GPU. Determinista. */
+export function featuresPlan(base: CorteListo, plan: Plan): FeatureCollection {
+  const esc = aplicar(base, plan, 9999);
+  const porAcc = new Map(plan.acciones.map(a => [a.accion_id, a]));
+  const fs: Feature[] = esc.objetos.map(o => {
+    const a = o.accion_id ? porAcc.get(o.accion_id) : undefined;
+    const ej = Number(a?.params.anio_ejec ?? plan.horizontes.t0);
+    return {
+      type: 'Feature', geometry: o.geom,
+      properties: {
+        id: o.id, tipo: o.tipo, estado: o.estado, accion_id: o.accion_id ?? '', medida: o.medida ?? '',
+        incentivo: o.incentivo ? 1 : 0, prob: o.prob ?? 1, altura: o.altura ?? 0, base: o.base ?? 0, anio_ejec: ej,
+        crece: o.tipo === 'arbol' ? 1 : 0,
+        color: o.color ?? COLOR_ESTADO[o.estado], color_estado: COLOR_ESTADO[o.estado],
+        op: Math.max(0.25, Math.min(1, o.prob ?? 1)),
+      },
+    };
+  });
   return { type: 'FeatureCollection', features: fs };
 }
 
-/** Dibuja o actualiza la escena del plan. Se puede llamar en cada cambio del slider. */
-export function mostrarPlan(map: MLMap, esc: Escena, variante: 'A' | 'B' = 'B'): void {
-  const data = variante === 'B' ? features(esc) : { type: 'FeatureCollection' as const, features: [] };
+// Expresiones por año (global-state). ejecutado = anio ≥ anio_ejec.
+const ANIO: any = ['coalesce', ['global-state', 'anio'], 9999];
+const EJEC: any = ['>=', ANIO, ['get', 'anio_ejec']];
+// árbol: la altura crece de forma logística hasta la madurez (~15 años); el resto aparece completo al ejecutarse
+const FRAC: any = ['case', ['==', ['get', 'crece'], 1],
+  ['max', 0.15, ['min', 1, ['/', ['-', ANIO, ['get', 'anio_ejec']], ANIOS_MADUREZ]]], 1];
+const ALTO: any = ['case', EJEC, ['+', ['get', 'base'], ['*', FRAC, ['-', ['get', 'altura'], ['get', 'base']]]], 0];
+const BASE: any = ['case', EJEC, ['get', 'base'], 0];
+
+let anioPend: number | null = null, rafId = 0;
+/** Slider de año: agrupa los eventos en un cuadro y solo cambia el estado global (no reescribe geometría). */
+export function ponerAnio(map: MLMap, anio: number): void {
+  anioPend = anio;
+  if (rafId) return;
+  rafId = requestAnimationFrame(() => { rafId = 0; if (anioPend !== null) (map as any).setGlobalStateProperty('anio', anioPend); anioPend = null; });
+}
+export function ponerVariante(map: MLMap, v: 'A' | 'B'): void {
+  for (const id of CAPAS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', v === 'B' ? 'visible' : 'none');
+}
+
+let ultimoPlan: string | null = null;
+/** Muestra un plan (una escritura por plan nuevo; mismo plan_id ⇒ nada). */
+export function mostrarPlanNativo(map: MLMap, base: CorteListo, plan: Plan, anio: number, variante: 'A' | 'B' = 'B'): void {
   const src = map.getSource(SRC) as GeoJSONSource | undefined;
-  if (src) { src.setData(data); }
-  else {
-    map.addSource(SRC, { type: 'geojson', data });
+  if (!src) {
+    map.addSource(SRC, { type: 'geojson', data: featuresPlan(base, plan), promoteId: 'id' });
+    ultimoPlan = plan.plan_id;
     map.addLayer({ id: 's50-plan', type: 'fill-extrusion', source: SRC, filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['!=', ['get', 'estado'], 'eliminado']],
-      paint: { 'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': ['get', 'altura'], 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-opacity': 0.9 } });
+      paint: { 'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': ALTO, 'fill-extrusion-base': BASE, 'fill-extrusion-opacity': 0.9 } });
     map.addLayer({ id: 's50-diff', type: 'line', source: SRC, filter: ['==', ['geometry-type'], 'Polygon'],
-      paint: { 'line-color': ['get', 'color_estado'], 'line-width': 1.5, 'line-dasharray': ['case', ['==', ['get', 'incentivo'], 1], ['literal', [2, 2]], ['literal', [1, 0]]] as any, 'line-opacity': ['get', 'op'] } });
+      paint: { 'line-color': ['get', 'color_estado'], 'line-width': 1.5, 'line-opacity': ['case', EJEC, ['get', 'op'], 0.15],
+        'line-dasharray': ['case', ['==', ['get', 'incentivo'], 1], ['literal', [2, 2]], ['literal', [1, 0]]] as any } });
     map.addLayer({ id: 's50-plan-linea', type: 'line', source: SRC, filter: ['==', ['geometry-type'], 'LineString'],
       paint: {
-        'line-color': ['case', ['==', ['get', 'estado'], 'eliminado'], '#ff5d5d', ['get', 'color']],
+        'line-color': ['case', ['all', EJEC, ['==', ['get', 'estado'], 'eliminado']], '#ff5d5d', ['get', 'color']],
         'line-width': ['case', ['==', ['get', 'tipo'], 'tramo'], 6, 2],
-        'line-dasharray': ['case', ['==', ['get', 'estado'], 'eliminado'], ['literal', [1, 2]], ['literal', [1, 0]]] as any,
-        'line-opacity': ['case', ['==', ['get', 'estado'], 'eliminado'], 0.35, ['get', 'op']],
+        'line-opacity': ['case', ['!', EJEC], ['case', ['==', ['get', 'estado'], 'eliminado'], 0.8, 0], ['==', ['get', 'estado'], 'eliminado'], 0.2, ['get', 'op']],
       } });
     map.addLayer({ id: 's50-plan-punto', type: 'circle', source: SRC, filter: ['==', ['geometry-type'], 'Point'],
-      paint: { 'circle-radius': 5, 'circle-color': ['get', 'color'], 'circle-stroke-color': ['get', 'color_estado'], 'circle-stroke-width': 1.5, 'circle-opacity': ['get', 'op'] } });
-  }
+      paint: { 'circle-radius': 5, 'circle-color': ['get', 'color'], 'circle-stroke-color': ['get', 'color_estado'], 'circle-stroke-width': 1.5,
+        'circle-opacity': ['case', EJEC, ['get', 'op'], 0], 'circle-stroke-opacity': ['case', EJEC, 1, 0] } });
+  } else if (ultimoPlan !== plan.plan_id) { src.setData(featuresPlan(base, plan)); ultimoPlan = plan.plan_id; }
+  ponerAnio(map, anio);
+  ponerVariante(map, variante);
+}
+
+/** Compatibilidad: dibuja una Escena ya aplicada (una escritura). Preferir mostrarPlanNativo. */
+export function mostrarPlan(map: MLMap, esc: Escena, variante: 'A' | 'B' = 'B'): void {
+  const fc: FeatureCollection = { type: 'FeatureCollection', features: esc.objetos.map(o => ({ type: 'Feature', geometry: o.geom, properties: { id: o.id, tipo: o.tipo, estado: o.estado, accion_id: o.accion_id ?? '', incentivo: o.incentivo ? 1 : 0, prob: o.prob ?? 1, altura: o.altura ?? 0, base: o.base ?? 0, anio_ejec: -1e9, crece: 0, color: o.color ?? COLOR_ESTADO[o.estado], color_estado: COLOR_ESTADO[o.estado], op: Math.max(0.25, Math.min(1, o.prob ?? 1)) } })) };
+  const src = map.getSource(SRC) as GeoJSONSource | undefined;
+  if (src) { src.setData(fc); ultimoPlan = null; ponerVariante(map, variante); return; }
+  const plan = { plan_id: '', acciones: [], horizontes: { t0: 0, H_ejec: 1, H_eval: 1 } } as unknown as Plan;
+  mostrarPlanNativo(map, { objetos: [] } as unknown as CorteListo, plan, 9999, variante);
+  (map.getSource(SRC) as GeoJSONSource).setData(fc);
 }
 export function quitarPlan(map: MLMap): void {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
   for (const id of CAPAS) if (map.getLayer(id)) map.removeLayer(id);
   if (map.getSource(SRC)) map.removeSource(SRC);
+  ultimoPlan = null;
 }
 export const CAPAS_PLAN = CAPAS;

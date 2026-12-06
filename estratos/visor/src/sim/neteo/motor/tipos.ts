@@ -39,6 +39,9 @@ export interface EdificioNeteo {
   cubierta?: string;                             // id de carga_admisible_por_cubierta (ZEB-C); sin dato: CUB-HA-MANT (133 kg/m²) en existente
   en_parcela?: boolean;                          // false = vecino fuera de las parcelas (fijo)
   nuevo?: boolean;                               // pieza creada por el programa (modo 3) o volumen nuevo (modo 2)
+  foco?: boolean;                                // edificio seleccionado (Edificio → Optimizar): las intervenciones se concentran aquí
+  /** Cambio de volumen (V5): niveles escalonados que reemplazan la caja original, con la superficie útil a ±2 %. */
+  volumen?: { tipo: 'terrazas_cascada' | 'podio_escalonado'; niveles: { huella: P[]; z0: number; z1: number; pisos: number }[]; terraza_m2: number; m2_util: number; m2_util_original: number; m2_reubicados: number; altura_m: number };
 }
 export interface CalleNeteo {
   id: string; clase: string; nombre?: string; eje: P[]; bloqueada?: boolean;
@@ -79,7 +82,7 @@ export interface EscenaNeteo {
 
 // ============================== RESTRICCIONES neteo-restricciones/0.2 ==============================
 export type ModoNeteo = 'reestructurar' | 'optimizar' | 'armar';
-export type Ranura = 'calles' | 'edificios' | 'fachadas' | 'techos' | 'suelo' | 'programa';
+export type Ranura = 'calles' | 'edificios' | 'fachadas' | 'techos' | 'suelo' | 'programa' | 'volumen';
 export const MUTABLE_POR_MODO: Record<ModoNeteo, Ranura[]> = {
   reestructurar: ['fachadas', 'techos', 'suelo'],
   optimizar: ['fachadas', 'techos', 'suelo', 'edificios'],
@@ -104,7 +107,9 @@ export type ReferenciaDef =
   | { tipo: 'linea_base' }
   | { tipo: 'escena'; id: string; escena?: EscenaNeteo; valores?: Partial<Record<string, number>> }
   /** "repavimentar las veredas igual que antes": capex = m² de vereda × uf_m2 (acera SERVIU Valparaíso 2025: 1,0089 UF/m²). */
-  | { tipo: 'repavimentar'; id?: string; uf_m2?: number; m2_vereda?: number; valores?: Partial<Record<string, number>> };
+  | { tipo: 'repavimentar'; id?: string; uf_m2?: number; m2_vereda?: number; valores?: Partial<Record<string, number>> }
+  /** Costo de referencia del edificio foco: m² útiles × UF/m² de la tabla MINVU (clase B o C, categoría 3) × fracción (renovación). */
+  | { tipo: 'edificio'; id?: string; uf_m2?: number; fraccion?: number; valores?: Partial<Record<string, number>> };
 /** `valores` fija la referencia sin evaluarla (p. ej. X calculado por B en restricciones.json); manda sobre lo demás. */
 
 export type OpRango = '<=' | '>=' | '<' | '>' | '==';
@@ -139,6 +144,10 @@ export interface RestriccionesNeteo {
   programa?: PiezaPrograma[];
   objetivos: Objetivo[];                            // Pareto sobre los primeros 4
   edificios_excluidos?: string[];                   // patrimonio
+  /** Edificio(s) seleccionados (Edificio → Optimizar): por id o por un punto lon/lat dentro de la huella. */
+  foco?: { edificios?: string[]; lonlat?: [number, number] };
+  /** Con foco: true permite además intervenir el entorno (suelo, calles); por defecto solo el edificio. */
+  entorno?: boolean;
   carga_techo_max_kg_m2?: number;                   // tope explícito; sin cálculo estructural no puede superar el de la cubierta (133 en existente, ZEB-C)
   carga_con_calculo?: boolean;                      // "con cálculo estructural": el tope sube y las propuestas quedan como trámite (calculista)
   obra?: Obra;                                      // etapa (ZEB-C); manda sobre escena.obra

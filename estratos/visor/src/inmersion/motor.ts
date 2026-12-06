@@ -204,6 +204,15 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   let tAD: { t0: number; dur: number; radio: number; antes: any[]; despues: any[]; res: () => void } | null = null;
 
   let frP: Promise<any> | null = null;
+  let conVelo = false;
+  const veloEspera = (on: boolean) => {
+    conVelo = on;
+    velo.style.background = op.fondo != null && op.fondo !== 0x000000
+      ? 'radial-gradient(ellipse at 50% 42%, rgba(196,204,212,.96) 0%, rgba(150,160,172,.98) 70%, rgba(118,126,138,1) 100%)'
+      : 'radial-gradient(ellipse at 50% 45%, rgba(14,18,48,.92) 0%, rgba(6,8,26,.97) 70%, rgba(2,3,12,1) 100%)';
+    velo.style.transition = 'opacity .35s ease'; velo.style.opacity = on ? '1' : '0';
+    aviso.style.zIndex = '9003';
+  };
   // aviso discreto (esquina) cuando la malla real no llegó: la vista es el respaldo procedural
   const avisoRespaldo = () => {
     const d = document.createElement('div');
@@ -225,16 +234,23 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     ojoEn: (x, z, r) => { ojoPos.x = x; ojoPos.z = z; if (r != null) { rumbo = r; fin.az = op.miradaFinal?.az ?? r; } ojoListo(); },
     teselas: () => teselasP, ceder,
     aviso: (txt) => { if (txt == null) { aviso.style.opacity = '0'; return; } aviso.textContent = txt; aviso.style.opacity = '1'; },
-    fotorreal: (ms = 15000) => (frP ??= (async () => {
+    fotorreal: (ms = 40000) => (frP ??= (async () => {
       if (op.fotorreal === false || location.search.includes('sinfotorreal')) return null;
       const F = await import('../render/fotorreal').catch(() => null); if (!F?.fuenteFotorreal?.()) return null;
       const t0 = performance.now();
+      // el bucle de dibujo del motor aún no corre en la preparación: precargarZona mueve cámaras virtuales (ojos y cenit) en el
+      // punto y hace avanzar el streaming; se detiene al terminar la espera
+      // Jean: mientras se espera la malla nunca se ve el mapa a medio cargar (sin edificios ni satélite): velo elegante a
+      // pantalla completa con el progreso real; la entrada sale de ese velo (sin calce con el mapa, que ya no se ve)
+      veloEspera(true);
+      const pararPre: () => void = await F.precargarZona([op.lon, op.lat], { ms }).catch(() => () => {});
       const r = await F.fotorrealEnInmersion(esc).catch((e: any) => { console.warn('[inmersion] fotorreal', e); return null; });
+      if (!r) pararPre();
       if (!r) { avisoRespaldo(); return null; }
       // progreso REAL de la carga en el aviso mientras se espera el detalle
-      const tick = setInterval(() => { try { const f = r.fr.progreso().fraccion; esc.aviso(`cargando la ciudad real · ${Math.round(100 * Math.min(1, f))} %`); } catch { /* */ } }, 200);
+      const tick = setInterval(() => { try { const f = r.fr.progreso().fraccion; esc.aviso(`preparando la ciudad real · ${Math.round(100 * Math.min(1, f))} %`); } catch { /* */ } }, 200);
       const ok = await r.fr.esperarDetalle(Math.max(1000, ms - (performance.now() - t0))).catch(() => false);
-      clearInterval(tick); esc.aviso(null);
+      clearInterval(tick); esc.aviso(null); pararPre();
       g().fotorreal = { ok, ms: Math.round(performance.now() - t0), progreso: r.fr.progreso?.(), calidad: r.fr.calidad?.() };
       if (!ok) { r.quitar(); avisoRespaldo(); return null; }
       return r;
@@ -324,7 +340,7 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   // costura. R1: con el relieve plano la cámara de Three es la misma del mapa (misma geometría), así que basta un fundido
   // cruzado de 0,45 s con la cámara quieta: no hay velo ni salto. Con relieve (lugar de cerros) queda el velo de antes:
   // velo azul noche (175 ms) → Three aparece detrás del velo → el velo se abre (175 ms).
-  const calce = await planoP;   // true: relieve plano (o sin relieve) → misma geometría en el mapa y en Three
+  const calce = (await planoP) && !conVelo;   // true: relieve plano y sin velo de espera → misma geometría en el mapa y en Three
   g().calce = calce;
   const TF = 450;
   if (calce) {

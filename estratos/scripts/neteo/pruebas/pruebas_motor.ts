@@ -1,7 +1,7 @@
 // Pruebas del motor NETEO (M1 y M2). Correr: bash scripts/neteo/pruebas/correr.sh
 // (empaqueta con el esbuild de visor/node_modules y ejecuta en Node; sale con código ≠ 0 si alguna falla).
 import { readFileSync } from 'node:fs';
-import { intervenidos, preparar, crearCorrida, mapElites, materializar, evaluar, genomaVacio, plano, aptitud, elegirFinalistas, COEF_PROTOTIPO, TECHOS, FACHADAS, SUELOS, type Genoma } from '../../../visor/src/sim/neteo/motor/motor';
+import { intervenidos, intervieneFoco, preparar, crearCorrida, mapElites, materializar, evaluar, genomaVacio, plano, aptitud, elegirFinalistas, COEF_PROTOTIPO, TECHOS, FACHADAS, SUELOS, type Genoma } from '../../../visor/src/sim/neteo/motor/motor';
 import { parsearRestricciones, OBJETIVOS_PROTOTIPO, violaciones, cota } from '../../../visor/src/sim/neteo/motor/restricciones';
 import { evaluarCompleto, indexarCoeficientes, creditoRed30, feRed } from '../../../visor/src/sim/neteo/motor/evaluador';
 import { cargaTechoMax, restriccionesPorDefecto, chequearNormas, registrarNormas, quitarEnHumedales } from '../../../visor/src/sim/neteo/motor/restricciones';
@@ -250,6 +250,37 @@ for (const id of ['m1-cerro-navia', 'm2-ifc', 'stgo-centro']) {
     'escena en vivo con paquetes estimados: eje Acceso activo, rotulado estimado, sin paquetes a medias',
     `${paq.paquetes.map((k: any) => `${k.destino_tipo} ${k.largo_m} m (${k.dentro_de_umbral ? 'dentro' : 'fuera'} del umbral)`).join(', ')}; completos ${ev.acceso?.paquetes_completos.join(',')}; demanda ${dem?.base.central}→${dem?.propuesta.central}`);
   registrarPaquetesDeEscena('viva-prueba', null);
+}
+// ---------- Edificio → Optimizar (Santiago centro, Huérfanos): el cambio se concentra en el edificio seleccionado ----------
+{
+  const escS: EscenaNeteo = leer('data/neteo/escenas/stgo-centro/base.json');
+  const o = escS.origen.lonlat!; const kx = 111320 * Math.cos((o[1] * Math.PI) / 180);
+  // el edificio más alto como selección tipo Edificio, dada por un punto lon/lat dentro de la huella (como escena_viva)
+  const iT = escS.edificios.reduce((b, e, i) => (e.altura_m > escS.edificios[b].altura_m ? i : b), 0); const eT = escS.edificios[iT];
+  const cen = eT.huella[0].slice(0, -1).reduce((a, v) => [a[0] + v[0], a[1] + v[1]], [0, 0]).map(x => x / (eT.huella[0].length - 1));
+  const lonlat: [number, number] = [o[0] + cen[0] / kx, o[1] + cen[1] / 110540];
+  const caso = (texto: string) => {
+    const R = parsearRestricciones(texto, 'optimizar'); R.foco = { lonlat }; R.objetivos.push({ id: 'transformacion', dir: 'max', peso: 2 });
+    const p = preparar(escS, R); aplicarSombra(p, escS); const c = crearCorrida(p, R, C, { iter: 8000, semilla: 7, escena: escS }); c.paso(8000);
+    const res = c.resultado(); const fin = elegirFinalistas(res, 5); const rec = fin.find(f => f.nombre === 'recomendada');
+    return { R, p, res, fin, rec, m: rec ? materializar(escS, p, rec.e.g, rec.e.m, C) : null };
+  };
+  const a = caso('optimizar el edificio: fachadas, techo y volumen modificables, con el mismo presupuesto que renovar el edificio');
+  ok(a.p.foco.length === 1 && a.p.foco[0] === iT, 'Edificio → Optimizar: el punto de la selección resuelve el edificio foco', `${eT.id} (${eT.altura_m} m), mutable ${a.R.mutable.join(',')}`);
+  const eF = a.m?.edificios[iT]; const otros = a.m?.edificios.filter((_, i) => i !== iT) ?? [];
+  const vol = eF?.volumen;
+  ok(!!a.rec && intervieneFoco(a.rec.e, a.p.foco) && (eF?.fachadas.length ?? 0) > 0 && !!eF?.techo?.tipo && eF.techo.tipo !== 'plano',
+    'la recomendada cambia fachadas y techo del edificio seleccionado, y queda en la escena', `${eF?.fachadas.length} tramos de fachada (${[...new Set(eF?.fachadas.map(f => f.tipo + ' ' + f.orientacion))].join(', ')}), techo ${eF?.techo?.tipo}; volumen ${vol ? `${vol.tipo}, ${vol.niveles.length} niveles, ${vol.terraza_m2} m² de terrazas, útil ${vol.m2_util}/${vol.m2_util_original} m²` : 'sin cambio'}; capex ${Math.round(a.rec?.e.m.costo_uf ?? 0)} UF vs X ${Math.round(a.res.refs.X?.['costo.capex_uf'] ?? 0)} UF`);
+  ok(otros.every(e => !(e.intervenciones ?? []).length && !e.fachadas.length) && !(a.m?.superficies ?? []).some(x => !x.existente) && !(a.m?.vegetacion ?? []).some(v => !v.existente),
+    'el entorno no cambia (sin árboles, suelos ni otros edificios) si el encargo no lo pide');
+  const volAviso = (a.res.avisos ?? []).find(x => /cambio de volumen/.test(x));
+  ok(!a.fin.some(f => (f.e.g.fo?.[0]?.vol.t ?? 0) > 0) ? !!volAviso : true, 'mismo presupuesto: si el volumen no cabe, lo dice con su costo', volAviso);
+  const a2 = caso('optimizar el edificio: fachadas, techo y volumen modificables, presupuesto 120.000 UF');
+  const conVol = a2.fin.map(f => f.e).find(e => (e.g.fo?.[0]?.vol.t ?? 0) > 0);
+  const vr = conVol ? materializar(escS, a2.p, conVol.g, conVol.m, C).edificios[iT].volumen : undefined;
+  ok(!!vr && Math.abs(vr.m2_util / vr.m2_util_original - 1) <= 0.02 && vr.niveles.length >= 2, 'con presupuesto para volumen (120.000 UF), una finalista cambia el volumen con la superficie útil a ±2 %', vr ? `${vr.tipo}: ${vr.m2_util} vs ${vr.m2_util_original} m², altura ${vr.altura_m} m` : 'ninguna');
+  const b = caso('optimizar el edificio: solo fachadas y techos, sin cambiar el volumen, presupuesto 0 UF');
+  ok(!b.fin.some(f => f.nombre === 'recomendada') && (b.res.avisos ?? []).some(x => /edificio seleccionado/.test(x)), 'si no se puede cambiar el edificio, lo dice en vez de devolver árboles', (b.res.avisos ?? [])[0]);
 }
 void cota; void violaciones; void plano; void evaluar;
 // ---------- M6 · Zero Extra Budget: coeficientes fusionados, carga por cubierta, viabilidad, tramitación y normas nuevas ----------

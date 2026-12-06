@@ -7,9 +7,10 @@ import fs from 'node:fs';
 
 const BASE = process.argv[2] ?? 'http://127.0.0.1:5220';
 const OUT = process.argv[3];
-const CASOS = (process.env.CASOS ?? 'm1,nunoa,providencia').split(',');
+const CASOS = (process.env.CASOS ?? 'm1,nunoa,providencia,huerfanos').split(',');
 // selecciones en vivo: [centro, zoom inicial] (providencia = caso de Jean: Seminario, #15.97/-33.438255/-70.633154)
-const VIVOS = { nunoa: [[-70.6008, -33.4553], 16.6], providencia: [[-70.633154, -33.438255], 15.97] };
+// huerfanos = caso de Jean (optimizar-edificio-12..14): un edificio seleccionado en Huérfanos, torres alrededor (selección chica)
+const VIVOS = { nunoa: [[-70.6008, -33.4553], 16.6], providencia: [[-70.633154, -33.438255], 15.97], huerfanos: [[-70.6450, -33.4386], 17.53, 0.00022] };
 const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu', `--use-angle=${process.env.GL ?? 'vulkan'}`] });
 const res = { fecha: new Date().toISOString(), casos: {} };
 for (const caso of CASOS) {
@@ -26,7 +27,7 @@ for (const caso of CASOS) {
       await window.__neteo.aplicarModo('reestructurar'); await espera(() => window.__neteo.S.base, 20000);
       window.__visor.map.jumpTo({ center: [-70.738, -33.4204], zoom: 16.6, pitch: 58, bearing: -25 });
     } else {
-      const [c, z0] = vivos[caso]; const d = 0.0009;   // una manzana alrededor del centro
+      const [c, z0, dSel] = vivos[caso]; const d = dSel ?? 0.0009;   // una manzana (o un edificio) alrededor del centro
       const anillo = [[c[0] - d, c[1] - d * 0.8], [c[0] + d, c[1] - d * 0.8], [c[0] + d, c[1] + d * 0.8], [c[0] - d, c[1] + d * 0.8], [c[0] - d, c[1] - d * 0.8]];
       window.__visor.map.jumpTo({ center: c, zoom: z0, pitch: 55, bearing: -20 });
       await new Promise((r) => setTimeout(r, 3000));
@@ -34,6 +35,8 @@ for (const caso of CASOS) {
       const r = await m.escenaDesdeSeleccion(window.__visor.map, { tipo: 'poligono', anillo }, 'reestructurar');
       await window.__neteo.usarEscena('reestructurar', r);
     }
+    // como en la app: la precarga de la malla real empieza apenas hay selección (render/precarga.ts)
+    { const ll = caso === 'm1' ? [-70.738, -33.4204] : vivos[caso][0]; import('/src/render/precarga.ts').then((m) => m.precargarEn(ll)); }
     window.__neteo.netear();
     await espera(() => window.__neteo.capa?.estado?.().enMapa, 30000);
     window.__neteo.capa?.saltar?.();
@@ -59,7 +62,7 @@ for (const caso of CASOS) {
     const dts = ft.map((x) => x[0]).sort((a, b) => a - b);
     const por = {}; for (const [dt, fa] of ft) { const p = (por[fa] ??= { n: 0, max: 0, sobre33: 0 }); p.n++; p.max = Math.max(p.max, dt); if (dt > 33.4) p.sobre33++; }
     return { ms_hasta_libre: Math.round(tLibre), cuadros: ft.length, p50: dts[Math.floor(dts.length / 2)], p95: dts[Math.floor(dts.length * 0.95)], max: dts[dts.length - 1],
-      sobre33: dts.filter((x) => x > 33.4).length, por_fase: por, mapa_se_movio_m: Math.round(maxDist), zoom_min: +minZoom.toFixed(2), calce: window.__inmersion?.calce, entorno: window.__neteoInmEntorno, visible: window.__neteoInmVisible, vista: window.__neteoInmVista, gvi: inm?.estado?.gvi, gviDbg: inm?.estado?.gviDbg, sat, loaf: window.__loaf, curva: window.__inmersion?.curva,
+      sobre33: dts.filter((x) => x > 33.4).length, por_fase: por, mapa_se_movio_m: Math.round(maxDist), zoom_min: +minZoom.toFixed(2), calce: window.__inmersion?.calce, frDetalle: window.__inmersion?.fotorreal, entorno: window.__neteoInmEntorno, visible: window.__neteoInmVisible, vista: window.__neteoInmVista, gvi: inm?.estado?.gvi, gviDbg: inm?.estado?.gviDbg, sat, loaf: window.__loaf, curva: window.__inmersion?.curva,
       largos: ft.map((x, i) => [i, ...x]).filter((x) => x[1] > 33.4), ft };
   });
   if (cdp) {

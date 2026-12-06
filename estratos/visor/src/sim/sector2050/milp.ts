@@ -38,6 +38,9 @@ export interface ParamsMilp {
   gap: number; time_limit_s: number;
   /** Límites por etapa en segundos (doc 15 §A4) y gap de la resolución final. */
   lim: { holguras: number; pagos: number; frente: number; navegar: number; final: number };
+  /** Determinismo (criterio 7): cada etapa corta por NODOS (reproducible) y el tiempo queda como respaldo ×2.
+   *  Si una resolución corta por tiempo, el registro lo marca y ese plan puede no repetirse. null = solo tiempo. */
+  nodos: { holguras: number; pagos: number; frente: number; navegar: number; final: number } | null;
   gap_final: number;
   /** Proyectos 'cut|familia' a los que se les levanta el tope de 5.000 UTM (con demora RS y estudio): contrafactual §A2. */
   rs_libres: string[];
@@ -58,7 +61,8 @@ export const PARAMS_DEF: ParamsMilp = {
   metas: { ruido_residentes: null, area_verde_m2: null, luz_pct: null, cubierta_fresca_m2: null },
   phi: null, B_factor: {}, presupuesto_bolsa_mclp: null,
   gap: 0.02, time_limit_s: 10, n_frente: 7, peso_costo: 1e-4, fondo: null,
-  lim: { holguras: 10, pagos: 5, frente: 3, navegar: 3, final: 10 }, gap_final: 0.01, rs_libres: [], z_binaria: false,
+  lim: { holguras: 10, pagos: 5, frente: 3, navegar: 3, final: 10 }, gap_final: 0.01,
+  nodos: { holguras: 400, pagos: 200, frente: 60, navegar: 60, final: 400 }, rs_libres: [], z_binaria: false,
 };
 
 export interface EntradaMilp {
@@ -550,6 +554,9 @@ export interface Frente {
   wz?: { fa: number; fm: number; rA: number; rM: number; clave: string; carga: number };
 }
 const tieneX = (r: ResCorrida) => !!r.x;
+type Etapa = keyof ParamsMilp['lim'];
+/** Límites de una etapa: nodos (deterministas) con el tiempo ×2 de respaldo, o solo tiempo si nodos = null (§A4, criterio 7). */
+const lim = (m: Modelo, k: Etapa) => (m.p.nodos ? { nodos: m.p.nodos[k], time_limit: m.p.lim[k] * 2 } : { time_limit: m.p.lim[k] });
 async function asegurar(m: Modelo, motor: Motor) { if (motor.clave() !== m.clave) await motor.cargar(m.csr, m.clave); }
 const filaLex = (m: Modelo, hmin: number) => (m.holguras.length ? [{ i: m.fila.get('lexh')!, lo: -Infinity, hi: hmin * 1.05 + 1e-6 }] : []);
 function conDesempate(m: Modelo, eje: Float64Array, escala: number): Float64Array {
@@ -563,7 +570,7 @@ function conDesempate(m: Modelo, eje: Float64Array, escala: number): Float64Arra
 export async function holgurasMin(m: Modelo, motor: Motor): Promise<{ hmin: number; cota: number | null; sol: Solucion | null; r?: ResCorrida }> {
   if (!m.holguras.length) return { hmin: 0, cota: 0, sol: null };
   await asegurar(m, motor);
-  const r = await motor.correr({ sentido: 'min', costo: m.vH, time_limit: m.p.lim.holguras, gap: m.p.gap });
+  const r = await motor.correr({ sentido: 'min', costo: m.vH, ...lim(m, 'holguras'), gap: m.p.gap });
   if (!tieneX(r)) return { hmin: 0, cota: null, sol: null, r };
   return { hmin: Math.max(0, dot(m.vH, r.x!)), cota: r.cota, sol: leer(m, r), r };
 }
@@ -579,13 +586,13 @@ export async function frente(m: Modelo, motor: Motor, onPlan?: (s: Solucion, i: 
   await asegurar(m, motor);
   let hmin = 0, hcota: number | null = 0, prev: Float64Array | null = null;
   if (m.holguras.length) {
-    const r = await R('holguras', { sentido: 'min', costo: m.vH, time_limit: m.p.lim.holguras, gap: m.p.gap });
+    const r = await R('holguras', { sentido: 'min', costo: m.vH, ...lim(m, 'holguras'), gap: m.p.gap });
     if (r.x) { hmin = Math.max(0, dot(m.vH, r.x)); hcota = r.cota; prev = r.x; } else avisos.push('las metas no encontraron incumbente en el tiempo: se ignoran en el frente');
   }
   const lex = filaLex(m, hmin);
   const escA = Math.max(1e-9, m.vA.reduce((a, b) => a + b, 0)), escM = Math.max(1e-9, m.vM.reduce((a, b) => a + Math.max(0, b), 0));
-  const rA1 = await R('max_ADAPT', { sentido: 'max', costo: conDesempate(m, m.vA, escA), filas: lex, arranque: prev, time_limit: m.p.lim.pagos, gap: m.p.gap });
-  const rM1 = await R('max_MITIG', { sentido: 'max', costo: conDesempate(m, m.vM, escM), filas: lex, arranque: rA1.x ?? prev, time_limit: m.p.lim.pagos, gap: m.p.gap });
+  const rA1 = await R('max_ADAPT', { sentido: 'max', costo: conDesempate(m, m.vA, escA), filas: lex, arranque: prev, ...lim(m, 'pagos'), gap: m.p.gap });
+  const rM1 = await R('max_MITIG', { sentido: 'max', costo: conDesempate(m, m.vM, escM), filas: lex, arranque: rA1.x ?? prev, ...lim(m, 'pagos'), gap: m.p.gap });
   const sA = leer(m, rA1), sM = leer(m, rM1);
   const ideal = { adapt: sA.adapt, mitig: sM.mitig };
   const nadir = { adapt: rM1.x ? sM.adapt : 0, mitig: rA1.x ? sA.mitig : 0 };
@@ -601,7 +608,7 @@ export async function frente(m: Modelo, motor: Motor, onPlan?: (s: Solucion, i: 
     const N = Math.max(2, m.p.n_frente);
     for (let i = N; i >= 1; i--) {   // de ε alto a ε bajo
       const eps = nadir.mitig + (i / (N + 1)) * rM;
-      const r = await R(`frente_${N - i + 1}`, { sentido: 'max', costo: augm, filas: [...lex, { i: m.fila.get('epsM')!, lo: eps, hi: Infinity }], arranque: prev, time_limit: m.p.lim.frente, gap: m.p.gap });
+      const r = await R(`frente_${N - i + 1}`, { sentido: 'max', costo: augm, filas: [...lex, { i: m.fila.get('epsM')!, lo: eps, hi: Infinity }], arranque: prev, ...lim(m, 'frente'), gap: m.p.gap });
       if (!r.x) { avisos.push(`punto ε=${eps.toFixed(2)} sin incumbente en ${m.p.lim.frente} s: se salta`); continue; }
       prev = r.x; pushU(leer(m, r));
     }
@@ -636,13 +643,13 @@ export async function navegar(m: Modelo, motor: Motor, fr: Frente, ref: { adapt:
   if (filasN.length) {
     // primero se agregan libres; después se fijan sus cotas en la misma resolución vía filasNuevas con lo definitivo
     filasN[0].lo = ref.adapt / rA; filasN[1].lo = ref.mitig / rM;
-    const r = await motor.correr({ sentido: 'min', costo, filas: filaLex(m, fr.holgura_min), filasNuevas: filasN, cols: extra.cols, filasTemp: extra.filasTemp, arranque: cerca, time_limit: extra.time_limit ?? m.p.lim.navegar, gap: m.p.gap });
+    const r = await motor.correr({ sentido: 'min', costo, filas: filaLex(m, fr.holgura_min), filasNuevas: filasN, cols: extra.cols, filasTemp: extra.filasTemp, arranque: cerca, ...(extra.time_limit !== undefined ? { time_limit: extra.time_limit } : lim(m, 'navegar')), gap: m.p.gap });
     const [fa, fm] = r.filasNuevas!;
     fr.wz = { fa, fm, rA, rM, clave: m.clave, carga: motor.carga() };
     // Las filas nuevas quedan con estas cotas en el modelo base del motor: se relajan en la próxima con 'filas'.
     return leer(m, r);
   }
-  const r = await motor.correr({ sentido: 'min', costo, filas: filasBounds(fr.wz!.fa, fr.wz!.fm), cols: extra.cols, filasTemp: extra.filasTemp, arranque: cerca, time_limit: extra.time_limit ?? m.p.lim.navegar, gap: m.p.gap });
+  const r = await motor.correr({ sentido: 'min', costo, filas: filasBounds(fr.wz!.fa, fr.wz!.fm), cols: extra.cols, filasTemp: extra.filasTemp, arranque: cerca, ...(extra.time_limit !== undefined ? { time_limit: extra.time_limit } : lim(m, 'navegar')), gap: m.p.gap });
   return leer(m, r);
 }
 
@@ -659,7 +666,7 @@ export async function resolverFinal(m: Modelo, motor: Motor, fr: Frente, elegido
   const t = m.col.get('tlog')!;
   const costo = new Float64Array(m.vA.length); costo[t] = 1;
   for (let i = 0; i < costo.length; i++) if (i !== t) costo[i] = -1e-3 * (m.vA[i] / rA + m.vM[i] / rM);
-  const r = await motor.correr({ sentido: 'min', costo, enteras: m.zIdx, filas: [...filaLex(m, fr.holgura_min), { i: fr.wz!.fa, lo: p.adapt / rA, hi: Infinity }, { i: fr.wz!.fm, lo: p.mitig / rM, hi: Infinity }], arranque: x0, time_limit: m.p.lim.final, gap: m.p.gap_final });
+  const r = await motor.correr({ sentido: 'min', costo, enteras: m.zIdx, filas: [...filaLex(m, fr.holgura_min), { i: fr.wz!.fa, lo: p.adapt / rA, hi: Infinity }, { i: fr.wz!.fm, lo: p.mitig / rM, hi: Infinity }], arranque: x0, ...lim(m, 'final'), gap: m.p.gap_final });
   const sf = leer(m, r);
   return sf.x && sf.adapt + sf.mitig >= elegido.adapt + elegido.mitig - 1e-9 ? sf : elegido;
 }
@@ -668,7 +675,7 @@ export async function resolverFinal(m: Modelo, motor: Motor, fr: Frente, elegido
 export async function maxAdapt(m: Modelo, motor: Motor): Promise<Solucion> {
   const h = await holgurasMin(m, motor);
   const esc = Math.max(1e-9, m.vA.reduce((a, b) => a + b, 0));
-  return leer(m, await motor.correr({ sentido: 'max', costo: conDesempate(m, m.vA, esc), filas: filaLex(m, h.hmin), arranque: h.r?.x ?? null, time_limit: m.p.lim.pagos, gap: m.p.gap }));
+  return leer(m, await motor.correr({ sentido: 'max', costo: conDesempate(m, m.vA, esc), filas: filaLex(m, h.hmin), arranque: h.r?.x ?? null, ...lim(m, 'pagos'), gap: m.p.gap }));
 }
 
 // ── Contrafactual (§7.2, §8.7): forzar o quitar candidatos y re-resolver el mismo punto de referencia ─────────

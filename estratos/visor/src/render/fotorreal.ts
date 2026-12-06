@@ -16,6 +16,7 @@
 // suelo real del tileset en y = 0 (se calibra con raycast al cargar).
 import maplibregl, { type Map as MLMap } from 'maplibre-gl';
 import { cargarThree } from '../inmersion/motor';
+import { elevaciones } from '../inmersion/entorno';
 
 export type FuenteFotorreal = 'google' | 'ion' | 'muestra';
 export type LonLat = [number, number];
@@ -64,6 +65,7 @@ function cargarLib() {
 const VERT_DECL = 'varying vec3 vR2Pos;\n';
 const FRAG_DECL = `varying vec3 vR2Pos;
 uniform sampler2D uR2Rec; uniform vec4 uR2Caja; uniform float uR2On; uniform float uR2Div; uniform float uR2Ancho;
+uniform float uR2Opac; uniform vec3 uR2Cam; uniform vec2 uR2Lejos;
 `;
 // Recorta lo que queda dentro de una huella intervenida y por encima de su cota de corte (texel R), solo en el lado "después"
 // del divisor (izquierda = antes, derecha = después; uR2Div < 0 = sin divisor).
@@ -194,6 +196,16 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
     avisar();
   }
   aplicarMarco();
+  // Suelo del ancla desde el DEM (Terrarium, cota ortométrica) + ondulación del geoide (EGM ≈ +28 m en Santiago): la malla
+  // de Google usa alturas elipsoidales. El raycast solo afina ±15 m alrededor de esto y con teselas ya nítidas (antes, con
+  // teselas gruesas, la calibración llegó a mover la malla cientos de metros y la vista quedaba vacía).
+  const GEOIDE = 28;
+  let hDem: number | null = null;
+  async function sueloDem(ll: LonLat) {
+    if (fuente === 'muestra') return;
+    try { const f = await elevaciones(ll[0], ll[1], 12, 1); const e = f?.(ll[0], ll[1]); if (e != null && Number.isFinite(e)) { hDem = e + GEOIDE; h0 = hDem; aplicarMarco(); } } catch { /* sin DEM: queda 560 */ }
+  }
+  void sueloDem(ancla0);
 
   // ---- recorte: textura de cotas de corte (R float) sobre la caja de las huellas
   const N = 512;
@@ -203,6 +215,7 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
   const U = {
     uR2Rec: { value: texRec }, uR2Caja: { value: new THREE.Vector4(0, 0, 1, 1) }, uR2On: { value: 0 },
     uR2Div: { value: -1 }, uR2Ancho: { value: 1 },
+    uR2Opac: { value: 1 }, uR2Cam: { value: new THREE.Vector3() }, uR2Lejos: { value: new THREE.Vector2(1e7, 1.1e7) },
   };
   let huellas: HuellaRecorte[] = [], recorteActivo = true;
   const parchados = new WeakSet<any>();
@@ -213,7 +226,11 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
       previo?.call(mat, sh, r);
       Object.assign(sh.uniforms, U);
       sh.vertexShader = VERT_DECL + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvR2Pos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      sh.fragmentShader = FRAG_DECL + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + FRAG_RECORTE);
+      // fundido por escala (uR2Opac) y por distancia (uR2Lejos: de x a y m se desvanece; detrás queda el satélite + la ciudad local)
+      sh.fragmentShader = FRAG_DECL + sh.fragmentShader
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + FRAG_RECORTE)
+        // con descarte tramado (alpha hash) en vez de mezcla: el material sigue opaco (sin ordenar ~500 mallas ni blending)
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n{ float aR2 = uR2Opac * (1.0 - smoothstep(uR2Lejos.x, uR2Lejos.y, distance(vR2Pos, uR2Cam)));\n  float hR2 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));\n  if (aR2 < 0.999 && hR2 >= aR2) discard; }');
     };
     mat.customProgramCacheKey = () => 'r2-fotorreal';
     mat.needsUpdate = true;
@@ -310,13 +327,14 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
   let calibrado = false;
   function intentarCalibrar() {
     if (calibrado || !tiles.root) return;
+    if (fuente !== 'muestra') { const c = api.calidad(); if (!(c.visibles > 0 && c.sseP95 <= 2 * c.errorTarget)) return; }
     const y = alturaEnLocal(0, 0, 'suelo', 25);
     if (y == null) return;
     // Con teselas gruesas un rayo puede tocar algo absurdo (se vio y = −909 m en Independencia: la malla se iba 900 m abajo y
     // la vista quedaba vacía, "nunca refina"). Pasos de ±60 m como máximo y h0 dentro de un rango terrestre plausible.
     if (Math.abs(y) > 0.3) {
-      const nuevo = h0 + Math.max(-60, Math.min(60, y));
-      if (nuevo > -50 && nuevo < 5000) { h0 = nuevo; aplicarMarco(); }
+      const ref = hDem ?? h0, nuevo = Math.max(ref - 15, Math.min(ref + 15, h0 + y));
+      if (Math.abs(nuevo - h0) > 0.05) { h0 = nuevo; aplicarMarco(); }
     }
     if (!cargandoInt()) calibrado = true;
     if (huellas.length) rasterizarRecorte();
@@ -333,7 +351,7 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
   const api: Fotorreal = {
     fuente, THREE, tiles, raiz,
     get ancla() { return ancla; },
-    async anclar(ll) { ancla = ll; calibrado = false; if (fuente !== 'muestra') aplicarMarco(); else avisar(); if (huellas.length) rasterizarRecorte(); },
+    async anclar(ll) { ancla = ll; calibrado = false; if (fuente !== 'muestra') { aplicarMarco(); await sueloDem(ll); } else avisar(); if (huellas.length) rasterizarRecorte(); },
     local,
     alturaEn: (x, z, que = 'suelo') => alturaEnLocal(x, z, que),
     recortar(hs) { huellas = hs.slice(); rasterizarRecorte(); },
@@ -428,6 +446,7 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
   escena.add(fr.raiz);
   const cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false; cam.userData.r2mapa = true;
   let renderer: any = null, glActual: any = null, camAgregada = false, movia = false, ultimaCarga = performance.now();
+  let opac = 0, nitida = false, ultNitidez = 0, ultCuadro = performance.now();
   const MVP = new THREE.Matrix4(), MM = new THREE.Matrix4(), INV = new THREE.Matrix4(), MW = new THREE.Matrix4();
   const v4 = new THREE.Vector4(), eye = new THREE.Vector3(), tgt = new THREE.Vector3(), upP = new THREE.Vector3(), up = new THREE.Vector3();
   const unproj = (x: number, y: number, z: number, out: any) => { v4.set(x, y, z, 1).applyMatrix4(INV); return out.set(v4.x / v4.w, v4.y / v4.w, v4.z / v4.w); };
@@ -448,6 +467,18 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
     render(gl: WebGL2RenderingContext, args: any) {
       if (!renderer || glActual !== gl) crear(gl);
       const t0 = performance.now();
+      const U = (fr as any)._U;
+      // ---- por escala: z < 14 nada de malla de Google (satélite ESRI nítido + ciudad local de R3); 14–15 fundido cruzado
+      // solo si lo que se ve ya está nítido; ≥ 15 malla completa. La transición dura ~0,5 s.
+      const z = map.getZoom();
+      const zObj = z < 14 ? 0 : z >= 15 ? 1 : (z - 14) * (z - 14) * (3 - 2 * (z - 14));
+      const ahora0 = performance.now();
+      if (ahora0 - ultNitidez > 400) { ultNitidez = ahora0; const c = fr.calidad(); nitida = c.visibles > 0 && c.sseP95 <= 1.6 * c.errorTarget; }
+      const objetivo = zObj * (nitida || opac > 0.98 ? 1 : 0);   // ya visible: no se apaga al pedir teselas nuevas (se ve lo nítido ya cargado)
+      const dt = Math.min(0.1, (ahora0 - ultCuadro) / 1000); ultCuadro = ahora0;
+      opac += Math.sign(objetivo - opac) * Math.min(Math.abs(objetivo - opac), dt * 2.2);
+      if (!(tiles as any).__enInmersion) U.uR2Opac.value = opac;
+      if (z < 13.6 && opac <= 0.001) { if (Math.abs(objetivo - opac) > 0) map.triggerRepaint(); return; }   // ni update ni dibujo: cientos de fps
       const tr = (map as any).transform;
       const principal = args?.defaultProjectionData?.mainMatrix ?? args?.modelViewProjectionMatrix ?? args;
       MVP.fromArray(principal).multiply(MM.fromArray(tr.getMatrixForModel(fr.ancla, 0)));
@@ -464,7 +495,9 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       if (!mov && movia) map.triggerRepaint();   // un cuadro más tras detenerse para pedir el detalle fino
       movia = mov;
       tiles.setResolution(cam, gl.drawingBufferWidth, gl.drawingBufferHeight);
-      (fr as any)._U.uR2Ancho.value = gl.drawingBufferWidth;
+      U.uR2Ancho.value = gl.drawingBufferWidth;
+      // por distancia: la malla se desvanece hacia `lejos` (más allá no se refina): nunca un rectángulo nítido con borde borroso
+      const L = (tiles as any).__lejos; U.uR2Cam.value.copy(eye); U.uR2Lejos.value.set(L * 0.6, L * 0.95);
       tiles.update();
       (fr as any)._calibrar();
       renderer.resetState();
@@ -472,7 +505,7 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       msUpdate += performance.now() - t0; cuadros++;
       const ahora = performance.now();
       if (fr.cargando()) ultimaCarga = ahora;
-      if (ahora - ultimaCarga < 1500) map.triggerRepaint();
+      if (ahora - ultimaCarga < 1500 || Math.abs(objetivo - opac) > 0.001) map.triggerRepaint();
       op.alCreditos?.(fr.creditos());
     },
     onRemove() { try { renderer?.dispose(); } catch { /* */ } renderer = null; glActual = null; },
@@ -487,6 +520,9 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
   const antes = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
   const ocultas = map.getStyle().layers.filter((l: any) => l.type === 'symbol' && l.layout?.['symbol-placement'] === 'line' && (l.layout?.visibility ?? 'visible') === 'visible').map((l) => l.id);
   for (const lid of ocultas) map.setLayoutProperty(lid, 'visibility', 'none');
+  // el satélite ESRI queda siempre debajo: se ve a escala ciudad, en el horizonte y donde la malla se desvanece
+  const satVisible = () => { if (map.getLayer('sat') && map.getLayoutProperty('sat', 'visibility') === 'none') map.setLayoutProperty('sat', 'visibility', 'visible'); };
+  satVisible(); setTimeout(satVisible, 0); setTimeout(satVisible, 300);
   map.addLayer(capa, antes);
   map.triggerRepaint();
   void ultimoCentro;
@@ -520,6 +556,7 @@ export async function fotorrealEnInmersion(esc: { THREE: any; scene: any; camera
   const tiles = fr.tiles;
   const errPrevio = (tiles as any).__errorDeseado, lejosPrevio = (tiles as any).__lejos;
   (tiles as any).__errorDeseado = op.errorTarget ?? 8; (tiles as any).__lejos = 700; (tiles as any).__enInmersion = true;
+  { const U = (fr as any)._U; U.uR2Opac.value = 1; U.uR2Lejos.value.set(1e7, 1.1e7); }
   // la cámara del mapa deja de pedir teselas mientras se está en primera persona
   const camsMapa = tiles.cameras.filter((c: any) => c !== esc.camera && c.userData?.r2mapa);
   // durante el vuelo la cámara de la inmersión está alta: el detalle de calle lo piden las cámaras virtuales a la altura de los

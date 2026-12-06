@@ -26,6 +26,8 @@ export interface Corrida {
   filasNuevas?: FilaTemp[];
   arranque?: Float64Array | null;
   time_limit: number; gap: number;
+  /** Límite determinista de nodos de branch-and-bound (criterio 7: el tiempo no es reproducible; los nodos sí). */
+  nodos?: number;
 }
 export interface ResCorrida { estado: string; x: Float64Array | null; obj: number; gap: number | null; cota: number | null; ms: number; filasNuevas?: number[] }
 export interface Motor {
@@ -77,7 +79,7 @@ export function crearMotorLocal(h: any): Motor {
       for (const f of c.filasNuevas ?? []) { m.addRow(-INF, INF, { indices: f.idx, values: f.val }); const i = rowLo.length; rowLo.push(-Infinity); rowHi.push(Infinity); nuevas.push(i); m.changeRowBounds(i, fin(f.lo), fin(f.hi)); tocF.add(i); }
       m.changeObjectiveSense(c.sentido === 'max' ? SENSE.maximize : SENSE.minimize);
       m.changeColsCost({ kind: 'range', from: 0, to: n - 1 }, c.costo);
-      m.options.set({ mip_rel_gap: c.gap, time_limit: c.time_limit });
+      m.options.set({ mip_rel_gap: c.gap, time_limit: c.time_limit, mip_max_nodes: c.nodos ?? 2147483647 });
       if (c.arranque && c.arranque.length === n) { try { m.setSolution({ colValue: c.arranque }); } catch { /* arranque inválido: se ignora */ } }
       const t0 = performance.now(); const r = m.run(); const ms = performance.now() - t0;
       const estado = stName[r.modelStatus] ?? String(r.modelStatus);

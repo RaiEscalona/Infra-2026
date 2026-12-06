@@ -71,7 +71,7 @@ const num = (s: string) => {
 };
 const UF_CLP = 41474.35; // mindicador.cl 05-12-2026 (coeficientes_prototipo.json uf_clp)
 
-const RANURAS: Record<string, Ranura> = { calles: 'calles', calle: 'calles', techos: 'techos', techo: 'techos', fachadas: 'fachadas', fachada: 'fachadas', suelo: 'suelo', suelos: 'suelo', patios: 'suelo', edificios: 'edificios' };
+const RANURAS: Record<string, Ranura> = { volumen: 'volumen', calles: 'calles', calle: 'calles', techos: 'techos', techo: 'techos', fachadas: 'fachadas', fachada: 'fachadas', suelo: 'suelo', suelos: 'suelo', patios: 'suelo', edificios: 'edificios' };
 
 /** Parser determinista de frases frecuentes (gramática de arquitectura_sistema.md §3.2 extendida al 0.2). */
 export function parsearRestricciones(texto: string, modo: ModoNeteo = 'reestructurar', base?: RestriccionesNeteo): RestriccionesNeteo {
@@ -92,8 +92,10 @@ export function parsearRestricciones(texto: string, modo: ModoNeteo = 'reestruct
   if (/(?:permit|libera|se puede[n]? (?:cambiar|tocar)).{0,20}calles/.test(t) && !quitar.includes('calles')) mut.add('calles');
   for (const q of quitar) mut.delete(q);
   if (/no tocar (?:los )?edificios/.test(t) && !solo) { mut.delete('techos'); mut.delete('fachadas'); mut.delete('edificios'); r.notas.push('"no tocar edificios": sin techos, fachadas ni volumen'); }
+  if (/(?:cambiar|modificar|cambio de|tocar)(?: el)? volumen|volumen (?:modificable|mutable|libre)|terrazas en cascada|podio escalonado/.test(t) && !/(?:no|sin) (?:cambiar|modificar|tocar) (?:el )?volumen/.test(t)) { mut.add('volumen'); r.notas.push('volumen modificable: terrazas en cascada o podio escalonado con la superficie útil a ±2 %'); }
+  if (/(?:no|sin) (?:cambiar|modificar|tocar) (?:el )?volumen/.test(t)) { mut.delete('volumen'); mut.delete('edificios'); r.notas.push('volumen fijo'); }
   if (modo === 'armar') mut.add('programa');
-  r.mutable = (['calles', 'edificios', 'fachadas', 'techos', 'suelo', 'programa'] as Ranura[]).filter(x => mut.has(x));
+  r.mutable = (['calles', 'edificios', 'fachadas', 'techos', 'suelo', 'programa', 'volumen'] as Ranura[]).filter(x => mut.has(x));
 
   const add = (x: Restriccion) => {
     // reemplaza otra restricción sobre la misma métrica y operador
@@ -115,12 +117,19 @@ export function parsearRestricciones(texto: string, modo: ModoNeteo = 'reestruct
   // "mismo presupuesto que repavimentar las veredas" / "que X"
   const mp = t.match(/(?:mismo|igual) (?:presupuesto|costo|gasto) que ([a-z0-9_ ]{2,60})/);
   if (mp) {
-    const repav = /repavim|vereda|acera/.test(mp[1]);
+    const edif = /edificio|renovar|reponer|mantenci|remodel/.test(mp[1]);
+    if (edif) {
+      r.referencias = { ...(r.referencias ?? {}), X: { tipo: 'edificio', id: 'renovacion_convencional', fraccion: 0.1 } };
+      r.restricciones = r.restricciones.filter(y => !('metrica' in y) || y.metrica !== 'costo.capex_uf');
+      add({ metrica: 'costo.capex_uf', op: '==', relativo_a: 'X', factor: 1, tol: r.tolerancia_presupuesto ?? 0.02, nota: 'X = 10 % del costo de reposición del edificio (m² × UF/m² tabla MINVU, clase B o C cat. 3): supuesto de renovación convencional, editable' });
+      r.notas.push('referencia X: 10 % del costo de reposición del edificio (tabla MINVU Res. Ex. 2016/2025); supuesto editable');
+    }
+    const repav = !edif && /repavim|vereda|acera/.test(mp[1]);
     const id = 'X';
     const ref: ReferenciaDef = repav ? { tipo: 'repavimentar', id: 'repavimentacion_convencional', uf_m2: 1.0089 } : { tipo: 'escena', id: mp[1].trim().replace(/\s+/g, '_') };
-    r.referencias = { ...(r.referencias ?? {}), [id]: ref };
-    r.restricciones = r.restricciones.filter(y => !('metrica' in y) || y.metrica !== 'costo.capex_uf');
-    add({ metrica: 'costo.capex_uf', op: '==', relativo_a: id, factor: 1, tol: r.tolerancia_presupuesto ?? 0.02, nota: repav ? 'X = m² de vereda × 1,0089 UF/m² (acera, SERVIU Valparaíso 2025)' : undefined });
+    if (!edif) r.referencias = { ...(r.referencias ?? {}), [id]: ref };
+    if (!edif) r.restricciones = r.restricciones.filter(y => !('metrica' in y) || y.metrica !== 'costo.capex_uf');
+    if (!edif) add({ metrica: 'costo.capex_uf', op: '==', relativo_a: id, factor: 1, tol: r.tolerancia_presupuesto ?? 0.02, nota: repav ? 'X = m² de vereda × 1,0089 UF/m² (acera, SERVIU Valparaíso 2025)' : undefined });
     if (repav) r.notas.push('referencia X: repavimentar las veredas igual que antes (1,0089 UF/m², SERVIU Valparaíso 2025)');
   }
   // agua de riego
