@@ -38,6 +38,7 @@ export interface Capa3d {
   estado(): { t: number; mostrar: number; reproduciendo: boolean; enMapa: boolean; realce: boolean };
   /** F3: informe de calibración por edificio intervenido (altura dibujada vs. medida, retranqueo, contorno). */
   calibracion(): import('./calibrar').InformeEdificio[];
+  escenaCalibrada(): EscenaNeteo;
   duracion: number;
   stats(): { llamadas: number; triangulos: number; instancias: number; msConstruir: number; geometrias: number; ranuras: number; msActualizar: number };
   /** R4 (doc 15 T1): cambia de plan sin quitar la capa. Cada plan (escena) ocupa una ranura con clave estable (`escena.id` o
@@ -390,6 +391,8 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       if (o.animar === false) map.jumpTo(dest); else map.easeTo({ ...dest, duration: 1600, essential: true });
     },
     calibracion: () => activa.cal.informe,
+    /** INM: la escena calibrada del plan activo (alturas medidas sobre la malla): la inmersión la usa para el edificio en foco. */
+    escenaCalibrada: () => activa.cal.escena,
     get escena3() { return escena3; },   // FIN: depuración (ocultar grupos uno por uno)
     estado: () => ({ t, mostrar, reproduciendo, enMapa: (() => { try { return !!map.getLayer(id); } catch { return false; } })(), realce: realceActivo }),
     stats: () => ({

@@ -281,10 +281,14 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
  * (materialPiel). Solo edificios con `foco` y sin cambio de volumen (ese lo dibuja la ranura `volumen`). ≈ 2 triángulos por
  * arista + la losa: unos cientos por edificio.
  */
+/** INM: la piel nueva solo representa una intervención de envolvente exterior del plan (EIFS/SATE, revoque nuevo, termopanel o
+ *  DVH, según motor/catalogo_edificio.ts). Un plan de energía (FV, bomba de calor) o de agua NO cambia la fachada: sin piel. */
+const ENVOLVENTE_PIEL = /^(env_sate_eifs|env_termopanel|env_dvh_control_solar)$|eifs|sate|revoque|termopanel|piel_nueva/i;
+export const tienePielNueva = (e: any) => ((e?.intervenciones ?? []) as any[]).some((x) => ENVOLVENTE_PIEL.test(String(x?.plan_id ?? x?.tipo ?? '')));
 function piel(THREE: any, escena: EscenaNeteo, aMundo: AMundo, u: ReturnType<typeof uniformesAnim>, F: ReturnType<typeof tiemposFases>, objetos: any[], sumar: (n: number) => void) {
   const p: number[] = [], n: number[] = [], uv: number[] = [], nac: number[] = [], pl: number[] = [];
   for (const e of escena.edificios) {
-    if (!e.foco || e.volumen || (e as any)._sinPiel || !e.huella?.[0] || e.altura_m < 3) continue;
+    if (!e.foco || e.volumen || (e as any)._sinPiel || !tienePielNueva(e) || !e.huella?.[0] || e.altura_m < 3) continue;
     const a = desplazar(limpiarAnillo(e.huella[0]), 0.22); if (a.length < 3) continue;
     const c = centroide(a); const Y0 = aMundo(c[0], c[1])[1] - 0.3; const h = e.altura_m + 0.3; const t0 = F.fachadas.t0 - 0.6; const d = F.fachadas.dur * 0.7;
     const W = a.map((q) => aMundo(q[0], q[1])); const Wc = aMundo(c[0], c[1]); let acum = 0;

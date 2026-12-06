@@ -87,6 +87,13 @@ function muestreadorMapa(map: MLMap, bbox: [number, number, number, number]): ((
 }
 
 /** Mediana de la altura del techo medida sobre la malla (m sobre el suelo real), o null si hay pocos impactos o el techo es disperso. */
+/** Lleva fachadas e intervenciones del plan de la altura del dato (h0) a la medida (h): lo que llegaba al techo sigue llegando al
+ *  techo (sube o baja con él) y nada queda por encima. */
+function ajustarAlturas(b: EdificioNeteo, h0: number, h: number) {
+  const tope = (z: number) => (z >= h0 - 0.5 ? h + (z - h0) : Math.min(z, h));
+  for (const f of b.fachadas ?? []) { if (typeof f.z_hasta === 'number') f.z_hasta = h > h0 ? tope(f.z_hasta) : Math.min(f.z_hasta, h); if (typeof f.z_desde === 'number') f.z_desde = Math.min(f.z_desde, Math.max(0, h - 1)); }
+  for (const it of ((b as any).intervenciones ?? []) as any[]) if (Array.isArray(it?.z) && it.z.length === 2) it.z = [Math.min(tope(it.z[0]), h), tope(it.z[1])];
+}
 function medirMalla(fr: any, a: P[], aLonLat: (x: number, y: number) => [number, number]): number | null {
   try {
     const loc = (q: P) => fr.local(aLonLat(q[0], q[1])) as [number, number];
@@ -131,9 +138,11 @@ export function calibrarEscena(map: MLMap, escena: EscenaNeteo, aLonLat: (x: num
   /** Modo estimado (antes "contorno"): no se borra nada. Altura = la del dato, recortada a la medida (hMed) si el dato queda por
    *  sobre ella; fachadas recortadas a esa altura; contorno lila y etiqueta visibles. */
   const aContorno = (b: EdificioNeteo, inf: InformeEdificio, motivo: string, hMed?: number | null) => {
-    const h = hMed != null && Number.isFinite(hMed) && hMed >= 2.5 && hMed < b.altura_m - 0.5 ? +hMed.toFixed(2) : b.altura_m;
-    (b as any)._contorno = true; (b as any)._estimado = true; b.altura_m = h;
-    for (const f of b.fachadas ?? []) { if (typeof f.z_hasta === 'number') f.z_hasta = Math.min(f.z_hasta, h); if (typeof f.z_desde === 'number') f.z_desde = Math.min(f.z_desde, Math.max(0, h - 1)); }
+    // INM (Jean, 06-12): si la medición sobre la malla (la misma de la selección 3D) difiere del dato, GANA LA MEDICIÓN, también
+    // hacia arriba: con el dato (25 m) en una torre de 45 m la piel y el techo FV quedaban a media altura, dentro de la torre.
+    const h = hMed != null && Number.isFinite(hMed) && hMed >= 2.5 && Math.abs(hMed - b.altura_m) > 0.5 ? +hMed.toFixed(2) : b.altura_m;
+    const h0 = b.altura_m; (b as any)._contorno = true; (b as any)._estimado = true; b.altura_m = h;
+    ajustarAlturas(b, h0, h);
     inf.contorno = true; inf.estimado = true; inf.hDibujada = h;
     inf.motivo = motivo + (h < inf.hDato ? ` · recortado a ${h.toFixed(1)} m (medido)` : ` · dibujado a ${h.toFixed(1)} m (dato)`);
   };
@@ -167,7 +176,7 @@ export function calibrarEscena(map: MLMap, escena: EscenaNeteo, aLonLat: (x: num
     const dentroTol = hs.filter((h) => Math.abs(h - m) <= TOL).length / hs.length;
     if (m < 2.5) { aContorno(b, inf, `sin edificio medible (${m.toFixed(1)} m)`); continue; }
     if (dentroTol < 0.7) { aContorno(b, inf, `techo disperso (${Math.round(dentroTol * 100)} % a ±${TOL} m): la huella del dato no calza con un solo edificio`, m); continue; }
-    if (malla) { const d = Math.abs(m - b.altura_m); if (d > 8 || d > 0.3 * b.altura_m) { aContorno(b, inf, `la malla mide ${m.toFixed(1)} m y el dato ${b.altura_m.toFixed(1)} m`, m); continue; } }
+    if (malla) { const d = Math.abs(m - b.altura_m); if (d > 8 || d > 0.3 * b.altura_m) { const hS = medirMalla(fr, a, aLonLat) ?? m; aContorno(b, inf, `la malla mide ${hS.toFixed(1)} m y el dato ${b.altura_m.toFixed(1)} m`, hS); continue; } }
     // retranqueo mínimo para que el borde de la losa quede sobre el techo real (sin aleros)
     let inset: number | null = null; let alero = 0;
     for (const d of INSETS) {
@@ -178,8 +187,8 @@ export function calibrarEscena(map: MLMap, escena: EscenaNeteo, aLonLat: (x: num
     }
     if (inset == null) { aContorno(b, inf, 'el borde del techo real no calza con la huella (alero > 2,5 m)', m); inf.aleroMax_m = alero; continue; }
     inf.inset = inset; inf.aleroMax_m = 0;
-    const h = +m.toFixed(2); b.altura_m = h; inf.hDibujada = h;
-    for (const f of b.fachadas ?? []) { if (typeof f.z_hasta === 'number') f.z_hasta = Math.min(f.z_hasta, h); if (typeof f.z_desde === 'number') f.z_desde = Math.min(f.z_desde, Math.max(0, h - 1)); }
+    const h = +m.toFixed(2); const h0 = b.altura_m; b.altura_m = h; inf.hDibujada = h;
+    ajustarAlturas(b, h0, h);
     if (inset > 0.3) {
       b.huella = [desplazar(b.huella[0], -(inset - 0.3))];
       if (inset > 0.8) { b.fachadas = []; (b as any)._sinPiel = true; inf.motivo = `retranqueo ${inset} m: sin fachadas (la huella del dato no calza con la fachada real)`; }

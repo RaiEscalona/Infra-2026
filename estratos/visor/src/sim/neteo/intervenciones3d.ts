@@ -15,7 +15,7 @@ import { limpiarAnillo, desplazar } from './vegetacion';
 
 const COL: Record<string, number> = { estanque: 0x5b7f95, acero: 0x8d969e, colector: 0x1f3a5f, agua: 0x4fa3d9, huerto: 0x6f9a3a, madera: 0xb07f4f, maderaOsc: 0x7a5434,
   bipv: 0x142544, marco: 0xc9ced4, vidrio: 0x3f6f7a, lowe: 0x2f6a68, piel: 0xf1ebe0, lamas: 0xc9c2b4, toldo: 0xd9833b, toldoB: 0xf3efe6, rampa: 0xc9c3b8,
-  tierra: 0x5a4632, planta: 0x4f7f34, solera: 0xbdb7ad, caja: 0xd8d8d8, zocalo: 0xf2c879, alero: 0xe4e1da };
+  tierra: 0x5a4632, planta: 0x4f7f34, solera: 0xbdb7ad, caja: 0xd8d8d8, equipo: 0x7d8790, ventilador: 0x1d2126, zocalo: 0xf2c879, alero: 0xe4e1da };
 
 /** Textura de revoque (ruido fino) para la piel EIFS. */
 function texRevoque(THREE: any): any {
@@ -131,7 +131,17 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo): Ins
           break; }
         case 'techo_huerto': { const an = Math.sqrt(Math.max(16, e.area_m2)) * 0.5; for (let k = 0; k < 6; k++) cajaL('huerto', cx - an / 3 + (k % 3) * an / 3, cy + (k < 3 ? -1 : 1) * an / 5, H, an / 4, 0.4, 1.0); break; }
         case 'techo_terraza': { const an = Math.sqrt(Math.max(16, e.area_m2)) * 0.5; cajaL('madera', cx, cy + an / 4, H, an / 2, 0.15, an / 3); for (const sx of [-1, 1]) for (const sy of [-1, 1]) cajaL('madera', cx + sx * an / 4, cy + an / 4 + sy * an / 6, H, 0.15, 2.6, 0.15); break; }
-        case 'en_bomba_calor': case 'en_clima_vrf': { const an = Math.sqrt(Math.max(16, e.area_m2)) * 0.5; for (let k = 0; k < Math.min(6, Math.max(1, Math.round((it.cantidad ?? 1) / 20))); k++) cajaL('caja', cx + an / 3, cy - an / 3 + k * 1.4, H, 1.2, 1.0, 1.0); break; }
+        case 'en_bomba_calor': case 'en_clima_vrf': {
+          // INM: unidades exteriores que se leen desde la vista dron: gabinete gris medio sobre una base oscura y un ventilador
+          // negro en la tapa (antes cajas casi blancas de 1 m que se perdían sobre la losa clara)
+          const an = Math.sqrt(Math.max(16, e.area_m2 ?? 16)) * 0.5; const n = Math.min(6, Math.max(2, Math.round((it.cantidad ?? 1) / 20)));
+          const gv = new THREE.CylinderGeometry(0.5, 0.5, 0.06, 20); geos.push(gv);
+          for (let k = 0; k < n; k++) {
+            const x = cx + an / 3, y = cy - an / 3 + k * 1.9; const [X, Y, Z] = aMundo(x, y);
+            cajaW('maderaOsc', X, Y + H, Z, 1.9, 0.15, 1.4); cajaW('equipo', X, Y + H + 0.15, Z, 1.6, 1.25, 1.1);
+            const f = new THREE.Mesh(gv, mat('ventilador')); f.position.set(X, Y + H + 1.43, Z); grupo.add(f);
+          }
+          break; }
         case 'vol_ampliacion_madera': {
           // un piso de madera (3 m) con la forma de la huella retranqueada 1,5 m, tablas verticales, banda de ventanas y losa de cubierta
           const a = desplazar(r, -1.5); const base = a.length >= 3 ? a : r;

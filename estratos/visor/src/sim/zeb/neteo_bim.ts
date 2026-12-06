@@ -82,12 +82,16 @@ export async function abrirResultadoNeteo(data: Data, a: { escena: EscenaNeteo; 
     const v = await abrirVisor(vol.malla, vol.res, cat, {
       etiqueta: `Alternativa: ${String(a.alternativa ?? a.fin?.etiqueta ?? 'elegida').replace(/_/g, ' ')}`, alCerrar: a.alCerrar, neteo: bloqueNeteo(a.fin, e, a.alternativa ?? a.fin?.etiqueta ?? 'alternativa elegida'),
       oportunidad: { variante, datos, sinGeometria: true },
+      // INM: si la alternativa actúa en el techo (FV, biosolar, verde, equipos) la cámara mira desde más arriba para ver las hileras
+      elevacion: (e.techo?.tipo && e.techo.tipo !== 'plano') || ((e.intervenciones ?? []) as any[]).some((x) => /^(en_fv_techo|techo_|en_bomba_calor|en_clima_vrf|en_solar_termico)/.test(String(x.plan_id ?? ''))) ? 0.95 : 0.5,
       alAmbiente: (_amb, escenas) => {
         // después = constructores de NETEO (techos, fachadas, jardineras y plantas), mismo look que el mapa y la inmersión
         import('../neteo/fachadas').then(async (F) => {
           const THREE = await (await import('../../inmersion/motor')).cargarThree();
           const V = await import('../neteo/vegetacion');
-          for (const ins of [F.instancias(THREE, sub, aMundo, { fantasmas: false }), V.instancias(THREE, sub, aMundo, { sombras: false })]) {
+          // la piel nueva sale solo con envolvente (fachadas.ts, tienePielNueva); los equipos del plan (bomba de calor, colectores…) de intervenciones3d
+          const I = await import('../neteo/intervenciones3d');
+          for (const ins of [F.instancias(THREE, sub, aMundo, { fantasmas: false }), V.instancias(THREE, sub, aMundo, { sombras: false }), I.instancias(THREE, sub, aMundo as any)]) {
             ins.ponerVariante('B'); ins.ponerT(1e5); ins.ponerRealce?.(0);
             for (const o of ins.objetos) { o.traverse?.((q: any) => { if (q.isMesh || q.isInstancedMesh) { q.castShadow = true; q.receiveShadow = true; } }); escenas[1].add(o); }
           }

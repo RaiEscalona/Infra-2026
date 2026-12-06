@@ -11,6 +11,7 @@ import { utmALonLat } from './capa3d';
 import { instancias as instVeg, especie, type AMundo } from './vegetacion';
 import { instancias as instFach } from './fachadas';
 import { resumenPaquetes } from './motor/accesibilidad';
+import { cifrasPlanDatos } from './panel';
 import { leerPixelesAsync } from '../../render/lectura_async';
 import { barraProgreso } from '../../render/barra';
 import { edificiosCeldas } from '../../render/entorno_celdas';
@@ -427,7 +428,19 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     escena ??= f?.escena ?? null; metricas ??= f?.metricas?.metricas ?? null; alternativa ||= f?.etiqueta ?? '';
   }
   if (!escena) throw new Error('NETEO: no hay escena para mirar desde aquí (corre NETEAR primero)');
-  const E = escena;
+  // INM (Jean, 06-12): las alturas de los edificios intervenidos salen de la calibración del mapa (raycast sobre la malla, el mismo
+  // de la selección 3D); si difiere del dato, gana la medición. Se copia la escena para no tocar la del estado.
+  const E: EscenaNeteo = (() => {
+    try {
+      const ec: EscenaNeteo | null = (window as any).__neteo3d?.escenaCalibrada?.() ?? null;
+      if (!ec?.edificios?.length) return escena;
+      const porId = new Map(ec.edificios.map((b) => [b.id, b]));
+      if (!escena.edificios.some((b) => { const c = porId.get(b.id); return c && Math.abs(c.altura_m - b.altura_m) > 0.5; })) return escena;
+      const e2: EscenaNeteo = { ...escena, edificios: escena.edificios.map((b) => { const c: any = porId.get(b.id); return c && Math.abs(c.altura_m - b.altura_m) > 0.5 ? { ...b, altura_m: c.altura_m, fachadas: c.fachadas ?? b.fachadas, intervenciones: c.intervenciones ?? b.intervenciones } : b; }) };
+      (window as any).__neteoInmAlturas = e2.edificios.filter((b, i) => b !== escena!.edificios[i]).map((b) => ({ id: b.id, dato: escena!.edificios.find((x) => x.id === b.id)?.altura_m, medida: b.altura_m }));
+      return e2;
+    } catch { return escena; }
+  })();
   const idEsc = E.id ?? 'm1-cerro-navia';
   const [lineaBase, paq] = await Promise.all([
     // F3b: una escena en vivo no tiene carpeta en data/ (404): se usa la línea base que ya armó escena_viva (S.lineaBase)
@@ -806,7 +819,49 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       scene.fog = fog0; renderer.toneMapping = tm0; renderer.setClearColor(cc0, ca0); renderer.setRenderTarget(rt0); rt.dispose(); [mR, mB, mG, mK].forEach((m) => m.dispose());
       return { mejor, mejorT, n: cand.length };
     };
+    let avisoEl: HTMLElement | null = null, avisoSoloCalle = false;
     const vista = await elegirVista();
+    // INM (Jean, 06-12): con un EDIFICIO seleccionado (Optimizar) se entra directo en vista dron encuadrando las caras y el techo
+    // intervenidos, con las cifras del plan (no las de la vereda). Un plan de energía (FV, bomba de calor) actúa en el techo:
+    // entrar a la vereda mirando un muro mostraba un antes y un después iguales.
+    const planEd: any = (E as any).plan_edificio ?? S?.fins?.[S?.elegida]?.plan ?? null;
+    const focoEd = E.edificios.find((b) => b.foco) ?? null;
+    const esEdificio = !!focoEd || !!planEd?.items?.length;
+    const ivFoco = ((focoEd?.intervenciones ?? []) as any[]).map((x) => String(x.plan_id ?? x.tipo ?? ''));
+    const RE_TECHO = /^(en_fv_techo|techo_|env_cubierta_fria|en_solar_termico|en_bomba_calor|en_clima_vrf|vol_ampliacion_madera|agua_cosecha_lluvia|solar_pv|biosolar)/;
+    const RE_FACHADA = /^(env_sate_eifs|env_termopanel|env_dvh_control_solar|env_alero_norte|env_lamas_poniente|env_persianas_exteriores|en_bipv_fachada|verde_|vol_balcones|pp_|brise_jardinera|fachada_verde|enredadera_cables)/;
+    const enTecho = ivFoco.some((id) => RE_TECHO.test(id)) || (!!focoEd?.techo?.tipo && focoEd.techo.tipo !== 'plano');
+    const enFachada = ivFoco.some((id) => RE_FACHADA.test(id)) || (focoEd?.fachadas?.length ?? 0) > 0;
+    /** Pose dron que encuadra el edificio en foco: desde la cara intervenida (o desde la calle elegida), más empinada si lo
+     *  intervenido está en el techo, a ≥ 32 m y sobre los vecinos cercanos. Mundo: x este, y arriba, z −norte. */
+    const poseEdificio = (): { x: number; y: number; z: number; az: number; alt: number } | null => {
+      if (!focoEd?.huella?.[0]) return null;
+      const ring = limpio(focoEd.huella[0]).map(aXY); if (ring.length < 3) return null;
+      const c = centroide(ring); const hF = Math.max(3, focoEd.altura_m ?? 10);
+      const R = Math.max(8, ...ring.map((q) => Math.hypot(q[0] - c[0], q[1] - c[1])));
+      const V: Record<string, P> = { N: [0, 1], S: [0, -1], E: [1, 0], O: [-1, 0] };
+      let dx = 0, dy = 0; for (const x of (focoEd.intervenciones ?? []) as any[]) { const v = V[x.cara]; if (v && RE_FACHADA.test(String(x.plan_id ?? x.tipo ?? ''))) { dx += v[0]; dy += v[1]; } }
+      if (Math.hypot(dx, dy) < 0.1) { dx = vista.mejor.x - c[0]; dy = vista.mejor.y - c[1]; }
+      if (Math.hypot(dx, dy) < 0.1) { dx = 0.6; dy = -0.8; }
+      const L = Math.hypot(dx, dy); dx /= L; dy /= L;
+      const alt = enTecho && !enFachada ? -48 : enTecho ? -38 : -24;
+      const a = (-alt * Math.PI) / 180; const hT = enTecho ? hF : hF * 0.5;
+      // distancia oblicua para que el edificio (radio R, alto hF) quepa en el cuadro (fov vertical ≈ 70°)
+      let dist = Math.max(35, (R * 1.1 + hF * 0.4) / Math.tan((30 * Math.PI) / 180));
+      if (hT + dist * Math.sin(a) < 32) dist = (32 - hT) / Math.sin(a);
+      // sobre los vecinos que quedan entre la cámara y el edificio
+      const todos = [...hEsc.map((h) => ({ ring: h.ring, h: h.h })), ...edifEntorno];
+      for (let k = 0; k < 6; k++) {
+        const D = dist * Math.cos(a), H = hT + dist * Math.sin(a);
+        const tapa = todos.some((b) => { const q = centroide(b.ring); const t = (q[0] - c[0]) * dx + (q[1] - c[1]) * dy; if (t < R || t > D) return false; const lat = Math.abs((q[0] - c[0]) * dy - (q[1] - c[1]) * dx); return lat < R && b.h > hT + (H - hT) * (t / D) - 3; });
+        if (!tapa) break; dist *= 1.25;
+      }
+      const D = dist * Math.cos(a), H = hT + dist * Math.sin(a);
+      const x = c[0] + dx * D, y = c[1] + dy * D;
+      (window as any).__neteoInmPoseEdificio = { H: Math.round(H), D: Math.round(D), alt, enTecho, enFachada, ivFoco };
+      return { x, y: H, z: -y, az: azDe(c[0] - x, c[1] - y), alt };
+    };
+    const pdEd = esEdificio ? poseEdificio() : null;
     // R1: si la alternativa no cambia nada a la vista, decirlo en pantalla en vez de mostrar un antes y un después idénticos
     {
       const nInterv = E.edificios.reduce((k, b) => k + (b.intervenciones?.length ?? 0) + (b.fachadas?.length ?? 0), 0)
@@ -815,19 +870,26 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       // nuevos frente a la cámara el aviso «casi no se ven» era falso
       const nVegNueva = (E.vegetacion ?? []).filter((v) => !v.existente && v.tipo !== 'arbol_existente' && v.tipo !== 'existente' && Math.hypot(...aXY(v.pos).map((c, i) => c - (i ? vista.mejor.y : vista.mejor.x)) as [number, number]) < 60).length;
       const est = ((vista.mejor as any).est ?? 1) + Math.min(0.05, nVegNueva * 0.01);
-      const txt = !nInterv ? 'Esta alternativa no tiene intervenciones visibles en la calle: el antes y el después se ven iguales. Elige otra alternativa o revisa el encargo.'
+      // INM: con un edificio la cámara ya encuadra lo intervenido (vista dron): sin el aviso de las veredas. Si el plan solo actúa
+      // en el techo y en equipos, desde la calle no se ve: se avisa solo cuando se baja a la calle.
+      const DIBUJADOS = /^(en_fv_techo|techo_|env_cubierta_fria|en_solar_termico|en_bomba_calor|en_clima_vrf|vol_|agua_cosecha_lluvia|env_sate_eifs|env_termopanel|env_dvh_control_solar|env_alero_norte|env_lamas_poniente|env_persianas_exteriores|en_bipv_fachada|verde_|pp_|solar_pv|biosolar|brise_jardinera|fachada_verde|enredadera_cables)/;
+      const txtEd = !esEdificio ? null : !ivFoco.some((id) => DIBUJADOS.test(id)) && !enTecho && !enFachada
+        ? 'Esta alternativa no cambia el exterior del edificio (equipos interiores, aislación interior o materiales): el antes y el después se ven iguales.'
+        : enTecho && !enFachada ? 'Esta alternativa actúa en el techo y en equipos: mira desde arriba («Subir a vista dron»).' : '';
+      avisoSoloCalle = esEdificio && enTecho && !enFachada;
+      const txt = txtEd != null ? txtEd : !nInterv ? 'Esta alternativa no tiene intervenciones visibles en la calle: el antes y el después se ven iguales. Elige otra alternativa o revisa el encargo.'
         : est < 0.03 ? 'Desde las veredas de la selección casi no se ven las intervenciones de esta alternativa (están en techos o lejos). Usa «Recorrido» o mira hacia arriba.' : '';
       if (txt) {
         const av = document.createElement('div');
         av.style.cssText = 'position:absolute;left:50%;top:84px;transform:translateX(-50%);max-width:min(620px,80vw);padding:10px 16px;border-radius:10px;background:rgba(20,18,30,.72);color:#f1eefb;font:12px/1.5 ui-monospace,monospace;letter-spacing:.04em;text-align:center;pointer-events:none';
-        av.className = 'nti-aviso'; av.textContent = txt; e.ui.appendChild(av);
+        av.className = 'nti-aviso'; av.textContent = txt; e.ui.appendChild(av); avisoEl = av; if (avisoSoloCalle && pdEd) av.style.display = 'none';
       }
       (window as any).__neteoInmVisible = { intervenciones: nInterv, visibilidad: +est.toFixed(4), aviso: txt };
       // R1 (Jean): si casi no cambia nada desde la calle, ofrecer la finalista que más transforma, sin salir de la inmersión
       const fins: any[] = S?.fins ?? []; const actual = S?.elegida ?? 0;
       const puntaje = (f: any) => { const es = f?.escena; if (es) return es.edificios.reduce((k: number, b: any) => k + (b.intervenciones?.length ?? 0) + (b.fachadas?.length ?? 0), 0) + (es.vegetacion ?? []).filter((v: any) => !v.existente && v.tipo !== 'arbol_existente').length + ((es.suelos ?? []).length) * 5; return (f?.sus?.['costo.capex_uf'] ?? 0) / 1000; };
       const otra = fins.map((f, i) => ({ i, p: puntaje(f) })).filter((x) => x.i !== actual).sort((a, b) => b.p - a.p)[0];
-      if (txt && otra && otra.p > puntaje(fins[actual])) {
+      if (txt && !esEdificio && otra && otra.p > puntaje(fins[actual])) {
         const b = document.createElement('button'); b.className = 'inm-ui nti-alt';
         b.style.cssText = 'position:absolute;left:50%;top:150px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;border:1px solid rgba(167,139,250,.8);background:rgba(76,29,149,.55);color:#fff;font:11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;pointer-events:auto';
         b.textContent = 'Ver la alternativa que más transforma'; e.ui.appendChild(b);
@@ -847,7 +909,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     const azVista = vista.mejor.az;
     // con la malla real: el punto libre de calle más cercano (sin árbol ni fachada encima) según la malla misma (R2)
     if (frInm?.fr?.buscarCalle) { const c = frInm.fr.buscarCalle(P0.x, -P0.y, 25); if (c) { P0.x = c.x; P0.y = -c.z; } }
-    e.ojoEn(P0.x, -P0.y, azVista);
+    if (pdEd) e.ojoEn(pdEd.x, pdEd.z, pdEd.az, pdEd.y, pdEd.alt); else e.ojoEn(P0.x, -P0.y, azVista);
     e.avance(0.55, 'preparando la calle');
     // F4 (QA4 B1): entorno listo para la pose de los OJOS antes del fundido. La ciudad R3 se había pedido con la cámara en el
     // origen y en la curva de entrada no se actualiza: al llegar a 'libre' recién cargaba la calle (pop-in de edificios).
@@ -872,6 +934,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       const focos2 = E.edificios.filter((b) => (b.intervenciones?.length ?? 0) + (b.fachadas?.length ?? 0) > 0).map((b) => aXY(centroide(limpio(b.huella[0]))));
       const C: P = focos2.length ? [focos2.reduce((a, f) => a + f[0], 0) / focos2.length, focos2.reduce((a, f) => a + f[1], 0) / focos2.length] : [P0.x, P0.y];
       const poseDron = () => {
+        if (pdEd) { const p = poseEdificio(); if (p) return p; }
         let dx = P0.x - C[0], dy = P0.y - C[1]; const L = Math.hypot(dx, dy); if (L < 5) { const a = (azVista + 180) * Math.PI / 180; dx = Math.sin(a); dy = Math.cos(a); } else { dx /= L; dy /= L; }
         // regla (coordinador, 05:40): sobre la altura de los vecinos (h_max a 150 m de la intervención + 15 m, mín. 32 m) y
         // retrocediendo hasta quedar a ≥ 60 m de toda fachada, con pitch entre −35° y −25° (−30° de partida)
@@ -906,7 +969,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       const entornoCalle = (on: boolean) => { sombraSucia = true; for (const m of seleccionMapa) m.visible = on; for (const m of entornoProc) if (m.userData?.r1Oculto !== true) m.visible = on && !c3Inm; if (c3Inm?.c3?.raiz) c3Inm.c3.raiz.visible = on; for (const m of sueloEscena) m.visible = on; if (fr) fr.fr.raiz.visible = !on; e.sucio(); };
       const btn = document.createElement('button'); btn.className = 'inm-ui nti-dron';
       btn.style.cssText = 'position:absolute;right:16px;top:64px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(20,22,30,.55);color:#fff;font:11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;pointer-events:auto';
-      const pintarBtn = () => { btn.textContent = enDron ? 'Bajar a la calle' : 'Subir a vista dron'; };
+      const pintarBtn = () => { btn.textContent = enDron ? 'Bajar a la calle' : 'Subir a vista dron'; if (avisoEl && avisoSoloCalle) avisoEl.style.display = enDron ? 'none' : ''; };
       pintarBtn(); e.ui.appendChild(btn);
       // F4 (QA4 G1): la vista dron entra AL TIRO con el respaldo (R3/procedural, que se ve bien desde arriba) y la malla real se
       // espera en segundo plano con un aviso discreto. Regla: la malla solo se muestra si queda NÍTIDA (≥ 20 teselas visibles,
@@ -945,21 +1008,25 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         if (ok) { avisoDron.title = 'ciudad lista'; await fundirAMalla(r); setTimeout(() => { avisoDron.style.opacity = '0'; }, 1200); }
         else { r.fr.raiz.visible = true; r.quitar(); avisoDron.title = 'vista simplificada'; esperaMalla = null; }
       })());
+      // sin malla: respaldo PROCEDURAL completo (celdas hasta 700 m); la ciudad R3 solo trae el detalle cargado para los ojos
+      // y desde 30–60 m se veía una llanura (medido F4, Providencia)
+      const respaldoDron = () => { sombraSucia = true; for (const m of entornoProc) m.visible = true; if (c3Inm?.c3?.raiz) c3Inm.c3.raiz.visible = false; for (const m of sueloEscena) m.visible = true; e.sucio(); };
+      const pedirMalla = async () => {
+        if (fr) return;
+        const F = await import('../../render/fotorreal').catch(() => null);
+        if (F?.fuenteFotorreal?.()) { cancelarMalla = false; void cargarMallaDron(F); }
+        else { avisoDron.title = 'vista simplificada'; e.ui.appendChild(avisoDron); }
+      };
       const subir = async () => {
         const pd = poseDron();
         const t0 = performance.now();
-        // sin malla: respaldo PROCEDURAL completo (celdas hasta 700 m); la ciudad R3 solo trae el detalle cargado para los ojos
-        // y desde 30–60 m se veía una llanura (medido F4, Providencia)
-        const respaldoDron = () => { sombraSucia = true; for (const m of entornoProc) m.visible = true; if (c3Inm?.c3?.raiz) c3Inm.c3.raiz.visible = false; for (const m of sueloEscena) m.visible = true; e.sucio(); };
         await tween(poseAct(), pd, 1800, () => { if (fr) entornoCalle(false); else respaldoDron(); });
         enDron = true; pintarBtn();
         (window as any).__neteoInmDronEntrada = { ms: Math.round(performance.now() - t0), conMalla: !!fr };
-        if (!fr) {
-          const F = await import('../../render/fotorreal').catch(() => null);
-          if (F?.fuenteFotorreal?.()) { cancelarMalla = false; void cargarMallaDron(F); }
-          else { avisoDron.title = 'vista simplificada'; e.ui.appendChild(avisoDron); }
-        }
+        await pedirMalla();
       };
+      // INM: con un edificio la entrada ya llega a la pose dron (ojoEn con alto y mirada); aquí solo se deja el estado en dron
+      if (pdEd) { enDron = true; respaldoDron(); pintarBtn(); (window as any).__neteoInmDronEntrada = { ms: 0, conMalla: false, edificio: true }; void pedirMalla(); }
       const bajar = async () => { if (!fr) cancelarMalla = true; avisoDron.style.opacity = '0'; await tween(poseAct(), poseCalle(), 1800, () => entornoCalle(true)); enDron = false; pintarBtn(); };
       btn.onclick = async () => { if (ocupado) return; ocupado = true; btn.disabled = true; try { if (enDron) await bajar(); else await subir(); } finally { ocupado = false; btn.disabled = false; } };
       cancelarDron = () => { cancelarMalla = true; };
@@ -1066,6 +1133,19 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       segB[0].classList.toggle('on', !d); segB[1].classList.toggle('on', d);
       $('[data-a="riel"]').classList.toggle('on', !!estado.riel);
       const tarjetas: string[] = [];
+      // INM: edificio (Optimizar) → las cifras del plan de la alternativa, las mismas de las tarjetas A/B/C del panel (FIN,
+      // cifrasPlanDatos): energía o agua según la estrategia, carbono a 30 años y costo. Nada de UTCI, GVI ni ruta.
+      if (esEdificio && planEd) {
+        const pl = S?.fins?.[S?.elegida]?.plan ?? planEd;
+        const cif = cifrasPlanDatos(pl, 2);
+        const capex = metricas?.['costo.capex_uf']?.propuesta?.central ?? S?.fins?.[S?.elegida]?.sus?.['costo.capex_uf'] ?? pl?.totales?.costo_uf;
+        if (Number.isFinite(capex)) cif.push([fmt(capex, 0), 'Costo · UF', 'Inversión de la alternativa (obra, equipos y trámites)']);
+        for (const [v, l, tt] of cif) tarjetas.push(`<div class="nti-c" title="${tt}"><div class="k">${l}</div><div class="v">${d ? v : 'hoy'}<em>${d ? 'con esta alternativa' : `con la alternativa: ${v}`}</em></div><div class="s">${tt}</div></div>`);
+        if (!tarjetas.length) tarjetas.push(`<div class="nti-c"><div class="k">Plan del edificio</div><div class="v">sin cifras</div><div class="s">el plan no entregó totales</div></div>`);
+        $('.nti-cifras').innerHTML = tarjetas.join('');
+        $('.nti-fuente').innerHTML = `Cifras del plan del edificio (${pl?.nombre ?? 'estrategia'}): motor NETEO, plan_edificio y catálogo de intervenciones, con sus fuentes en la ficha. Sol: posición calculada para el ${etiqFecha}${notaHora}.`;
+        return;
+      }
       // UTCI
       if (utci) {
         const c = utci.delta.central;

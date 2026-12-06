@@ -85,7 +85,7 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 
 export interface VisorZeb { cerrar(): void; ponerNivel(n: Nivel): void }
 
-export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; ubicacion?: Ubicacion; alertas?: Alerta[]; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
+export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; ubicacion?: Ubicacion; alertas?: Alerta[]; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; /** INM: elevación inicial de la cámara (rad); más alta cuando lo intervenido está en el techo */ elevacion?: number; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
   const THREE = await cargarThree();
   if (!document.getElementById('zeb-css')) { const s = document.createElement('style'); s.id = 'zeb-css'; s.textContent = CSS + CSS_OP + TEMA; document.head.appendChild(s); }
   document.getElementById('zeb-visor')?.remove();
@@ -159,7 +159,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   const amb = ambiente(THREE, renderer, escenas, caja, (malla.anclajes as any)?.huella ?? null);
   opc.alAmbiente?.(amb, escenas);
   const cam = new THREE.PerspectiveCamera(40, 1, 0.1, radio * 80);
-  const orb = { az: -0.75, el: 0.5, dist: radio * 3.3, objetivo: centro.clone().setY(caja.min.y + (centro.y - caja.min.y) * 0.8) };   // BIM 06-12: encuadre completo con suelo y cielo
+  const orb = { az: -0.75, el: opc.elevacion ?? 0.5, dist: radio * 3.3, objetivo: centro.clone().setY(caja.min.y + (centro.y - caja.min.y) * 0.8) };   // BIM 06-12: encuadre completo con suelo y cielo
   let split = 0.5, pend = false, vivo = true, sombraSucia = true;
   const pedir = () => { if (!pend) { pend = true; requestAnimationFrame(dibujar); } };
   function dibujar() {

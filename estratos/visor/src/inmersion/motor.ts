@@ -58,7 +58,7 @@ export interface EscenaInmersion {
   sucio: () => void;
   salir: () => void;
   /** Ubica los ojos del observador (m, x este / z −norte) y el rumbo de la calle. Desbloquea el descenso del mapa. */
-  ojoEn: (x: number, z: number, rumbo?: number, alto?: number) => void;   // alto: altura de los ojos (m); 1,7 por defecto, ~30 en vista dron
+  ojoEn: (x: number, z: number, rumbo?: number, alto?: number, miradaAlt?: number) => void;   // alto: altura de los ojos (m); 1,7 por defecto, ~30 en vista dron; miradaAlt: inclinación final (°, negativa = hacia abajo; INM: edificio en vista dron)
   /** Resuelve cuando el mapa llegó al punto y sus teselas (edificios, calles) están cargadas. */
   teselas: () => Promise<void>;
   /** Cede el hilo al navegador entre trozos de trabajo (requestIdleCallback con plazo), para que el vuelo no se trabe. */
@@ -253,7 +253,7 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   const esc: EscenaInmersion = {
     THREE, scene, camera, renderer, ui, lon: op.lon, lat: op.lat, pj, mirada,
     progreso: () => prog, alCuadro: (cb) => cbs.push(cb), sucio: () => { sucio = true; }, salir: () => salirFn(),
-    ojoEn: (x, z, r, alto) => { if (alto != null) ojo = alto; ojoPos.x = x; ojoPos.z = z; if (r != null) { rumbo = r; fin.az = op.miradaFinal?.az ?? r; } ojoListo(); },
+    ojoEn: (x, z, r, alto, miradaAlt) => { if (alto != null) ojo = alto; if (miradaAlt != null) fin.alt = miradaAlt; ojoPos.x = x; ojoPos.z = z; if (r != null) { rumbo = r; fin.az = op.miradaFinal?.az ?? r; } ojoListo(); },
     teselas: () => teselasP, ceder,
     aviso: (txt) => { if (txt == null) { aviso.style.opacity = '0'; return; } aviso.textContent = txt; aviso.style.opacity = '1'; },
     avance: (f, rotulo) => { barraM.modulo = Math.max(barraM.modulo, Math.min(0.97, f)); if (rotulo) barraM.rotulo = rotulo; },

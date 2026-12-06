@@ -115,6 +115,11 @@ export function instalarSeleccion3d(map: MLMap): Seleccion3d {
   let THREE: any = null, renderer: any = null, glActual: any = null;
   let escena: any = null, camara: any = null, grupo: any = null, partes: Partes | null = null;
   let anclaGeo: string = '', version = 0, versionGeo = -1;
+  // Marco de la malla al medir (local ← ECEF de las teselas). La malla se re-ancla (fr.anclar al alejarse > 1,5 km) y se
+  // recalibra (_calibrar mueve el suelo hasta ±15 m) DESPUÉS de medir: si la caja quedara en coordenadas fijas, quedaría a
+  // otra cota que la malla y se correría con el ángulo de la cámara (paralaje, capturas jean/contorno-desplazado-*).
+  // Por eso en cada cuadro la caja se lleva al marco ACTUAL de la malla: grupo.matrix = marcoAhora · marcoAlMedir⁻¹.
+  let marcoInv: any = null;
   let activo = false;   // esta capa está dibujando (y las 2D están apagadas)
   const originales = new Map<string, any>();
   let offsetTorre: number | null = null;
@@ -124,7 +129,7 @@ export function instalarSeleccion3d(map: MLMap): Seleccion3d {
   const pedirFr = () => {
     if (fr || pidiendo) return; const p = fotorrealActivo(); if (!p) return;
     pidiendo = true;
-    p.then((f) => { fr = f; THREE = f.THREE; f.alCambiar(() => programarMedida(300)); map.triggerRepaint(); }).catch(() => { /* sin malla */ }).finally(() => { pidiendo = false; });
+    p.then((f) => { fr = f; THREE = f.THREE; f.alCambiar(() => { programarMedida(300); map.triggerRepaint(); }); map.triggerRepaint(); }).catch(() => { /* sin malla */ }).finally(() => { pidiendo = false; });
   };
   const mallaEntera = () => fotorrealPermitido() && !!(map as any).__mallaEntera && !(window as any).__visor?.mapaPausado;
 
@@ -216,7 +221,9 @@ export function instalarSeleccion3d(map: MLMap): Seleccion3d {
     const t0 = performance.now();
     const rs = datos.anillos.map((r) => limpiar(r.map((ll) => fr!.local(ll as [number, number])))).filter((r) => r.length >= 3);
     if (!rs.length) return;
-    grupo = new THREE.Group(); escena.add(grupo);
+    fr.tiles.group.updateMatrixWorld(true);
+    marcoInv = fr.tiles.group.matrixWorld.clone().invert();
+    grupo = new THREE.Group(); grupo.matrixAutoUpdate = false; escena.add(grupo);
     const lineas: Partes['lineas'] = [], relleno: any[] = [];
     const agregarLineas = (segs: Seg[], opOculto: number) => {
       if (!segs.length) return;
@@ -298,6 +305,8 @@ export function instalarSeleccion3d(map: MLMap): Seleccion3d {
       const principal = args?.defaultProjectionData?.mainMatrix ?? args?.modelViewProjectionMatrix ?? args;
       MVP.fromArray(principal).multiply(MM.fromArray(tr.getMatrixForModel(fr!.ancla, 0)));
       camara.projectionMatrix.copy(MVP); camara.projectionMatrixInverse.copy(MVP).invert();
+      // misma transformación que la malla en este cuadro (fr.ancla + getMatrixForModel arriba, y su marco vigente aquí)
+      if (grupo && marcoInv) { grupo.matrix.multiplyMatrices(fr!.tiles.group.matrixWorld, marcoInv); grupo.matrixWorldNeedsUpdate = true; }
       const dpr = (map as any).getPixelRatio?.() ?? devicePixelRatio;
       for (const l of partes.lineas) for (const m of l.mats) { m.uniforms.uRes.value.set(gl.drawingBufferWidth, gl.drawingBufferHeight); m.uniforms.uW.value = m.userData.w * dpr; }
       renderer.resetState();
