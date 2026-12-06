@@ -1,0 +1,6 @@
+{"version": "zeb-vinculos/0.1",
+ "descripcion": "Correspondencia explícita entre un edificio del mapa (ID de edificio_sel.ts) y un modelo de data/zeb/. Sin vínculo, el visor usa el «Modelo aproximado del mapa». Un modelo de bloque tipo (Quinta Monroy, Lo Barnechea) solo se vincula declarando el inmueble específico.",
+ "vinculos": [
+  {"edificio_id": "geo:-70.649020,-33.453049:2393", "zeb": "prat-lira", "tipo": "especifico",
+   "nota": "Demostración: polígono de la capa de edificios en Arturo Prat 619 (dirección del expediente SEIA 2141091964, ubicada con Nominatim). La tesela no entrega ID estable (se usa el derivado de la huella) y no está verificado que el polígono sea exactamente el edificio construido."}
+ ]}

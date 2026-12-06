@@ -62,3 +62,89 @@ export async function montarSelector(el: HTMLElement, data: Data) {
   el.querySelector<HTMLInputElement>('.zeb-archivo')!.onchange = (ev) => { const f = (ev.target as HTMLInputElement).files?.[0]; if (f) abrirArchivo(data, f, aviso).catch(fallo); };
   return { lista, aviso, fallo };
 }
+
+// ---------------- Desde el mapa principal: edificio seleccionado → oportunidades → BIM 3D ----------------
+import type { Map as MLMap } from 'maplibre-gl';
+import type { EdificioSel } from '../../edificio_sel';
+import { volumetria } from './volumetria';
+import { CSS_OP, carasDe, evaluar, orientaciones, tarjetaHTML, type DatosEdificio, type Variante } from './oportunidades';
+
+export interface Vinculo { edificio_id: string; zeb: string; tipo: 'especifico' | 'bloque_tipo'; nota: string }
+export async function vinculoDe(data: Data, id: string): Promise<{ v: Vinculo; e: EdificioIdx } | null> {
+  const r = await fetch(data('zeb/vinculos.json')).catch(() => null); if (!r?.ok) return null;
+  const v = ((await r.json()).vinculos ?? []).find((x: Vinculo) => x.edificio_id === id) as Vinculo | undefined; if (!v) return null;
+  const e = (await edificios(data)).find((x) => x.id === v.zeb); return e ? { v, e } : null;
+}
+const escH = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+/** Insumos del edificio desde el mapa: área de techo (huella), vecinos con altura para sombras, contexto LST/NDVI (asíncrono). */
+export function datosEdificio(ed: EdificioSel, map: MLMap | null): DatosEdificio {
+  let vecinos: number | null = null;
+  const L = map?.getLayer('edificios') as any;
+  if (map && L) { vecinos = 0; const seen = new Set<string>();
+    for (const f of map.querySourceFeatures(L.source, { sourceLayer: L.sourceLayer })) {
+      if (!(Number((f.properties as any)?.height) > 0) || f.geometry.type !== 'Polygon') continue;
+      const c = (f.geometry as any).coordinates[0][0], k = `${c[0].toFixed(6)},${c[1].toFixed(6)}`; if (seen.has(k)) continue; seen.add(k);
+      const dx = (c[0] - ed.centro[0]) * 93000, dy = (c[1] - ed.centro[1]) * 111000, d = Math.hypot(dx, dy); if (d > 5 && d < 60) vecinos++; } }
+  return { ed, caras: [], areaTecho: ed.area_m2, areaTechoFuente: 'aproximación desde la huella del mapa (cubierta plana supuesta)', pendienteTecho: 0, vecinosConAltura: vecinos, insumos: {} };
+}
+
+/** Abre el visor antes/después del edificio: con IFC vinculado al inmueble, ese modelo; si no, la volumetría «Modelo aproximado del mapa». */
+export async function abrirEnBim(data: Data, ed: EdificioSel, variante: Variante | null, map: MLMap | null, aviso: Aviso = () => {}, alCerrar?: () => void): Promise<VisorZeb> {
+  const cat = await catalogo(data), vin = await vinculoDe(data, ed.id), datos = datosEdificio(ed, map);
+  if (vin) {
+    aviso(`Cargando el IFC vinculado (${vin.e.nombre})…`);
+    const [res, buf] = await Promise.all([fetch(data(vin.e.resultado)).then((r) => r.json() as Promise<Resultado>), fetch(data(vin.e.ifc)).then((r) => r.arrayBuffer())]);
+    const malla = await mallaIfc(buf, vin.e.id + '.ifc'); res.origen_calculo = 'python'; aviso('');
+    const techos = malla.anclajes?.techos ?? []; datos.areaTecho = techos.reduce((s, t) => s + t.area_m2, 0) || datos.areaTecho;
+    datos.areaTechoFuente = techos.length ? 'caras superiores de la cubierta del IFC' : datos.areaTechoFuente; datos.pendienteTecho = Math.max(0, ...techos.map((t) => t.pendiente_grados));
+    const etiqueta = `IFC vinculado al edificio ${ed.id}${vin.v.tipo === 'bloque_tipo' ? ' (bloque tipo, correspondencia declarada)' : ''}`;
+    return abrirVisor(malla, res, cat, { etiqueta, alCerrar, ...(variante ? { oportunidad: { variante, datos } } : {}) });
+  }
+  aviso('Armando el modelo aproximado del mapa…');
+  const { malla, res } = await volumetria(ed); aviso('');
+  const etiqueta = `Modelo aproximado del mapa · altura ${ed.altura_m == null ? 'supuesta (9 m)' : ed.alturaEstimada ? 'estimada' : 'medida'} · cubierta plana estimada`;
+  return abrirVisor(malla, res, cat, { etiqueta, alCerrar, oportunidad: { variante: variante ?? { medida: 'paneles' }, datos,
+    alCargarIfc: (f) => abrirArchivo(data, f, aviso).catch((e) => aviso(`No se pudo abrir el IFC: ${e?.message ?? e}`)) } });
+}
+
+/** Panel «Probar oportunidades»: las cuatro oportunidades del edificio, con su estado y el paso a «Ver en BIM 3D». */
+export async function abrirOportunidades(data: Data, ed: EdificioSel, map: MLMap | null, alVer: (v: Variante) => void, alCerrar?: () => void) {
+  const cat = await catalogo(data), datos = datosEdificio(ed, map);
+  const { malla: _m, lados } = await volumetria(ed);
+  datos.caras = carasDe(lados.map((l) => ({ guid: l.guid, normal: [Math.sin((l.azimut * Math.PI) / 180), 0, -Math.cos((l.azimut * Math.PI) / 180)], ancho: l.largo, alto: l.alto })));
+  const os = orientaciones(datos.caras); const v: Variante = { medida: 'celosia', orient: os[0] };
+  if (!document.getElementById('zeb-op-css')) { const s = document.createElement('style'); s.id = 'zeb-op-css'; s.textContent = CSS_OP +
+    `#zeb-op{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:1900;background:#0d1117;color:#e6edf3;font:13px/1.45 system-ui,sans-serif;overflow:auto;padding:12px 14px;border-left:1px solid #30363d;box-shadow:-8px 0 24px #0008}
+     #zeb-op h2{font-size:15px;margin:0 0 4px}#zeb-op small{color:#8b949e}#zeb-op select{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:4px}`; document.head.appendChild(s); }
+  document.getElementById('zeb-op')?.remove();
+  const el = document.createElement('aside'); el.id = 'zeb-op'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Probar oportunidades'); document.body.appendChild(el);
+  let entorno = '<small>Contexto de calor y verde del entorno: cargando (Landsat LST, Sentinel NDVI)…</small>';
+  const cerrar = () => { el.remove(); document.removeEventListener('keydown', tecla); alCerrar?.(); };
+  const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.getElementById('zeb-visor')) cerrar(); };
+  document.addEventListener('keydown', tecla);
+  const pintar = () => {
+    el.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px"><h2>Probar oportunidades</h2><button class="zb" id="op-cerrar" aria-label="Cerrar oportunidades">Cerrar ✕</button></div>
+      <p><small>Edificio <b>${escH(ed.id)}</b>${ed.idEstable ? '' : ' (ID derivado de la huella: la fuente no entrega uno estable)'} · ${escH(ed.fuente)}<br>
+        ${Math.round(ed.area_m2).toLocaleString('es-CL')} m² de planta · altura ${ed.altura_m != null ? Math.round(ed.altura_m) + ' m' : 'sin dato'} (${escH(ed.alturaFuente)}, confianza ${ed.confianza})
+        ${ed.contiene ? '' : `<br><b style="color:#f0b429">Edificio más cercano al clic (a ${ed.distancia_m} m): confirma en el mapa que es el que quieres evaluar.</b>`}</small></p>
+      <p><small>Evaluación preliminar desde la geometría y los datos públicos. Base de comparación: seguir usando y manteniendo el edificio desde hoy.</small></p>
+      <label>Lado a estudiar <select id="op-lado">${os.map((o) => `<option value="${o}" ${o === v.orient ? 'selected' : ''}>${o} · ${Math.round(datos.caras.filter((c) => c.orient === o).reduce((s, c) => s + c.ancho * c.alto, 0))} m²</option>`).join('')}</select></label>
+      ${evaluar(datos, cat, v).map((e) => tarjetaHTML(e, escH, { boton: true })).join('')}
+      <div class="op">${entorno}</div>
+      <p><button class="zb" id="op-bim">Abrir en BIM 3D</button></p>`;
+    el.querySelector<HTMLButtonElement>('#op-cerrar')!.onclick = cerrar;
+    el.querySelector<HTMLSelectElement>('#op-lado')!.onchange = (e) => { v.orient = (e.target as HTMLSelectElement).value; pintar(); };
+    el.querySelectorAll<HTMLButtonElement>('[data-ver]').forEach((b) => (b.onclick = () => alVer({ medida: b.dataset.ver as any, orient: v.orient })));
+    el.querySelector<HTMLButtonElement>('#op-bim')!.onclick = () => alVer({ medida: 'paneles', orient: v.orient });
+  };
+  pintar(); el.querySelector<HTMLElement>('#op-cerrar')?.focus();
+  import('../neteo/escena_viva').then(async (m) => {
+    const r = await Promise.race([m.escenaDesdeSeleccion(map, { tipo: 'edificio', lonlat: ed.centro }, 'optimizar'), new Promise<null>((ok) => setTimeout(() => ok(null), 25000))]);
+    const items = (r?.cobertura ?? []).filter((c: any) => /LST|NDVI|copa|verde/i.test(c.dato));
+    entorno = items.length ? `<b>Contexto del entorno</b> <small>(Landsat 30 m y Sentinel-2 10 m: entorno, no la fachada)</small><ul class="res">${items.map((c: any) => `<li><b>${escH(c.dato)}</b> ${escH(c.estado)}: ${escH(c.detalle)}</li>`).join('')}</ul>`
+      : '<small>Contexto del entorno: no disponible para este punto (fuera de las imágenes del Gran Santiago o sin datos).</small>';
+    if (document.body.contains(el)) pintar();
+  }).catch(() => { entorno = '<small>Contexto del entorno: no disponible.</small>'; if (document.body.contains(el)) pintar(); });
+  return { cerrar };
+}

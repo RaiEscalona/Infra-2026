@@ -5,6 +5,7 @@ import { cargarThree } from '../../inmersion/motor';
 import type { MallaIfc } from '../neteo/ifc/malla';
 import { triangulosElemento } from './malla_util';
 import { NIVELES, NIVEL_COLOR, NIVEL_TXT, cuentaElemento, fmtCLP, fmtKg, opcionElegida, type Catalogo, type Elemento, type Nivel, type Resultado } from './calculo';
+import { CSS_OP, MEDIDA_TXT, carasDe, evaluar, orientaciones, propuesta, tarjetaHTML, type DatosEdificio, type Medida, type Variante } from './oportunidades';
 import { CONTEXTO_DEFECTO, ETAPA_TXT, exportar, planificar, type Candidato, type ContextoObra, type Etapa, type Plan, type Restricciones } from './plan';
 
 type Modo = 'carbono' | 'cambios' | 'materiales';
@@ -78,14 +79,14 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 
 export interface VisorZeb { cerrar(): void; ponerNivel(n: Nivel): void }
 
-export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; ctx?: Partial<ContextoObra>; alCerrar?: () => void } = {}): Promise<VisorZeb> {
+export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void } } = {}): Promise<VisorZeb> {
   const THREE = await cargarThree();
-  if (!document.getElementById('zeb-css')) { const s = document.createElement('style'); s.id = 'zeb-css'; s.textContent = CSS; document.head.appendChild(s); }
+  if (!document.getElementById('zeb-css')) { const s = document.createElement('style'); s.id = 'zeb-css'; s.textContent = CSS + CSS_OP; document.head.appendChild(s); }
   document.getElementById('zeb-visor')?.remove();
   const raiz = document.createElement('div'); raiz.id = 'zeb-visor'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', `Antes y después: ${res.nombre}`);
   raiz.innerHTML = `
     <header>
-      <h2>${esc(res.nombre)}</h2>
+      <h2>${esc(res.nombre)}</h2>${opc.etiqueta ? `<span class="tag" style="background:#f0b429;color:#0d1117;padding:3px 8px;border-radius:8px;font-weight:600">${esc(opc.etiqueta)}</span>` : ''}
       <div class="seg" role="group" aria-label="Hasta dónde se permite cambiar">${NIVELES.map((n) => `<button data-n="${n}">${NIVEL_TXT[n]}</button>`).join('')}</div>
       <div class="seg" role="group" aria-label="Color de los elementos"><button data-m="carbono">Carbono</button><button data-m="cambios">Cambios</button><button data-m="materiales">Materiales IFC</button></div>
       <span style="flex:1"></span><button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button>
@@ -159,10 +160,16 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   new ResizeObserver(pedir).observe(lienzo);
 
   // ---------- estado y colores ----------
-  let nivel: Nivel = opc.nivel ?? 'revision', modo: Modo = 'carbono';
+  let nivel: Nivel = opc.nivel ?? 'revision', modo: Modo = opc.oportunidad ? 'materiales' : 'carbono';
+  const op = opc.oportunidad; let opRes = new Set<string>(), opG: any = null;
   const ctxObra: ContextoObra = { ...CONTEXTO_DEFECTO, ...(opc.ctx ?? {}) };
-  const restr: Restricciones = { nivelMax: nivel, etapa: ctxObra.etapa, diasMax: 5, costoPlazo: true, robusto: false, excluidas: [], forzadas: [], cubierta: 'paneles' };
+  const restr: Restricciones = { nivelMax: nivel, etapa: ctxObra.etapa, diasMax: 5, costoPlazo: true, robusto: false, excluidas: [], forzadas: [], cubierta: opc.oportunidad ? 'nada' : 'paneles' };
   let plan: Plan = planificar(res, cat, restr, ctxObra);
+  function ponerOportunidad() {
+    if (!op) return;
+    if (opG) { escenas[1].remove(opG); opG.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); }
+    const pr = propuesta(THREE, op.variante, malla.anclajes as any); opG = pr.grupo; opRes = new Set(pr.resaltar); escenas[1].add(opG);
+  }
   const recalcular = () => { restr.nivelMax = nivel; plan = planificar(res, cat, restr, ctxObra); ponerDiseno(); ponerCubierta(); pintar(); };
   // Paneles: se cubren las cubiertas más grandes hasta el área de los kWp del plan (aproximado: se pinta el paño completo).
   let paneles: any = null;
@@ -246,7 +253,8 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const e = escAct();
     for (const r of rangos) for (const lado of [0, 1]) {
       let c: [number, number, number];
-      if (modo === 'materiales') c = [r.color[0], r.color[1], r.color[2]];
+      if (op && lado === 1 && opRes.has(r.guid)) c = hex('#f0a73a');
+      else if (modo === 'materiales') c = [r.color[0], r.color[1], r.color[2]];
       else if (!r.elem || !r.elem.partidas.length) c = SIN_DATO;
       else {
         const k = cuentaElemento(r.elem, cat, lado ? e : null);
@@ -270,6 +278,28 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     renderFicha(); pedir();
   }
 
+  function fichaOportunidad() {
+    const d = op!.datos, v = op!.variante; d.caras = d.caras.length ? d.caras : carasDe((malla.anclajes?.fachadas ?? []) as any);
+    const os = orientaciones(d.caras); if (!v.orient || !os.includes(v.orient)) v.orient = os[0];
+    const ev = evaluar(d, cat, v).find((x) => x.medidas.includes(v.medida))!;
+    const lado = v.medida !== 'aislacion' && v.medida !== 'paneles';
+    ficha.innerHTML = `
+      ${d.ed ? `<p><small>Edificio <b>${esc(d.ed.id)}</b> · ${esc(d.ed.fuente)} · altura ${d.ed.altura_m != null ? Math.round(d.ed.altura_m) + ' m' : 'sin dato'} (${esc(d.ed.alturaFuente)}, confianza ${d.ed.confianza})</small></p>` : ''}
+      <p><small>Base de comparación: seguir usando y manteniendo el edificio desde hoy. A la izquierda el edificio actual; a la derecha la propuesta, con ${lado ? 'el lado' : 'la cubierta'} intervenido en naranjo.</small></p>
+      <label>Medida <select id="op-med">${(Object.keys(MEDIDA_TXT) as Medida[]).map((m) => `<option value="${m}" ${m === v.medida ? 'selected' : ''}>${esc(MEDIDA_TXT[m])}</option>`).join('')}</select></label>
+      ${lado ? `<label style="margin-left:8px">Lado <select id="op-lado">${os.map((o) => `<option value="${o}" ${o === v.orient ? 'selected' : ''}>${o}</option>`).join('')}</select></label>` : ''}
+      ${tarjetaHTML(ev, esc, { abierta: true })}
+      ${v.medida === 'aislacion' ? `<div class="restr"><label>U actual (W/m²K)</label><input id="op-u1" type="number" step="0.05" value="${d.insumos.uActual ?? ''}">
+        <label>U propuesta</label><input id="op-u2" type="number" step="0.05" value="${d.insumos.uPropuesta ?? ''}">
+        <label>Calefacción</label><select id="op-sis"><option value=""></option><option value="electrico" ${d.insumos.sistema === 'electrico' ? 'selected' : ''}>eléctrica</option><option value="gas" ${d.insumos.sistema === 'gas' ? 'selected' : ''}>gas</option></select></div>` : ''}
+      ${op!.alCargarIfc ? `<p><label class="zb">Cargar un IFC para este edificio <input id="op-ifc" type="file" accept=".ifc" style="display:none"></label></p>` : ''}`;
+    const re = () => { ponerOportunidad(); pintar(); };
+    ficha.querySelector<HTMLSelectElement>('#op-med')!.onchange = (e) => { v.medida = (e.target as HTMLSelectElement).value as Medida; re(); };
+    const sl = ficha.querySelector<HTMLSelectElement>('#op-lado'); if (sl) sl.onchange = () => { v.orient = sl.value; re(); };
+    const num = (id: string) => { const x = parseFloat(ficha.querySelector<HTMLInputElement>(id)?.value ?? ''); return Number.isFinite(x) ? x : undefined; };
+    for (const id of ['#op-u1', '#op-u2', '#op-sis']) { const el = ficha.querySelector<HTMLInputElement>(id); if (el) el.onchange = () => { d.insumos = { uActual: num('#op-u1'), uPropuesta: num('#op-u2'), sistema: ficha.querySelector<HTMLSelectElement>('#op-sis')!.value as any }; renderFicha(); }; }
+    const fi = ficha.querySelector<HTMLInputElement>('#op-ifc'); if (fi) fi.onchange = () => { const f = fi.files?.[0]; if (f) { cerrar(); op!.alCargarIfc!(f); } };
+  }
   const previas = new Map<string, Plan>();
   /** Plan con la medida agregada a la fuerza (aunque alargue la obra o cueste), para mostrar «si la agregas». */
   const conMedida = (clave: string) => {
@@ -278,6 +308,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     return previas.get(k)!;
   };
   function renderFicha() {
+    if (op) return fichaOportunidad();
     const e = plan.esc;
     const cl = (v: number) => (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
     const sg = (v: number, f: (x: number) => string) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${f(Math.abs(v))}`;
@@ -419,7 +450,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     renderer.dispose(); raiz.remove(); opc.alCerrar?.();
   }
 
-  ponerDiseno(); ponerCubierta(); pintar();
+  ponerDiseno(); ponerCubierta(); ponerOportunidad(); pintar();
   // Entrada: el divisor barre de izquierda a centro para mostrar el cambio (sin animación si el usuario pide movimiento reducido).
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const t0 = performance.now(); split = 0.98;

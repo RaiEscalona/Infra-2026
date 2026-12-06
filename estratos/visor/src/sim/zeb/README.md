@@ -78,3 +78,17 @@ viabilidad de los informes Z13, Z14 y Z15. Cada cifra lleva fuente, tipo y confi
 - Los ahorros de operación (energía, agua) no se usan para pagar cambios.
 
 **Frase para el guion:** "Subo el IFC del proyecto; con el mismo presupuesto baja 42 % el carbono de sus materiales, y cada cambio dice quién lo firma."
+
+## Desde el mapa principal: «Probar oportunidades» y «Abrir en BIM 3D»
+Clic derecho sobre un edificio (o pulsación larga en móvil) o la barra de acciones de la ficha (teclado). La selección la resuelve
+`src/edificio_sel.ts` (la misma de la herramienta Edificio): ID estable si la fuente lo entrega (`bld:…` de Sector 2050, id de tesela) o derivado
+de la huella (`geo:…`), con fuente, confianza y altura; si el clic cae fuera, toma el más cercano y avisa para confirmar.
+- **Probar oportunidades** (`flujo.ts` · `abrirOportunidades`, `oportunidades.ts`): sombra exterior (celosía o alero por lado), trepadoras frente
+  a celosía en el mismo paño, aislación de cubierta (pide U actual, U propuesta y sistema para calcular kWh) y paneles (cálculo fotovoltaico del
+  catálogo con supuestos visibles). Cada una dice por qué aparece, qué dato la respalda, qué falta y su estado (Estimado / Requiere datos).
+  El contexto de calor y verde (Landsat LST, Sentinel NDVI) viene de `neteo/escena_viva.ts`.
+- **Abrir en BIM 3D** (`abrirEnBim`): con IFC vinculado (`data/zeb/vinculos.json`, correspondencia explícita por ID) abre ese modelo; si no, la
+  volumetría «Modelo aproximado del mapa» (`volumetria.ts`, huella × altura, cubierta plana estimada) con opción de cargar un IFC. Al llegar desde
+  una oportunidad, el «después» muestra la propuesta (celosía, alero, trepadoras, aislación o paneles) con el lado o la cubierta en naranjo, y se
+  puede cambiar de medida o de lado sin perder el edificio. Al cerrar, el mapa y la selección quedan igual.
+- Prueba en el navegador: `node scripts/zeb_mapa.mjs` (con vite en 5219) recorre ambos casos.
