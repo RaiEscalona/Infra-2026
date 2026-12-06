@@ -308,5 +308,7 @@ function piel(THREE: any, escena: EscenaNeteo, aMundo: AMundo, u: ReturnType<typ
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
   g.setAttribute('aUV', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aNac', new THREE.Float32BufferAttribute(nac, 2)); g.setAttribute('aPiel', new THREE.Float32BufferAttribute(pl, 2));
   const m = new THREE.Mesh(g, materialPiel(THREE, u)); m.frustumCulled = false; m.name = 'neteo-piel-foco'; m.renderOrder = -1;
+  // DEMO (Jean): con la malla de Google a la vista no se dibuja el volumen macizo del foco: el edificio real con las intervenciones encima
+  if ((window as any).__demoActiva && (window as any).__fotorreal) m.visible = false;
   objetos.push(m); sumar(p.length / 9);
 }

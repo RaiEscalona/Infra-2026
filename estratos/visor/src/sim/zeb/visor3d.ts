@@ -224,7 +224,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     frQuitar = () => { cuadros.splice(cuadros.indexOf(recortar), 1); for (const [mt, cp] of tocados) { mt.clippingPlanes = cp; mt.needsUpdate = true; } fr.raiz.visible = true; fr.ponerRecorteActivo(true); if (U?.uR2Div && divPrevio != null) U.uR2Div.value = divPrevio; r.quitar(); };
     // nítida = dejó de cargar y ninguna tesela visible queda en LOD grueso; hasta 20 s, luego respaldo
     let nitida = false;
-    for (let i = 0; i < 5 && vivo && !nitida; i++) { await fr.esperarDetalle(4000); const q = fr.calidad(); nitida = q.visibles >= 8 && q.gruesas <= 2; }
+    for (let i = 0; i < 5 && vivo && !nitida; i++) { await fr.esperarDetalle((window as any).__demoActiva ? 1500 : 4000); const q = fr.calidad(); nitida = (window as any).__demoActiva ? q.visibles >= 4 && q.gruesas <= 6 : q.visibles >= 8 && q.gruesas <= 2; }   // DEMO: la zona ya cargó en el tramo 1; basta que la malla cubra la huella
     if (!vivo) return;
     if (!nitida) { aviso('Volumen aproximado: la malla real no quedó nítida'); fr.raiz.visible = false; return; }
     fr.raiz.visible = true; aviso(null);

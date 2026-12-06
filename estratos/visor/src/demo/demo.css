@@ -53,3 +53,5 @@ body.demo.demo-sinleyenda #leyenda-sim { display: none !important; }
 /* en las inmersiones (calle, dron y cielo) el título va arriba: abajo están los controles y cifras de la inmersión */
 body.demo-arriba #demo-titulo { bottom: auto; top: 64px; }
 body.demo-arriba #demo-estrellas { top: auto; bottom: 150px; }
+/* leyenda del estudio visible y legible, a la derecha del título */
+body.demo #leyenda-sim:not(.hidden) { display: block !important; position: fixed !important; right: 40px !important; left: auto !important; top: auto !important; bottom: 44px !important; max-width: 380px; max-height: 60vh; z-index: 9400; font-size: 14px; }

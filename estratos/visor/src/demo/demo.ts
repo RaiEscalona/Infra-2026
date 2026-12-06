@@ -9,7 +9,18 @@ import './demo.css';
 const V = () => (window as any).__visor;
 const N = () => (window as any).__neteo;
 const DIR = '/data/neteo/escenas/demo-edificio';
-const ELEGIDA = 1;                         // «Clima y verde»: 16 balcones, techo verde, jardineras con brise-soleil y enredaderas
+/** Alternativa que muestra la demo: la que trae el precálculo (resultado.json → elegida), por defecto la B. */
+const ELEGIDA_POR_DEFECTO = 1;
+let ELEGIDA = ELEGIDA_POR_DEFECTO;
+/** Qué se ve de la alternativa, en palabras (para el título del tramo). */
+function queSeVe(): string {
+  const its: string[] = (escena()?.edificios ?? []).find((e: any) => e.foco)?.intervenciones?.map((i: any) => String(i.plan_id)) ?? [];
+  const P: [RegExp, string][] = [[/^vol_balcones/, 'balcones'], [/^techo_verde|^techo_huerto/, 'techo verde'], [/brise_jardinera/, 'jardineras'], [/trepadoras/, 'enredaderas'], [/muro_goteo/, 'muro verde'], [/^en_fv/, 'paneles solares'], [/alero/, 'aleros'], [/lamas/, 'lamas']];
+  const w = P.filter(([re]) => its.some((i) => re.test(i))).map(([, t]) => t).slice(0, 4);
+  if (!w.length) return 'La propuesta del motor';
+  const t = w.length > 1 ? `${w.slice(0, -1).join(', ')} y ${w.at(-1)}` : w[0];
+  return t[0].toUpperCase() + t.slice(1);
+}
 const CUT = '13123';                       // Providencia
 const GRABACION_VECINOS = '/data/sim/asamblea/web/grabaciones/nunoa_202612052306.json';
 
@@ -87,6 +98,7 @@ async function precargar() {
   fetch('/precarga-datos.txt').then((r) => (r.ok ? r.text() : '')).then((t) => t.split('\n').map((x) => x.trim()).filter((x) => x.startsWith('/data/'))
     .forEach((u) => fetch(u, { priority: 'low' } as RequestInit).catch(() => {}))).catch(() => {});
   [datos, vecinos] = await Promise.all([pDatos, pVec]);
+  ELEGIDA = typeof datos?.elegida === 'number' ? datos.elegida : ELEGIDA_POR_DEFECTO;
 }
 
 // ---------------------------------------------------------------- cielo: Orión a las 23:00 del 15 de diciembre
@@ -101,11 +113,29 @@ function altAz(raH: number, decG: number, fecha: Date, lat: number, lon: number)
 
 // ---------------------------------------------------------------- tramos
 interface Tramo { id: string; dur: number; run: () => Promise<void>; fin?: () => void }
-const punto = (): [number, number] => datos?.sel?.punto ?? [-70.60553, -33.42677];
+const punto = (): [number, number] => datos?.sel?.punto ?? [-70.60658, -33.42679];
 const fin = () => datos?.fins?.[ELEGIDA];
 const escena = () => datos?.escenas?.[ELEGIDA];
 const map = () => V().map;
-const salirInm = () => { try { V().sims?.salirInmersion?.(); } catch { /* nada */ } };
+/** Jean: al salir del dron se veían ~1 s los extruidos grises del mapa antes de que volviera la malla. Con el Fotorrealista
+ *  encendido, durante la demo la capa «edificios» queda oculta (la malla ya los muestra); al terminar vuelve como estaba. */
+let visEdificios: string | null = null;
+function ocultarExtruidos(on: boolean) {
+  try {
+    const m = map(); if (!m?.getLayer?.('edificios')) return;
+    if (on) { if (!(window as any).__fotorreal) return; if (visEdificios == null) visEdificios = m.getLayoutProperty('edificios', 'visibility') ?? 'visible'; m.setLayoutProperty('edificios', 'visibility', 'none'); }
+    else if (visEdificios != null) { m.setLayoutProperty('edificios', 'visibility', visEdificios); visEdificios = null; }
+  } catch { /* estilo cargando */ }
+}
+/** Sale de la inmersión aunque su entrada aún no haya terminado (si no, quedaba abierta encima del tramo siguiente). */
+const salirInm = () => {
+  const t0 = performance.now();
+  const intentar = () => {
+    try { V().sims?.salirInmersion?.(); } catch { /* nada */ }
+    if (document.body.classList.contains('inmersion') && performance.now() - t0 < 8000) setTimeout(intentar, 150);
+  };
+  intentar();
+};
 async function esperarMapa(tope = 1500) {   // la cámara espera como máximo 1,5 s a que el mapa termine de cargar
   const m = map(); await hasta(() => !m.isMoving() && m.areTilesLoaded(), tope);
 }
@@ -117,9 +147,9 @@ function activarEstudio(id: string) {
 
 const ESTUDIOS: { id: string; k: string; h: string; p: string; cam: { center?: [number, number]; zoom: number; pitch: number; bearing: number }; sondear?: boolean }[] = [
   { id: 'subsuelo', k: 'Subsuelo', h: 'Cómo vibra el suelo', p: 'Suelos, napas y riesgo sísmico bajo cada manzana.', cam: { zoom: 13.4, pitch: 45, bearing: -15 }, sondear: true },
-  { id: 'boveda', k: 'Bóveda · Luz', h: 'La luz que se escapa al cielo', p: 'Satélite nocturno: dónde la ciudad apaga las estrellas.', cam: { center: [-70.66, -33.47], zoom: 9.4, pitch: 30, bearing: 0 } },
-  { id: 'fuego-aire', k: 'Fuego y aire', h: 'Lo que respira la ciudad', p: 'Material particulado, estaciones SINCA e interfaz con incendios.', cam: { center: [-70.62, -33.43], zoom: 11.6, pitch: 40, bearing: 10 } },
-  { id: 'sector2050', k: 'Sector 2050', h: 'Qué obras conviene hacer primero', p: 'Inversión municipal optimizada hasta 2050.', cam: { zoom: 14.6, pitch: 45, bearing: -10 }, sondear: true },
+  { id: 'boveda', k: 'Bóveda · Luz', h: 'La luz que se escapa al cielo', p: 'Satélite nocturno: dónde la ciudad apaga las estrellas.', cam: { center: [-70.66, -33.47], zoom: 9.4, pitch: 30, bearing: 0 }, sondear: true },
+  { id: 'fuego-aire', k: 'Fuego y aire', h: 'Lo que respira la ciudad', p: 'Material particulado, estaciones SINCA e interfaz con incendios.', cam: { center: [-70.62, -33.43], zoom: 11.6, pitch: 40, bearing: 10 }, sondear: true },
+  { id: 'sector2050', k: 'Sector 2050', h: 'Qué obras conviene hacer primero', p: 'Inversión municipal optimizada hasta 2050.', cam: { zoom: 17.2, pitch: 50, bearing: -10 }, sondear: true },
   { id: 'normativa', k: 'Norma', h: 'Qué se puede construir aquí', p: 'Plan regulador: altura, densidad y quién decide.', cam: { zoom: 15.2, pitch: 40, bearing: 0 }, sondear: true },
 ];
 const DUR_ESTUDIO = 3500;
@@ -143,7 +173,7 @@ const TRAMOS: Tramo[] = [
     document.querySelectorAll('.dm-est').forEach((el) => { const i = Number((el as HTMLElement).dataset.i); el.classList.toggle('sel', i === ELEGIDA); el.classList.toggle('off', i !== ELEGIDA); });
     await esperar(900);
     await V().shell.cargarDemo(datos, ELEGIDA);
-    titulo('Clima y verde', 'Balcones, techo verde, jardineras y enredaderas', 'La propuesta se construye de abajo hacia arriba.');
+    titulo(fin()?.plan?.nombre ?? 'Propuesta', queSeVe(), 'La propuesta se construye de abajo hacia arriba.');
     await esperar(1200); tarjeta(null);
     m.easeTo({ center: p, bearing: CAM_EDIFICIO.bearing + 28, zoom: 18.5, offset: CAM_EDIFICIO.offset, duration: 6500, easing: (u: number) => u, essential: true });
     await esperar(5500);
@@ -160,9 +190,9 @@ const TRAMOS: Tramo[] = [
     document.body.classList.add('demo-panel');
     V().shell.irPaso('comparar');
     titulo('Comparar', 'Qué cambia, en números', 'La tabla compara hoy con la propuesta; el divisor muestra el antes y el después.');
-    const m = map(); m.easeTo({ ...CAM_EDIFICIO, center: punto(), offset: [-180, -20], duration: 1400, essential: true });
+    const m = map(); m.easeTo({ ...CAM_EDIFICIO, zoom: 18.9, pitch: 55, center: punto(), offset: [-200, 40], duration: 1400, essential: true });
     await esperar(800);
-    await animar(6300, (u) => (window as any).__ntSplit?.(0.4 + 0.25 * Math.sin(u * Math.PI * 2)));
+    await animar(6300, (u) => (window as any).__ntSplit?.(0.36 + 0.12 * Math.sin(u * Math.PI * 2)));   // el divisor barre el edificio (≈ 36 % del ancho)
   }, fin: () => { document.body.classList.remove('demo-panel'); try { V().shell.irPaso('netear', false); } catch { /* nada */ } } },
   { id: 'mirar', dur: 7000, run: async () => {
     // Jean: corto (≈ 5–6 s): 2 s en la calle con el después y una subida rápida a la vista dron
@@ -181,34 +211,74 @@ const TRAMOS: Tramo[] = [
     titulo('Vista dron', 'El edificio desde el aire', '');
     if (dron) { await Promise.race([dron.subir(), esperar(2000)]); void dron.orbitar?.(4000, 30); }
     await esperar(1200);
-  }, fin: () => { document.body.classList.remove('demo-arriba'); salirInm(); } },
-  { id: 'vecinos', dur: 8000, run: async () => {
-    const m = map(); m.easeTo({ center: punto(), zoom: 16.4, pitch: 55, bearing: m.getBearing() - 20, duration: 2500, essential: true });
+  }, fin: () => { document.body.classList.remove('demo-arriba'); ocultarExtruidos(true); salirInm(); } },
+  { id: 'vecinos', dur: 8500, run: async () => {
+    // Jean: los vecinos simulados en el mapa, coloreados por postura (grabación real de What If Chile, 200 agentes de Ñuñoa y
+    // Providencia, caso «edificio escalonado»), con leyenda; la tarjeta con el % y dos frases a un lado
+    const ag: any[] = vecinos?.agentes ?? [];
+    const resp = (vecinos?.negociacion?.eventos ?? []).filter((e: any) => e.tipo === 'respuestas' && e.data.caso === 1).flatMap((e: any) => e.data.r);
+    const nota = new Map<number, number>(resp.map((r: any) => [r[0], r[1]]));
+    const postura = (n?: number) => (n == null ? null : n >= 4 ? 'favor' : n === 3 ? 'neutral' : 'contra');
+    // F5b/F9: los vecinos se reparten en los hogares de las manzanas (Censo 2024) a menos de 1,5 km de ESTE edificio, por
+    // comuna según su peso; cada punto lleva la postura de un agente de la asamblea grabada (orden determinista)
+    let pts: [number, number][] = [];
+    try {
+      const D = await import('../sim/asamblea/datos');
+      const url = (r: string) => '/data/' + r.replace(/^\/+/, '');
+      await D.cargarBase(url);
+      const sel: any = { tipo: 'punto', punto: punto(), cut: CUT };
+      const com = await D.comunasDe(sel, D.areaDe(sel, 1.5), url);
+      const tot = [...com.pesos.values()].reduce((a, b) => a + b, 0) || 1;
+      for (const [cut, w] of com.pesos) {
+        const arr = com.puntos.get(cut) ?? []; const n = Math.round((w / tot) * ag.length);
+        for (let k = 0; k < n && arr.length; k++) pts.push(D.jitter(arr[Math.floor(((k * 7919) % 1000) / 1000 * arr.length)], k * 31 + cut.length));
+      }
+    } catch (e) { console.warn('[demo] vecinos en manzanas', e); }
+    if (!pts.length) pts = ag.map((x) => [x.lon, x.lat] as [number, number]);
+    const feats = ag.map((x, k) => ({ type: 'Feature', properties: { p: postura(nota.get(x.i)) }, geometry: { type: 'Point', coordinates: pts[k % pts.length] } })).filter((f) => f.properties.p);
+    const cuenta = { favor: 0, neutral: 0, contra: 0 } as Record<string, number>; for (const f of feats) cuenta[f.properties.p!]++;
+    const m = map(); const src = 'demo-vecinos';
+    try {
+      if (m.getLayer(src)) m.removeLayer(src); if (m.getSource(src)) m.removeSource(src);
+      m.addSource(src, { type: 'geojson', data: { type: 'FeatureCollection', features: feats } });
+      m.addLayer({ id: src, type: 'circle', source: src, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 3.5, 16, 8], 'circle-stroke-width': 1.5, 'circle-stroke-color': '#ffffff',
+        'circle-color': ['match', ['get', 'p'], 'favor', '#15803d', 'neutral', '#9aa0a6', '#c2410c'], 'circle-opacity': 0 } });
+      limpiezas.push(() => { try { if (m.getLayer(src)) m.removeLayer(src); if (m.getSource(src)) m.removeSource(src); } catch { /* nada */ } });
+    } catch (e) { console.warn('[demo] vecinos', e); }
+    m.flyTo({ center: punto(), zoom: 16.5, pitch: 50, bearing: 150, offset: [-200, 0], duration: 2200, essential: true });
     const fins = (vecinos?.negociacion?.eventos ?? []).filter((e: any) => e.tipo === 'fin');
     const ap: number[] = fins.at(-1)?.data?.apoyos ?? [0.38, 0.47];
     const voces = (vecinos?.negociacion?.eventos ?? []).filter((e: any) => e.tipo === 'voces' && e.data.caso === 1).flatMap((e: any) => e.data.r.map((x: any) => x[1] as string));
     const aFavor = voces.find((t: string) => /escalona hacia las casas/i.test(t)) ?? voces[0] ?? '';
     const contra = voces.find((t: string) => /sombra y la altura/i.test(t)) ?? voces[1] ?? '';
     titulo('Inspiración en los vecinos', '200 vecinos simulados opinan', 'Lo que piden —sol, sombra, escala— entra al encargo.');
-    tarjeta(`<h2>Vecinos de Ñuñoa y Providencia</h2>
+    const dot = (col: string) => `<i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${col};border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15);margin-right:6px"></i>`;
+    tarjeta(`<h2>Los vecinos de este edificio</h2>
       <div class="dm-voto" id="dm-voto">${Math.round(ap[0] * 100)}<span> %</span></div>
       <small id="dm-voto-s">de apoyo a una torre de 22 pisos</small>
+      <div style="display:flex;gap:14px;margin:10px 0 0;font-size:14px">${dot('#15803d')}a favor ${cuenta.favor} ${dot('#9aa0a6')}neutral ${cuenta.neutral} ${dot('#c2410c')}en contra ${cuenta.contra}</div>
       <p class="dm-voz">«${esc(aFavor)}»</p><p class="dm-voz contra">«${esc(contra)}»</p>
-      <p class="dm-nota">What If Chile · asamblea grabada de 200 agentes con datos del Censo.</p>`);
-    await esperar(2600);
+      <p class="dm-nota">Posturas y proporción de la asamblea grabada de What If Chile (200 agentes, Ñuñoa–Providencia, caso escalonado), repartidas en las manzanas a 1,5 km de este edificio según el Censo 2024.</p>`);
+    await animar(1200, (u) => { try { m.setPaintProperty(src, 'circle-opacity', u * 0.95); } catch { /* nada */ } });
+    await esperar(1400);
     await animar(1400, (u) => { const el = document.getElementById('dm-voto'); if (el) el.innerHTML = `${Math.round((ap[0] + (ap[1] - ap[0]) * suave(u)) * 100)}<span> %</span>`; });
-    const s = document.getElementById('dm-voto-s'); if (s) s.textContent = 'cuando el edificio se escalona y da menos sombra';
-    await esperar(3800); tarjeta(null);
+    const s2 = document.getElementById('dm-voto-s'); if (s2) s2.textContent = 'cuando el edificio se escalona y da menos sombra';
+    await esperar(4200); tarjeta(null);
   } },
-  { id: 'cielo', dur: 14000, run: async () => {
+  { id: 'cielo', dur: 16300, run: async () => {
     // Jean: ≈ 13 s. La hora corre de la tarde a la 01:00, «Hoy» un instante, «Sin luz artificial» y la constelación con su nombre
     document.body.classList.add('demo-sinleyenda', 'demo-arriba');
     titulo('Cielo Común', 'Mirar el cielo desde aquí', '15 de diciembre.');
     activarEstudio('cielo-comun');
     const [lon, lat] = punto();
+    // Jean: primero ~2 s la vista del estudio en el mapa, con su domo, y después la primera persona
+    map().flyTo({ center: [lon, lat], zoom: 16.6, pitch: 55, bearing: 20, duration: 1400, essential: true });
+    try { void V().sims?.sondear?.({ tipo: 'punto', punto: [lon, lat], cut: CUT }); } catch { /* nada */ }
+    await esperar(2300);
     const inm = (window as any).__inmersion;
     const pSalir = inm?.entrar?.(lon, lat, { hora: 20, fecha: '2026-12-15', modo: 'hoy', constelaciones: false, sinTransicion: true });
-    Promise.resolve(pSalir).then((f: any) => { limpiezas.push(() => { try { f?.(); } catch { /* nada */ } }); }).catch(() => {});
+    // la salida se registra YA (aunque la entrada no haya terminado): si se salta el tramo, el cielo se cierra igual al resolver
+    const pr = Promise.resolve(pSalir).catch(() => null); limpiezas.push(() => { void pr.then((f: any) => { try { f?.(); } catch { /* nada */ } }); });
     await hasta(() => !!inm?.estado, 4000);
     const o = altAz(5.6, -1.2, new Date('2026-12-16T04:00:00Z'), lat, lon);   // Orión (cinturón) a la 01:00 de Santiago
     const altO = Math.max(25, Math.min(62, o.alt));
@@ -227,7 +297,7 @@ const TRAMOS: Tramo[] = [
     st()?.constelaciones?.(true);
     titulo('Orión', 'Orión, sobre Providencia', 'Lo que nos estamos perdiendo.');
     await animar(4600, (u) => st()?.mirar?.(altO, o.az - 4 + 8 * u));
-  }, fin: () => { $('demo-estrellas').classList.remove('on'); document.body.classList.remove('demo-sinleyenda', 'demo-arriba'); salirInm(); } },
+  }, fin: () => { $('demo-estrellas').classList.remove('on'); document.body.classList.remove('demo-sinleyenda', 'demo-arriba'); salirInm(); try { V().toggleNight?.(false); } catch { /* nada */ } } },
   { id: 'estudios', dur: ESTUDIOS.length * DUR_ESTUDIO + 600, run: async () => {
     const p = punto();
     for (const e of ESTUDIOS) {
@@ -235,6 +305,7 @@ const TRAMOS: Tramo[] = [
       activarEstudio(e.id);
       map().flyTo({ center: e.cam.center ?? p, zoom: e.cam.zoom, pitch: e.cam.pitch, bearing: e.cam.bearing, duration: 1500, essential: true });
       if (e.sondear) setTimeout(() => { try { void V().sims?.sondear?.({ tipo: 'punto', punto: p, cut: CUT }); } catch { /* nada */ } }, 300);
+      for (const ms of [200, 700, 1500]) setTimeout(() => document.getElementById('leyenda-sim')?.classList.remove('plegada'), ms);   // leyenda siempre desplegada
       await esperar(DUR_ESTUDIO);
     }
   } },
@@ -245,7 +316,7 @@ const TRAMOS: Tramo[] = [
     const f = fin(); const pl = escena()?.plan_edificio?.totales ?? {};
     const co2 = Math.abs(f?.sus?.['carbono.neto_30a_t'] ?? pl.co2_30a_t ?? 0), kwh = f?.sus?.['energia.ahorro_kwh_anio'] ?? ((pl.kwh_e ?? 0) + (pl.kwh_t ?? 0)), verde = pl.verde_m2 ?? 0;
     await esperar(1600);
-    $('demo-cierre').innerHTML = `<h2>Clima y verde · ${esc(datos?.sel?.sub ?? 'edificio de Providencia')}</h2><div class="dm-cifras">
+    $('demo-cierre').innerHTML = `<h2>${esc(fin()?.plan?.nombre ?? 'Propuesta')} · ${esc(datos?.sel?.sub ?? 'edificio de Providencia')}</h2><div class="dm-cifras">
       <div class="c1"><b>−${fmt(co2)} t</b><span>CO₂ en 30 años</span></div>
       <div class="c2"><b>${fmt(kwh)} kWh</b><span>de energía ahorrada al año</span></div>
       <div class="c3"><b>${fmt(verde)} m²</b><span>de verde nuevo en techo y fachadas</span></div></div>`;
@@ -301,6 +372,7 @@ function terminar() {
   try { (window as any).__frModoAnalisis?.(null); } catch { /* nada */ }
   try { V().shell?.limpiar?.(); } catch (e) { console.warn('[demo] limpiar', e); }
   try { (window as any).__ntSplit?.(0.4); } catch { /* nada */ }
+  ocultarExtruidos(false);
   document.body.classList.remove('demo', 'demo-panel', 'demo-sinleyenda', 'demo-arriba');
   ui?.remove();
 }

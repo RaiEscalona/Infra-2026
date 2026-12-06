@@ -124,7 +124,10 @@ export function calibrarEscena(map: MLMap, escena: EscenaNeteo, aLonLat: (x: num
     if (!fr) { lista = false; motivoGlobal = 'malla aún no creada'; }
     else {
       const c = fr.calidad?.();
-      if (fr.cargando?.()) { lista = false; motivoGlobal = 'malla cargando'; }
+      // DEMO (06-12): con la malla nítida a la vista se mide aunque siga bajando teselas lejanas (el streaming de Google no
+      // termina nunca con la cámara quieta: el edificio quedaba para siempre en «estimado» con el contorno lila)
+      const nitida = !!c && c.visibles > 0 && c.sseP95 <= 2 * c.errorTarget;
+      if (fr.cargando?.() && !nitida) { lista = false; motivoGlobal = 'malla cargando'; }
       else if (c && !(c.visibles > 0 && c.sseP95 <= 2 * c.errorTarget)) { lista = false; motivoGlobal = 'malla no nítida'; }
     }
   }
