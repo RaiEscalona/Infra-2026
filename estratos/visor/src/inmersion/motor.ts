@@ -19,7 +19,9 @@ import type { Map as MLMap } from 'maplibre-gl';
 export const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 let threeP: Promise<any> | null = null;
 export const THREE_LOCAL = '/vendor/three@0.160.0/build/three.module.js';
-export const cargarThree = () => (threeP ??= import(/* @vite-ignore */ THREE_LOCAL).catch(() => import(/* @vite-ignore */ THREE_URL)));
+// la URL local se arma en tiempo de ejecución para que vite (dev) no la analice: si la ve, intercepta /public y muestra su overlay rojo
+const urlLocal = () => new URL(['', 'vendor', 'three@0.160.0', 'build', 'three.module.js'].join('/'), location.href).href;
+export const cargarThree = () => (threeP ??= import(/* @vite-ignore */ urlLocal()).catch(() => import(/* @vite-ignore */ THREE_URL)));
 
 export const DEG = Math.PI / 180;
 /** Dirección del mundo para (altura, azimut) en grados; azimut desde el norte, horario. */
@@ -127,14 +129,18 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   ponerFase('vuelo');
   g().renders = { total: 0 };
 
-  // 1) vuelo: el mapa baja hacia el punto mientras se cargan Three y los datos
+  // 1) vuelo: el mapa baja hacia el punto mientras se cargan Three y los datos.
+  // R1: si el lugar es plano, el relieve del mapa se apaga con fundido durante el vuelo (render/terreno.ts): el mapa se dibuja
+  // mucho más barato y, sin relieve, la cámara de Three calza exacta con la del mapa, así que la costura no necesita velo.
+  const terreno = (window as any).__render?.terreno;
+  const planoP: Promise<boolean> = terreno?.planoEn ? terreno.planoEn(op.lon, op.lat, 600).catch(() => false) : Promise.resolve(!map.getTerrain());
   let rumbo = op.rumbo ?? map.getBearing();
   const vueloA = volar(map, { center: [op.lon, op.lat], zoom: 17.2, pitch: 62, bearing: rumbo }, 2400 * R);
   const THREE = await cargarThree();
 
   const raiz = document.createElement('div');
   raiz.className = 'inm-raiz';
-  raiz.style.cssText = 'position:fixed;inset:0;z-index:9000;opacity:0;visibility:hidden;transition:opacity .7s ease;background:transparent;cursor:grab;touch-action:none;';
+  raiz.style.cssText = 'position:fixed;inset:0;z-index:9000;opacity:0;pointer-events:none;will-change:opacity;transition:opacity .7s ease;background:transparent;cursor:grab;touch-action:none;';
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -226,14 +232,22 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     try {
       const p = poseDeMapa(map, pj);
       camera.position.set(p.x, p.y, p.z); camera.rotation.set(p.alt * DEG, -p.az * DEG, 0, 'YXZ'); camera.fov = p.fov; camera.updateProjectionMatrix();
+      // R1: por trozos, un objeto por cuadro (subida de buffers y enlace de programas repartidos), sin readPixels: antes era
+      // un solo cuadro de 100–180 ms con el mapa en movimiento.
       const rt = new THREE.WebGLRenderTarget(1, 1);
-      const prevCull = new Map<any, boolean>();
-      scene.traverse((o: any) => { if (o.isMesh || o.isPoints || o.isLine) { prevCull.set(o, o.frustumCulled); o.frustumCulled = false; } });
-      renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null);
-      prevCull.forEach((v, o) => { o.frustumCulled = v; });
+      const objs: any[] = []; scene.traverse((o: any) => { if (o.isMesh || o.isPoints || o.isLine) objs.push(o); });
+      const vis = new Map<any, boolean>(objs.map((o) => [o, o.visible])); const cull = new Map<any, boolean>(objs.map((o) => [o, o.frustumCulled]));
+      const cuadro = () => new Promise((r) => requestAnimationFrame(r));
+      for (const o of objs) o.visible = false;
+      for (const o of objs) {
+        o.visible = true; o.frustumCulled = false;
+        renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null);
+        o.visible = false; await cuadro();
+      }
+      objs.forEach((o) => { o.visible = vis.get(o); o.frustumCulled = cull.get(o); });
       rt.dispose();
-      renderer.render(scene, camera);   // y un cuadro a tamaño completo en el canvas aún oculto (asigna el framebuffer)
-      const gl = renderer.getContext(); const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); // espera a la GPU
+      renderer.render(scene, camera);   // y un cuadro a tamaño completo en el canvas aún transparente (asigna el framebuffer)
+      await cuadro();
     } catch (e) { console.warn('[inmersion] precalentamiento', e); }
     listo = true;
   });
@@ -274,17 +288,26 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     raiz.style.filter = '';
     raiz.style.opacity = '0'; void raiz.offsetWidth; raiz.style.transition = 'opacity .7s ease';
   }
-  // costura: velo azul noche (175 ms) → Three aparece detrás del velo → el velo se abre (175 ms). Sin desenfoque CSS:
-  // un blur a pantalla completa costaba ~50 ms por cuadro en el compositor.
-  velo.style.transition = 'opacity .175s ease-in'; velo.style.opacity = '1';
-  await esperar(185);
-  raiz.style.transition = 'none'; raiz.style.visibility = 'visible'; raiz.style.opacity = '1';
-  void raiz.offsetWidth;
-  (window as any).__visor?.sims?.pausarMapa?.(true); // el mapa queda tapado: dejar de dibujarlo ya (no después del fundido)
-  requestAnimationFrame(() => {
-    velo.style.transition = 'opacity .175s ease-out'; velo.style.opacity = '0';
-  });
+  // costura. R1: con el relieve plano la cámara de Three es la misma del mapa (misma geometría), así que basta un fundido
+  // cruzado de 0,45 s con la cámara quieta: no hay velo ni salto. Con relieve (lugar de cerros) queda el velo de antes:
+  // velo azul noche (175 ms) → Three aparece detrás del velo → el velo se abre (175 ms).
+  const calce = await planoP;   // true: relieve plano (o sin relieve) → misma geometría en el mapa y en Three
+  g().calce = calce;
   const TF = 450 * R;
+  if (calce) {
+    raiz.style.transition = `opacity ${TF}ms ease-in-out`; raiz.style.visibility = 'visible'; raiz.style.opacity = '1';
+    setTimeout(() => { if (vivo && fase !== 'salida') (window as any).__visor?.sims?.pausarMapa?.(true); }, TF + 30);
+  } else {
+    velo.style.transition = 'opacity .175s ease-in'; velo.style.opacity = '1';
+    await esperar(185);
+    raiz.style.transition = 'none'; raiz.style.visibility = 'visible'; raiz.style.opacity = '1';
+    void raiz.offsetWidth;
+    (window as any).__visor?.sims?.pausarMapa?.(true); // el mapa queda tapado: dejar de dibujarlo ya (no después del fundido)
+    requestAnimationFrame(() => {
+      velo.style.transition = 'opacity .175s ease-out'; velo.style.opacity = '0';
+    });
+  }
+  raiz.style.pointerEvents = 'auto';
 
   // controles: arrastrar para mirar, rueda para el campo de visión, Esc para salir
   let arrastre: { x: number; y: number; alt: number; az: number } | null = null;
@@ -370,18 +393,29 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     // b) el mapa se pone exactamente en esa cámara, se dibuja y Three se desvanece encima
     (window as any).__visor?.sims?.pausarMapa?.(false);
     await new Promise<void>((r) => { const t = setTimeout(r, 400); map.once('render', () => { clearTimeout(t); setTimeout(r, 60); }); });
-    velo.style.transition = 'opacity .175s ease-in'; velo.style.opacity = '1';
-    await esperar(185);
-    raiz.style.transition = 'none'; raiz.style.opacity = '0';
-    velo.style.transition = 'opacity .175s ease-out'; velo.style.opacity = '0';
-    await esperar(190);
+    raiz.style.pointerEvents = 'none';
+    if (g().calce) {   // R1: misma cámara → fundido cruzado, sin velo
+      raiz.style.transition = 'opacity .4s ease-in-out'; raiz.style.opacity = '0';
+      await esperar(410);
+    } else {
+      velo.style.transition = 'opacity .175s ease-in'; velo.style.opacity = '1';
+      await esperar(185);
+      raiz.style.transition = 'none'; raiz.style.opacity = '0';
+      velo.style.transition = 'opacity .175s ease-out'; velo.style.opacity = '0';
+      await esperar(190);
+    }
     vivo = false; activa = null; ponerFase('fuera');
     // c) vuelo de vuelta a la vista anterior
     map.easeTo({ ...vistaMapa, duration: 2200 * R, easing: easeInOut, essential: true });
     try { op.alSalir?.(); } catch (e) { console.error(e); }
-    scene.traverse((o: any) => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x: any) => { for (const k in x) x[k]?.isTexture && x[k].dispose(); x.dispose?.(); }); });
-    renderer.renderLists?.dispose?.(); renderer.dispose(); raiz.remove();   // sin forceContextLoss: con él el mapa perdía sus capas custom al salir (D, NETEO)
-    aviso.remove(); velo.remove();
+    // R1: liberar la escena DESPUÉS del vuelo de vuelta y en un momento ocioso (antes caía en los primeros cuadros del vuelo)
+    const liberar = () => {
+      scene.traverse((o: any) => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x: any) => { for (const k in x) x[k]?.isTexture && x[k].dispose(); x.dispose?.(); }); });
+      renderer.renderLists?.dispose?.(); renderer.dispose(); raiz.remove();   // sin forceContextLoss: con él el mapa perdía sus capas custom al salir (D, NETEO)
+      aviso.remove(); velo.remove();
+    };
+    raiz.style.visibility = 'hidden';
+    setTimeout(() => { const ric = (window as any).requestIdleCallback; if (ric) ric(liberar, { timeout: 1500 }); else liberar(); }, 2200 * R + 150);
   };
   activa = salirFn;
   return salirFn;

@@ -1,0 +1,96 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Prueba fachadas procedurales</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body>
+<script type="module">
+// Prueba R2: mallaEdificios (antes) vs mallaEdificiosPro (después), a nivel de ojos, con edificios sintéticos variados.
+// ?lugar=centro|navia &ver=antes|despues &hora=dia|noche
+import { mallaEdificios, suelo, pEncendidas } from '/src/inmersion/entorno.ts';
+import { mallaEdificiosPro, sueloSatelital } from '/src/render/fotorreal_procedural.ts';
+const { cargarThree } = await import('/src/inmersion/motor.ts'); const THREE = await cargarThree();
+const Q = new URLSearchParams(location.search);
+const lugar = Q.get('lugar') ?? 'centro', ver = Q.get('ver') ?? 'despues', hora = Q.get('hora') ?? 'dia';
+const LL = lugar === 'centro' ? [-70.6506, -33.4378] : [-70.7456, -33.4225];
+const dia = hora === 'dia';
+// RNG determinista
+let sd = lugar === 'centro' ? 7 : 11; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+const eds = [];
+const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+if (lugar === 'centro') {
+  // manzanas de 110 m con calles de 18 m y fachada continua de lotes de 10–30 m
+  for (let bx = -3; bx <= 3; bx++) for (let by = -3; by <= 3; by++) {
+    const x0 = bx * 128 + 9, y0 = by * 128 + 9, S = 110;
+    for (const lado of [0, 1, 2, 3]) {
+      let t = 0;
+      while (t < S - 8) {
+        const w = Math.min(S - t, 10 + rnd() * 20), d = 14 + rnd() * 12;
+        const r = rnd(); const uso = r < 0.45 ? 0 : r < 0.85 ? 1 : r < 0.92 ? 2 : 3;
+        const h = uso === 1 ? 8 + rnd() * (rnd() < 0.3 ? 70 : 30) : 6 + rnd() * (rnd() < 0.4 ? 45 : 18);
+        let R;
+        if (lado === 0) R = rect(x0 + t, y0, x0 + t + w, y0 + d);
+        else if (lado === 1) R = rect(x0 + S - d, y0 + t, x0 + S, y0 + t + w);
+        else if (lado === 2) R = rect(x0 + S - t - w, y0 + S - d, x0 + S - t, y0 + S);
+        else R = rect(x0, y0 + S - t - w, x0 + d, y0 + S - t);
+        eds.push({ ring: R, h, base: 0, uso });
+        t += w;
+      }
+    }
+  }
+} else {
+  // villas de casas de 1–2 pisos (lotes de 9×18) con algunos bloques de 4–5 pisos
+  for (let bx = -4; bx <= 4; bx++) for (let by = -4; by <= 4; by++) {
+    const x0 = bx * 92 + 6, y0 = by * 92 + 6;
+    if ((bx + by * 3) % 7 === 0) { for (let k = 0; k < 2; k++) eds.push({ ring: rect(x0 + 10 + k * 40, y0 + 25, x0 + 34 + k * 40, y0 + 37), h: 11 + rnd() * 4, base: 0, uso: 0 }); continue; }
+    for (let i = 0; i < 8; i++) for (const fila of [0, 1]) {
+      const w = 7 + rnd() * 2.5, d = 8 + rnd() * 4; const lx = x0 + i * 10 + 0.5, ly = fila ? y0 + 80 - d - 2 : y0 + 2;
+      const r = rnd(); const h = r < 0.65 ? 2.8 + rnd() * 0.8 : 5.4 + rnd() * 1.2;
+      eds.push({ ring: rect(lx, ly, lx + w, ly + d), h, base: 0, uso: rnd() < 0.08 ? 1 : 0 });
+    }
+  }
+}
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight); renderer.outputColorSpace = THREE.SRGBColorSpace;
+if (dia) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; }
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const cieloCol = dia ? new THREE.Color(0.62, 0.74, 0.88) : new THREE.Color(0.012, 0.012, 0.02);
+scene.background = cieloCol;
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, 4000);
+if (dia) {
+  scene.add(new THREE.HemisphereLight(0xdfe8f2, 0xb8ae9e, 2.0));
+  const sol = new THREE.DirectionalLight(0xfff0d8, 3.0); sol.position.set(-120, 160, 90); scene.add(sol);
+}
+const fab = ver === 'antes' ? mallaEdificios : mallaEdificiosPro;
+const t0 = performance.now();
+const mEd = fab(THREE, eds);
+const tGeo = performance.now() - t0;
+const u = mEd.material.uniforms;
+const pe = pEncendidas(dia ? 13 : 22); u.uP.value.set(pe.res, pe.ofi, pe.otr);
+u.uNoche.value = dia ? 0 : 1;
+u.uNiebla.value.copy(cieloCol); u.uNieblaD.value = dia ? 0.0011 : 0.0012;
+u.uCielo.value.copy(dia ? new THREE.Color(0.06, 0.07, 0.09) : new THREE.Color(0.02, 0.018, 0.016));
+if (!dia) u.uCalle.value.setRGB(1.0, 0.6, 0.28).multiplyScalar(0.03);
+if (u.uDia) u.uDia.value = dia ? 1 : 0;
+scene.add(mEd);
+let sat = null;
+if (ver === 'despues') { sat = await sueloSatelital(THREE, LL[0], LL[1], 300); scene.add(sat); if (!dia) sat.material.color.setScalar(0.04); }
+else { const s = suelo(THREE); s.material.uniforms.uNiebla.value.copy(cieloCol); if (dia) s.material.uniforms.uCielo.value.setRGB(1.5, 1.5, 1.5); scene.add(s); }
+// pose: a nivel de ojos en una calle
+const P = lugar === 'centro' ? { x: 0, z: 2, mira: [80, 30] } : { x: 2.5, z: -2, mira: [90, -25] };
+camera.position.set(P.x, 1.7, P.z);
+camera.lookAt(P.x + P.mira[0], 8, P.z + P.mira[1]);
+let ang = 0, girar = false; const base = Math.atan2(P.mira[1], P.mira[0]);
+const ft = [];
+let prev = performance.now();
+function frame(now) {
+  ft.push(now - prev); prev = now;
+  if (girar) { ang += 0.004; camera.lookAt(P.x + Math.cos(base + Math.sin(ang) * 0.9) * 80, 6, P.z + Math.sin(base + Math.sin(ang) * 0.9) * 80); }
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__info = { n: eds.length, verts: mEd.geometry.attributes.position.count, tGeo: +tGeo.toFixed(1), sat: sat?.userData ?? null };
+window.__medir = (ms = 4000) => new Promise((r) => { girar = true; ft.length = 0; setTimeout(() => { girar = false; const s = ft.slice(5).sort((a, b) => a - b); const med = s[Math.floor(s.length / 2)]; r({ fps: +(1000 / med).toFixed(1), fpsMedio: +(1000 * s.length / s.reduce((a, b) => a + b, 0)).toFixed(1), p95ms: +s[Math.floor(s.length * 0.95)].toFixed(1), n: s.length }); }, ms); });
+setTimeout(() => { window.__listo = true; }, 600);
+</script>
+</body></html>

@@ -1,35 +1,37 @@
 import type { Map as MLMap } from 'maplibre-gl';
+import { fuenteFotorreal, COMO_ACTIVAR, type CapaFotorreal } from './render/fotorreal';
 
-/** Google Photorealistic 3D Tiles vía deck.gl (carga perezosa; solo si existe VITE_GOOGLE_MAPS_KEY). */
-export const GOOGLE_KEY = import.meta.env.VITE_GOOGLE_MAPS_KEY as string | undefined;
-let overlay: any = null;
+/**
+ * Modo "Fotorrealista" del mapa (R2). Antes era deck.gl + Google 3D Tiles; ahora es 3DTilesRendererJS sobre el mismo Three.js
+ * del visor (render/fotorreal.ts), para compartir la malla con la primera persona, hacer raycast y recortar edificios.
+ * Fuentes, en orden: VITE_GOOGLE_MAPS_KEY (Map Tiles API) → VITE_CESIUM_ION_TOKEN (asset 2275207) → `?fotorreal=muestra`
+ * (tileset público de fotogrametría reubicado, solo para probar). Sin ninguna, el botón queda deshabilitado y explica cómo activarlo.
+ */
+const FUENTE = fuenteFotorreal();
+/** Se mantiene el nombre por compatibilidad con main.ts: es truthy si hay alguna fuente fotorrealista disponible. */
+export const GOOGLE_KEY: string | undefined = FUENTE ?? undefined;
+export { COMO_ACTIVAR };
+
+let capa: CapaFotorreal | null = null;
+let pidiendo: Promise<CapaFotorreal> | null = null;
 
 export async function enablePhotoreal(map: MLMap, onCredits?: (s: string) => void) {
-  if (!GOOGLE_KEY) throw new Error('Falta VITE_GOOGLE_MAPS_KEY');
-  // deck.gl se carga desde CDN solo al activar este modo (no pesa en el bundle inicial).
-  const cdn = (m: string) => import(/* @vite-ignore */ `https://esm.sh/${m}`);
-  const [{ MapboxOverlay }, { Tile3DLayer }, { Tiles3DLoader }] = await Promise.all([
-    cdn('@deck.gl/mapbox@9.1.14'), cdn('@deck.gl/geo-layers@9.1.14'), cdn('@loaders.gl/3d-tiles@4.3.4'),
-  ]);
-  const layer = new Tile3DLayer({
-    id: 'google-3d',
-    data: 'https://tile.googleapis.com/v1/3dtiles/root.json',
-    loader: Tiles3DLoader,
-    loadOptions: { fetch: { headers: { 'X-GOOG-API-KEY': GOOGLE_KEY } } },
-    operation: 'terrain+draw',
-    onTilesetLoad: (ts: any) => {
-      ts.options.onTraversalComplete = (sel: any[]) => {
-        const c = new Set<string>();
-        sel.forEach((t) => (t.content?.gltf?.asset?.copyright ?? '').split(';').forEach((x: string) => x && c.add(x.trim())));
-        onCredits?.([...c].join('; '));
-        return sel;
-      };
-    },
-  } as any);
-  if (!overlay) { overlay = new MapboxOverlay({ interleaved: true, layers: [layer] }); map.addControl(overlay as any); }
-  else overlay.setProps({ layers: [layer] });
+  if (!FUENTE) throw new Error(COMO_ACTIVAR);
+  if (capa || pidiendo) return;
+  const { crearCapaFotorreal } = await import('./render/fotorreal');
+  let ultimo = '';
+  pidiendo = crearCapaFotorreal(map, { alCreditos: (s) => { const t = s || (FUENTE === 'muestra' ? 'muestra: fotogrametría AGI (reubicada)' : ''); if (t !== ultimo) { ultimo = t; onCredits?.(t); } } });
+  try { capa = await pidiendo; } finally { pidiendo = null; }
+  (window as any).__fotorrealCapa = capa;
 }
 
-export function disablePhotoreal(map: MLMap) {
-  if (overlay) { map.removeControl(overlay as any); overlay = null; }
+export function disablePhotoreal(_map: MLMap) {
+  capa?.quitar(); capa = null;
 }
+
+// El botón (index.html, #btn-foto) explica cómo activarlo cuando no hay fuente; main.ts lo deshabilita con !GOOGLE_KEY.
+queueMicrotask(() => {
+  const b = document.getElementById('btn-foto');
+  if (!b) return;
+  b.title = FUENTE ? `Fotorrealista (${FUENTE === 'google' ? 'Google 3D Tiles' : FUENTE === 'ion' ? 'Google 3D Tiles vía Cesium ion' : 'tileset de muestra'})` : COMO_ACTIVAR;
+});

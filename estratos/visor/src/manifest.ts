@@ -1,5 +1,5 @@
 // Lectura tolerante de data/<cat>/manifest.json (los escriben otros agentes; el esquema puede variar).
-export const CATS = ['base', 'urbano', 'movilidad', 'ambiente', 'social', 'cielo', 'territorio'] as const;
+export const CATS = ['base', 'urbano', 'movilidad', 'ambiente', 'social', 'cielo', 'territorio', 'accesschile', 'neteo'] as const;
 export type Cat = (typeof CATS)[number];
 
 export const DISCIPLINAS = [
@@ -72,7 +72,7 @@ function guessDisciplina(cat: Cat, e: any, txt: string): Disciplina {
     if (/social|servic/.test(d)) return 'social';
     if (/base/.test(d)) return 'base';
   }
-  return ({ base: 'base', urbano: 'normativa', movilidad: 'movilidad', ambiente: 'ambiente', social: 'social', cielo: 'cielo', territorio: 'tierra' } as const)[cat];
+  return ({ base: 'base', urbano: 'normativa', movilidad: 'movilidad', ambiente: 'ambiente', social: 'social', cielo: 'cielo', territorio: 'tierra', accesschile: 'movilidad', neteo: 'ambiente' } as const)[cat];
 }
 
 export function normalizeManifest(raw: any, cat: Cat): LayerDef[] {

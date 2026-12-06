@@ -125,3 +125,17 @@ advertencias y citas (INE Censo 2024, Casen 2024, CEP N° 96).
   Prueba: `node scripts/prueba_scroll.mjs` (espera 65 s).
 - **Rendimiento**: `node scripts/medir_fps.mjs [url] [salida.json] [módulo…]` (GPU real). Ver
   `capturas/iteracion2/fps_*.json` y `capturas/iteracion2/RESUMEN.md`.
+
+## Shell NETEO (experiencia principal, `src/shell/`)
+
+- El visor parte en **NETEO**: mapa 3D a pantalla completa en Santiago y una barra compacta con herramientas de selección (Punto, Polígono,
+  Radio, Edificio), "Subir IFC", "Ejemplos" (Cerro Navia, IFC, Colina: solo atajos) y "Explorar datos", que abre el explorador de 9
+  simulaciones de siempre (también con `?explorar=1`).
+- Al seleccionar en cualquier lugar, la torre de estratos se levanta **ahí** (un solo pilar) y junto a la selección aparece "¿Qué hacer aquí?":
+  Reestructurar / Optimizar (con edificio o IFC) / Armar. El panel derecho lleva un stepper discreto Diagnóstico · Encargo · Netear · Comparar ·
+  Validar. Diagnóstico: torre + línea base (si hay) + chips de capas por eje (calor, verde, agua, riesgos, accesibilidad con Project Sidewalk,
+  transporte, PRC, población). Comparar: tabla base/propuesta/Δ, "Mirar desde aquí" y divisor deslizante si la capa 3D expone `ponerCorte`
+  (si no, interruptor Antes/Después). Validar: camino del permiso, vecinos (What If, corrida grabada) y exportar JSON/CSV.
+- La escena del motor sale de `sim/neteo/escena_viva.ts` (`escenaDesdeSeleccion`) cuando exista; mientras, se usa la escena de ejemplo del modo
+  con el aviso "Escena de ejemplo". La cámara solo se mueve cuando el usuario elige un ejemplo o "Ver la escena de ejemplo".
+- Recorrido con GPU real: `node scripts/recorrido_neteo.mjs http://127.0.0.1:5218` (manzana de Ñuñoa) → `capturas/ux-neteo/`.

@@ -145,6 +145,11 @@ function activar(id: string) {
     r.el.classList.toggle('hidden', !on);
   }
   protagonista = nuevo;
+  // etiquetas del selector A/B (NETEO pone ['Antes', 'Después'] al activarse) y el panel del protagonista sobre el sondaje
+  const et = escenario.etiquetasAB ?? ['A', 'B'];
+  document.querySelectorAll<HTMLElement>('#g-ab button').forEach((b, i) => (b.textContent = et[i] ?? b.dataset.v!));
+  const host = document.getElementById('sim-host'), sp = document.getElementById('sim-panels'), sd = document.getElementById('sondaje');
+  if (host && sp && sd) { if (nuevo) host.insertBefore(sp, sd); else host.insertBefore(sd, sp); }
   panelProtagonista();
   // bóveda dibuja sus propios observatorios: se ocultan los del modo noche del núcleo para no duplicar etiquetas
   for (const id of ['obs-beam', 'obs-dot', 'obs-lbl']) if (map.getLayer(id)) {
@@ -191,7 +196,7 @@ export async function initSims(m: MLMap, onEsc: (e: typeof escenario) => void) {
   }));
   regs.sort((a, b) => (a.mod.orden ?? 50) - (b.mod.orden ?? 50));
   renderList();
-  (window as any).__visor.sims = { regs, activar, memoria, ESCALAS, sondear, escenario, pausarMapa, salirInmersion };
+  (window as any).__visor.sims = { regs, activar, protagonista: () => protagonista, memoria, ESCALAS, sondear, escenario, pausarMapa, salirInmersion };
 }
 
 // ---------------------------------------------------------------- columna
@@ -317,7 +322,7 @@ function mostrarVacio(txt: string) {
 }
 
 // ---------------------------------------------------------------- inmersión (ModuloSim.entrar)
-const ETIQ_ENTRAR: Record<string, string> = { 'cielo-comun': 'Mirar el cielo desde aquí ↓' };
+const ETIQ_ENTRAR: Record<string, string> = { 'cielo-comun': 'Mirar el cielo desde aquí ↓', neteo: 'Mirar desde aquí ↓' };
 let saliendo: (() => void) | null = null;
 function renderEntrar() {
   const slot = document.getElementById('entrar-slot'); if (!slot) return;

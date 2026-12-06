@@ -1,5 +1,6 @@
 import type { Map as MLMap, ExpressionSpecification } from 'maplibre-gl';
 import { pm } from './datalayers';
+import { terrenoAdaptativo } from './render/terreno';
 
 export type ColorMode = 'real' | 'altura' | 'uso' | 'normativa';
 export interface BuildingSource {
@@ -91,13 +92,18 @@ export function addBuildings(map: MLMap, src: BuildingSource, mode: ColorMode) {
     map.addSource(src.sourceId, { type: 'vector', url: `pmtiles://${location.origin}/data/base/web/buildings.pmtiles` });
   map.addLayer({
     id: 'edificios', type: 'fill-extrusion', source: src.sourceId, 'source-layer': src.sourceLayer, minzoom: 13,
-    filter: src.sourceId === 'omt' ? ['!=', ['get', 'hide_3d'], true] : ['all'],
+    // R1: bajo z14,5 solo edificios de 12 m o más (las teselas z13–14 cubren mucha ciudad y casi todo es de 1–2 pisos)
+    filter: ['all', src.sourceId === 'omt' ? ['!=', ['get', 'hide_3d'], true] : true, ['any', ['>=', ['zoom'], 14.5], ['>=', src.heightExpr, 12]]],
     paint: {
       'fill-extrusion-color': colorExpr(src, mode),
       'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13, 0, 13.3, src.heightExpr],
       'fill-extrusion-base': src.baseExpr,
-      'fill-extrusion-opacity': 0.94,
+      // R1: opaco. Con opacidad < 1 MapLibre dibuja las extrusiones en dos pasadas (profundidad y color); opaco es una sola
+      'fill-extrusion-opacity': 1,
+      // gradiente vertical: oclusión ambiental barata hecha en el shader (más oscuro al pie del muro), sin costo extra
       'fill-extrusion-vertical-gradient': true,
     },
   } as any, 'anchor-buildings');
+  // R1: render 3D compartido (relieve adaptativo). Se instala una sola vez por mapa; U puede mover esta llamada a main.ts.
+  terrenoAdaptativo(map);
 }

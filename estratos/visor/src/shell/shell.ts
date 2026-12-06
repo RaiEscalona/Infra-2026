@@ -1,0 +1,483 @@
+// Shell NETEO (agente U), v2 por feedback de Jean: el foco es el mapa 3D y se trabaja donde el usuario seleccione.
+// Barra compacta: Punto · Polígono · Radio · Edificio · Subir IFC · Ejemplos · Explorar datos.
+// Al seleccionar: la torre de estratos aparece AHÍ (main.ts → sim-core.sondear) y junto a la selección un menú "¿Qué hacer aquí?"
+// con Reestructurar / Optimizar / Armar. Al elegir, un panel lateral delgado con un stepper discreto:
+// Diagnóstico · Encargo · Netear · Comparar · Validar. Escenas de ejemplo (Cerro Navia, IFC, Colina) solo como atajos.
+// No edita archivos de NETEO (C, D, E, Z): usa window.__neteo, window.__visor.sims y escena_viva.ts (Z) si existe.
+import './shell.css';
+import { METR, fmtM, type FinVista } from '../sim/neteo/ficha';
+import { esc } from '../datalayers';
+
+type Paso = '' | 'diagnostico' | 'encargo' | 'netear' | 'comparar' | 'validar';
+type Modo = 'reestructurar' | 'optimizar' | 'armar';
+const PASOS: [Exclude<Paso, ''>, string][] = [
+  ['diagnostico', 'Diagnóstico'], ['encargo', 'Encargo'], ['netear', 'Netear'], ['comparar', 'Comparar'], ['validar', 'Validar'],
+];
+const MODOS: Record<Modo, { verbo: string; q: string; ej: string; ejSub: string; dir: string; centro: [number, number] }> = {
+  reestructurar: { verbo: 'Reestructurar esta zona', q: 'fachadas, techos y veredas con la misma plata', ej: 'Cerro Navia', ejSub: '6 manzanas · modo 1', dir: 'm1-cerro-navia', centro: [-70.738, -33.4204] },
+  optimizar: { verbo: 'Optimizar este edificio', q: 'mismos m², menos carbono y calor', ej: 'IFC en Cerro Navia', ejSub: 'predio H1 · modo 2', dir: 'm2-ifc', centro: [-70.7372, -33.4205] },
+  armar: { verbo: 'Armar aquí', q: 'un programa nuevo ordenado para netear', ej: 'Colina', ejSub: 'sitio eriazo · modo 3', dir: 'm3-eriazo', centro: [-70.6669, -33.3103] },
+};
+interface Sel { tipo: 'punto' | 'zona'; punto: [number, number]; zona?: any; cut?: string; titulo?: string; sub?: string; edificio?: boolean; ejemplo?: Modo }
+
+const V = () => (window as any).__visor;
+const N = () => (window as any).__neteo;
+const $ = (id: string) => document.getElementById(id)!;
+const params = new URLSearchParams(location.search);
+const ESCENA_VIVA = import.meta.glob('../sim/neteo/escena_viva.ts') as Record<string, () => Promise<any>>;
+
+let paso: Paso = '';
+let modo: Modo | null = null;
+let sel: Sel | null = null;
+let lineaBase: any = null;
+let aviso = '';            // "escena de ejemplo" mientras escena_viva.ts no exista
+let ifcPendiente: File | null = null;
+let cobertura: { dato: string; estado: string; detalle: string }[] = [];
+let vivaDiag: Promise<any> | null = null;   // escena en vivo de la selección (para el Diagnóstico, antes de elegir acción)
+/** Selección del shell → SeleccionViva de escena_viva.ts (Z). */
+function aViva(s: Sel): any {
+  if (s.edificio) return { tipo: 'edificio', lonlat: s.punto };
+  const g = s.zona?.geometry;
+  const anillo = g?.type === 'Polygon' ? g.coordinates[0] : g?.type === 'MultiPolygon' ? g.coordinates[0][0] : null;
+  return anillo ? { tipo: 'poligono', anillo } : { tipo: 'punto', lonlat: s.punto };
+}
+async function escenaViva(s: Sel, m: Modo) {
+  const cargar = ESCENA_VIVA['../sim/neteo/escena_viva.ts']; if (!cargar) return null;
+  const mod = await cargar(); const f = mod.escenaDesdeSeleccion ?? mod.default;
+  return typeof f === 'function' ? f(V().map, aViva(s), m) : null;
+}
+const lbCache = new Map<string, Promise<any>>();
+
+// ---------------------------------------------------------------- arranque
+export function initShell() {
+  document.body.classList.add(params.get('explorar') === '1' ? 'modo-explorar' : 'modo-neteo');
+  document.body.dataset.paso = paso;
+  const herr = [['sondear', '•', 'Punto'], ['poligono', '⬠', 'Polígono'], ['radio', '◯', 'Radio'], ['edificio', '▣', 'Edificio']];
+  document.body.insertAdjacentHTML('beforeend', `
+    <header id="neteo-top">
+      <button class="nt-marca" id="nt-marca" title="Limpiar la selección"><b>NET<i>E</i>O</b></button>
+      <span class="nt-div"></span>
+      <span class="nt-lbl">Selecciona</span>
+      <div class="nt-herr" id="nt-herr">${herr.map(([t, i, n]) => `<button data-tool="${t}" title="${n}"><i>${i}</i>${n}</button>`).join('')}</div>
+      <label class="nt-ifc" title="Sube un IFC para optimizarlo"><input type="file" id="nt-ifc" accept=".ifc" hidden>↑ Subir IFC</label>
+      <div class="nt-ej"><button id="nt-ej-b" aria-expanded="false">Ejemplos ▾</button><div class="nt-ej-m" id="nt-ej-m">${(Object.keys(MODOS) as Modo[]).map((m) => `<button data-ej="${m}"><b>${MODOS[m].ej}</b><small>${MODOS[m].ejSub}</small></button>`).join('')}</div></div>
+      <span class="nt-ayuda" id="nt-ayuda">Elige una herramienta y marca un lugar en el mapa</span>
+      <button class="nt-explorar" id="nt-explorar" title="Abre el explorador de 9 simulaciones y todas las capas">Explorar datos ⇢</button>
+    </header>
+    <button id="nt-volver-neteo">← NETEO</button>
+    <div id="nt-menu" role="dialog" aria-label="¿Qué hacer aquí?"></div>
+    <div id="neteo-split"><div class="lin"></div><div class="et a">← ANTES</div><div class="et b">DESPUÉS →</div><div class="asa" id="nt-asa" title="Arrastra para comparar">⇔</div></div>`);
+  // cabecera + contenedores del panel lateral (dentro de #info-panel, junto al sondaje y al panel de C)
+  // #sim-host lo crea sim-core al cargar el mapa: se espera
+  const montarLado = () => {
+    const host = document.getElementById('sim-host'); if (!host) return void setTimeout(montarLado, 200);
+    host.insertAdjacentHTML('afterbegin', `<div id="nt-lado-h"></div><div id="nt-diag"></div>`);
+    host.insertAdjacentHTML('beforeend', `<div id="nt-cmp"></div><div id="nt-val"></div>`);
+    if (paso) render();
+  };
+  montarLado();
+  $('nt-marca').onclick = limpiar;
+  $('nt-explorar').onclick = () => modoExplorar(true);
+  $('nt-volver-neteo').onclick = () => modoExplorar(false);
+  $('nt-herr').querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => herramienta(b.dataset.tool!)));
+  $('nt-ej-b').onclick = () => { const m = $('nt-ej-m'); m.classList.toggle('on'); $('nt-ej-b').setAttribute('aria-expanded', String(m.classList.contains('on'))); };
+  $('nt-ej-m').querySelectorAll<HTMLButtonElement>('[data-ej]').forEach((b) => (b.onclick = () => { $('nt-ej-m').classList.remove('on'); ejemplo(b.dataset.ej as Modo); }));
+  ($('nt-ifc') as HTMLInputElement).onchange = (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) subirIfc(f); };
+  initSplit();
+  setInterval(sincronizar, 400);
+  // los avisos del núcleo (#hint, oculto en NETEO) se leen en la barra
+  const hintEl = document.getElementById('hint');
+  if (hintEl) new MutationObserver(() => { const t = hintEl.textContent?.trim(); if (t && hintEl.classList.contains('on')) $('nt-ayuda').textContent = t; }).observe(hintEl, { childList: true, characterData: true, subtree: true, attributes: true });
+  const v = V() ?? ((window as any).__visor = {});
+  v.alSeleccionar = (s: Sel) => alSeleccionar(s);
+  v.shell = { irPaso, accion, ejemplo, limpiar, modoExplorar, estado: () => ({ paso, modo, sel, aviso }) };
+  const map = v.map;
+  map?.on('move', posicionarMenu);
+}
+
+function modoExplorar(on: boolean) {
+  document.body.classList.toggle('modo-explorar', on);
+  document.body.classList.toggle('modo-neteo', !on);
+  if (on) $('info-panel').classList.remove('hidden');
+  V()?.map?.resize?.();
+}
+function herramienta(t: string) {
+  const on = !document.querySelector(`#nt-herr [data-tool="${t}"].on`);
+  V()?.setTool?.(on ? t : 'explorar');
+  document.querySelectorAll('#nt-herr button').forEach((b) => b.classList.toggle('on', on && (b as HTMLElement).dataset.tool === t));
+  $('nt-ayuda').textContent = on ? ({ sondear: 'Clic en cualquier punto', poligono: 'Clic por vértice · doble clic para cerrar', radio: 'Clic en el centro y otro para el radio', edificio: 'Clic sobre un edificio (z15+)' } as Record<string, string>)[t] : 'Elige una herramienta y marca un lugar en el mapa';
+}
+function limpiar() {
+  sel = null; modo = null; aviso = ''; irPaso('');
+  $('nt-menu').classList.remove('on');
+  V()?.map?.getSource('zone')?.setData({ type: 'FeatureCollection', features: [] });
+}
+
+// ---------------------------------------------------------------- selección → menú "¿Qué hacer aquí?"
+function alSeleccionar(s: Sel) {
+  if (!document.body.classList.contains('modo-neteo')) return;
+  sel = s; modo = null; aviso = ''; lineaBase = null; cobertura = []; normaLect = null; asambleaHTML = null;
+  if (!s.ejemplo) {
+    const yo = s;
+    vivaDiag = escenaViva(s, 'reestructurar').catch((e) => { console.warn('[shell] escena viva', e); return null; });
+    vivaDiag.then((r) => { if (sel !== yo || !r) return; lineaBase = r.lineaBase ?? null; cobertura = r.cobertura ?? []; if (paso === 'diagnostico') render(); });
+  } else vivaDiag = null;
+  document.querySelectorAll('#nt-herr button').forEach((b) => b.classList.remove('on'));
+  $('nt-ayuda').textContent = 'La torre de estratos se levanta en tu selección';
+  if (!s.ejemplo) menu(); // los ejemplos van directo a su acción
+  irPaso('diagnostico');
+}
+function menu() {
+  if (!sel) return;
+  const area = sel.zona ? areaM2(sel.zona) : 0;
+  const puedeOpt = !!sel.edificio || !!ifcPendiente;
+  const acc = (m: Modo, dis = false, nota = '') => `<button data-m="${m}" ${dis ? 'disabled' : ''}><b>${m === 'reestructurar' ? 'Reestructurar' : m === 'optimizar' ? 'Optimizar' : 'Armar aquí'}</b><small>${nota || MODOS[m].q}</small></button>`;
+  $('nt-menu').innerHTML = `<div class="nm-h"><span>¿Qué hacer aquí?</span><button class="nm-x" title="Cerrar">✕</button></div>
+    <div class="nm-t">${esc(sel.titulo ?? 'Selección')}${area ? ` · ${fmtArea(area)}` : ''}</div>
+    ${acc('reestructurar')}${acc('optimizar', !puedeOpt, puedeOpt ? '' : 'elige un edificio o sube un IFC')}${acc('armar')}`;
+  $('nt-menu').classList.add('on');
+  $('nt-menu').querySelector<HTMLElement>('.nm-x')!.onclick = () => $('nt-menu').classList.remove('on');
+  $('nt-menu').querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => (b.onclick = () => accion(b.dataset.m as Modo)));
+  posicionarMenu();
+}
+function posicionarMenu() {
+  const el = $('nt-menu'); if (!sel || !el.classList.contains('on')) return;
+  const map = V().map; const p = map.project(sel.punto);
+  // a la derecha del borde de la selección (no encima de ella)
+  let xd = p.x + 30;
+  const g = sel.zona?.geometry; const ring = g?.type === 'Polygon' ? g.coordinates[0] : g?.type === 'MultiPolygon' ? g.coordinates[0][0] : null;
+  if (ring) for (let i = 0; i < ring.length; i += Math.max(1, Math.floor(ring.length / 48))) xd = Math.max(xd, map.project(ring[i]).x + 40);
+  const w = el.offsetWidth || 260, h = el.offsetHeight || 220;
+  const x = Math.min(innerWidth - w - 380, Math.max(12, xd));
+  const y = Math.min(innerHeight - h - 90, Math.max(76, p.y - h / 2));
+  el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+}
+function areaM2(f: any): number {
+  // área esférica aproximada (equirectangular local) del anillo exterior
+  const g = f.geometry; const rings = g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map((p: any) => p[0]) : [];
+  let a = 0;
+  for (const r of rings) {
+    const lat0 = (r[0][1] * Math.PI) / 180; const kx = 111320 * Math.cos(lat0), ky = 110540;
+    for (let i = 0; i < r.length - 1; i++) a += r[i][0] * kx * r[i + 1][1] * ky - r[i + 1][0] * kx * r[i][1] * ky;
+  }
+  return Math.abs(a / 2);
+}
+const fmtArea = (a: number) => (a >= 1e4 ? `${(a / 1e4).toLocaleString('es-CL', { maximumFractionDigits: 1 })} ha` : `${Math.round(a).toLocaleString('es-CL')} m²`);
+const distKm = (a: [number, number], b: [number, number]) => Math.hypot((a[0] - b[0]) * 93.3, (a[1] - b[1]) * 111.1);
+
+async function listo(ms = 30000) {
+  const t0 = performance.now();
+  while (performance.now() - t0 < ms) {
+    const r = V()?.sims?.regs?.find((x: any) => x.mod.id === 'neteo');
+    if (r?.ok && N()) return true;
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  return false;
+}
+
+/** Elige la acción sobre la selección: escena en vivo (Z, escena_viva.ts) o, mientras no exista, la escena de ejemplo del modo. */
+export async function accion(m: Modo) {
+  if (!sel) return;
+  modo = m; $('nt-menu').classList.remove('on');
+  irPaso('encargo');
+  if (!(await listo())) { aviso = 'El módulo NETEO no cargó: abre «Explorar datos» para ver el error.'; render(); return; }
+  const sims = V().sims;
+  if (sims.protagonista?.() !== 'neteo') sims.activar('neteo');
+  let viva: any = null;
+  if (!sel.ejemplo) {
+    $('nt-ayuda').textContent = 'Construyendo la escena de tu selección…';
+    try { viva = await escenaViva(sel, m); } catch (e) { console.warn('[shell] escena_viva', e); }
+  }
+  if (viva?.escena && typeof N().usarEscena === 'function') {
+    await N().usarEscena(m, { ...viva, nombre: sel.titulo ?? 'Tu selección', lugar: sel.sub });
+    lineaBase = viva.lineaBase ?? null; cobertura = viva.cobertura ?? []; aviso = '';
+    $('nt-ayuda').textContent = `Escena de tu selección lista en ${Math.round(viva.ms ?? 0)} ms`;
+  } else {
+    await N().aplicarModo(m);
+    lineaBase = await cargarLB(m); cobertura = [];
+    const d = distKm(sel.punto, MODOS[m].centro);
+    aviso = sel.ejemplo ? '' : `Escena de ejemplo: ${MODOS[m].ej}, a ${d < 1 ? Math.round(d * 1000) + ' m' : d.toFixed(1) + ' km'} de tu selección (no se pudo construir la escena en vivo).`;
+  }
+  if (m === 'optimizar' && ifcPendiente) { const f = ifcPendiente; ifcPendiente = null; N().acciones.cargarIfc(f); }
+  irPaso('encargo');
+}
+async function ejemplo(m: Modo) {
+  if (!(await listo())) return;
+  const sims = V().sims;
+  if (sims.protagonista?.() !== 'neteo') sims.activar('neteo');
+  await N().aplicarModo(m);
+  sel = { tipo: 'zona', punto: MODOS[m].centro, titulo: `Ejemplo · ${MODOS[m].ej}`, ejemplo: m, edificio: m === 'optimizar' };
+  N().acciones.irEscena();               // la cámara viaja porque el usuario pidió el ejemplo; sondea la escena
+  alSeleccionar(sel);
+  accion(m);
+}
+function subirIfc(f: File) {
+  ifcPendiente = f;
+  $('nt-ayuda').textContent = `${f.name}: selecciona el predio o edificio donde va (o usa el ejemplo)`;
+  if (sel) { menu(); accion('optimizar'); } else herramienta('edificio');
+}
+function cargarLB(m: Modo) {
+  const url = `/data/neteo/escenas/${MODOS[m].dir}/linea_base.json`;
+  if (!lbCache.has(url)) lbCache.set(url, fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  return lbCache.get(url)!;
+}
+
+// ---------------------------------------------------------------- stepper del panel lateral
+const S = () => N()?.S;
+const fins = (): FinVista[] => S()?.fins ?? [];
+function habilitado(p: Paso) {
+  if (p === '' || p === 'diagnostico') return true;
+  if (!modo) return false;
+  if (p === 'comparar' || p === 'validar') return fins().length > 0;
+  return true;
+}
+let firma = '';
+function sincronizar() {
+  const s = S();
+  if (s && modo && paso === 'encargo' && s.vista !== 'encargo') irPaso('netear', false);  // NETEAR desde el panel de C
+  const f = `${paso}|${modo}|${fins().length}|${s?.elegida}|${s?.variante}`;
+  if (f !== firma) { firma = f; renderCabecera(); if (paso === 'comparar') renderComparar(); }
+}
+export function irPaso(p: Paso, accionar = true) {
+  if (!habilitado(p)) return;
+  const antes = paso; paso = p; document.body.dataset.paso = p;
+  $('info-panel').classList.toggle('hidden', !p);
+  const n = N();
+  if (accionar && n && modo) {
+    if (p === 'encargo') n.acciones.vista('encargo');
+    if (p === 'netear') { if (fins().length) n.acciones.vista('alternativas'); else n.netear(); }
+    if (p === 'comparar' && antes !== 'comparar') fijarVariante('B');
+  }
+  if (p !== 'comparar') corte(null);
+  torre(p === '' || p === 'diagnostico' || p === 'encargo');
+  render();
+}
+/** La torre de estratos manda en Diagnóstico; al netear y comparar se oculta para que se vea el después. */
+function torre(on: boolean) {
+  const map = V()?.map; if (!map) return;
+  for (const id of ['col', 'col-hl', 'col-halo-glow', 'col-sub', 'col-sub-l']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+}
+function render() {
+  if (!document.getElementById('nt-lado-h')) return;
+  renderCabecera();
+  $('nt-diag').innerHTML = ''; $('nt-cmp').innerHTML = ''; $('nt-val').innerHTML = '';
+  if (paso === 'diagnostico') renderDiagnostico();
+  if (paso === 'comparar') renderComparar();
+  if (paso === 'validar') renderValidar();
+  $('info-panel').scrollTop = 0;
+}
+function renderCabecera() {
+  const h = $('nt-lado-h'); if (!h) return;
+  const idx = PASOS.findIndex(([p]) => p === paso);
+  const t = sel ? `${esc(sel.titulo ?? 'Selección')}${sel.zona ? ` · ${fmtArea(areaM2(sel.zona))}` : ''}` : '';
+  const html = `<div class="nl-t"><div><span class="k">${modo ? esc(MODOS[modo].verbo) : 'Tu selección'}</span><b>${t}</b></div>
+      ${modo ? '' : '<button class="nl-q" id="nl-q">¿Qué hacer aquí? ▸</button>'}<button class="nl-x" id="nl-x" title="Limpiar">✕</button></div>
+    <nav class="nl-steps">${PASOS.map(([p, nn], i) => `<button data-p="${p}" class="${p === paso ? 'on' : i < idx ? 'hecho' : ''}" ${habilitado(p) ? '' : 'disabled'}><i>${i + 1}</i>${nn}</button>`).join('')}</nav>
+    ${aviso && modo ? `<div class="nl-aviso">◐ ${esc(aviso)} <button id="nl-ir">Ver la escena de ejemplo</button></div>` : ''}`;
+  if (h.dataset.html === html) return;   // sin reconstruir si no cambió (no mueve el scroll del panel)
+  h.dataset.html = html; h.innerHTML = html;
+  h.querySelectorAll<HTMLButtonElement>('.nl-steps button').forEach((b) => (b.onclick = () => irPaso(b.dataset.p as Paso)));
+  $('nl-x').onclick = limpiar;
+  const q = document.getElementById('nl-q'); if (q) q.onclick = menu;
+  const ir = document.getElementById('nl-ir'); if (ir) ir.onclick = () => N()?.acciones?.irEscena?.();
+}
+
+// ---------------------------------------------------------------- Diagnóstico (línea base + capas por eje + torre)
+const v = (x: any) => (x && typeof x === 'object' && 'valor' in x ? x.valor : x);
+const num = (x: any) => { const y = v(x); const n = typeof y === 'object' && y ? y.media : y; return typeof n === 'number' ? n : null; };
+const nf = (x: number | null, d = 0) => (x == null ? '—' : x.toLocaleString('es-CL', { maximumFractionDigits: d }));
+const CONF: Record<string, string> = { medido: '●', modelado: '◐', estimado: '○' };
+function cifra(val: string, u: string, l: string, src?: any) {
+  const f = src && typeof src === 'object' ? `${CONF[src.confianza] ?? ''} ${String(src.fuente ?? '').split(/[(,;]/)[0].trim()}` : '';
+  return `<div class="nz-cifra"><div class="v">${val}${u ? `<small>${u}</small>` : ''}</div><div class="l">${l}</div>${f ? `<div class="f" title="${esc(src?.fuente ?? '')}">${esc(f)}</div>` : ''}</div>`;
+}
+interface Eje { id: string; n: string; color: string; re: RegExp }
+const EJES: Eje[] = [
+  { id: 'calor', n: 'Calor', color: '#fb923c', re: /sat_lst|clima_verano_por_comuna/i },
+  { id: 'verde', n: 'Verde y copa', color: '#4ade80', re: /sat_ndvi|neteo_copa_manzana|areas_verdes_osm|arbolado_osm/i },
+  { id: 'agua', n: 'Agua y napas', color: '#38bdf8', re: /napas|humedales_urbanos|prms_inundacion/i },
+  { id: 'riesgos', n: 'Riesgos', color: '#f87171', re: /prms_remocion|fallas_activas|riesgos_prms_derrumbes/i },
+  { id: 'acceso', n: 'Accesibilidad', color: '#a78bfa', re: /veredas_estado|cruces_uoct|parques_minvu/i },
+  { id: 'transporte', n: 'Transporte', color: '#facc15', re: /tp_paradas|metro_estaciones|ciclovias/i },
+  { id: 'normativa', n: 'Normativa (PRC)', color: '#e879f9', re: /zonificacion_rm_altura|prc_rm_zonificacion/i },
+  { id: 'poblacion', n: 'Población y vulnerabilidad', color: '#f472b6', re: /manzanas_censo|comunas_pobreza_multi|establecimientos_salud/i },
+];
+const capasDe = (eje: Eje) => [...(V()?.states?.values?.() ?? [])].filter((s: any) => eje.re.test(s.def.id) && s.def.cat !== 'cielo').slice(0, 3);
+const corto = (t: string) => t.replace(/\s*\(.*?\)\s*/g, ' ').replace(/ — .*/, '').replace(/^(PRMS|PRC RM)\s*/, '').trim().slice(0, 30);
+function chips(eje: Eje, extra = '') {
+  const html = capasDe(eje).map((s: any) => `<button class="nz-chip ${s.visible ? 'on' : ''}" data-capa="${esc(s.def.key)}" title="${esc([s.def.nombre, s.def.fuente].filter(Boolean).join(' · '))}">${esc(corto(s.def.nombre))}</button>`).join('');
+  return html || extra ? `<div class="nz-chips">${html}${extra}</div>` : '';
+}
+function eje(e: Eje, cifras: string, extra = '') {
+  return `<section class="nz-eje"><div class="nz-eje-h"><i style="background:${e.color}"></i>${e.n}</div>${cifras ? `<div class="nz-cifras">${cifras}</div>` : ''}${chips(e, extra)}</section>`;
+}
+let sidewalkOn = false;
+function renderDiagnostico() {
+  const lb = lineaBase; const E = Object.fromEntries(EJES.map((e) => [e.id, e]));
+  const c = lb?.calor ?? {}, vd = lb?.verde ?? {}, p = lb?.poblacion ?? {}, vr = lb?.veredas ?? {}, v11 = lb?.veredas_estado_2011, sv = lb?.servicios ?? {};
+  const malas = v11?.valor ? (v11.valor.MALO ?? 0) + (v11.valor.INEXISTENTE ?? 0) : null;
+  const totalMz = v11?.valor ? Object.values(v11.valor as Record<string, number>).reduce((a, b) => a + b, 0) : null;
+  const sw = `<button class="nz-chip ${sidewalkOn ? 'on' : ''}" data-sidewalk="1" title="Project Sidewalk: rebajes, obstáculos y veredas faltantes etiquetados por personas">Project Sidewalk</button>`;
+  const cuerpo = lb ? [
+    eje(E.calor, cifra(nf(num(c.lst_verano_c), 1), '°C', 'superficie en verano', c.lst_verano_c) + cifra(nf(num(c.albedo), 2), '', 'albedo', c.albedo)),
+    eje(E.verde, cifra(nf(num(vd.copa_pct), 1), '%', 'con copa de árbol', vd.copa_pct) + cifra(nf(num(vd.verde_publico_m2_hab_400m), 1), 'm²/hab', 'verde público a 400 m', vd.verde_publico_m2_hab_400m)),
+    eje(E.poblacion, cifra(nf(num(p.n_per)), '', 'personas', p.n_per) + cifra(nf(num(p.n_dificultad_mover)), '', 'con dificultad para moverse', p.n_dificultad_mover)),
+    eje(E.acceso, (malas != null ? cifra(`${malas}/${totalMz}`, '', 'manzanas con vereda mala (2011)', v11) : '') + cifra(nf(num(vr.area_m2)), 'm²', 'de vereda', vr.area_m2), sw),
+    eje(E.agua, cifra(nf(num(vd.impermeable_pct), 1), '%', 'suelo impermeable', vd.impermeable_pct)),
+    eje(E.transporte, ''), eje(E.normativa, ''), eje(E.riesgos, ''),
+  ].join('') : `<div class="nz-nota" style="margin-bottom:12px">Las cifras de la torre son de tu selección. Toca un eje para ver su capa en el mapa.</div>`
+    + EJES.map((e) => eje(e, '', e.id === 'acceso' ? sw : '')).join('');
+  const fuentes = lb ? [c.lst_verano_c, vd.copa_pct, p.n_per, v11, vr.area_m2].filter(Boolean).map((x: any) => `<li>${CONF[x.confianza] ?? ''} ${esc(x.fuente)}${x.nota ? ` — ${esc(x.nota)}` : ''}</li>`).join('') : '';
+  const ICO: Record<string, string> = { ok: '●', estimado: '○', falta: '✕' };
+  const cob = cobertura.length ? `<details class="nz-metodo nz-cob"><summary>Cobertura de datos · ${cobertura.filter((c) => c.estado === 'ok').length} medidos, ${cobertura.filter((c) => c.estado === 'estimado').length} estimados, ${cobertura.filter((c) => c.estado === 'falta').length} faltan</summary><ul>${cobertura.map((c) => `<li class="${esc(c.estado)}">${ICO[c.estado] ?? ''} <b>${esc(c.dato)}</b> — ${esc(c.detalle)}</li>`).join('')}</ul></details>` : '';
+  const ej = lb && aviso ? `<div class="nz-nota" style="margin-bottom:10px">Línea base de la escena de ejemplo (${esc(modo ? MODOS[modo].ej : '')}).</div>` : '';
+  $('nt-diag').innerHTML = `${ej}${cob}${cuerpo}${fuentes ? `<details class="nz-metodo"><summary>ⓘ Método y fuentes</summary><ul>${fuentes}</ul></details>` : ''}
+    ${modo ? '' : '<button class="nz-btn" id="nd-q" style="width:100%;margin-top:12px">¿Qué hacer aquí? ▸</button>'}`;
+  const el = $('nt-diag');
+  el.querySelectorAll<HTMLButtonElement>('[data-capa]').forEach((b) => (b.onclick = async () => {
+    b.classList.add('cargando'); const on = !b.classList.contains('on');
+    try { await V().toggleCapa(b.dataset.capa, on); b.classList.toggle('on', on); } catch (e) { console.warn('[shell] capa', e); }
+    b.classList.remove('cargando');
+  }));
+  el.querySelector<HTMLButtonElement>('[data-sidewalk]')?.addEventListener('click', (ev) => { sidewalkOn = !sidewalkOn; (ev.currentTarget as HTMLElement).classList.toggle('on', sidewalkOn); capaSidewalk(sidewalkOn); });
+  const q = document.getElementById('nd-q'); if (q) q.onclick = menu;
+}
+function capaSidewalk(on: boolean) {
+  const map = V()?.map; if (!map) return;
+  if (!map.getSource('nt-sidewalk')) {
+    if (!on) return;
+    map.addSource('nt-sidewalk', { type: 'geojson', data: '/data/neteo/accesibilidad/project_sidewalk.geojson' });
+    map.addLayer({ id: 'nt-sidewalk', type: 'circle', source: 'nt-sidewalk', paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2, 17, 6],
+      'circle-color': ['match', ['get', 'label_type'], 'CurbRamp', '#4ade80', 'NoCurbRamp', '#f87171', 'Obstacle', '#fbbf24', 'SurfaceProblem', '#fb923c', 'NoSidewalk', '#ef4444', '#a78bfa'],
+      'circle-stroke-color': '#000', 'circle-stroke-width': 0.6, 'circle-opacity': 0.9 } });
+  }
+  map.setLayoutProperty('nt-sidewalk', 'visibility', on ? 'visible' : 'none');
+}
+
+// ---------------------------------------------------------------- Comparar (divisor en el mapa + tabla en el panel)
+function capa() { return N()?.capa ?? null; }
+function fijarVariante(vv: 'A' | 'B') {
+  const b = document.querySelector<HTMLButtonElement>(`#g-ab button[data-v="${vv}"]`);
+  if (b && !b.classList.contains('on')) b.click();
+}
+/** Divisor en espacio de pantalla (D: capa.ponerDivisor(x 0..1 | null), izquierda = antes). Sin soporte, interruptor Antes/Después. */
+const soportaCorte = () => typeof capa()?.ponerDivisor === 'function';
+function corte(x: number | null) {
+  const c = capa();
+  if (typeof c?.ponerDivisor === 'function') { try { c.ponerDivisor(x); } catch (e) { console.warn('[shell] divisor', e); } }
+}
+let xSplit = 0.4;
+function initSplit() {
+  const asa = $('nt-asa'); const sp = $('neteo-split');
+  let arr = false;
+  const mover = (cx: number) => { xSplit = Math.max(0.05, Math.min(0.7, cx / innerWidth)); sp.style.left = `${xSplit * 100}%`; corte(xSplit); };
+  sp.style.left = `${xSplit * 100}%`;
+  asa.addEventListener('pointerdown', (e) => { arr = true; asa.setPointerCapture(e.pointerId); e.preventDefault(); });
+  asa.addEventListener('pointermove', (e) => { if (arr) mover(e.clientX); });
+  asa.addEventListener('pointerup', () => (arr = false));
+  asa.tabIndex = 0;
+  asa.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') mover((xSplit - 0.03) * innerWidth); if (e.key === 'ArrowRight') mover((xSplit + 0.03) * innerWidth); });
+}
+const SOLO_DELTA = new Set(['calor.utci_vereda_c', 'calor.dt_c', 'calor.dlst_c']);   // el evaluador las da relativas a hoy
+function filasComparar(f: FinVista) {
+  const pref = ['costo.capex_uf', 'calor.sombra_vereda_frac', 'calor.utci_vereda_c', 'calor.dt_c', 'carbono.neto_30a_t', 'acceso.personas',
+    'acceso.vereda_mal_estado_2011', 'agua.escorrentia_invierno_m3', 'superficie.util_m2', 'programa.parque_m2', 'biodiversidad.n_especies'];
+  const out: { id: string; b: number | null; p: number | null; d: number | null }[] = [];
+  for (const id of pref) {
+    if (!METR[id]) continue;
+    const m = f.ev?.metricas?.[id];
+    if (f.ev && !m) continue;                       // con evaluador completo solo se muestran sus cifras (no las del sustituto)
+    const b = m ? m.base.central : f.base[id] ?? null;
+    const p = m ? m.propuesta?.central ?? (m.base.central + m.delta.central) : f.sus[id] ?? null;
+    if (p == null) continue;
+    const d = m ? m.delta.central : b != null ? p - b : null;
+    if (id !== 'costo.capex_uf' && b === 0 && p === 0) continue;
+    out.push(SOLO_DELTA.has(id) ? { id, b: null, p: null, d } : { id, b, p, d });
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+function renderComparar() {
+  const f = fins()[S()?.elegida ?? 0];
+  const el = $('nt-cmp');
+  $('neteo-split').classList.toggle('on', soportaCorte());
+  if (!f) { el.innerHTML = '<div class="nz-nota">Aún no hay propuesta: vuelve a Netear.</div>'; return; }
+  const filas = filasComparar(f).map((r) => {
+    const d = METR[r.id];
+    const bien = r.d == null || r.d === 0 ? '' : (r.d > 0) === (d.mejor === 'mayor') ? 'bien' : 'mal';
+    const est = f.ev?.metricas?.[r.id]?.confianza === 'estimado' ? ' <span class="chip estimado">estimado</span>' : '';
+    return `<tr><td>${esc(d.n)}${est}</td><td>${fmtM(r.id, r.b)}</td><td>${fmtM(r.id, r.p)}</td><td class="d ${bien}">${fmtM(r.id, r.d, true)} <small>${esc(d.u === '%' ? 'pp' : d.u)}</small></td></tr>`;
+  }).join('');
+  const va = S()?.variante ?? 'B';
+  el.innerHTML = `<div class="nc-h"><span class="k">Alternativa ${esc(f.etiqueta)}</span></div>
+    ${soportaCorte() ? '<div class="nz-nota">Arrastra el divisor del mapa: antes a la izquierda, después a la derecha.</div>' : `<div class="nc-ab" id="nc-ab"><button data-v="A" class="${va === 'A' ? 'on' : ''}">Antes</button><button data-v="B" class="${va === 'B' ? 'on' : ''}">Después</button></div>`}
+    <table class="nc-tabla"><tr><th>Métrica</th><th>Base</th><th>Propuesta</th><th>Δ</th></tr>${filas}</table>
+    <div class="nc-acc"><button class="nz-btn" id="nc-mirar">Mirar desde aquí ↓</button><button class="nz-btn sec" id="nc-val">Validar →</button></div>
+    <div class="nc-nota">${f.ev ? 'Cifras centrales del evaluador completo; la ficha trae p10–p90.' : 'Cifras del sustituto rápido.'}</div>`;
+  el.querySelectorAll<HTMLButtonElement>('#nc-ab button').forEach((b) => (b.onclick = () => { fijarVariante(b.dataset.v as 'A' | 'B'); setTimeout(renderComparar, 50); }));
+  $('nc-mirar').onclick = () => N()?.acciones?.mirar?.();
+  $('nc-val').onclick = () => irPaso('validar');
+  if (soportaCorte()) corte(xSplit);
+}
+
+// ---------------------------------------------------------------- Validar
+let asambleaHTML: string | null = null, asambleaDe = '';
+let normaLect: any[] | null = null;
+async function cargarValidar() {
+  const enc = String(S()?.encargo ?? '');
+  if (asambleaDe !== enc) { asambleaDe = enc; asambleaHTML = null; }
+  if (modo === 'reestructurar' && asambleaHTML == null) {
+    asambleaHTML = '';
+    try {
+      const a = await import('../sim/neteo/asamblea');
+      const ruta = enc === 'calle_vivible' ? 'sim/asamblea/web/grabaciones/neteo_m1_vivible.json' : undefined;
+      const g = await a.cargarGrabacion((r: string) => '/data/' + r.replace(/^\/+/, ''), ruta);
+      asambleaHTML = a.panelHTML(a.resultadoDeGrabacion(g));
+    } catch (e) { asambleaHTML = `<div class="nz-nota">No se pudo leer la corrida grabada de What If (${esc(String((e as any)?.message ?? e))}).</div>`; }
+    if (paso === 'validar') renderValidar();
+  }
+  if (normaLect == null && sel) {
+    normaLect = [];
+    const r = V()?.sims?.regs?.find((x: any) => x.mod.id === 'normativa' && x.ok);
+    if (r) { try { normaLect = (await r.mod.leer(r.ctx, { tipo: 'punto', punto: sel.punto, cut: sel.cut })) ?? []; } catch { normaLect = []; } }
+    if (paso === 'validar') renderValidar();
+  }
+}
+function renderValidar() {
+  const f = fins()[S()?.elegida ?? 0]; const R = S()?.R;
+  const reglas: string[] = (R?.restricciones ?? []).map((r: any) => r.regla).filter(Boolean);
+  const avisos: string[] = f?.avisos ?? [];
+  const n = S()?.base?.parcelas?.[0]?.normativa;
+  const pasos = [
+    { ok: !!n, t: `<b>Zona del plan regulador</b>${n?.zona ? ` · ${esc(String(n.zona))}` : ''}: usos y altura` },
+    { ok: f?.cumple && reglas.includes('normativa'), t: '<b>Normativa</b> como restricción dura del motor' },
+    { ok: f?.cumple && reglas.includes('accesibilidad_oguc_2_2_8'), t: '<b>Ruta accesible OGUC 2.2.8</b> (≥ 1,20 m) sin empeorar tramos' },
+    { ok: false, av: true, t: `<b>Permiso en la DOM</b>: ${modo === 'reestructurar' ? 'obra menor en fachada y techo; BNUP para veredas' : 'permiso de edificación'}` },
+  ];
+  const lect = (normaLect ?? []).slice(0, 3).map((l: any) => `<li>${esc(l.etiqueta)}: <b>${esc(String(l.valor))}${l.unidad ? ' ' + esc(l.unidad) : ''}</b></li>`).join('');
+  const vecinos = modo === 'reestructurar' && !aviso
+    ? (asambleaHTML || '<div class="nz-nota">Leyendo la corrida grabada…</div>')
+    : modo === 'reestructurar' ? (asambleaHTML ? `<div class="nz-nota">Corrida grabada de la escena de ejemplo (Cerro Navia):</div>${asambleaHTML}` : '<div class="nz-nota">Leyendo la corrida grabada…</div>')
+      : '<div class="nz-nota">La corrida de vecinos sintéticos (What If Chile) existe solo para Reestructurar.</div>';
+  $('nt-val').innerHTML = `
+    <div class="nv-card"><h4>Normativa <span>camino del permiso</span></h4>
+      <ul class="nv-pasos">${pasos.map((p) => `<li class="${p.ok ? 'ok' : p.av ? 'av' : ''}">${p.t}</li>`).join('')}</ul>
+      ${lect ? `<div class="nz-nota" style="margin-top:6px">En tu selección:</div><ul class="nv-lect">${lect}</ul>` : ''}
+      ${avisos.length ? `<details class="nz-metodo"><summary>${avisos.length} aviso${avisos.length > 1 ? 's' : ''} del motor</summary><ul>${avisos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>` : ''}</div>
+    <div class="nv-card"><h4>Vecinos <span>What If · exploración, no encuesta</span></h4>${vecinos}</div>
+    <div class="nv-card"><h4>Exportar</h4><div class="nv-exp">
+      <button id="nv-json">Escena propuesta<small>neteo-escena · JSON</small></button>
+      <button id="nv-csv">Base / propuesta<small>CSV con Δ</small></button></div></div>`;
+  $('nv-json').onclick = () => descargar(`neteo-${modo}.json`, JSON.stringify(S()?.escenaRes ?? f?.escena ?? {}, null, 1), 'application/json');
+  $('nv-csv').onclick = () => {
+    if (!f) return;
+    const rows = filasComparar(f).map((r) => [METR[r.id].n, METR[r.id].u, r.b ?? '', r.p ?? '', r.d ?? ''].join(';'));
+    descargar(`neteo-${modo}.csv`, ['metrica;unidad;base;propuesta;delta', ...rows].join('\n'), 'text/csv');
+  };
+  cargarValidar();
+}
+function descargar(nombre: string, txt: string, tipo: string) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: tipo })); a.download = nombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}

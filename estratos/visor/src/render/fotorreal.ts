@@ -1,0 +1,448 @@
+// R2 · Fotorrealismo. Google Photorealistic 3D Tiles (o Cesium ion, o un tileset público de muestra) con 3DTilesRendererJS
+// (NASA-AMMOS, `3d-tiles-renderer@0.3.46`, la última línea compatible con three r160) sobre el MISMO Three.js del visor.
+//
+// Por qué 3DTilesRendererJS y no deck.gl (lo que hacía photoreal.ts antes):
+//   - es Three.js: la misma malla sirve en el mapa (capa custom de MapLibre, mismo contexto y buffer de profundidad que la capa
+//     NETEO de capa3d.ts) y en la primera persona (escena de inmersion/motor.ts), con la caché de teselas compartida: entrar a la
+//     inmersión no vuelve a descargar nada;
+//   - raycast contra la malla real (apoyar árboles en el suelo y techos sobre el techo real);
+//   - los materiales se pueden parchar (recorte de edificios intervenidos y divisor antes/después en el shader).
+//   - LOD por error de pantalla (errorTarget en px) y caché LRU por bytes.
+//
+// Carga: nada se descarga hasta activar el modo. Three y la librería vienen de visor/public/vendor (versiones fijas, con los
+// imports reescritos a la copia local de three@0.160.0 para que sea UNA sola instancia de Three; ver vendor/LEEME_R2.md).
+//
+// Marco del mundo (igual que capa3d.ts y la inmersión): x = este, y = arriba, z = −norte, metros, origen en `ancla` con el
+// suelo real del tileset en y = 0 (se calibra con raycast al cargar).
+import maplibregl, { type Map as MLMap } from 'maplibre-gl';
+import { cargarThree } from '../inmersion/motor';
+
+export type FuenteFotorreal = 'google' | 'ion' | 'muestra';
+export type LonLat = [number, number];
+
+const env = import.meta.env as Record<string, string | undefined>;
+/** Key de Google Map Tiles API (Google Cloud → APIs → "Map Tiles API"; cuota gratuita mensual). */
+export const GOOGLE_KEY = env.VITE_GOOGLE_MAPS_KEY || leerLocal('fotorreal.googleKey') || undefined;
+/** Token de Cesium ion (cuenta gratuita) con el asset 2275207 "Google Photorealistic 3D Tiles" agregado a "My Assets". */
+export const ION_TOKEN = env.VITE_CESIUM_ION_TOKEN || leerLocal('fotorreal.ionToken') || undefined;
+export const ION_ASSET_GOOGLE = 2275207;
+/** Tileset público de muestra (fotogrametría de AGI, Exton PA; CORS abierto) para probar todo sin key. Se reubica en Santiago. */
+export const MUESTRA_URL = 'https://pelican-public.s3.amazonaws.com/3dtiles/agi-hq/tileset.json';
+
+function leerLocal(k: string): string | null { try { return localStorage.getItem(k); } catch { return null; } }
+function paramUrl(k: string): string | null { try { return new URLSearchParams(location.search).get(k); } catch { return null; } }
+
+export const COMO_ACTIVAR =
+  'Fotorrealista necesita una key: en Google Cloud activa "Map Tiles API", crea una API key restringida a ese API y a tu dominio, ' +
+  'y ponla en visor/.env.local como VITE_GOOGLE_MAPS_KEY=… (o un token gratis de Cesium ion como VITE_CESIUM_ION_TOKEN=…). ' +
+  'Reinicia vite. Para probar sin key: agrega ?fotorreal=muestra a la URL.';
+
+/** Qué fuente se usaría ahora (null = ninguna: el visor sigue con su render normal). `?fotorreal=muestra|google|ion` fuerza. */
+export function fuenteFotorreal(): FuenteFotorreal | null {
+  const p = paramUrl('fotorreal') as FuenteFotorreal | null;
+  if (p === 'muestra') return 'muestra';
+  if (p === 'ion' && ION_TOKEN) return 'ion';
+  if (p === 'google' && GOOGLE_KEY) return 'google';
+  if (GOOGLE_KEY) return 'google';
+  if (ION_TOKEN) return 'ion';
+  return null;
+}
+
+// ------------------------------------------------------------------ carga diferida de la librería
+const VENDOR = (p: string) => new URL(['', 'vendor', ...p.split('/')].join('/'), location.href).href;
+let libP: Promise<any> | null = null;
+function cargarLib() {
+  return (libP ??= Promise.all([
+    cargarThree(),
+    import(/* @vite-ignore */ VENDOR('3d-tiles-renderer@0.3.46/src/index.js')),
+    import(/* @vite-ignore */ VENDOR('3d-tiles-renderer@0.3.46/src/plugins/index.js')),
+    import(/* @vite-ignore */ VENDOR('three@0.160.0/examples/jsm/loaders/DRACOLoader.js')),
+  ]).then(([THREE, T, P, D]) => ({ THREE, T, P, D })));
+}
+
+// ------------------------------------------------------------------ recorte (shader inyectado en los materiales del tileset)
+const VERT_DECL = 'varying vec3 vR2Pos;\n';
+const FRAG_DECL = `varying vec3 vR2Pos;
+uniform sampler2D uR2Rec; uniform vec4 uR2Caja; uniform float uR2On; uniform float uR2Div; uniform float uR2Ancho;
+`;
+// Recorta lo que queda dentro de una huella intervenida y por encima de su cota de corte (texel R), solo en el lado "después"
+// del divisor (izquierda = antes, derecha = después; uR2Div < 0 = sin divisor).
+const FRAG_RECORTE = `
+if (uR2On > 0.5 && (uR2Div < 0.0 || gl_FragCoord.x > uR2Div * uR2Ancho)) {
+  vec2 uvR = (vR2Pos.xz - uR2Caja.xy) / uR2Caja.zw;
+  if (uvR.x > 0.0 && uvR.x < 1.0 && uvR.y > 0.0 && uvR.y < 1.0) {
+    float corte = texture2D(uR2Rec, uvR).r;
+    if (corte > -9000.0 && vR2Pos.y > corte) discard;
+  }
+}
+`;
+
+export interface HuellaRecorte { anillo: LonLat[]; /** cota (m sobre el suelo del ancla) desde la que se recorta; 0,6 por defecto */ desde?: number }
+
+export interface Fotorreal {
+  fuente: FuenteFotorreal;
+  THREE: any;
+  tiles: any;
+  /** Grupo raíz en el marco local (x este, y arriba, z −norte; suelo del ancla en y = 0). */
+  raiz: any;
+  ancla: LonLat;
+  /** Mueve el origen local (y recalibra el suelo cuando haya teselas). */
+  anclar(ll: LonLat): Promise<void>;
+  /** [x, z] locales (m) de un lon/lat respecto del ancla. */
+  local(ll: LonLat): [number, number];
+  /** Cota local (m) de la malla real bajo (x, z): 'suelo' = la más baja de un anillo de muestras, 'techo' = el primer impacto. */
+  alturaEn(x: number, z: number, que?: 'suelo' | 'techo'): number | null;
+  /** Recorta (oculta) del tileset lo que está dentro de estas huellas y sobre su cota; [] lo apaga. */
+  recortar(huellas: HuellaRecorte[]): void;
+  /** Divisor antes/después en fracción del ancho del lienzo (null = sin divisor: el recorte se ve en todo el lienzo). */
+  ponerDivisor(x01: number | null, anchoPx?: number): void;
+  /** Activa/desactiva el recorte sin perder las huellas ("antes" = malla intacta). */
+  ponerRecorteActivo(on: boolean): void;
+  cargando(): boolean;
+  creditos(): string;
+  stats(): Record<string, number>;
+  alCambiar(cb: () => void): () => void;
+  liberar(): void;
+}
+
+let unico: Promise<Fotorreal> | null = null;
+/** Instancia única (la caché de teselas se comparte entre el mapa y la inmersión). */
+export function obtenerFotorreal(ancla: LonLat, fuente = fuenteFotorreal()): Promise<Fotorreal> {
+  if (!fuente) return Promise.reject(new Error(COMO_ACTIVAR));
+  return (unico ??= crearFotorreal(fuente, ancla).catch((e) => { unico = null; throw e; }));
+}
+export function fotorrealActivo(): Promise<Fotorreal> | null { return unico; }
+
+async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<Fotorreal> {
+  const { THREE, T, P, D } = await cargarLib();
+  const url = fuente === 'muestra' ? MUESTRA_URL : fuente === 'google' ? 'https://tile.googleapis.com/v1/3dtiles/root.json' : undefined;
+  const tiles = new T.TilesRenderer(url);
+  if (fuente === 'google') tiles.registerPlugin(new P.GoogleCloudAuthPlugin({ apiToken: GOOGLE_KEY, autoRefreshToken: true }));
+  if (fuente === 'ion') tiles.registerPlugin(new P.CesiumIonAuthPlugin({ apiToken: ION_TOKEN, assetId: String(ION_ASSET_GOOGLE), autoRefreshToken: true }));
+  const draco = new D.DRACOLoader().setDecoderPath(VENDOR('three@0.160.0/examples/jsm/libs/draco/gltf/') );
+  tiles.registerPlugin(new P.GLTFExtensionsPlugin({ dracoLoader: draco }));
+  // Calidad a nivel calle sin ahogar la GPU: el plugin de Google pone errorTarget 40 (aéreo); el mapa usa 16 y la inmersión 6.
+  tiles.errorTarget = 16;
+  tiles.lruCache.minBytesSize = 0.35 * 2 ** 30; tiles.lruCache.maxBytesSize = 0.6 * 2 ** 30;
+  tiles.lruCache.maxSize = 4000;
+  tiles.downloadQueue.maxJobs = 24; tiles.parseQueue.maxJobs = 4; // parseo en el hilo principal: pocos a la vez para no trabar
+
+  const oyentes = new Set<() => void>();
+  function avisar() { for (const f of oyentes) f(); }
+  const raiz = new THREE.Group(); raiz.name = 'fotorreal';
+  tiles.group.matrixAutoUpdate = false;
+  raiz.add(tiles.group);
+
+  // ---- marco: ENU del ancla → (x este, y arriba, z −norte), con el suelo en y = 0
+  const elip = T.WGS84_ELLIPSOID;
+  const DEG = Math.PI / 180;
+  let ancla: LonLat = ancla0;
+  let h0 = fuente === 'muestra' ? 0 : 560;          // altura elipsoidal del suelo (Santiago ≈ 480–620 m + geoide ≈ 28 m)
+  let enuDe: LonLat | null = null;                    // para la muestra: el lugar real del tileset
+  const ENU = new THREE.Matrix4(), RX = new THREE.Matrix4().makeRotationX(-Math.PI / 2), tmp = new THREE.Vector3();
+  function aplicarMarco() {
+    const [lon, lat] = enuDe ?? ancla;
+    elip.getEastNorthUpFrame(lat * DEG, lon * DEG, ENU);
+    elip.getCartographicToPosition(lat * DEG, lon * DEG, h0, tmp);
+    ENU.setPosition(tmp);
+    tiles.group.matrix.copy(RX).multiply(ENU.clone().invert());
+    tiles.group.matrixWorldNeedsUpdate = true;
+    raiz.updateMatrixWorld(true);
+    avisar();
+  }
+  aplicarMarco();
+
+  // ---- recorte: textura de cotas de corte (R float) sobre la caja de las huellas
+  const N = 512;
+  const datosRec = new Float32Array(N * N).fill(-1e4);
+  const texRec = new THREE.DataTexture(datosRec, N, N, THREE.RedFormat, THREE.FloatType);
+  texRec.minFilter = texRec.magFilter = THREE.NearestFilter; texRec.needsUpdate = true;
+  const U = {
+    uR2Rec: { value: texRec }, uR2Caja: { value: new THREE.Vector4(0, 0, 1, 1) }, uR2On: { value: 0 },
+    uR2Div: { value: -1 }, uR2Ancho: { value: 1 },
+  };
+  let huellas: HuellaRecorte[] = [], recorteActivo = true;
+  const parchados = new WeakSet<any>();
+  function parchar(mat: any) {
+    if (!mat || parchados.has(mat)) return; parchados.add(mat);
+    const previo = mat.onBeforeCompile;
+    mat.onBeforeCompile = (sh: any, r: any) => {
+      previo?.call(mat, sh, r);
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = VERT_DECL + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvR2Pos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = FRAG_DECL + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + FRAG_RECORTE);
+    };
+    mat.customProgramCacheKey = () => 'r2-fotorreal';
+    mat.needsUpdate = true;
+  }
+  tiles.addEventListener('load-model', (e: any) => {
+    e.scene.traverse((o: any) => {
+      if (!o.isMesh) return;
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      ms.forEach(parchar);
+    });
+    avisar();
+  });
+  tiles.addEventListener('load-tile-set', () => {
+    if (fuente === 'muestra' && !enuDe) {
+      // la muestra está en Pensilvania: su propio ENU se planta sobre el ancla en Santiago
+      const s = new THREE.Sphere(); const g = tiles.group.matrix.clone();
+      tiles.group.matrix.identity(); tiles.group.updateMatrixWorld(true);
+      if (tiles.getBoundingSphere(s)) {
+        const c: any = {}; elip.getPositionToCartographic(s.center, c);
+        enuDe = [c.lon / DEG, c.lat / DEG]; h0 = c.height - s.radius * 0.1;
+      }
+      tiles.group.matrix.copy(g); aplicarMarco();
+    }
+    avisar();
+  });
+
+  function rasterizarRecorte() {
+    datosRec.fill(-1e4);
+    const polis = huellas.map((h) => ({ p: h.anillo.map(local), d: h.desde ?? 0.6 })).filter((h) => h.p.length >= 3);
+    U.uR2On.value = polis.length && recorteActivo ? 1 : 0;
+    if (!polis.length) { texRec.needsUpdate = true; avisar(); return; }
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (const h of polis) for (const [x, z] of h.p) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
+    x0 -= 3; z0 -= 3; x1 += 3; z1 += 3;
+    const lado = Math.max(x1 - x0, z1 - z0);
+    U.uR2Caja.value.set(x0, z0, lado, lado);
+    const px = lado / N;
+    for (const h of polis) {
+      // la cota de corte se mide desde el suelo real bajo la huella (si hay malla), para no comerse la vereda
+      const cx = h.p.reduce((s, q) => s + q[0], 0) / h.p.length, cz = h.p.reduce((s, q) => s + q[1], 0) / h.p.length;
+      const suelo = alturaEnLocal(cx, cz, 'suelo', Math.max(8, Math.sqrt(Math.abs(areaP(h.p))) * 0.9)) ?? 0;
+      const corte = suelo + h.d;
+      // un margen de 0,8 m alrededor de la huella (aleros, error de la malla)
+      const pe = inflar(h.p, 0.8);
+      let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+      for (const [x, z] of pe) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); }
+      const i0 = Math.max(0, Math.floor((a - x0) / px)), i1 = Math.min(N - 1, Math.ceil((c - x0) / px));
+      const j0 = Math.max(0, Math.floor((b - z0) / px)), j1 = Math.min(N - 1, Math.ceil((d - z0) / px));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        if (dentro([x0 + (i + 0.5) * px, z0 + (j + 0.5) * px], pe)) datosRec[j * N + i] = Math.max(datosRec[j * N + i], corte);
+      }
+    }
+    texRec.needsUpdate = true; avisar();
+  }
+
+  // ---- raycast contra la malla real
+  const ray = new THREE.Raycaster(); ray.firstHitOnly = false;
+  const ABAJO = new THREE.Vector3(0, -1, 0);
+  function impactos(x: number, z: number): number[] {
+    ray.set(new THREE.Vector3(x, 4000, z), ABAJO); ray.far = 9000;
+    const hs = ray.intersectObject(tiles.group, true);
+    return hs.map((h: any) => h.point.y);
+  }
+  function alturaEnLocal(x: number, z: number, que: 'suelo' | 'techo' = 'suelo', radio = 6): number | null {
+    if (que === 'techo') { const h = impactos(x, z); return h.length ? Math.max(...h) : null; }
+    // la fotogrametría es una sola superficie (un rayo sobre un edificio toca solo el techo): el suelo es la cota baja de un anillo
+    const ys: number[] = [];
+    const muestras = [[0, 0], ...Array.from({ length: 12 }, (_, k) => [Math.cos(k * Math.PI / 6) * radio, Math.sin(k * Math.PI / 6) * radio]),
+      ...Array.from({ length: 12 }, (_, k) => [Math.cos(k * Math.PI / 6 + 0.26) * radio * 2.2, Math.sin(k * Math.PI / 6 + 0.26) * radio * 2.2])];
+    for (const [dx, dz] of muestras) { const h = impactos(x + dx, z + dz); if (h.length) ys.push(Math.min(...h)); }
+    if (!ys.length) return null;
+    ys.sort((a, b) => a - b);
+    return ys[Math.floor(ys.length * 0.15)];
+  }
+
+  // calibración del suelo en el ancla: cuando la malla bajo el ancla ya tiene detalle, y = 0 = suelo real
+  let calibrado = false;
+  function intentarCalibrar() {
+    if (calibrado || !tiles.root) return;
+    const y = alturaEnLocal(0, 0, 'suelo', 25);
+    if (y == null) return;
+    if (Math.abs(y) > 0.3) { h0 += y; aplicarMarco(); }
+    if (!cargandoInt()) calibrado = true;
+    if (huellas.length) rasterizarRecorte();
+  }
+
+  function local(ll: LonLat): [number, number] {
+    const m = maplibregl.MercatorCoordinate.fromLngLat(ll, 0), m0 = maplibregl.MercatorCoordinate.fromLngLat(ancla, 0);
+    const s = m0.meterInMercatorCoordinateUnits();
+    return [(m.x - m0.x) / s, (m.y - m0.y) / s];
+  }
+
+  const cargandoInt = () => !!tiles.root === false || tiles.stats.downloading + tiles.stats.parsing + (tiles.downloadQueue.items?.length ?? 0) + (tiles.parseQueue.items?.length ?? 0) > 0;
+
+  const api: Fotorreal = {
+    fuente, THREE, tiles, raiz,
+    get ancla() { return ancla; },
+    async anclar(ll) { ancla = ll; calibrado = false; if (fuente !== 'muestra') aplicarMarco(); else avisar(); if (huellas.length) rasterizarRecorte(); },
+    local,
+    alturaEn: (x, z, que = 'suelo') => alturaEnLocal(x, z, que),
+    recortar(hs) { huellas = hs.slice(); rasterizarRecorte(); },
+    ponerDivisor(x01, ancho) { U.uR2Div.value = x01 == null ? -1 : Math.min(1, Math.max(0, x01)); if (ancho) U.uR2Ancho.value = ancho; avisar(); },
+    ponerRecorteActivo(on) { recorteActivo = on; U.uR2On.value = on && huellas.length ? 1 : 0; avisar(); },
+    cargando: cargandoInt,
+    creditos() {
+      try { return (tiles.getAttributions?.() ?? []).map((a: any) => a.value).filter((v: any) => typeof v === 'string' && v).join(' · '); } catch { return ''; }
+    },
+    stats: () => ({ ...tiles.stats, h0, errorTarget: tiles.errorTarget, cacheMB: Math.round((tiles.lruCache.cachedBytes ?? 0) / 2 ** 20) }),
+    alCambiar(cb) { oyentes.add(cb); return () => oyentes.delete(cb); },
+    liberar() { try { tiles.dispose(); } catch { /* */ } oyentes.clear(); unico = null; },
+  } as Fotorreal;
+  (api as any)._calibrar = intentarCalibrar;
+  (api as any)._U = U;
+  (window as any).__fotorreal = api;
+  return api;
+}
+
+// ------------------------------------------------------------------ geometría 2D
+type Q = [number, number];
+function dentro(p: Q, r: Q[]) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c; } return c; }
+function areaP(r: Q[]) { let a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
+/** Agranda un anillo d metros desde su centroide (aproximado; basta para el margen del recorte). */
+function inflar(r: Q[], d: number): Q[] {
+  const cx = r.reduce((s, p) => s + p[0], 0) / r.length, cz = r.reduce((s, p) => s + p[1], 0) / r.length;
+  return r.map(([x, z]) => { const dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz) || 1; return [x + (dx / l) * d, z + (dz / l) * d] as Q; });
+}
+
+// ================================================================== capa del mapa
+export interface CapaFotorreal { id: string; fr: Fotorreal; quitar(): void; stats(): Record<string, number> }
+
+/**
+ * Capa custom de MapLibre (renderingMode 3d, mismo contexto y profundidad) con el tileset fotorrealista. Se inserta bajo las
+ * etiquetas; la capa NETEO de capa3d.ts, agregada después, queda encima y se ocluye bien con la malla real.
+ * Solo repinta mientras llegan teselas o se mueve la cámara: 0 repintados en reposo.
+ */
+export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorreal; ancla?: LonLat; errorTarget?: number; alCreditos?: (s: string) => void } = {}): Promise<CapaFotorreal> {
+  const c = map.getCenter();
+  const fr = await obtenerFotorreal(op.ancla ?? [c.lng, c.lat], op.fuente ?? fuenteFotorreal() ?? undefined);
+  const { THREE, tiles } = fr;
+  const id = 'fotorreal-3d';
+  const escena = new THREE.Scene();
+  escena.add(new THREE.HemisphereLight(0xffffff, 0x6b6257, 2.2));
+  const sol = new THREE.DirectionalLight(0xfff1dc, 1.4); sol.position.set(-0.4, 1, 0.3); escena.add(sol);
+  escena.add(fr.raiz);
+  const cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false;
+  let renderer: any = null, glActual: any = null, camAgregada = false;
+  const MVP = new THREE.Matrix4(), MM = new THREE.Matrix4(), INV = new THREE.Matrix4(), MW = new THREE.Matrix4();
+  const v4 = new THREE.Vector4(), eye = new THREE.Vector3(), tgt = new THREE.Vector3(), upP = new THREE.Vector3(), up = new THREE.Vector3();
+  const unproj = (x: number, y: number, z: number, out: any) => { v4.set(x, y, z, 1).applyMatrix4(INV); return out.set(v4.x / v4.w, v4.y / v4.w, v4.z / v4.w); };
+  let msUpdate = 0, cuadros = 0;
+  let ultimoCentro = map.getCenter();
+
+  // re-anclar si el mapa se aleja > 1,5 km del ancla (precisión float y suelo calibrado en la zona que se mira)
+  const alMover = () => {
+    const cc = map.getCenter(); if (cc.distanceTo(new maplibregl.LngLat(fr.ancla[0], fr.ancla[1])) > 1500 && fr.fuente !== 'muestra') fr.anclar([cc.lng, cc.lat]);
+    ultimoCentro = cc;
+  };
+  map.on('moveend', alMover);
+  const off = fr.alCambiar(() => map.triggerRepaint());
+
+  const capa: any = {
+    id, type: 'custom', renderingMode: '3d',
+    onAdd(_m: MLMap, gl: WebGL2RenderingContext) { crear(gl); },
+    render(gl: WebGL2RenderingContext, args: any) {
+      if (!renderer || glActual !== gl) crear(gl);
+      const t0 = performance.now();
+      const tr = (map as any).transform;
+      const principal = args?.defaultProjectionData?.mainMatrix ?? args?.modelViewProjectionMatrix ?? args;
+      MVP.fromArray(principal).multiply(MM.fromArray(tr.getMatrixForModel(fr.ancla, 0)));
+      INV.copy(MVP).invert();
+      // cámara real equivalente (para el LOD por error de pantalla): ojo = punto que proyecta a w = 0
+      v4.set(0, 0, 1, 0).applyMatrix4(INV); eye.set(v4.x / v4.w, v4.y / v4.w, v4.z / v4.w);
+      unproj(0, 0, 0.5, tgt); unproj(0, 1, 0.5, upP); up.copy(upP).sub(tgt).normalize();
+      MW.lookAt(eye, tgt, up).setPosition(eye);
+      cam.matrix.copy(MW); cam.updateMatrixWorld(true);
+      cam.projectionMatrix.copy(MVP).multiply(MW); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+      if (!camAgregada) { tiles.setCamera(cam); camAgregada = true; }
+      tiles.setResolution(cam, gl.drawingBufferWidth, gl.drawingBufferHeight);
+      (fr as any)._U.uR2Ancho.value = gl.drawingBufferWidth;
+      tiles.update();
+      (fr as any)._calibrar();
+      renderer.resetState();
+      renderer.render(escena, cam);
+      msUpdate += performance.now() - t0; cuadros++;
+      if (fr.cargando()) map.triggerRepaint();
+      op.alCreditos?.(fr.creditos());
+    },
+    onRemove() { try { renderer?.dispose(); } catch { /* */ } renderer = null; glActual = null; },
+  };
+  function crear(gl: any) {
+    try { renderer?.dispose(); } catch { /* */ }
+    renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
+    renderer.autoClear = false; glActual = gl;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+  }
+  tiles.errorTarget = op.errorTarget ?? 16;
+  const antes = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+  map.addLayer(capa, antes);
+  map.triggerRepaint();
+  void ultimoCentro;
+  return {
+    id, fr,
+    quitar() {
+      map.off('moveend', alMover); off();
+      if (map.getLayer(id)) map.removeLayer(id);
+      try { tiles.deleteCamera(cam); } catch { /* */ }
+      escena.remove(fr.raiz);
+    },
+    stats: () => ({ ...fr.stats(), msPorCuadro: cuadros ? +(msUpdate / cuadros).toFixed(2) : 0, cuadros }),
+  };
+}
+
+// ================================================================== primera persona
+/**
+ * Para la inmersión (R1): agrega la malla fotorrealista a la escena de `entrarInmersion` (mismo marco: x este, y arriba,
+ * z −norte, suelo en y = 0 en esc.lon/lat) y la actualiza por cuadro con la cámara de la inmersión (errorTarget 6: detalle de
+ * calle). Devuelve null sin fuente (la inmersión sigue con su render actual). Uso:
+ *   const fr = await fotorrealEnInmersion(esc); if (fr) { mallaEdificios.visible = false; }   // y fr.quitar() al salir
+ */
+export async function fotorrealEnInmersion(esc: { THREE: any; scene: any; camera: any; renderer: any; lon: number; lat: number; alCuadro: (cb: (t: number, dt: number) => boolean | void) => void; sucio: () => void },
+  op: { errorTarget?: number; fuente?: FuenteFotorreal } = {}): Promise<{ fr: Fotorreal; quitar: () => void } | null> {
+  const fuente = op.fuente ?? fuenteFotorreal();
+  if (!fuente) return null;
+  const fr = await obtenerFotorreal([esc.lon, esc.lat], fuente);
+  if (fr.THREE !== esc.THREE) console.warn('fotorreal: la inmersión usa otra instancia de Three');
+  await fr.anclar([esc.lon, esc.lat]);
+  const tiles = fr.tiles;
+  const errPrevio = tiles.errorTarget;
+  tiles.errorTarget = op.errorTarget ?? 6;
+  esc.scene.add(fr.raiz);
+  tiles.setCamera(esc.camera);
+  const v = new esc.THREE.Vector2();
+  let vivo = true;
+  const off = fr.alCambiar(() => esc.sucio());
+  esc.alCuadro(() => {
+    if (!vivo) return false;
+    esc.renderer.getDrawingBufferSize(v);
+    tiles.setResolution(esc.camera, v.x, v.y);
+    (fr as any)._U.uR2Ancho.value = v.x;
+    tiles.update();
+    (fr as any)._calibrar();
+    return fr.cargando();
+  });
+  esc.sucio();
+  return {
+    fr,
+    quitar() { vivo = false; off(); esc.scene.remove(fr.raiz); try { tiles.deleteCamera(esc.camera); } catch { /* */ } tiles.errorTarget = errPrevio; },
+  };
+}
+
+// ================================================================== NETEO sobre el fotorrealista
+/**
+ * Ajusta una escena NETEO (neteo-escena/0.1) a la malla real: la altura de cada edificio pasa a ser la del techo real
+ * (raycast en el centroide menos el suelo real), y las fachadas no pasan del techo. Así los techos verdes y paneles de
+ * capa3d.ts quedan apoyados sobre el techo fotorrealista y los árboles en el suelo (y = 0 calibrado). Devuelve una copia y
+ * cuántos edificios se ajustaron. Llamar con la malla ya cargada en la zona (fr.cargando() === false).
+ */
+export function ajustarEscenaAFotorreal(fr: Fotorreal, escena: any, aLonLat: (x: number, y: number) => LonLat): { escena: any; ajustados: number; deltas: number[] } {
+  const e = JSON.parse(JSON.stringify(escena));
+  let ajustados = 0; const deltas: number[] = [];
+  for (const ed of e.edificios ?? []) {
+    const anillo: [number, number][] = ed.huella?.[0] ?? [];
+    if (anillo.length < 3) continue;
+    const pts = anillo.map(([x, y]) => fr.local(aLonLat(x, y)));
+    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cz = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    const techo = fr.alturaEn(cx, cz, 'techo');
+    const suelo = fr.alturaEn(cx, cz, 'suelo') ?? 0;
+    if (techo == null || techo - suelo < 2) continue;
+    const h = +(techo - suelo).toFixed(2);
+    deltas.push(+(h - ed.altura_m).toFixed(1));
+    ed.altura_m = h; ajustados++;
+    for (const f of ed.fachadas ?? []) { if (typeof f.z_hasta === 'number') f.z_hasta = Math.min(f.z_hasta, h); if (typeof f.z_desde === 'number') f.z_desde = Math.min(f.z_desde, Math.max(0, h - 1)); }
+  }
+  return { escena: e, ajustados, deltas };
+}

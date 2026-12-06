@@ -36,7 +36,7 @@ export function baseStyle(tiles: string[] = OFM_FALLBACK): StyleSpecification {
       dem: { type: 'raster-dem', tiles: [TERRARIUM], encoding: 'terrarium', tileSize: 512, maxzoom: 13 },
       demhs: { type: 'raster-dem', tiles: [TERRARIUM], encoding: 'terrarium', tileSize: 256, maxzoom: 14 },
     },
-    terrain: { source: 'dem', exaggeration: 1.3 },
+    terrain: { source: 'dem', exaggeration: 1 },   // R1: exageración 1 (real); el relieve se apaga solo sobre z15 en zonas planas (render/terreno.ts)
     layers: [
       { id: 'bg', type: 'background', paint: { 'background-color': '#0b0b10' } },
       // ---- modo vector

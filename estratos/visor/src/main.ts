@@ -14,6 +14,7 @@ import { whatIf, type PropuestaProyecto } from './whatif';
 import { GOOGLE_KEY, enablePhotoreal, disablePhotoreal } from './photoreal';
 import { initNight, setNight, updateObservatorios } from './night';
 import { initSims, sondear, setFechaHora, limpiarColumna, getEscenario } from './sim-core';
+import { initShell } from './shell/shell';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
@@ -47,7 +48,7 @@ map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
 // ---------------------------------------------------------------- estado
 let bsrc: BuildingSource = OSM_BUILDINGS;
 let colorMode: ColorMode = 'real';
-type Tool = 'explorar' | 'sondear' | 'poligono' | 'radio' | 'proyecto';
+type Tool = 'explorar' | 'sondear' | 'poligono' | 'radio' | 'proyecto' | 'edificio';
 let tool: Tool = 'explorar';
 const states = new Map<string, LayerState>();
 let zone: { feature: Zone; titulo: string; sub?: string; cut?: string } | null = null;
@@ -315,7 +316,7 @@ function setTool(t: Tool) {
   map.getCanvas().style.cursor = t === 'explorar' ? '' : 'crosshair';
   const msg: Record<Tool, string> = {
     explorar: '', sondear: 'Clic en cualquier punto para levantar su columna de estratos', poligono: 'Clic para agregar vértices · doble clic o clic en el primero para cerrar · Esc cancela',
-    radio: 'Clic en el centro, mueve para el radio y clic para fijar', proyecto: 'Clic en el mapa para ubicar el edificio (luego ajusta altura, planta, fecha y hora)',
+    radio: 'Clic en el centro, mueve para el radio y clic para fijar', edificio: 'Clic sobre un edificio o predio existente', proyecto: 'Clic en el mapa para ubicar el edificio (luego ajusta altura, planta, fecha y hora)',
   };
   hint(msg[t]);
   if (t === 'proyecto' && proyecto) { document.getElementById('p-results')?.remove(); renderProject(); }
@@ -376,10 +377,20 @@ map.on('click', (e: MapMouseEvent) => {
     return setZone(c as any, `Radio de ${r < 1 ? Math.round(r * 1000) + ' m' : r.toFixed(2) + ' km'}`, `${p[1].toFixed(4)}, ${p[0].toFixed(4)}`);
   }
   if (tool === 'sondear') { sondearPunto(p); return; }
+  if (tool === 'edificio') {
+    // predio/edificio: la huella del edificio bajo el cursor (Overture u OSM) es la zona
+    const b = map.getLayer('edificios') ? map.queryRenderedFeatures(e.point, { layers: ['edificios'] })[0] : undefined;
+    if (!b || (b.geometry.type !== 'Polygon' && b.geometry.type !== 'MultiPolygon')) { hint('Ahí no hay un edificio: acércate (z15+) y haz clic sobre uno', 3000); return; }
+    const g = { type: 'Feature', properties: { ...b.properties, _edificio: true }, geometry: b.geometry } as any;
+    const h = Number(b.properties?.height ?? b.properties?.render_height ?? NaN);
+    setTool('explorar');
+    return setZone(g, 'Edificio', `${fmt(turf.area(g), 0)} m² de planta${Number.isFinite(h) ? ` · ${fmt(h, 0)} m de alto` : ''}`);
+  }
   if (tool === 'proyecto') {
     if (drawingFootprint) { drawPts.push(p); drawPreview(); return; }
     return placeProject(p);
   }
+  if (document.body.classList.contains('modo-neteo')) return; // en NETEO navegar no selecciona: se usan las herramientas de la barra
   // explorar: manzana (si hay capa visible) > comuna
   const manz = [...states.values()].filter((s) => s.visible && /manzana/i.test(s.def.id) && s.geom === 'polygon').flatMap((s) => s.layerIds.filter((l) => l.endsWith('-f')));
   if (manz.length) {
@@ -411,6 +422,7 @@ async function sondearPunto(p: [number, number]) {
   openInfo('SONDAJE', `<div class="note">${p[1].toFixed(5)}, ${p[0].toFixed(5)}${com ? ' · ' + esc(com.nombre) : ''}</div>`);
   (map.getSource('zone') as GeoJSONSource).setData(EMPTY);
   sondear({ tipo: 'punto', punto: p, cut });
+  avisarSeleccion({ tipo: 'punto', punto: p, cut, titulo: com ? `Punto en ${com.nombre}` : 'Punto' });
 }
 
 // ---------------------------------------------------------------- zona e indicadores
@@ -423,6 +435,8 @@ function pesoArchivo(url: string): Promise<number> {
 async function setZone(f: Zone, titulo: string, sub?: string, cut?: string, opts: { encuadrar?: boolean } = {}) {
   zone = { feature: f, titulo, sub, cut };
   (map.getSource('zone') as GeoJSONSource).setData(f as any);
+  const neteoSel = document.body.classList.contains('modo-neteo');
+  if (neteoSel) avisarSeleccion({ tipo: 'zona', punto: turf.centroid(f as any).geometry.coordinates as [number, number], zona: f as any, cut, titulo, sub, edificio: !!(f as any).properties?._edificio });
   if (opts.encuadrar) encuadrarSiHaceFalta(turf.bbox(f as any));
   openInfo(titulo.toUpperCase(), `<div class="note">${esc(sub ?? '')}</div><div class="note">Calculando indicadores…</div>`);
   // Carga perezosa: capas vectoriales no activas se agregan invisibles para poder agregarlas a la zona.
@@ -436,7 +450,8 @@ async function setZone(f: Zone, titulo: string, sub?: string, cut?: string, opts
   renderZone();
   comunasGeo ??= await (await fetch('/fallback/comunas.geojson')).json();
   const coms = comunasGeo.features.filter((c: any) => turf.booleanIntersects(c, f)).map((c: any) => ({ cut: c.properties.cut, feature: c }));
-  sondear({ tipo: 'zona', punto: turf.centroid(f as any).geometry.coordinates as [number, number], zona: f as any, cut: cut ?? (coms.length === 1 ? coms[0].cut : undefined) }, cut ? undefined : coms);
+  // en NETEO la torre aparece en la selección (un solo pilar); el explorador mantiene un pilar por comuna
+  sondear({ tipo: 'zona', punto: turf.centroid(f as any).geometry.coordinates as [number, number], zona: f as any, cut: cut ?? (coms.length === 1 ? coms[0].cut : undefined) }, cut || neteoSel ? undefined : coms);
 }
 
 function openInfo(title: string, html: string) {
@@ -651,3 +666,15 @@ let frames = 0, last = performance.now();
 (function loop() { frames++; const n = performance.now(); if (n - last > 1000) { $('#fps').textContent = `${Math.round((frames * 1000) / (n - last))} fps`; frames = 0; last = n; } requestAnimationFrame(loop); })();
 
 Object.assign((window as any).__visor, { map, states, setZone, selectComuna, setTool, placeProject, toggleNight, jumpSantiago });
+/** Enciende o apaga una capa de data/* por su clave (cat/id); la usa el diagnóstico de NETEO. Mantiene el panel de capas al día. */
+async function toggleCapa(key: string, on: boolean) {
+  const st = states.get(key); if (!st) throw new Error(`capa ${key} no existe`);
+  st.visible = on;
+  if (on && !st.added) await addLayer(map, st); else setVisible(map, st, on);
+  const el = document.querySelector<HTMLElement>(`#groups .layer[data-key="${CSS.escape(key)}"]`);
+  if (el) { (el.querySelector('input[type=checkbox]') as HTMLInputElement).checked = on; el.querySelector('.ctl')!.classList.toggle('hidden', !on); el.querySelector('.legend')!.innerHTML = on ? legendHtml(st) : ''; }
+}
+(window as any).__visor.toggleCapa = toggleCapa;
+/** Avisa al shell NETEO de cada selección (punto, polígono, radio, edificio, comuna). */
+function avisarSeleccion(sel: any) { try { (window as any).__visor?.alSeleccionar?.(sel); } catch (e) { console.error('[shell] selección', e); } }
+initShell();
