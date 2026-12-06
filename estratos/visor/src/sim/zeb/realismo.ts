@@ -21,6 +21,9 @@ export function sol(fecha: Date, lat = -33.44, lon = -70.65): { alt: number; az:
   const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(la) - Math.sin(la) * Math.cos(H));
   return { alt: alt / DEG, az: ((az / DEG) + 360) % 360 };
 }
+/** Orientación del proyecto ubicado en el mapa (giro en grados desde el norte, sentido horario) y fecha del sol (null = hoy). */
+const ORIENT = { rot: 0, fecha: null as Date | null };
+export function orientarSol(rot: number, fecha: Date | null = ORIENT.fecha) { ORIENT.rot = rot; ORIENT.fecha = fecha; }
 /** Hora de Santiago (UTC−3 en verano, −4 en invierno; aproximado por mes) → Date UTC del mismo día. */
 export function fechaSantiago(hora: number, base = new Date()): Date {
   const m = base.getUTCMonth(), off = m >= 3 && m <= 8 ? 4 : 3;
@@ -212,7 +215,7 @@ export function ambiente(THREE: any, renderer: any, escenas: any[], caja: any, h
   const a: Ambiente = {
     env: null, sombra: luces.map((l) => l.sl), hora,
     ponerHora(h: number) {
-      hora = a.hora = h; const p = sol(fechaSantiago(h)); const alt = Math.max(4, p.alt);
+      hora = a.hora = h; const p0 = sol(fechaSantiago(h, ORIENT.fecha ?? new Date())), p = { alt: p0.alt, az: p0.az - ORIENT.rot }; const alt = Math.max(4, p.alt);
       const dir = new THREE.Vector3(Math.cos(alt * DEG) * Math.sin(p.az * DEG), Math.sin(alt * DEG), -Math.cos(alt * DEG) * Math.cos(p.az * DEG));
       const t = Math.min(1, alt / 50), calido = new THREE.Color().setRGB(1, 0.72 + 0.26 * t, 0.5 + 0.42 * t);
       for (const l of luces) { l.sl.position.copy(centro).addScaledVector(dir, R * 2.5); l.sl.color.copy(calido); l.sl.intensity = p.alt < 0 ? 0.4 : 1.1 + 1.5 * t; l.hemi.intensity = 0.18 + 0.2 * t;
@@ -221,7 +224,7 @@ export function ambiente(THREE: any, renderer: any, escenas: any[], caja: any, h
       envRT?.dispose(); envRT = pmrem.fromScene(escCielo, 0.02); env.tex = envRT.texture; a.env = env.tex;
       for (const l of luces) { l.s.environment = SIN.has('env') ? null : env.tex; l.s.fog.color.setRGB(0.55 + 0.2 * t, 0.6 + 0.18 * t, 0.68 + 0.16 * t); }
     },
-    info() { const p = sol(fechaSantiago(hora)); return `Sol ${Math.round(p.alt)}° de altura, azimut ${Math.round(p.az)}° · ${String(Math.floor(hora)).padStart(2, '0')}:${String(Math.round((hora % 1) * 60)).padStart(2, '0')} en Santiago`; },
+    info() { const p = sol(fechaSantiago(hora, ORIENT.fecha ?? new Date())); return `Sol ${Math.round(p.alt)}° de altura, azimut ${Math.round(p.az)}° · ${String(Math.floor(hora)).padStart(2, '0')}:${String(Math.round((hora % 1) * 60)).padStart(2, '0')} en Santiago`; },
     liberar() { envRT?.dispose(); pmrem.dispose(); },
   };
   void u;

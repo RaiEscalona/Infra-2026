@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/usr/bin/chromium-browser', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 1500, height: 900 } }); const err = []; p.on('pageerror', (e) => err.push(String(e)));
+await p.goto('http://127.0.0.1:5219/src/sim/zeb/demo.html?id=lo-barnechea'); await p.waitForSelector('#zeb-visor canvas', { timeout: 120000 }); await p.waitForTimeout(3500);
+const txt = async () => (await p.textContent('#zeb-ficha')).replace(/\s+/g, ' ');
+let x = await txt(); console.log('orden:', ['Cubierta: qué agregar', 'Normativa según la ubicación', 'Supuestos, descartes'].map((s) => x.indexOf(s)).join(' < '));
+console.log('antes:', x.match(/Paneles: \d+ %[^)]*\)/)?.[0]);
+await p.locator('#zeb-pvfr').fill('100'); await p.locator('#zeb-pvfr').dispatchEvent('change'); await p.waitForTimeout(1500);
+x = await txt(); console.log('100 %:', x.match(/Paneles: \d+ %[^)]*\)/)?.[0], '|', x.match(/Supera el ahorro[^:]*/)?.[0] ?? 'dentro del ahorro');
+for (const g of ['req', 'fin']) await p.locator(`details[data-grupo=${g}] summary`).click().catch(() => {});
+await p.waitForTimeout(300); x = await txt(); console.log('requisitos:', x.match(/Requisitos para vivienda nueva.{0,200}/)?.[0]); console.log('financiamiento:', x.match(/Financiamiento verde e incentivos.{0,80}/)?.[0]);
+await p.screenshot({ path: 'capturas/sim-zeb-lo-barnechea-pv100.png' }); console.log('errores:', err); await b.close();

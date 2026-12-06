@@ -2789,8 +2789,8 @@
 "temuco",
 "padre las casas"
 ],
-"vivienda_nueva": "Se prohíbe el uso de calefactores y cocinas a leña en viviendas con permiso o anteproyecto ingresado tras la vigencia del plan; los proyectos nuevos deben incorporar otra calefacción y acreditarlo para el permiso (art. 15).",
-"verificado": "Ley Chile vía Croma, art. 15"
+"vivienda_nueva": "Se prohíbe el uso de calefactores y cocinas a leña en viviendas con permiso o anteproyecto ingresado tras la vigencia del plan; los proyectos nuevos deben incorporar otra calefacción y acreditarlo para el permiso (art. 15). Además se prohíben las chimeneas de hogar abierto y los calefactores que no cumplan la norma de emisión DS 39/2011 (art. 18).",
+"verificado": "Ley Chile vía Croma, arts. 15 y 18"
 },
 {
 "id": "pda_osorno",
@@ -2833,16 +2833,62 @@
 "verificado": "Z08 con Croma (ENV-078)"
 },
 {
+"id": "pda_chillan",
+"nombre": "PPDA de Chillán y Chillán Viejo",
+"norma": "DS 48/2015 MMA",
+"url": "https://www.bcn.cl/leychile/navegar?idNorma=1088773",
+"comunas": [
+"chillan",
+"chillan viejo"
+],
+"vivienda_nueva": "Se prohíben las chimeneas de hogar abierto (art. 12). Los proyectos inmobiliarios nuevos del área urbana con viviendas de más de 100 m² o tasación sobre 2.000 UF deben traer calefacción integrada con un combustible distinto a la leña o calefacción distrital (art. 60).",
+"verificado": "Ley Chile vía Croma, arts. 12 y 60"
+},
+{
+"id": "pda_losangeles",
+"nombre": "PDA de Los Ángeles",
+"norma": "DS 4/2017 MMA",
+"url": "https://www.bcn.cl/leychile/navegar?idNorma=1128216",
+"comunas": [
+"los angeles"
+],
+"vivienda_nueva": "Se prohíben las chimeneas de hogar abierto (art. 8). Las viviendas nuevas del área urbana de más de 140 m² deben tener calefacción integrada con un combustible distinto a la leña o calefacción distrital (art. 24).",
+"verificado": "Ley Chile vía Croma, arts. 8 y 24"
+},
+{
+"id": "pda_curico",
+"nombre": "PDA del Valle Central de la provincia de Curicó",
+"norma": "DS 44/2017 MMA",
+"url": "https://www.bcn.cl/leychile/navegar?idNorma=1140255",
+"comunas": [
+"curico",
+"teno",
+"romeral",
+"molina",
+"sagrada familia",
+"rauco"
+],
+"vivienda_nueva": "Se prohíben las chimeneas de hogar abierto y quemar carbón, maderas impregnadas o residuos en calefactores y cocinas a leña (art. 10).",
+"verificado": "Ley Chile vía Croma, art. 10 (comunas de la zona del plan sin verificar una a una)"
+},
+{
+"id": "pda_coyhaique",
+"nombre": "PDA de Coyhaique y su zona circundante",
+"norma": "DS 7/2018 MMA",
+"url": "https://www.bcn.cl/leychile/navegar?idNorma=1133992",
+"comunas": [
+"coyhaique"
+],
+"vivienda_nueva": "En viviendas se prohíben las chimeneas de hogar abierto, los calefactores hechizos y salamandras (desde 2021) y los de cámara simple (desde 2025) (art. 11).",
+"verificado": "Ley Chile vía Croma, art. 11"
+},
+{
 "id": "pda_otros",
 "nombre": "Otros planes de descontaminación del sur y centro",
 "norma": "PDA vigente de la zona",
 "url": "https://ppda.mma.gob.cl/",
 "comunas": [
 "valdivia",
-"coyhaique",
-"chillan",
-"chillan viejo",
-"los angeles",
 "concepcion",
 "talcahuano",
 "hualpen",
@@ -2853,7 +2899,6 @@
 "coronel",
 "lota",
 "hualqui",
-"curico",
 "rancagua",
 "machali",
 "andacollo",
@@ -2865,7 +2910,7 @@
 "puchuncavi"
 ],
 "vivienda_nueva": "Hay un plan de descontaminación vigente: en vivienda nueva las exigencias térmicas son las del plan y no las de la tabla de la OGUC (OGUC 4.1.10 inc. 1), y suele haber restricciones a la leña. Revisa el plan antes del permiso.",
-"verificado": "Regla general verificada (Z08, ENV-018); detalle por plan sin verificar"
+"verificado": "Regla general verificada (OGUC 4.1.10 inc. 1; DS 15/2021 MINVU lista los planes de Valdivia, Concepción Metropolitano y otros); detalle por plan sin verificar"
 }
 ],
 "nacionales": [

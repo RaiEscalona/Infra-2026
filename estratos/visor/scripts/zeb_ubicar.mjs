@@ -1,0 +1,22 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/usr/bin/chromium-browser', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 1500, height: 900 } }); const err = []; p.on('pageerror', (e) => err.push(String(e)));
+await p.goto('http://127.0.0.1:5219/?explorar=1', { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__visor?.map && window.__visor?.elegirEdificio, null, { timeout: 120000 });
+await p.evaluate(() => window.__visor.map.jumpTo({ center: [-70.6480, -33.4520], zoom: 17.5, pitch: 0 })); await p.waitForTimeout(12000);
+// un punto de calle: sin edificio con borde a ≤ 5 m
+const P = await p.evaluate(async () => { const m = window.__visor.map, L = m.getLayer('edificios'); const fs = m.querySourceFeatures(L.source, { sourceLayer: L.sourceLayer });
+  const c = m.getCenter(); for (let i = 0; i < 400; i++) { const lon = c.lng + ((i % 20) - 10) * 0.00012, lat = c.lat + (Math.floor(i / 20) - 10) * 0.00012;
+    const cerca = fs.some((f) => f.geometry.type === 'Polygon' && f.geometry.coordinates[0].some(([x, y]) => Math.hypot((x - lon) * 93000, (y - lat) * 111000) < 18)); if (!cerca) { const s = m.project([lon, lat]); const el = document.elementFromPoint(s.x, s.y); if (el && el.tagName === 'CANVAS') return [lon, lat]; } } return null; });
+console.log('punto libre:', P);
+await p.evaluate(async (P) => { const m = await import('/src/sim/zeb/ubicar.ts'); await m.abrirUbicar(window.__visor.map, (r) => '/data/' + r, P); }, P);
+await p.waitForSelector('#zeb-ubicar'); await p.selectOption('#ub-p', 'duplex');
+await p.waitForFunction(() => !document.querySelector('#ub-ver').disabled, null, { timeout: 60000 }); console.log('estado:', await p.textContent('#ub-e'));
+await p.evaluate(() => window.__visor.map.easeTo({ pitch: 55, duration: 0 })); await p.waitForTimeout(1500); await p.screenshot({ path: 'capturas/sim-zeb-ubicar-mapa.png' });
+await p.locator('#ub-r').fill('45'); await p.locator('#ub-r').dispatchEvent('input'); await p.waitForTimeout(800); await p.screenshot({ path: 'capturas/sim-zeb-ubicar-mapa-45.png' });
+await p.click('#ub-ver'); await p.waitForSelector('#zeb-visor canvas', { timeout: 120000 }); await p.waitForTimeout(4000);
+console.log('visor:', (await p.textContent('#zeb-visor header')).replace(/\s+/g, ' ').slice(0, 200));
+console.log('normativa:', (await p.textContent('#zeb-ficha')).replace(/\s+/g, ' ').match(/Normativa según la ubicación.{0,120}/)?.[0]);
+await p.screenshot({ path: 'capturas/sim-zeb-ubicar-3d.png' });
+await p.selectOption('#zeb-estacion', 'invierno'); await p.waitForTimeout(1500); await p.screenshot({ path: 'capturas/sim-zeb-ubicar-3d-invierno.png' });
+console.log('errores:', err); await b.close();

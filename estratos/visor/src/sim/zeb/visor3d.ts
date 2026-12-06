@@ -7,8 +7,8 @@ import { triangulosElemento } from './malla_util';
 import { NIVELES, NIVEL_COLOR, NIVEL_TXT, cuentaElemento, fmtCLP, fmtKg, opcionElegida, type Catalogo, type Elemento, type Nivel, type Resultado } from './calculo';
 import { type Kpi, verdeM2, CSS_OP, FRACCION_DEFECTO, MEDIDA_CORTO, MEDIDA_TXT, activas, kpis, carasDe, evaluar, orientaciones, propuesta, tarjetaHTML, type DatosEdificio, type Medida, type Variante } from './oportunidades';
 import { TEMA } from './tema';
-import { CLASES, ambiente, materiales, uvCaja, type ClaseMat } from './realismo';
-import type { Alerta, Ubicacion } from './normativa';
+import { CLASES, ambiente, orientarSol, materiales, uvCaja, type ClaseMat } from './realismo';
+import { aplicables, type Alerta, type Ubicacion } from './normativa';
 import { CONTEXTO_DEFECTO, ETAPA_TXT, exportar, planificar, redAnual, type Candidato, type ContextoObra, type Etapa, type Plan, type Restricciones } from './plan';
 
 type Modo = 'carbono' | 'cambios' | 'materiales';
@@ -85,7 +85,11 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 
 export interface VisorZeb { cerrar(): void; ponerNivel(n: Nivel): void }
 
+<<<<<<< Updated upstream
 export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; ubicacion?: Ubicacion; alertas?: Alerta[]; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; /** INM: elevación inicial de la cámara (rad); más alta cuando lo intervenido está en el techo */ elevacion?: number; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
+=======
+export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo, opc: { nivel?: Nivel; neteo?: string; ubicacion?: Ubicacion; alertas?: Alerta[]; entorno?: { vecinos: { anillo: [number, number][]; h: number }[]; rot: number }; alAmbiente?: (amb: any, escenas: any[]) => void; ctx?: Partial<ContextoObra>; alCerrar?: () => void; etiqueta?: string; oportunidad?: { variante: Variante; datos: DatosEdificio; alCargarIfc?: (f: File) => void; alQuitarIfc?: () => void; sinGeometria?: boolean } } = {}): Promise<VisorZeb> {
+>>>>>>> Stashed changes
   const THREE = await cargarThree();
   if (!document.getElementById('zeb-css')) { const s = document.createElement('style'); s.id = 'zeb-css'; s.textContent = CSS + CSS_OP + TEMA; document.head.appendChild(s); }
   document.getElementById('zeb-visor')?.remove();
@@ -94,12 +98,12 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     <header>${opc.oportunidad ? `
       <div style="flex:1;display:flex;align-items:center;gap:10px;min-width:0"><h2>${esc(opc.neteo ? 'Resultado de Optimizar' : opc.oportunidad.datos.ed ? 'Edificio seleccionado' : res.nombre)}</h2></div>
       <div class="seg" role="group" aria-label="Medida" ${opc.oportunidad.sinGeometria ? 'style="display:none"' : ''}>${(Object.keys(MEDIDA_CORTO) as Medida[]).filter((m) => m !== 'verde' || (opc.oportunidad!.datos.ed?.altura_m ?? 99) / 2.6 >= 3.5).map((m) => `<button data-med="${m}">${MEDIDA_CORTO[m]}</button>`).join('')}</div>
-      <div style="flex:1;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0">${opc.etiqueta ? `<small style="text-align:right">${esc(opc.etiqueta)}</small>` : ''}<label class="hora" title="Hora del día en Santiago: mueve el sol y las sombras">☀ <input type="range" id="zeb-hora" min="7" max="20" step="0.25" aria-label="Hora del sol en Santiago"><span id="zeb-hora-t"></span></label><button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button></div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0">${opc.etiqueta ? `<small style="text-align:right">${esc(opc.etiqueta)}</small>` : ''}${opc.entorno ? '<select id="zeb-estacion" aria-label="Fecha del sol" style="background:transparent;color:inherit;border:1px solid #30363d;border-radius:6px;padding:3px"><option value="hoy">Hoy</option><option value="verano">Verano (21-dic)</option><option value="invierno">Invierno (21-jun)</option></select>' : ''}<label class="hora" title="Hora del día en Santiago: mueve el sol y las sombras">☀ <input type="range" id="zeb-hora" min="7" max="20" step="0.25" aria-label="Hora del sol en Santiago"><span id="zeb-hora-t"></span></label><button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button></div>
     </header>` : `
       <h2>${esc(res.nombre)}</h2>${opc.etiqueta ? `<span class="tag" style="color:#5f6368;font-size:12px">${esc(opc.etiqueta)}</span>` : ''}
       <div class="seg" role="group" aria-label="Hasta dónde se permite cambiar">${NIVELES.map((n) => `<button data-n="${n}">${NIVEL_TXT[n]}</button>`).join('')}</div>
       <div class="seg" role="group" aria-label="Color de los elementos"><button data-m="carbono">Carbono</button><button data-m="cambios">Cambios</button><button data-m="materiales">Realista</button></div>
-      <span style="flex:1"></span><label class="hora" title="Hora del día en Santiago: mueve el sol y las sombras">☀ <input type="range" id="zeb-hora" min="7" max="20" step="0.25" aria-label="Hora del sol en Santiago"><span id="zeb-hora-t"></span></label><button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button>
+      <span style="flex:1"></span>${opc.entorno ? '<select id="zeb-estacion" aria-label="Fecha del sol" style="background:transparent;color:inherit;border:1px solid #30363d;border-radius:6px;padding:3px"><option value="hoy">Hoy</option><option value="verano">Verano (21-dic)</option><option value="invierno">Invierno (21-jun)</option></select>' : ''}<label class="hora" title="Hora del día en Santiago: mueve el sol y las sombras">☀ <input type="range" id="zeb-hora" min="7" max="20" step="0.25" aria-label="Hora del sol en Santiago"><span id="zeb-hora-t"></span></label><button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button>
     </header>`}
     <div id="zeb-lienzo" tabindex="0" aria-label="Modelo 3D. Flechas para girar, + y − para acercar, [ y ] para mover el divisor. La ficha lateral resume los mismos datos en texto.">
       <span class="et" style="left:10px">${opc.oportunidad ? 'Antes · edificio actual' : 'Antes · proyecto original'}</span><span class="et" style="right:10px">${opc.oportunidad ? 'Después · con la medida' : 'Después · mismo presupuesto'}</span>
@@ -156,7 +160,17 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   // BIM 06-12: tope 2× (con sombras suaves y vidrio físico, 2,5× bajaba de 60 fps en 1920); en pantallas 1× se supermuestrea a 1,5×
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.85; lienzo.prepend(renderer.domElement);
+  orientarSol(opc.entorno?.rot ?? 0, null);
   const amb = ambiente(THREE, renderer, escenas, caja, (malla.anclajes as any)?.huella ?? null);
+  // entorno del lugar: edificios vecinos del mapa (huella × altura) en el marco del proyecto girado; dan y reciben sombra en ambas escenas
+  if (opc.entorno?.vecinos.length) {
+    const matV = new THREE.MeshStandardMaterial({ color: 0xc7c2b8, roughness: 0.95, transparent: true, opacity: 0.45, depthWrite: false }), y0 = caja.min.y;   // translúcidos: no tapan el proyecto y siguen dando sombra
+    for (const v of opc.entorno.vecinos) {
+      const sh = new THREE.Shape(v.anillo.map(([x, z]) => new THREE.Vector2(x, -z)));
+      const g = new THREE.ExtrudeGeometry(sh, { depth: v.h, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, y0, 0);
+      for (const s of escenas) { const me = new THREE.Mesh(g, matV); me.castShadow = me.receiveShadow = true; me.userData.vecino = true; s.add(me); }
+    }
+  }
   opc.alAmbiente?.(amb, escenas);
   const cam = new THREE.PerspectiveCamera(40, 1, 0.1, radio * 80);
   const orb = { az: -0.75, el: opc.elevacion ?? 0.5, dist: radio * 3.3, objetivo: centro.clone().setY(caja.min.y + (centro.y - caja.min.y) * 0.8) };   // BIM 06-12: encuadre completo con suelo y cielo
@@ -246,6 +260,16 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   restr.pendienteTecho = techos.some((x) => x.plano) ? 0 : inclinado?.pendiente_grados ?? 0;
   // Paneles o plantas del plan sobre las caras reales de la cubierta (anclajes de la malla), alineados y a ≥ 0,5 m del borde;
   // si la malla no detectó cubiertas, se usa el método por nombre de elemento.
+  /** Módulos que caben en toda la cubierta útil (todas las aguas, ≥ 0,5 m del borde, fuera de obstáculos); se cuenta una vez. */
+  let totalPvC: number | null = null;
+  function totalPv(): number {
+    if (totalPvC == null) { const anc = malla.anclajes as any; if (!anc?.techos?.length) return (totalPvC = 0);
+      const r = propuesta(THREE, { medida: 'paneles', techo: 'paneles', fachada: false, fraccion: 1 }, anc, [], obstaculosTecho()); r.grupo.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
+      // respaldo por área si la grilla no cupo: techo inclinado = todas las aguas; plano = la mitad útil (supuesto del catálogo)
+      const area = (anc.techos as any[]).reduce((s, x) => s + x.area_m2, 0), m2kwp = cat.fotovoltaica?.m2_por_kwp.valor ?? 5.5;
+      totalPvC = r.total || Math.floor((area * ((restr.pendienteTecho ?? 0) > 5 ? 1 : 0.5)) / (m2kwp * 0.4)); }
+    return totalPvC;
+  }
   function ponerCubierta() {
     if (cubiertaG) { escenas[1].remove(cubiertaG); cubiertaG.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); cubiertaG = null; }
     const pv = plan.pv, vd = plan.verde; if (!(pv?.kwp) && !(vd?.area)) return;
@@ -424,6 +448,9 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const opcionCub = (id: Restricciones['cubierta'], txt: string) => `<button data-cub="${id}" aria-pressed="${restr.cubierta === id}">${txt}</button>`;
     const cub = `<h3>Cubierta: qué agregar con el ahorro</h3>
       <div class="seg" role="group" aria-label="Qué agregar en la cubierta">${opcionCub('nada', 'Nada')}${opcionCub('paneles', 'Paneles')}${conPlantas ? opcionCub('verde', 'Plantas') : ''}</div>${conPlantas ? '' : `<p class="si"><small>Plantas en la cubierta: solo en edificios de 4 pisos o más (este tiene ${pisosEdificio}).</small></p>`}
+      ${restr.cubierta === 'paneles' && pv && totalPv() ? `<p><label for="zeb-pvfr">Paneles: <b id="zeb-pvfr-t">${Math.round((pv.kwp / 0.4 / totalPv()) * 100)} %</b> de la cubierta útil <small>(${Math.round(pv.kwp / 0.4)} de ${totalPv()} módulos${(restr.pendienteTecho ?? 0) > 5 ? '; con techo inclinado, 100 % es todo el techo' : ''})</small></label><br>
+        <input id="zeb-pvfr" type="range" min="0" max="100" step="5" value="${Math.round((pv.kwp / 0.4 / totalPv()) * 100)}" style="width:100%" aria-label="Porcentaje de la cubierta con paneles"></p>
+        ${e.delta_costo > 0 ? `<p class="si"><small><b class="pos">Supera el ahorro en ${fmtCLP(e.delta_costo)}</b>: con este porcentaje el presupuesto sube.</small></p>` : ''}` : ''}
       ${restr.cubierta === 'paneles' && pv ? `<ul class="ef"><li><b>${pv.kwp} kWp</b> en ${(pv.kwp * (fv?.m2_por_kwp.valor ?? 5.5)).toFixed(0)} m² · ${fmtCLP(pv.costo)} <small>(${pv.limite === 'presupuesto' ? 'lo limita el ahorro' : pv.limite === 'techo' ? 'lo limita el techo' : 'sin ahorro para pagarlos'})</small></li>
         <li><b>Carbono</b> <span class="pos">+${fmtKg(pv.co2)}</span> al instalar · se netea ${pv.anioNeteo ? `en el año ${pv.anioNeteo}` : 'después de 30 años'} · <span class="${cl(pv.neto30)}">${sg(pv.neto30, fmtKg)} a 30 años</span></li>
         <li><b>Energía</b> ${Math.round(pv.kwh1).toLocaleString('es-CL')} kWh el primer año</li></ul>` : ''}
@@ -443,24 +470,24 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
         <div class="kpi"><small>${plan.kwh || pv?.kwp ? 'Carbono a 30 años' : 'Plazo de obra'}</small><b class="${plan.kwh || pv?.kwp ? cl(b30) : plan.dias ? 'pos' : ''}">${plan.kwh || pv?.kwp ? sg(b30, fmtKg) : plan.dias ? `+${plan.dias} días` : 'igual'}</b>${plan.kwh || pv?.kwp ? `<small>${pv?.kwp ? `${Math.round(pv.kwh1).toLocaleString('es-CL')} kWh/año de paneles` : 'con energía de operación'}${plan.dias ? ` · +${plan.dias} días` : ''}</small>` : ''}</div>
       </div>
       <p class="resumen" style="color:var(--tx2)">${plan.cambios.length} cambio${plan.cambios.length === 1 ? '' : 's'} de especificación${pv?.kwp ? ` y ${pv.kwp} kWp de paneles` : vd?.area ? ` y ${vd.area} m² de techo verde` : ''}. Cada uno dice quién lo aprueba.</p>
-      ${(opc.alertas?.length || opc.ubicacion) ? `<h3>Normativa según la ubicación</h3>
-        <p style="margin:2px 0 6px"><small>${opc.ubicacion?.comuna ? `${esc(opc.ubicacion.comuna)}, ${esc(opc.ubicacion.region ?? '')}` : 'Sin comuna'} · ${esc(opc.ubicacion?.fuente ?? '')}</small></p>
-        ${(() => { const N = opc.ubicacion?.normas; if (!N) return ''; const z = N.zonas;
-          const zt = z.length ? `<li><b>Zona térmica ${z.map((x) => x.zona + (x.altitud !== '-' ? ` (${esc(x.altitud)} m)` : '')).join(' / ')}</b>: U máx. techo ${N.u[z[0].zona]?.techo?.toLocaleString('es-CL') ?? '—'}, muro ${N.u[z[0].zona]?.muro?.toLocaleString('es-CL') ?? '—'}, piso ventilado ${N.u[z[0].zona]?.piso_ventilado?.toLocaleString('es-CL') ?? '—'} W/m²K (OGUC 4.1.10, DS 15/2024)${N.pda.length ? '; si hay plan de descontaminación, rigen sus exigencias' : ''}.</li>` : '';
-          return `<details class="grupo" data-grupo="req" ${abiertas.has('g:req') ? 'open' : ''}><summary><h3>Requisitos para vivienda nueva</h3><small>${N.pda.length ? `${N.pda.length} plan de descontaminación · ` : ''}${N.nacionales.length} nacionales</small></summary>
-            <ul class="ef">${zt}${N.pda.map((p) => `<li><b>${esc(p.nombre)}</b> (<a href="${p.url}" target="_blank" rel="noopener">${esc(p.norma)}</a>): ${esc(p.vivienda_nueva)} <small>${esc(p.verificado)}</small></li>`).join('')}
-            ${N.nacionales.map((x) => `<li><b>${esc(x.titulo)}</b>: ${esc(x.detalle)} <small><a href="${x.url}" target="_blank" rel="noopener">${esc(x.norma)}</a></small></li>`).join('')}</ul></details>
-            <details class="grupo" data-grupo="fin" ${abiertas.has('g:fin') ? 'open' : ''}><summary><h3>Financiamiento verde e incentivos</h3><small>${N.incentivos.filter((i) => /vigente|comercial|transitorio|contractual/.test(i.estado)).length} disponibles en ${esc(opc.ubicacion?.comuna ?? 'Chile')}</small></summary>
-            <p style="margin:4px 0"><small>Créditos y bonos verdes, incentivos del plan regulador y subsidios. Las condiciones de bancos y fondos se cotizan; los incentivos urbanos exigen certificación (CVS o calificación energética).</small></p>
-            ${['vigente|comercial|transitorio|contractual', 'por_verificar|futuro|anteproyecto', 'cerrado|vencido|historico'].map((g, gi) => { const L = N.incentivos.filter((i) => new RegExp(`^(${g})$`).test(i.estado)); return L.length ? `<h4 style="margin:8px 0 2px">${['Disponibles', 'Por confirmar', 'Cerrados o vencidos (referencia)'][gi]}</h4><ul class="ef">${L.map((i) => `<li><b>${esc(i.nombre)}</b>${i.cut.length ? ' <span class="tag">local</span>' : ''} <small>${esc(i.estado)}</small>${gi < 2 && i.monto ? `<br><small>${esc(i.monto)}</small>` : ''}</li>`).join('')}</ul>` : ''; }).join('')}
-            </details>`; })()}
-        ${(opc.alertas ?? []).map((a) => `<div class="alerta ${a.nivel}"><b>${a.nivel === 'incumple' ? '⚠ Incumple' : '⚠ Revisar'}: ${esc(a.titulo)}</b>
-          <p>${esc(a.detalle)}</p>${a.justificar ? `<p><b>Cómo justificar:</b> ${esc(a.justificar)}</p>` : ''}
-          <p><small>${a.elementos.length} elemento(s): ${a.elementos.slice(0, 3).map(esc).join('; ')}${a.elementos.length > 3 ? '…' : ''} · <a href="${a.url}" target="_blank" rel="noopener">${esc(a.norma)}</a></small></p></div>`).join('') || '<p><small>Sin alertas con las reglas cargadas (por ahora: chimeneas y artefactos a leña según el plan de descontaminación).</small></p>'}` : ''}
       ${cats.map((c) => grupo(c.id, c.nombre)).join('')}
       ${(() => { const otras = visibles.filter((c) => !enPlan.has(c.clave) && !restr.excluidas.includes(c.clave)); return otras.length ? `<details class="grupo" data-grupo="otras" ${abiertas.has('g:otras') ? 'open' : ''}><summary><h3>Otras opciones evaluadas</h3><small>${otras.length} no entran al plan</small></summary>
         <p style="margin:4px 0"><small>No suman al antes/después. Cada una dice por qué no entra y qué pasaría si la agregas.</small></p>${otras.map(tarjeta).join('')}</details>` : ''; })()}
       ${cub}
+      ${(opc.alertas?.length || opc.ubicacion) ? `<h3>Normativa según la ubicación</h3>
+        <p style="margin:2px 0 6px"><small>${opc.ubicacion?.comuna ? `${esc(opc.ubicacion.comuna)}, ${esc(opc.ubicacion.region ?? '')}` : 'Sin comuna'} · ${esc(opc.ubicacion?.fuente ?? '')}</small></p>
+        ${(() => { const N0 = opc.ubicacion?.normas; if (!N0) return ''; const A = aplicables(N0, !!opc.alertas?.length, ctxObra.viviendas ?? null), N = { ...N0, ...A }; const z = N.zonas;
+          const zt = z.length ? `<li><b>Zona térmica ${z.map((x) => x.zona + (x.altitud !== '-' ? ` (${esc(x.altitud)} m)` : '')).join(' / ')}</b>: U máx. techo ${N.u[z[0].zona]?.techo?.toLocaleString('es-CL') ?? '—'}, muro ${N.u[z[0].zona]?.muro?.toLocaleString('es-CL') ?? '—'}, piso ventilado ${N.u[z[0].zona]?.piso_ventilado?.toLocaleString('es-CL') ?? '—'} W/m²K (OGUC 4.1.10, DS 15/2024)${N.pda.length ? '; si hay plan de descontaminación, rigen sus exigencias' : ''}.</li>` : '';
+          return `<details class="grupo" data-grupo="req" ${abiertas.has('g:req') ? 'open' : ''}><summary><h3>Requisitos para vivienda nueva</h3><small>${N.pda.length + N.nacionales.length + (z.length ? 1 : 0)} que aplican</small></summary>
+            <ul class="ef">${zt}${N.pda.map((p) => `<li><b>${esc(p.nombre)}</b> (<a href="${p.url}" target="_blank" rel="noopener">${esc(p.norma)}</a>): ${esc(p.vivienda_nueva)} <small>${esc(p.verificado)}</small></li>`).join('')}
+            ${N.nacionales.map((x) => `<li><b>${esc(x.titulo)}</b>: ${esc(x.detalle)} <small><a href="${x.url}" target="_blank" rel="noopener">${esc(x.norma)}</a></small></li>`).join('')}</ul></details>
+            <details class="grupo" data-grupo="fin" ${abiertas.has('g:fin') ? 'open' : ''}><summary><h3>Financiamiento verde e incentivos</h3><small>${N.incentivos.length} para obra nueva en ${esc(opc.ubicacion?.comuna ?? 'Chile')}</small></summary>
+            <p style="margin:4px 0"><small>Créditos y bonos verdes, incentivos del plan regulador y subsidios. Las condiciones de bancos y fondos se cotizan; los incentivos urbanos exigen certificación (CVS o calificación energética).</small></p>
+            ${['vigente|comercial|transitorio'].map((g, gi) => { const L = N.incentivos.filter((i) => new RegExp(`^(${g})$`).test(i.estado)); return L.length ? `<h4 style="margin:8px 0 2px">${['Disponibles', 'Por confirmar', 'Cerrados o vencidos (referencia)'][gi]}</h4><ul class="ef">${L.map((i) => `<li><b>${esc(i.nombre)}</b>${i.cut.length ? ' <span class="tag">local</span>' : ''} <small>${esc(i.estado)}</small>${gi < 2 && i.monto ? `<br><small>${esc(i.monto)}</small>` : ''}</li>`).join('')}</ul>` : ''; }).join('')}
+            </details>`; })()}
+        ${(opc.alertas ?? []).map((a) => `<div class="alerta ${a.nivel}"><b>${a.nivel === 'incumple' ? '⚠ Incumple' : '⚠ Revisar'}: ${esc(a.titulo)}</b>
+          <p>${esc(a.detalle)}</p>${a.justificar ? `<p><b>Cómo justificar:</b> ${esc(a.justificar)}</p>` : ''}
+          <p><small>${a.elementos.length} elemento(s): ${a.elementos.slice(0, 3).map(esc).join('; ')}${a.elementos.length > 3 ? '…' : ''} · <a href="${a.url}" target="_blank" rel="noopener">${esc(a.norma)}</a></small></p></div>`).join('') || ''}` : ''}
       <details class="pie"><summary><small>Supuestos, descartes y fuentes</small></summary><small>
         ${plan.porQueNo.filter((d) => d.paso !== 'usuario' && (!d.op || !visibles.some((c) => c.op.id === d.op!.id))).map((d) => `✗ ${esc(d.nombre)}: ${esc(d.motivo)}`).join('<br>')}<br><br>
         ${cat.advertencias.map(esc).join('<br>')}<br>${esc(plan.ctx.fuente)}<br>Plan ${plan.id} · catálogo ${esc(cat.version)}</small><br>
@@ -471,6 +498,8 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
       restr.forzadas = restr.forzadas.filter((x) => x !== k); recalcular(); })));
     ficha.querySelectorAll<HTMLButtonElement>('[data-forzar]').forEach((b) => (b.onclick = () => mantener(() => { restr.forzadas = [...restr.forzadas, b.dataset.forzar!]; recalcular(); })));
     ficha.querySelectorAll<HTMLButtonElement>('[data-quitar]').forEach((b) => (b.onclick = () => mantener(() => { restr.forzadas = restr.forzadas.filter((x) => x !== b.dataset.quitar); recalcular(); })));
+    const pvR = ficha.querySelector<HTMLInputElement>('#zeb-pvfr');
+    if (pvR) { pvR.oninput = () => { ficha.querySelector('#zeb-pvfr-t')!.textContent = `${pvR.value} %`; }; pvR.onchange = () => mantener(() => { restr.pvKwp = Math.round((+pvR.value / 100) * totalPv()) * 0.4; recalcular(); }); }
     ficha.querySelectorAll<HTMLButtonElement>('[data-cub]').forEach((b) => (b.onclick = () => mantener(() => { restr.cubierta = b.dataset.cub as Restricciones['cubierta']; recalcular(); })));
     ficha.querySelectorAll<HTMLDetailsElement>('details[data-grupo]').forEach((d) => (d.ontoggle = () => { d.open ? abiertas.add('g:' + d.dataset.grupo) : abiertas.delete('g:' + d.dataset.grupo); }));
     ficha.querySelectorAll<HTMLDetailsElement>('details[data-clave]').forEach((d) => (d.ontoggle = () => { d.open ? abiertas.add(d.dataset.clave!) : abiertas.delete(d.dataset.clave!); }));
@@ -550,6 +579,8 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   const hEl = raiz.querySelector<HTMLInputElement>('#zeb-hora')!, hT = raiz.querySelector<HTMLElement>('#zeb-hora-t')!;
   const fmtH = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
   hEl.value = String(amb.hora); hT.textContent = fmtH(amb.hora);
+  const estEl = raiz.querySelector<HTMLSelectElement>('#zeb-estacion');
+  if (estEl) estEl.onchange = () => { const y = new Date().getUTCFullYear(); orientarSol(opc.entorno?.rot ?? 0, estEl.value === 'verano' ? new Date(Date.UTC(y, 11, 21, 12)) : estEl.value === 'invierno' ? new Date(Date.UTC(y, 5, 21, 12)) : null); hEl.oninput!(new Event('input')); };
   hEl.oninput = () => { amb.ponerHora(+hEl.value); sombraSucia = true; hT.textContent = fmtH(+hEl.value); if (modo === 'materiales') leyenda.innerHTML = `<b>Vista realista</b> <small>· ${esc(amb.info())}</small>`; pedir(); };
   raiz.querySelectorAll<HTMLButtonElement>('[data-med]').forEach((b) => (b.onclick = () => { if (!op) return; const v = op.variante, m = b.dataset.med as Medida; activas(v);
     // techo: paneles o plantas (uno a la vez, se puede apagar); enredaderas se suman o se quitan

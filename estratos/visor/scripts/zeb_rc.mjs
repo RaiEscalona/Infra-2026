@@ -7,6 +7,7 @@ for (const q of ['', '?explorar=1']) {
   await p.waitForFunction(() => window.__visor?.map, null, { timeout: 120000 });
   await p.evaluate((P) => window.__visor.map.jumpTo({ center: P, zoom: 17.2, pitch: 0 }), P); await p.waitForTimeout(8000);
   const pt = await p.evaluate((P) => window.__visor.map.project(P), P), box = await p.locator('.maplibregl-canvas').first().boundingBox();
+  await p.screenshot({ path: '/tmp/rc_' + (q ? 'exp' : 'neteo') + '.png' });
   const top = await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? e.tagName + '.' + e.className : null; }, [box.x + pt.x, box.y + pt.y]);
   await p.mouse.click(box.x + pt.x, box.y + pt.y, { button: 'right' }); await p.waitForTimeout(2500);
   console.log('sel:', await p.evaluate(() => window.__visor.edificioSel?.()?.id ?? null), 'hint:', await p.evaluate(() => document.querySelector('#hint')?.textContent ?? ''));

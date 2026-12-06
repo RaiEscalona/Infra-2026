@@ -889,7 +889,18 @@ let menuEd: HTMLDivElement | null = null;
 const cerrarMenuEd = () => { menuEd?.remove(); menuEd = null; };
 map.on('contextmenu', async (e: MapMouseEvent) => {
   e.preventDefault(); cerrarMenuEd();
-  const ed = await elegirEdificio([e.lngLat.lng, e.lngLat.lat], e.point); if (!ed) return;
+  const ed = await elegirEdificio([e.lngLat.lng, e.lngLat.lat], e.point);
+  if (!ed) {   // terreno sin edificio: primer paso para evaluar una obra nueva
+    const pt: [number, number] = [e.lngLat.lng, e.lngLat.lat];
+    menuEd = document.createElement('div'); menuEd.setAttribute('role', 'menu');
+    menuEd.style.cssText = `position:absolute;left:${e.point.x}px;top:${e.point.y}px;z-index:30;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:4px;display:flex;flex-direction:column;box-shadow:0 6px 18px #0008`;
+    menuEd.innerHTML = '<button type="button" class="btn" role="menuitem">Ubicar proyecto nuevo aquí</button>';
+    map.getContainer().appendChild(menuEd);
+    const b = menuEd.querySelector<HTMLButtonElement>('button')!; b.focus();
+    b.onclick = () => { cerrarMenuEd(); import('./sim/zeb/ubicar').then((m) => m.abrirUbicar(map, dataUrl, pt)).catch((er) => hint(`No se pudo abrir: ${er?.message ?? er}`, 4000)); };
+    menuEd.addEventListener('keydown', (k) => { if (k.key === 'Escape') cerrarMenuEd(); });
+    return;
+  }
   // BIM 06-12: en NETEO el shell ya abre «¿Qué hacer aquí?» con «Abrir en BIM 3D» adentro: un solo menú, sin solapes
   if (document.body.classList.contains('modo-neteo')) return;
   menuEd = document.createElement('div'); menuEd.setAttribute('role', 'menu');

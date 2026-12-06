@@ -43,15 +43,15 @@ export function sitioIfc(buf: ArrayBuffer): { lat: number; lon: number } | null 
 function dentro(anillo: number[][], x: number, y: number) { let r = false; for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) { const [xi, yi] = anillo[i], [xj, yj] = anillo[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) r = !r; } return r; }
 
 /** Ubicación del proyecto: comuna elegida por el usuario, coordenadas del IfcSite o texto «Comuna, Región» del índice. */
-export async function ubicacionDe(opc: { comuna?: string | null; texto?: string | null; buf?: ArrayBuffer | null }): Promise<Ubicacion> {
+export async function ubicacionDe(opc: { comuna?: string | null; texto?: string | null; buf?: ArrayBuffer | null; punto?: { lat: number; lon: number } | null }): Promise<Ubicacion> {
   const fs = (await comunas()).features as any[];
   const porNombre = (n: string) => fs.find((f) => sinTilde(f.properties.nombre) === sinTilde(n));
   const con = async (u: Ubicacion, f?: any): Promise<Ubicacion> => { u.cut = f?.properties?.cut ?? null; u.normas = await normasDe(u.comuna, u.region, u.cut ?? null); return u; };
   if (opc.comuna) { const f = porNombre(opc.comuna); if (f) return con({ comuna: f.properties.nombre, region: f.properties.region, fuente: 'comuna indicada por el usuario' }, f); }
-  const s = opc.buf ? sitioIfc(opc.buf) : null;
+  const s = opc.punto ?? (opc.buf ? sitioIfc(opc.buf) : null);
   if (s) {
     const f = fs.find((f) => { const g = f.geometry; const polis = g.type === 'Polygon' ? [g.coordinates] : g.coordinates; return polis.some((p: number[][][]) => dentro(p[0], s.lon, s.lat)); });
-    if (f) return con({ comuna: f.properties.nombre, region: f.properties.region, fuente: `coordenadas del IfcSite (${s.lat.toFixed(4)}, ${s.lon.toFixed(4)})`, ...s }, f);
+    if (f) return con({ comuna: f.properties.nombre, region: f.properties.region, fuente: `${opc.punto ? 'punto elegido en el mapa' : 'coordenadas del IfcSite'} (${s.lat.toFixed(4)}, ${s.lon.toFixed(4)})`, ...s }, f);
   }
   if (opc.texto) { const f = porNombre(opc.texto.split(',')[0]); if (f) return con({ comuna: f.properties.nombre, region: f.properties.region, fuente: 'ubicación declarada del modelo' }, f); }
   return { comuna: null, region: null, fuente: s ? 'el IfcSite tiene coordenadas fuera de Chile' : 'sin ubicación: indica la comuna para revisar normas locales', ...(s ?? {}) };
@@ -84,4 +84,17 @@ export function alertasNormativas(res: Resultado, ub: Ubicacion, malla?: { eleme
     }
   }
   return out;
+}
+
+/** Filtro determinista de lo que APLICA al proyecto: planes que solo regulan chimeneas o leña aparecen si el modelo las tiene;
+ *  los que exigen algo a toda vivienda nueva (calefacción no leña, estándar térmico), siempre; SEIA solo si se conoce que son ≥ 80 viviendas;
+ *  incentivos: solo vigentes o cotizables y pensados para obra nueva (no subsidios a viviendas existentes ni programas cerrados). */
+const SOLO_FUEGO = new Set(['ppda_rm', 'pda_osorno', 'pda_talca', 'pda_curico', 'pda_coyhaique']);
+const NO_OBRA_NUEVA = /^(ds27|casa_solar|fomento|cev_existente|ces_existente|bancoestado_retrofit|techos_solares|esco|solar_termico|antofagasta|aguilucho_borrador|papudo_modificacion|pac_incentivos|ces_nuevo)/;
+export function aplicables(N: NormasLocales, conFuego: boolean, viviendas: number | null) {
+  return {
+    pda: N.pda.filter((p) => !SOLO_FUEGO.has(p.id) || conFuego),
+    nacionales: N.nacionales.filter((x) => x.id === 'cev' || (x.id === 'seia' && viviendas != null && viviendas >= 80)),
+    incentivos: N.incentivos.filter((i) => /^(vigente|comercial|transitorio)$/.test(i.estado) && !NO_OBRA_NUEVA.test(i.id)),
+  };
 }

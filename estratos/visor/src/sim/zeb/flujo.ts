@@ -33,7 +33,7 @@ export async function abrirEdificio(data: Data, e: EdificioIdx, aviso: Aviso = (
 }
 
 /** IFC subido en vivo: geometría, cubicación y escenarios en el navegador (versión simple). */
-async function resultadoNavegador(cat: Catalogo, buf: ArrayBuffer, nombre: string, aviso: Aviso): Promise<{ malla: MallaIfc; res: Resultado }> {
+export async function resultadoNavegador(cat: Catalogo, buf: ArrayBuffer, nombre: string, aviso: Aviso): Promise<{ malla: MallaIfc; res: Resultado }> {
   aviso(`Leyendo ${nombre}…`);
   const malla = await mallaIfc(buf.slice(0), nombre);
   aviso('Cubicando materiales…');

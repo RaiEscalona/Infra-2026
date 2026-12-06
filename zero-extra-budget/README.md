@@ -19,6 +19,8 @@ el pitch, revisa el informe, su fuente y su lista de "no verificado".
 
 Las descargas crudas y scripts (`scratch/`) quedaron en la máquina de Raimundo.
 
+La [verificación de precios y carbono en Chile](reportes/Z01-verificacion-precios-y-carbono-chile.md) complementa Z01 con fuentes públicas, comparaciones regionales y nueve cambios de material evaluados para el simulador.
+
 ## Agentes y datasets
 | N.º | Tema | Dataset principal |
 |---|---|---|

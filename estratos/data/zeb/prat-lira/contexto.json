@@ -13,5 +13,6 @@
    "regla": "Candado · PRC de Santiago art. 39: 1 estacionamiento cada 2 viviendas + 15 % de visitas (Z16)",
    "motivo": "El proyecto tiene 204 estacionamientos para 409 departamentos: no puede bajar del mínimo del PRC. Llave posible: el DS 68/2026 permite rebajar hasta 50 % cerca de estaciones de transporte; la Contraloría tomó razón con alcances (dictamen OF186904/2026, 01-10-2026) y Z15 no encontró requerimiento ante el Tribunal Constitucional (consulta con Croma). Falta verificar su publicación y si el predio califica por cercanía a una estación. Efecto si se abriera: ~5,7-7,6 % del costo directo y 4,5-6,8 tCO2e por cupo (Z02, con supuestos)."
   }
- ]
+ ],
+ "viviendas": 409
 }

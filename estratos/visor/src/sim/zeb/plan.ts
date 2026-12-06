@@ -8,12 +8,12 @@ import { NIVELES, cantidades, derivada, cuentaElemento, type Catalogo, type Dato
 export type Etapa = 'diseno' | 'permiso' | 'obra';
 export const ETAPA_TXT: Record<Etapa, string> = { diseno: 'Diseño (anteproyecto)', permiso: 'Permiso aprobado, obra sin iniciar', obra: 'Obra gruesa en ejecución' };
 
-export interface ContextoObra { plazo_base_dias: number; gg_pct: number; etapa: Etapa; zona_termica?: string | null; fuente: string; rendimiento_pv?: number | null; fuente_pv?: string; superficie_util_m2?: number | null;
+export interface ContextoObra { viviendas?: number | null; plazo_base_dias: number; gg_pct: number; etapa: Etapa; zona_termica?: string | null; fuente: string; rendimiento_pv?: number | null; fuente_pv?: string; superficie_util_m2?: number | null;
   candados?: { nombre: string; regla: string; motivo: string }[] }
 export const CONTEXTO_DEFECTO: ContextoObra = { plazo_base_dias: 150, gg_pct: 0.15, etapa: 'permiso', zona_termica: null,
   fuente: 'Supuesto: obra de 150 días y gastos generales de 15 % del costo directo (Z02 midió 7,3-22,8 % en itemizados chilenos)' };
 
-export interface Restricciones { nivelMax: Nivel; etapa: Etapa; diasMax: number; costoPlazo: boolean; robusto: boolean; excluidas: string[] /* 'partida|medida' */; forzadas: string[]; cubierta: 'nada' | 'paneles' | 'verde'; pendienteTecho?: number }
+export interface Restricciones { nivelMax: Nivel; etapa: Etapa; diasMax: number; costoPlazo: boolean; robusto: boolean; excluidas: string[] /* 'partida|medida' */; forzadas: string[]; cubierta: 'nada' | 'paneles' | 'verde'; pendienteTecho?: number; pvKwp?: number | null }
 
 export type EstadoCand = 'permitida' | 'condicionada' | 'excluida';
 export interface Candidato { kwh: number; op30: number; de30: number; opTexto: string; clave: string; partida: string; op: Opcion; cantidad: number; dc: number; de: number; dias: number; diasDetalle: string; elementos: string[];
@@ -26,7 +26,7 @@ export interface Plan {
   revision: Chequeo[]; iteraciones: number; dias: number; op30: number; kwh: number; candados: { nombre: string; regla: string; motivo: string }[]; costoPlazo: number; costoDia: number; restr: Restricciones; ctx: ContextoObra; pv: PV | null; verde: Verde | null;
 }
 export interface Verde { area: number; areaTecho: number; costo: number; co2: number; riego_m3: number; carga: number; limite: 'presupuesto' | 'techo' | 'pendiente' | 'sin ahorro'; pendiente: number }
-export interface PV { kwp: number; kwpTecho: number; area: number; techo: number; costo: number; co2: number; kwh1: number; limite: 'presupuesto' | 'techo' | 'sin ahorro';
+export interface PV { kwp: number; kwpTecho: number; area: number; techo: number; costo: number; co2: number; kwh1: number; limite: 'presupuesto' | 'techo' | 'sin ahorro' | 'usuario';
   serie: number[] /* balance acumulado kgCO2e por año (0..30): + es deuda de carbono incorporado */; anioNeteo: number | null; neto30: number; rendimiento: number; fuenteRend: string }
 
 const VERIF = new Set(['medido', 'oficial', 'cotizacion']);
@@ -191,12 +191,12 @@ export function revisar(res: Resultado, cat: Catalogo, esc: Escenario, cambios: 
 function hash(s: string) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase(); }
 
 /** Adición fotovoltaica pagada con la holgura del plan: kWp que caben en la plata y en el techo, y balance de carbono año a año. */
-export function fotovoltaica(res: Resultado, cat: Catalogo, ctx: ContextoObra, holgura: number): PV | null {
+export function fotovoltaica(res: Resultado, cat: Catalogo, ctx: ContextoObra, holgura: number, kwpFijo: number | null = null): PV | null {
   const fv = cat.fotovoltaica; if (!fv) return null;
   const techo = areaTecho(res); if (!techo) return null;
   const area = techo * fv.fraccion_techo_util.valor, kwpTecho = Math.floor((2 * area) / fv.m2_por_kwp.valor) / 2;
   const kwpPlata = Math.max(0, Math.floor((2 * holgura) / fv.costo_kwp.valor) / 2);
-  const kwp = Math.min(kwpTecho, kwpPlata);
+  const kwp = kwpFijo != null ? kwpFijo : Math.min(kwpTecho, kwpPlata);   // kwpFijo: el usuario eligió cuánta cubierta cubrir
   const rendimiento = (ctx.rendimiento_pv ?? fv.rendimiento.valor) * fv.factor_orientacion.valor;
   const co2 = kwp * fv.co2_kwp.valor, serie = [co2]; let acc = co2, anioNeteo: number | null = null;
   for (let a = 1; a <= fv.vida_anios; a++) {
@@ -205,7 +205,7 @@ export function fotovoltaica(res: Resultado, cat: Catalogo, ctx: ContextoObra, h
     if (anioNeteo === null && acc <= 0) anioNeteo = a;
   }
   return { kwp, kwpTecho, area, techo, costo: kwp * fv.costo_kwp.valor, co2, kwh1: kwp * rendimiento, serie, anioNeteo, neto30: acc, rendimiento,
-    fuenteRend: ctx.fuente_pv ?? fv.rendimiento.fuente, limite: kwp <= 0 ? 'sin ahorro' : kwpPlata <= kwpTecho ? 'presupuesto' : 'techo' };
+    fuenteRend: ctx.fuente_pv ?? fv.rendimiento.fuente, limite: kwpFijo != null ? 'usuario' : kwp <= 0 ? 'sin ahorro' : kwpPlata <= kwpTecho ? 'presupuesto' : 'techo' };
 }
 
 function areaTecho(res: Resultado) {
@@ -250,7 +250,7 @@ export function planificar(res: Resultado, cat: Catalogo, r: Restricciones, ctx:
   const desp = res.elementos.reduce((a, el) => { const k = cuentaElemento(el, cat, e); a.c += k.costo; a.e += k.co2; return a; }, { c: 0, e: 0 });
   const cPlazo = r.costoPlazo ? Math.max(0, dias) * costoDia : 0;
   const holg = base - desp.c - cPlazo;
-  const pv = r.cubierta === 'paneles' ? fotovoltaica(res, cat, ctx, holg) : null;
+  const pv = r.cubierta === 'paneles' ? fotovoltaica(res, cat, ctx, holg, r.pvKwp ?? null) : null;
   const verde = r.cubierta === 'verde' ? techoVerde(res, cat, holg, r.pendienteTecho ?? 0) : null;
   if (pv && pv.kwp > 0) revision.push({ id: 'G9', nombre: 'Fotovoltaica', estado: 'condicion',
     detalle: `${pv.kwp} kWp en ${(pv.kwp * cat.fotovoltaica!.m2_por_kwp.valor).toFixed(1)} m² de cubierta, pagados con el ahorro: ${cat.fotovoltaica!.estructura.texto}` });

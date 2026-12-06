@@ -3,6 +3,8 @@
 Agente Z01 · Zero Extra Budget (NETEO) · Fecha de consulta: 2026-12-05 · UF = $41.467,45 · USD = $1.036,70 (cabecera EMB Construcción del día).
 Dataset asociado: `data/materials_lowcarbon.json` y `.csv` (30 pares convencional→alternativa, 38 columnas en el CSV). Auxiliares en `scratch/Z01/` (script `build_dataset.py`, PDF descargados y su texto, `impacto_por_m2.json`).
 
+**Actualización del 6 de diciembre de 2026.** La [verificación de precios y carbono en Chile](Z01-verificacion-precios-y-carbono-chile.md) reúne las fuentes públicas y corrige la referencia para techumbres. Las partidas comparables de cerchas de madera muestran **2,3% a 12,6% menos** frente a perfiles galvanizados. El valor de **78,3%** de Z01-014 corresponde a envigados de piso.
+
 ## 1. Resumen ejecutivo
 
 - Hay sustituciones que bajan carbono **y** no suben el CAPEX con evidencia chilena: 15 de los 30 pares son "win-win" con datos (`win_win=true`); otros 2 lo son si se asume igualdad de precio.
