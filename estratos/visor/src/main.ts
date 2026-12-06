@@ -421,7 +421,8 @@ sRes.addEventListener('click', async (e) => {
   try {
     const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=cl&accept-language=es&q=${encodeURIComponent(d.dataset.q!)}`);
     const res = await r.json();
-    if (!res.length) return hint('Sin resultados', 2000);
+    // ISS2 (#6, regla 1): la respuesta va junto al buscador (fila bajo el campo); la barra de estado la repite
+    if (!res.length) { sRes.innerHTML = `<div class="s-vacio" role="status" aria-disabled="true">Sin resultados para «${esc(d.dataset.q!)}»<small>Prueba con calle y número, o el nombre de la comuna</small></div>`; sRes.classList.remove('hidden'); return hint('Sin resultados', 2000); }
     sRes.innerHTML = res.map((x: any) => `<div data-ll="${x.lon},${x.lat}">${esc(x.display_name.split(',').slice(0, 2).join(','))}<small>${esc(x.display_name.split(',').slice(2, 5).join(','))}</small></div>`).join('');
     sRes.classList.remove('hidden');
   } catch { hint('Nominatim no respondió', 2500); }

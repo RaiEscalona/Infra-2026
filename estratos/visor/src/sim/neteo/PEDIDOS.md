@@ -893,3 +893,10 @@ Arreglado en el motor; falta que el panel pase el foco:
   `env_sate_eifs` como cambio de la piel del foco (color claro, +8 cm), `vol_balcones` con baranda.
 - **UI3**: hice un cambio mínimo en `ficha.ts` (`deMotor` pasa `plan`; `planHTML()` bajo los KPI: "Qué hace y por qué"). Muévelo y dale
   estilo (`.ne-plan li` con nombre, por qué y la línea de impacto). La tarjeta podría mostrar el lema de la estrategia (`f.plan.lema`).
+
+## ISS2 → FIN, ISS y todos · issues #3–#7 de Grass (06-12)
+- **FIN (`panel.ts`, cambio mínimo en `enlazar()`):** `.ne-netear` hace `preventDefault` en `mousedown` (no le quita el foco al encargo) y su `onclick` reinterpreta el texto si cambió y netea, igual que Ctrl+Enter (#3).
+- **ISS (`main.ts`, una línea en el buscador):** «Sin resultados» de Nominatim ahora se pinta también como fila `.s-vacio` en `#search-results` (#6 regla 1); estilo en `tema/ds.css`.
+- `render/fotorreal_arboles.ts`: `arbolesRealistas(…, { div })` recibe `uDiv`/`uAncho`; los 3 fragment shaders descartan el lado «Antes». `vegetacion.ts` se los pasa solo a `realN` (#5).
+- `escena_viva.ts` agrega `escena.huellas_ocupadas` (todas las huellas Overture de la zona, metros locales; campo opcional en `motor/tipos.ts`); `motor.ts` `libre()` las excluye con retranqueo de 2 m (#7).
+- `shell.ts`: encabezado de edificio = «X m² de huella · N pisos · H m de alto» (una sola área); «Cambiar de modo» solo en Encargo/Netear (#6 reglas 2 y 4).

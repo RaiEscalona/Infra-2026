@@ -533,12 +533,18 @@ function renderCabecera() {
   const edIfc = ifcN ? (S()?.base?.edificios ?? []).find((x: any) => x.id === S()?.base?.ifc?.edificio_id) : null;
   const t = ifcN ? `Proyecto IFC${edIfc ? ` · ${fmtArea(edIfc.area_m2)}` : ''}` : sel ? esc(sel.titulo ?? 'Selección') : '';
   // F12 (V5 §2): título y subtítulo sin repetir el nombre; el área va en el subtítulo
-  const subSel = sel ? [sel.zona ? fmtArea(areaM2(sel.zona)) : '', sel.sub && sel.sub.trim() !== (sel.titulo ?? '').trim() && !(sel.zona && /^[\d.,\s]+(km²|ha|m²)$/.test(sel.sub.trim())) ? sel.sub : ''].filter(Boolean).join(' · ') : '';
+  // ISS2 (#6, regla 2): un edificio lleva una sola área (la huella), sus pisos y su altura; no el área del polígono + «m² de planta»
+  const subEd = sel?.edificio && sel.sub && /m² de planta/.test(sel.sub) ? (() => {
+    const pr = (sel.zona as any)?.properties ?? {}; const pisos = Math.round(Number(pr.pisos ?? pr.num_floors ?? pr['building:levels']));
+    const [area, ...resto] = sel.sub.split(' · ');
+    return [`${area.replace(' de planta', '')} de huella`, pisos > 0 ? `${pisos} piso${pisos === 1 ? '' : 's'}` : '', ...resto].filter(Boolean).join(' · ');
+  })() : '';
+  const subSel = subEd || !sel ? subEd : [sel.zona ? fmtArea(areaM2(sel.zona)) : '', sel.sub && sel.sub.trim() !== (sel.titulo ?? '').trim() && !(sel.zona && /^[\d.,\s]+(km²|ha|m²)$/.test(sel.sub.trim())) ? sel.sub : ''].filter(Boolean).join(' · ');
   const sub = ifcN ? `${ifcN}${edIfc ? ` · ${Math.round(edIfc.altura_m)} m de alto${edIfc.pisos ? ` · ${edIfc.pisos} piso${edIfc.pisos === 1 ? '' : 's'}` : ''}` : ''}` : subSel;
   const kicker = paso === 'plan' ? 'Plan municipal' : modo ? ({ reestructurar: 'Reestructurar', optimizar: 'Optimizar edificio', armar: 'Armar' } as Record<Modo, string>)[modo] : 'Tu selección';
   const html = `<div class="nl-t"><div><span class="k">${kicker}</span><b title="${t}">${t}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>
       <div class="nl-iconos">${paso !== 'plan' && modo ? '<button class="nl-ico" id="nl-ir" title="Centrar la cámara en la selección" aria-label="Centrar la cámara en la selección"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>' : ''}<button class="nl-ico" id="nl-x" title="Cerrar el panel (Esc)" aria-label="Cerrar el panel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
-    ${modo && paso !== 'plan' ? `<div class="nl-modo"><button class="nx-link" id="nl-q" title="Reestructurar, Optimizar o Armar">Cambiar de modo</button></div>` : ''}
+    ${modo && (paso === 'encargo' || paso === 'netear') ? `<div class="nl-modo"><button class="nx-link" id="nl-q" title="Reestructurar, Optimizar o Armar">Cambiar de modo</button></div>` : ''}
     <nav class="nl-steps" aria-label="Pasos" ${paso === 'plan' ? 'hidden' : ''}>${PASOS.map(([p, nn], i) => `<button data-p="${p}" class="${p === paso ? 'on' : i < idx ? 'hecho' : ''}" ${p === paso ? 'aria-current="step"' : ''} ${habilitado(p) ? '' : `aria-disabled="true" aria-describedby="nl-por-${p}" title="${porQue(p)}"`}><i>${i < idx && habilitado(p) ? '✓' : i + 1}</i><span>${nn}</span></button>`).join('')}</nav>
     ${paso === 'plan' ? '' : `<div hidden>${PASOS.filter(([p]) => !habilitado(p)).map(([p]) => `<span id="nl-por-${p}">${porQue(p)}</span>`).join('')}</div><div class="nl-por" id="nl-por" role="status" aria-live="polite" hidden></div>`}
     ${recorteH()}

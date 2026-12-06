@@ -37,6 +37,7 @@ body.inmersion :is([data-zona], #ds-que-m) { display: none !important; }
 #search-wrap > svg { color: var(--tx-2); }
 body #search { background: transparent; border: 0; padding: 0; border-radius: 0; color: var(--tx-1); font: 400 15px/20px var(--f-ui); outline: none; }
 body #search-results { top: calc(var(--h-busca) + 4px); border: 0; padding: var(--s2) 0; }
+body #search-results .s-vacio { cursor: default; color: var(--tx-2); } body #search-results .s-vacio:hover { background: none; }   /* ISS2 #6: estado vacío junto al buscador */
 body #search-results div { border: 0; padding: 8px 16px; color: var(--tx-1); }
 body #search-results div:hover, body #search-results div.act { background: var(--sf-hover); }
 
