@@ -68,6 +68,7 @@ export function fmt(x: number | null | undefined, signo = false): string {
   if (x == null || !Number.isFinite(x)) return '—';
   if (x === 0) return '0';
   const a = Math.abs(x);
+  if (a < 0.01) return '≈ 0';   // bajo la resolución del modelo: "sin cambio apreciable" (QA6 B3)
   const d = Math.floor(Math.log10(a));
   const r = Number(a.toPrecision(2));
   const txt = r.toLocaleString('es-CL', { maximumFractionDigits: Math.max(0, 1 - d), minimumFractionDigits: 0 });
@@ -228,9 +229,9 @@ function reglaSimpleHTML(rs: any): string {
   const linea = (k: string) => rs.curva.map((c: any) => `${X(c.presupuesto_uf).toFixed(1)},${Y(c[k]).toFixed(1)}`).join(' ');
   const xm = X(rs.presupuesto_uf);
   const svg = `<svg viewBox="0 0 ${W} ${H}" class="chart"><line x1="${P}" y1="${H - 14}" x2="${W}" y2="${H - 14}" stroke="#333"/>
-    <line x1="${xm}" y1="4" x2="${xm}" y2="${H - 14}" stroke="#6b6878" stroke-dasharray="2 3"/>
+    <line x1="${xm}" y1="4" x2="${xm}" y2="${H - 14}" stroke="#8a869a" stroke-dasharray="2 3"/>
     <polyline points="${linea('regla_simple')}" fill="none" stroke="#9b98a8" stroke-width="1.4"/><polyline points="${linea('neteo')}" fill="none" stroke="#f472b6" stroke-width="1.8"/>
-    ${rs.curva.map((c: any) => `<text x="${X(c.presupuesto_uf)}" y="${H - 3}" font-size="8" fill="#6b6878" text-anchor="middle" font-family="IBM Plex Mono">${fmt(c.presupuesto_uf)}</text>`).join('')}
+    ${rs.curva.map((c: any) => `<text x="${X(c.presupuesto_uf)}" y="${H - 3}" font-size="8" fill="#8a869a" text-anchor="middle" font-family="IBM Plex Mono">${fmt(c.presupuesto_uf)}</text>`).join('')}
     <text x="${P + 2}" y="10" font-size="8.5" fill="#f472b6" font-family="IBM Plex Mono">NETEO</text><text x="${P + 44}" y="10" font-size="8.5" fill="#9b98a8" font-family="IBM Plex Mono">regla simple</text></svg>`;
   return `<div class="ne-rs"><div class="ne-rs-h"><b>${rs.veces != null ? `×${fmt(rs.veces)}` : '—'}</b><span>${esc(rs.texto ?? '')}</span></div>${svg}
     <div class="ne-nota">Personas-destino con ruta completa según el presupuesto en calle (UF). El factor cambia con el presupuesto: no es una ventaja absoluta.
@@ -247,6 +248,25 @@ function semaforoHTML(f: FinVista): string {
 function normasHTML(f: FinVista): string {
   const ns = (f.normas ?? []).filter((n) => n.aplica); if (!ns.length) return '';
   return `<details class="metodo"><summary>Normas chequeadas (${ns.filter((n) => n.cumple).length}/${ns.length} cumplen)</summary><ul class="lst">${ns.map((n) => `<li><span style="color:${n.cumple ? '#4ade80' : n.dura ? '#f87171' : '#fbbf24'}">${n.cumple ? '✓' : n.dura ? '✗' : '!'}</span> <b>${esc(n.nombre)}</b> — ${esc(n.cifra)}. ${esc(n.detalle)} <span class="ne-dim">${esc(n.fuente)}</span></li>`).join('')}</ul></details>`;
+}
+
+/** "1× la referencia · 1 veces lo que cuesta" → frase humana; singular y plural, sin estilo de alerta (QA6 B3). */
+function frenteTexto(fr: { veces: number; capex_uf: number; referencia_uf: number; texto: string; referencia?: string }): string {
+  const nombre = /lo que cuesta (.+?) \(/.exec(fr.texto)?.[1] ?? 'la referencia';
+  const uf = (x: number) => Math.round(x).toLocaleString('es-CL');
+  if (Math.abs(fr.veces - 1) < 0.05) return `Mismo costo que ${esc(nombre)} (<b>${uf(fr.capex_uf)} UF</b>)`;
+  const v = fr.veces.toLocaleString('es-CL', { maximumFractionDigits: 1 });
+  return `Cuesta <b>${uf(fr.capex_uf)} UF</b>: ${v} ${fr.veces === 1 ? 'vez' : 'veces'} lo que cuesta ${esc(nombre)} (${uf(fr.referencia_uf)} UF)`;
+}
+/** Violaciones del motor en palabras ("costo.capex_uf = 2301 fuera de [2305, 2400]" → "La inversión quedó en 2.301 UF…"). */
+function humano(a: string): string {
+  const lim = (x: string) => (x.trim() === '∞' ? Infinity : x.trim() === '-∞' ? -Infinity : Number(x));
+  const N = (x: number) => Math.round(x).toLocaleString('es-CL');
+  return a.replace(/([\w.]+) = (-?[\d.]+) fuera de \[([^,\]]+), ([^\]]+)\]/g, (_m, id: string, v: string, lo: string, hi: string) => {
+    const d = METR[id]; const u = d?.u ? ' ' + d.u : ''; const L = lim(lo), H = lim(hi);
+    const rango = L === -Infinity ? `como máximo ${N(H)}${u}` : H === Infinity ? `al menos ${N(L)}${u}` : `${N(L)}–${N(H)}${u}`;
+    return `${d?.n ?? id} quedó en ${N(Number(v))}${u}, fuera del rango pedido (${rango})`;
+  }).replace(/^./, (c) => c.toUpperCase());
 }
 
 export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef: TablaCoef | null; objetivos: IdObjetivo[]; titulo: string; asamblea?: string }): string {
@@ -266,11 +286,13 @@ export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef:
   const muestraCmp = opc.objetivos.includes('captura_co2') || opc.objetivos.includes('produccion_o2') || f.sus['carbono.captura_t_anio'] != null;
   const ev: any = f.ev ?? {};
   const rs = ev.acceso?.regla_simple;
-  const avisos = [...new Set([...f.avisos, ...(ev.avisos ?? [])])].filter((a) => !rs || a !== rs.texto);
+  const todos = [...new Set([...f.avisos, ...(ev.avisos ?? [])])].filter((a) => !rs || a !== rs.texto);
+  const avisos = todos.filter((a) => !/^PV descontado por sombra de vecinos/.test(a) && !/asociación, no causa/.test(a)).map(humano);
+  const tecnicos = todos.filter((a) => /asociación, no causa/.test(a));
   const frente = ev.frente_a_referencia;
   return `<div class="ne-ficha">
-    <div class="ne-ficha-h"><span class="mono">MANZANA NETA</span><b>${esc(opc.titulo)}</b>${f.origen === 'precalculado' ? '<span class="ne-pre">precalculado</span>' : ''}</div>
-    ${frente ? `<div class="ne-frente"><b>${fmt(frente.veces)}×</b> la referencia · ${esc(frente.texto)}</div>` : ''}
+    <div class="ne-ficha-h"><span class="mono">MANZANA NETA</span><b>${esc(opc.titulo)}</b>${f.origen === 'precalculado' ? '<span class="ne-pre" title="Corrida grabada del motor: las cifras no cambian entre ensayos">corrida grabada</span>' : ''}</div>
+    ${frente ? `<div class="ne-frente">${frenteTexto(frente)}</div>` : ''}
     <div class="kpis ne-kpis">${heroH}</div>
     ${sinBanda ? '<div class="ne-nota">Sin banda p10–p90: estas cifras son del prototipo; el evaluador con Monte Carlo (M2) las reemplaza.</div>' : ''}
     ${avisos.length ? `<ul class="ne-avisos">${avisos.slice(0, 4).map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
@@ -283,6 +305,6 @@ export function fichaHTML(f: FinVista, opc: { escena?: EscenaNeteo | null; coef:
     ${semaforoHTML(f)}
     <ul class="ne-pagos">${pagoH}</ul>
     ${normasHTML(f)}
-    <details class="metodo"><summary>ⓘ Fuentes de cada cifra</summary><ul class="lst">${fuentesH}</ul></details>
+    <details class="metodo"><summary>ⓘ Fuentes de cada cifra</summary><ul class="lst">${fuentesH}${tecnicos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>
   </div>`;
 }

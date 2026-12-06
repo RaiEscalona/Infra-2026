@@ -78,6 +78,12 @@ export interface EscenaInmersion {
   fotorreal: (ms?: number) => Promise<{ fr: any; quitar: () => void } | null>;
   /** Texto sobrio bajo el centro de la pantalla durante la preparación (null lo oculta). */
   aviso: (txt: string | null) => void;
+  /** F4: avance real del módulo en la preparación (0–1) y, opcional, el rótulo de la barra. La barra del motor nunca baja y
+   *  solo marca 100 % en el cuadro del fundido. */
+  avance: (f: number, rotulo?: string) => void;
+  /** F4 (QA4 B1): condición «entorno listo» (edificios y suelo cargados para la pose de los ojos). El fundido de entrada
+   *  espera todas las promesas registradas aquí (máx. 9 s) además de `construir`. */
+  entorno: (p: Promise<unknown>) => void;
 }
 
 export interface OpcionesInmersion {
@@ -175,7 +181,7 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   renderer.setSize(window.innerWidth, window.innerHeight);
   // estado limpio (el módulo anterior pudo cambiarlo)
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.toneMappingExposure = 1;
-  renderer.shadowMap.enabled = false; renderer.setRenderTarget(null);
+  renderer.shadowMap.enabled = false; renderer.shadowMap.autoUpdate = true; renderer.setRenderTarget(null);
   renderer.setClearColor(op.fondo ?? 0x000000, 1);
   const ui = document.createElement('div');
   ui.className = 'inm-ui-capa';
@@ -220,6 +226,18 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     d.textContent = 'vista de respaldo: la malla real no cargó a tiempo'; ui.appendChild(d);
   };
   let salirFn: () => void = () => {};
+  // F4 (QA4 G2/G3): UNA barra para toda la preparación (NETEO y Cielo). Parte en 0, sube de forma continua (curva de tiempo
+  // como piso + avance real del módulo o de la malla), nunca baja, tope 97 % y 100 % solo en el cuadro del fundido.
+  const barraM = { t0: performance.now(), mostrado: 0, modulo: 0, rotulo: 'preparando la vista', tau: 3500, fuente: null as null | (() => number), iv: 0 as any, on: true };
+  const valorBarra = () => {
+    const t = performance.now() - barraM.t0;
+    const curva = 0.9 * (1 - Math.exp(-t / barraM.tau));
+    const v = Math.max(curva, barraM.modulo, barraM.fuente?.() ?? 0);
+    barraM.mostrado = Math.max(barraM.mostrado, Math.min(0.97, v));
+    return barraM.mostrado;
+  };
+  const pintarBarra = () => { if (!barraM.on) return; aviso.textContent = `${barraM.rotulo} · ${Math.floor(valorBarra() * 100)} %`; };
+  const pendientesEntorno: Promise<unknown>[] = [];
   const teselasP = (async () => {
     const t0 = performance.now();
     // basta con las fuentes de edificios y calles (areTilesLoaded incluye satélite y relieve, que pueden no terminar nunca)
@@ -234,6 +252,8 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     ojoEn: (x, z, r, alto) => { if (alto != null) ojo = alto; ojoPos.x = x; ojoPos.z = z; if (r != null) { rumbo = r; fin.az = op.miradaFinal?.az ?? r; } ojoListo(); },
     teselas: () => teselasP, ceder,
     aviso: (txt) => { if (txt == null) { aviso.style.opacity = '0'; return; } aviso.textContent = txt; aviso.style.opacity = '1'; },
+    avance: (f, rotulo) => { barraM.modulo = Math.max(barraM.modulo, Math.min(0.97, f)); if (rotulo) barraM.rotulo = rotulo; },
+    entorno: (p) => { pendientesEntorno.push(p.catch((err) => console.warn('[inmersion] entorno', err))); },
     fotorreal: (ms = 120000) => (frP ??= (async () => {
       if (op.fotorreal === false || location.search.includes('sinfotorreal')) return null;
       // Medido 04:50 (capturas/render/google_intento): con esperarDetalle = true la vista a los ojos salió vacía (Ñuñoa) o con
@@ -258,7 +278,8 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
       // progreso REAL de la carga en el aviso mientras se espera el detalle
       const { barraProgreso } = await import('../render/barra');
       const barra = barraProgreso(r.fr, Math.min(ms, 25000), t0);
-      const tick = setInterval(() => { try { esc.aviso(barra.texto('preparando la ciudad real')); } catch { /* */ } }, 200);
+      // F4: la barra del motor toma este avance; el 100 % llega recién con el fundido (antes: fin() + 2 s de espera)
+      barraM.rotulo = 'preparando la ciudad real'; barraM.tau = Math.min(ms, 25000) / 3; barraM.fuente = () => barra.valor();
       // esperarDetalle puede dar true con solo la raíz cargada (medido: 8 teselas, 1 visible): se exige además malla real a la vista
       // nunca pegado: nítido de verdad (≥ 20 teselas visibles, 0 gruesas, ≥ 95 %), o sale si no sube en 8 s o a los 25 s
       let ok = false; let ultListas = -1, tSube = performance.now(); const tope = Math.min(ms, 25000);
@@ -269,7 +290,7 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
         if (performance.now() - tSube > 8000 || performance.now() - t0 > tope) break;
         await new Promise((res) => setTimeout(res, 250));
       }
-      clearInterval(tick); esc.aviso(barra.fin('preparando la ciudad real')); await new Promise((res) => setTimeout(res, 120)); esc.aviso(null); pararPre();
+      pararPre();
       g().fotorreal = { ok, ms: Math.round(performance.now() - t0), progreso: r.fr.progreso?.(), calidad: r.fr.calidad?.() };
       if (!ok) { r.quitar(); avisoRespaldo(); return null; }
       return r;
@@ -286,12 +307,15 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   // 1) preparar: el módulo construye con el mapa quieto; a los 1,2 s aparece un indicador sobrio
   ponerFase('espera');
   const construirP = Promise.resolve().then(() => op.construir(esc)).catch((e) => console.error('[inmersion] construir', e));
-  const tAviso = setTimeout(() => { if (vivo) { aviso.textContent = 'preparando la vista'; aviso.style.opacity = '1'; } }, 1200);
+  const tAviso = setTimeout(() => { if (vivo) { pintarBarra(); aviso.style.opacity = '1'; } }, 300);
+  barraM.iv = setInterval(pintarBarra, 100);
   // pose de entrega usada al salir si el usuario movió el mapa mientras se preparaba (compatibilidad)
   const ZOOM_ENTREGA = 17.6, pitchEntrega = 74; void ZOOM_ENTREGA; void pitchEntrega; void ojoP;
   // 3) espera: si la escena no está lista, órbita lenta (nunca congelado) y, pasados 2 s, un indicador sobrio
   let listo = false;
   const listoP = construirP.then(async () => {
+    // F4 (QA4 B1): entorno listo (edificios y suelo para la pose de los ojos) antes de precalentar y fundir
+    if (pendientesEntorno.length) await Promise.race([Promise.all(pendientesEntorno), esperar(9000)]);
     // R1: sin compileAsync: su sondeo (checkMaterialsReady) enlazaba todos los programas en un solo cuadro (~170 ms medidos).
     // Los programas se enlazan en el precalentamiento de abajo, uno por cuadro.
     scene.traverse((o: any) => { const m = o.material; for (const k in m ?? {}) if (m[k]?.isTexture) renderer.initTexture(m[k]); for (const u of Object.values(m?.uniforms ?? {}) as any[]) if (u?.value?.isTexture) renderer.initTexture(u.value); });
@@ -308,12 +332,16 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
       const vis = new Map<any, boolean>(objs.map((o) => [o, o.visible])); const cull = new Map<any, boolean>(objs.map((o) => [o, o.frustumCulled]));
       const cuadro = () => new Promise((r) => requestAnimationFrame(r));
       for (const o of objs) o.visible = false;
+      // F4: por tandas con presupuesto de 12 ms por cuadro (antes, un objeto por cuadro: con la ciudad R3 cargada para los
+      // ojos eran ~230 cuadros, ~7 s de espera medidos)
+      let tf = performance.now();
       for (const o of objs) {
         o.visible = true; o.frustumCulled = false;
         // al canvas (aún con opacidad 0), no a un render target: con RT Three compila otra variante del programa (salida
         // lineal en vez de sRGB) y la real se enlazaba de forma síncrona en el primer cuadro visible
         renderer.render(scene, camera);
-        o.visible = false; await cuadro();
+        o.visible = false;
+        if (performance.now() - tf > 12) { await cuadro(); tf = performance.now(); }
       }
       objs.forEach((o) => { o.visible = vis.get(o); o.frustumCulled = cull.get(o); });
       rt.dispose();
@@ -325,7 +353,10 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   await listoP; void listo;
   clearTimeout(tAviso);
   if (map.isMoving()) { map.stop(); }
-  aviso.style.opacity = '0';
+  // F4: 100 % en el cuadro de entrada, y se apaga con el fundido
+  clearInterval(barraM.iv); barraM.on = false; aviso.textContent = `${barraM.rotulo} · 100 %`;
+  g().barra = { ms: Math.round(performance.now() - barraM.t0) };
+  requestAnimationFrame(() => { aviso.style.opacity = '0'; });
   if (!vivo) return () => {};
 
   // 4) fundido: misma cámara que el último cuadro del mapa
@@ -408,6 +439,7 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   let salida: { t0: number; dur: number; desde: typeof pose0; hacia: typeof pose0; res: () => void } | null = null;
   setTimeout(() => { if (vivo && fase !== 'salida') (window as any).__visor?.sims?.pausarMapa?.(true); }, TF + 50);
 
+  const prMax = Math.min(1.75, window.devicePixelRatio || 1); const adapt = { s: 0, n: 0 };
   const loop = (now: number) => {
     if (!vivo) return;
     const t = (now - tIni) / 1000, dt = Math.min(0.1, (now - tPrev) / 1000); tPrev = now;
@@ -443,6 +475,17 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     const clave = `${camera.position.x.toFixed(3)},${camera.position.y.toFixed(3)},${camera.position.z.toFixed(3)},${mirada.alt.toFixed(3)},${mirada.az.toFixed(3)},${mirada.fov.toFixed(3)}`;
     // bajo demanda: transición, cámara o escena cambiaron → cuadro; en reposo, 30 Hz (centelleo)
     if (anim || sucio || clave !== claveUlt || now - tUltRender >= 33) {
+      // F4 (QA4 M6): resolución adaptativa en 'libre': si los cuadros dibujados pasan de 22 ms en promedio, baja la densidad
+      // de píxeles (1,75 → 1); si sobran (< 12 ms), la sube de a poco. Así el recorrido apunta a ≥ 45 fps.
+      if (fase === 'libre' && tUltRender) {
+        const dtr = now - tUltRender; if (dtr < 120) { adapt.s += dtr; adapt.n++; }
+        if (adapt.n >= 30) {
+          const m = adapt.s / adapt.n; adapt.s = 0; adapt.n = 0;
+          const pr = renderer.getPixelRatio();
+          const nuevo = m > 22 ? Math.max(0.75, pr - 0.25) : m < 12 ? Math.min(prMax, pr + 0.125) : pr;
+          if (Math.abs(nuevo - pr) > 1e-3) { renderer.setPixelRatio(nuevo); renderer.setSize(window.innerWidth, window.innerHeight); g().pixelRatio = nuevo; }
+        }
+      }
       renderer.render(scene, camera); tUltRender = now; claveUlt = clave; sucio = false;
       const r = g().renders; r.total++; r[fase] = (r[fase] ?? 0) + 1;
     }
@@ -484,7 +527,10 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     const liberar = () => {
       scene.traverse((o: any) => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x: any) => { for (const k in x) x[k]?.isTexture && x[k].dispose(); x.dispose?.(); }); });
       // el renderer NO se destruye: se reutiliza en la próxima entrada (sin forceContextLoss: con él el mapa perdía sus capas custom)
-      renderer.renderLists?.dispose?.(); renderer.setSize(1, 1, false); renderer.domElement.remove(); raiz.remove();
+      // F4 (QA4 G5): soltar TODAS las referencias JS a la escena (geometrías con sus Float32Array, instancias, callbacks):
+      // antes __inmersion.escena y los callbacks por cuadro retenían la escena anterior y el heap no volvía a su nivel
+      scene.clear(); cbs.length = 0; tAD = null; if (g().escena === esc) { delete g().escena; delete g().saltar; }
+      renderer.renderLists?.dispose?.(); renderer.info?.reset?.(); renderer.setSize(1, 1, false); renderer.domElement.remove(); raiz.remove();
       aviso.remove(); velo.remove();
     };
     raiz.style.visibility = 'hidden';

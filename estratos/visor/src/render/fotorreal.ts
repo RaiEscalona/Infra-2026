@@ -108,6 +108,10 @@ export interface Fotorreal {
   vaciarColas(): number;
   /** Progreso real de la carga para el indicador: teselas activas (listas) / necesarias (listas + en descarga, parseo o cola). */
   progreso(): { listas: number; necesarias: number; fraccion: number };
+  /** true si la carga del tileset raíz (la sesión de Google/ion) falló. */
+  falloSesion(): boolean;
+  /** Vuelve a pedir la sesión y las teselas fallidas. */
+  reintentar(): void;
   /** Calidad medida de lo que se ve: error en pantalla (px) de las teselas visibles que AÚN podrían refinarse (no hojas). Si la
    *  malla quedara pegada en LOD grueso, sseP95 ≫ errorTarget. `gruesas` = visibles no-hoja con error > 2·errorTarget. */
   calidad(): { visibles: number; errorTarget: number; sseP95: number; sseMax: number; gruesas: number; profMedia: number };
@@ -119,10 +123,25 @@ export interface Fotorreal {
   liberar(): void;
 }
 
+/** F5a · modo análisis: mientras un módulo de Explorar muestra datos en el suelo, la malla baja a `alpha` (0..1, tramado)
+ *  para que las capas 2D se lean a través de ella. null o 1 = malla normal. Lo usan los módulos vía window.__frModoAnalisis. */
+let modoAnalisis: number = (window as any).__frAnalisisDeseado ?? 1;
+export function ponerModoAnalisis(alpha: number | null) {
+  modoAnalisis = alpha == null ? 1 : Math.max(0, Math.min(1, alpha));
+  (window as any).__visor?.map?.triggerRepaint?.();
+}
+(window as any).__frModoAnalisis = ponerModoAnalisis;
 let unico: Promise<Fotorreal> | null = null;
+// Con el modo Fotorrealista apagado (botón apagado o ?fotorreal=off) no sale NINGUNA petición a tile.googleapis ni a ion:
+// ni la capa del mapa, ni la precarga, ni la inmersión. photoreal.ts lo enciende/apaga junto con el botón.
+let permitido = false;
+export function permitirFotorreal(on: boolean) { permitido = on; }
+export function fotorrealPermitido() { return permitido; }
+const APAGADO = 'Fotorrealista apagado: no se piden teselas 3D';
 /** Instancia única (la caché de teselas se comparte entre el mapa y la inmersión). */
 export function obtenerFotorreal(ancla: LonLat, fuente = fuenteFotorreal()): Promise<Fotorreal> {
   if (!fuente) return Promise.reject(new Error(COMO_ACTIVAR));
+  if (!permitido) return Promise.reject(new Error(APAGADO));
   return (unico ??= crearFotorreal(fuente, ancla).catch((e) => { unico = null; throw e; }));
 }
 export function fotorrealActivo(): Promise<Fotorreal> | null { return unico; }
@@ -134,12 +153,36 @@ function registrarCacheTeselas() {
     navigator.serviceWorker.register(new URL('/sw-teselas.js', location.href).href, { scope: '/' }).catch(() => { /* sin SW: solo caché HTTP */ });
   } catch { /* */ }
 }
-if (fuenteFotorreal() && fuenteFotorreal() !== 'muestra') registrarCacheTeselas();
+if (fuenteFotorreal() && fuenteFotorreal() !== 'muestra' && paramUrl('fotorreal') !== 'off') registrarCacheTeselas();
 
 async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<Fotorreal> {
   const { THREE, T, P, D } = await cargarLib();
   const url = fuente === 'muestra' ? MUESTRA_URL : fuente === 'google' ? 'https://tile.googleapis.com/v1/3dtiles/root.json' : undefined;
   const tiles = new T.TilesRenderer(url);
+  // El plugin de Google AGREGA `key` (y `session`) con searchParams.append: con ion la URL raíz ya trae `key`, así que salía
+  // `root.json?key=…&key=…`. Se reemplaza por set(). Además, si refrescar la sesión falla, la promesa quedaba rechazada para
+  // siempre (sin reintento): se limpia para que reintentar() pueda volver a pedirla.
+  const regOrig = tiles.registerPlugin.bind(tiles);
+  tiles.registerPlugin = (pl: any) => {
+    if (pl?.name === 'GOOGLE_CLOUD_AUTH_PLUGIN') {
+      pl.preprocessURL = function (uri: string) {
+        const u = new URL(uri);
+        if (/^http/.test(u.protocol)) { u.searchParams.set('key', this.apiToken); if (this.sessionToken != null) u.searchParams.set('session', this.sessionToken); }
+        return u.toString();
+      };
+      const refOrig = pl._refreshToken?.bind(pl);
+      if (refOrig) pl._refreshToken = (o: any) => {
+        if (pl._tokenRefreshPromise === null) {
+          const rootURL = new URL(tiles.rootURL); rootURL.searchParams.delete('key');
+          const prev = tiles.rootURL; tiles.rootURL = rootURL.toString();
+          try { refOrig(o); } finally { tiles.rootURL = prev; }
+          pl._tokenRefreshPromise?.catch?.(() => { pl._tokenRefreshPromise = null; });
+        }
+        return pl._tokenRefreshPromise;
+      };
+    }
+    return regOrig(pl);
+  };
   if (fuente === 'google') tiles.registerPlugin(new P.GoogleCloudAuthPlugin({ apiToken: GOOGLE_KEY, autoRefreshToken: true }));
   if (fuente === 'ion') tiles.registerPlugin(new P.CesiumIonAuthPlugin({ apiToken: ION_TOKEN, assetId: String(ION_ASSET_GOOGLE), autoRefreshToken: true }));
   const draco = new D.DRACOLoader().setDecoderPath(VENDOR('three@0.160.0/examples/jsm/libs/draco/gltf/'));
@@ -396,6 +439,12 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
       }
       return n;
     },
+    falloSesion: () => tiles.rootLoadingState === -1,
+    reintentar() {
+      for (const pl of (tiles as any).plugins ?? []) if (pl && '_tokenRefreshPromise' in pl) pl._tokenRefreshPromise = null;
+      try { tiles.resetFailedTiles(); } catch { /* */ }
+      avisar();
+    },
     progreso() {
       const st = tiles.stats, pend = st.downloading + st.parsing + (tiles.downloadQueue.items?.length ?? 0) + (tiles.parseQueue.items?.length ?? 0);
       const listas = st.active, necesarias = listas + pend;
@@ -406,7 +455,9 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
       for (const t of tiles.visibleTiles as Set<any>) {
         n++; prof += t.__depth ?? 0;
         const hoja = !t.children?.length;
-        if (!hoja && t.__inFrustum !== false) { es.push(t.__error); if (t.__error > 2 * et) gruesas++; }
+        // se ignoran las teselas sin contenido dibujable (raíces/ramas vacías) y las de error no finito: UNA con sse = ∞
+        // impedía declarar nítida la vista y las cajas nunca se ocultaban (QA4)
+        if (!hoja && t.__inFrustum !== false && t.__hasRenderableContent !== false && Number.isFinite(t.__error)) { es.push(t.__error); if (t.__error > 2 * et) gruesas++; }
       }
       es.sort((a, b) => a - b);
       return { visibles: n, errorTarget: et, sseP95: es.length ? +es[Math.floor(es.length * 0.95)].toFixed(1) : 0, sseMax: es.length ? +es[es.length - 1].toFixed(1) : 0, gruesas, profMedia: n ? +(prof / n).toFixed(1) : 0 };
@@ -424,7 +475,7 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
         if (quieto >= 1000) return ok(true); if (performance.now() - t0 > ms) return ok(false); setTimeout(f, 200); }; f(); });
     },
     creditos() {
-      try { return (tiles.getAttributions?.() ?? []).map((a: any) => a.value).filter((v: any) => typeof v === 'string' && v).join(' · '); } catch { return ''; }
+      try { return [...new Set<string>((tiles.getAttributions?.() ?? []).map((a: any) => a.value).filter((v: any) => typeof v === 'string' && v))].join(' · '); } catch { return ''; }
     },
     stats: () => ({ ...tiles.stats, h0, errorTarget: tiles.errorTarget, cacheMB: Math.round((tiles.lruCache.cachedBytes ?? 0) / 2 ** 20), cacheItems: tiles.lruCache.itemSet?.size ?? 0 }),
     alCambiar(cb) { oyentes.add(cb); return () => oyentes.delete(cb); },
@@ -447,14 +498,36 @@ function inflar(r: Q[], d: number): Q[] {
 }
 
 // ================================================================== capa del mapa
-export interface CapaFotorreal { id: string; fr: Fotorreal; quitar(): void; stats(): Record<string, number> }
+export interface CapaFotorreal {
+  id: string; fr: Fotorreal;
+  /** Oculta la malla (saca la capa del mapa y devuelve extruidos y etiquetas) SIN perder las zonas nítidas ni la caché. */
+  ocultar(): void;
+  /** Vuelve a mostrarla: lo que ya estaba nítido reaparece de inmediato (fundido de ~0,45 s). */
+  mostrar(): void;
+  /** Alias de ocultar() (compatibilidad). */
+  quitar(): void;
+  /** Reintenta la sesión y las teselas fallidas (botón "Reintentar"). */
+  reintentar(): void;
+  stats(): Record<string, number>;
+}
+
+/** Umbral de zoom de la malla con histéresis: se muestra desde z ≥ 15,0 y se oculta bajo z < 14,7 (nunca un estado intermedio).
+ *  Con 14,3 la malla salía a 100 % pero borrosa: a z14,5 la cámara está a ~7 km y el atenuador `__lejos` (1,8 km) deja todo en
+ *  LOD grueso aunque calidad() lo dé por bueno (QA F1, esc-centro-z14_5). Desde z15 se ve nítida. */
+export const Z_MALLA_ON = 15.0, Z_MALLA_OFF = 14.7;
+/** Velocidad del fundido (opacidad por segundo): 1/2,2 ≈ 0,45 s. Es una TRANSICIÓN en el tiempo, nunca un reposo. */
+const FUNDIDO_POR_S = 2.2;
 
 /**
  * Capa custom de MapLibre (renderingMode 3d, mismo contexto y profundidad) con el tileset fotorrealista. Se inserta bajo las
  * etiquetas; la capa NETEO de capa3d.ts, agregada después, queda encima y se ocluye bien con la malla real.
- * Solo repinta mientras llegan teselas o se mueve la cámara: 0 repintados en reposo.
+ * Solo repinta mientras llegan teselas, se mueve la cámara o hay un fundido en curso: 0 repintados en reposo.
+ *
+ * Una sola variable de estado decide qué se ve: `mostrando` (malla sí/no). Su opacidad va a 0 o a 1 en el tiempo y NUNCA se
+ * queda en un valor intermedio. Los extruidos dependen de la misma variable: se ocultan ANTES de que la malla empiece a
+ * aparecer (un cuadro antes) y solo vuelven cuando la opacidad de la malla llegó a 0. Nunca se ven los dos a la vez.
  */
-export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorreal; ancla?: LonLat; errorTarget?: number; alCreditos?: (s: string) => void } = {}): Promise<CapaFotorreal> {
+export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorreal; ancla?: LonLat; errorTarget?: number; alCreditos?: (s: string) => void; alFallo?: (motivo: string) => void } = {}): Promise<CapaFotorreal> {
   const c = map.getCenter();
   const fr = await obtenerFotorreal(op.ancla ?? [c.lng, c.lat], op.fuente ?? fuenteFotorreal() ?? undefined);
   const { THREE, tiles } = fr;
@@ -462,63 +535,83 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
   const escena = new THREE.Scene();
   escena.add(new THREE.HemisphereLight(0xffffff, 0x6b6257, 2.2));
   const sol = new THREE.DirectionalLight(0xfff1dc, 1.4); sol.position.set(-0.4, 1, 0.3); escena.add(sol);
-  escena.add(fr.raiz);
   const cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false; cam.userData.r2mapa = true;
   let renderer: any = null, glActual: any = null, camAgregada = false, movia = false, ultimaCarga = performance.now();
-  let opac = 0, nitida = false, ultNitidez = 0, ultCuadro = performance.now(), edifVisibles: boolean | null = null, edifMax: number | null = null;
-  let mostrando = false, ultCambio = 0; const zonasNitidas = new Set<string>();
+  let opac = 0, nitida = false, ultNitidez = 0, ultCuadro = performance.now(), edifVisibles: boolean | null = null;
+  let mostrando = false, ultCambio = 0, zonaMalla: boolean | null = null, edifOcultosEnCuadro = -1, nCuadro = 0;
+  // sobrevive a ocultar()/mostrar(): celdas (~400 m) donde la malla ya se vio nítida
+  const zonasNitidas = new Set<string>();
+  let activa = false, offCambio: (() => void) | null = null, fallos = 0, proxReintento = 0, avisado = false;
+  const etiquetasPrevias = new Map<string, string>();
   const MVP = new THREE.Matrix4(), MM = new THREE.Matrix4(), INV = new THREE.Matrix4(), MW = new THREE.Matrix4();
   const v4 = new THREE.Vector4(), eye = new THREE.Vector3(), tgt = new THREE.Vector3(), upP = new THREE.Vector3(), up = new THREE.Vector3();
   const unproj = (x: number, y: number, z: number, out: any) => { v4.set(x, y, z, 1).applyMatrix4(INV); return out.set(v4.x / v4.w, v4.y / v4.w, v4.z / v4.w); };
   let msUpdate = 0, cuadros = 0;
-  let ultimoCentro = map.getCenter();
 
   // re-anclar si el mapa se aleja > 1,5 km del ancla (precisión float y suelo calibrado en la zona que se mira)
   const alMover = () => {
     const cc = map.getCenter(); if (cc.distanceTo(new maplibregl.LngLat(fr.ancla[0], fr.ancla[1])) > 1500 && fr.fuente !== 'muestra') fr.anclar([cc.lng, cc.lat]);
-    ultimoCentro = cc;
   };
-  map.on('moveend', alMover);
-  const off = fr.alCambiar(() => map.triggerRepaint());
+  const ponerEdificios = (visibles: boolean) => {
+    edifVisibles = visibles;
+    const f = (map as any).__edificiosFoto;
+    if (f) f(!visibles);
+    else if (map.getLayer('edificios')) map.setLayoutProperty('edificios', 'visibility', visibles ? 'visible' : 'none');
+  };
+  const creditos = () => opac > 0 ? (fr.creditos() || (fr.fuente === 'muestra' ? 'muestra: fotogrametría AGI (reubicada)' : 'Google')) : '';
 
   const capa: any = {
     id, type: 'custom', renderingMode: '3d',
     onAdd(_m: MLMap, gl: WebGL2RenderingContext) { crear(gl); },
     render(gl: WebGL2RenderingContext, args: any) {
+      if (!activa) return;
       if (!renderer || glActual !== gl) crear(gl);
-      const t0 = performance.now();
+      const t0 = performance.now(); nCuadro++;
+      // sesión de Google/ion fallida: hasta 3 reintentos (2, 5 y 10 s); después, aviso con "Reintentar" (photoreal.ts)
+      if (fr.falloSesion()) {
+        if (fallos < 3) { if (!proxReintento) { proxReintento = t0 + [2000, 5000, 10000][fallos]; setTimeout(() => map.triggerRepaint(), proxReintento - t0 + 20); }
+          else if (t0 >= proxReintento) { fallos++; proxReintento = 0; fr.reintentar(); } }
+        else if (!avisado) { avisado = true; op.alFallo?.('la sesión de teselas 3D no respondió'); }
+      } else if (fr.tiles.root) { fallos = 0; avisado = false; proxReintento = 0; }
       const U = (fr as any)._U;
-      // ---- por escala: z < 14 nada de malla de Google (satélite ESRI nítido + ciudad local de R3); 14–15 fundido cruzado
-      // solo si lo que se ve ya está nítido; ≥ 15 malla completa. La transición dura ~0,5 s.
       const z = map.getZoom();
-      const zObj = z < 14 ? 0 : z >= 15 ? 1 : (z - 14) * (z - 14) * (3 - 2 * (z - 14));
       const ahora0 = performance.now();
+      // ---- por escala, con histéresis: bajo Z_MALLA_OFF nada de malla (satélite ESRI nítido + extruidos); desde Z_MALLA_ON la malla,
+      // si lo que se ve está nítido. Entre ambos se mantiene lo que había: nunca un estado a medias.
+      if (zonaMalla == null) zonaMalla = z >= Z_MALLA_ON;
+      else if (zonaMalla && z < Z_MALLA_OFF) zonaMalla = false;
+      else if (!zonaMalla && z >= Z_MALLA_ON) zonaMalla = true;
       // Nunca la malla gruesa como vista final al LLEGAR a una zona nueva (de lejos es una foto plana con sombras pintadas):
       // - nítida (p95 ≤ 1,6·objetivo y ≤ 5 % de teselas gruesas) → se muestra y la zona (celda de ~400 m) queda marcada;
       // - en una zona ya marcada NUNCA se cambia a extruidos (al acercar el error sube mientras llegan las hijas: se queda la
-      //   malla actual refinando, como Google Earth); solo una zona nueva sin teselas nítidas vuelve a extruidos;
-      // - como máximo un cambio cada 2 s.
+      //   malla actual refinando, como Google Earth); solo una zona nueva sin teselas nítidas vuelve a extruidos.
       if (ahora0 - ultNitidez > 300) {
-        ultNitidez = ahora0; const c = fr.calidad(); const fg = c.visibles ? c.gruesas / c.visibles : 1;
-        nitida = c.visibles > 0 && c.sseP95 <= 1.6 * c.errorTarget && fg <= 0.05;
+        ultNitidez = ahora0; const q = fr.calidad(); const fg = q.visibles ? q.gruesas / q.visibles : 1;
+        nitida = q.visibles > 0 && q.sseP95 <= 1.6 * q.errorTarget && fg <= 0.05;
       }
       const cc0 = map.getCenter(), celda = `${Math.round(cc0.lng / 0.004)},${Math.round(cc0.lat / 0.004)}`;
-      if (nitida && opac > 0.98) zonasNitidas.add(celda);
-      const quiere = zObj > 0 && (nitida || zonasNitidas.has(celda));
-      if (quiere !== mostrando && (ahora0 - ultCambio >= 2000 || (quiere && ultCambio === 0))) { mostrando = quiere; ultCambio = ahora0; }
-      const objetivo = mostrando ? zObj : 0;
-      // nunca los dos superpuestos: con malla (opacidad > 0) los extruidos van solo hasta z14,4 (main.ts manda el rango)
-      const conEdificios = opac <= 0.001 && objetivo === 0;
-      if (conEdificios !== edifVisibles) {
-        edifVisibles = conEdificios;
-        const f = (map as any).__edificiosFoto;
-        if (f) f(!conEdificios);
-        else if (map.getLayer('edificios')) map.setLayerZoomRange('edificios', (map.getLayer('edificios') as any).minzoom ?? 0, conEdificios ? 24 : 14.4);
+      if (nitida && opac >= 1) zonasNitidas.add(celda);
+      const quiere = zonaMalla && (nitida || zonasNitidas.has(celda));
+      if (quiere !== mostrando) {
+        // ocultar por escala: inmediato. Mostrar: inmediato la primera vez y luego con ≥ 0,6 s entre cambios. Ocultar por
+        // nitidez (zona nueva que perdió detalle): con ≥ 2 s entre cambios, para no parpadear.
+        const espera = !zonaMalla ? 0 : quiere ? 600 : 2000;
+        if (ultCambio === 0 || ahora0 - ultCambio >= espera) { mostrando = quiere; ultCambio = ahora0; }
       }
+      const objetivo = mostrando ? 1 : 0;
+      // ---- exclusión mutua con los extruidos (misma variable de estado)
+      if (objetivo === 1 && edifVisibles !== false) { ponerEdificios(false); edifOcultosEnCuadro = nCuadro; }
+      else if (objetivo === 0 && opac <= 0 && edifVisibles !== true) ponerEdificios(true);
+      // la malla empieza a aparecer recién en el cuadro siguiente al que ocultó los extruidos (el cambio de rango se aplica al
+      // preparar el próximo cuadro)
+      const puedeSubir = objetivo === 1 && edifVisibles === false && nCuadro > edifOcultosEnCuadro;
       const dt = Math.min(0.1, (ahora0 - ultCuadro) / 1000); ultCuadro = ahora0;
-      opac += Math.sign(objetivo - opac) * Math.min(Math.abs(objetivo - opac), dt * 2.2);
-      if (!(tiles as any).__enInmersion) U.uR2Opac.value = opac;
-      if (z < 13.6 && opac <= 0.001) { if (Math.abs(objetivo - opac) > 0) map.triggerRepaint(); return; }   // ni update ni dibujo: cientos de fps
+      if (objetivo === 0) opac = Math.max(0, opac - dt * FUNDIDO_POR_S);
+      else if (puedeSubir) opac = Math.min(1, opac + dt * FUNDIDO_POR_S);
+      const enFundido = opac !== objetivo;
+      if (!(tiles as any).__enInmersion) U.uR2Opac.value = opac * modoAnalisis;   // F5a: modo análisis (ponerModoAnalisis)
+      op.alCreditos?.(creditos());
+      if (z < Z_MALLA_OFF - 0.5 && opac <= 0) { if (enFundido || edifVisibles !== true) map.triggerRepaint(); return; }   // ni update ni dibujo: cientos de fps
       const tr = (map as any).transform;
       const principal = args?.defaultProjectionData?.mainMatrix ?? args?.modelViewProjectionMatrix ?? args;
       MVP.fromArray(principal).multiply(MM.fromArray(tr.getMatrixForModel(fr.ancla, 0)));
@@ -541,15 +634,13 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       // y todo quedaba tramado); el borde se desvanece entre el 80 % y el 100 % de `lejos`
       const L = (tiles as any).__lejos, cc = map.getCenter(), [cx, cz] = fr.local([cc.lng, cc.lat]);
       U.uR2Cam.value.set(cx, 0, cz); U.uR2Lejos.value.set(L * 0.8, L * 1.0);
-      tiles.update();
+      tiles.update();   // también con la malla oculta (desde Z_MALLA_OFF − 0,5): así se carga y puede llegar nítida
       (fr as any)._calibrar();
-      renderer.resetState();
-      renderer.render(escena, cam);
+      if (opac > 0) { renderer.resetState(); renderer.render(escena, cam); }
       msUpdate += performance.now() - t0; cuadros++;
       const ahora = performance.now();
       if (fr.cargando()) ultimaCarga = ahora;
-      if (ahora - ultimaCarga < 1500 || Math.abs(objetivo - opac) > 0.001) map.triggerRepaint();
-      op.alCreditos?.(fr.creditos());
+      if (ahora - ultimaCarga < 1500 || enFundido || (objetivo === 1 && opac < 1)) map.triggerRepaint();
     },
     onRemove() { try { renderer?.dispose(); } catch { /* */ } renderer = null; glActual = null; },
   };
@@ -559,28 +650,52 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
     renderer.autoClear = false; glActual = gl;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
   }
-  (tiles as any).__errorDeseado = op.errorTarget ?? 20;
-  const antes = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
-  const ocultas = map.getStyle().layers.filter((l: any) => l.type === 'symbol' && l.layout?.['symbol-placement'] === 'line' && (l.layout?.visibility ?? 'visible') === 'visible').map((l) => l.id);
-  for (const lid of ocultas) map.setLayoutProperty(lid, 'visibility', 'none');
   // el satélite ESRI queda siempre debajo: se ve a escala ciudad, en el horizonte y donde la malla se desvanece
-  const satVisible = () => { if (map.getLayer('sat') && map.getLayoutProperty('sat', 'visibility') === 'none') map.setLayoutProperty('sat', 'visibility', 'visible'); };
-  satVisible(); setTimeout(satVisible, 0); setTimeout(satVisible, 300);
-  map.addLayer(capa, antes);
-  map.triggerRepaint();
-  void ultimoCentro;
+  const satVisible = () => { if (activa && map.getLayer('sat') && map.getLayoutProperty('sat', 'visibility') === 'none') map.setLayoutProperty('sat', 'visibility', 'visible'); };
+
+  function mostrar() {
+    if (activa) return;
+    activa = true;
+    // estado del fundido desde cero; las zonas nítidas y la caché se conservan
+    opac = 0; mostrando = false; ultCambio = 0; zonaMalla = null; edifVisibles = null; ultNitidez = 0; edifOcultosEnCuadro = -1;
+    ultCuadro = performance.now(); ultimaCarga = performance.now();
+    (fr as any)._U.uR2Opac.value = 0;
+    (tiles as any).__errorDeseado = op.errorTarget ?? 20;
+    if (fr.raiz.parent !== escena && !(tiles as any).__enInmersion) escena.add(fr.raiz);
+    map.on('moveend', alMover);
+    offCambio = fr.alCambiar(() => map.triggerRepaint());
+    // las etiquetas de calle (línea) no se leen sobre la malla: se ocultan y se recuerda su visibilidad exacta para devolverla
+    etiquetasPrevias.clear();
+    for (const l of map.getStyle().layers as any[]) {
+      if (l.type !== 'symbol' || l.layout?.['symbol-placement'] !== 'line') continue;
+      const vis = (map.getLayoutProperty(l.id, 'visibility') as string) ?? 'visible';
+      etiquetasPrevias.set(l.id, vis);
+      if (vis !== 'none') map.setLayoutProperty(l.id, 'visibility', 'none');
+    }
+    satVisible(); setTimeout(satVisible, 0); setTimeout(satVisible, 300);
+    const antes = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+    if (!map.getLayer(id)) map.addLayer(capa, antes);
+    map.triggerRepaint();
+  }
+  function ocultar() {
+    if (!activa) return;
+    activa = false;
+    map.off('moveend', alMover); offCambio?.(); offCambio = null;
+    opac = 0; mostrando = false; (fr as any)._U.uR2Opac.value = 0;
+    ponerEdificios(true);
+    fr.vaciarColas();   // solo lo pendiente; lo ya cargado sigue en la caché LRU
+    for (const [lid, vis] of etiquetasPrevias) if (map.getLayer(lid)) map.setLayoutProperty(lid, 'visibility', vis as any);
+    etiquetasPrevias.clear();
+    if (map.getLayer(id)) map.removeLayer(id);
+    try { tiles.deleteCamera(cam); } catch { /* */ } camAgregada = false;
+    if (fr.raiz.parent === escena) escena.remove(fr.raiz);
+    op.alCreditos?.('');
+  }
+  mostrar();
   return {
-    id, fr,
-    quitar() {
-      map.off('moveend', alMover); off();
-      if ((map as any).__edificiosFoto) (map as any).__edificiosFoto(true); else if (edifMax != null && map.getLayer('edificios')) map.setLayerZoomRange('edificios', (map.getLayer('edificios') as any).minzoom ?? 0, edifMax ?? 24);
-      fr.vaciarColas();
-      for (const lid of ocultas) if (map.getLayer(lid)) map.setLayoutProperty(lid, 'visibility', 'visible');
-      if (map.getLayer(id)) map.removeLayer(id);
-      try { tiles.deleteCamera(cam); } catch { /* */ }
-      escena.remove(fr.raiz);
-    },
-    stats: () => ({ ...fr.stats(), msPorCuadro: cuadros ? +(msUpdate / cuadros).toFixed(2) : 0, cuadros }),
+    id, fr, mostrar, ocultar, quitar: ocultar,
+    reintentar() { fallos = 0; avisado = false; proxReintento = 0; fr.reintentar(); map.triggerRepaint(); },
+    stats: () => ({ ...fr.stats(), msPorCuadro: cuadros ? +(msUpdate / cuadros).toFixed(2) : 0, cuadros, opac, mostrando: +mostrando, zonasNitidas: zonasNitidas.size }),
   };
 }
 
@@ -664,11 +779,12 @@ export function ajustarEscenaAFotorreal(fr: Fotorreal, escena: any, aLonLat: (x:
  * Empieza a traer la malla de la zona apenas se selecciona (antes de Netear / Mirar desde aquí), en segundo plano: una cámara
  * virtual a la altura de los ojos que mira en 4 direcciones (rota cada 1,5 s) + una cenital, con errorTarget 10 y `lejos` 700 m.
  * Las teselas quedan en la caché LRU de la sesión (la misma del mapa y de la inmersión), así entrar es inmediato.
- * Respeta los términos de Google: es streaming normal de la sesión, nada se guarda en disco. Devuelve una función para detenerla.
+ * Respeta los términos de Google: es streaming normal de la sesión (sin descarga masiva); lo que se pide queda solo en la caché
+ * de la sesión y en la del Service Worker según su Cache-Control (máx. 4 h, ver public/sw-teselas.js). Devuelve una función para detenerla.
  */
 export async function precargarZona(ll: LonLat, op: { fuente?: FuenteFotorreal; ms?: number } = {}): Promise<() => void> {
   const fuente = op.fuente ?? fuenteFotorreal();
-  if (!fuente) return () => {};
+  if (!fuente || !permitido) return () => {};
   const fr = await obtenerFotorreal(ll, fuente);
   const { THREE, tiles } = fr;
   await fr.anclar(ll);
@@ -682,6 +798,7 @@ export async function precargarZona(ll: LonLat, op: { fuente?: FuenteFotorreal; 
   let k = 0, quieto = 0, vivo = true; const t0 = performance.now();
   const paso = () => {
     if (!vivo) return;
+    if (!permitido) return parar();   // se apagó el modo: no se pide nada más
     const az = (Math.floor((performance.now() - t0) / 1500) % 4) * Math.PI / 2;
     ojo.position.set(0, 1.7, 0); ojo.lookAt(Math.sin(az) * 100, 1.7, -Math.cos(az) * 100); marco(ojo); marco(cenit);
     const err = (tiles as any).__errorDeseado; tiles.update(); (tiles as any).__errorDeseado = err;

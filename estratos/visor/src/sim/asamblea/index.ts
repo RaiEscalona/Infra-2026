@@ -4,6 +4,8 @@
 import type { ModuloSim, Contexto, Seleccion, Lectura } from '../contrato';
 import { esc, fmt } from '../../datalayers';
 import * as V from './visual';
+import maplibregl from 'maplibre-gl';
+import { leyenda, tooltip } from '../../leyenda';
 import { cargarBase, areaDe, comunasDe, perfilPonderado, nombreComuna, perfil, type Comunas } from './datos';
 import { estado, muestraPorComunas, correr, reproducir, grabaciones, type Agente, type Caso, type Evento, type Grabacion, type Flujo } from './adaptador';
 import { proyDe, textoPropuesta, MITIGACIONES, resumir, segmentos, objeciones, cambios, posturaDe, DIMENSIONES, wilson, apoyoPorVotoReal, type Resp, type Proy } from './negociacion';
@@ -36,7 +38,7 @@ const pct = (x: number) => `${Math.round(x * 100)} %`;
 // ---------------------------------------------------------------- módulo
 const asamblea: ModuloSim = {
   id: 'asamblea',
-  nombre: 'Asamblea de 1,5 millones',
+  nombre: 'Asamblea: 1,5 millones de vecinos simulados',
   pregunta: '¿Quién vive alrededor, qué opinaría de este proyecto y qué cambio movería más apoyo?',
   estratos: ['gente'],
   orden: 80,
@@ -66,6 +68,7 @@ const asamblea: ModuloSim = {
 
   activar(_c, on) {
     activo = on; V.visible(on);
+    mapaInteractivo(on);
     if (on) {
       if (!motorRevisado) revisarMotor();
       if (sel) prepararSeleccion(); else render();
@@ -279,7 +282,7 @@ function descargar() {
 
 // ---------------------------------------------------------------- panel
 let tRender = 0;
-function renderPronto() { if (!tRender) tRender = window.setTimeout(() => { tRender = 0; renderVivo(); }, 220); }
+function renderPronto() { if (!tRender) tRender = window.setTimeout(() => { tRender = 0; renderVivo(); if (activo) ponerLeyenda(); }, 220); }
 
 const ESTILO = `<style>
 .asm .k2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0}
@@ -315,11 +318,53 @@ function conScroll(box: HTMLElement, f: () => void) {
   if (sc) sc.scrollTop = top;
 }
 
-function render() { if (el) conScroll(el, renderCrudo); }
+function render() { if (el) conScroll(el, renderCrudo); if (activo) ponerLeyenda(); }
+
+// ---------------------------------------------------------------- F5b: leyenda, tooltip y ficha de cada vecino
+const QUE_SON = 'Cada punto es una persona sintética de What If Chile: representa a ~10 vecinos reales de 14+ años (Censo 2024) y vive en una manzana residencial cercana.';
+function ponerLeyenda() {
+  const n = V.conteo(); const resp = n.favor + n.indeciso + n.contra;
+  const sinBackend = agentes.length && agentes[0].i < 0;
+  leyenda({
+    titulo: 'Asamblea · vecinos simulados', explica: QUE_SON + ' El color es su postura frente a la propuesta.',
+    seleccion: resp ? { etiqueta: `Apoyo en tu zona (${resp} respondieron)`, valor: `${Math.round((n.favor / resp) * 100)} % a favor`, color: V.COLOR.favor }
+      : sel ? { etiqueta: 'Vecinos 14+ en el área', valor: com ? fmt(perfilPonderado(com.pesos).personas, 0) : '…', color: V.COLOR.sin } : undefined,
+    items: [
+      { color: V.COLOR.favor, etiqueta: 'A favor (5 a 7)', forma: 'punto', n: n.favor },
+      { color: V.COLOR.indeciso, etiqueta: 'Neutral (4)', forma: 'punto', n: n.indeciso },
+      { color: V.COLOR.contra, etiqueta: 'En contra (1 a 3)', forma: 'punto', n: n.contra },
+      { color: V.COLOR.sin, etiqueta: sinBackend ? 'Hogares del área (sin consultar)' : 'Aún sin opinar', forma: 'punto', n: n.sin },
+    ],
+    nota: resp ? 'Haz clic en un punto para ver su perfil y lo que respondió. Las columnas suman las posturas por comuna.' : sel ? 'Consulta la propuesta (o reproduce una grabación) para ver qué opina cada uno.' : 'Haz clic en el mapa o ubica un proyecto para convocar a sus vecinos.',
+  });
+}
+let offTip: (() => void) | null = null; let pop: maplibregl.Popup | null = null;
+const POST = ['sin opinar todavía', 'a favor', 'neutral', 'en contra'];
+function fichaVecino(i: number): string | null {
+  const x = V.agenteDe(i); if (!x) return null; const a = x.a;
+  if (a.i < 0) return `<b>Hogar del área</b><br><small>${esc(a.comuna)} · aún sin persona sintética asignada (sin backend de What If)</small>`;
+  const r = resp[vistaK].get(i); const voz = voces[vistaK].get(i) ?? r?.f;
+  const col = [V.COLOR.sin, V.COLOR.favor, V.COLOR.indeciso, V.COLOR.contra][x.p];
+  return `<div style="max-width:260px"><b>Persona sintética · ${a.edad} años</b><br><small>${esc(a.comuna)} · quintil de ingreso ${a.quintil} de 5${a.ten ? ' · ' + esc(a.ten.toLowerCase()) : ''}${a.pol ? ' · política: ' + esc(a.pol.toLowerCase()) : ''}</small>
+    <div style="margin-top:6px;border-left:3px solid ${col};padding-left:7px"><b style="color:${col}">${POST[x.p]}${r ? ` · ${r.a} de 7` : ''}</b>${voz ? `<br>«${esc(String(voz).slice(0, 220))}»` : ''}</div>
+    <small>Respuesta simulada con un modelo de lenguaje (vista ${vistaK ? 'B' : 'A'}); no es una persona real.</small></div>`;
+}
+function mapaInteractivo(on: boolean) {
+  const map = ctx.map;
+  offTip?.(); offTip = null; map.off('click', 'asm-pt', clicVecino); pop?.remove();
+  if (!on) return;
+  offTip = tooltip(map, ['asm-pt'], (f) => { const x = V.agenteDe(Number(f.properties?.i)); if (!x) return null;
+    return x.a.i < 0 ? `<b>Hogar del área</b> · ${esc(x.a.comuna)}` : `<b>${x.a.edad} años · ${esc(x.a.comuna)}</b><br><small>${POST[x.p]} · clic para ver su opinión</small>`; });
+  map.on('click', 'asm-pt', clicVecino);
+}
+function clicVecino(e: maplibregl.MapLayerMouseEvent) {
+  const f = e.features?.[0]; if (!f) return; const h = fichaVecino(Number(f.properties?.i)); if (!h) return;
+  pop?.remove(); pop = new maplibregl.Popup({ className: 'tt-sim', maxWidth: '300px' }).setLngLat(e.lngLat).setHTML(h).addTo(ctx.map);
+}
 function renderCrudo() {
   if (!el) return;
   if (!sel) {
-    el.innerHTML = `${ESTILO}<div class="note">${esc(asamblea.pregunta)}</div>${estadoHtml()}
+    el.innerHTML = `${ESTILO}<div class="note"><b>1,5 millones</b> de personas sintéticas (What If Chile) representan a los vecinos reales de Chile. ${esc(QUE_SON)}</div>${estadoHtml()}
       <div class="note">Selecciona una zona o ubica un proyecto (herramienta Proyecto) para convocar a sus vecinos.</div>${grabacionesHtml()}`;
     enlazar(); return;
   }
@@ -327,6 +372,7 @@ function renderCrudo() {
   const coms = com ? [...com.pesos.entries()].sort((a, b) => b[1] - a[1]) : [];
   const tot = coms.reduce((s, [, w]) => s + w, 0) || 1;
   el.innerHTML = `${ESTILO}
+    <div class="note" style="margin-bottom:6px">${esc(QUE_SON)} Verde a favor, gris neutral, rojo en contra.</div>
     ${estadoHtml()}
     ${deGrabacion ? `<div class="note">▶ Grabación: ${esc(deGrabacion)}</div>` : ''}
     <div class="sec2">Quién vive ahí · sin LLM</div>

@@ -4,10 +4,23 @@ import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';
 import type { ModuloSim, Contexto, Seleccion, Lectura } from '../contrato';
 import * as turf from '../../geo';
 import { esc } from '../../datalayers';
+import { leyenda, tooltip, num } from '../../leyenda';
 
 const ROJO = '#ef4444';
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
-const CAPAS = ['norma-halo', 'norma-halo-l', 'norma-env', 'norma-env-cap', 'norma-exceso'];
+// F5b: el halo rojo por comuna se quitó (a escala de barrio pintaba TODO de rojo sin decir qué era). El mapa muestra la norma
+// del suelo: zonas del plan regulador por uso permitido, o altura máxima, con leyenda, tooltip y la zona de la selección destacada.
+const CAPAS = ['norma-prc', 'norma-prc-l', 'norma-sel', 'norma-env', 'norma-env-cap', 'norma-exceso'];
+const USOS: Record<string, { c: string; t: string }> = {
+  residencial_mixto: { c: '#f59e0b', t: 'Vivienda y usos mixtos' }, equipamiento: { c: '#38bdf8', t: 'Equipamiento (salud, educación, comercio)' },
+  area_verde: { c: '#22c55e', t: 'Área verde' }, productivo: { c: '#a855f7', t: 'Industria y talleres' },
+  infraestructura: { c: '#94a3b8', t: 'Infraestructura (vías, redes)' }, otro: { c: '#f472b6', t: 'Zona especial u otra' },
+};
+const ALT_CORTES = [9, 15, 25, 40];
+const ALT_COL = ['#1e3a8a', '#0e7490', '#14b8a6', '#facc15', '#f97316'];
+const ALT_ROT = ['hasta 9 m (≈3 pisos)', '9–15 m (≈4–5 pisos)', '15–25 m (≈6–8 pisos)', '25–40 m (≈9–13 pisos)', 'más de 40 m'];
+const altIdx = (h: number) => ALT_CORTES.findIndex((c) => h <= c) < 0 ? 4 : ALT_CORTES.findIndex((c) => h <= c);
+const usoDe = (u?: string) => USOS[u ?? ''] ?? USOS.otro;
 
 interface Art { norma: string; norma_nombre: string; articulo: string; porque: string; extracto: string; url: string }
 interface Corpus { temas: { id: string; titulo: string; articulos: Art[] }[]; normas: Record<string, { nombre: string; url: string }> }
@@ -18,7 +31,8 @@ const S: {
   corpus?: Corpus; lum: Record<string, { comuna: string; zona_norma: string; subzona: string; area_astronomica: boolean; fuente: string }>;
   altura?: GeoJSON.FeatureCollection; prc: Map<string, GeoJSON.FeatureCollection | null>; zch?: GeoJSON.FeatureCollection; cmn?: GeoJSON.FeatureCollection;
   prec: Prec[]; conf: Record<string, ConfC>; activo: boolean;
-} = { lum: {}, prc: new Map(), prec: [], conf: {}, activo: false };
+  modo: 'uso' | 'altura'; cutMapa?: string; sel?: { zona?: any; alt?: any; punto?: [number, number] }; offTip?: () => void; comunas?: GeoJSON.FeatureCollection;
+} = { lum: {}, prc: new Map(), prec: [], conf: {}, activo: false, modo: 'uso' };
 
 const getJ = async (url: string) => { try { const r = await fetch(url); return r.ok ? await r.json() : undefined; } catch { return undefined; } };
 const art = (n: string, a: string) => S.corpus?.temas.flatMap((t) => t.articulos).find((x) => x.norma === n && x.articulo === a);
@@ -46,13 +60,43 @@ async function cargarConflicto(ctx: Contexto) {
 }
 
 // ---------------------------------------------------------------- visual
-function halos(map: MLMap) {
-  const cuts = Object.entries(S.conf).filter(([, c]) => c.n_dictamenes + c.n_fallos > 0);
-  const max = Math.max(1, ...cuts.map(([, c]) => c.n_dictamenes + c.n_fallos));
-  const n: any = ['match', ['get', 'cut']]; for (const [cut, c] of cuts) n.push(cut, (c.n_dictamenes + c.n_fallos) / max); n.push(0);
-  if (!cuts.length) return;
-  map.setPaintProperty('norma-halo', 'fill-opacity', ['*', 0.22, ['sqrt', n]]);
-  map.setPaintProperty('norma-halo-l', 'line-opacity', ['*', 0.9, ['sqrt', n]]);
+const COLOR_USO: any = ['match', ['get', 'uso_simpl'], ...Object.entries(USOS).flatMap(([k, v]) => [k, v.c]), USOS.otro.c];
+const COLOR_ALT: any = ['case', ['!', ['to-boolean', ['get', 'altura_max_m']]], '#4b5563',
+  ['step', ['get', 'altura_max_m'], ALT_COL[0], ALT_CORTES[0] + 0.01, ALT_COL[1], ALT_CORTES[1] + 0.01, ALT_COL[2], ALT_CORTES[2] + 0.01, ALT_COL[3], ALT_CORTES[3] + 0.01, ALT_COL[4]]];
+
+async function cutEn(ctx: Contexto, p: [number, number]) {
+  if (!S.comunas) S.comunas = (await getJ('/fallback/comunas.geojson')) ?? EMPTY;
+  return (enPoligono(S.comunas, p)?.properties as any)?.cut as string | undefined;
+}
+/** Pinta las zonas de la comuna (PRC si hay; si no, la base de alturas OCUC) según el modo, y la leyenda. */
+async function pintarMapa(ctx: Contexto, cut?: string) {
+  const map = ctx.map;
+  if (!cut) { const c = map.getCenter(); cut = await cutEn(ctx, [c.lng, c.lat]); }
+  S.cutMapa = cut;
+  const prc = await prcDe(ctx, cut);
+  if (!S.activo) return;
+  const usarPrc = S.modo === 'uso' && !!prc?.features.length;
+  const fc = usarPrc ? prc! : S.altura ?? EMPTY;
+  (map.getSource('norma-prc') as GeoJSONSource | undefined)?.setData(fc);
+  if (map.getLayer('norma-prc')) map.setPaintProperty('norma-prc', 'fill-color', usarPrc ? COLOR_USO : COLOR_ALT);
+  if (S.modo === 'uso' && !prc?.features.length) S.modo = 'altura';
+  ponerLeyenda(cut, usarPrc ? prc! : null);
+}
+function ponerLeyenda(cut: string | undefined, prc: GeoJSON.FeatureCollection | null) {
+  const z = S.sel?.zona, a = S.sel?.alt; const com = (cut && (S.conf[cut]?.comuna ?? S.lum[cut]?.comuna)) || 'esta comuna';
+  if (S.modo === 'uso' && prc) {
+    const n: Record<string, number> = {}; for (const f of prc.features) { const u = (f.properties as any)?.uso_simpl ?? 'otro'; n[u] = (n[u] ?? 0) + 1; }
+    leyenda({ titulo: 'Norma · uso permitido', explica: `Zonas del plan regulador de ${com}, coloreadas por lo que se permite construir. Pasa el mouse por una zona para ver su norma.`,
+      seleccion: z ? { etiqueta: 'Tu selección', valor: `Zona ${z.zona} · ${usoDe(z.uso_simpl).t.split(' (')[0]}`, color: usoDe(z.uso_simpl).c } : { etiqueta: 'Tu selección', valor: 'haz clic en el mapa', color: '#6b6878' },
+      items: Object.entries(USOS).filter(([k]) => n[k]).map(([k, v]) => ({ color: v.c, etiqueta: v.t, n: `${n[k]} zonas`, activo: z ? z.uso_simpl === k : undefined })),
+      nota: 'Fuente: MINVU IDE, planes reguladores comunales. El contorno blanco es la zona de tu selección.' });
+  } else {
+    const h = a?.altura_max_m as number | undefined;
+    leyenda({ titulo: 'Norma · altura máxima', explica: 'Altura máxima que permite la norma en cada zona (base OCUC ~2010; verifica con el plan vigente).',
+      seleccion: h ? { etiqueta: 'Tu selección', valor: `${num(h, 0)} m`, color: ALT_COL[altIdx(h)] } : { etiqueta: 'Tu selección', valor: a ? 'sin altura fija' : 'fuera de la base', color: '#4b5563' },
+      items: [...ALT_ROT.map((t, i) => ({ color: ALT_COL[i], etiqueta: t, activo: h ? altIdx(h) === i : undefined })), { color: '#4b5563', etiqueta: 'sin altura fija (rasantes)' }],
+      nota: 'Fuente: Observatorio de Ciudades UC, normativa PRMS/PRC ~2010 (25 comunas).' });
+  }
 }
 
 /** Envolvente: planos verticales rojos translúcidos en el borde del predio hasta la altura máxima; el exceso del volumen propuesto se marca. */
@@ -118,7 +162,20 @@ function corpusHtml() {
       <small>${esc(a.porque)}</small></span></li>`).join('')}</ul>`).join('')}</details>`;
 }
 
+function intro(): string {
+  return `<div class="note" style="margin-bottom:8px">El mapa muestra <b>qué permite la norma</b> en cada zona. Haz clic en un punto (o ubica un proyecto) para ver su zona, la altura máxima, el camino del permiso y los conflictos de la comuna.</div>
+    <div class="seg norma-modo" role="group" aria-label="Colorear el mapa por"><button data-m="uso" class="${S.modo === 'uso' ? 'on' : ''}">Uso permitido</button><button data-m="altura" class="${S.modo === 'altura' ? 'on' : ''}">Altura máxima</button></div>`;
+}
+function enlazarModo(el: HTMLElement, ctx: Contexto) {
+  el.querySelectorAll<HTMLButtonElement>('.norma-modo button').forEach((b) => (b.onclick = () => {
+    S.modo = b.dataset.m as 'uso' | 'altura';
+    el.querySelectorAll('.norma-modo button').forEach((x) => x.classList.toggle('on', x === b));
+    pintarMapa(ctx, S.cutMapa);
+  }));
+}
+
 const ESTILO = `
+.norma-modo{display:flex;margin:0 0 10px}.norma-modo button{flex:1}
 .norma-tl{position:relative;margin:6px 0 10px 4px;border-left:2px solid ${ROJO}55;padding-left:12px}
 .norma-tl .nt{display:flex;gap:8px;margin:0 0 7px;transition:opacity .4s ease-out}
 .norma-tl .nt.off{opacity:.38}
@@ -152,6 +209,11 @@ const mod: ModuloSim = {
       map.addLayer({ id: 'norma-halo', type: 'fill', source: 'comunas', layout: { visibility: 'none' }, paint: { 'fill-color': ROJO, 'fill-opacity': 0, 'fill-opacity-transition': { duration: 600 } } }, antes);
       map.addLayer({ id: 'norma-halo-l', type: 'line', source: 'comunas', layout: { visibility: 'none' }, paint: { 'line-color': ROJO, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2, 14, 7], 'line-blur': ['interpolate', ['linear'], ['zoom'], 8, 3, 14, 10], 'line-opacity': 0 } }, antes);
     }
+    map.addSource('norma-prc', { type: 'geojson', data: EMPTY });
+    map.addSource('norma-sel', { type: 'geojson', data: EMPTY });
+    map.addLayer({ id: 'norma-prc', type: 'fill', source: 'norma-prc', layout: { visibility: 'none' }, paint: { 'fill-color': COLOR_USO, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 16, 0.42] } }, antes);
+    map.addLayer({ id: 'norma-prc-l', type: 'line', source: 'norma-prc', layout: { visibility: 'none' }, paint: { 'line-color': '#0b0b10', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.4, 16, 1.4], 'line-opacity': 0.7 } }, antes);
+    map.addLayer({ id: 'norma-sel', type: 'line', source: 'norma-sel', layout: { visibility: 'none' }, paint: { 'line-color': '#ffffff', 'line-width': 3.5, 'line-blur': 0.4 } }, antes);
     map.addLayer({ id: 'norma-env', type: 'fill-extrusion', source: 'norma-env', filter: ['==', ['get', 't'], 'muro'], layout: { visibility: 'none' },
       paint: { 'fill-extrusion-color': ROJO, 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.42 } }, antes);
     map.addLayer({ id: 'norma-env-cap', type: 'fill-extrusion', source: 'norma-env', filter: ['==', ['get', 't'], 'tapa'], layout: { visibility: 'none' },
@@ -161,13 +223,19 @@ const mod: ModuloSim = {
   },
 
   activar(ctx, on) {
+    const el0 = on && S.sel ? true : false; void el0;
     S.activo = on; const map = ctx.map;
     for (const id of CAPAS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+    S.offTip?.(); S.offTip = undefined;
     if (on) {
-      const el = ctx.panel('▮ Norma y quién decide');
-      el.innerHTML = `<div class="note">Haz clic en un punto (sondear) o ubica un proyecto: verás qué norma rige, el camino del permiso con sus autoridades y los dictámenes y fallos de la comuna. Las comunas con halo rojo tienen historial de conflicto urbano.</div>${corpusHtml()}`;
-      cargarConflicto(ctx).then(() => halos(map));
-    }
+      if (!el0) { const el = ctx.panel('▮ Norma y quién decide'); el.innerHTML = `${intro()}${corpusHtml()}`; enlazarModo(el, ctx); }
+      cargarConflicto(ctx).then(() => pintarMapa(ctx, S.cutMapa));
+      S.offTip = tooltip(map, ['norma-prc'], (f) => {
+        const p = f.properties as any;
+        if (p.zona != null) return `<b>Zona ${esc(String(p.zona))}</b> · ${esc(usoDe(p.uso_simpl).t)}<br><small>${esc(String(p.usos_permitidos ?? '').slice(0, 130))}…</small>`;
+        return `<b>${p.altura_max_m ? `Altura máx. ${num(p.altura_max_m, 0)} m` : 'Sin altura fija'}</b>${p.densidad_max_hab_ha ? ` · ${num(p.densidad_max_hab_ha, 0)} hab/ha` : ''}<br><small>${esc(p.comuna_cut ?? '')} · ${esc(p.cod_prc ?? '')} ${esc(String(p.uso_suelo ?? '').toLowerCase())}</small>`;
+      });
+    } else { (map.getSource('norma-sel') as GeoJSONSource | undefined)?.setData(EMPTY); }
   },
 
   async leer(ctx, sel: Seleccion): Promise<Lectura[]> {
@@ -198,12 +266,18 @@ const mod: ModuloSim = {
       fuente: 'Contraloría + Poder Judicial (Croma)', detalle: `${conf.n_dictamenes} dictámenes y ${conf.n_fallos} fallos urbanos geolocalizados; temas: ${Object.entries(conf.temas).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => t).join(', ')}.` });
 
     // panel + visual (el panel es del módulo: se ve cuando el módulo es protagonista)
+    S.sel = { zona, alt, punto: p };
+    const fZona = enPoligono(prc, p);
+    (ctx.map.getSource('norma-sel') as GeoJSONSource | undefined)?.setData(fZona ? turf.featureCollection([fZona as any]) as any : EMPTY);
+    if (S.activo) { if (S.modo === 'uso' && !prc?.features.length) S.modo = 'altura'; pintarMapa(ctx, cut); }
     const el = ctx.panel('▮ Norma y quién decide');
-    el.innerHTML = `<div class="norma-kpi"><div><b>${esc(zona?.zona ?? '–')}</b><small>zona PRC</small></div><div><b>${alt?.altura_max_m ?? '–'}${alt?.altura_max_m ? ' m' : ''}</b><small>altura máx. (≈2010)</small></div>
-      <div><b>${conf ? conf.n_dictamenes + conf.n_fallos : 0}</b><small>dictámenes + fallos</small></div></div>
+    const uz = zona ? usoDe(zona.uso_simpl) : null;
+    el.innerHTML = `${intro()}<div class="norma-kpi"><div style="border-color:${uz?.c ?? '#444'}"><b>${esc(zona?.zona ?? '–')}</b><small>${uz ? esc(uz.t) : 'zona PRC (sin capa aquí)'}</small></div><div style="border-color:${alt?.altura_max_m ? ALT_COL[altIdx(alt.altura_max_m)] : '#444'}"><b>${alt?.altura_max_m ? num(alt.altura_max_m, 0) + ' m' : '–'}</b><small>altura máxima (≈2010)</small></div>
+      <div><b>${conf ? num(conf.n_dictamenes + conf.n_fallos, 0) : 0}</b><small>dictámenes y fallos en la comuna</small></div></div>
       <div class="sec">Camino del permiso</div>${camino({ patrimonio, zonaPrc: zona ? `zona ${zona.zona}` : undefined, proyecto: !!sel.proyecto, lum: lumTxt })}
       <div class="sec">Precedentes en ${esc(conf?.comuna ?? lum?.comuna ?? 'la comuna')}</div>${precedentesHtml(cut)}${corpusHtml()}`;
     envolvente(ctx.map, sel.proyecto?.poligono as any, alt?.altura_max_m, sel.proyecto?.altura);
+    enlazarModo(el, ctx);
     return out;
   },
 };

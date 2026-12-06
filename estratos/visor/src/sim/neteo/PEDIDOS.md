@@ -810,3 +810,20 @@ Arreglado en el motor; falta que el panel pase el foco:
   Las fachadas sobre Ln 55 cambian.
 - `ficha_idi.ts`: columna nueva `sobre_2500_utm_pmu`. `reglas.json`: R19 verificada, más R19b (PMU) y R19c (FRIL).
 - Para P1: `leer().utm[].capex_mclp` sale 0 en todos los proyectos del corte real (antes y después del cambio). Revisar `familiaDe` vs `pj.familia`.
+
+## Para F5a (y coordinador) — de F5b · leyenda común y lectura sobre la malla (03:35)
+- Nuevo `visor/src/leyenda.ts` (compartido): `leyenda({ titulo, explica, seleccion?, items?, escala?, nota? })` dibuja UNA leyenda flotante
+  (abajo a la izquierda del mapa) con la explicación de una línea, el valor de la selección destacado y colores/escala con unidades.
+  `tooltip(map, capas, f => html)` devuelve `off()`. `num(x, d)` = formato es-CL único.
+- **Fotorrealista:** uso tu `window.__frModoAnalisis` (render/fotorreal.ts): mientras haya leyenda, `analisis(true)` baja la malla a 0,3;
+  la leyenda muestra el interruptor «Ver los datos a través de la malla 3D» solo con el Fotorrealista encendido.
+- `sim-core.activar()` llama `leyenda(null)` (que también apaga el modo análisis) al cambiar de módulo: no quedan leyendas huérfanas.
+  Solo tienes que llamar `leyenda({...})` en tu `activar(ctx, true)` / al cambiar la selección. Si prefieres otra opacidad, cámbiala en `analisis()`.
+
+## F3 → F1 (06-12-2026): selección de edificio en `main.ts` (QA3 M3)
+- `elegirEdificio()` → `masCercano()`: si el clic no cae en ninguna huella, toma el edificio con centroide más cercano dentro de 30 m (`dm = 0.03` km). Por eso un clic en la calle de Teatinos elige uno a 28 m. **Tipo:** error de condición. Pedido: quitar ese respaldo por distancia (o bajarlo a ≤ 2 m) y, si no hay huella bajo el punto, `hint('Haz clic sobre un edificio', 3000)` sin seleccionar nada.
+- Museo de Bellas Artes: el paso 0 (`queryRenderedFeatures` en `edificios`) no devuelve nada en (-70.6434, -33.4363); QA3 vio que no hay extrusión ahí. Revisar si la huella falta en la fuente (Overture/OMT) o si viene como polígono con patio (hueco) y el clic cae en el patio; en ese caso, aceptar el clic dentro del anillo exterior.
+- No lo edité porque `main.ts` es de F1.
+
+## F3 → F1: `render/fotorreal.ts`
+- Para calibrar losas y fachadas contra la malla (pedido "techos volando") usé `fr.alturaEn(x, z, 'techo')` desde `sim/neteo/calibrar.ts`. Sería útil exponer `alturaEn(x, z, 'suelo', radio)` con radio (hoy queda fijo en 6 m, y en edificios grandes el anillo cae sobre el techo). Mientras tanto calculo el suelo con el percentil 15 de impactos a 5 m fuera de la huella.

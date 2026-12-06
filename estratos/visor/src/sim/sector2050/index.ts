@@ -15,7 +15,8 @@ import { cargarReglas, filtrar, enriquecerPatrimonio, type Normativa } from './r
 import { registrarObservacion, confirmar, responder } from './comunidad';
 import { construir, frente, navegar, curvaPresupuesto, crearContrafactual, valorFondos, type FondoDef, type Contrafactual, type EntradaMilp, type Frente, type Modelo, type Solucion, resolverFinal, contrafactualRS } from './milp';
 import type { Motor, ResCorrida } from './motor_highs';
-import { compilar, aplicar, mostrarPlanNativo, ponerAnio, quitarPlan, rangoAnios, CAPAS_PLAN } from './plan';
+import { compilar, aplicar, mostrarPlanNativo, ponerAnio, quitarPlan, rangoAnios, featuresPlan, CAPAS_PLAN } from './plan';
+import { leyenda, tooltip, num } from '../../leyenda';
 import { manifiesto, runId, cadena, descargar, hashDe, VERSION_MILP, type Manifiesto, type Versiones } from './traza';
 import { HIGHS_VERSION } from './milp.worker';
 
@@ -121,6 +122,7 @@ function pintar() {
   if (!C?.plan || !ctxG || !activo) return;
   const v = ctxG.escenario?.().variante ?? 'B';
   mostrarPlanNativo(ctxG.map, C.corte, C.plan, C.anio, v);   // una escritura por plan; año y A/B sin reescribir datos (doc 15 T3)
+  if (enExplorar) { quitarDiagnostico(ctxG.map); leyendaPlan(); }
   const h = document.getElementById('s50-hash'); if (h) h.textContent = `escena ${aplicar(C.corte, C.plan, C.anio).hash} · año ${C.anio}`;
 }
 
@@ -135,6 +137,44 @@ function onClickPlan(e: MapMouseEvent) {
   popup?.remove(); popup = new maplibregl.Popup({ maxWidth: '360px' }).setLngLat(e.lngLat).setHTML(html).addTo(ctxG.map);
 }
 
+// ── F5b: estado inicial visible, leyenda y tooltip (Explorar) ───────────────────────────────────
+const NOMBRE_TIPO: Record<string, string> = { edificio: 'Edificios', techo: 'Techos', fachada: 'Fachadas', tramo: 'Calles', vereda: 'Veredas', arbol: 'Árboles',
+  estacionamiento: 'Estacionamientos', manzana: 'Manzanas', sitio: 'Sitios eriazos', luminaria: 'Luminarias', cable: 'Cables aéreos' };
+const COLOR_TIPO: Record<string, string> = { edificio: '#9aa7ff', techo: '#ff7ad9', fachada: '#ff9f43', tramo: '#e8e8e8', vereda: '#4dd0e1', arbol: '#5ee36a',
+  estacionamiento: '#c792ea', manzana: '#ffd54f', sitio: '#a5d6a7', luminaria: '#fff176', cable: '#ef5350' };   // = diagnostico.ts
+const humano = (m: string) => { const t = m.replace(/[_+]/g, ' ').replace(/\s+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+let corteIni: { clave: string; corte: CorteListo } | null = null;
+let offTip: (() => void) | null = null;
+let enExplorar = false;
+/** Antes de calcular: lo que hay hoy en la zona (objetos del corte coloreados por tipo) y el contorno del pedazo. */
+async function vistaInicial(map: MLMap, geom: Polygon | MultiPolygon) {
+  const clave = JSON.stringify(geom.coordinates).slice(0, 200);
+  try {
+    if (corteIni?.clave !== clave) { const c = await cortar(geom); if (!c) return; corteIni = { clave, corte: c }; }
+    if (!activo || C?.plan) return;
+    mostrarDiagnostico(map, corteIni.corte);
+    leyendaInicial(corteIni.corte);
+  } catch (e) { console.warn('[sector2050] vista inicial', e); }
+}
+function leyendaInicial(corte: CorteListo) {
+  const n: Record<string, number> = {}; for (const o of corte.objetos) n[o.tipo] = (n[o.tipo] ?? 0) + 1;
+  leyenda({ titulo: 'El sector 2050 · hoy', explica: 'Lo que hay hoy en este pedazo de ciudad (contorno), por tipo. Es la materia prima del plan: árboles, techos, luminarias, calles que se pueden mejorar.',
+    seleccion: { etiqueta: corte.pedazos.map((p) => p.nombre).join(' + '), valor: `${num(corte.objetos.length, 0)} objetos`, color: '#a78bfa' },
+    items: Object.entries(n).sort((a, b) => b[1] - a[1]).map(([t, k]) => ({ color: COLOR_TIPO[t] ?? '#888', etiqueta: NOMBRE_TIPO[t] ?? t, n: k, forma: ['arbol', 'luminaria', 'sitio', 'techo'].includes(t) ? 'punto' as const : ['tramo', 'vereda', 'cable', 'fachada'].includes(t) ? 'linea' as const : 'cuadro' as const })),
+    nota: 'Pulsa «Calcular el plan para esta zona» en el panel: verás qué conviene hacer y en qué año.' });
+}
+function leyendaPlan() {
+  if (!C?.plan || !C.sol) return;
+  const fc = featuresPlan(C.corte, C.plan); const g = new Map<string, { c: string; n: number; anio: number }>();
+  for (const f of fc.features) { const p: any = f.properties; if (p.estado === 'sin_cambio') continue;
+    const k = p.estado === 'eliminado' ? 'Se retira' : humano(p.medida || p.estado); const x = g.get(k) ?? { c: p.estado === 'eliminado' ? '#ff5d5d' : p.color, n: 0, anio: p.anio_ejec }; x.n++; x.anio = Math.min(x.anio, p.anio_ejec); g.set(k, x); }
+  const v = ctxG?.escenario?.().variante ?? 'B';
+  leyenda({ titulo: `El plan · año ${C.anio}`, explica: v === 'A' ? 'Variante A: la zona hoy, sin el plan. Pasa a B para ver las obras.' : 'Obras que el plan propone, coloreadas por tipo. Mueve el año abajo: cada obra aparece cuando se ejecuta y los árboles crecen.',
+    seleccion: { etiqueta: `${num(C.plan.acciones.length, 0)} obras · ${C.corte.pedazos.map((p) => p.nombre).join(' + ')}`, valor: `$${num(C.sol.costo, 0)} M`, color: '#3ddc84' },
+    items: [...g.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 9).map(([k, x]) => ({ color: x.c, etiqueta: k, n: x.n })).concat([{ color: '#8a8f98', etiqueta: 'Sin cambio', n: undefined as any }]),
+    nota: 'Pasa el mouse por una obra para ver qué es; haz clic para ver por qué se eligió.' });
+}
+
 // ── Panel ────────────────────────────────────────────────────────────────────────────────────────
 const SALIDAS = import.meta.glob('./salidas/{resumen,ficha_idi,paccc,respuesta,camino}.ts');
 
@@ -143,6 +183,11 @@ async function correr(el: HTMLElement, ctx: Pick<Contexto, 'data'>, sel: Selecci
   const $ = (id: string) => el.querySelector<HTMLElement>('#' + id)!;
   const est = $('s50-estado'); const log = (s: string) => { est.innerHTML += `<div>${s}</div>`; };
   est.innerHTML = '';
+  const t0 = performance.now(); let tick = 0;
+  const prog = (pct: number, txt: string) => { const b = el.querySelector<HTMLElement>('#s50-prog'); if (!b) return; b.hidden = false; b.querySelector<HTMLElement>('i')!.style.width = `${pct}%`; b.querySelector('span')!.textContent = txt; };
+  const btn = el.querySelector<HTMLButtonElement>('#s50-run'); if (btn) { btn.disabled = true; btn.textContent = 'Calculando…'; }
+  clearInterval(tick); tick = window.setInterval(() => { const sp = el.querySelector('#s50-prog span'); if (sp && /buscando/i.test(sp.textContent ?? '')) sp.textContent = `Buscando la mejor combinación de obras… ${Math.round((performance.now() - t0) / 1000)} s (suele tomar ~40 s)`; }, 1000);
+  prog(8, 'Reuniendo lo que hay en la zona…');
   const H = Number(($('s50-H') as HTMLSelectElement).value);
   const actorTipo = ($('s50-actor') as HTMLSelectElement).value;
   const metaRuido = Number(($('s50-meta-ruido') as HTMLInputElement).value) || null;
@@ -154,6 +199,7 @@ async function correr(el: HTMLElement, ctx: Pick<Contexto, 'data'>, sel: Selecci
       params: { metas: { ruido_residentes: metaRuido, area_verde_m2: null, luz_pct: null, cubierta_fresca_m2: null } },
     });
     C = { ...prep, frente: null, plan: null, sol: null, man: null, anio: prep.entrada.horizontes.t0 };
+    prog(35, `Buscando la mejor combinación de obras… (${num(prep.entrada.candidatos.length, 0)} posibles)`);
     const m = C.modelo;
     log(`corte ${C.corte.pedazos.map(p => p.nombre).join(' + ')} · ${C.entrada.candidatos.length} candidatos (${C.podados} podados por dominancia, ${C.fuera} fuera de ventana) · ${m.vars.length} binarias · ${m.grupos.length} grupos de sombra · ${m.fachadas.length} fachadas · ${Object.entries(C.tiempos).map(([k, v]) => `${k} ${v} ms`).join(', ')}`);
     if (m.vars.length > 1500) log(`<b>aviso</b>: ${m.vars.length} binarias supera el tope interactivo medido (~1.500, §15.1); cada resolución puede tocar el límite de 10 s (respaldo §8.7: cortar más chico).`);
@@ -179,6 +225,10 @@ async function correr(el: HTMLElement, ctx: Pick<Contexto, 'data'>, sel: Selecci
     log(`frente: ${fr.planes.length} planes en ${fmt(fr.ms_total / 1000)} s (${fr.resoluciones} resoluciones, la más lenta ${fmt(fr.ms_max / 1000)} s). Holgura mínima de metas ${fmt(fr.holgura_min, 3)} ${Object.entries(fr.holguras).map(([k, v]) => v > 1e-6 ? `· meta ${k} no se alcanza por ${fmt(v)}` : '').join(' ')}`);
     log(`resoluciones: ${fr.registro.map(r => `${r.etapa} ${fmt(r.ms / 1000)} s${r.estado === 'Optimal' ? '' : ' (' + r.estado + ')'}${gapTxt(r.gap)}`).join(' · ')}`);
     for (const a of fr.avisos) log('aviso: ' + esc(a));
+    clearInterval(tick);
+    prog(100, fr.planes.length ? `Plan listo en ${Math.round((performance.now() - t0) / 1000)} s` : 'No se encontró un plan con este presupuesto');
+    el.querySelector('#s50-prog')?.classList.add('listo');
+    if (btn) { btn.disabled = false; btn.textContent = 'Recalcular el plan'; }
     if (fr.planes[0]) elegirPlan(fr.planes[0]);
     resumen(el);
     // §A1: el plan elegido se re-resuelve en segundo plano con z_f binaria (10 s), partiendo de él; si mejora, se redibuja.
@@ -193,6 +243,8 @@ async function correr(el: HTMLElement, ctx: Pick<Contexto, 'data'>, sel: Selecci
       o.innerHTML = !rs.resultados.length ? '' : `<b>${m.p.umbral_rs_utm.toLocaleString('es-CL')} UTM</b>: ${rs.mejor ? `si ${rs.mejor.proyectos.map(esc).join(' + ')} pasa${rs.mejor.proyectos.length > 1 ? 'n' : ''} por evaluación ex ante, el plan gana sombra ${fmt(rs.mejor.delta_adapt, 0)} y energía $${fmt(rs.mejor.delta_mitig)} M/año, con ~${rs.mejor.demora_meses} meses de atraso` : 'pasar por evaluación ex ante no mejora el plan'}${rs.aviso ? ' · ' + esc(rs.aviso) : ''}`;
     }).catch(err => log(`${m.p.umbral_rs_utm.toLocaleString('es-CL')} UTM: ` + esc(String(err))));
   } catch (err) {
+    clearInterval(tick); prog(100, 'No se pudo calcular: ' + String((err as Error).message ?? err)); el.querySelector('#s50-prog')?.classList.add('mal');
+    if (btn) { btn.disabled = false; btn.textContent = 'Calcular el plan para esta zona'; }
     log(`<b style="color:#ff6b6b">error</b>: ${esc(String((err as Error).message ?? err))}`);
   }
 }
@@ -226,7 +278,8 @@ function resumen(el: HTMLElement) {
     <div><b>observación vecinal</b> (respuesta fundada, art. 34 Ley 21.455)<br><textarea id="s50-obs" rows="2" style="width:100%" placeholder="ej.: queremos más árboles en esta cuadra"></textarea><button id="s50-obs-b">responder</button><div id="s50-obs-o" style="font-size:11px"></div></div>
     <div id="s50-salidas"></div>`;
   const sl = $('s50-anio') as HTMLInputElement;
-  sl.oninput = () => { C!.anio = Number(sl.value); $('s50-anio-o').textContent = sl.value; if (ctxG) ponerAnio(ctxG.map, C!.anio); };   // rAF + global-state
+  sl.oninput = () => { C!.anio = Number(sl.value); $('s50-anio-o').textContent = sl.value; if (ctxG) ponerAnio(ctxG.map, C!.anio); (window as any).__visor?.sims?.rangoAnio?.(r.min, r.max, C!.anio); if (enExplorar) leyendaPlan(); };   // rAF + global-state
+  if (enExplorar) (window as any).__visor?.sims?.rangoAnio?.(r.min, r.max, C.anio);
   $('s50-dl').onclick = () => { descargar(`${p.plan_id.replace(/:/g, '_')}.json`, p); if (C!.man) descargar('run_manifest.json', C!.man); };
   $('s50-curva').onclick = async () => {
     const o = $('s50-curva-o'); o.textContent = 'calculando (6 resoluciones por comuna)…';
@@ -291,13 +344,28 @@ const modulo: ModuloSim = {
   escala: { zoomMin: 15, zoomMax: 19 },
   init(ctx) {
     ctxG = ctx;
-    ctx.alCambiarEscenario(() => pintar());
+    ctx.alCambiarEscenario((e) => {
+      // el slider de año global recorre el plan (rangoAnio lo ajusta a los años del plan mientras el módulo está activo)
+      if (enExplorar && C?.plan && e.anio !== C.anio) { C.anio = e.anio; ponerAnio(ctx.map, C.anio); const sl = document.getElementById('s50-anio') as HTMLInputElement | null; if (sl) { sl.value = String(e.anio); document.getElementById('s50-anio-o')!.textContent = String(e.anio); } }
+      pintar();
+      if (enExplorar && C?.plan && (e.variante ?? 'B') === 'A') { mostrarDiagnostico(ctx.map, C.corte); }
+    });
   },
   activar(ctx, on) {
-    activo = on; ctxG = ctx;
+    activo = on; ctxG = ctx; enExplorar = on;
     const map: MLMap = ctx.map;
-    if (on) { map.on('click', onClickPlan); pintar(); if (C) mostrarDiagnostico(map, C.corte); }
-    else { map.off('click', onClickPlan); quitarPlan(map); quitarDiagnostico(map); popup?.remove(); }
+    document.body.classList.toggle('s50-explorar', on);
+    offTip?.(); offTip = null;
+    if (on) {
+      map.on('click', onClickPlan); pintar();
+      if (!C?.plan) { const c = map.getCenter(); vistaInicial(map, zonaDe({ tipo: 'punto', punto: [c.lng, c.lat] })); }
+      offTip = tooltip(map, CAPAS_PLAN, (f) => { const p: any = f.properties; if (!p || p.estado === 'sin_cambio') return null;
+        return `<b>${esc(p.estado === 'eliminado' ? 'Se retira' : humano(p.medida || p.estado))}</b><br><small>${p.anio_ejec > (C?.anio ?? 0) ? `se ejecuta en ${p.anio_ejec}` : `hecho en ${p.anio_ejec}`}${p.incentivo == 1 ? ' · con incentivo a privados' : ''} · clic para ver por qué</small>`; });
+      if (!document.getElementById('s50-css')) { const st = document.createElement('style'); st.id = 's50-css'; st.textContent = 'body.s50-explorar .s2050-diag-leyenda{display:none}'; document.head.appendChild(st); }
+    } else {
+      map.off('click', onClickPlan); quitarPlan(map); quitarDiagnostico(map); popup?.remove();
+      const a = document.getElementById('g-anio') as HTMLInputElement | null; if (a) { a.min = '2014'; a.max = '2040'; }
+    }
   },
   async leer(_ctx, sel): Promise<Lectura[]> {
     if (!C) return [];
@@ -310,6 +378,7 @@ const modulo: ModuloSim = {
   async panel(ctx, sel, el) {
     ctxG = ctx; activo = true;
     montarPlan(el, sel, ctx);
+    if (!C?.plan) vistaInicial(ctx.map, zonaDe(sel));
   },
 };
 export default modulo;
@@ -325,16 +394,28 @@ export function montarPlan(el: HTMLElement, sel: Seleccion, ctx: Partial<Context
   {
     const ctx = c;
     el.innerHTML = `
-      <style>.s50 button{margin:2px 4px 2px 0}.s50-pt{display:block;width:100%;text-align:left;font-size:12px}.s50-t{font-size:11px;border-collapse:collapse}.s50-t td,.s50-t th{padding:1px 4px;border-bottom:1px solid #8884}#s50-estado{font-size:11px;opacity:.85;max-height:180px;overflow:auto}</style>
+      <style>.s50 button{margin:2px 4px 2px 0}.s50-pt{display:block;width:100%;text-align:left;font-size:12px}.s50-t{font-size:11px;border-collapse:collapse}.s50-t td,.s50-t th{padding:1px 4px;border-bottom:1px solid #8884}#s50-estado{font-size:11px;opacity:.85;max-height:180px;overflow:auto}
+        .s50 .s50-f{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin:8px 0;font-size:12.5px;color:#d8d5e0}
+        .s50 select,.s50 input[type=number],.s50 textarea{background:#15141c;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:4px 6px;font:12px Inter,system-ui,sans-serif}
+        .s50 button{background:#1c1b25;color:#e7e5ee;border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:4px 9px;font:12px Inter,system-ui,sans-serif;cursor:pointer}
+        .s50 button:hover{border-color:#a78bfa}
+        .s50 #s50-run{display:block;width:100%;margin:8px 0;padding:9px 12px;background:#7c3aed;border-color:#7c3aed;color:#fff;font-weight:600;font-size:13px}
+        .s50 #s50-run:disabled{opacity:.7;cursor:progress}
+        .s50-prog{margin:4px 0 10px;font-size:11.5px;color:#c9c5d4}.s50-prog .b{height:6px;border-radius:3px;background:#24222e;overflow:hidden;margin-bottom:4px}
+        .s50-prog .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#3ddc84);transition:width .6s ease-out}
+        .s50-prog.mal .b i{background:#ef4444}.s50 details summary{cursor:pointer;color:#8b8798;font-size:11px;margin:6px 0}</style>
       <div class="s50">
-        <div style="font-size:12px;opacity:.8">corte → candidatos (P2) → reglas (P3) → MILP → plan → salidas</div>
-        <label>actor <select id="s50-actor"><option value="municipio">municipio(s) del corte</option><option value="privado">privado</option></select></label>
-        <label>ventana <select id="s50-H"><option>3</option><option selected>4</option><option>10</option><option>25</option></select> años</label>
-        <label>meta ruido (residentes) <input id="s50-meta-ruido" type="number" min="0" step="10" value="" style="width:70px"></label>
-        <div><button id="s50-run">correr la tubería en ${sel.zona ? 'la zona' : 'un cuadrado de 300 m'}</button></div>
-        <div id="s50-estado"></div>
+        <div class="note" style="margin-bottom:6px">El mapa muestra lo que hay hoy en ${sel.zona ? 'tu zona' : 'un cuadrado de 300 × 300 m alrededor de tu punto'}. El plan elige qué obras conviene hacer (árboles, techos, luminarias, calles) con la plata de la comuna y las dibuja año a año.</div>
+        <div class="s50-f">
+          <label for="s50-actor">Quién paga</label><select id="s50-actor"><option value="municipio">El municipio</option><option value="privado">Un privado</option></select>
+          <label for="s50-H">Plazo para hacer las obras</label><select id="s50-H"><option value="3">3 años</option><option value="4" selected>4 años</option><option value="10">10 años</option><option value="25">25 años</option></select>
+          <label for="s50-meta-ruido" title="Cuántos vecinos deben quedar bajo 65 dB de día y 55 dB de noche (OMS)">Meta de ruido: vecinos protegidos (bajo 65 dB de día / 55 dB de noche)</label><input id="s50-meta-ruido" type="number" min="0" step="10" value="" placeholder="sin meta" style="width:84px">
+        </div>
+        <button id="s50-run">Calcular el plan para esta zona</button>
+        <div class="s50-prog" id="s50-prog" hidden><div class="b"><i></i></div><span></span></div>
         <div id="s50-frente"></div>
         <div id="s50-plan"></div>
+        <details><summary>Detalle técnico del cálculo</summary><div id="s50-estado"></div></details>
       </div>`;
     el.querySelector<HTMLButtonElement>('#s50-run')!.onclick = () => correr(el, ctx, sel);
     if (C?.plan) resumen(el);

@@ -18,6 +18,7 @@ import type { Escenario } from '../contrato';
 import { instancias as instVeg, tiemposFases, type AMundo, type Instancias } from './vegetacion';
 import { instancias as instFach } from './fachadas';
 import { materialEscaneo, SOL, DESFASE_ESCANEO } from './shaders';
+import { calibrarEscena, contornos, type Calibracion } from './calibrar';
 
 export interface Capa3d {
   id: string;
@@ -32,6 +33,8 @@ export interface Capa3d {
   ponerDivisor(x01: number | null): void;   // comparador: izquierda = antes, derecha = después (null = apagado)
   encuadreAereo(op?: { animar?: boolean; pitch?: number }): void;   // cámara a ~45° mostrando la zona completa
   estado(): { t: number; mostrar: number; reproduciendo: boolean; enMapa: boolean; realce: boolean };
+  /** F3: informe de calibración por edificio intervenido (altura dibujada vs. medida, retranqueo, contorno). */
+  calibracion(): import('./calibrar').InformeEdificio[];
   duracion: number;
   stats(): { llamadas: number; triangulos: number; instancias: number; msConstruir: number; geometrias: number; ranuras: number; msActualizar: number };
   /** R4 (doc 15 T1): cambia de plan sin quitar la capa. Cada plan (escena) ocupa una ranura con clave estable (`escena.id` o
@@ -103,20 +106,35 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
     };
   };
   const aMundo: AMundo = aMundoDe(escena);
+  // F3: calibración contra lo que se ve (malla fotorrealista o extruidos del mapa): sin techos volando ni aleros
+  const llDe = (e: EscenaNeteo) => { const utmE = Array.isArray(e.origen?.origen_utm); const [ex, ey] = utmE ? e.origen.origen_utm : [ox, oy]; const oE = (e.origen?.lonlat as [number, number]) ?? origen;
+    return (x: number, y: number): [number, number] => (utmE ? utmALonLat(ex + x, ey + y) : lonlatLocal(oE, x, y)); };
+  const frMod: any = await import('../../render/fotorreal').catch(() => null);
+  let frObj: any = null;
+  const pedirFr = () => { const pr = frMod?.fotorrealActivo?.(); pr?.then((f: any) => { frObj = f; }).catch(() => { /* sin malla */ }); };
+  pedirFr();
+  const enMalla = () => !!frMod?.fotorrealPermitido?.();
+  const calibrar = (e: EscenaNeteo): Calibracion => calibrarEscena(map, e, llDe(e), frObj, enMalla());
+  const claveAhora = () => {
+    if (!enMalla()) return 'mapa:ok';
+    if (!frObj) return 'malla:pend';
+    const c = frObj.calidad?.(); return frObj.cargando?.() || (c && !(c.visibles > 0 && c.sseP95 <= 2 * c.errorTarget)) ? 'malla:pend' : 'malla:ok';
+  };
 
   let mesAct = op.mes ?? new Date().getMonth() + 1;
   // R4 (T1): una ranura por plan. La capa, el renderer, la cámara, el escaneo y el velo se crean una sola vez; cambiar de plan
   // apaga el grupo anterior y enciende el del plan nuevo (construido una vez y guardado). Máximo MAX_RANURAS planes en memoria.
-  interface RanuraPlan { clave: string; partes: Instancias[]; grupo: any; duracion: number; ms: number; usado: number }
+  interface RanuraPlan { clave: string; partes: Instancias[]; grupo: any; duracion: number; ms: number; usado: number; escena: EscenaNeteo; cal: Calibracion }
   const MAX_RANURAS = 6;
   const ranuras = new Map<string, RanuraPlan>();
   const escena3 = new THREE.Scene();
   const construirRanura = (e: EscenaNeteo): RanuraPlan => {
     const tc = performance.now(); const am = e === escena ? aMundo : aMundoDe(e);
-    const ps: Instancias[] = [instFach(THREE, e, am, { mes: mesAct }), instVeg(THREE, e, am, { mes: mesAct })];
+    const cal = calibrar(e); const ec = cal.escena;
+    const ps: Instancias[] = [instFach(THREE, ec, am, { mes: mesAct }), instVeg(THREE, ec, am, { mes: mesAct }), contornos(THREE, ec, am)];
     const grupo = new THREE.Group(); for (const p of ps) for (const o of p.objetos) grupo.add(o);
     grupo.visible = false; escena3.add(grupo);
-    const r: RanuraPlan = { clave: clavePlan(e), partes: ps, grupo, duracion: Math.max(...ps.map((p) => p.duracion ?? 16)), ms: Math.round(performance.now() - tc), usado: performance.now() };
+    const r: RanuraPlan = { clave: clavePlan(e), partes: ps, grupo, duracion: Math.max(...ps.map((p) => p.duracion ?? 16)), ms: Math.round(performance.now() - tc), usado: performance.now(), escena: e, cal };
     ranuras.set(r.clave, r); return r;
   };
   const liberarRanura = (r: RanuraPlan) => { escena3.remove(r.grupo); for (const p of r.partes) p.liberar?.(); ranuras.delete(r.clave); };
@@ -254,7 +272,16 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
   // destruye un segundo contexto) ni tras un setStyle. Se vuelve a agregar sola; el estado (t, variante, mes, divisor) se conserva.
   const alRestaurar = () => { renderer = null; glActual = null; setTimeout(agregar, 0); };
   map.on('webglcontextrestored', alRestaurar); map.on('style.load', alRestaurar);
-  const vigilante = setInterval(() => { if (!quitada && !(window as any).__visor?.mapaPausado) { try { if (map.style && !map.getLayer(id)) agregar(); } catch { /* estilo cargando */ } } }, 1000);
+  const vigilante = setInterval(() => { if (!quitada && !(window as any).__visor?.mapaPausado) { try { if (map.style && !map.getLayer(id)) agregar(); } catch { /* estilo cargando */ } recalibrar(); } }, 1000);
+  /** F3: si cambió lo que se ve (Fotorrealista encendido/apagado, o la malla quedó nítida) se recalibra el plan activo. */
+  function recalibrar() {
+    if (!frObj) pedirFr();
+    const k = claveAhora(); if (k === activa.cal.clave) return;
+    const e = activa.escena; for (const r of [...ranuras.values()]) if (r !== activa) liberarRanura(r);
+    const vieja = activa; const nueva = construirRanura(e); (nueva as any).mes = mesAct;
+    activar(nueva, mesAct); escena3.remove(vieja.grupo); for (const p of vieja.partes) p.liberar?.();
+    map.triggerRepaint();
+  }
 
   const tecla = (e: KeyboardEvent) => {
     if (e.code !== 'Space' || !reproduciendo) return;
@@ -346,6 +373,7 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       const dest = { center: cam.center, zoom, pitch, bearing: map.getBearing() };
       if (o.animar === false) map.jumpTo(dest); else map.easeTo({ ...dest, duration: 1600, essential: true });
     },
+    calibracion: () => activa.cal.informe,
     estado: () => ({ t, mostrar, reproduciendo, enMapa: (() => { try { return !!map.getLayer(id); } catch { return false; } })(), realce: realceActivo }),
     stats: () => ({
       llamadas: renderer?.info.render.calls ?? 0, triangulos: renderer?.info.render.triangles ?? 0,

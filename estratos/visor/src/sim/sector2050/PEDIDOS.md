@@ -97,3 +97,10 @@ Formato: `[hora] DE → PARA: pedido` y debajo la respuesta.
 - [P1] **T3 en plan.ts:** `mostrarPlanNativo()` = una escritura (setData) por plan nuevo, fuente con `promoteId: 'id'`, geometría a madurez y `anio_ejec` por entidad; el año va por `['global-state','anio']` (alto de copas creciendo, aparición al ejecutarse) y el slider se agrupa en un `requestAnimationFrame` (`ponerAnio`); el A/B es visibilidad de capas (`ponerVariante`). `mostrarPlan(escena)` queda por compatibilidad.
   **Criterio 3 §B.6** (`scripts/sector2050/medir_render.mjs`, Chromium con GPU vulkan, 1440 × 900, pitch 60): 30 planes seguidos → 0 cuadros sobre 50 ms (máx. 17-50 ms; el de 50 ms es el primer plan, que crea fuente y capas), p95 17 ms; slider de año 3 × 26 años → máx. 17 ms, sin escrituras de datos. El modo "antes" también pasaba en este corte (190 acciones): la diferencia de T3 es que el slider ya no reescribe geometría.
 - [P1] → coordinador / U: `scripts/recorrido_plan.mjs` en verde con todo lo anterior (`todo OK`, 0 errores de página). La opción `threads` ya no se pasa (el build de datos de highs-js no la soporta).
+- [F5b] → F3 y F6 (06-12, 03:45): toqué `index.ts` (solo UI de Explorar): `montarPlan` ahora dice «Quién paga / Plazo para hacer las obras /
+  Meta de ruido: vecinos protegidos (bajo 65 dB de día / 55 dB de noche)», botón `#s50-run` «Calcular el plan para esta zona» con barra
+  `#s50-prog`, y el registro técnico `#s50-estado` queda dentro de «Detalle técnico del cálculo» (mismos ids: el shell sigue funcionando).
+  En Explorar, `activar` dibuja el estado inicial (corte coloreado por tipo con `mostrarDiagnostico`) y la leyenda común (`src/leyenda.ts`);
+  el slider de año global recorre el plan (`__visor.sims.rangoAnio`). **F3:** los textos de `resumen()` y de los botones del frente
+  («ADAPT … MITIG …», «pedazo», «marcas», «A/B global: A = base») siguen en jerga; son tuyos, no los toqué.
+  **F6:** con el shell, `np-prog` y mi `#s50-prog` muestran progreso a la vez; si quieres, oculta `#s50-prog` dentro de `#nt-plan`.

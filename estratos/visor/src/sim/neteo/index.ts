@@ -24,10 +24,10 @@ const fn = (m: any, nombres: string[]) => { for (const n of nombres) if (typeof 
 interface DefEscena extends InfoEscena { dir: string; respaldoUrl: string; respaldoBase: string; texto: string; pitch: number; bearing: number }
 const ESCENAS: Record<ModoNeteo, DefEscena> = {
   reestructurar: {
-    id: 'm1-cerro-navia', dir: 'neteo/escenas/m1-cerro-navia', nombre: 'Cerro Navia', lugar: 'Manzanas alrededor de 13103081003045',
+    id: 'm1-cerro-navia', dir: 'neteo/escenas/m1-cerro-navia', nombre: 'Cerro Navia', lugar: '6 manzanas residenciales de Cerro Navia',
     centro: [-70.738, -33.4204], zoom: 16.6, pitch: 58, bearing: -25,
     respaldoUrl: 'neteo/escena_resultado_A.json', respaldoBase: 'neteo/escena_base_13101021005024.json',
-    texto: 'Solo fachadas y techos, sin tocar calles, con el mismo presupuesto que repavimentar las veredas igual que antes',
+    texto: 'Fachadas, techos y suelo (sin tocar calles), con el mismo presupuesto que repavimentar las veredas igual que antes',
   },
   optimizar: {
     id: 'm2-ifc', dir: 'neteo/escenas/m2-ifc', nombre: 'Proyecto IFC', lugar: 'IFC de muestra en un predio residencial de Cerro Navia',
@@ -48,7 +48,7 @@ interface DefEncargo { id: string; n: string; sufijo?: string; dir?: string; dir
 /** Precalculados congelados para la demo y la asamblea (data/neteo/escenas/m1-cerro-navia/demo/LEEME.md). */
 const DEMO_M1 = 'neteo/escenas/m1-cerro-navia/demo';
 const ENCARGOS: Record<ModoNeteo, DefEncargo[]> = {
-  reestructurar: [{ id: '', n: 'Solo fachadas y techos', dirDemo: DEMO_M1 }, { id: 'calle_vivible', n: 'Calle vivible', sufijo: '_calle_vivible', dirDemo: DEMO_M1 },
+  reestructurar: [{ id: '', n: 'Solo fachadas y techos', sufijo: '_solo_fachadas', dirDemo: DEMO_M1 }, { id: 'calle_vivible', n: 'Calle vivible', sufijo: '_calle_vivible', dirDemo: DEMO_M1 },
     { id: 'calle_vivible_v2', n: 'Calle vivible v2 · 2,6× presupuesto', sufijo: '_calle_vivible_v2', dirDemo: DEMO_M1,
       lugar: 'Otro presupuesto: 2,6 × repavimentar (todas las veredas malas de 2011 + rutas obligatorias + sombra)' },
     { id: 'ambiciosa', n: 'Ambiciosa ×10', sufijo: '_ambiciosa', dirDemo: DEMO_M1 }],
@@ -85,6 +85,7 @@ function interpretarLocal(texto: string, modo: ModoNeteo, prev: RestriccionesNet
   const num = (s: string) => Number(s.replace(/\./g, '').replace(',', '.'));
   const usados: string[] = [];
   if (/solo fachadas( y techos)?/.test(t)) { R.mutable = /techos/.test(t) ? ['fachadas', 'techos'] : ['fachadas']; usados.push('solo fachadas'); }
+  else if (/fachadas/.test(t) && /techos/.test(t)) { R.mutable = ['fachadas', 'techos', ...(/suelo/.test(t) ? ['suelo' as const] : [])]; usados.push('fachadas'); }
   if (/(sin|no) (tocar|cambiar|modificar) (las )?calles/.test(t)) { R.mutable = R.mutable.filter((x) => x !== 'calles'); usados.push('calles'); }
   else if (/(se puede|puedes|cambiar|tocar) (las )?calles/.test(t)) R.mutable = [...new Set([...R.mutable, 'calles' as const])];
   if (/mismo presupuesto que renovar/.test(t)) { R.restricciones.unshift({ metrica: 'costo.capex_uf', op: '<=', relativo_a: 'X', factor: 1 }); usados.push('presupuesto'); }
@@ -98,6 +99,10 @@ function interpretarLocal(texto: string, modo: ModoNeteo, prev: RestriccionesNet
     if (!/(sin|no) (tocar|cambiar|modificar) (las )?calles/.test(t)) R.mutable = [...new Set(['calles' as const, ...R.mutable])];
     usados.push('ruta accesible');
   }
+  // "maximizar sombra" o "más sombra": objetivo de calor en la vereda (la sombra es su métrica de apoyo)
+  if (/(maximizar|maximiza|mas|más|aumentar|harta) (la )?sombra|sombra (maxima|máxima)/.test(t) && !R.objetivos.some((o) => o.id === 'calor')) {
+    R.objetivos = [...R.objetivos, { id: 'calor' as const, dir: 'min' as const, peso: 3 }].slice(0, 4); usados.push('sombra');
+  }
   if (/nativas/.test(t) && !R.restricciones.some((r) => 'regla' in r && r.regla === 'solo_nativas')) R.restricciones.push({ regla: 'solo_nativas' });
   const prog: PiezaPrograma[] = [];
   const ca = /(\d+)\s*casas?(?: de)?(?:\s*(\d+)\s*pisos?)?(?:\s*y)?(?:\s*(\d+)\s*m(?:2|²))?/.exec(t);
@@ -108,9 +113,31 @@ function interpretarLocal(texto: string, modo: ModoNeteo, prev: RestriccionesNet
   const frag = texto.split(/[,;]| y (?=[a-záéíóú])/i).map((x) => x.trim()).filter(Boolean);
   for (const f of frag) {
     const g = f.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    if (!/(fachad|techo|calle|presupuesto|agua|m2|m²|nativ|casa|parque|normativ|accesib|patio|vereda|piso)/.test(g)) sin.push(f);
+    if (!/(fachad|techo|calle|presupuesto|agua|m2|m²|nativ|casa|parque|normativ|accesib|patio|vereda|piso|suelo|sombra|repavimentar)/.test(g)) sin.push(f);
   }
-  return { R, sin };
+  return { R: conservarAjustes(R, prev), sin };
+}
+
+/** Al reinterpretar el texto no se pierden los ajustes del usuario: objetivos y restricciones numéricas (presupuesto, agua…)
+ *  que ya estaban. Si el texto trae la misma métrica con el mismo operador y la misma referencia, gana la versión del usuario. */
+function conservarAjustes(R: RestriccionesNeteo, prev: RestriccionesNeteo): RestriccionesNeteo {
+  if (prev.objetivos?.length) R.objetivos = [...prev.objetivos, ...(R.objetivos ?? []).filter((o) => !prev.objetivos.some((p) => p.id === o.id))].slice(0, 4);
+  const clave = (r: any) => `${r.metrica}|${r.op}|${r.relativo_a ?? ''}`;
+  const previas = prev.restricciones.filter((r) => 'metrica' in r) as any[];
+  const nuevas = R.restricciones.map((r: any) => ('metrica' in r ? previas.find((p) => clave(p) === clave(r)) ?? r : r));
+  for (const p of previas) if (!nuevas.some((r: any) => 'metrica' in r && r.metrica === p.metrica)) nuevas.unshift(p);
+  // las reglas del encargo (y las del modo edificio) se conservan: el texto solo agrega
+  for (const p of prev.restricciones) if ('regla' in p && !nuevas.some((r: any) => 'regla' in r && r.regla === p.regla)) nuevas.push(p);
+  R.restricciones = nuevas;
+  if (prev.referencias && !R.referencias) R.referencias = prev.referencias;
+  // Optimizar edificio (QA3): el foco, la carga de techo y el alcance (fachadas y techos) no se pierden al escribir,
+  // salvo que el texto nombre explícitamente qué se puede cambiar
+  if (viva && focoViva) {
+    if (!/(fachad|techo|suelo|calle|volumen|edificio)/i.test(R.texto_original ?? '')) R.mutable = [...prev.mutable];
+    Object.assign(R, focoViva);
+    for (const k of ['carga_techo_max_kg_m2', 'foco'] as const) if ((prev as any)[k] != null && (R as any)[k] == null) (R as any)[k] = (prev as any)[k];
+  }
+  return R;
 }
 
 // ---------------------------------------------------------------- estado
@@ -160,8 +187,8 @@ async function cargarDatosEscena(modo: ModoNeteo) {
 }
 
 async function aplicarModo(modo: ModoNeteo, conservarTexto = false) {
-  focoViva = null; viva = false; (S as any).viva = false; const gen = ++genEscena;
-  S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor; S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined;
+  focoViva = null; viva = false; (S as any).viva = false; editado = false; const gen = ++genEscena;
+  S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor; S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined; S.ifcError = undefined; S.ifcPendiente = undefined;
   const d = ESCENAS[modo];
   if (!conservarTexto) S.texto = d.texto;
   S.encargos = ENCARGOS[modo].map(({ id, n }) => ({ id, n }));
@@ -190,9 +217,10 @@ async function cargarAsamblea(modo: ModoNeteo) {
   if (!ruta || !carga || !ctxG) return;
   try {
     const m = await carga(); const enc = S.encargo;
-    const g = await m.cargarGrabacion(ctxG.data);
-    if (S.modo !== modo || S.encargo !== enc || !g) return;
-    S.asamblea = m.panelHTML(m.resultadoDeGrabacion(g)); if (S.vista === 'detalle') repintar();
+    // la asamblea sigue al encargo: resalta su ronda y muestra el arco completo (75 · 41 · 68 · 65)
+    const html = await m.asambleaDeEncargo(ctxG.data, enc);
+    if (S.modo !== modo || S.encargo !== enc || viva) return;
+    S.asamblea = html; if (S.vista === 'detalle') repintar();
   } catch (e) { console.warn('[neteo] asamblea', ruta, e); }
 }
 /** U: marca que viene una escena en vivo (antes de construirla): desde aquí nada puede caer en el ejemplo ni en la escena anterior. */
@@ -205,9 +233,9 @@ function prepararViva(modo: ModoNeteo) {
 /** U: usa una escena construida en vivo desde la selección (escena_viva.ts: escena, lineaBase, restriccionesPorDefecto, paquetesAcceso).
  *  Como aplicarModo, pero sin escena de ejemplo ni corrida precalculada: el motor netea ahí mismo. */
 async function usarEscena(modo: ModoNeteo, r: { escena: EscenaNeteo; lineaBase?: any; restriccionesPorDefecto?: RestriccionesNeteo; paquetesAcceso?: any; nombre?: string; lugar?: string; foco?: { lonlat?: [number, number]; edificios?: string[] }; existente?: boolean }) {
-  viva = true; (S as any).viva = true; ++genEscena;
+  viva = true; (S as any).viva = true; ++genEscena; editado = false;
   S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor;
-  S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined; S.asamblea = undefined;
+  S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined; S.ifcError = undefined; S.ifcPendiente = undefined; S.asamblea = undefined;
   S.encargo = ''; S.encargos = [];
   const R = r.restriccionesPorDefecto ?? presetR(modo, ESCENAS[modo].texto);
   // Edificio → Optimizar: el motor concentra el cambio en el edificio (A); volumen solo si el usuario lo marca
@@ -261,7 +289,7 @@ function alMensaje(m: DelWorker) {
     case 'preparada': S.motor = 'listo'; S.motorMsg = undefined; repintar(); break;
     case 'restricciones':
       if (m.idPedido !== pedidoParse) return;
-      { const obj = S.R.objetivos; S.R = m.restricciones; if (!S.R.objetivos?.length) S.R.objetivos = obj; S.sinInterpretar = []; repintar(); }
+      { const sin = S.sinInterpretar; S.R = conservarAjustes(m.restricciones, S.R); S.sinInterpretar = sin; repintar(); }
       break;
     case 'avance':
       if (m.idCorrida !== corridaId || !S.corrida) return;
@@ -297,6 +325,7 @@ function alMensaje(m: DelWorker) {
 
 // ---------------------------------------------------------------- NETEAR
 function netear() {
+  if (S.ifcError || S.ifcPendiente) { S.vista = 'encargo'; repintar(); return; }   // F3: con un IFC inválido o sin ubicar no se netea el edificio del mapa
   if (viva && !(worker && S.motor === 'listo')) {
     // escena en vivo: se espera al motor (cargando la escena) hasta 10 s; nunca se usa la corrida precalculada de otra ciudad
     const t0 = performance.now(); S.vista = 'alternativas'; repintar();
@@ -307,6 +336,8 @@ function netear() {
   netearPendiente = true;
   S.vista = 'alternativas'; S.fins = []; S.avisos = []; S.descartadas = 0; S.escenaRes = null;
   corridaId = `c${Date.now().toString(36)}`;
+  // modo demo: los ejemplos con corrida congelada (demo/) se reproducen SIEMPRE desde ella, para que las cifras calcen con el guion
+  if (esDemo()) { S.motorMsg = undefined; repetirPrecalculado(); return; }
   if (worker && S.motor === 'listo') {
     S.corrida = { id: corridaId, t0: performance.now(), evals: 0, celdas: 0, mejor: 0, mapa: [], ms: 0, origen: 'motor' };
     repintar(); alPanel();
@@ -317,6 +348,14 @@ function netear() {
     setTimeout(() => { if (viva) return; if (corridaId === id && !S.fins.length && !S.corrida?.fin) { post({ tipo: 'cancelar', idCorrida: id }); corridaId = `${id}-pre`; S.motorMsg = `sin respuesta en ${plazo} s`; S.motor = 'error'; repetirPrecalculado(); } }, plazo * 1000);
   } else repetirPrecalculado();
 }
+
+/** Ejemplo con corrida congelada (data/neteo/escenas/m1-cerro-navia/demo/, solo lectura) y encargo sin editar. */
+function esDemo(): boolean {
+  if (viva || editado) return false;
+  const D = datos[S.modo]; const en = encargoDef();
+  return !!en.dirDemo && D?.resultado?.version === 'neteo-resultado/0.1' && !D.respaldo;
+}
+(window as any).__neteoDemo = () => esDemo();
 
 /** Repite la corrida precalculada con su historial real (evals, celdas, mejor) y sus alternativas. No inventa nichos. */
 function repetirPrecalculado() {
@@ -330,7 +369,7 @@ function repetirPrecalculado() {
   const mapa = nuevo ? (res.mapa ?? []) : fins.map((f) => ({ celda: f.celda, aptitud: f.aptitud, m: { capex_uf: f.sus['costo.capex_uf'] ?? 0, carbono_neto_30a_t: NaN, utci_vereda_c: NaN, sombra_vereda_frac: NaN, agua_neta_m3: NaN, baf: NaN, acceso_personas: NaN } }));
   const total = nuevo ? res.evals : res?.optimizacion?.evaluaciones;
   const hist: { evals: number; celdas: number; mejor: number }[] = nuevo ? [] : res?.optimizacion?.historial ?? [];
-  const dur = 2200;
+  const dur = 2000;
   S.corrida = { id, t0, evals: 0, celdas: 0, mejor: 0, mapa: [], ms: 0, origen: 'precalculado', total };
   repintar(); alPanel();
   cancelAnimationFrame(reproduccion);
@@ -359,6 +398,7 @@ function repetirPrecalculado() {
 }
 
 // ---------------------------------------------------------------- capa 3D en el mapa (D)
+const DEBUG = new URLSearchParams(location.search).has('debug');
 const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function mostrarEnMapa(escena: EscenaNeteo, buffers: any) {
   const m = await opcional('./capa3d.ts');
@@ -378,8 +418,19 @@ async function mostrarEnMapa(escena: EscenaNeteo, buffers: any) {
     }
     if (reducido()) capa?.saltar?.();
   } catch (e) { console.warn('[neteo] capa3d', e); }
-  if (S.R.objetivos.some((o) => o.id === 'acceso')) montarCobertura(ctxG.map, escena, ctxG.data); else quitarCobertura(ctxG.map);
+  // la capa rayada "sin evidencia observada" es de diagnóstico: solo con ?debug (en la demo parecía un error y tapaba el después)
+  if (DEBUG && S.R.objetivos.some((o) => o.id === 'acceso')) montarCobertura(ctxG.map, escena, ctxG.data); else quitarCobertura(ctxG.map);
   activarPorque(ctxG.map, escena, S.base, ctxG.data);
+}
+
+/** Editar el encargo invalida las finalistas (QA3): el paso Netear vuelve a buscar con las reglas nuevas, y el ejemplo deja
+ *  de reproducir la corrida grabada (ya no es el encargo del guion). */
+let editado = false;
+function invalidar() {
+  editado = true;
+  if (!S.fins.length && !S.corrida) return;
+  corridaId = ''; cancelAnimationFrame(reproduccion);
+  S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.elegida = 0;
 }
 
 // ---------------------------------------------------------------- acciones del panel
@@ -399,7 +450,7 @@ const acciones: Acciones = {
   interpretar: (t) => {
     S.texto = t;
     if (worker && S.motor === 'listo') { pedidoParse = `p${Date.now().toString(36)}`; post({ tipo: 'parsear', texto: t, modo: S.modo, idPedido: pedidoParse }); }
-    const { R, sin } = interpretarLocal(t, S.modo, S.R); S.R = R; S.sinInterpretar = sin; repintar();
+    const { R, sin } = interpretarLocal(t, S.modo, S.R); S.R = R; S.sinInterpretar = sin; invalidar(); repintar();
   },
   elegir: (i) => {
     S.elegida = i; const f = S.fins[i]; repintar();
@@ -414,9 +465,11 @@ const acciones: Acciones = {
     if (!b) { await (window as any).__visor?.sims?.sondear?.(selDeEscena()); b = document.getElementById('btn-entrar'); }
     b?.click();
   },
-  cambio: () => { S.R.texto_original = S.texto; repintar(); },
+  cambio: () => { S.R.texto_original = S.texto; invalidar(); repintar(); },
   cargarIfc: async (file) => {
-    S.trabajando = `Leyendo ${file.name}…`; repintar();
+    // F3 (QA3 B2/G1): un solo flujo. Leer → ubicar y validar en la tarjeta del mapa (su botón «Netear este proyecto» es el único
+    // llamado a la acción) → el panel pasa al encargo del IFC y la corrida optimiza el modelo IFC, no el edificio del mapa.
+    S.ifcError = undefined; S.ifcPendiente = undefined; S.trabajando = `Leyendo ${file.name}…`; repintar();
     try {
       const mc = await opcional('./ifc/cargar.ts');
       const cargar = fn(mc, ['cargarIfc', 'cargar', 'ifcAEscena']);
@@ -424,7 +477,10 @@ const acciones: Acciones = {
       let escena: EscenaNeteo = await cargar(file, { map: ctxG!.map, centro: S.escena.centro, ...(viva && S.base ? { base: S.base } : {}) });
       const mu = await opcional('./ifc/ubicar.ts');
       const ubicar = fn(mu, ['ubicarIfc', 'ubicar']);
+      // mientras el usuario ubica, el panel no dice «Leyendo…» ni ofrece otro Netear: indica dónde seguir
+      S.trabajando = undefined; S.ifcPendiente = file.name; repintar();
       if (ubicar) escena = (await ubicar(ctxG!.map, escena, { centro: S.escena.centro })) ?? escena;
+      S.trabajando = `Preparando ${file.name} para netear…`; repintar();
       // BIM real (R2): la geometría del modelo en el mapa, en la pose que dejó el ubicador (centro de planta → lon/lat)
       try {
         const pose = (escena as any).ifc?.pose; const o = (escena as any).origen?.origen_utm;
@@ -435,9 +491,18 @@ const acciones: Acciones = {
           capaBim?.quitar?.(); capaBim = await mcap.crearCapaBim(ctxG.map, malla, ll, pose.rot);
         }
       } catch (e) { console.warn('[neteo] BIM real', e); }
-      S.base = escena; S.ifcNombre = file.name; datos.optimizar = { base: escena, resultado: datos.optimizar?.resultado, restricciones: null, lineaBase: null, respaldo: false };
-      cargarEnMotor(escena);
-    } catch (e) { S.avisos = [String((e as any)?.message ?? e)]; console.warn('[neteo] IFC', e); }
+      // el IFC es el edificio a optimizar: el foco en el edificio del mapa ya no aplica
+      focoViva = null; delete (S.R as any).foco; delete (S.R as any).carga_techo_max_kg_m2;
+      S.base = escena; S.ifcNombre = file.name; S.ifcPendiente = undefined; S.vista = 'encargo'; S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = [];
+      datos.optimizar = { base: escena, resultado: datos.optimizar?.resultado, restricciones: null, lineaBase: null, respaldo: false };
+      S.trabajando = undefined; repintar();
+      await cargarEnMotor(escena);
+      netear();   // el usuario ya pulsó «Netear este proyecto» en la tarjeta: la corrida es la del IFC
+      return;
+    } catch (e) {
+      const msg = String((e as any)?.message ?? e);
+      S.ifcError = msg; S.ifcPendiente = undefined; S.ifcNombre = undefined; S.avisos = [msg]; console.warn('[neteo] IFC', e);
+    }
     S.trabajando = undefined; repintar();
   },
   reproducir: () => { capa?.reproducir?.(); },

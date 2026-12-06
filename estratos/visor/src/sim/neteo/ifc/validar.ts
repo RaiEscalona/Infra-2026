@@ -108,7 +108,8 @@ export async function validarUbicacion({ col, base, data, map }: EntradaValidaci
   const vecinos = (base?.edificios ?? []).map((e) => ({ id: e.id, huella: anillo(e.huella), altura_m: e.altura_m, enParcela: !!(e as { en_parcela?: boolean }).en_parcela }))
     .filter((v) => v.huella.length >= 3);
   // reemplazados: la casa existente del predio (en_parcela, de la escena de B) o cualquier edificio con su centro bajo el proyecto
-  const reempl = vecinos.filter((v) => v.enParcela || dentro(centroide(v.huella), huella));
+  // F3: reemplazados = centro bajo el proyecto, o el edificio que contiene el centro del proyecto (en vivo todos son en_parcela)
+  const reempl = vecinos.filter((v) => dentro(centroide(v.huella), huella) || dentro([col.pose.x, col.pose.y], v.huella));
   const otros = vecinos.filter((v) => !reempl.includes(v));
   const choques = otros.map((v) => ({ v, a: traslape(huella, v.huella) })).filter((c) => c.a > 0.05).sort((a, b) => b.a - a.a);
   const aTot = choques.reduce((s, c) => s + c.a, 0);

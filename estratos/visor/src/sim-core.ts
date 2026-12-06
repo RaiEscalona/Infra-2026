@@ -5,6 +5,7 @@ import { ESTRATOS, type ModuloSim, type Contexto, type Escenario, type Seleccion
 import { whatIf } from './whatif';
 import { sunAt, lightFromSun } from './project';
 import { esc } from './datalayers';
+import { leyenda, num } from './leyenda';
 
 interface Reg { mod: ModuloSim; ctx: Contexto; el: HTMLElement; ok: boolean; error?: string }
 const regs: Reg[] = [];
@@ -52,6 +53,24 @@ function buildUi() {
   sims.id = 'sims';
   sims.innerHTML = `<div class="acc-h mono"><span>Simulaciones</span><span class="n" id="sims-n">0</span></div><div id="sims-list"><div class="empty">Cargando módulos…</div></div>`;
   document.getElementById('sims-slot')!.appendChild(sims);
+  // móvil (QA5 B1): #layers-panel se oculta bajo 900 px; un botón abre la lista como cajón
+  const bm = document.createElement('button'); bm.id = 'sims-movil'; bm.className = 'mono'; bm.textContent = 'Simulaciones ▾';
+  bm.onclick = () => document.body.classList.toggle('sims-abierto');
+  document.body.appendChild(bm);
+  const stm = document.createElement('style'); stm.textContent = `
+#sims-movil{display:none}
+@media (max-width: 900px){
+  #sims-movil{display:block;position:absolute;left:12px;top:64px;z-index:21;background:rgba(9,9,13,.92);color:#e7e5ee;border:1px solid rgba(167,139,250,.5);border-radius:99px;padding:6px 14px;font-size:12px}
+  body.sims-abierto #layers-panel{display:block!important;position:absolute;left:12px;right:12px;top:104px;width:auto;max-height:55vh;overflow:auto;z-index:20}
+  body.sims-abierto #capas-acc{display:none}
+  #globalbar{bottom:6px!important;gap:8px!important;padding:4px 8px!important;font-size:10px}
+  #globalbar input[type=range]{width:70px}
+  #info-panel{bottom:96px!important;max-height:42vh!important}
+  body.sim-activo #hint,body.sims-abierto #hint{display:none!important}
+  #btn-volver{top:100px!important;left:auto!important;right:12px;transform:none!important}
+}
+#globalbar label.no-aplica,#globalbar .seg.no-aplica{display:none}`;
+  document.head.appendChild(stm);
 
   const bar = document.createElement('div');
   bar.id = 'globalbar'; bar.className = 'mono';
@@ -103,11 +122,26 @@ const ESCALAS: Record<string, { zoomMin: number; zoomMax: number }> = {
   subsuelo: { zoomMin: 12, zoomMax: 17 }, barrio: { zoomMin: 14, zoomMax: 17 }, 'cielo-comun': { zoomMin: 15, zoomMax: 18 },
   normativa: { zoomMin: 13, zoomMax: 17 }, asamblea: { zoomMin: 11, zoomMax: 15 },
 };
+/** QA5 M6: la barra muestra solo los controles que cambian algo en el módulo activo (fecha y hora siempre: mueven el sol). */
+const USA_BARRA: Record<string, ('anio' | 'ab')[]> = { neteo: ['anio', 'ab'], boveda: ['anio'], sector2050: ['anio', 'ab'], asamblea: ['ab'] };
+function barraPara(id: string | null) {
+  const usa = id ? USA_BARRA[id] ?? [] : ['anio', 'ab'];
+  document.getElementById('g-anio')?.closest('label')?.classList.toggle('no-aplica', !usa.includes('anio'));
+  document.getElementById('g-ab')?.classList.toggle('no-aplica', !usa.includes('ab'));
+}
+/** Ajusta el rango del slider de año (p. ej. sector 2050 recorre su plan año a año). */
+export function rangoAnio(min: number, max: number, valor?: number) {
+  const a = document.getElementById('g-anio') as HTMLInputElement | null; if (!a) return;
+  a.min = String(min); a.max = String(max);
+  if (valor != null) { a.value = String(valor); escenario.anio = valor; document.getElementById('g-anio-o')!.textContent = String(valor); }
+}
 type Vista = { center: [number, number]; zoom: number; pitch: number; bearing: number };
 const memoria = new Map<string, Vista>(); // vista que el usuario dejó en cada módulo para el ancla actual
 let anclaClave = '';
 const vistaActual = (): Vista => { const c = map.getCenter(); return { center: [c.lng, c.lat], zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() }; };
-function ancla(): [number, number] { if (ultimaSel) return ultimaSel.punto; const c = map.getCenter(); return [c.lng, c.lat]; }
+// QA5 M1: si el usuario movió el mapa a mano después de seleccionar, el ancla es donde mira, no el último punto sondeado
+let movioDesdeSel = false;
+function ancla(): [number, number] { if (ultimaSel && !movioDesdeSel) return ultimaSel.punto; const c = map.getCenter(); return [c.lng, c.lat]; }
 function revisarAncla() {
   const k = ultimaSel ? ultimaSel.punto.map((x) => x.toFixed(5)).join(',') : '';
   if (k !== anclaClave) { anclaClave = k; memoria.clear(); }
@@ -137,7 +171,11 @@ function activar(id: string) {
     const apagar = () => { if (protagonista !== sale && nocheOn() && !(protagonista && nocheAntesDe === true)) (window as any).__visor?.toggleNight?.(false); };
     apagar(); setTimeout(apagar, 3000);
   }
-  nocheAntesDe = nuevo ? nocheOn() : null;
+  // QA5 G1: el estado de la noche se guarda UNA vez, al entrar desde ningún módulo; al pasar de un módulo a otro se hereda el original
+  // (antes se volvía a leer y, si Bóveda ya la había encendido, el siguiente creía que la noche era del usuario)
+  nocheAntesDe = !nuevo ? null : protagonista && nocheAntesDe !== null ? nocheAntesDe : nocheOn();
+  leyenda(null); // la leyenda (y el modo análisis sobre la malla) es del protagonista: el que entra pone la suya
+  document.body.classList.remove('sims-abierto');
   for (const r of regs) {
     if (!r.ok) continue;
     const on = r.mod.id === nuevo;
@@ -154,10 +192,11 @@ function activar(id: string) {
   // bóveda dibuja sus propios observatorios: se ocultan los del modo noche del núcleo para no duplicar etiquetas
   for (const id of ['obs-beam', 'obs-dot', 'obs-lbl']) if (map.getLayer(id)) {
     if (nuevo === 'boveda') map.setLayoutProperty(id, 'visibility', 'none');
-    else if (document.querySelector('#basemap-seg button[data-base=noche].on')) map.setLayoutProperty(id, 'visibility', 'visible');
+    else map.setLayoutProperty(id, 'visibility', document.querySelector('#basemap-seg button[data-base=noche].on') ? 'visible' : 'none');
   }
   // el resto baja de protagonismo: capas temáticas del núcleo se atenúan mientras un módulo manda
   document.body.classList.toggle('sim-activo', !!nuevo);
+  barraPara(nuevo);
   renderList();
   renderEntrar();
   const ip = document.getElementById('info-panel')!;
@@ -170,6 +209,7 @@ function activar(id: string) {
 // ---------------------------------------------------------------- registro
 export async function initSims(m: MLMap, onEsc: (e: typeof escenario) => void) {
   map = m; onEscenarioNucleo = onEsc;
+  map.on('moveend', (e: any) => { if (e.originalEvent && ultimaSel) { const c = map.getCenter(); const [x, y] = ultimaSel.punto; if (Math.hypot((c.lng - x) * 93000, (c.lat - y) * 111000) > 400) movioDesdeSel = true; } });
   buildUi(); initColumna();
   escenario.fecha = fechaDe(escenario.fechaTxt, escenario.hora);
   const mods = import.meta.glob('./sim/*/index.ts');
@@ -196,7 +236,7 @@ export async function initSims(m: MLMap, onEsc: (e: typeof escenario) => void) {
   }));
   regs.sort((a, b) => (a.mod.orden ?? 50) - (b.mod.orden ?? 50));
   renderList();
-  (window as any).__visor.sims = { regs, activar, renderEntrar, protagonista: () => protagonista, memoria, ESCALAS, sondear, escenario, pausarMapa, salirInmersion };
+  (window as any).__visor.sims = { regs, activar, renderEntrar, rangoAnio, protagonista: () => protagonista, memoria, ESCALAS, sondear, escenario, pausarMapa, salirInmersion };
 }
 
 // ---------------------------------------------------------------- columna
@@ -295,7 +335,7 @@ export async function sondear(sel: Seleccion, comunas?: { cut: string; feature?:
   const my = ++token;
   // R1 (bug «siempre al mismo sitio»): la última selección vale DESDE YA, no recién cuando terminan de leerse los estratos
   // (si la lectura fallaba o tardaba, «Mirar…» usaba la selección anterior)
-  ultimaSel = sel; renderEntrar();
+  ultimaSel = sel; movioDesdeSel = false; renderEntrar();
   const sd = document.getElementById('sondaje')!;
   sd.classList.remove('hidden'); sd.innerHTML = '<div class="note">Leyendo estratos…</div>';
   document.getElementById('info-panel')!.classList.remove('hidden');
@@ -366,7 +406,9 @@ export function pausarMapa(on: boolean) {
 export const salirInmersion = () => saliendo?.();
 
 const corta = (t: string, n: number) => (t.length > n ? t.slice(0, Math.max(4, n - 1)) + '…' : t);
-const val = (l: Lectura) => `${l.valor}${l.unidad ? ' ' + l.unidad : ''}`;
+// QA5 M3: un solo formato de números (coma decimal es-CL)
+const fv = (v: number | string) => (typeof v === 'number' ? num(v, Math.abs(v) < 10 ? 2 : 1) : v);
+const val = (l: Lectura) => `${fv(l.valor)}${l.unidad ? ' ' + l.unidad : ''}`;
 function renderSondaje(ls: (Lectura & { _mod?: string })[]) {
   const sd = document.getElementById('sondaje')!;
   if (!ls.length) { sd.innerHTML = '<div class="note">Los módulos no devolvieron lecturas para este punto.</div>'; return; }
@@ -404,7 +446,7 @@ function renderSondaje(ls: (Lectura & { _mod?: string })[]) {
   for (const l of cand) { if (destac.length >= 4) break; const k = prot && l._mod === prot ? l.etiqueta : l.estrato; if (vistos.has(k) || typeof l.valor === 'string' && l.valor.length > 14) continue; vistos.add(k); destac.push(l); }
   const chip = (c: string) => `<span class="chip ${c}">${c}</span>`;
   const enZona = !!document.querySelector('#info-body .kpis');
-  const kpis = enZona ? '' : `<div class="kpis">${destac.map((l) => `<div class="kpi lec" data-k="${l.estrato}"><div class="v${typeof l.valor === 'string' ? ' txt' : ''}" style="color:${EST.get(l.estrato)?.color}">${esc(corta(String(l.valor), 12))}${l.unidad ? `<small> ${esc(l.unidad)}</small>` : ''}</div><div class="l">${esc(corta(l.etiqueta, 42))} ${chip(l.confianza)}</div></div>`).join('')}</div>`;
+  const kpis = enZona ? '' : `<div class="kpis">${destac.map((l) => `<div class="kpi lec" data-k="${l.estrato}"><div class="v${typeof l.valor === 'string' ? ' txt' : ''}" style="color:${EST.get(l.estrato)?.color}">${esc(corta(String(fv(l.valor)), 12))}${l.unidad ? `<small> ${esc(l.unidad)}</small>` : ''}</div><div class="l">${esc(corta(l.etiqueta, 42))} ${chip(l.confianza)}</div></div>`).join('')}</div>`;
   // 2) lista compacta (una línea por lectura) y 3) método y fuentes colapsado
   const rows = ls.map((l) => `<li class="lec" data-k="${l.estrato}" title="${esc(l.detalle ?? '')}"><span><i class="sw" style="background:${EST.get(l.estrato)?.color}"></i>${esc(corta(l.etiqueta, 38))}</span>
       <b>${esc(corta(val(l), 22))}</b></li>`).join('');

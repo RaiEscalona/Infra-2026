@@ -1,5 +1,5 @@
 import type { Map as MLMap } from 'maplibre-gl';
-import { fuenteFotorreal, COMO_ACTIVAR, type CapaFotorreal } from './render/fotorreal';
+import { fuenteFotorreal, permitirFotorreal, COMO_ACTIVAR, type CapaFotorreal } from './render/fotorreal';
 import { barraProgreso } from './render/barra';
 
 /**
@@ -24,6 +24,7 @@ let alCreditosActual: ((s: string) => void) | undefined;
 export async function enablePhotoreal(map: MLMap, onCredits?: (s: string) => void) {
   if (!FUENTE) throw new Error(COMO_ACTIVAR);
   quiereVisible = true;
+  permitirFotorreal(true);
   if (onCredits) alCreditosActual = onCredits;
   if (capa) { capa.mostrar(); return; }
   if (pidiendo) { await pidiendo.catch(() => {}); return; }
@@ -31,7 +32,12 @@ export async function enablePhotoreal(map: MLMap, onCredits?: (s: string) => voi
   try {
     const { crearCapaFotorreal } = await import('./render/fotorreal');
     let ultimo: string | null = null;
-    pidiendo = crearCapaFotorreal(map, { alCreditos: (s) => { const t = s && FUENTE === 'muestra' ? 'muestra: fotogrametría AGI (reubicada)' : s; if (t !== ultimo) { ultimo = t; alCreditosActual?.(t); } } });
+    // la capa avisa los créditos de lo que REALMENTE dibuja ('' cuando la malla está oculta o con opacidad 0)
+    pidiendo = crearCapaFotorreal(map, {
+      alCreditos: (s) => { if (s !== ultimo) { ultimo = s; alCreditosActual?.(s); } },
+      // la sesión de Google/ion falló y los reintentos automáticos se agotaron: aviso con "Reintentar"
+      alFallo: (m) => { ultimoError = m; if (quiereVisible) avisoFallo(m); },
+    });
     capa = await pidiendo;
   } catch (e) {
     ultimoError = String((e as any)?.message ?? e);
@@ -45,6 +51,8 @@ export async function enablePhotoreal(map: MLMap, onCredits?: (s: string) => voi
 export function disablePhotoreal(_map: MLMap) {
   quiereVisible = false;
   capa?.ocultar();
+  // con el modo apagado no sale ninguna petición a tile.googleapis ni a ion (precarga, inmersión)
+  permitirFotorreal(false);
 }
 
 // El botón (index.html, #btn-foto) explica cómo activarlo cuando no hay fuente; main.ts lo deshabilita con !GOOGLE_KEY.
@@ -102,7 +110,13 @@ function avisoFallo(motivo: string) {
   x.style.cssText = 'font:inherit;font-size:16px;color:#e8ecf3;background:none;border:0;cursor:pointer;padding:0 4px';
   r.onclick = async () => {
     r.disabled = true; t.textContent = 'Activando Fotorrealista…';
-    const ok = await activarConReintentos((window as any).__visor?.map, 2);
+    let ok: boolean;
+    if (capa && quiereVisible && capa.fr.falloSesion()) {
+      capa.reintentar();
+      const t0 = performance.now();
+      while (performance.now() - t0 < 20000 && !capa.fr.tiles.root) await pausa(200);
+      ok = !!capa.fr.tiles.root;
+    } else ok = await activarConReintentos((window as any).__visor?.map, 2);
     if (ok) d.remove(); else { r.disabled = false; t.textContent = 'No se pudo activar Fotorrealista.'; t.title = ultimoError || motivo; }
   };
   x.onclick = () => d.remove();
@@ -181,7 +195,7 @@ async function arrancarPorDefecto() {
     const fuentes = (document as any).fonts?.status !== 'loading';
     if (fuentes) p += 5;
     if (V.ready) { p += 10; etapa = 'Cargando teselas del satélite'; }
-    if (cerca == null && V.ready) cerca = map.getZoom() >= 14;
+    if (cerca == null && V.ready) cerca = map.getZoom() >= 15;
     const wT = cerca ? 35 : 70;
     p += wT * teselas(map);
     if (cerca && barraMalla) { p += 35 * barraMalla.valor(); if (activo) etapa = 'Cargando la malla 3D de Google'; }
@@ -200,8 +214,8 @@ async function arrancarPorDefecto() {
     if (!(await activarConReintentos(map, 3))) throw new Error(ultimoError || 'no se pudo crear la capa');
     activo = true;
     // 3. esperar a que la vista inicial quede lista
-    if (map.getZoom() < 14) {
-      // lejos (z < 14) la malla no se dibuja: basta con que las teselas del mapa estén cargadas
+    if (map.getZoom() < 15) {
+      // lejos (z < 15) la malla no se dibuja: basta con que las teselas del mapa estén cargadas
       const t1 = performance.now();
       while (performance.now() - t1 < 20000 && !(map.areTilesLoaded() && !map.isMoving())) await pausa(150);
       (window as any).__r2Inicio = { ms: Math.round(performance.now() - t0), lejos: true };

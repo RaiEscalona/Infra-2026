@@ -439,14 +439,25 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
   const rumbo = azDe(obs.dir[0], obs.dir[1]);
   const lado = angDif(rumbo, azDe(-obs.n[0], -obs.n[1]));            // hacia las fachadas de la manzana
   const azMirada = (rumbo + Math.sign(lado) * 32 + 360) % 360;
-  const sol = sunPosition(FECHA_SOL, lat, lon);
+  // F4 (QA4 M4): fecha y hora de la barra del mapa (ctx.escenario().fecha). Esta vista es de día: si en el mapa es de noche
+  // (sol < 8°), se usa el mismo día a las 15:00 y el encabezado lo dice.
+  const fechaMapa: Date | null = (() => { try { const f = (ctx as any)?.escenario?.()?.fecha; return f instanceof Date && !isNaN(+f) ? f : null; } catch { return null; } })();
+  let fechaSol = fechaMapa ?? FECHA_SOL, notaHora = fechaMapa ? '' : ' (fecha de referencia)';
+  if (fechaMapa && sunPosition(fechaMapa, lat, lon).alt < 8) {
+    const ymd = fechaMapa.toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
+    const mes = +ymd.slice(5, 7); fechaSol = new Date(`${ymd}T15:00:00${mes >= 4 && mes <= 8 ? '-04:00' : '-03:00'}`);
+    notaHora = ' · en el mapa es de noche: vista a las 15:00';
+  }
+  const etiqFecha = fechaSol.toLocaleString('es-CL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Santiago' }).replace(',', ' ·');
+  void ETIQ_FECHA;
+  const sol = sunPosition(fechaSol, lat, lon);
   const solDir = dirAltAz(sol.alt, sol.az);
 
   // R1: el suelo satelital se pide apenas se conoce el lugar (antes de crear la escena), así llega durante la preparación
   const celdasP = edificiosCeldas(lon, lat, 700, dataUrl('')).catch(() => []);
   const satPre: Promise<any> = (window as any).__neteoInmSin?.sat ? Promise.resolve(null)
     : cargarThree().then((T) => sueloSatelital(T, lon, lat, 900)).catch(() => null);
-  const estado = { v: 'antes' as Estado, animando: false, gvi: { antes: NaN, despues: NaN }, riel: null as null | { t0: number }, teclas: new Set<string>() };
+  const estado = { v: 'despues' as Estado, animando: false, gvi: { antes: NaN, despues: NaN }, riel: null as null | { t0: number }, teclas: new Set<string>() };
   let limpiar: () => void = () => {};
   let limpiarDron: () => void = () => {};
 
@@ -483,6 +494,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     luz.shadow.bias = -0.0004; luz.shadow.normalBias = 0.35;
     scene.add(luz, luz.target);
 
+    let sombraSucia = true; let cancelarDron = () => {}; const seleccionMapa: any[] = [];   // F4 (QA4 M6): el mapa de sombras se recalcula solo cuando cambia algo (el sol está quieto)
     const entornoProc: any[] = []; let anillosEntorno: P[][] = []; let frInm: any = null; let c3Inm: any = null; const sueloEscena: any[] = []; let edifEntorno: { ring: P[]; h: number }[] = [];
     // R1: puente a la malla de Google (R2): con fuente activa se pide en paralelo y, si llega lista, reemplaza el entorno procedural
     // Se activa cuando R2 la declare lista (globalThis.__fotorrealInmersion = true, o ?inmgoogle en la URL): con la malla a medio
@@ -513,11 +525,28 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       // R1: entorno COMPLETO hasta 700 m desde las celdas de sector2050 (Worker), no desde lo que el mapa tenga en pantalla.
       // Con la cámara lejos, las teselas del mapa traían 3 o 4 edificios alrededor del observador (queja de Jean).
       const anillos = parcelas.map((p) => p[0]);
-      const libre = (b: { ring: any }) => { const c = centroide(b.ring as P[]); return !anillos.some((a) => dentro(c, a)) && !hEsc.some((h) => dentro(c, h.ring)); };
+      // F4 (QA4 B1): solo se sacan del entorno los edificios que la escena reemplaza (dentro de un edificio de la escena, o de
+      // una parcela que SÍ trae edificios). Antes se sacaba todo lo de las parcelas: si escena_viva no traía edificios
+      // (Providencia, 2 torres), la selección quedaba como explanada.
+      const anillosConEd = anillos.filter((a) => hEsc.some((h) => dentro(centroide(h.ring), a)));
+      const libre = (b: { ring: any }) => { const c = centroide(b.ring as P[]); return !anillosConEd.some((a) => dentro(c, a)) && !hEsc.some((h) => dentro(c, h.ring)); };
       let cerca = (await celdasP).filter(libre);
       anillosEntorno = cerca.filter((b) => Math.hypot(...(centroide(b.ring as P[]) as [number, number])) < 260).map((b) => b.ring as P[]);
       edifEntorno = cerca.filter((b) => Math.hypot(...(centroide(b.ring as P[]) as [number, number])) < 400).map((b) => ({ ring: b.ring as P[], h: b.h }));
       const delMapa = edificiosDelMapa(ctx.map, lon, lat, 1800).edificios;
+      // F4 (QA4 B1): edificios de la SELECCIÓN que no trae la escena ni las celdas (ni, por lo tanto, la ciudad R3, que sale de
+      // las mismas celdas): se toman de las teselas del mapa (las mismas que se ven al netear) y van siempre visibles.
+      {
+        const todasCeldas = await celdasP; const sinEd = anillos.filter((a) => !anillosConEd.includes(a));
+        const enCeldas = (c: P) => todasCeldas.some((b) => dentro(c, b.ring as P[]));
+        const faltan = sinEd.length ? delMapa.filter((b) => { const c = centroide(b.ring as P[]); return sinEd.some((a) => dentro(c, a)) && !enCeldas(c); }) : [];
+        if (faltan.length) {
+          const mS = edificiosDia(THREE, faltan.map((b) => ({ ring: b.ring as P[], holes: (b.holes ?? []) as P[][], h: b.h, base: b.base, uso: (b as any).uso })), 77);
+          mS.name = 'neteo-inm-seleccion'; scene.add(mS); seleccionMapa.push(mS);
+          for (const b of faltan) hEsc.push({ ring: b.ring as P[], holes: [], h: b.h, base: 0 });
+        }
+        (window as any).__neteoInmSeleccion = { parcelasSinEdificios: sinEd.length, desdeMapa: faltan.length };
+      }
       if (!cerca.length) cerca = delMapa.filter((b) => libre(b) && Math.hypot(...(centroide(b.ring as P[]) as [number, number])) < 700);
       nMapa = cerca.length;
       // relleno hasta el horizonte (700–1800 m): cajas simples desde las teselas que haya; la niebla hace el resto
@@ -618,7 +647,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     const ponerCentro = () => U.uCentro.value.set(camera.position.x, camera.position.z);
     const fijarAntes = () => { for (const m of propuesta) m.visible = true; U.uLado.value = -1; U.uFrente.value = 1e5; };
     const fijarDespues = () => { for (const m of propuesta) m.visible = true; U.uLado.value = 0; };
-    fijarAntes();
+    fijarDespues();   // F4 (QA4 M3): se entra en «Después», que es lo que hay que mostrar
     const ir = async (v: Estado) => {
       if (estado.animando || v === estado.v) return;
       estado.animando = true; estado.v = v; pintar();
@@ -764,13 +793,16 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     {
       const nInterv = E.edificios.reduce((k, b) => k + (b.intervenciones?.length ?? 0) + (b.fachadas?.length ?? 0), 0)
         + (E.vegetacion ?? []).filter((v) => !v.existente && v.tipo !== 'arbol_existente' && v.tipo !== 'existente').length + (((E as any).suelos ?? []).length);
-      const est = (vista.mejor as any).est ?? 1;
+      // F4 (QA4 M3): la vegetación nueva también es intervención visible (antes solo fachadas, FV y suelos): con árboles
+      // nuevos frente a la cámara el aviso «casi no se ven» era falso
+      const nVegNueva = (E.vegetacion ?? []).filter((v) => !v.existente && v.tipo !== 'arbol_existente' && v.tipo !== 'existente' && Math.hypot(...aXY(v.pos).map((c, i) => c - (i ? vista.mejor.y : vista.mejor.x)) as [number, number]) < 60).length;
+      const est = ((vista.mejor as any).est ?? 1) + Math.min(0.05, nVegNueva * 0.01);
       const txt = !nInterv ? 'Esta alternativa no tiene intervenciones visibles en la calle: el antes y el después se ven iguales. Elige otra alternativa o revisa el encargo.'
         : est < 0.03 ? 'Desde las veredas de la selección casi no se ven las intervenciones de esta alternativa (están en techos o lejos). Usa «Recorrido» o mira hacia arriba.' : '';
       if (txt) {
         const av = document.createElement('div');
         av.style.cssText = 'position:absolute;left:50%;top:84px;transform:translateX(-50%);max-width:min(620px,80vw);padding:10px 16px;border-radius:10px;background:rgba(20,18,30,.72);color:#f1eefb;font:12px/1.5 ui-monospace,monospace;letter-spacing:.04em;text-align:center;pointer-events:none';
-        av.textContent = txt; e.ui.appendChild(av);
+        av.className = 'nti-aviso'; av.textContent = txt; e.ui.appendChild(av);
       }
       (window as any).__neteoInmVisible = { intervenciones: nInterv, visibilidad: +est.toFixed(4), aviso: txt };
       // R1 (Jean): si casi no cambia nada desde la calle, ofrecer la finalista que más transforma, sin salir de la inmersión
@@ -778,7 +810,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       const puntaje = (f: any) => { const es = f?.escena; if (es) return es.edificios.reduce((k: number, b: any) => k + (b.intervenciones?.length ?? 0) + (b.fachadas?.length ?? 0), 0) + (es.vegetacion ?? []).filter((v: any) => !v.existente && v.tipo !== 'arbol_existente').length + ((es.suelos ?? []).length) * 5; return (f?.sus?.['costo.capex_uf'] ?? 0) / 1000; };
       const otra = fins.map((f, i) => ({ i, p: puntaje(f) })).filter((x) => x.i !== actual).sort((a, b) => b.p - a.p)[0];
       if (txt && otra && otra.p > puntaje(fins[actual])) {
-        const b = document.createElement('button'); b.className = 'inm-ui';
+        const b = document.createElement('button'); b.className = 'inm-ui nti-alt';
         b.style.cssText = 'position:absolute;left:50%;top:150px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;border:1px solid rgba(167,139,250,.8);background:rgba(76,29,149,.55);color:#fff;font:11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;pointer-events:auto';
         b.textContent = 'Ver la alternativa que más transforma'; e.ui.appendChild(b);
         b.onclick = async () => {
@@ -798,6 +830,24 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     // con la malla real: el punto libre de calle más cercano (sin árbol ni fachada encima) según la malla misma (R2)
     if (frInm?.fr?.buscarCalle) { const c = frInm.fr.buscarCalle(P0.x, -P0.y, 25); if (c) { P0.x = c.x; P0.y = -c.z; } }
     e.ojoEn(P0.x, -P0.y, azVista);
+    e.avance(0.55, 'preparando la calle');
+    // F4 (QA4 B1): entorno listo para la pose de los OJOS antes del fundido. La ciudad R3 se había pedido con la cámara en el
+    // origen y en la curva de entrada no se actualiza: al llegar a 'libre' recién cargaba la calle (pop-in de edificios).
+    if (c3Inm?.c3) {
+      const c3 = c3Inm.c3;
+      e.entorno((async () => {
+        camera.position.set(P0.x, OJO, -P0.y); camera.rotation.order = 'YXZ'; camera.rotation.set(7 * Math.PI / 180, -azVista * Math.PI / 180, 0); camera.updateMatrixWorld();
+        const v = new THREE.Vector2(); renderer.getDrawingBufferSize(v); c3.tiles.setResolution(camera, Math.max(1, v.x), Math.max(1, v.y));
+        const t0 = performance.now();
+        while (performance.now() - t0 < 7000) {
+          c3.tiles.update(); e.avance(0.55 + 0.35 * Math.min(1, (performance.now() - t0) / 7000));
+          if (performance.now() - t0 > 400 && !c3.cargando()) break;
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        await Promise.race([c3.precalentar(renderer, camera), new Promise((r) => setTimeout(r, 2500))]);
+        (window as any).__neteoInmEntorno = { ...((window as any).__neteoInmEntorno ?? {}), c3Ojos: { ms: Math.round(performance.now() - t0), cargando: c3.cargando(), stats: c3.stats?.() } };
+      })());
+    }
 
     // ---------------- R1 · vista dron (25–40 m) con la malla real de Google; a nivel de calle, R3 o procedural
     {
@@ -835,56 +885,64 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       });
       const poseAct = () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z, az: e.mirada.az, alt: e.mirada.alt });
       const poseCalle = () => ({ x: P0.x, y: OJO, z: -P0.y, az: azVista, alt: 7 });
-      const entornoCalle = (on: boolean) => { for (const m of entornoProc) if (m.userData?.r1Oculto !== true) m.visible = on && !c3Inm; if (c3Inm?.c3?.raiz) c3Inm.c3.raiz.visible = on; for (const m of sueloEscena) m.visible = on; if (fr) fr.fr.raiz.visible = !on; e.sucio(); };
-      const btn = document.createElement('button'); btn.className = 'inm-ui';
+      const entornoCalle = (on: boolean) => { sombraSucia = true; for (const m of seleccionMapa) m.visible = on; for (const m of entornoProc) if (m.userData?.r1Oculto !== true) m.visible = on && !c3Inm; if (c3Inm?.c3?.raiz) c3Inm.c3.raiz.visible = on; for (const m of sueloEscena) m.visible = on; if (fr) fr.fr.raiz.visible = !on; e.sucio(); };
+      const btn = document.createElement('button'); btn.className = 'inm-ui nti-dron';
       btn.style.cssText = 'position:absolute;right:16px;top:64px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(20,22,30,.55);color:#fff;font:11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;pointer-events:auto';
       const pintarBtn = () => { btn.textContent = enDron ? 'Bajar a la calle' : 'Subir a vista dron'; };
       pintarBtn(); e.ui.appendChild(btn);
+      // F4 (QA4 G1): la vista dron entra AL TIRO con el respaldo (R3/procedural, que se ve bien desde arriba) y la malla real se
+      // espera en segundo plano con un aviso discreto. Regla: la malla solo se muestra si queda NÍTIDA (≥ 20 teselas visibles,
+      // 0 gruesas, ≥ 95 % listas); a los 12 s sin nitidez se declara el respaldo; si llega a nítida después (hasta 45 s), se
+      // cambia con un fundido suave. Antes: 25–28 s de velo y, al cumplirse el tope, malla gruesa con triángulos estirados.
+      const TOPE_DRON = 12000, TOPE_TARDE = 45000;
+      const avisoDron = document.createElement('div');
+      avisoDron.style.cssText = 'position:absolute;left:16px;bottom:14px;font:10px ui-monospace,monospace;letter-spacing:.12em;color:rgba(255,255,255,.78);text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;transition:opacity .6s';
+      let esperaMalla: Promise<void> | null = null, cancelarMalla = false;
+      const fundirAMalla = async (r: any) => {
+        velo.style.transition = 'opacity .3s ease'; velo.textContent = ''; velo.style.opacity = '0.55';
+        await new Promise((res) => setTimeout(res, 320));
+        fr = r; limpiarDron = () => { r.fr.raiz.visible = true; r.quitar(); };
+        if (enDron) entornoCalle(false);
+        velo.style.opacity = '0'; setTimeout(() => { velo.style.transition = 'opacity .35s ease'; }, 400);
+      };
+      const cargarMallaDron = (F: any) => (esperaMalla ??= (async () => {
+        const r = await F.fotorrealEnInmersion(e).catch(() => null);
+        if (!r) { avisoDron.textContent = 'vista de respaldo: la malla real no está disponible'; return; }
+        // oculta mientras carga (la cola de teselas no depende de la visibilidad): nunca se ve la malla gruesa
+        r.fr.raiz.visible = false;
+        (r.fr.tiles as any).__errorDeseado = 12;   // a 30–60 m basta un error de pantalla de 12 px
+        const t0 = performance.now(); const barra = barraProgreso(r.fr, TOPE_DRON, t0); let ok = false, motivo = '';
+        e.ui.appendChild(avisoDron); avisoDron.style.opacity = '1';
+        while (!cancelarMalla) {
+          const pr = r.fr.progreso(), q = r.fr.calidad?.(), dt = performance.now() - t0;
+          if (q && q.visibles >= 20 && q.gruesas === 0 && pr.fraccion >= 0.95 && !r.fr.cargando()) { ok = true; motivo = 'nítido'; break; }
+          if (dt > TOPE_TARDE) { motivo = 'tope 45 s'; break; }
+          avisoDron.textContent = dt < TOPE_DRON ? barra.texto('vista de respaldo · malla real') : 'vista de respaldo: la malla real aún no queda nítida';
+          await new Promise((res) => setTimeout(res, 250));
+        }
+        if (cancelarMalla && !ok) motivo = 'cancelada';
+        (window as any).__neteoInmDron = { ok, motivo, ms: Math.round(performance.now() - t0), calidad: r.fr.calidad?.(), progreso: r.fr.progreso?.() };
+        if (ok) { avisoDron.textContent = 'malla real · 100 %'; await fundirAMalla(r); setTimeout(() => { avisoDron.style.opacity = '0'; }, 1200); }
+        else { r.fr.raiz.visible = true; r.quitar(); avisoDron.textContent = 'vista de respaldo: la malla real no quedó nítida'; esperaMalla = null; }
+      })());
       const subir = async () => {
         const pd = poseDron();
-        const F = await import('../../render/fotorreal').catch(() => null);
-        if (F?.fuenteFotorreal?.() && !fr) {
-          // primera vez: velo con progreso real; se espera a que calidad() confirme nítido EN la pose dron (sin tope corto:
-          // la red de Jean es lenta). La cámara va a la pose dron detrás del velo para que la malla cargue para esa vista.
-          velo.style.pointerEvents = 'auto'; velo.style.opacity = '1'; velo.textContent = 'preparando la vista dron · 0 %';
-          await new Promise((r) => setTimeout(r, 360));
-          camera.position.set(pd.x, pd.y, pd.z); Object.assign(e.mirada, { az: pd.az, alt: pd.alt }); e.sucio();
-          const r = await F.fotorrealEnInmersion(e).catch(() => null);
-          if (r) {
-            r.fr.raiz.visible = true;
-            // a 30–60 m no hace falta el detalle peatonal: error de pantalla 12 px (pedir 4–6 px estancaba la cola en 7 %)
-            (r.fr.tiles as any).__errorDeseado = 12;
-            // la espera NUNCA se pega (Jean, 02:00): sale con nítido, o si el progreso no sube en 8 s, o a los 25 s en total;
-            // entra con la malla si lo visible ya está cubierto, y si no, con R3/procedural y un aviso discreto
-            const t0 = performance.now(); let ultListas = -1, tSube = t0, ok = false, motivo = 'nítido';
-            const barra = barraProgreso(r.fr, 25000, t0);
-            while (true) {
-              const pr = r.fr.progreso(), q = r.fr.calidad?.();
-              velo.textContent = barra.texto('preparando la vista dron');
-              if (pr.listas > ultListas) { ultListas = pr.listas; tSube = performance.now(); }
-              if (q && q.visibles >= 20 && q.gruesas === 0 && pr.fraccion >= 0.95 && !r.fr.cargando()) { ok = true; break; }
-              if (performance.now() - tSube > 8000) { motivo = 'estancado 8 s'; break; }
-              if (performance.now() - t0 > 25000) { motivo = 'tope 25 s'; break; }
-              await new Promise((res) => setTimeout(res, 250));
-            }
-            velo.textContent = barra.fin('preparando la vista dron');
-            const q = r.fr.calidad?.(), pr = r.fr.progreso?.();
-            const cubre = !!q && q.visibles >= 20 && q.gruesas <= 3;
-            (window as any).__neteoInmDron = { ok, motivo, cubre, ms: Math.round(performance.now() - t0), calidad: q, progreso: pr };
-            if (ok || cubre) { fr = r; limpiarDron = () => { r.fr.raiz.visible = true; r.quitar(); }; } else { r.fr.raiz.visible = true; r.quitar(); }   // la malla vuelve VISIBLE al mapa
-          }
-          if (fr) entornoCalle(false);
-          enDron = true; pintarBtn();
-          velo.style.opacity = '0'; velo.style.pointerEvents = 'none';
-          if (!fr) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:16px;bottom:14px;font:10px ui-monospace,monospace;letter-spacing:.12em;color:rgba(255,255,255,.75)'; d.textContent = 'vista dron sin malla real: no quedó nítida a tiempo'; e.ui.appendChild(d); }
-          return;
-        }
-        // ya cargada (o sin token): curva suave, el entorno se cambia en el punto medio de la subida
-        await tween(poseAct(), pd, 1800, () => { if (fr) entornoCalle(false); });
+        const t0 = performance.now();
+        // sin malla: respaldo PROCEDURAL completo (celdas hasta 700 m); la ciudad R3 solo trae el detalle cargado para los ojos
+        // y desde 30–60 m se veía una llanura (medido F4, Providencia)
+        const respaldoDron = () => { sombraSucia = true; for (const m of entornoProc) m.visible = true; if (c3Inm?.c3?.raiz) c3Inm.c3.raiz.visible = false; for (const m of sueloEscena) m.visible = true; e.sucio(); };
+        await tween(poseAct(), pd, 1800, () => { if (fr) entornoCalle(false); else respaldoDron(); });
         enDron = true; pintarBtn();
+        (window as any).__neteoInmDronEntrada = { ms: Math.round(performance.now() - t0), conMalla: !!fr };
+        if (!fr) {
+          const F = await import('../../render/fotorreal').catch(() => null);
+          if (F?.fuenteFotorreal?.()) { cancelarMalla = false; void cargarMallaDron(F); }
+          else { avisoDron.textContent = 'vista de respaldo: sin malla real'; e.ui.appendChild(avisoDron); }
+        }
       };
-      const bajar = async () => { await tween(poseAct(), poseCalle(), 1800, () => entornoCalle(true)); enDron = false; pintarBtn(); };
+      const bajar = async () => { if (!fr) cancelarMalla = true; avisoDron.style.opacity = '0'; await tween(poseAct(), poseCalle(), 1800, () => entornoCalle(true)); enDron = false; pintarBtn(); };
       btn.onclick = async () => { if (ocupado) return; ocupado = true; btn.disabled = true; try { if (enDron) await bajar(); else await subir(); } finally { ocupado = false; btn.disabled = false; } };
+      cancelarDron = () => { cancelarMalla = true; };
       (window as any).__neteoInmDronApi = { subir, bajar, enDron: () => enDron, conMalla: () => !!fr };
     }
     const largo = 24;
@@ -920,36 +978,64 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         .nti-chip{background:rgba(16,15,22,.5);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px)}
         .nti-chip.on{border-color:${LILA};color:#fff}
         .nti-ayuda{font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.78);text-shadow:0 1px 3px rgba(0,0,0,.6)}
-        .nti-fuente{position:absolute;right:16px;bottom:14px;max-width:min(300px,24vw);text-align:right;font-size:9.5px;line-height:1.5;color:rgba(255,255,255,.7);text-shadow:0 1px 3px rgba(0,0,0,.7)}
-        @media (max-width:900px){.nti-fuente{display:none}.nti-c{min-width:150px}}
+        /* F4 (QA4 M2): las fuentes van plegadas tras un ícono ⓘ (antes tapaban la tarjeta «Ruta accesible») */
+        .nti-info{position:absolute;right:16px;bottom:16px;pointer-events:auto;background:rgba(16,15,22,.5);color:#e9e6f6;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 11px;font:11px ui-monospace,monospace;letter-spacing:.12em;cursor:pointer;backdrop-filter:blur(10px)}
+        .nti-info[aria-expanded="true"]{border-color:${LILA};color:#fff}
+        .nti-fuente{position:absolute;right:16px;bottom:54px;width:min(340px,calc(100vw - 32px));max-height:50vh;overflow:auto;pointer-events:auto;padding:12px 14px;border-radius:12px;background:rgba(16,15,22,.82);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);font-size:10px;line-height:1.55;color:rgba(240,238,250,.85);display:none}
+        .nti-fuente.on{display:block}
+        @media (max-width:900px){.nti-c{min-width:150px}}
+        /* F4 (QA4 G4): móvil. Fila de botones arriba, encabezado debajo, tarjetas en carrusel horizontal abajo */
+        @media (max-width:640px){
+          .nti-salir{top:10px;right:12px;padding:7px 11px;font-size:10px}
+          .nti-dron{top:10px !important;right:auto !important;left:12px;padding:7px 11px !important;font-size:10px !important;letter-spacing:.1em !important}
+          .nti-top{top:52px;left:12px;right:96px;text-align:left;font-size:10px;letter-spacing:.14em;line-height:1.45}
+          .nti-top small{font-size:9px;letter-spacing:.1em;margin-top:3px}
+          .nti-aviso{top:104px !important;left:12px !important;right:12px;transform:none !important;max-width:none !important;padding:7px 10px !important;font-size:10px !important;line-height:1.4 !important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+          .nti-alt{top:170px !important;font-size:10px !important;padding:6px 12px !important;max-width:calc(100vw - 24px);white-space:nowrap}
+          .nti-abajo{bottom:10px;gap:8px}
+          .nti-cifras{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;max-width:100vw;width:100%;padding:0 12px;box-sizing:border-box;gap:8px;pointer-events:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+          .nti-cifras::-webkit-scrollbar{display:none}
+          .nti-c{flex:0 0 78%;min-width:0;max-width:none;scroll-snap-align:center;padding:8px 12px 7px}
+          .nti-c .v{font-size:22px}
+          .nti-c .s{font-size:9.5px;max-height:3.2em;overflow:hidden}
+          .nti-fila{gap:6px}
+          .nti-seg button,.nti-chip{padding:7px 11px;font-size:10px;letter-spacing:.1em}
+          .nti-ayuda{display:none}
+          .nti-info{top:50px;bottom:auto;right:12px;padding:5px 8px;font-size:10px}
+          .nti-fuente{top:84px;bottom:auto;right:12px;left:12px;width:auto}
+        }
       </style>
       <div class="nti">
         <div class="nti-top"></div>
         <button class="nti-salir inm-ui" data-a="salir">SALIR · ESC</button>
         <div class="nti-abajo">
-          <div class="nti-cifras"></div>
+          <div class="nti-cifras inm-ui"></div>
           <div class="nti-fila inm-ui">
             <div class="nti-seg"><button data-a="antes">Antes</button><button data-a="despues">Después</button></div>
             <button class="nti-chip" data-a="riel">▶ recorrido 20 s</button>
           </div>
           <div class="nti-ayuda">mantén B para ver el antes · arrastra para mirar · WASD para caminar</div>
         </div>
-        <div class="nti-fuente"></div>
+        <button class="nti-info inm-ui" data-a="info" aria-expanded="false" title="Fuentes y método">ⓘ fuentes</button>
+        <div class="nti-fuente inm-ui"></div>
       </div>`;
     e.ui.append(ui);
     const $ = (s: string) => ui.querySelector(s) as HTMLElement;
     ui.addEventListener('click', (ev) => {
       const a = (ev.target as HTMLElement).closest('[data-a]')?.getAttribute('data-a');
+      if (a === 'info') { const f = $('.nti-fuente'); const on = !f.classList.contains('on'); f.classList.toggle('on', on); $('.nti-info').setAttribute('aria-expanded', String(on)); return; }
       if (a === 'salir') e.salir(); else if (a === 'antes' || a === 'despues') ir(a); else if (a === 'riel') recorrido();
     });
     const calle = obs.calle ? ` · ${obs.calle}` : '';
-    $('.nti-top').innerHTML = `${E.origen.comuna ?? 'NETEO'}${calle} · ${ETIQ_FECHA} · sol a ${Math.round(sol.alt)}°<small>${alternativa ? `${alternativa} · ` : ''}mirar desde aquí</small>`;
+    // F4 (QA4 M5): el encabezado se repinta en pintar() (antes una sola vez: cambiar de alternativa no cambiaba el rótulo)
+    const pintarTop = () => { $('.nti-top').innerHTML = `<span class="lugar">${E.origen.comuna ?? 'NETEO'}${calle}</span> · ${etiqFecha} · sol a ${Math.round(sol.alt)}°<small>${alternativa ? `${alternativa} · ` : ''}mirar desde aquí${notaHora}</small>`; };
 
     const utci = metricas?.['calor.utci_vereda_c'], sombra = metricas?.['calor.sombra_vereda_frac'], emp = metricas?.['acceso.tramos_empeorados'];
     const lst = lineaBase?.calor?.lst_verano_c;
     const ruta = paq ? resumenPaquetes(paq).destinos.find((d) => /cesfam/i.test(d.id)) : undefined;
     const rutaEnPropuesta = /calle_rebaje|calle_ensanche|calle_cruce_elevado/.test(JSON.stringify(E.edificios.map((b) => b.intervenciones)) + JSON.stringify(E.superficies ?? []));
     function pintar() {
+      pintarTop();
       const d = estado.v === 'despues';
       const segB = ui.querySelectorAll('.nti-seg button');
       segB[0].classList.toggle('on', !d); segB[1].classList.toggle('on', d);
@@ -980,7 +1066,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       $('.nti-fuente').innerHTML = `UTCI y sombra: motor NETEO (calor.utci_vereda_c, promedio de las veredas de la zona; ${(utci?.fuentes ?? []).slice(0, 3).join(', ')}).
         GVI: Li et al. 2015, Urban For. Urban Green. 14:675, doi:10.1016/j.ufug.2015.06.006, sobre esta vista.
         Ruta: paquetes de accesibilidad (OGUC 2.2.8, DS 30/2023), modo escenario.
-        ● medido ◐ modelado ○ estimado. Sol: posición calculada para el ${ETIQ_FECHA}.`;
+        ● medido ◐ modelado ○ estimado. Sol: posición calculada para el ${etiqFecha}${notaHora}.`;
     }
     pintar();
 
@@ -988,16 +1074,20 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     let bApretada = false;
     const onDown = (ev: KeyboardEvent) => {
       const k = ev.key.toLowerCase();
-      if (k === 'b' && !ev.repeat && !estado.animando && estado.v === 'despues') { bApretada = true; U.uLado.value = -1; U.uFrente.value = 1e5; e.sucio(); ui.classList.add('nti-b'); }
+      if (k === 'b' && !ev.repeat && !estado.animando && estado.v === 'despues') { bApretada = true; sombraSucia = true; U.uLado.value = -1; U.uFrente.value = 1e5; e.sucio(); ui.classList.add('nti-b'); }
       if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { estado.teclas.add(k); estado.riel = null; }
     };
     const onUp = (ev: KeyboardEvent) => {
       const k = ev.key.toLowerCase();
-      if (k === 'b' && bApretada) { bApretada = false; if (estado.v === 'despues' && !estado.animando) fijarDespues(); e.sucio(); }
+      if (k === 'b' && bApretada) { bApretada = false; sombraSucia = true; if (estado.v === 'despues' && !estado.animando) fijarDespues(); e.sucio(); }
       estado.teclas.delete(k);
     };
     window.addEventListener('keydown', onDown); window.addEventListener('keyup', onUp);
-    limpiar = () => { try { c3Inm?.quitar?.(); } catch { /* */ } try { limpiarDron(); } catch { /* */ } window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); veg.liberar?.(); fach.liberar?.(); delete (window as any).__neteoInm; };
+    limpiar = () => { try { c3Inm?.quitar?.(); } catch { /* */ } try { limpiarDron(); } catch { /* */ } window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); veg.liberar?.(); fach.liberar?.(); cancelarDron();
+      // F4 (QA4 G5): soltar referencias globales a la escena (el motor libera geometrías y texturas de todo lo que quede en ella)
+      for (const k of ['__neteoInm', '__neteoInmDronApi', '__neteoInmVista', '__neteoInmPoseDron']) delete (window as any)[k];
+      for (const m of [...entornoProc, ...sueloEscena]) { m.geometry?.dispose?.(); }
+      entornoProc.length = 0; sueloEscena.length = 0; propuesta.length = 0; };
 
     let gviHecho = false;
     // R1: los árboles realistas nuevos (R2) no llevan el parche del frente: crecen con la onda del antes/después
@@ -1006,14 +1096,16 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       return l === 0 ? 1 : l === 1 ? fr : (U.uFrente.value >= 1e4 ? 0 : 1 - fr); };
     e.alCuadro((_t, dt) => {
       let cambio = false;
-      const realN = realNde(); if (realN) { const m = mostrarReal(); if (Math.abs(m - realN.uniformes.uMostrar.value) > 1e-3) { realN.ponerMostrar(m); cambio = true; } } void mostrarRealPrev;
+      const realN = realNde(); if (realN) { const m = mostrarReal(); if (Math.abs(m - realN.uniformes.uMostrar.value) > 1e-3) { realN.ponerMostrar(m); cambio = true; sombraSucia = true; } } void mostrarRealPrev;
+      if (estado.animando) sombraSucia = true;
+      if (sombraSucia && renderer.shadowMap.enabled) { renderer.shadowMap.needsUpdate = true; sombraSucia = false; }
       solVista.copy(solMundo).transformDirection(camera.matrixWorldInverse);
       const g = (window as any).__inmersion;
       if (!gviHecho && g?.fase === 'libre') {
         gviHecho = true;
         // sombras reales solo después de compilar (con el mapa de sombras activo durante compileAsync el contexto se perdía)
         if (sombrasReales) {   // no en ANGLE-Vulkan: ahí el pase de sombras pierde el contexto (medido)
-          renderer.shadowMap.enabled = true; renderer.shadowMap.needsUpdate = true;
+          renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
           scene.traverse((o: any) => { const m = o.material; if (m && !Array.isArray(m)) m.needsUpdate = true; });
         }
         setTimeout(medirGVI, 400);

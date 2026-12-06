@@ -4,6 +4,7 @@ import maplibregl, { type GeoJSONSource, type Map as MLMap } from 'maplibre-gl';
 import * as turf from '../../geo';
 import { esc } from '../../datalayers';
 import { ESTRATOS, type Contexto, type Lectura, type ModuloSim, type Seleccion } from '../contrato';
+import { modoAnalisis, ponerCartel, quitarCartel, marcarSeleccion, quitarMarca, centrarEn, nombreSel, alturaSel } from '../_f5a/vista';
 
 const COLOR = Object.fromEntries(ESTRATOS.map((e) => [e.id, e.color])) as Record<string, string>;
 const ROCA = COLOR.roca, AGUA = COLOR.agua, SUELO = COLOR.suelo;
@@ -89,9 +90,9 @@ function addCapas(ctx: Contexto) {
   const vis = { visibility: 'none' } as const;
   map.addLayer({ id: 'ss-zonas', type: 'fill', source: 'ss-zonas', layout: vis,
     paint: { 'fill-color': ['match', ['get', 'zona'], ...Object.entries(ZONAS).flatMap(([k, z]) => [k, z.fill]), '#3b2418'] as any,
-      'fill-opacity': ['match', ['get', 'zona'], 'ceniza', 0.38, 'finos', 0.34, 'grava', 0.16, 0.1] } }, 'anchor-data');
-  map.addLayer({ id: 'ss-zonas-l', type: 'line', source: 'ss-zonas', layout: vis, filter: ['in', ['get', 'zona'], ['literal', ['ceniza', 'finos']]],
-    paint: { 'line-color': '#fb923c', 'line-width': 1.2, 'line-opacity': 0.55, 'line-blur': 0.6 } }, 'anchor-data');
+      'fill-opacity': ['match', ['get', 'zona'], 'ceniza', 0.5, 'finos', 0.45, 'grava', 0.32, 'roca', 0.3, 0.22] } }, 'anchor-data');
+  map.addLayer({ id: 'ss-zonas-l', type: 'line', source: 'ss-zonas', layout: vis,
+    paint: { 'line-color': ['match', ['get', 'zona'], 'ceniza', '#fb923c', 'finos', '#fb923c', '#d6a77a'], 'line-width': 1.4, 'line-opacity': 0.8, 'line-blur': 0.4 } }, 'anchor-data');
   map.addLayer({ id: 'ss-napas', type: 'fill', source: 'ss-napas', layout: vis, paint: { 'fill-color': AGUA, 'fill-opacity': 0.16 } }, 'anchor-data');
   map.addLayer({ id: 'ss-napas-l', type: 'line', source: 'ss-napas', layout: vis,
     paint: { 'line-color': AGUA, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.8, 15, 2.4], 'line-blur': 1.2, 'line-opacity': 0.85 } }, 'anchor-overlay');
@@ -132,6 +133,15 @@ function addCapas(ctx: Contexto) {
       ${p.n} pisos · T ≈ ${fmt(p.t, 1)} s · cociente ${fmt(p.q, 2)}<br>suelo: ${esc(z.nombre)} · T suelo 0,5–2 s<br><span style="opacity:.7">○ estimado · Leyton 2011 · ASCE 7-16</span></div>`).addTo(map);
   });
   map.on('mouseleave', 'ss-edif', () => { map.getCanvas().style.cursor = ''; pop.remove(); });
+  const tip = (capa: string, html: (p: any) => string) => {
+    map.on('mousemove', capa, (e) => { const p: any = e.features?.[0]?.properties; if (!p || !activo) return;
+      map.getCanvas().style.cursor = 'pointer'; pop.setLngLat(e.lngLat).setHTML(`<div class="mono" style="font-size:11px;line-height:1.45">${html(p)}</div>`).addTo(map); });
+    map.on('mouseleave', capa, () => { map.getCanvas().style.cursor = ''; pop.remove(); });
+  };
+  tip('ss-pozos', (p) => `<b style="color:${AGUA}">Pozo DGA de control de nivel</b><br>${esc(String(p.nombre ?? ''))}<br><span style="opacity:.7">medido · DGA red hidrométrica</span>`);
+  tip('ss-der', (p) => `<b style="color:${AGUA}">Derecho de agua subterránea</b><br>${fmt(Number(p.caudal_ls ?? 0), 1)} l/s concedidos<br><span style="opacity:.7">medido · DGA 2026 (caudal concedido, no bombeado)</span>`);
+  tip('ss-fallas', (p) => `<b style="color:#fdba74">Falla activa</b><br>${esc(String(p.name ?? p.Name ?? p.nombre ?? 'sin nombre'))}<br><span style="opacity:.7">medido · GEM / UC</span>`);
+  tip('ss-zonas', (p) => { const z = ZONAS[p.zona]; return z ? `<b style="color:#fdba74">${esc(z.nombre)}</b><br>Período del suelo: ${esc(z.t)} s · Vs30 ${esc(z.vs)} m/s<br><span style="opacity:.7">estimado · Leyton et al. 2011</span>` : ''; });
 }
 
 function radioCorte(map: MLMap) { return Math.max(80, Math.min(6000, 320 * 2 ** (15.5 - map.getZoom()))); } // m
@@ -185,19 +195,7 @@ function loop(map: MLMap) {
 }
 
 function leyendaHtml() {
-  const r = S.resumen ?? {};
-  const pe = pisosEvitar();
-  return `<div class="note">Edificios sobre suelo blando coloreados por cercanía entre su periodo (≈ 0,1 s por piso) y el periodo del suelo
-    (0,5–2 s, Leyton et al. 2011). Los que <b>laten en amarillo</b> están en posible resonancia (cociente 0,8–1,25).</div>
-    <div class="ramp" style="background:linear-gradient(90deg,${RAMPA.map((x) => x[1]).join(',')})"></div>
-    <div class="ramp-l"><span>lejos</span><span>cerca</span><span>resonancia</span></div>
-    <div class="cats">
-      <span style="--c:${ZONAS.ceniza.fill}">Cenizas (VI)</span><span style="--c:${ZONAS.finos.fill}">Finos + napa (≈VII)</span>
-      <span style="--c:${ZONAS.grava.fill}">Gravas (II)</span><span style="--c:${AGUA}">Napa somera PRMS</span>
-      <span style="--c:#fdba74">Fallas activas</span><span style="--c:${AGUA}">Pozos DGA (nivel)</span><span style="--c:${AGUA}">Derechos de pozo (halo ∝ l/s)</span></div>
-    ${r.edificios_suelo_blando ? `<div class="note mono">${fmt(r.edificios_suelo_blando, 0)} edificios sobre suelo blando ·
-      <b style="color:#fde68a">${fmt(r.edificios_posible_resonancia, 0)}</b> en posible resonancia (${pe.nucleoDesde}–${pe.nucleoHasta} pisos) · ○ estimado</div>` : ''}
-    <div class="note">Haz clic en un punto para sondear: aparece un corte del subsuelo (suelo, agua, roca) con ondas sísmicas.</div>`;
+  return `<div class="note">Elige un edificio o haz clic en el mapa: verás su tipo de suelo, el período del suelo y si su altura entra en resonancia.</div>`;
 }
 
 // ---------------------------------------------------------------- lecturas
@@ -270,8 +268,59 @@ function lecturas(sel: Seleccion): { ls: Lectura[]; capas: { color: string; r: n
   return { ls, capas };
 }
 
+let ultSel: Seleccion | null = null;
+
+/** Veredicto de la selección: suelo + período del suelo frente al período de su altura. */
+function veredicto(sel: Seleccion): { corto: string; largo: string; etiqueta: string; color: string } {
+  const z = zonaEn(sel.punto); const zi = z ? ZONAS[z.id] : null;
+  const h = alturaSel(sel); const N = sel.proyecto?.pisos ?? (h ? Math.max(1, Math.round(h / 3)) : null);
+  const T = N ? 0.1 * N : null;
+  if (!z || !zi) return { corto: 'Fuera de la cuenca mapeada', largo: 'El mapa de suelos sísmicos (Leyton et al. 2011) cubre la cuenca de Santiago; aquí no hay unidad asignada.', etiqueta: 'sin dato de suelo', color: '#9b98a8' };
+  const suelo = zi.nombre.replace(/^(\S+).*\((.*)\)$/, '$1 ($2)').replace('Unidad ', '');
+  const blando = z.id === 'ceniza' || z.id === 'finos';
+  const alt = h ? `${fmt(h, 0)} m (≈ ${N} pisos, T ≈ ${fmt(T!, 1)} s)` : N ? `${N} pisos (T ≈ ${fmt(T!, 1)} s)` : '';
+  if (!blando) {
+    const largo = `Suelo ${suelo}, período ${zi.t}${zi.t.includes('s/d') || zi.t === '—' ? '' : ' s'}: rígido, casi no amplifica.${alt ? ` Para ${alt}: baja resonancia.` : ' Cualquier altura: baja resonancia.'}`;
+    return { corto: `${suelo} · baja resonancia`, largo, etiqueta: `${suelo} · T ${zi.t} s → baja resonancia${h ? ` para ${fmt(h, 0)} m` : ''}`, color: '#84cc16' };
+  }
+  if (T == null) return { corto: `${suelo} · suelo blando`, largo: `Período del suelo ${zi.t} s (0,5–2 s). Resuenan edificios de 5 a 20 pisos; elige un edificio para ver el suyo.`, etiqueta: `${suelo} · T ≥ 0,5 s · resuenan 5–20 pisos`, color: '#fb923c' };
+  const { q } = cociente(N!);
+  const res = q >= Q_LO && q <= Q_HI;
+  return res
+    ? { corto: `${suelo} · posible resonancia`, largo: `Período del suelo 0,5–2 s y el de ${alt}: cociente ${fmt(q, 2)} (≈ 1). Pide estudio de sitio H/V.`, etiqueta: `${suelo} · T suelo ≈ T edificio → posible resonancia`, color: '#fde68a' }
+    : { corto: `${suelo} · resonancia improbable`, largo: `Suelo blando (0,5–2 s), pero ${alt} queda lejos (cociente ${fmt(q, 2)}).`, etiqueta: `${suelo} · T edificio ${fmt(T, 1)} s → resonancia improbable`, color: '#fb923c' };
+}
+
+function cartel(ctx: Contexto, sel?: Seleccion) {
+  const v = sel ? veredicto(sel) : null;
+  ponerCartel('subsuelo', {
+    titulo: 'Subsuelo · resonancia y agua',
+    linea: 'El color del suelo dice cuánto amplifica un sismo; los edificios en amarillo vibran al ritmo del suelo.',
+    leyenda: [
+      { color: ZONAS.ceniza.fill, texto: 'Cenizas · T ≥ 0,5 s' }, { color: ZONAS.finos.fill, texto: 'Finos + napa · T ≥ 0,5 s' },
+      { color: ZONAS.grava.fill, texto: 'Gravas · T < 0,5 s' }, { color: ZONAS.roca.fill, texto: 'Roca' },
+      { color: '#fde68a', texto: 'Edificio en resonancia' }, { color: AGUA, texto: 'Napa somera / pozo DGA', forma: 'punto' },
+      { color: '#fdba74', texto: 'Falla activa', forma: 'linea' },
+    ],
+  }, v ? `<b>${esc(nombreSel(sel!))}</b> · ${esc(v.etiqueta)}` : 'Elige un edificio o haz clic en el mapa para leer su suelo.',
+  sel ? () => ctx.map.easeTo({ center: sel.punto, zoom: Math.max(15, Math.min(17, ctx.map.getZoom())), duration: 900 }) : undefined);
+}
+
+function pintarSel(ctx: Contexto, sel: Seleccion) {
+  const v = veredicto(sel);
+  marcarSeleccion('subsuelo', ctx.map, sel.punto, `<b>${esc(nombreSel(sel))}</b> · ${esc(v.corto)}`);
+  cartel(ctx, sel);
+}
+
+function leyendaResumen() {
+  const r = S.resumen ?? {}; const pe = pisosEvitar();
+  return r.edificios_suelo_blando ? `<div class="note mono" style="margin-top:8px">Cuenca: ${fmt(r.edificios_suelo_blando, 0)} edificios sobre suelo blando ·
+      <b style="color:#fde68a">${fmt(r.edificios_posible_resonancia, 0)}</b> en posible resonancia (${pe.nucleoDesde}–${pe.nucleoHasta} pisos) · estimado</div>` : '';
+}
+
 const subsuelo: ModuloSim = {
   id: 'subsuelo',
+  escala: { zoomMin: 13.5, zoomMax: 17 },
   nombre: 'Subsuelo: resonancia y agua',
   pregunta: '¿Este suelo hace vibrar más a un edificio de esta altura, y hay agua (o falta) bajo mis pies?',
   estratos: ['roca', 'agua', 'suelo'],
@@ -295,7 +344,9 @@ const subsuelo: ModuloSim = {
     }
     const el = ctx.panel('Subsuelo · roca, agua y suelo');
     el.innerHTML = on ? leyendaHtml() : '';
-    if (on && !cargado) { cargar(ctx).then(() => mostrar(map)).catch(console.error); return; }
+    modoAnalisis('subsuelo', on);
+    if (on) cartel(ctx); else { quitarCartel('subsuelo'); quitarMarca('subsuelo'); }
+    if (on && !cargado) { cargar(ctx).then(() => { mostrar(map); if (ultSel && activo) pintarSel(ctx, ultSel); }).catch(console.error); return; }
     mostrar(map);
   },
   async leer(ctx, sel) {
@@ -306,8 +357,17 @@ const subsuelo: ModuloSim = {
   },
   async panel(ctx, sel, el) {
     await cargar(ctx);
+    ultSel = sel;
     const { ls } = lecturas(sel);
-    el.innerHTML = `<ul class="lst">${ls.map((l) => `<li><span>${esc(l.etiqueta)}<small>${esc(l.confianza)} · ${esc(l.fuente)}</small></span><b>${esc(String(l.valor))} ${esc(l.unidad ?? '')}</b></li>`).join('')}</ul>`;
+    const v = veredicto(sel);
+    if (activo) { pintarSel(ctx, sel); centrarEn(ctx.map, sel, 14.5, 17); }
+    el.innerHTML = `<div class="kpis" style="margin:4px 0 8px"><div class="kpi" style="grid-column:1/-1;border-left:3px solid ${v.color}">
+        <div class="mono" style="font-size:11px;letter-spacing:.1em;color:var(--tx-2);text-transform:uppercase">${esc(nombreSel(sel))}</div>
+        <div style="font-size:14px;margin-top:3px"><b style="color:${v.color}">${esc(v.corto)}</b></div>
+        <div style="color:var(--tx-2);margin-top:3px">${esc(v.largo)}</div></div></div>
+      <div class="sec" style="margin-top:6px">Contexto del subsuelo</div>
+      <ul class="lst">${ls.map((l) => `<li><span>${esc(l.etiqueta)}<small> ${esc(l.confianza)} · ${esc(l.fuente)}</small></span><b>${esc(typeof l.valor === 'number' ? l.valor.toLocaleString('es-CL') : String(l.valor))} ${esc(l.unidad ?? '')}</b></li>`).join('')}</ul>
+      ${leyendaResumen()}`;
   },
 };
 

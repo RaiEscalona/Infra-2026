@@ -65,7 +65,7 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
     let k = 0;
     for (const e of escena.edificios) {
       const tipo = e.techo?.tipo ?? 'plano'; if (tipo === 'plano') continue;
-      const anillo = limpiarAnillo(e.huella[0]); const a = desplazar(anillo, -0.25); const Yt = pie(a) + e.altura_m;
+      const anillo = desplazar(limpiarAnillo(e.huella[0]), -0.3); const a = anillo; const Yt = pie(a) + e.altura_m;   // F3: la losa no sale de la huella (retranqueo 0,3 m)
       const t0 = F.techos.t0 + (k++ % 5) * 0.25; const d = F.techos.dur * 0.6;
       // pretil de hormigón claro en todo techo intervenido (lee como cubierta habitada, no como caja)
       const W = anillo.map((q) => aMundo(q[0], q[1]));
@@ -230,7 +230,7 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
 function piel(THREE: any, escena: EscenaNeteo, aMundo: AMundo, u: ReturnType<typeof uniformesAnim>, F: ReturnType<typeof tiemposFases>, objetos: any[], sumar: (n: number) => void) {
   const p: number[] = [], n: number[] = [], uv: number[] = [], nac: number[] = [], pl: number[] = [];
   for (const e of escena.edificios) {
-    if (!e.foco || e.volumen || !e.huella?.[0] || e.altura_m < 3) continue;
+    if (!e.foco || e.volumen || (e as any)._sinPiel || !e.huella?.[0] || e.altura_m < 3) continue;
     const a = desplazar(limpiarAnillo(e.huella[0]), 0.22); if (a.length < 3) continue;
     const c = centroide(a); const Y0 = aMundo(c[0], c[1])[1] - 0.3; const h = e.altura_m + 0.3; const t0 = F.fachadas.t0 - 0.6; const d = F.fachadas.dur * 0.7;
     const W = a.map((q) => aMundo(q[0], q[1])); const Wc = aMundo(c[0], c[1]); let acum = 0;

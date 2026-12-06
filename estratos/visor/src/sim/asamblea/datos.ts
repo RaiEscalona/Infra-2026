@@ -29,7 +29,9 @@ async function comunas(url: (r: string) => string) {
 
 /** Área consultada: polígono de la zona, o círculo de `radioKm` alrededor del proyecto/punto. */
 export function areaDe(sel: Seleccion, radioKm: number): any {
-  if (sel.tipo === 'zona' && sel.zona) return sel.zona;
+  // F5b: una zona chica (p. ej. la huella de un edificio) no es un barrio: los vecinos se buscan en un radio alrededor, no encima del edificio
+  if (sel.tipo === 'zona' && sel.zona && turf.area(sel.zona) > 200000) return sel.zona;
+  if (sel.tipo === 'zona' && sel.zona) return turf.circle(turf.centroid(sel.zona).geometry.coordinates as [number, number], radioKm, { steps: 72 });
   const c = sel.proyecto ? (turf.centroid(sel.proyecto.poligono).geometry.coordinates as [number, number]) : sel.punto;
   return turf.circle(c, radioKm, { steps: 72 });
 }

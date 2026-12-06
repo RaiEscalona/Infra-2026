@@ -235,3 +235,65 @@ export function panelHTML(r: ResultadoAsamblea): string {
   <details><summary>Límites</summary><ul>${r.advertencias.map((a) => `<li>${escH(a)}</li>`).join('')}</ul></details>
 </section>`;
 }
+
+// ------------------------------------------------------------------ asamblea por encargo (F6 · QA6 B12): las rondas del guion
+/** Encargo del modo 1 → ronda. '' = solo verde (ronda 1), calle_vivible (ronda 2), calle_vivible_v2 (ronda 3). */
+const RONDA_DE: Record<string, number> = { '': 1, calle_vivible: 2, calle_vivible_v2: 3 };
+/** C8 del guion (recontado sobre neteo_m1.json, caso B): por qué perdió el solo verde. */
+const C8 = '21 de 26 frases en contra pedían arreglar las veredas; ninguna habló de calor.';
+
+function frasesDe(g: GrabacionNeteo, caso: number, prioridad: RegExp | null, n = 3): Frase[] {
+  const f = fuentesDe(g)[caso]; if (!f) return [];
+  const { r, voces } = leerCaso(f.eventos, caso);
+  const quien = new Map(g.agentes.map((a) => [a.i, a]));
+  const todas: Frase[] = [];
+  // voces (frases destacadas) y, si faltan, la justificación de cada respuesta
+  const textos = new Map<number, string>([...[...r].map(([i, x]) => [i, x.f] as [number, string]), ...voces]);
+  for (const [i, t] of textos) {
+    const a = quien.get(i), x = r.get(i); if (!a || !x || !t) continue;
+    todas.push({ texto: t, rotulo: ROTULO_FRASE, propuesta: f.etiqueta, postura: NOMBRE_POSTURA[posturaDe(x.a)], comuna: a.comuna, edad: a.edad });
+  }
+  const out: Frase[] = [];
+  const primero = (x: Frase) => Number(/82 años/.test(x.texto));
+  if (prioridad) for (const x of [...todas].sort((a, b) => primero(b) - primero(a))) if (out.length < 2 && prioridad.test(x.texto) && x.postura === 'en contra') out.push(x);
+  for (const p of ['a favor', 'en contra', 'indeciso'] as Postura[]) { const x = todas.find((y) => y.postura === p && !out.includes(y)); if (x && out.length < n) out.push(x); }
+  return out.slice(0, n);
+}
+
+/**
+ * Panel de vecinos que sigue al encargo elegido: siempre muestra las cuatro cifras del arco (repavimentar 75 %, solo verde 41 %,
+ * calle vivible 68 %, v2 65 %) y resalta la ronda del encargo activo, con frases de ESA propuesta. El 41 % sale de la corrida
+ * anterior con los mismos 200 agentes (neteo_m1_vivible.json); el resto, de la corrida final (neteo_m1_final.json).
+ */
+export async function asambleaDeEncargo(url: (r: string) => string, encargo: string, alternativa = 0): Promise<string> {
+  const [gF, gV] = await Promise.all([cargarGrabacion(url, GRABACION), cargarGrabacion(url, GRABACION_VIVIBLE).catch(() => null)]);
+  const rF = resultadoDeGrabacion(gF); const rV = gV?.tres ? resultadoDeGrabacion(gV) : null;
+  const ronda = RONDA_DE[encargo] ?? 0;
+  const filas: { r: number; et: string; sub: string; p: Propuesta | undefined; nota?: string }[] = [
+    { r: 0, et: 'Repavimentar igual', sub: 'la referencia · mismo presupuesto', p: rF.propuestas[0] },
+    { r: 1, et: 'Solo verde (fachadas y techos)', sub: 'ronda 1 · mismo presupuesto', p: rV?.propuestas[1], nota: 'corrida anterior, mismos 200 vecinos' },
+    { r: 2, et: 'Calle vivible', sub: 'ronda 2 · mismo presupuesto', p: rF.propuestas[1] },
+    { r: 3, et: 'Calle vivible v2', sub: 'ronda 3 · cuesta 2,6 veces más', p: rF.propuestas[2] },
+  ];
+  const fila = (x: (typeof filas)[number]) => {
+    if (!x.p) return '';
+    const a = x.p.apoyo;
+    return `<div class="nt-asm-fila ${x.r === ronda ? 'on' : ''} ${x.r === 0 ? 'ref' : ''}" ${x.r === ronda ? 'aria-current="true"' : ''}><b>${escH(x.et)}<small>${escH(x.sub)}</small></b><span class="nt-asm-v">${pct(a.favor)}</span>
+    <small>a favor · IC 95 % ${ic(a)}${x.nota ? ` · ${escH(x.nota)}` : ''}</small>
+    <div class="nt-asm-bar" role="img" aria-label="${escH(x.et)}: ${pct(a.favor)} a favor"><i style="width:${(a.favor * 100).toFixed(1)}%"></i></div></div>`;
+  };
+  const frases = ronda === 1 && gV ? frasesDe(gV, 1, /82 años|vereda/i) : ronda === 2 ? frasesDe(gF, 1, null) : ronda === 3 ? frasesDe(gF, 2, null) : [];
+  const titulo = ronda === 1 ? 'Solo verde: 41 % frente a 75 %' : ronda === 2 ? 'Calle vivible: queda cerca de repavimentar, y además refresca'
+    : ronda === 3 ? 'Pagar 2,6 veces más no suma apoyo' : 'Las tres rondas con los mismos vecinos';
+  const sinVoto = encargo && !(encargo in RONDA_DE) ? `<p class="nt-asm-nota">Este encargo no se votó: se muestran las rondas votadas como referencia.</p>` : '';
+  const alt = alternativa > 0 && ronda ? `<p class="nt-asm-nota">Los vecinos votaron la alternativa A de este encargo.</p>` : '';
+  return `<section class="nt-asm" aria-label="Asamblea simulada de vecinos">
+  <h4>¿Qué dirían los vecinos? <small>${escH(titulo)}</small></h4>
+  ${sinVoto}${alt}
+  ${filas.map(fila).join('')}
+  ${ronda === 1 ? `<p class="nt-asm-clave">${escH(C8)}</p>` : ''}
+  ${frases.length ? `<ul class="nt-asm-frases">${frases.map((f) => `<li>«${escH(f.texto)}» <small>${escH(f.postura)} · ${escH(f.comuna)}, ${f.edad} años · <em>${escH(f.rotulo)}</em></small></li>`).join('')}</ul>` : ''}
+  <p class="nt-asm-nota">${rF.antes.n} vecinos sintéticos de What If Chile (Cerro Navia, Renca y Pudahuel, a 1,5 km) · exploración, no encuesta.</p>
+  <details><summary>Límites</summary><ul>${rF.advertencias.map((a) => `<li>${escH(a)}</li>`).join('')}</ul></details>
+</section>`;
+}

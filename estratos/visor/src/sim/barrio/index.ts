@@ -1,111 +1,159 @@
 // Módulo barrio: impacto de un proyecto en su barrio — transporte (carga vs oferta), seguridad vial, servicios vs estándares SIEDU,
 // y quién llega y cómo (EOD 2012). Porta scripts/movilidad/06_impacto_barrio.py al navegador sobre capas de data/sim/barrio/web/.
-import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';
+import maplibregl, { type GeoJSONSource, type Map as MLMap } from 'maplibre-gl';
 import * as turf from '../../geo';
 import { esc } from '../../datalayers';
 import type { Contexto, Lectura, ModuloSim, Seleccion } from '../contrato';
-import { cargar, cerca, masCercano, zonaEod, slotDe, hhmm, type Datos, type Parada } from './datos';
+import { cargar, cerca, dist, masCercano, zonaEod, slotDe, hhmm, type Datos, type Parada } from './datos';
+import { modoAnalisis, ponerCartel, quitarCartel, marcarSeleccion, quitarMarca, centrarEn, nombreSel, type Cartel } from '../_f5a/vista';
 import { isocrona } from './isocrona';
 import { ESTANDARES, TASAS, REFS, viajesProyecto } from './norma';
 
-const CIUDAD = '#e5e7eb', GENTE = '#f472b6', SUELO = '#84cc16', LILA = '#a78bfa', ROJO = '#ef4444';
+const CIUDAD = '#e5e7eb', GENTE = '#f472b6', SUELO = '#84cc16', LILA = '#a78bfa', ROJO = '#ef4444', BICI = '#38bdf8';
+const RAMPA_COL = ['#52525b', '#a1a1aa', '#e5e7eb', '#f9a8d4', GENTE];
+const RAMPA_VENA: any = ['interpolate', ['linear'], ['get', 'k'], 0, RAMPA_COL[0], 0.35, RAMPA_COL[1], 0.6, RAMPA_COL[2], 0.85, RAMPA_COL[3], 1, RAMPA_COL[4]];
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 const PROXY = 'http://127.0.0.1:8788'; // scripts/movilidad/proxy_tiempo_real.py --port 8788 (8787 lo usa What If)
 const GBFS = 'https://santiago.publicbikesystem.net/customer/gbfs/v2/en';
-const CAPAS = ['ba-vena-glow', 'ba-vena-core', 'ba-par', 'ba-par-pulso', 'ba-esq-halo', 'ba-esq', 'ba-esq-l', 'ba-iso-red', 'ba-iso-glow', 'ba-iso-core',
-  'ba-anillos', 'ba-anillos-l', 'ba-serv', 'ba-serv-l'];
+const CAPAS = ['ba-anillos', 'ba-anillos-l', 'ba-iso-red', 'ba-iso-glow', 'ba-iso-core', 'ba-vena-glow', 'ba-vena-core', 'ba-serv', 'ba-serv-l',
+  'ba-esq-halo', 'ba-esq', 'ba-bici', 'ba-par-pulso', 'ba-par', 'ba-par-l'];
 
 const st = {
   d: null as Datos | null, on: false, slot: 17, raf: 0, sel: null as [number, number] | null,
   venas: EMPTY as GeoJSON.FeatureCollection, paradasSel: [] as Parada[],
+  venasP: null as [number, number] | null, venasSel: [] as any[], pop: null as maplibregl.Popup | null,
+  ultSel: null as Seleccion | null, ultEl: null as HTMLElement | null, ctx: null as Contexto | null, token: 0,
 };
+// tiempo real de buses: el proxy local (scripts/movilidad/proxy_tiempo_real.py) no existe en la demo; si falla una vez no se reintenta
+let proxyOk: boolean | null = null;
 const fmt = (n: number, dd = 0) => (Number.isFinite(n) ? n : 0).toLocaleString('es-CL', { maximumFractionDigits: dd, minimumFractionDigits: dd });
 const src = (m: MLMap, id: string) => m.getSource(id) as GeoJSONSource | undefined;
 
 // ------------------------------------------------------------------ capas
+// Todo lo dibujado es del barrio de la selección (1 km) y tiene tooltip; los anillos son decorativos (rotulados).
+const R_BARRIO = 1000;
 function capas(map: MLMap) {
-  for (const s of ['ba-venas', 'ba-par', 'ba-esq', 'ba-iso', 'ba-iso-red', 'ba-anillos', 'ba-serv']) map.addSource(s, { type: 'geojson', data: EMPTY });
+  for (const s of ['ba-venas', 'ba-par', 'ba-esq', 'ba-iso', 'ba-iso-red', 'ba-anillos', 'ba-serv', 'ba-bici']) map.addSource(s, { type: 'geojson', data: EMPTY });
   const none = { visibility: 'none' as const };
   const lc = { ...none, 'line-cap': 'round' as const, 'line-join': 'round' as const };
-  // venas: rampa desde el color del estrato ciudad hacia gente (más carga = más gente apretada)
-  const rampa: any = ['interpolate', ['linear'], ['get', 'k'], 0, '#3f3f46', 0.35, '#a1a1aa', 0.6, CIUDAD, 0.85, '#f9a8d4', 1, GENTE];
-  const dentro = (b: number, a: number, z: number): any => ['*', z,
-    ['case', ['==', ['get', 'modo'], 'bus'], ['+', 0.3, ['*', a * 0.35, ['get', 'k'], ['min', 1, ['/', ['get', 'veh'], 30]]]], ['+', b, ['*', a, ['get', 'k']]]]];
-  const ancho = (b: number, a: number): any => ['interpolate', ['linear'], ['zoom'], 10, dentro(b, a, 0.5), 15, dentro(b, a, 1.6)];
+  // venas: carga relativa de la línea en la media hora del escenario (k = fracción del máximo del día)
   map.addLayer({ id: 'ba-vena-glow', type: 'line', source: 'ba-venas', layout: lc,
-    paint: { 'line-color': rampa, 'line-width': ancho(7, 22), 'line-blur': ancho(4, 12), 'line-opacity': 0.45 } }, 'anchor-overlay');
+    paint: { 'line-color': RAMPA_VENA, 'line-width': ['case', ['==', ['get', 'modo'], 'bus'], 6, ['+', 8, ['*', 14, ['get', 'k']]]], 'line-blur': 6, 'line-opacity': 0.4 } }, 'anchor-overlay');
   map.addLayer({ id: 'ba-vena-core', type: 'line', source: 'ba-venas', layout: lc,
-    paint: { 'line-color': rampa, 'line-width': ancho(2, 4), 'line-opacity': ['case', ['==', ['get', 'modo'], 'bus'], 0.45, 0.95] } }, 'anchor-overlay');
-  // paraderos: punto según subidas en la media hora del escenario; pulso solo en el radio de la selección
+    paint: { 'line-color': RAMPA_VENA, 'line-width': ['case', ['==', ['get', 'modo'], 'bus'], 1.6, ['+', 2.5, ['*', 3, ['get', 'k']]]],
+      'line-opacity': ['case', ['==', ['get', 'modo'], 'bus'], 0.5, 0.95] } }, 'anchor-overlay');
+  // paraderos (bus) y estaciones (Metro/tren) del barrio: tamaño ∝ subidas en la media hora del escenario
   map.addLayer({ id: 'ba-par', type: 'circle', source: 'ba-par', layout: none,
-    paint: { 'circle-radius': ['interpolate', ['linear'], ['sqrt', ['get', 's']], 0, 1.5, 10, 4, 40, 11], 'circle-color': ['case', ['>=', ['get', 'm'], 1], CIUDAD, '#d4d4d8'],
-      'circle-opacity': 0.85, 'circle-stroke-color': GENTE, 'circle-stroke-width': ['case', ['get', 'en'], 1.2, 0], 'circle-pitch-alignment': 'map' } }, 'anchor-overlay');
-  map.addLayer({ id: 'ba-par-pulso', type: 'circle', source: 'ba-par', filter: ['==', ['get', 'en'], true], layout: none,
+    paint: { 'circle-radius': ['case', ['>=', ['get', 'm'], 1], 9, ['interpolate', ['linear'], ['sqrt', ['get', 's']], 0, 3, 10, 6, 40, 13]],
+      'circle-color': ['case', ['>=', ['get', 'm'], 1], '#fafafa', GENTE], 'circle-opacity': ['case', ['>=', ['get', 'm'], 1], 1, 0.8],
+      'circle-stroke-color': ['case', ['>=', ['get', 'm'], 1], '#18181b', '#500724'], 'circle-stroke-width': ['case', ['>=', ['get', 'm'], 1], 3, 1], 'circle-pitch-alignment': 'map' } }, 'anchor-overlay');
+  map.addLayer({ id: 'ba-par-pulso', type: 'circle', source: 'ba-par', filter: ['all', ['==', ['get', 'en'], true], ['==', ['get', 'm'], 0]], layout: none,
     paint: { 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': GENTE, 'circle-stroke-width': 1.4, 'circle-stroke-opacity': 0.6, 'circle-pitch-alignment': 'map' } }, 'anchor-overlay');
-  // esquinas críticas: puntos rojos con halo
+  map.addLayer({ id: 'ba-par-l', type: 'symbol', source: 'ba-par', filter: ['>=', ['get', 'm'], 1], layout: { ...none,
+    'text-field': ['concat', ['case', ['==', ['get', 'm'], 1], 'Metro ', 'Tren '], ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 11.5, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
+    paint: { 'text-color': '#fff', 'text-halo-color': '#000', 'text-halo-width': 1.6 } }, 'anchor-overlay');
+  // esquinas con siniestros del barrio
   map.addLayer({ id: 'ba-esq-halo', type: 'circle', source: 'ba-esq', layout: none,
-    paint: { 'circle-radius': ['interpolate', ['linear'], ['get', 'n'], 3, 8, 30, 26, 120, 46], 'circle-color': ROJO, 'circle-blur': 1,
-      'circle-opacity': ['case', ['get', 'en'], 0.55, 0.18], 'circle-pitch-alignment': 'map' } }, 'anchor-overlay');
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['get', 'n'], 3, 9, 30, 20, 120, 34], 'circle-color': ROJO, 'circle-blur': 1, 'circle-opacity': 0.45, 'circle-pitch-alignment': 'map' } }, 'anchor-overlay');
   map.addLayer({ id: 'ba-esq', type: 'circle', source: 'ba-esq', layout: none,
-    paint: { 'circle-radius': ['interpolate', ['linear'], ['get', 'n'], 3, 2.5, 30, 5, 120, 8], 'circle-color': ['case', ['>', ['get', 'f'], 0], '#fecaca', ROJO],
-      'circle-stroke-color': '#450a0a', 'circle-stroke-width': 1 } }, 'anchor-overlay');
-  map.addLayer({ id: 'ba-esq-l', type: 'symbol', source: 'ba-esq', filter: ['all', ['get', 'en'], ['>=', ['get', 'rk'], 0]], minzoom: 14, layout: { ...none,
-    'text-field': ['concat', ['get', 'c'], '\n', ['to-string', ['get', 'n']], ' siniestros'], 'text-font': ['Noto Sans Regular'], 'text-size': 10.5, 'text-offset': [0, 1.3], 'text-anchor': 'top' },
-    paint: { 'text-color': '#fecaca', 'text-halo-color': '#000', 'text-halo-width': 1.3 } }, 'anchor-overlay');
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['get', 'n'], 3, 4, 30, 6, 120, 9], 'circle-color': ROJO, 'circle-stroke-color': '#fecaca', 'circle-stroke-width': ['case', ['>', ['get', 'f'], 0], 2, 1] } }, 'anchor-overlay');
   // isócrona: red alcanzada tenue + borde luminoso
-  map.addLayer({ id: 'ba-iso-red', type: 'line', source: 'ba-iso-red', layout: lc, paint: { 'line-color': LILA, 'line-width': 1.4, 'line-opacity': 0.4 } }, 'anchor-overlay');
+  map.addLayer({ id: 'ba-iso-red', type: 'line', source: 'ba-iso-red', layout: lc, paint: { 'line-color': LILA, 'line-width': 1.4, 'line-opacity': 0.35 } }, 'anchor-overlay');
   map.addLayer({ id: 'ba-iso-glow', type: 'line', source: 'ba-iso', layout: lc,
-    paint: { 'line-color': LILA, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 8, 16, 22], 'line-blur': ['interpolate', ['linear'], ['zoom'], 12, 6, 16, 16], 'line-opacity': 0.5 } }, 'anchor-overlay');
-  map.addLayer({ id: 'ba-iso-core', type: 'line', source: 'ba-iso', layout: lc, paint: { 'line-color': '#ede9fe', 'line-width': 2.4, 'line-opacity': 0.95 } }, 'anchor-overlay');
+    paint: { 'line-color': LILA, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 8, 16, 18], 'line-blur': ['interpolate', ['linear'], ['zoom'], 12, 6, 16, 12], 'line-opacity': 0.5 } }, 'anchor-overlay');
+  map.addLayer({ id: 'ba-iso-core', type: 'line', source: 'ba-iso', layout: lc, paint: { 'line-color': '#ede9fe', 'line-width': 2.6, 'line-opacity': 0.95 } }, 'anchor-overlay');
   map.addLayer({ id: 'ba-anillos', type: 'line', source: 'ba-anillos', layout: none,
-    paint: { 'line-color': CIUDAD, 'line-width': 1, 'line-dasharray': [2, 3], 'line-opacity': 0.45 } }, 'anchor-overlay');
+    paint: { 'line-color': CIUDAD, 'line-width': 1, 'line-dasharray': [2, 3], 'line-opacity': 0.5 } }, 'anchor-overlay');
   map.addLayer({ id: 'ba-anillos-l', type: 'symbol', source: 'ba-anillos', layout: { ...none, 'symbol-placement': 'line', 'text-field': ['get', 't'],
-    'text-font': ['Noto Sans Regular'], 'text-size': 10 }, paint: { 'text-color': '#a1a1aa', 'text-halo-color': '#000', 'text-halo-width': 1 } }, 'anchor-overlay');
-  // servicios: íconos sobrios (glifo en círculo oscuro)
+    'text-font': ['Noto Sans Regular'], 'text-size': 11 }, paint: { 'text-color': '#d4d4d8', 'text-halo-color': '#000', 'text-halo-width': 1.4 } }, 'anchor-overlay');
+  // servicios: colegio (E), salud (+), área verde (verde ∝ superficie)
   map.addLayer({ id: 'ba-serv', type: 'circle', source: 'ba-serv', layout: none,
-    paint: { 'circle-radius': ['match', ['get', 't'], 'v', ['interpolate', ['linear'], ['sqrt', ['get', 'a']], 10, 3, 300, 12], 7], 'circle-color': ['match', ['get', 't'], 'v', SUELO, '#18181b'],
-      'circle-opacity': ['match', ['get', 't'], 'v', 0.35, 0.92], 'circle-stroke-width': 1.2,
-      'circle-stroke-color': ['match', ['get', 't'], 'e', CIUDAD, 's', '#fda4af', 'v', SUELO, '#a1a1aa'] } }, 'anchor-overlay');
+    paint: { 'circle-radius': ['match', ['get', 't'], 'v', ['interpolate', ['linear'], ['sqrt', ['get', 'a']], 10, 4, 300, 13], 8], 'circle-color': ['match', ['get', 't'], 'v', SUELO, '#18181b'],
+      'circle-opacity': ['match', ['get', 't'], 'v', 0.55, 0.95], 'circle-stroke-width': 1.5,
+      'circle-stroke-color': ['match', ['get', 't'], 'e', '#fde68a', 's', '#fda4af', 'v', '#d9f99d', '#a1a1aa'] } }, 'anchor-overlay');
   map.addLayer({ id: 'ba-serv-l', type: 'symbol', source: 'ba-serv', filter: ['!=', ['get', 't'], 'v'], layout: { ...none,
-    'text-field': ['match', ['get', 't'], 'e', 'E', 's', '+', ''], 'text-font': ['Noto Sans Bold'], 'text-size': 10, 'text-allow-overlap': true },
-    paint: { 'text-color': ['match', ['get', 't'], 's', '#fda4af', CIUDAD] } }, 'anchor-overlay');
+    'text-field': ['match', ['get', 't'], 'e', 'E', 's', '+', ''], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-allow-overlap': true },
+    paint: { 'text-color': ['match', ['get', 't'], 's', '#fda4af', '#fde68a'] } }, 'anchor-overlay');
+  // Bike Santiago en vivo (GBFS): estaciones del barrio
+  map.addLayer({ id: 'ba-bici', type: 'circle', source: 'ba-bici', layout: none,
+    paint: { 'circle-radius': 6, 'circle-color': BICI, 'circle-stroke-color': '#082f49', 'circle-stroke-width': 1.5 } }, 'anchor-overlay');
+
+  // tooltips: todo lo dibujado (menos los anillos rotulados) se explica al pasar o hacer clic
+  const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: 'ba-pop', maxWidth: '300px' });
+  st.pop = pop;
+  for (const id of INTERACTIVAS) {
+    map.on('mousemove', id, (e) => {
+      if (!st.on) return; const f: any = e.features?.[0]; if (!f) return;
+      map.getCanvas().style.cursor = 'pointer';
+      pop.setLngLat(e.lngLat).setHTML(`<div class="mono" style="font-size:11px;line-height:1.45;color:#e7e5ee">${tooltip(id, f.properties)}</div>`).addTo(map);
+    });
+    map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; pop.remove(); });
+  }
+}
+const INTERACTIVAS = ['ba-par', 'ba-esq', 'ba-serv', 'ba-bici', 'ba-vena-core', 'ba-iso-core'];
+function tooltip(capa: string, p: any): string {
+  const h = hhmm(st.slot);
+  if (capa === 'ba-par') return p.m >= 1
+    ? `<b style="color:#fff">${p.m === 1 ? 'Metro' : 'Tren'} ${esc(p.n)}</b> · ${esc(p.lin)}<br>${fmt(p.s)} subidas a las ${h} (media hora)<br>${fmt(p.of, 0)} trenes/h en punta · carga p${p.pc}<br><span style="opacity:.7">● DTPM abr-2026 · GTFS</span>`
+    : `<b style="color:${GENTE}">Paradero ${esc(p.cod)}</b> ${esc(p.n)}<br>${fmt(p.s)} subidas a las ${h} (media hora)<br>${fmt(p.of, 0)} buses/h en punta<br><span style="opacity:.7">● DTPM abr-2026 · GTFS</span>`;
+  if (capa === 'ba-esq') return `<b style="color:#fca5a5">${esc(p.c)}</b><br>${p.n} siniestros · ${p.les} lesionados · ${p.f} fallecidos<br><span style="opacity:.7">● CONASET ${st.d?.anios.join('–') ?? ''}</span>`;
+  if (capa === 'ba-serv') return p.t === 'e' ? `<b style="color:#fde68a">Colegio</b> ${esc(p.n)}<br>${fmt(p.x)} estudiantes · a ${fmt(p.d)} m<br><span style="opacity:.7">● MINEDUC</span>`
+    : p.t === 's' ? `<b style="color:#fda4af">Salud</b> ${esc(p.n)}<br>${esc(p.x)} · a ${fmt(p.d)} m<br><span style="opacity:.7">● DEIS MINSAL</span>`
+    : `<b style="color:${SUELO}">Área verde</b> ${esc(p.n || 'sin nombre')}<br>${fmt(p.a)} m² · a ${fmt(p.d)} m<br><span style="opacity:.7">● OpenStreetMap</span>`;
+  if (capa === 'ba-bici') return `<b style="color:${BICI}">Bike Santiago</b> ${esc(p.n)}<br><b>${p.b}</b> bicis · ${p.dk} anclajes libres (en vivo)<br>a ${fmt(p.d)} m`;
+  if (capa === 'ba-vena-core') return `<b>${p.modo === 'bus' ? 'Bus ' : ''}${esc(p.nombre)}</b><br>carga a las ${h}: ${fmt(100 * p.k)} % del máximo del día<br><span style="opacity:.7">● subidas Bip! por media hora</span>`;
+  if (capa === 'ba-iso-core') return `<b style="color:${LILA}">10 min a pie</b><br>hasta aquí se llega caminando 10 min por calles reales (1,25 m/s)<br><span style="opacity:.7">◐ modelado · red Overture</span>`;
+  return '';
 }
 
-// ------------------------------------------------------------------ dibujo según hora del escenario
+/** Recorta una línea a los tramos dentro de r metros de p (MultiLineString), o null si no entra. */
+function recortar(g: any, p: [number, number], r: number): any | null {
+  const lines: number[][][] = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+  const out: number[][][] = [];
+  for (const l of lines) {
+    let run: number[][] = [];
+    for (const c of l) { if (dist(p, c[0], c[1]) <= r) run.push(c); else { if (run.length > 1) out.push(run); run = []; } }
+    if (run.length > 1) out.push(run);
+  }
+  return out.length ? { type: 'MultiLineString', coordinates: out } : null;
+}
+
+// ------------------------------------------------------------------ dibujo según hora del escenario (solo el barrio de la selección)
 function pintarHora(map: MLMap) {
   const d = st.d; if (!d) return;
-  const s = st.slot;
-  st.venas = { type: 'FeatureCollection', features: d.venas.features.map((f: any) => ({ ...f, properties: { ...f.properties, k: f.properties.perfil[s] } })) };
+  const s = st.slot, p = st.sel;
+  if (!p) { src(map, 'ba-venas')?.setData(EMPTY); src(map, 'ba-par')?.setData(EMPTY); return; }
+  if (st.venasP !== p) { st.venasP = p; st.venasSel = d.venas.features.flatMap((f: any) => { const g = recortar(f.geometry, p, R_BARRIO + 150); return g ? [{ ...f, geometry: g }] : []; }); }
+  st.venas = { type: 'FeatureCollection', features: st.venasSel.map((f: any) => ({ ...f, properties: { ...f.properties, perfil: undefined, k: f.properties.perfil[s] } })) };
   src(map, 'ba-venas')?.setData(st.venas);
-  const enSel = new Set(st.paradasSel.map((p) => p[3] + p[4]));
+  const enSel = new Set(st.paradasSel.map((x) => x[3] + x[4]));
   const feats: GeoJSON.Feature[] = [];
-  for (const p of d.paradas) {
-    // subidas estimadas en esa media hora = subidas del día × forma relativa del perfil (normalizada a la suma)
-    const sum = p[11].reduce((a, b) => a + b, 0) || 1; const sub = (p[5] * p[11][s]) / sum;
-    if (sub < 3 && !enSel.has(p[3] + p[4])) continue;
-    feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [p[0], p[1]] }, properties: { s: sub, m: p[2], en: enSel.has(p[3] + p[4]) } });
+  for (const x of cerca(d.paradas, p, R_BARRIO)) {
+    const sum = x[11].reduce((a, b) => a + b, 0) || 1; const sub = (x[5] * x[11][s]) / sum;
+    feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [x[0], x[1]] },
+      properties: { s: sub, m: x[2], en: enSel.has(x[3] + x[4]), n: x[2] === 0 ? nombreParadero(x) : x[4], cod: x[3], of: x[8], pc: x[7], lin: x[9] } });
   }
+  // las estaciones al final (se dibujan encima)
+  feats.sort((a: any, b: any) => a.properties.m - b.properties.m);
   src(map, 'ba-par')?.setData({ type: 'FeatureCollection', features: feats });
 }
+/** «PA262-Parada 2 / Av. X» → «Parada 2 / Av. X» (sin repetir el código). */
+function nombreParadero(x: Parada) { const n = String(x[4]), c = String(x[3]); return n.startsWith(c) ? n.slice(c.length).replace(/^\s*-\s*/, '') || n : n; }
 
 function latido(map: MLMap) {
   cancelAnimationFrame(st.raf);
-  if (!st.on) return;
+  if (!st.on || !st.sel) return;
   let last = 0; const t0 = performance.now();
   const loop = (t: number) => {
-    // rendimiento: el latido dura 8 s tras activar/seleccionar y se pausa mientras la cámara se mueve
-    if (t - t0 > 8000) { st.raf = 0; return; }
+    // rendimiento: el latido dura 6 s tras activar/seleccionar y se pausa mientras la cámara se mueve
+    if (t - t0 > 6000) { st.raf = 0; return; }
     st.raf = requestAnimationFrame(loop);
     if (t - last < 50 || map.isMoving()) return; last = t;
-    // pulso cardíaco suave (~0,8 Hz): sube rápido y decae; amplitud fija, el brillo base lo da la carga (k)
-    const ph = (t / 1250) % 1; const beat = Math.exp(-6 * ph) * (1 - Math.exp(-40 * ph));
-    if (map.getLayer('ba-vena-glow')) map.setPaintProperty('ba-vena-glow', 'line-opacity', ['*', 0.22 + 0.3 * beat, ['+', 0.4, ['get', 'k']]]);
     const u = (t / 1600) % 1;
     if (map.getLayer('ba-par-pulso')) {
-      map.setPaintProperty('ba-par-pulso', 'circle-radius', ['+', 5, ['*', 22 * u, ['min', 1.4, ['/', ['sqrt', ['get', 's']], 8]]]]);
+      map.setPaintProperty('ba-par-pulso', 'circle-radius', ['+', 5, ['*', 18 * u, ['min', 1.4, ['/', ['sqrt', ['get', 's']], 8]]]]);
       map.setPaintProperty('ba-par-pulso', 'circle-stroke-opacity', 0.7 * (1 - u) ** 1.5);
     }
-    if (map.getLayer('ba-iso-glow')) map.setPaintProperty('ba-iso-glow', 'line-opacity', 0.38 + 0.18 * Math.sin(t / 900));
   };
   st.raf = requestAnimationFrame(loop);
 }
@@ -113,6 +161,10 @@ function latido(map: MLMap) {
 function mostrar(map: MLMap) {
   for (const id of CAPAS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', st.on ? 'visible' : 'none');
   latido(map);
+}
+
+function limpiarMapa(map: MLMap) {
+  for (const s of ['ba-venas', 'ba-par', 'ba-esq', 'ba-iso', 'ba-iso-red', 'ba-anillos', 'ba-serv', 'ba-bici']) src(map, s)?.setData(EMPTY);
 }
 
 // ------------------------------------------------------------------ cálculo para una selección
@@ -162,29 +214,135 @@ function fichaDe(ctx: Contexto, sel: Seleccion) {
   return f;
 }
 
-// dibuja en el mapa lo propio de la selección (radios, esquinas, servicios, isócrona, paradas en pulso)
-async function dibujarSeleccion(ctx: Contexto, sel: Seleccion, f: Ficha) {
+// dibuja en el mapa lo propio de la selección (radios, esquinas, servicios, paradas y venas del barrio); la isócrona llega después
+function dibujarSeleccion(ctx: Contexto, sel: Seleccion, f: Ficha) {
   const map = ctx.map; const d = st.d!; st.sel = sel.punto;
   src(map, 'ba-anillos')?.setData(turf.featureCollection([500, 1000].map((r) => {
-    const c = turf.circle(sel.punto, r / 1000, { steps: 96 }); return turf.lineString(c.geometry.coordinates[0], { t: `${r === 500 ? '500 m' : '1 km'}` });
+    const c = turf.circle(sel.punto, r / 1000, { steps: 96 }); return turf.lineString(c.geometry.coordinates[0], { t: r === 500 ? '500 m' : '1 km' });
   })));
-  const enEsq = new Set(f.esquinas.map((e) => e[0] + '|' + e[1]));
-  src(map, 'ba-esq')?.setData({ type: 'FeatureCollection', features: d.esquinas.filter((e) => e[2] >= 30 || enEsq.has(e[0] + '|' + e[1])).map((e) => ({
-    type: 'Feature', geometry: { type: 'Point', coordinates: [e[7], e[8]] },
-    properties: { n: e[2], f: e[3], en: enEsq.has(e[0] + '|' + e[1]), rk: enEsq.has(e[0] + '|' + e[1]) ? 1 : -1, c: `${e[0]} / ${e[1]}` } })) });
+  src(map, 'ba-esq')?.setData({ type: 'FeatureCollection', features: f.esquinas.map((e) => ({
+    type: 'Feature', geometry: { type: 'Point', coordinates: [e[7], e[8]] }, properties: { n: e[2], f: e[3], les: e[5], c: `${e[0]} / ${e[1]}` } })) });
   const sv: GeoJSON.Feature[] = [
-    ...f.colegios.map((c) => turf.point([c[0], c[1]], { t: 'e' })),
-    ...f.salud.filter((s: any) => s.d <= 1000).map((s) => turf.point([s[0], s[1]], { t: 's' })),
-    ...f.verdes.map((v) => turf.point([v[0], v[1]], { t: 'v', a: v[4] })),
+    ...f.colegios.map((c: any) => turf.point([c[0], c[1]], { t: 'e', n: c[2], x: c[3], d: c.d })),
+    ...f.salud.filter((x: any) => x.d <= 1000).map((x: any) => turf.point([x[0], x[1]], { t: 's', n: x[2], x: x[3], d: x.d })),
+    ...f.verdes.map((v: any) => turf.point([v[0], v[1]], { t: 'v', a: v[4], n: v[2], d: v.d })),
   ];
   src(map, 'ba-serv')?.setData(turf.featureCollection(sv));
   st.paradasSel = [...f.bus500, ...f.estaciones];
   pintarHora(map);
-  try {
-    const iso = await isocrona(ctx.data, sel.punto[0], sel.punto[1], 10, 1.25);
-    src(map, 'ba-iso')?.setData(iso ? iso.borde : EMPTY); src(map, 'ba-iso-red')?.setData(iso ? iso.tramos : EMPTY);
+  latido(map);
+  void d;
+}
+
+const isoCache = new Map<string, Promise<any>>();
+function isoDe(ctx: Contexto, p: [number, number]) {
+  const k = p.map((x) => x.toFixed(5)).join(',');
+  let r = isoCache.get(k);
+  if (!r) { r = isocrona(ctx.data, p[0], p[1], 10, 1.25).catch((e) => { console.warn('[barrio] isócrona', e); isoCache.delete(k); return null; }); isoCache.set(k, r); }
+  return r;
+}
+
+// ------------------------------------------------------------------ cartel y pin en el mapa
+function cartelBase(): Cartel {
+  return {
+    titulo: 'Impacto en el barrio',
+    linea: `Lo que rodea tu selección en 1 km: transporte a las ${hhmm(st.slot)}, esquinas peligrosas y servicios. Pasa el cursor por cada punto.`,
+    leyenda: [
+      { color: '#fafafa', texto: 'Metro / tren', forma: 'punto' }, { color: GENTE, texto: 'paradero (∝ subidas/30 min)', forma: 'punto' },
+      { color: ROJO, texto: 'esquina con siniestros', forma: 'punto' }, { color: LILA, texto: '10 min a pie', forma: 'linea' },
+      { color: '#fde68a', texto: 'colegio E', forma: 'anillo' }, { color: '#fda4af', texto: 'salud +', forma: 'anillo' },
+      { color: SUELO, texto: 'área verde', forma: 'punto' }, { color: BICI, texto: 'Bike Santiago (en vivo)', forma: 'punto' },
+    ],
+    rampa: { titulo: `Carga de cada línea a las ${hhmm(st.slot)} (% del máximo del día)`, colores: RAMPA_COL, marcas: ['0 %', '50 %', '100 %'] },
+  };
+}
+function resumenSel(sel: Seleccion, f: Ficha): { pin: string; cartel: string } {
+  const e0: any = f.estaciones[0];
+  const quien = nombreSel(sel);
+  const metro = e0 ? `${e0[2] === 1 ? 'Metro' : 'Tren'} ${esc(e0[4])} a ${fmt(e0.d)} m · carga <b>p${e0[7]}</b>` : 'sin Metro a 1 km';
+  const bus = `${fmt(f.busOferta)} buses/h en 500 m`;
+  const ok5 = [f.dPlaza != null && f.dPlaza <= ESTANDARES.plaza.distancia!, f.dParque != null && f.dParque <= ESTANDARES.parque.distancia!,
+    f.dBasica != null && f.dBasica <= ESTANDARES.basica.distancia!].filter(Boolean).length;
+  return {
+    pin: `<b>${esc(quien)}</b> · ${metro}`,
+    cartel: `<b>${esc(quien)}:</b> ${metro} · ${bus} · ${fmt(f.sin500)} siniestros en 500 m · ${ok5}/3 estándares de plaza, parque y colegio`,
+  };
+}
+
+async function panel(ctx: Contexto, sel: Seleccion, el: HTMLElement) {
+  const my = ++st.token;
+  st.ultSel = sel; st.ultEl = el; st.ctx = ctx;
+  const c = ctx.panel('Impacto en el barrio');
+  if (!st.on) return;
+  centrarEn(ctx.map, sel, 14.5, 16.5);
+  c.innerHTML = '<div class="note">Leyendo el barrio (1 km)…</div>';
+  const d = await cargar(ctx); st.d = d; const f = await fichaDe(ctx, sel);
+  if (my !== st.token || !st.on) return;
+  dibujarSeleccion(ctx, sel, f);
+  const r = resumenSel(sel, f);
+  marcarSeleccion('barrio', ctx.map, sel.punto, r.pin);
+  ponerCartel('barrio', cartelBase(), r.cartel);
+  pintarPanel(c, el, sel, f, d);
+  // isócrona y bicis en vivo: no bloquean el panel
+  isoDe(ctx, sel.punto).then((iso) => {
+    if (my !== st.token || !st.on) return;
+    src(ctx.map, 'ba-iso')?.setData(iso ? iso.borde : EMPTY); src(ctx.map, 'ba-iso-red')?.setData(iso ? iso.tramos : EMPTY);
     if (iso) { f.isoAreaM2 = iso.borde.properties?.area_m2 ?? turf.area(iso.borde); f.isoMetros = iso.metros; }
-  } catch (e) { console.warn('[barrio] isócrona', e); }
+    const n = el.querySelector('#ba-iso-n'); if (n && f.isoAreaM2) n.textContent = `${fmt(f.isoAreaM2 / 1e4, 0)} ha (${fmt((f.isoMetros ?? 0) / 1000, 1)} km de calles)`;
+  });
+  tiempoReal(f, el.querySelector('#ba-rt') as HTMLElement | null, ctx.map, my);
+}
+
+function pintarPanel(c: HTMLElement, _el: HTMLElement, sel: Seleccion, f: Ficha, d: Datos) {
+  const s = st.slot; const e0: any = f.estaciones[0];
+  const est = f.estaciones.map((x: any) => [esc(`${x[2] === 1 ? 'M' : 'T'} ${x[4]}`) + `<br><small style="color:#71717a">${esc(x[9])} · ${fmt(x.d)} m</small>`, fmt(x[6]), fmt(x[8]), `p${x[7]}`]);
+  const pars = f.topPar.map((x) => [esc(`${x[3]} · ${nombreParadero(x)}`), fmt(x[6]), fmt(x[8]), `p${x[7]}`]);
+  const vh = f.pob1k ? f.verdeM2 / f.pob1k : 0;
+  const mat = f.colegios.reduce((a, x) => a + x[3], 0);
+  const z = f.eod; const pr = f.proyecto;
+  const quien = nombreSel(sel);
+  const kpi = (v: string, l: string, col = '#fff') => `<div style="border:1px solid var(--line-2);border-radius:8px;padding:6px 8px"><div class="mono" style="font-size:16px;color:${col}">${v}</div><div style="font-size:11px;color:var(--tx-2)">${l}</div></div>`;
+  const subE0 = e0 ? (e0[5] * e0[11][s]) / (e0[11].reduce((a: number, b: number) => a + b, 0) || 1) : 0;
+  c.innerHTML = `
+    <div class="sec" style="color:var(--acc)">${esc(quien)} · a las ${hhmm(s)}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px">
+      ${kpi(e0 ? `p${e0[7]}` : '—', e0 ? `carga en punta de ${e0[2] === 1 ? 'Metro' : 'Tren'} ${esc(e0[4])} (${fmt(e0.d)} m)` : 'sin Metro ni tren a 1 km')}
+      ${kpi(e0 ? fmt(subE0) : fmt(f.busOferta), e0 ? `subidas en ${esc(e0[4])} a las ${hhmm(s)} (30 min)` : 'buses/h en punta (500 m)')}
+      ${kpi(fmt(f.sin500), 'siniestros a 500 m (' + d.anios.join('–') + ')', f.sin500 > 100 ? '#fca5a5' : '#fff')}
+      ${kpi(`${fmt(vh, 1)}`, `m² de área verde por habitante (estándar ${ESTANDARES.verdeHab.valor})`, vh >= ESTANDARES.verdeHab.valor ? SUELO : '#fca5a5')}
+    </div>
+    <div class="note">Borde lila: lo que se alcanza caminando 10 min por calles reales: <span id="ba-iso-n">calculando…</span>. Mueve la hora abajo para ver la carga en otro momento.</div>
+    ${pr ? `<div class="kv" style="border:1px solid #3f3f46;border-radius:6px;padding:6px;margin:6px 0"><b style="color:${GENTE}">Lo que agrega el proyecto</b><br>
+      ${pr.viajes == null ? esc(pr.detalle) : `≈ <b>${fmt(pr.viajes)}</b> ${esc(pr.unidad)} en punta AM (◐ modelado). ${esc(pr.detalle)}`}
+      ${pr.viajes != null && z && z.pct_auto > 5 ? (() => { const tot = pr.viajes! / (z.pct_auto / 100); const tp = tot * (z.pct_tp / 100);
+        return `<br>Si el proyecto replica la partición de su zona EOD (${fmt(z.pct_auto, 0)} % auto, ${fmt(z.pct_tp, 0)} % TP; supuesto: 1 persona por auto): ≈ ${fmt(tot)} viajes de personas, ≈ <b>${fmt(tp)}</b> en TP en la hora punta${e0 ? ` (${fmt(tp / Math.max(1, e0[8]), 1)} personas más por tren de ${esc(e0[4])} si todas usaran esa estación, que hoy sube ${fmt(e0[10])} por tren)` : ''}. ◐ modelado.`; })() : ''}</div>` : ''}
+    <div class="sec">1 · Transporte: carga vs oferta</div>
+    ${e0 ? `<div class="note">Subidas por media hora en <b>${esc(e0[4])}</b> (día laboral, abril 2026); en rosa, las ${hhmm(s)}:</div>${spark(e0[11], s, CIUDAD)}` : ''}
+    ${est.length ? tabla(est, ['Estación (1 km)', 'sub. 6:30–8:30', 'trenes/h', 'carga']) : '<div class="note">Sin Metro ni tren en 1 km.</div>'}
+    ${pars.length ? tabla(pars, ['Paradero (500 m)', 'sub. punta', 'buses/h', 'pct']) : ''}
+    <div class="note">Carga = percentil de subidas por tren en punta AM frente a las 126 estaciones (◐ derivado); en buses, subidas en punta frente a todos los paraderos.</div>
+    <div id="ba-rt"><div class="note">Bicis en vivo: consultando…</div></div>
+    <div class="sec">2 · Seguridad vial (1 km, ${d.anios[0]}–${d.anios[1]})</div>
+    <div class="kv">${fmt(f.sin.n)} siniestros · <b style="color:${ROJO}">${f.sin.f} fallecidos</b> · ${f.sin.g} graves · ${f.sin.at} atropellos · ${f.sin.bi} con bicicleta · en 500 m: ${fmt(f.sin500)}</div>
+    ${f.esquinas.length ? tabla(f.esquinas.slice(0, 6).map((e) => [esc(`${e[0]} / ${e[1]}`), String(e[2]), String(e[5]), String(e[3])]), ['Esquina crítica', 'sin.', 'lesion.', 'fallec.']) : ''}
+    <div class="sec">3 · Servicios frente a estándares SIEDU</div>
+    ${tabla([
+      ['Plaza (área verde pública ≥ 500 m²)', ok(f.dPlaza, ESTANDARES.plaza.distancia!), `≤ ${fmt(ESTANDARES.plaza.distancia!)} m`],
+      ['Parque (≥ 2 ha)', ok(f.dParque, ESTANDARES.parque.distancia!), `≤ ${fmt(ESTANDARES.parque.distancia!)} m`],
+      ['Colegio (educación básica)', ok(f.dBasica, ESTANDARES.basica.distancia!), `≤ ${fmt(ESTANDARES.basica.distancia!)} m*`],
+      ['Salud primaria (CESFAM/CECOSF)', f.dAps == null ? 's/d' : `${fmt(f.dAps)} m`, 'no verif.'],
+      ['Paradero de bus', f.dParadero == null ? 's/d' : `${fmt(f.dParadero)} m`, 'no verif.'],
+      ['Áreas verdes por habitante (1 km)', `<span style="color:${vh >= ESTANDARES.verdeHab.valor ? SUELO : ROJO}">${fmt(vh, 1)} m²/hab</span>`, `≥ ${ESTANDARES.verdeHab.valor}`],
+    ], ['Servicio', 'más cercano', 'estándar'])}
+    <div class="kv">En 1 km: ${f.colegios.length} colegios con ${fmt(mat)} estudiantes · ${f.salud.filter((x: any) => x.d <= 1000).length} centros de salud · ${f.verdes.length} áreas verdes públicas (${fmt(f.verdeM2 / 1e4, 1)} ha) · ${fmt(f.pob1k)} habitantes (Censo 2024) · ${fmt(f.comercio)} comercios en 500 m (Overture).</div>
+    <div class="note">Distancias en línea recta (○ estimado; a pie son ~20–30 % más). ${esc(ESTANDARES.nota)}</div>
+    <div class="sec">4 · Quién llega y cómo (EOD 2012)</div>
+    ${z ? `<div class="kv">Zona ${z.zona} · ${esc(z.comuna)}: ${fmt(z.atraidos)} viajes atraídos/día (${fmt(z.atraidos_am)} en punta AM), viaje medio ${fmt(z.tiempo_min, 0)} min.</div>
+      ${barraModal(z)}
+      ${tabla((z.origen ?? []).map((o: any) => [esc(o.comuna), `${fmt(o.pct, 1)} %`, fmt(o.v)]), ['Vienen desde', '%', 'viajes/día'])}
+      <div class="note">● medido en 2012: la ciudad cambió; úsese como patrón, no como cifra actual.</div>` : '<div class="note">Fuera de las zonas EOD 2012.</div>'}
+    <div class="note" style="margin-top:6px">Método y referencias: ${esc(MOD.ciencia.metodo)}</div>`;
+  if (f.isoAreaM2) { const n = c.querySelector('#ba-iso-n'); if (n) n.textContent = `${fmt(f.isoAreaM2 / 1e4, 0)} ha (${fmt((f.isoMetros ?? 0) / 1000, 1)} km de calles)`; }
 }
 
 // ------------------------------------------------------------------ lecturas para la columna
@@ -234,53 +392,6 @@ function spark(perfil: number[], slot: number, color: string) {
 const tabla = (rows: string[][], cab: string[]) => `<table class="tbl" style="width:100%;font-size:11px;border-collapse:collapse"><tr>${cab.map((c) => `<th style="text-align:left;color:#a1a1aa;font-weight:400">${c}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c, i) => `<td style="padding:2px 4px 2px 0;${i ? 'text-align:right;font-family:IBM Plex Mono' : ''}">${c}</td>`).join('')}</tr>`).join('')}</table>`;
 const ok = (v: number | null, std: number) => (v == null ? '<span style="color:#71717a">s/d</span>' : v <= std ? `<span style="color:${SUELO}">✓ ${fmt(v)} m</span>` : `<span style="color:${ROJO}">✗ ${fmt(v)} m</span>`);
 
-async function panel(ctx: Contexto, sel: Seleccion, el: HTMLElement) {
-  const c = ctx.panel('Impacto en el barrio');
-  c.innerHTML = '<div class="note">Calculando radio de 500 m y 1 km…</div>';
-  const d = await cargar(ctx); const f = await fichaDe(ctx, sel);
-  await dibujarSeleccion(ctx, sel, f);
-  const s = st.slot; const e0 = f.estaciones[0];
-  const est = f.estaciones.map((x: any) => [esc(`${x[2] === 1 ? 'M' : 'T'} ${x[4]}`) + `<br><small style="color:#71717a">${esc(x[9])} · ${fmt(x.d)} m</small>`, fmt(x[6]), fmt(x[8]), `p${x[7]}`]);
-  const pars = f.topPar.map((x) => [esc(`${x[3]} ${x[4]}`), fmt(x[6]), fmt(x[8]), `p${x[7]}`]);
-  const vh = f.pob1k ? f.verdeM2 / f.pob1k : 0;
-  const mat = f.colegios.reduce((a, x) => a + x[3], 0);
-  const z = f.eod; const pr = f.proyecto;
-  c.innerHTML = `
-    <div class="note">Radios de 500 m y 1 km en el mapa; borde lila = lo que se alcanza caminando 10 min por la red vial real${f.isoAreaM2 ? ` (${fmt(f.isoAreaM2 / 1e4, 0)} ha, ${fmt((f.isoMetros ?? 0) / 1000, 1)} km de calles)` : ''}.
-      Las venas laten con la carga de la media hora del escenario (<b>${hhmm(s)}</b>; mueve la hora abajo).</div>
-    <div class="sec">1 · Transporte: carga vs oferta</div>
-    ${e0 ? `<div class="note">Perfil diario de subidas en <b>${esc(e0[4])}</b> (día laboral, abril 2026):</div>${spark(e0[11], s, CIUDAD)}` : ''}
-    ${est.length ? tabla(est, ['Estación (1 km)', 'sub. 6:30–8:30', 'trenes/h', 'carga']) : '<div class="note">Sin Metro ni tren en 1 km.</div>'}
-    ${pars.length ? tabla(pars, ['Paradero (500 m)', 'sub. punta', 'buses/h', 'pct']) : ''}
-    <div class="note">Percentil de Metro = subidas por tren en punta AM frente a las 126 estaciones (◐ derivado). Percentil de bus = subidas en punta frente a todos los paraderos.</div>
-    ${pr ? `<div class="kv" style="border:1px solid #3f3f46;border-radius:6px;padding:6px;margin:6px 0"><b style="color:${GENTE}">Lo que agrega el proyecto</b><br>
-      ${pr.viajes == null ? esc(pr.detalle) : `≈ <b>${fmt(pr.viajes)}</b> ${esc(pr.unidad)} en punta AM (◐ modelado). ${esc(pr.detalle)}`}
-      ${pr.viajes != null && z && z.pct_auto > 5 ? (() => { const tot = pr.viajes! / (z.pct_auto / 100); const tp = tot * (z.pct_tp / 100);
-        return `<br>Si el proyecto replica la partición de su zona EOD (${fmt(z.pct_auto, 0)} % auto, ${fmt(z.pct_tp, 0)} % TP; supuesto: 1 persona por auto): ≈ ${fmt(tot)} viajes de personas, ≈ <b>${fmt(tp)}</b> en TP en la hora punta${e0 ? ` (${fmt(tp / Math.max(1, e0[8]), 1)} personas más por tren de ${esc(e0[4])} si todas usaran esa estación, que hoy sube ${fmt(e0[10])} por tren)` : ''}. ◐ modelado.`; })() : ''}</div>` : '<div class="note">Dibuja un proyecto (herramienta Proyecto) para estimar los viajes que agregaría.</div>'}
-    <div id="ba-rt"><div class="note">Tiempo real: consultando…</div></div>
-    <div class="sec">2 · Seguridad vial (1 km, ${d.anios[0]}–${d.anios[1]})</div>
-    <div class="kv">${fmt(f.sin.n)} siniestros · <b style="color:${ROJO}">${f.sin.f} fallecidos</b> · ${f.sin.g} graves · ${f.sin.at} atropellos · ${f.sin.bi} con bicicleta · en 500 m: ${fmt(f.sin500)}</div>
-    ${f.esquinas.length ? tabla(f.esquinas.slice(0, 6).map((e) => [esc(`${e[0]} / ${e[1]}`), String(e[2]), String(e[5]), String(e[3])]), ['Esquina crítica', 'sin.', 'lesion.', 'fallec.']) : ''}
-    <div class="sec">3 · Servicios frente a estándares SIEDU</div>
-    ${tabla([
-      ['Plaza (área verde pública ≥ 500 m²)', ok(f.dPlaza, ESTANDARES.plaza.distancia!), `≤ ${fmt(ESTANDARES.plaza.distancia!)} m`],
-      ['Parque (≥ 2 ha)', ok(f.dParque, ESTANDARES.parque.distancia!), `≤ ${fmt(ESTANDARES.parque.distancia!)} m`],
-      ['Colegio (educación básica)', ok(f.dBasica, ESTANDARES.basica.distancia!), `≤ ${fmt(ESTANDARES.basica.distancia!)} m*`],
-      ['Salud primaria (CESFAM/CECOSF)', f.dAps == null ? 's/d' : `${fmt(f.dAps)} m`, 'no verif.'],
-      ['Paradero de bus', f.dParadero == null ? 's/d' : `${fmt(f.dParadero)} m`, 'no verif.'],
-      ['Áreas verdes por habitante (1 km)', `<span style="color:${vh >= ESTANDARES.verdeHab.valor ? SUELO : ROJO}">${fmt(vh, 1)} m²/hab</span>`, `≥ ${ESTANDARES.verdeHab.valor}`],
-    ], ['Servicio', 'más cercano', 'estándar'])}
-    <div class="kv">En 1 km: ${f.colegios.length} colegios con ${fmt(mat)} estudiantes · ${f.salud.filter((x: any) => x.d <= 1000).length} centros de salud · ${f.verdes.length} áreas verdes públicas (${fmt(f.verdeM2 / 1e4, 1)} ha) · ${fmt(f.pob1k)} habitantes (Censo 2024) · ${fmt(f.comercio)} comercios en 500 m (Overture).</div>
-    <div class="note">Distancias en línea recta (○ estimado; a pie son ~20–30 % más). ${esc(ESTANDARES.nota)}</div>
-    <div class="sec">4 · Quién llega y cómo (EOD 2012)</div>
-    ${z ? `<div class="kv">Zona ${z.zona} · ${esc(z.comuna)}: ${fmt(z.atraidos)} viajes atraídos/día (${fmt(z.atraidos_am)} en punta AM), viaje medio ${fmt(z.tiempo_min, 0)} min.</div>
-      ${barraModal(z)}
-      ${tabla((z.origen ?? []).map((o: any) => [esc(o.comuna), `${fmt(o.pct, 1)} %`, fmt(o.v)]), ['Vienen desde', '%', 'viajes/día'])}
-      <div class="note">● medido en 2012: la ciudad cambió (L3, L6, L4A ya existían o no); úsese como patrón, no como cifra actual.</div>` : '<div class="note">Fuera de las zonas EOD 2012.</div>'}
-    <div class="note" style="margin-top:6px">Método y referencias: ${esc(MOD.ciencia.metodo)}</div>`;
-  tiempoReal(f, el.querySelector('#ba-rt') as HTMLElement | null);
-}
-
 function barraModal(z: any) {
   const xs = [['TP', z.pct_tp, CIUDAD], ['auto', z.pct_auto, '#71717a'], ['a pie', z.pct_caminata, GENTE], ['bici', z.pct_bici, SUELO]] as [string, number, string][];
   const tot = xs.reduce((a, x) => a + (x[1] || 0), 0) || 1;
@@ -288,25 +399,35 @@ function barraModal(z: any) {
     <div class="note">${xs.map(([n, v, c]) => `<span style="color:${c}">■</span> ${n} ${fmt(v, 0)} %`).join(' · ')} (resto: otros modos)</div>`;
 }
 
-async function tiempoReal(f: Ficha, el: HTMLElement | null) {
+const gbfsCache: { t: number; p: Promise<[any, any]> | null } = { t: 0, p: null };
+async function tiempoReal(f: Ficha, el: HTMLElement | null, map: MLMap, my: number) {
   if (!el) return;
-  const par = [...f.bus500].sort((a: any, b: any) => a.d - b.d)[0];
   const partes: string[] = [];
   const ctl = (ms: number) => { const a = new AbortController(); setTimeout(() => a.abort(), ms); return a.signal; };
-  if (par) {
+  const par = [...f.bus500].sort((a: any, b: any) => a.d - b.d)[0];
+  if (par && proxyOk !== false) {
     try {
-      const r = await fetch(`${PROXY}/red/prediccion?paradero=${encodeURIComponent(par[3])}`, { signal: ctl(8000) }).then((x) => x.json());
+      const r = await fetch(`${PROXY}/red/prediccion?paradero=${encodeURIComponent(par[3])}`, { signal: ctl(proxyOk ? 6000 : 1500) }).then((x) => x.json());
+      proxyOk = true;
       const its = (r?.servicios?.item ?? []).filter((i: any) => i.horaprediccionbus1).slice(0, 5);
-      partes.push(`<b>${esc(par[3])}</b> ${esc(par[4])}: ${its.length ? its.map((i: any) => `<span style="color:${GENTE}">${esc(i.servicio)}</span> ${esc(i.horaprediccionbus1)}`).join(' · ') : 'sin buses próximos informados'}`);
-    } catch { partes.push(`<span style="color:#71717a">Llegadas de buses: levanta el proxy en 8788 (python3 scripts/movilidad/proxy_tiempo_real.py --port 8788).</span>`); }
+      partes.push(`<span style="color:${GENTE}">●</span> Buses en vivo · <b>${esc(par[3])}</b> ${esc(nombreParadero(par))}: ${its.length ? its.map((i: any) => `<span style="color:${GENTE}">${esc(i.servicio)}</span> ${esc(i.horaprediccionbus1)}`).join(' · ') : 'sin buses próximos informados'}`);
+    } catch { proxyOk = false; }
   }
+  if (proxyOk === false) partes.push('<span style="color:var(--tx-2)">Buses en vivo no disponibles en esta demo; se muestran frecuencias GTFS programadas (buses/h).</span>');
   try {
-    const [info, stat] = await Promise.all([fetch(`${GBFS}/station_information`, { signal: ctl(8000) }).then((x) => x.json()), fetch(`${GBFS}/station_status`, { signal: ctl(8000) }).then((x) => x.json())]);
+    if (!gbfsCache.p || Date.now() - gbfsCache.t > 60000) {
+      gbfsCache.t = Date.now();
+      gbfsCache.p = Promise.all([fetch(`${GBFS}/station_information`, { signal: ctl(8000) }).then((x) => x.json()), fetch(`${GBFS}/station_status`, { signal: ctl(8000) }).then((x) => x.json())]) as Promise<[any, any]>;
+      gbfsCache.p.catch(() => { gbfsCache.p = null; });
+    }
+    const [info, stat] = await gbfsCache.p;
     const byId = new Map((stat?.data?.stations ?? []).map((s: any) => [s.station_id, s]));
-    const near = (info?.data?.stations ?? []).map((s: any) => ({ s, d: Math.hypot((s.lon - f.p[0]) * 93000, (s.lat - f.p[1]) * 110540) })).filter((x: any) => x.d <= 1000).sort((a: any, b: any) => a.d - b.d).slice(0, 3);
-    partes.push(near.length ? 'Bike Santiago: ' + near.map((x: any) => { const s: any = byId.get(x.s.station_id); return `${esc(x.s.name)} <b>${s?.num_bikes_available ?? '?'}</b> bicis / ${s?.num_docks_available ?? '?'} anclajes (${fmt(x.d)} m)`; }).join(' · ') : 'Bike Santiago: sin estaciones en 1 km.');
-  } catch { partes.push('<span style="color:#71717a">Bike Santiago: sin respuesta del GBFS.</span>'); }
-  el.innerHTML = `<div class="note">● en vivo · ${partes.join('<br>')}</div>`;
+    const near = (info?.data?.stations ?? []).map((s: any) => ({ s, d: dist(f.p, s.lon, s.lat) })).filter((x: any) => x.d <= R_BARRIO).sort((a: any, b: any) => a.d - b.d);
+    if (my === st.token && st.on) src(map, 'ba-bici')?.setData({ type: 'FeatureCollection', features: near.map((x: any) => { const s: any = byId.get(x.s.station_id);
+      return { type: 'Feature', geometry: { type: 'Point', coordinates: [x.s.lon, x.s.lat] }, properties: { n: x.s.name, b: s?.num_bikes_available ?? '?', dk: s?.num_docks_available ?? '?', d: x.d } }; }) });
+    partes.push(near.length ? `<span style="color:${BICI}">●</span> Bike Santiago en vivo: ` + near.slice(0, 3).map((x: any) => { const s: any = byId.get(x.s.station_id); return `${esc(x.s.name)} <b>${s?.num_bikes_available ?? '?'}</b> bicis / ${s?.num_docks_available ?? '?'} anclajes (${fmt(x.d)} m)`; }).join(' · ') : 'Bike Santiago: sin estaciones en 1 km.');
+  } catch { partes.push('<span style="color:var(--tx-2)">Bike Santiago: sin respuesta ahora.</span>'); }
+  if (my === st.token) el.innerHTML = `<div class="note">${partes.join('<br>')}</div>`;
 }
 
 // ------------------------------------------------------------------ módulo
@@ -314,6 +435,8 @@ const MOD: ModuloSim = {
   id: 'barrio', nombre: 'Impacto en el barrio', orden: 45,
   pregunta: '¿Cuánto aprieta este proyecto al transporte, qué tan seguras son sus esquinas, qué servicios le faltan y quién llega al barrio?',
   estratos: ['ciudad', 'gente'],
+  // el barrio = 1 km alrededor de la selección: de z14,5 (se ve el radio entero) a z17
+  escala: { zoomMin: 14.5, zoomMax: 17 },
   ciencia: {
     metodo: 'Radios de 500 m y 1 km. Transporte: subidas Bip! por paradero y media hora (DTPM abr-2026) frente a la oferta GTFS (buses y trenes por hora en punta AM 07–09); ' +
       'percentil de carga del Metro = subidas por tren en punta. Venas: perfil de 48 medias horas por línea (suma de sus estaciones) y del sistema de buses. ' +
@@ -325,11 +448,26 @@ const MOD: ModuloSim = {
   async init(ctx) {
     capas(ctx.map);
     st.slot = slotDe(ctx.escenario().fecha);
-    ctx.alCambiarEscenario((e) => { const s = slotDe(e.fecha); if (s !== st.slot) { st.slot = s; if (st.on) pintarHora(ctx.map); } });
+    ctx.alCambiarEscenario((e) => {
+      const s = slotDe(e.fecha); if (s === st.slot) return;
+      st.slot = s; if (!st.on) return;
+      pintarHora(ctx.map);
+      // M6: el texto del panel y el cartel también siguen a la hora
+      if (st.ultSel && st.ultEl && st.ctx) panel(st.ctx, st.ultSel, st.ultEl).catch((er) => console.error('[barrio] panel', er));
+      else ponerCartel('barrio', cartelBase());
+    });
   },
   activar(ctx, on) {
-    st.on = on;
-    if (on) cargar(ctx).then((d) => { st.d = d; pintarHora(ctx.map); }).catch((e) => console.error('[barrio]', e));
+    st.on = on; st.ctx = ctx;
+    if (on) {
+      modoAnalisis('barrio', true);
+      ponerCartel('barrio', { ...cartelBase(), linea: 'Haz clic en un edificio o punto: verás su barrio (1 km) con transporte, esquinas peligrosas y servicios.' });
+      cargar(ctx).then((d) => { st.d = d; }).catch((e) => console.error('[barrio]', e));   // precarga mientras el usuario elige
+    } else {
+      st.token++; st.sel = null; st.venasP = null; st.ultSel = null;
+      modoAnalisis('barrio', false); quitarCartel('barrio'); quitarMarca('barrio'); st.pop?.remove();
+      limpiarMapa(ctx.map);
+    }
     mostrar(ctx.map);
   },
   async leer(ctx, sel) {

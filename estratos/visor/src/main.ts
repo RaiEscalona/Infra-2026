@@ -23,10 +23,14 @@ const protocol = new Protocol();
 maplibregl.addProtocol('pmtiles', protocol.tile);
 
 const params = new URLSearchParams(location.search);
-// Siempre parte en Santiago centro. El hash solo se respeta con ?vista=hash (enlaces compartidos); ?intro=1 vuela desde el espacio.
+// Parte en Santiago centro, salvo un enlace con vista (#z/lat/lon/rumbo/pitch): un enlace abierto o pegado restaura su vista;
+// al RECARGAR (o volver con atrás/adelante) se parte de nuevo en Santiago. ?vista=hash fuerza respetar el hash siempre.
+// ?intro=1 vuela desde el espacio.
 const SANTIAGO = { center: [-70.6506, -33.4378] as [number, number], zoom: 13.5, pitch: 55, bearing: -20 };
 const INTRO = params.get('intro') === '1';
-if (params.get('vista') !== 'hash' && location.hash) history.replaceState(null, '', location.pathname + location.search);
+const tipoNav = (() => { try { return (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type ?? 'navigate'; } catch { return 'navigate'; } })();
+const hashVista = /^#\d+(\.\d+)?\/-?\d+(\.\d+)?\/-?\d+(\.\d+)?(\/-?\d+(\.\d+)?){0,2}$/.test(location.hash);
+if (params.get('vista') !== 'hash' && location.hash && (!hashVista || tipoNav !== 'navigate')) history.replaceState(null, '', location.pathname + location.search);
 const hasHash = location.hash.length > 3;
 const map = new maplibregl.Map({
   container: 'map',
@@ -152,20 +156,21 @@ let overture: BuildingSource | null = null;
 let fotoOn = false;
 /** Visibilidad de los edificios extruidos, tolerante a que la capa aún no exista (se re-agrega al cambiar de fuente). */
 function setEdificios(vis: 'visible' | 'none') { if (map.getLayer('edificios')) map.setLayoutProperty('edificios', 'visibility', vis); }
-/** Fotorrealista: la malla de Google solo se dibuja desde z14 (lejos el satélite es más nítido). Para que de lejos la ciudad
- *  siga en 3D, los edificios extruidos (y los prismas, que siguen su visibilidad) quedan visibles hasta z14,4 y se apagan
- *  justo cuando entra la malla real. Fuera del modo se restaura su rango original. */
+/** Fotorrealista: la malla de Google solo se dibuja desde z15 (con histéresis, ver Z_MALLA_ON/OFF en render/fotorreal.ts).
+ *  Mientras no se ve, la ciudad sigue en 3D con los edificios extruidos; cuando la malla entra, los extruidos (y los prismas,
+ *  que siguen su visibilidad) se ocultan antes de su fundido. Fuera del modo se restaura su rango original. */
 let rangoEdif: [number, number] | null = null;
 /** Única fuente de verdad del rango de 'edificios' en modo foto. La capa fotorrealista (render/fotorreal.ts) llama
- *  `map.__edificiosFoto(mallaVisible)`: con malla visible (opacidad > 0) los extruidos van solo hasta z14,4; sin malla nítida
- *  en la zona, hasta z24. Así nunca quedan los dos superpuestos ni un rango huérfano al cambiar de fuente (pickBuildings). */
-let edifFotoMax = 14.4;
-(map as any).__edificiosFoto = (mallaVisible: boolean) => { const m = mallaVisible ? 14.4 : 24; if (m === edifFotoMax) return; edifFotoMax = m; if (fotoOn) edificiosModoFoto(true); };
+ *  `map.__edificiosFoto(mallaVisible)` desde su única variable de estado: con malla visible los extruidos se ocultan a TODO zoom
+ *  (rango vacío, antes de que la malla empiece su fundido); sin malla vuelven a su rango. Nunca se ven los dos a la vez, ni
+ *  queda un rango huérfano al cambiar de fuente (pickBuildings). */
+let edifOcultosPorMalla = false;
+(map as any).__edificiosFoto = (mallaVisible: boolean) => { if (mallaVisible === edifOcultosPorMalla) return; edifOcultosPorMalla = mallaVisible; if (fotoOn) edificiosModoFoto(true); };
 function edificiosModoFoto(on: boolean) {
   (map as any).__fotoOn = on;
   const L: any = map.getLayer('edificios'); if (!L) return;
   if (!rangoEdif || !on) rangoEdif = rangoEdif ?? [L.minzoom ?? 0, L.maxzoom ?? 24];
-  map.setLayerZoomRange('edificios', rangoEdif[0], on ? edifFotoMax : rangoEdif[1]);
+  map.setLayerZoomRange('edificios', rangoEdif[0], on && edifOcultosPorMalla ? rangoEdif[0] : rangoEdif[1]);
   if (on) setEdificios(($('#chk-buildings') as HTMLInputElement).checked ? 'visible' : 'none');
 }
 function pickBuildings() {
@@ -206,6 +211,29 @@ function toggleNight(on = !night) {
 const seg = $('#basemap-seg');
 seg.insertAdjacentHTML('beforeend', '<button data-base="noche" title="Cielo, luces nocturnas (VIIRS) y observatorios">Noche ✦</button>');
 if (!GOOGLE_KEY) ($('#btn-foto') as HTMLButtonElement).disabled = true;
+// ---------------------------------------------------------------- atribución: refleja lo que realmente se dibuja
+// Base: Esri (satélite, siempre debajo, también bajo la malla) y OSM/OpenFreeMap; el terreno solo si está activo; la malla 3D
+// (créditos que da el propio tileset) solo mientras se ve. En móvil (#attrib oculto por CSS) va una versión corta en la barra.
+let atrib3d = '';
+function pintarAtrib() {
+  const base = 'Imágenes © Esri · Mapa © OpenStreetMap, OpenFreeMap' + ((() => { try { return !!map.getTerrain(); } catch { return false; } })() ? ' · Terreno AWS Terrain Tiles' : '');
+  const a = document.getElementById('attrib'); if (a) a.textContent = base + (atrib3d ? ` · 3D © ${atrib3d}` : '');
+  let m = document.getElementById('attrib-m');
+  const st = document.getElementById('status');
+  if (!m && st) {
+    m = document.createElement('span'); m.id = 'attrib-m';
+    m.style.cssText = 'margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;opacity:.85';
+    st.appendChild(m);
+  }
+  if (m) {
+    m.style.display = a && a.offsetParent === null ? '' : 'none';
+    m.textContent = '© Esri · © OSM' + (atrib3d ? ` · ${atrib3d}` : '');
+    m.title = a?.textContent ?? '';
+  }
+}
+map.on('terrain', pintarAtrib);
+window.addEventListener('resize', pintarAtrib);
+pintarAtrib();
 seg.addEventListener('click', async (e) => {
   const b = (e.target as HTMLElement).closest('button'); if (!b || (b as HTMLButtonElement).disabled) return;
   const base = b.dataset.base!;
@@ -218,11 +246,11 @@ seg.addEventListener('click', async (e) => {
   map.setPaintProperty('hillshade', 'hillshade-exaggeration', vec ? 0.6 : 0.25);
   if (base === 'foto') {
     fotoOn = true; map.setTerrain(null); edificiosModoFoto(true);
-    try { await enablePhotoreal(map, (c) => ($('#attrib').textContent = `Google · ${c}`)); } catch (err) { hint(String(err), 4000); }
+    try { await enablePhotoreal(map, (c) => { atrib3d = c; pintarAtrib(); }); } catch (err) { hint(String(err), 4000); }
   } else {
     if (($('#chk-terrain') as HTMLInputElement).checked) map.setTerrain({ source: 'dem', exaggeration: Number(($('#exag') as HTMLInputElement).value) });
     if (fotoOn) edificiosModoFoto(false);
-    fotoOn = false; edifFotoMax = 14.4;
+    fotoOn = false; edifOcultosPorMalla = false; atrib3d = ''; pintarAtrib();
     if (($('#chk-buildings') as HTMLInputElement).checked) setEdificios('visible');
   }
 });

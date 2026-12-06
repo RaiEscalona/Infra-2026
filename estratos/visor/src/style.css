@@ -6,7 +6,7 @@
   --line-2: rgba(255, 255, 255, 0.16);
   --tx: #e7e5ee;
   --tx-2: #9b98a8;
-  --tx-3: #6b6878;
+  --tx-3: #8a869a;   /* F6: 5,6:1 sobre el panel (antes #6b6878, 3,6:1) */
   --acc: #a78bfa;
   --acc-2: #7c3aed;
   --ok: #4ade80;

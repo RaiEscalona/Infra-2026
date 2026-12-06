@@ -64,16 +64,17 @@ export function initShell() {
       <span class="nt-div"></span>
       <span class="nt-lbl">Selecciona</span>
       <div class="nt-herr" id="nt-herr">${herr.map(([t, i, n]) => `<button data-tool="${t}" title="${n}"><i>${i}</i>${n}</button>`).join('')}</div>
-      <label class="nt-ifc" title="Sube un IFC para optimizarlo"><input type="file" id="nt-ifc" accept=".ifc" hidden>↑ Subir IFC</label>
+      <button class="nt-ifc" id="nt-ifc-b" type="button" title="Sube un IFC para optimizarlo">↑ Subir IFC</button><input type="file" id="nt-ifc" accept=".ifc" hidden tabindex="-1">
       <div class="nt-foto"><button id="nt-foto" title="${FOTO_FUENTE ? 'Fotorrealista (3D Tiles)' : 'Fotorrealista: cómo activarlo'}">◈ Fotorrealista</button>
         <div class="nt-foto-m" id="nt-foto-m"><p>${esc(COMO_ACTIVAR)}</p><a href="?fotorreal=muestra" id="nt-foto-muestra">Ver muestra sin key →</a></div></div>
-      <div class="nt-ej"><button id="nt-ej-b" aria-expanded="false">Ejemplos ▾</button><div class="nt-ej-m" id="nt-ej-m">${(Object.keys(MODOS) as Modo[]).map((m) => `<button data-ej="${m}"><b>${MODOS[m].ej}</b><small>${MODOS[m].ejSub}</small></button>`).join('')}</div></div>
-      <span class="nt-ayuda" id="nt-ayuda">Elige una herramienta y marca un lugar en el mapa</span>
-      <button class="nt-explorar" id="nt-explorar" title="Abre el explorador de 9 simulaciones y todas las capas">Explorar datos ⇢</button>
+      <div class="nt-ej"><button id="nt-ej-b" aria-expanded="false" aria-haspopup="menu" aria-controls="nt-ej-m">Ejemplos ▾</button><div class="nt-ej-m" id="nt-ej-m" role="menu" aria-label="Ejemplos">${(Object.keys(MODOS) as Modo[]).map((m) => `<button data-ej="${m}" role="menuitem" tabindex="-1"><b>${MODOS[m].ej}</b><small>${MODOS[m].ejSub}</small></button>`).join('')}</div></div>
+      <span class="nt-ayuda" id="nt-ayuda">Marca un lugar en el mapa</span>
+      <button class="nt-explorar" id="nt-explorar" title="Abre el explorador con todas las simulaciones y capas">Explorar datos →</button>
     </header>
-    <button id="nt-volver-neteo">← NETEO</button>
+    <button id="nt-volver-neteo">← Volver a NETEO</button>
+    <button id="nt-reabrir" hidden>Abrir el panel ›</button>
     <div id="nt-menu" role="dialog" aria-label="¿Qué hacer aquí?"></div>
-    <div id="neteo-split"><div class="lin"></div><div class="et a">← ANTES</div><div class="et b">DESPUÉS →</div><div class="asa" id="nt-asa" title="Arrastra para comparar">⇔</div></div>`);
+    <div id="neteo-split"><div class="lin"></div><div class="et a">← Antes</div><div class="et b">Después →</div><div class="asa" id="nt-asa" title="Arrastra para comparar">⇔</div></div>`);
   // cabecera + contenedores del panel lateral (dentro de #info-panel, junto al sondaje y al panel de C)
   // #sim-host lo crea sim-core al cargar el mapa: se espera
   const montarLado = () => {
@@ -84,15 +85,25 @@ export function initShell() {
   };
   montarLado();
   $('nt-marca').onclick = limpiar;
+  if (params.has('debug')) document.body.classList.add('debug');
+  $('nt-ifc-b').onclick = () => ($('nt-ifc') as HTMLInputElement).click();
+  $('nt-reabrir').onclick = reabrir;
+  document.addEventListener('keydown', teclaEsc);
+  $('nt-ej-m').addEventListener('keydown', (e) => {
+    const its = [...$('nt-ej-m').querySelectorAll<HTMLButtonElement>('[data-ej]')]; const i = its.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); its[(i + (e.key === 'ArrowDown' ? 1 : its.length - 1)) % its.length]?.focus(); }
+  });
+  bienvenida();
   $('nt-explorar').onclick = () => modoExplorar(true);
   $('nt-volver-neteo').onclick = () => modoExplorar(false);
   $('nt-herr').querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => herramienta(b.dataset.tool!)));
-  $('nt-ej-b').onclick = () => { const m = $('nt-ej-m'); m.classList.toggle('on'); $('nt-ej-b').setAttribute('aria-expanded', String(m.classList.contains('on'))); };
+  $('nt-ej-b').onclick = () => { const m = $('nt-ej-m'); m.classList.toggle('on'); const on = m.classList.contains('on'); $('nt-ej-b').setAttribute('aria-expanded', String(on)); if (on) m.querySelector<HTMLButtonElement>('[data-ej]')?.focus(); };
   $('nt-ej-m').querySelectorAll<HTMLButtonElement>('[data-ej]').forEach((b) => (b.onclick = () => { $('nt-ej-m').classList.remove('on'); ejemplo(b.dataset.ej as Modo); }));
   ($('nt-ifc') as HTMLInputElement).onchange = (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) subirIfc(f); };
   $('nt-foto').onclick = fotorrealista;
   initSplit();
   setInterval(sincronizar, 400);
+  setInterval(etiquetasAB, 1000); etiquetasAB();
   // los avisos del núcleo (#hint, oculto en NETEO) se leen en la barra
   const hintEl = document.getElementById('hint');
   if (hintEl) new MutationObserver(() => { const t = hintEl.textContent?.trim(); if (t && hintEl.classList.contains('on')) $('nt-ayuda').textContent = t; }).observe(hintEl, { childList: true, characterData: true, subtree: true, attributes: true });
@@ -101,6 +112,63 @@ export function initShell() {
   v.shell = { irPaso, accion, ejemplo, limpiar, modoExplorar, estado: () => ({ paso, modo, sel, aviso }) };
   const map = v.map;
   map?.on('move', posicionarMenu);
+}
+
+/** Un solo nombre para el antes/después: el selector global siempre dice «Antes / Después» en NETEO (nunca A/B). */
+function etiquetasAB() {
+  if (!document.body.classList.contains('modo-neteo')) return;
+  document.querySelectorAll<HTMLElement>('#g-ab button').forEach((b) => { const t = b.dataset.v === 'A' ? 'Antes' : 'Después'; if (b.textContent !== t) b.textContent = t; });
+  const g = document.getElementById('g-ab'); if (g && !g.getAttribute('aria-label')) g.setAttribute('aria-label', 'Antes o después');
+}
+
+// ---------------------------------------------------------------- bienvenida (QA6 A3): qué es NETEO y un primer clic sugerido
+const CLAVE_BIENV = 'neteo.bienvenida.cerrada';
+function bienvenida() {
+  let cerrada = false;
+  try { cerrada = localStorage.getItem(CLAVE_BIENV) === '1'; } catch { /* sin almacenamiento: se muestra */ }
+  if (cerrada || params.get('explorar') === '1' || params.has('sinbienvenida')) return;
+  document.body.insertAdjacentHTML('beforeend', `<section id="nt-bienv" role="dialog" aria-labelledby="nt-bienv-t" aria-describedby="nt-bienv-p">
+    <button class="nb-x" id="nt-bienv-x" aria-label="Cerrar la bienvenida">✕</button>
+    <h2 id="nt-bienv-t">NET<i>E</i>O</h2>
+    <p id="nt-bienv-p">Neteamos la huella de un lugar —calor, carbono, agua y acceso a pie— y lo hacemos más vivible, bajo tus restricciones: tu presupuesto, la norma y lo que no se toca.</p>
+    <div class="nb-acc"><button class="nb-pri" id="nt-bienv-ej">▶ Ver el ejemplo de Cerro Navia</button><button class="nb-sec" id="nt-bienv-marcar">Marcar un lugar en el mapa</button></div>
+  </section>`);
+  $('nt-bienv-x').onclick = () => cerrarBienvenida();
+  $('nt-bienv-ej').onclick = () => { cerrarBienvenida(); ejemplo('reestructurar'); };
+  $('nt-bienv-marcar').onclick = () => { cerrarBienvenida(); herramienta('poligono'); };
+  // se cierra sola con el primer clic en el mapa
+  const enganchar = () => { const map = V()?.map; if (!map) return void setTimeout(enganchar, 300); map.once('click', () => cerrarBienvenida()); };
+  enganchar();
+}
+function cerrarBienvenida() {
+  const el = document.getElementById('nt-bienv'); if (!el) return;
+  el.remove();
+  try { localStorage.setItem(CLAVE_BIENV, '1'); } catch { /* sin almacenamiento: solo esta vez */ }
+}
+
+// ---------------------------------------------------------------- Esc (QA6 C3): cierra lo que esté encima, de a uno
+function teclaEsc(e: KeyboardEvent) {
+  if (e.key !== 'Escape' || document.body.classList.contains('inmersion') || !document.body.classList.contains('modo-neteo')) return;
+  const ej = $('nt-ej-m');
+  if (ej.classList.contains('on')) { ej.classList.remove('on'); $('nt-ej-b').setAttribute('aria-expanded', 'false'); $('nt-ej-b').focus(); return; }
+  if ($('nt-foto-m').classList.contains('on')) { $('nt-foto-m').classList.remove('on'); $('nt-foto').focus(); return; }
+  if (document.getElementById('nt-bienv')) { cerrarBienvenida(); return; }
+  if ($('nt-menu').classList.contains('on')) { $('nt-menu').classList.remove('on'); return; }
+  const t = e.target as HTMLElement;
+  if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) { t.blur(); return; }
+  if (paso) cerrarPanel();
+}
+/** ✕ del panel: lo cierra sin borrar la selección; «Abrir el panel ›» lo devuelve al mismo paso (QA2). */
+let pasoGuardado: Paso = '';
+function cerrarPanel() {
+  pasoGuardado = paso; irPaso('');
+  ($('nt-reabrir') as HTMLButtonElement).hidden = !sel;
+  if (sel) $('nt-reabrir').focus();
+}
+function reabrir() {
+  ($('nt-reabrir') as HTMLButtonElement).hidden = true;
+  if (!sel) return;
+  if (pasoGuardado && habilitado(pasoGuardado)) irPaso(pasoGuardado, false); else if (modo) irPaso('encargo'); else { irPaso('diagnostico'); menu(); }
 }
 
 /** Botón Fotorrealista: con fuente (Google, ion o ?fotorreal=muestra) hace lo mismo que la rama 'foto' del fondo en main.ts; sin fuente explica cómo activarlo. */
@@ -114,20 +182,41 @@ function fotorrealista() {
     setTimeout(subir, 1500); setTimeout(subir, 6000); }
   if (on && paso === 'comparar') setTimeout(() => corte(xSplit), 1500);
 }
+/** Estado de NETEO al entrar a Explorar: al volver se restaura tal cual (QA5 G2). */
+let alExplorar: { cam: any; prot: string | null; noche: boolean; base: string | null } | null = null;
+const nocheOn = () => !!document.querySelector('#basemap-seg button[data-base=noche].on');
 function modoExplorar(on: boolean) {
+  const v = V(); const map = v?.map; const sims = v?.sims;
+  if (on && document.body.classList.contains('modo-neteo')) {
+    alExplorar = { cam: map ? { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() } : null,
+      prot: sims?.protagonista?.() ?? null, noche: nocheOn(),
+      base: document.querySelector<HTMLElement>('#basemap-seg button.on:not([data-base=noche])')?.dataset.base ?? null };
+  }
+  if (!on && alExplorar) {
+    // suelta el módulo que se activó en Explorar (sim-core.activar alterna: activar el mismo lo desactiva) y vuelve al de NETEO
+    const ahora = sims?.protagonista?.() ?? null;
+    if (ahora && ahora !== alExplorar.prot) sims.activar(ahora);
+    if (alExplorar.prot && sims?.protagonista?.() !== alExplorar.prot) sims.activar(alExplorar.prot);
+    if (nocheOn() !== alExplorar.noche) v?.toggleNight?.(alExplorar.noche);
+    const b = alExplorar.base ? document.querySelector<HTMLButtonElement>(`#basemap-seg button[data-base="${alExplorar.base}"]`) : null;
+    if (b && !b.classList.contains('on')) b.click();
+    if (alExplorar.cam && map) map.jumpTo(alExplorar.cam);
+    alExplorar = null;
+  }
   document.body.classList.toggle('modo-explorar', on);
   document.body.classList.toggle('modo-neteo', !on);
   if (on) $('info-panel').classList.remove('hidden');
-  V()?.map?.resize?.();
+  else $('info-panel').classList.toggle('hidden', !paso);
+  map?.resize?.();
 }
 function herramienta(t: string) {
   const on = !document.querySelector(`#nt-herr [data-tool="${t}"].on`);
   V()?.setTool?.(on ? t : 'explorar');
   document.querySelectorAll('#nt-herr button').forEach((b) => b.classList.toggle('on', on && (b as HTMLElement).dataset.tool === t));
-  $('nt-ayuda').textContent = on ? ({ sondear: 'Clic en cualquier punto', poligono: 'Clic por vértice · doble clic para cerrar', radio: 'Clic en el centro y otro para el radio', edificio: 'Clic sobre un edificio (z15+)' } as Record<string, string>)[t] : 'Elige una herramienta y marca un lugar en el mapa';
+  $('nt-ayuda').textContent = on ? ({ sondear: 'Clic en cualquier punto', poligono: 'Clic por vértice · doble clic para cerrar', radio: 'Clic en el centro y otro para el radio', edificio: 'Clic sobre un edificio (z15+)' } as Record<string, string>)[t] : 'Marca un lugar en el mapa';
 }
 function limpiar() {
-  sel = null; modo = null; aviso = ''; irPaso('');
+  sel = null; modo = null; aviso = ''; irPaso(''); ($('nt-reabrir') as HTMLButtonElement).hidden = true; $('nt-ej-b').classList.remove('on');
   $('nt-menu').classList.remove('on');
   V()?.map?.getSource('zone')?.setData({ type: 'FeatureCollection', features: [] });
 }
@@ -141,7 +230,7 @@ function alSeleccionar(s: Sel) {
   if (!s.ejemplo) {
     const yo = s;
     vivaDiag = escenaViva(s, 'reestructurar').catch((e) => { console.warn('[shell] escena viva', e); return null; });
-    vivaDiag.then((r) => { if (sel !== yo || !r) return; lineaBase = r.lineaBase ?? null; cobertura = r.cobertura ?? []; if (paso === 'diagnostico') render(); });
+    vivaDiag.then((r) => { if (sel !== yo || !r) return; lineaBase = r.lineaBase ?? null; cobertura = r.cobertura ?? []; if (paso === 'diagnostico') render(); else renderCabecera(); });
   } else vivaDiag = null;
   document.querySelectorAll('#nt-herr button').forEach((b) => b.classList.remove('on'));
   $('nt-ayuda').textContent = 'La torre de estratos se levanta en tu selección';
@@ -158,6 +247,7 @@ function menu() {
     ${acc('reestructurar')}${acc('optimizar', !puedeOpt, puedeOpt ? '' : 'elige un edificio o sube un IFC')}${acc('armar')}
     <button data-plan="1"><b>Plan municipal (4 años)</b><small>qué cambiar primero en la zona: MILP sobre la escena base</small></button>`;
   $('nt-menu').classList.add('on');
+  $('nt-menu').querySelector<HTMLElement>('.nm-x')!.setAttribute('aria-label', 'Cerrar el menú');
   $('nt-menu').querySelector<HTMLElement>('.nm-x')!.onclick = () => $('nt-menu').classList.remove('on');
   $('nt-menu').querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => (b.onclick = () => accion(b.dataset.m as Modo)));
   $('nt-menu').querySelector<HTMLButtonElement>('[data-plan]')!.onclick = planMunicipal;
@@ -232,12 +322,25 @@ export async function accion(m: Modo) {
   if (m === 'optimizar' && ifcPendiente) { const f = ifcPendiente; ifcPendiente = null; N().acciones.cargarIfc(f); }
   irPaso('encargo');
 }
+const LLEGADA: Record<Modo, { zoom: number; pitch: number; bearing: number }> = {
+  reestructurar: { zoom: 16.6, pitch: 58, bearing: -25 }, optimizar: { zoom: 17.8, pitch: 62, bearing: 20 }, armar: { zoom: 16, pitch: 55, bearing: 0 },
+};
 async function ejemplo(m: Modo) {
-  if (!(await listo())) return;
+  // feedback en el mismo clic (QA6 A4): panel con estado de carga y la cámara ya viajando
+  cerrarBienvenida(); ($('nt-reabrir') as HTMLButtonElement).hidden = true;
+  $('nt-menu').classList.remove('on');
+  sel = { tipo: 'zona', punto: MODOS[m].centro, titulo: `Ejemplo · ${MODOS[m].ej}`, ejemplo: m, edificio: m === 'optimizar' };
+  modo = m; preparando = true; error = '';
+  $('nt-ej-b').classList.add('on');
+  irPaso('encargo', false);
+  const L = LLEGADA[m];
+  V()?.map?.flyTo({ center: MODOS[m].centro, ...L, duration: 1800, essential: true });
+  if (!(await listo())) { preparando = false; renderCabecera(); return; }
   const sims = V().sims;
   if (sims.protagonista?.() !== 'neteo') sims.activar('neteo');
   await N().aplicarModo(m);
   sel = { tipo: 'zona', punto: MODOS[m].centro, titulo: `Ejemplo · ${MODOS[m].ej}`, ejemplo: m, edificio: m === 'optimizar' };
+  preparando = true;
   N().acciones.irEscena();               // la cámara viaja porque el usuario pidió el ejemplo; sondea la escena
   alSeleccionar(sel);
   accion(m);
@@ -349,20 +452,29 @@ function porQue(p: Paso): string {
   if (preparando) return 'Construyendo la escena de tu selección…';
   return 'Primero netea y elige una alternativa';
 }
+/** Zonas grandes (QA2 G4): escena_viva.ts analiza solo las N manzanas centrales; se dice arriba y claro, no en un desplegable. */
+function recorteH(): string {
+  const c = cobertura.find((x) => x.dato === 'tamaño'); if (!c || !sel) return '';
+  const m = /tenía (\d+) manzanas; se usan las (\d+)/.exec(c.detalle); if (!m) return '';
+  const area = sel.zona ? ` de ${fmtArea(areaM2(sel.zona))}` : '';
+  return `<div class="nx-aviso info nl-recorte" role="note"><span><b>Analizamos las ${m[2]} manzanas centrales${area}</b> (tu selección tiene ${Number(m[1]).toLocaleString('es-CL')}). Todas las cifras del panel corresponden a esas ${m[2]} manzanas, para que el motor responda en vivo.</span></div>`;
+}
 function renderCabecera() {
   const h = $('nt-lado-h'); if (!h) return;
   const idx = PASOS.findIndex(([p]) => p === paso);
   const t = sel ? `${esc(sel.titulo ?? 'Selección')}${sel.zona ? ` · ${fmtArea(areaM2(sel.zona))}` : ''}` : '';
-  const kicker = paso === 'plan' ? 'Plan municipal (4 años)' : modo ? esc(MODOS[modo].verbo) : 'Tu selección';
+  const kicker = paso === 'plan' ? 'Plan municipal (4 años)' : modo ? ({ reestructurar: 'Reestructurar', optimizar: 'Optimizar edificio', armar: 'Armar' } as Record<Modo, string>)[modo] : 'Tu selección';
   const html = `<div class="nl-t"><div><span class="k">${kicker}</span><b title="${t}">${t}</b>${sel?.sub ? `<small>${esc(sel.sub)}</small>` : ''}</div>
-      <div class="nl-iconos">${paso !== 'plan' && modo ? '<button class="nl-ico" id="nl-ir" title="Centrar la cámara en la selección" aria-label="Centrar la cámara en la selección">◎</button>' : ''}<button class="nl-ico" id="nl-x" title="Cerrar y limpiar la selección" aria-label="Cerrar y limpiar la selección">✕</button></div></div>
+      <div class="nl-iconos">${paso !== 'plan' && modo ? '<button class="nl-ico" id="nl-ir" title="Centrar la cámara en la selección" aria-label="Centrar la cámara en la selección">◎</button>' : ''}<button class="nl-ico" id="nl-x" title="Cerrar el panel (Esc)" aria-label="Cerrar el panel">✕</button></div></div>
     ${modo && paso !== 'plan' ? `<div class="nl-modo"><button class="nx-link" id="nl-q" title="Reestructurar, Optimizar o Armar">Cambiar de modo</button></div>` : ''}
     <nav class="nl-steps" aria-label="Pasos" ${paso === 'plan' ? 'hidden' : ''}>${PASOS.map(([p, nn], i) => `<button data-p="${p}" class="${p === paso ? 'on' : i < idx ? 'hecho' : ''}" ${p === paso ? 'aria-current="step"' : ''} ${habilitado(p) ? '' : `disabled title="${porQue(p)}"`}><i>${i < idx && habilitado(p) ? '✓' : i + 1}</i><span>${nn}</span></button>`).join('')}</nav>
+    ${recorteH()}
+    ${preparando && sel?.ejemplo ? `<div class="nx-cargando nl-cargando" role="status"><i class="nx-spin"></i><span>Cargando la escena de ${esc(MODOS[sel.ejemplo].ej)}…</span></div>` : ''}
     ${error ? `<div class="nx-aviso error nl-error"><b>No se pudo construir la escena</b><span>${esc(error.replace(/^No se pudo construir la escena de tu selección\s*/, '').replace(/^\((.*)\)\.\s*/, '($1). '))}</span><div class="nx-acc"><button class="nx-btn sec" id="nl-otra">Elegir otra zona</button></div></div>` : ''}`;
   if (h.dataset.html === html) return;   // sin reconstruir si no cambió (no mueve el scroll del panel)
   h.dataset.html = html; h.innerHTML = html;
   h.querySelectorAll<HTMLButtonElement>('.nl-steps button').forEach((b) => (b.onclick = () => irPaso(b.dataset.p as Paso)));
-  $('nl-x').onclick = limpiar;
+  $('nl-x').onclick = cerrarPanel;
   const q = document.getElementById('nl-q'); if (q) q.onclick = menu;
   const ir = document.getElementById('nl-ir'); if (ir) ir.onclick = () => N()?.acciones?.irEscena?.();
   const otra = document.getElementById('nl-otra'); if (otra) otra.onclick = () => { limpiar(); herramienta('poligono'); };
@@ -535,13 +647,12 @@ let normaLect: any[] | null = null;
 async function cargarValidar() {
   const enc = String(S()?.encargo ?? '');
   if (asambleaDe !== enc) { asambleaDe = enc; asambleaHTML = null; }
-  if (modo === 'reestructurar' && asambleaHTML == null) {
+  // los vecinos grabados son de Cerro Navia: solo se muestran con su ejemplo, nunca con otra zona (QA2)
+  if (modo === 'reestructurar' && sel?.ejemplo && asambleaHTML == null) {
     asambleaHTML = '';
     try {
       const a = await import('../sim/neteo/asamblea');
-      const ruta = enc === 'calle_vivible' ? 'sim/asamblea/web/grabaciones/neteo_m1_vivible.json' : undefined;
-      const g = await a.cargarGrabacion((r: string) => '/data/' + r.replace(/^\/+/, ''), ruta);
-      asambleaHTML = a.panelHTML(a.resultadoDeGrabacion(g));
+      asambleaHTML = await a.asambleaDeEncargo((r: string) => '/data/' + r.replace(/^\/+/, ''), enc, S()?.elegida ?? 0);
     } catch (e) { asambleaHTML = `<div class="nz-nota">No se pudo leer la corrida grabada de What If (${esc(String((e as any)?.message ?? e))}).</div>`; }
     if (paso === 'validar') renderValidar();
   }
@@ -564,10 +675,13 @@ function renderValidar() {
     { ok: false, av: true, t: `<b>Permiso en la DOM</b>: ${modo === 'reestructurar' ? 'obra menor en fachada y techo; BNUP para veredas' : 'permiso de edificación'}` },
   ];
   const lect = (normaLect ?? []).slice(0, 3).map((l: any) => `<li>${esc(l.etiqueta)}: <b>${esc(String(l.valor))}${l.unidad ? ' ' + esc(l.unidad) : ''}</b></li>`).join('');
-  const vecinos = modo === 'reestructurar' && !aviso
-    ? (asambleaHTML || '<div class="nz-nota">Leyendo la corrida grabada…</div>')
-    : modo === 'reestructurar' ? (asambleaHTML ? `<div class="nz-nota">Corrida grabada de la escena de ejemplo (Cerro Navia):</div>${asambleaHTML}` : '<div class="nz-nota">Leyendo la corrida grabada…</div>')
-      : '<div class="nz-nota">La corrida de vecinos sintéticos (What If Chile) existe solo para Reestructurar.</div>';
+  const vecinos = modo === 'reestructurar' && sel?.ejemplo
+    ? (asambleaHTML || '<div class="nx-cargando"><i class="nx-spin"></i><span>Leyendo la asamblea grabada…</span></div>')
+    : modo === 'reestructurar'
+      ? `<div class="nz-nota"><b>La simulación de vecinos está disponible para el ejemplo de Cerro Navia.</b> Para esta zona aún no se corre en vivo: los 200 vecinos sintéticos se arman con el Censo de cada comuna y cada corrida tiene costo.</div>
+         <div class="nz-nota" style="margin-top:8px">Lo que sí puedes hacer aquí: descargar la propuesta y su tabla (abajo) para llevarla a una consulta real, o abrir el ejemplo de Cerro Navia para ver cómo votan.</div>
+         <div class="nx-pie" style="margin-top:8px"><button class="nx-btn sec" id="nv-ej">Ver el ejemplo de Cerro Navia</button></div>`
+      : '<div class="nz-nota">La asamblea de vecinos sintéticos (What If Chile) existe solo para Reestructurar en el ejemplo de Cerro Navia.</div>';
   $('nt-val').innerHTML = `${cabPaso('Revisa si se puede construir', 'Normativa, opinión de vecinos y archivos para llevar la propuesta.')}
     <div class="nv-card"><h4>Normativa <span>camino del permiso</span></h4>
       <ul class="nv-pasos">${pasos.map((p) => `<li class="${p.ok ? 'ok' : p.av ? 'av' : ''}">${p.t}</li>`).join('')}</ul>
@@ -575,10 +689,12 @@ function renderValidar() {
       ${avisos.length ? `<details class="nx-det"><summary>Avisos del motor<small>${avisos.length}</small></summary><ul class="nx-det-c nz-lista">${avisos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>` : ''}</div>
     <div class="nv-card"><h4>Vecinos <span>What If · exploración, no encuesta</span></h4>${vecinos}</div>
     <div class="nx-pie"><button class="nx-btn" id="nv-json" title="neteo-escena · JSON">↓ Descargar propuesta</button><button class="nx-btn sec" id="nv-csv" title="Base, propuesta y cambio por métrica">CSV</button></div>`;
+  document.getElementById('nv-ej')?.addEventListener('click', () => ejemplo('reestructurar'));
   $('nv-json').onclick = () => descargar(`neteo-${modo}.json`, JSON.stringify(S()?.escenaRes ?? f?.escena ?? {}, null, 1), 'application/json');
   $('nv-csv').onclick = () => {
     if (!f) return;
-    const rows = filasComparar(f).map((r) => [METR[r.id].n, METR[r.id].u, r.b ?? '', r.p ?? '', r.d ?? ''].join(';'));
+    // las fracciones (0–1) van como fracción, no con unidad % (QA2)
+    const rows = filasComparar(f).map((r) => [METR[r.id].n, r.id.endsWith('_frac') ? 'fracción (0–1)' : METR[r.id].u, r.b ?? '', r.p ?? '', r.d ?? ''].join(';'));
     descargar(`neteo-${modo}.csv`, ['metrica;unidad;base;propuesta;delta', ...rows].join('\n'), 'text/csv');
   };
   cargarValidar();

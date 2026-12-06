@@ -6,7 +6,8 @@ import * as turf from '../../geo';
 import type { Agente } from './adaptador';
 
 export type Postura = 0 | 1 | 2 | 3; // 0 sin responder, 1 a favor, 2 indeciso, 3 en contra
-export const COLOR = { favor: '#f472b6', indeciso: '#c9a9bd', contra: '#9d174d', sin: '#f9a8d4', chispa: '#ffe4f1' };
+// F5b: colores que se distinguen (antes tres rosados): verde a favor, gris neutral, rojo en contra; rosado = aún sin opinión
+export const COLOR = { favor: '#34d399', indeciso: '#cbd5e1', contra: '#f43f5e', sin: '#f9a8d4', chispa: '#ffffff' };
 const COL_POST: Record<Exclude<Postura, 0>, string> = { 1: COLOR.favor, 2: COLOR.indeciso, 3: COLOR.contra };
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 const S = ['asm-area', 'asm-pts', 'asm-cubos', 'asm-cols', 'asm-lbl'];
@@ -36,7 +37,7 @@ export function init(m: MLMap) {
       'circle-color': ['get', 'c'], 'circle-blur': 1, 'circle-opacity': ['+', 0.12, ['*', 0.45, ['get', 'f']]], 'circle-pitch-alignment': 'map' } }, antes);
   m.addLayer({ id: 'asm-pt', type: 'circle', source: 'asm-pts', layout: { visibility: 'none' },
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.6, 16, 6], 'circle-color': ['get', 'c'],
-      'circle-opacity': ['case', ['==', ['get', 'p'], 0], 0.55, 0.95], 'circle-pitch-alignment': 'map' } }, antes);
+      'circle-opacity': ['case', ['==', ['get', 'p'], 0], 0.55, 0.95], 'circle-stroke-color': '#0b0b10', 'circle-stroke-width': 1, 'circle-pitch-alignment': 'map' } }, antes);
   m.addLayer({ id: 'asm-cols', type: 'fill-extrusion', source: 'asm-cols', layout: { visibility: 'none' },
     paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-base': ['get', 'b'], 'fill-extrusion-height': ['get', 'h'],
       'fill-extrusion-opacity': 0.9, 'fill-extrusion-vertical-gradient': true } }, antes);
@@ -138,7 +139,7 @@ export function limpiar() {
 
 function dibujarPts() {
   src('asm-pts')?.setData({ type: 'FeatureCollection', features: agentes.map((a, k) => ({ type: 'Feature', properties: {
-    p: postura[k], f: Math.max(0, flash[k]), c: postura[k] ? COL_POST[postura[k] as 1] : COLOR.sin }, geometry: { type: 'Point', coordinates: flash[k] < 0 ? [0, -89] : [a.lon, a.lat] } })) } as any);
+    i: a.i, p: postura[k], f: Math.max(0, flash[k]), c: postura[k] ? COL_POST[postura[k] as 1] : COLOR.sin }, geometry: { type: 'Point', coordinates: flash[k] < 0 ? [0, -89] : [a.lon, a.lat] } })) } as any);
 }
 
 function dibujarCols() {
@@ -207,3 +208,7 @@ export function encuadrar(centro: [number, number], radioKm: number) {
   const z = Math.max(11.5, Math.min(15.2, 14.6 - Math.log2(Math.max(0.3, radioKm) / 0.6)));
   map.easeTo({ center: centro, zoom: z, pitch: 62, bearing: -18, duration: 1400 });
 }
+
+/** Conteo por postura (para la leyenda). */
+export function conteo() { const n = [0, 0, 0, 0]; for (const p of postura) n[p]++; return { sin: n[0], favor: n[1], indeciso: n[2], contra: n[3], total: postura.length }; }
+export const agenteDe = (i: number) => { const k = idx.get(i); return k === undefined ? undefined : { a: agentes[k], p: postura[k] }; };

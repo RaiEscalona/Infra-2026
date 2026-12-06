@@ -236,3 +236,15 @@ Piezas reutilizables:
 - El terreno a menos de 250 m se aplana, para que la calle no quede bajo el suelo. El relieve tiene unos 130 m de resolución.
 - La magnitud límite y el perfil del resplandor sobre el horizonte son estimados. La cifra principal depende de ellos.
 - No hay nubes, ni humedad o polvo variables, ni adaptación del ojo a la oscuridad.
+
+## F4 (QA4, 06-12)
+- `esc.entorno(promesa)`: condición «entorno listo». El fundido espera `construir` y todas las promesas registradas (máx. 9 s).
+  NETEO registra la carga de la ciudad R3 para la pose de los ojos (antes se pedía con la cámara en el origen y la calle
+  aparecía después de entrar).
+- `esc.avance(f, rótulo)`: avance real del módulo. El motor muestra UNA barra en toda la preparación: parte en 0, sube de forma
+  continua (curva de tiempo como piso), nunca baja, tope 97 % y 100 % solo en el cuadro del fundido. `render/barra.ts` cuenta
+  la malla relativa a lo que había al empezar.
+- Precalentamiento por tandas (12 ms por cuadro), resolución adaptativa en `libre` (1,75 → 0,75 según el tiempo de cuadro) y
+  liberación completa de referencias al salir (`scene.clear()`, callbacks, `__inmersion.escena`).
+- NETEO: vista dron inmediata con respaldo procedural; la malla real solo se muestra si queda nítida (aviso con % hasta 12 s,
+  cambio con fundido si llega nítida antes de 45 s).

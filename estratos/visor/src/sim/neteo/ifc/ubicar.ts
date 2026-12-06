@@ -164,7 +164,8 @@ export class ColocadorIfc {
     for (const b of this.op.base?.edificios ?? []) {
       const r = anillo(b.huella); if (r.length < 3) continue;
       const c: P = [r.reduce((s, p) => s + p[0], 0) / r.length, r.reduce((s, p) => s + p[1], 0) / r.length];
-      if ((b as { en_parcela?: boolean }).en_parcela || dentro(c, h)) pts.push(c);
+      // F3 (QA3 G1): solo los que quedan bajo la huella; en una escena viva TODOS son en_parcela (se quitaban 29 por un modelo de 6×6 m)
+      if (dentro(c, h)) pts.push(c);
     }
     const geo = { type: 'MultiPoint', coordinates: pts.map((p) => localALonlat(this.marco, p)) };
     const f: any[] = ['all', ['>', ['distance', geo], 0]];
@@ -392,7 +393,8 @@ export function escenaParaNetear(mod: ModeloIfc, pose: Pose, base: EscenaNeteo |
   const vecinos = (base?.edificios ?? []).filter((b) => {
     const r = anillo(b.huella); const n = r.length || 1;
     const c: P = [r.reduce((s, p) => s + p[0], 0) / n, r.reduce((s, p) => s + p[1], 0) / n];
-    if ((b as { en_parcela?: boolean }).en_parcela || dentro(c, huella)) { quitados.push(b.id); return false; }
+    // F3: reemplaza el que tiene su centro bajo el proyecto o el que contiene el centro del proyecto (no toda la manzana)
+    if (dentro(c, huella) || (r.length >= 3 && dentro([pose.x, pose.y], r))) { quitados.push(b.id); return false; }
     return true;
   });
   const cPose: P = [pose.x, pose.y];

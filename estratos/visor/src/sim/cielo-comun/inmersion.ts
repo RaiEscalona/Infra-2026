@@ -269,9 +269,25 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
           .inm-fila input[type=range]{width:min(420px,60vw);accent-color:#a78bfa}
           .inm-chip{background:none;border:1px solid rgba(255,255,255,.14);color:#bdb8d6;border-radius:999px;padding:5px 11px;font:11px ui-monospace,monospace;letter-spacing:.1em;cursor:pointer}
           .inm-chip.on{border-color:#a78bfa;color:#fff}
-          .inm-fuente{position:absolute;right:18px;bottom:16px;text-align:right;max-width:min(330px,22vw);font-size:10px;line-height:1.5;color:rgba(200,196,222,.55);letter-spacing:.04em}
+          /* F4 (QA4 M2): fuentes plegadas tras ⓘ (antes tapaban la fila del Time-lapse) */
+          .inm-info{position:absolute;right:18px;bottom:18px;pointer-events:auto;background:rgba(10,10,16,.45);color:#cfcbe6;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 11px;font:11px ui-monospace,monospace;letter-spacing:.12em;cursor:pointer;backdrop-filter:blur(8px)}
+          .inm-info[aria-expanded="true"]{border-color:#a78bfa;color:#fff}
+          .inm-fuente{position:absolute;right:18px;bottom:56px;width:min(340px,calc(100vw - 32px));max-height:50vh;overflow:auto;pointer-events:auto;padding:12px 14px;border-radius:12px;background:rgba(10,10,16,.85);border:1px solid rgba(255,255,255,.1);font-size:10px;line-height:1.55;color:rgba(220,216,240,.85);letter-spacing:.03em;display:none}
+          .inm-fuente.on{display:block}
           .inm-lbl{position:absolute;transform:translate(-50%,-50%);font:10px ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:rgba(196,181,253,.55);white-space:nowrap;transition:opacity .6s}
-          @media (max-width:640px){.inm-cifra{font-size:48px}.inm-fuente{display:none}.inm-seg button{padding:7px 9px}}
+          /* F4 (QA4 G4): móvil: botones en una fila arriba, encabezado debajo, controles compactos abajo */
+          @media (max-width:640px){
+            .inm-salir{top:10px;right:12px;padding:7px 11px;font-size:10px}
+            .inm-top{top:52px;left:12px;right:12px;text-align:left;font-size:10px;letter-spacing:.12em;line-height:1.45}
+            .inm-info{top:10px;bottom:auto;right:auto;left:12px;padding:6px 9px;font-size:10px}
+            .inm-fuente{top:48px;bottom:auto;left:12px;right:12px;width:auto}
+            .inm-abajo{bottom:12px;gap:8px}
+            .inm-cifra{font-size:44px}.inm-sub{font-size:10.5px;padding:0 12px}
+            .inm-seg button{padding:7px 9px;font-size:10px;letter-spacing:.06em}
+            .inm-fila{flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px}
+            .inm-fila input[type=range]{width:calc(100vw - 120px);order:3}
+            .inm-fila .inm-h0,.inm-fila .inm-h1{display:none}
+          }
         </style>
         <div class="inm-lbls"></div>
         <div class="inm-top inm-f"></div>
@@ -288,10 +304,12 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
             <button class="inm-chip" data-a="lapso">▶ Time-lapse</button>
           </div>
         </div>
-        <div class="inm-fuente inm-f"></div>`;
+        <button class="inm-info inm-ui inm-f" aria-expanded="false" title="Fuentes y método">ⓘ fuentes</button>
+        <div class="inm-fuente inm-ui inm-f"></div>`;
       const $ = (s: string) => ui.querySelector(s) as HTMLElement;
       const rango = $('input[type=range]') as HTMLInputElement; rango.value = String(hora);
       $('.inm-salir').onclick = () => salir();
+      $('.inm-info').onclick = () => { const f = $('.inm-fuente'); const on = !f.classList.contains('on'); f.classList.toggle('on', on); $('.inm-info').setAttribute('aria-expanded', String(on)); };
       const lbls = $('.inm-lbls');
       const lblEls = centros.map((c) => { const d = document.createElement('div'); d.className = 'inm-lbl'; d.textContent = c.nombre; d.style.opacity = '0'; lbls.appendChild(d); return d; });
 

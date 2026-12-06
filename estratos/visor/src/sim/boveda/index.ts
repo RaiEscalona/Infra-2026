@@ -1,14 +1,15 @@
 // Bóveda + Luz que delata: la luz nocturna de Chile (2014→2040) como relieve ámbar, su brillo de cielo sobre los observatorios
 // (Walker 1977) contra el umbral IAU del 10 %, recambio DS 1 priorizado y la luz por habitante frente a indicadores sociales.
-import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';
+import maplibregl, { type GeoJSONSource, type Map as MLMap } from 'maplibre-gl';
 import type { ModuloSim, Contexto, Seleccion, Lectura } from '../contrato';
 import * as turf from '../../geo';
 import { esc } from '../../datalayers';
+import { ponerCartel, quitarCartel, marcarSeleccion, quitarMarca, modoAnalisis, nombreSel, centrarEn } from '../_f5a/vista';
 import { Modelo, IAU, ANIO_MEDIDO, emision, avanceRecambio, type Celda, type Sitio, type Comuna, type Recambio } from './modelo';
 
 const AMBAR = '#fbbf24', LILA = '#a78bfa';
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
-const CAPAS = ['bov-glow', 'bov-luz', 'bov-domos', 'bov-domos-l', 'bov-obs-haz', 'bov-obs-iau', 'bov-obs-lbl'];
+const CAPAS = ['bov-glow', 'bov-luz', 'bov-hex', 'bov-hex-l', 'bov-sel-l', 'bov-domos', 'bov-domos-l', 'bov-obs-haz', 'bov-obs-iau', 'bov-obs-lbl'];
 const NUCLEO_OBS = ['obs-beam', 'obs-dot', 'obs-lbl'];
 const nf = (n: number, d = 1) => (Number.isFinite(n) ? n.toLocaleString('es-CL', { maximumFractionDigits: d, minimumFractionDigits: d }) : '–');
 
@@ -24,10 +25,37 @@ interface Meta {
 const S: {
   m?: Modelo; celdasFC?: GeoJSON.FeatureCollection; comunas: Comuna[]; meta?: Meta; anio: number; activo: boolean;
   rec: Recambio; sitioSel: string; varSel: string; el?: HTMLElement; ctx?: Contexto; nucleoObs: Record<string, string>;
-} = { comunas: [], anio: 2024, activo: false, rec: { on: false, fraccion: 0.2, reduccion: 0.5, prioridad: 'aporte' }, sitioSel: 'pachon',
+  sel?: Seleccion; region: boolean; vistaPrevia?: { center: [number, number]; zoom: number; pitch: number; bearing: number };
+} = { region: false, comunas: [], anio: 2024, activo: false, rec: { on: false, fraccion: 0.2, reduccion: 0.5, prioridad: 'aporte' }, sitioSel: 'pachon',
   varSel: 'ingresos_propios_permanentes_per_capita_2024_mclp', nucleoObs: {} };
 
 // ---------------------------------------------------------------- expresiones de estilo
+// rampa de luz por celda (Σ DN de la celda; 1 DN = 12,2 hab-eq): mismos cortes en el mapa, el cartel y el tooltip
+const RAMPA_DN: [number, string][] = [[0, '#2a1404'], [600, '#78350f'], [3000, '#b45309'], [9000, '#f59e0b'], [17000, AMBAR], [30000, '#fef3c7']];
+const kHab = () => S.meta?.hab_eq_por_dn ?? 12.2;
+const milesHab = (dn: number) => nf((dn * kHab()) / 1000, 0);
+const rampaExpr = (E: any) => ['interpolate', ['linear'], E, ...RAMPA_DN.flat()];
+function eCelda(p: any, anio: number): number {
+  if (anio <= ANIO_MEDIDO) return p[`e${String(Math.max(2014, anio)).slice(2)}`] ?? 0;
+  return (p.e24 ?? 0) * Math.max(0, 1 + (p.g ?? 0) * (anio - ANIO_MEDIDO));
+}
+/** Celda hexagonal (~3 km) que contiene el punto. */
+function celdaEn(pt: [number, number]): any | null {
+  if (!S.celdasFC) return null;
+  for (const f of S.celdasFC.features) {
+    const q = f.properties as any; if (Math.abs(q.x - pt[0]) > 0.06 || Math.abs(q.y - pt[1]) > 0.06) continue;
+    if (turf.booleanPointInPolygon(pt, f as any)) return f;
+  }
+  return null;
+}
+/** Lectura de la celda para el cartel, el pin, el tooltip y el panel. */
+function infoCelda(p: any, anio: number) {
+  const e = eCelda(p, anio);
+  const crec = p.e14 > 0 ? (p.e24 / p.e14 - 1) * 100 : NaN;
+  const saturada = p.e24 >= 15000 && Math.abs(crec) < 1;
+  const crecTxt = saturada ? 'saturado: el satélite ya marca el máximo (DN 63) desde 2014' : Number.isFinite(crec) ? `${crec >= 0 ? '+' : ''}${nf(crec, 0)} % desde 2014` : 'sin luz en 2014';
+  return { e, hab: milesHab(e), crec, saturada, crecTxt, crecCorto: saturada ? 'saturado (DN 63)' : Number.isFinite(crec) ? `${crec >= 0 ? '+' : ''}${nf(crec, 0)} % vs 2014` : 'nueva' };
+}
 function exprE(anio: number): any {
   const base = anio <= ANIO_MEDIDO ? ['get', `e${String(Math.max(2014, anio)).slice(2)}`]
     : ['*', ['get', 'e24'], ['max', 0, ['+', 1, ['*', ['get', 'g'], anio - ANIO_MEDIDO]]]];
@@ -39,10 +67,56 @@ function pintarAnio(map: MLMap) {
   const E = exprE(S.anio);
   if (map.getLayer('bov-luz')) {
     map.setPaintProperty('bov-luz', 'fill-extrusion-height', ['interpolate', ['linear'], ['zoom'], 3, ['*', E, 7], 5, ['*', E, 3], 7, ['*', E, 1.2], 10, ['*', E, 0.35]]);
-    map.setPaintProperty('bov-luz', 'fill-extrusion-color', ['interpolate', ['linear'], E, 0, '#2a1404', 600, '#78350f', 3000, '#b45309', 9000, '#f59e0b', 17000, AMBAR, 30000, '#fef3c7']);
+    map.setPaintProperty('bov-luz', 'fill-extrusion-color', rampaExpr(E));
+    if (map.getLayer('bov-hex')) map.setPaintProperty('bov-hex', 'fill-color', rampaExpr(E));
     map.setPaintProperty('bov-glow', 'heatmap-weight', ['interpolate', ['linear'], E, 0, 0, 30000, 1]);
   }
-  domos(map); observatorios(map);
+  domos(map); observatorios(map); mapaSel();
+}
+
+// ---------------------------------------------------------------- selección: celda resaltada, pin y cartel en el mapa
+function mapaSel() {
+  const map = S.ctx?.map; if (!map || !S.activo) return;
+  const cel = S.sel ? celdaEn(S.sel.punto) : null;
+  (map.getSource('bov-sel') as GeoJSONSource | undefined)?.setData(cel ? turf.featureCollection([cel]) as any : EMPTY);
+  let selHtml = '';
+  if (S.sel) {
+    const nom = nombreSel(S.sel);
+    if (cel) {
+      const i = infoCelda(cel.properties, S.anio);
+      marcarSeleccion('boveda', map, S.sel.punto, `<b>${esc(nom)}</b> · ${i.hab} mil hab-eq · ${esc(i.crecCorto)}`);
+      selHtml = `<b>${esc(nom)}</b>: su celda emite la luz de <b>${i.hab} mil</b> habitantes-equivalentes (${S.anio}) · ${esc(i.crecTxt)}.`;
+    } else {
+      marcarSeleccion('boveda', map, S.sel.punto, `<b>${esc(nom)}</b> · sin luz medida`);
+      selHtml = `<b>${esc(nom)}</b>: el satélite no ve luz artificial aquí (menos de DN 10).`;
+    }
+  } else { quitarMarca('boveda'); selHtml = 'Haz clic en el mapa para ver la luz de un punto.'; }
+  selHtml += S.region ? '' : '<br><button type="button" data-region>Ver la región: luz hacia los observatorios ↗</button>';
+  const a = S.anio;
+  ponerCartel('boveda', {
+    titulo: 'Bóveda · luz que delata',
+    linea: S.region ? 'Vista regional: el halo de cada ciudad (círculo punteado) y el brillo que llega a cada observatorio.'
+      : 'Cada hexágono (~3 km) es la luz que esa parte de la ciudad emite de noche, medida por satélite.',
+    rampa: { titulo: `Luz emitida por celda, ${a} (miles de habitantes-equivalentes)`, colores: RAMPA_DN.map((x) => x[1]), marcas: ['0', milesHab(3000), milesHab(9000), milesHab(17000), `≥ ${milesHab(30000)}`] },
+    leyenda: S.sel ? [{ color: '#c4b5fd', texto: 'celda de tu selección', forma: 'linea' }] : undefined,
+  }, selHtml, S.region ? volverASel : undefined);
+  const b = document.querySelector<HTMLButtonElement>('#f5a-cartel [data-region]'); if (b) b.onclick = verRegion;
+}
+const vistaDe = (map: MLMap) => { const c = map.getCenter(); return { center: [c.lng, c.lat] as [number, number], zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() }; };
+function irRegional(destino: { center: [number, number]; zoom: number; pitch: number; bearing: number }) {
+  const map = S.ctx?.map; if (!map) return;
+  if (!S.region) S.vistaPrevia = vistaDe(map);
+  S.region = true; mapaSel();
+  map.flyTo({ ...destino, duration: 2000 });
+}
+/** Dato regional explícito: de Santiago a los observatorios de Coquimbo, con la selección marcada por el pin. */
+function verRegion() { irRegional({ center: [-70.75, -31.7], zoom: 6.4, pitch: 50, bearing: 0 }); }
+function volverASel() {
+  const map = S.ctx?.map; if (!map) return;
+  S.region = false;
+  const v = S.vistaPrevia ?? (S.sel ? { center: S.sel.punto, zoom: 15, pitch: 45, bearing: 0 } : null);
+  if (v) map.flyTo({ ...v, duration: 1600 });
+  mapaSel();
 }
 
 /** Domos: radio a partir del cual la ciudad sola deja de subir el cielo más de 10 % (Walker calibrado: C·0,01·P·R^-2,5 = 0,1 → R = (0,1·C·P)^0,4 km). */
@@ -132,6 +206,27 @@ function svgScatter(): string {
   return g + '</svg>' + (c ? `<div class="note">${esc(c.nombre)} · n = ${c.n} · Pearson r = ${nf(c.pearson_r_log_luz, 2)} (R² ${nf(c.r2, 2)}) · Spearman ρ = ${nf(c.spearman_rho, 2)} · p = ${c.p_spearman.toExponential(1)}${c.p_spearman > 0.05 ? ' → <b>no significativo</b>' : ''} · ${esc(c.fuente)}</div>` : '');
 }
 
+/** Primer bloque del panel: el valor de lo seleccionado (celda, brillo del cielo aquí, observatorio más cercano). */
+function selPanel(): string {
+  if (!S.sel || !S.m) return '<div class="note">Haz clic en un punto, una zona o un edificio para ver cuánta luz emite y cuánto cielo se pierde ahí.</div>';
+  const sel = S.sel, a = S.anio, cel = celdaEn(sel.punto);
+  const nom = nombreSel(sel);
+  const I = S.m.brilloPunto(sel.punto[0], sel.punto[1], a);
+  let near: Sitio | undefined, dn = Infinity;
+  for (const s of S.m.sitios.filter((x) => x.profesional)) { const d = turf.distance(sel.punto, [s.lon, s.lat]); if (d < dn) { dn = d; near = s; } }
+  const i = cel ? infoCelda(cel.properties, a) : null;
+  const com = S.comunas.find((c) => c.cut === (sel.cut ?? (cel?.properties as any)?.cut));
+  const ap = near && com ? near.aporte_comunas_2024.find((x) => x.cut === com.cut) : undefined;
+  return `<div class="sec">${esc(nom)} · luz aquí</div>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${i ? i.hab : '0'}<small> mil hab-eq</small></div><div class="l">luz que emite su celda de ~3 km (${a}) ${a <= ANIO_MEDIDO ? '● medido' : '◐ proyección'}</div></div>
+      <div class="kpi ${i?.saturada ? '' : i && i.crec > 0 ? 'warn' : ''}"><div class="v" style="font-size:${i?.saturada ? '15px' : ''}">${i ? (i.saturada ? 'saturado' : esc(i.crecCorto.replace(' vs 2014', ''))) : '–'}</div><div class="l">${i?.saturada ? 'el satélite topa en DN 63 desde 2014: no puede ver si creció' : 'cambio de la luz de la celda 2014→2024 ● medido'}</div></div>
+      <div class="kpi ${I > IAU ? 'bad' : 'ok'}"><div class="v">${I > 100 ? '> 100' : nf(I, I < 10 ? 1 : 0)}<small> %</small></div><div class="l">brillo artificial del cielo aquí, sobre el natural ◐ modelado</div></div>
+      ${near ? `<div class="kpi"><div class="v">${nf(dn, 0)}<small> km</small></div><div class="l">a ${esc(near.nombre)}${ap ? `; ${esc(com!.comuna)} le aporta ${nf(ap.pct_del_total, 0)} % de su brillo` : ''}</div></div>` : ''}
+    </div>
+    <div class="note">${I > 100 ? 'Dentro de la ciudad no se ven las estrellas débiles: la luz propia supera varias veces el cielo natural.' : I > IAU ? 'Sobre el 10 % que la IAU fija como límite para un cielo de observatorio.' : 'Bajo el 10 % IAU: cielo aún oscuro.'}</div>`;
+}
+
 function render() {
   const el = S.el; if (!el || !S.m || !S.meta) return;
   const m = S.m, meta = S.meta, a = S.anio;
@@ -169,7 +264,9 @@ function render() {
   const scr = el.closest('.panel') as HTMLElement | null; const scrTop = scr?.scrollTop ?? 0;
   const abiertos = [...el.querySelectorAll('details')].map((d) => d.open);
   el.innerHTML = `
-    <div class="ctlrow"><button type="button" id="bov-ir">Ir a los observatorios</button></div>
+    ${selPanel()}
+    <div class="sec">Contexto · Chile y sus observatorios</div>
+    <div class="ctlrow"><button type="button" id="bov-ir" class="bov-btn">Ir a los observatorios ↗</button></div>
     <div class="kpis">
       <div class="kpi"><div class="v">${a}<small> ${a <= ANIO_MEDIDO ? 'medido' : 'proyección'}</small></div><div class="l">año del escenario (${a <= ANIO_MEDIDO ? 'satélite' : 'tendencia 2014–2024 por comuna'})</div></div>
       <div class="kpi ${a > 2014 ? 'warn' : ''}"><div class="v">${luzA >= luz14 ? '+' : ''}${nf((luzA / luz14 - 1) * 100, 0)} %</div><div class="l">luz nocturna de Chile vs. 2014 ${a <= ANIO_MEDIDO ? '● medido' : '◐ modelado'}</div></div>
@@ -198,10 +295,10 @@ function render() {
   el.querySelectorAll('details').forEach((d, i) => { if (abiertos[i]) d.open = true; });
   if (scr) scr.scrollTop = scrTop;
   const ir = el.querySelector<HTMLButtonElement>('#bov-ir');
-  if (ir) ir.onclick = () => S.ctx?.map.flyTo({ center: [-70.1, -29.6], zoom: 5.6, pitch: 58, bearing: 18, duration: 2200 });
+  if (ir) ir.onclick = () => irRegional({ center: [-70.1, -29.6], zoom: 5.6, pitch: 58, bearing: 18 });
   el.querySelectorAll<HTMLElement>('.bov-fila').forEach((f) => (f.onclick = () => {
     S.sitioSel = f.dataset.id!; render();
-    const s = m.sitios.find((x) => x.id === S.sitioSel); if (s && S.ctx) S.ctx.map.flyTo({ center: [s.lon, s.lat - 0.35], zoom: 8.2, pitch: 62, bearing: 10, duration: 1800 });
+    const s = m.sitios.find((x) => x.id === S.sitioSel); if (s && S.ctx) irRegional({ center: [s.lon, s.lat - 0.35], zoom: 8.2, pitch: 62, bearing: 10 });
   }));
   el.querySelectorAll<HTMLElement>('.bov-vars button').forEach((b) => (b.onclick = () => { S.varSel = b.dataset.v!; render(); }));
   const $ = (id: string) => el.querySelector('#' + id) as HTMLInputElement;
@@ -222,7 +319,11 @@ function estilos() {
   .bov-b i{position:absolute;left:0;top:0;height:100%;border-radius:4px;transition:width .5s ease-out}
   .bov-b i.band{background:rgba(251,191,36,.18);border-radius:2px}
   .bov-b u{position:absolute;top:-3px;width:2px;height:13px;background:#fff;opacity:.85}
-  .bov-vars{flex-wrap:wrap;margin:6px 0}.bov-vars button{padding:4px 7px;font-size:11px}`;
+  .bov-vars{flex-wrap:wrap;margin:6px 0}.bov-vars button{padding:4px 7px;font-size:11px}
+  .bov-btn{background:rgba(167,139,250,.12);color:var(--tx);border:1px solid rgba(167,139,250,.55);border-radius:99px;padding:4px 12px;font:11px var(--mono);cursor:pointer}
+  .bov-btn:hover{background:rgba(167,139,250,.26)}
+  .bov-pop .maplibregl-popup-content{background:rgba(9,9,13,.94);color:var(--tx);border:1px solid rgba(251,191,36,.45);border-radius:8px;padding:7px 10px}
+  .bov-pop .maplibregl-popup-tip{display:none}`;
   document.head.appendChild(st);
 }
 
@@ -231,6 +332,8 @@ const boveda: ModuloSim = {
   id: 'boveda', nombre: 'Bóveda · Luz que delata', orden: 20,
   pregunta: '¿Cuánto cielo les quita la luz de las ciudades a los observatorios, cómo crece hasta 2040 y qué recambio rinde más? ¿Qué dice esa luz de cómo vivimos?',
   estratos: ['luz', 'cielo'],
+  // escala de barrio: desde un edificio no se aleja a la región; lo regional va detrás de un botón explícito en el cartel
+  escala: { zoomMin: 11, zoomMax: 17 },
   ciencia: {
     metodo: 'Luz nocturna: serie armonizada DMSP–VIIRS (simVIIRS, DN 10–63, 1 km) 2014–2024, convertida a habitantes equivalentes (población Censo 2024 / Σ DN 2024). '
       + 'Brillo artificial sobre un punto: ley de Walker I = 0,01·P·d^-2,5 (fracción sobre el natural a 45° de altura, d en km) sumada sobre cada km² iluminado a menos de 400 km; '
@@ -256,7 +359,7 @@ const boveda: ModuloSim = {
     S.el = ctx.panel('Bóveda · cielo de los observatorios y luz que delata');
     ctx.alCambiarEscenario((e) => {
       const a = Math.max(2014, Math.min(2040, e.anio)); if (a === S.anio) return;
-      S.anio = a; if (!S.m) return; pintarAnio(ctx.map); if (S.activo) render();
+      S.anio = a; if (!S.m) return; pintarAnio(ctx.map); if (S.activo) { render(); mapaSel(); }
     });
   },
 
@@ -268,11 +371,24 @@ const boveda: ModuloSim = {
       if (on) { S.nucleoObs[id] = String(map.getLayoutProperty(id, 'visibility') ?? 'visible'); map.setLayoutProperty(id, 'visibility', 'none'); }
       else if (S.nucleoObs[id]) map.setLayoutProperty(id, 'visibility', S.nucleoObs[id] as any);
     }
+    modoAnalisis('boveda', on);
     if (on) {
-      try { (window as any).__visor?.toggleNight?.(true); } catch { /* el modo noche es del núcleo */ }
+      // ya no enciende el modo Noche: a escala de barrio se lee sobre el satélite o la malla (modo análisis)
       for (const id of NUCLEO_OBS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
-      S.el = ctx.panel('Bóveda · cielo de los observatorios y luz que delata'); render();
+      S.el = ctx.panel('Bóveda · luz aquí, cielo de los observatorios'); render(); mapaSel();
+    } else {
+      S.region = false; S.vistaPrevia = undefined; pop.remove();
+      quitarCartel('boveda'); quitarMarca('boveda');
+      (map.getSource('bov-sel') as GeoJSONSource | undefined)?.setData(EMPTY);
     }
+  },
+
+  async panel(ctx, sel) {
+    await cargar(ctx);
+    S.sel = sel;
+    if (!S.activo) return;
+    if (!S.region) centrarEn(ctx.map, sel, 11, 17);
+    render(); mapaSel();
   },
 
   async leer(ctx, sel: Seleccion): Promise<Lectura[]> {
@@ -283,12 +399,17 @@ const boveda: ModuloSim = {
     let c = sel.cut ? S.comunas.find((x) => x.cut === sel.cut) : undefined;
     if (!c) { let best = Infinity; for (const x of S.comunas) { const d = (x.lon - lon) ** 2 + (x.lat - lat) ** 2; if (d < best) { best = d; c = x; } } }
     const out: Lectura[] = [];
+    const cel = celdaEn(sel.punto);
+    if (cel) { const i = infoCelda(cel.properties, a);
+      out.push({ estrato: 'luz', etiqueta: 'Luz de la celda (~3 km)', valor: i.hab, unidad: 'mil hab-eq', nivel: Math.min(1, i.e / 30000), confianza: a <= ANIO_MEDIDO ? 'medido' : 'modelado',
+        fuente: 'DMSP–VIIRS armonizada (Li et al. 2020)', detalle: `Luz emitida por el hexágono que contiene este punto, ${a}; ${i.crecTxt}.` }); }
     const conf = a <= ANIO_MEDIDO ? 'medido' : 'modelado';
     if (c) {
       const he = habEqComuna(c, a);
       out.push({ estrato: 'luz', etiqueta: `Luz nocturna de ${c.comuna}`, valor: Math.round(he).toLocaleString('es-CL'), unidad: 'hab-eq', nivel: Math.min(1, Math.log10(1 + he) / 6),
         confianza: conf, fuente: 'DMSP–VIIRS armonizada (Li et al. 2020)', detalle: `${a <= ANIO_MEDIDO ? 'Medido' : 'Proyección por tendencia'} ${a}; 1 hab-eq = la luz media de un habitante de Chile en 2024.` });
-      if (c.crec_pct != null) out.push({ estrato: 'luz', etiqueta: 'Crecimiento de la luz 2014→2024', valor: `${c.crec_pct > 0 ? '+' : ''}${nf(c.crec_pct, 0)}`, unidad: '%',
+      const sat = c.crec_pct != null && Math.abs(c.crec_pct) < 0.5;
+      if (c.crec_pct != null) out.push({ estrato: 'luz', etiqueta: 'Crecimiento de la luz 2014→2024', valor: sat ? 'saturado (DN 63)' : `${c.crec_pct > 0 ? '+' : ''}${nf(c.crec_pct, 0)}`, unidad: sat ? '' : '%',
         nivel: Math.min(1, Math.max(0.05, c.crec_pct / 300)), confianza: 'medido', fuente: 'DMSP–VIIRS armonizada', detalle: `Cuota en la luz del país ${c.crec_rel_pct != null ? (c.crec_rel_pct > 0 ? '+' : '') + nf(c.crec_rel_pct, 0) + ' %' : '–'} (robusto a los saltos del sensor en 2017 y 2022–24). Chile: +${nf(S.meta!.crec_nacional_pct_2014_2024, 0)} %; los centros saturados (DN 63) no muestran crecimiento.` });
       if (c.luz_hab) out.push({ estrato: 'luz', etiqueta: 'Luz por habitante', valor: nf(c.luz_hab, 0), unidad: 'DN/1000 hab', nivel: Math.min(1, Math.log10(c.luz_hab) / 4),
         confianza: 'medido', fuente: 'VIIRS + Censo 2024', detalle: c.resid != null ? `${c.resid > 0 ? 'Más' : 'Menos'} luz de la esperada para su población (×${nf(10 ** c.resid, 1)}).` : undefined });
@@ -337,14 +458,22 @@ async function cargarDatos(ctx: Contexto) {
     map.addSource('bov-obs', { type: 'geojson', data: EMPTY });
     map.addSource('bov-obs-pt', { type: 'geojson', data: EMPTY });
     const vis = { visibility: 'none' as const };
-    map.addLayer({ id: 'bov-glow', type: 'heatmap', source: 'bov-pts', layout: vis, paint: {
+    map.addLayer({ id: 'bov-glow', type: 'heatmap', source: 'bov-pts', maxzoom: 11, layout: vis, paint: {
       'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 3, 6, 6, 18, 9, 60], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 3, 0.8, 9, 1.6],
       'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.15, 'rgba(120,53,15,0.35)', 0.4, 'rgba(217,119,6,0.55)', 0.7, 'rgba(251,191,36,0.75)', 1, 'rgba(254,243,199,0.9)'],
       'heatmap-opacity': 0.85 } } as any, 'anchor-overlay');
-    map.addLayer({ id: 'bov-luz', type: 'fill-extrusion', source: 'bov-celdas', layout: vis, paint: {
+    // relieve de luz solo a escala regional (≤ z11); a escala de barrio, hexágonos planos tenues con contorno
+    map.addSource('bov-sel', { type: 'geojson', data: EMPTY });
+    map.addLayer({ id: 'bov-hex', type: 'fill', source: 'bov-celdas', minzoom: 10, layout: vis, paint: {
+      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 11, 0.5, 13, 0.2, 15, 0.12] } } as any, 'anchor-data');
+    map.addLayer({ id: 'bov-hex-l', type: 'line', source: 'bov-celdas', minzoom: 10, layout: vis, paint: {
+      'line-color': AMBAR, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 15, 1.4], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 11, 0.35, 14, 0.55] } }, 'anchor-overlay');
+    map.addLayer({ id: 'bov-sel-l', type: 'line', source: 'bov-sel', layout: vis, paint: {
+      'line-color': '#c4b5fd', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.5, 12, 3, 16, 5], 'line-opacity': 0.95 } }, 'anchor-overlay');
+    map.addLayer({ id: 'bov-luz', type: 'fill-extrusion', source: 'bov-celdas', maxzoom: 11, layout: vis, paint: {
       'fill-extrusion-opacity': 0.92, 'fill-extrusion-base': 0, 'fill-extrusion-vertical-gradient': true,
       'fill-extrusion-height-transition': { duration: 600, delay: 0 }, 'fill-extrusion-color-transition': { duration: 600, delay: 0 } } } as any, 'anchor-overlay');
-    map.addLayer({ id: 'bov-domos', type: 'fill-extrusion', source: 'bov-domos', filter: ['!', ['has', 'linea']], layout: vis, paint: {
+    map.addLayer({ id: 'bov-domos', type: 'fill-extrusion', source: 'bov-domos', filter: ['!', ['has', 'linea']], maxzoom: 11, layout: vis, paint: {
       'fill-extrusion-color': LILA, 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.2, 'fill-extrusion-vertical-gradient': true } }, 'anchor-overlay');
     map.addLayer({ id: 'bov-domos-l', type: 'line', source: 'bov-domos', filter: ['has', 'linea'], layout: vis, paint: {
       'line-color': '#c4b5fd', 'line-width': 1.4, 'line-blur': 1.5, 'line-opacity': 0.7, 'line-dasharray': [3, 2] } }, 'anchor-overlay');
@@ -357,7 +486,20 @@ async function cargarDatos(ctx: Contexto) {
     map.addLayer({ id: 'bov-obs-lbl', type: 'symbol', source: 'bov-obs-pt', layout: { ...vis, 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'],
       'text-size': ['interpolate', ['linear'], ['zoom'], 4, 10, 9, 13], 'text-radial-offset': 1.1, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-allow-overlap': false },
       paint: { 'text-color': ['case', ['>', ['get', 'pct'], IAU], '#fdba74', '#ddd6fe'], 'text-halo-color': '#000', 'text-halo-width': 1.6 } }, 'anchor-overlay');
+    // tooltip: cada hexágono dice su luz, su año y su cambio
+    const tip = (e: any) => {
+      const p = e.features?.[0]?.properties; if (!p || !S.activo) return;
+      map.getCanvas().style.cursor = 'pointer';
+      const i = infoCelda(p, S.anio); const com = S.comunas.find((c) => c.cut === p.cut);
+      pop.setLngLat(e.lngLat).setHTML(`<div class="mono" style="font-size:11px;line-height:1.45"><b style="color:${AMBAR}">${i.hab} mil hab-eq</b> · luz ${S.anio}<br>
+        ${esc(i.crecTxt)}<br>${com ? esc(com.comuna) + ' · ' : ''}celda ~3 km · VIIRS (Li 2020)</div>`).addTo(map);
+    };
+    for (const id of ['bov-hex', 'bov-luz']) {
+      map.on('mousemove', id, tip);
+      map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; pop.remove(); });
+    }
     pintarAnio(map);
 }
+const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: 'bov-pop' });
 
 export default boveda;
