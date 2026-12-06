@@ -5,6 +5,7 @@
 // partir. La malla de Google NO se precarga por script (términos de Google): la demo recorre las vistas normalmente; el
 // «ensayo» es correr la demo una vez antes del pitch, y el navegador guarda esas teselas en caché.
 import './demo.css';
+import { tramoDuplex } from './tramo_duplex';
 
 const V = () => (window as any).__visor;
 const N = () => (window as any).__neteo;
@@ -161,16 +162,13 @@ const TRAMOS: Tramo[] = [
   { id: 'edificio', dur: 17000, run: async () => {
     titulo('NETEO', 'Un edificio de Providencia', 'Mismos m², menos calor y menos carbono, con la misma plata.');
     const m = map(); const p = punto();
-    // Jean: sin caché la malla no alcanzaba a llegar y se veían cajas grises. Primero se carga la malla del edificio (en un
-    // ensayo con caché es ~1 s; tope 25 s) y recién entonces parte el vuelo y el reloj del tramo.
+    // Jean: la demo parte de inmediato. Solo si la malla del edificio no está en caché se espera un máximo de 3 s (el vuelo de
+    // 6 s sigue cargándola); con el ensayo previo ya está y no se espera nada.
     const fr = (window as any).__fotorreal;
-    if (fr?.esperarDetalle) {
-      titulo('NETEO', 'Preparando la ciudad en 3D…', 'Un momento: se carga la malla fotorrealista de este barrio.');
+    if (fr?.calidad) {
       m.jumpTo({ ...CAM_EDIFICIO, center: p });
-      await Promise.race([fr.esperarDetalle(25000), esperar(25000)]);
-      m.jumpTo({ center: p, zoom: 18.9, pitch: 55, bearing: 150 }); await Promise.race([fr.esperarDetalle(8000), esperar(8000)]);   // el encuadre de Comparar
-      titulo('NETEO', 'Un edificio de Providencia', 'Mismos m², menos calor y menos carbono, con la misma plata.');
-      tTramo = 0; ocultarExtruidos(true);   // con la malla lista, nada de cajas grises encima
+      await hasta(() => { const q = fr.calidad(); return q.visibles >= 8 && q.gruesas / q.visibles < 0.4; }, 3000);
+      tTramo = 0; ocultarExtruidos(true);
     }
     m.jumpTo({ center: [-70.625, -33.435], zoom: 12.6, pitch: 30, bearing: -30 });
     m.flyTo({ ...CAM_EDIFICIO, center: p, duration: 6000, essential: true, curve: 1.3 });
@@ -325,6 +323,7 @@ const TRAMOS: Tramo[] = [
       await esperar(DUR_ESTUDIO);
     }
   }, fin: () => document.body.classList.add('demo-sinleyenda') },
+  tramoDuplex({ titulo, esperar, animar, hasta, map, limpiezas, ocultarExtruidos, suave }),   // flujo de Rai (zeb): dúplex nuevo en La Reina
   { id: 'cierre', dur: 9000, run: async () => {
     activarEstudio('neteo');
     const m = map(); m.flyTo({ ...CAM_EDIFICIO, center: punto(), offset: [0, -190], zoom: 18.1, duration: 2400, essential: true });
