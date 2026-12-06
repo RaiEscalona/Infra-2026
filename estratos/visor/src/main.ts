@@ -448,6 +448,7 @@ function pesoArchivo(url: string): Promise<number> {
 }
 async function setZone(f: Zone, titulo: string, sub?: string, cut?: string, opts: { encuadrar?: boolean } = {}) {
   zone = { feature: f, titulo, sub, cut };
+  if (!(f as any).properties?._edificio) { edificioSel = null; document.getElementById('edif-acciones')?.classList.add('hidden'); }
   (map.getSource('zone') as GeoJSONSource).setData(f as any);
   const neteoSel = document.body.classList.contains('modo-neteo');
   if (neteoSel) avisarSeleccion({ tipo: 'zona', punto: turf.centroid(f as any).geometry.coordinates as [number, number], zona: f as any, cut, titulo, sub, edificio: !!(f as any).properties?._edificio });
@@ -483,7 +484,7 @@ function openInfo(title: string, html: string) {
   $('#info-title').textContent = title; $('#info-body').innerHTML = html; $('#info-panel').classList.remove('hidden');
 }
 $('#info-close').addEventListener('click', () => {
-  $('#info-panel').classList.add('hidden'); limpiarColumna(); zone = null; (map.getSource('zone') as GeoJSONSource).setData(EMPTY);
+  $('#info-panel').classList.add('hidden'); limpiarColumna(); zone = null; edificioSel = null; document.getElementById('edif-acciones')?.classList.add('hidden'); (map.getSource('zone') as GeoJSONSource).setData(EMPTY);
   if (tool === 'proyecto') { proyecto = null; clearProject(map); }
 });
 
@@ -704,38 +705,59 @@ async function toggleCapa(key: string, on: boolean) {
  *  1) objetos 'edificio' de la escena base sector 2050 en un cuadrado de ~80 m (punto en polígono, o el más cercano ≤ 30 m);
  *  2) respaldo: teselas de edificios cargadas (querySourceFeatures), con el mismo criterio. */
 let ultimoClic: { x: number; y: number } | null = null;
-async function elegirEdificio(p: [number, number]) {
-  const poli = (g: any) => g && (g.type === 'Polygon' || g.type === 'MultiPolygon');
-  const masCercano = (cands: { geom: any; props: any }[]) => {
-    let b = cands.find((c) => turf.booleanPointInPolygon(p, { type: 'Feature', geometry: c.geom, properties: {} }));
-    if (!b) { let dm = 0.03; for (const c of cands) { const d = turf.distance(p, turf.centroid({ type: 'Feature', geometry: c.geom, properties: {} })); if (d < dm) { dm = d; b = c; } } }
-    return b;
-  };
-  let elegido: { geom: any; props: any } | undefined;
-  // 0) lo que el usuario ve bajo el cursor, si los edificios extruidos están visibles (en vista inclinada el clic cae en la pared de una torre)
-  const L0 = map.getLayer('edificios') as any;
-  if (L0 && map.getLayoutProperty('edificios', 'visibility') !== 'none' && ultimoClic) {
-    const f = map.queryRenderedFeatures([[ultimoClic.x - 3, ultimoClic.y - 3], [ultimoClic.x + 3, ultimoClic.y + 3]], { layers: ['edificios'] })[0];
-    if (f && poli(f.geometry)) elegido = { geom: f.geometry, props: f.properties };
-  }
-  if (!elegido) try {
-    const { cortar } = await import('./sim/sector2050/corte');
-    const d = 0.0008, q = { type: 'Polygon', coordinates: [[[p[0] - d, p[1] - d], [p[0] + d, p[1] - d], [p[0] + d, p[1] + d], [p[0] - d, p[1] + d], [p[0] - d, p[1] - d]]] };
-    const c = await cortar(q as any);
-    const eds = (c ? [...c.objetos, ...c.contexto] : []).filter((o) => o.tipo === 'edificio' && poli(o.geom));
-    const b = masCercano(eds.map((o) => ({ geom: o.geom, props: { id: o.id, height: (o.attrs?.altura_m ?? o.attrs?.altura)?.v } })));
-    if (b) elegido = b;
-  } catch (e) { console.warn('[edificio] sector2050', e); }
-  if (!elegido) {
-    const L = map.getLayer('edificios') as any;
-    if (L) elegido = masCercano(map.querySourceFeatures(L.source, { sourceLayer: L.sourceLayer }).filter((g) => poli(g.geometry)).map((g) => ({ geom: g.geometry, props: g.properties })));
-  }
-  if (!elegido) { hint('Ahí no hay un edificio: acércate (z15+) y haz clic sobre uno', 3000); return; }
-  const g = { type: 'Feature', properties: { ...elegido.props, _edificio: true }, geometry: elegido.geom } as any;
-  const h = Number(elegido.props?.height ?? elegido.props?.render_height ?? NaN);
+let edificioSel: import('./edificio_sel').EdificioSel | null = null;
+async function elegirEdificio(p: [number, number], px: { x: number; y: number } | null = ultimoClic) {
+  const { resolverEdificio } = await import('./edificio_sel');
+  const ed = await resolverEdificio(map, p, px);
+  if (!ed) { hint('Ahí no hay un edificio: acércate (z15+) y haz clic sobre uno', 3000); return null; }
+  edificioSel = ed;
+  const g = { type: 'Feature', properties: { ...ed.props, _edificio: true, _edificio_id: ed.id }, geometry: ed.geom } as any;
   setTool('explorar');
-  setZone(g, 'Edificio', `${fmt(turf.area(g), 0)} m² de planta${Number.isFinite(h) ? ` · ${fmt(h, 0)} m de alto` : ''}`);
+  setZone(g, 'Edificio', `${fmt(ed.area_m2, 0)} m² de planta${ed.altura_m != null ? ` · ${fmt(ed.altura_m, 0)} m de alto` : ''}`);
+  if (!ed.contiene) hint(`Edificio más cercano al clic (a ${ed.distancia_m} m), resaltado: confirma que es el que quieres evaluar`, 4500);
+  mostrarAccionesEdificio();
+  return ed;
 }
+// Acciones sobre el edificio seleccionado: «Probar oportunidades» y «Abrir en BIM 3D» (ficha, clic derecho, teclado y móvil).
+const dataUrl = (r: string) => '/data/' + r.replace(/^\/+/, '');
+function mostrarAccionesEdificio() {
+  let bar = document.getElementById('edif-acciones');
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'edif-acciones'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Acciones sobre el edificio');
+    bar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px';
+    bar.innerHTML = '<button type="button" class="btn" data-acc="op">Probar oportunidades</button><button type="button" class="btn" data-acc="bim">Abrir en BIM 3D</button>';
+    $('#info-body').before(bar);
+    bar.querySelectorAll<HTMLButtonElement>('[data-acc]').forEach((b) => (b.onclick = () => (b.dataset.acc === 'op' ? probarOportunidades() : abrirBim(null))));
+  }
+  bar.classList.toggle('hidden', !edificioSel);
+}
+async function probarOportunidades() {
+  if (!edificioSel) return; const ed = edificioSel;
+  const z = await import('./sim/zeb/flujo');
+  z.abrirOportunidades(dataUrl, ed, map, (v) => abrirBim(v), () => document.querySelector<HTMLButtonElement>('#edif-acciones [data-acc=op]')?.focus());
+}
+async function abrirBim(v: import('./sim/zeb/oportunidades').Variante | null) {
+  if (!edificioSel) return; const ed = edificioSel;
+  const z = await import('./sim/zeb/flujo');
+  z.abrirEnBim(dataUrl, ed, v, map, (t) => { if (t) hint(t, 2500); }, () => { edificioSel = ed; mostrarAccionesEdificio(); document.querySelector<HTMLElement>('#zeb-op [data-ver], #edif-acciones [data-acc=bim]')?.focus(); })
+    .catch((e) => hint(`No se pudo abrir el visor: ${e?.message ?? e}`, 4000));
+}
+// Clic derecho (y pulsación larga en táctil, vía 'contextmenu') sobre un edificio: lo selecciona y ofrece las dos acciones.
+let menuEd: HTMLDivElement | null = null;
+const cerrarMenuEd = () => { menuEd?.remove(); menuEd = null; };
+map.on('contextmenu', async (e: MapMouseEvent) => {
+  e.preventDefault(); cerrarMenuEd();
+  const ed = await elegirEdificio([e.lngLat.lng, e.lngLat.lat], e.point); if (!ed) return;
+  menuEd = document.createElement('div'); menuEd.setAttribute('role', 'menu');
+  menuEd.style.cssText = `position:absolute;left:${e.point.x}px;top:${e.point.y}px;z-index:30;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:4px;display:flex;flex-direction:column;box-shadow:0 6px 18px #0008`;
+  menuEd.innerHTML = '<button type="button" class="btn" role="menuitem" data-acc="op">Probar oportunidades</button><button type="button" class="btn" role="menuitem" data-acc="bim">Abrir en BIM 3D</button>';
+  map.getContainer().appendChild(menuEd);
+  menuEd.querySelectorAll<HTMLButtonElement>('[data-acc]').forEach((b) => (b.onclick = () => { cerrarMenuEd(); b.dataset.acc === 'op' ? probarOportunidades() : abrirBim(null); }));
+  menuEd.querySelector<HTMLButtonElement>('button')!.focus();
+  menuEd.addEventListener('keydown', (k) => { if (k.key === 'Escape') cerrarMenuEd(); });
+});
+map.on('movestart', (e: any) => { if (e?.originalEvent) cerrarMenuEd(); }); map.on('click', cerrarMenuEd);
+Object.assign((window as any).__visor, { elegirEdificio, edificioSel: () => edificioSel, probarOportunidades, abrirBim });
 /** Avisa al shell NETEO de cada selección (punto, polígono, radio, edificio, comuna). */
 function avisarSeleccion(sel: any) { try { (window as any).__visor?.alSeleccionar?.(sel); } catch (e) { console.error('[shell] selección', e); } }
 initShell();
