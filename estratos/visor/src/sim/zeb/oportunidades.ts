@@ -43,11 +43,17 @@ export function evaluar(d: DatosEdificio, cat: Catalogo, v: Variante): Evaluacio
     falta: ['Ubicación y tamaño de las ventanas', d.vecinosConAltura != null && d.vecinosConAltura > 0 ? `Cálculo de sombra de vecinos (hay ${d.vecinosConAltura} edificios con altura a menos de 60 m: datos suficientes, cálculo pendiente)` : 'Altura de los edificios vecinos para calcular sus sombras'],
     resultados: [['Lado seleccionado', `${ORIENT_TXT[o] ?? o} · ${m2(areaOrient(d.caras, o))} de fachada`], ['Horas de sol / superficie sombreada', 'Requiere datos (no hay un cálculo de sombras que lo respalde)'],
       ['kWh, CO₂e y costo instalado', 'Requiere datos: ventanas, sistema de clima y precio cotizado de la celosía']] });
-  out.push({ id: 'trepadoras', titulo: 'Fachada vegetada con trepadoras', estado: 'Requiere datos', medidas: ['trepadoras'],
-    porQue: `Bajan la temperatura superficial del paño y suman hábitat; se compara con una celosía sobre el mismo lado (${ORIENT_TXT[o] ?? o}).`,
-    dato: `Superficie del paño desde la huella × altura; contexto de calor y verde del entorno (Landsat LST, Sentinel NDVI).`,
-    falta: ['Ventanas reales (sin IFC se suponen: 25 % de vidrio, un piso cada 2,6 m en vivienda o 3,5 m en oficinas)', 'Espacio para plantar al pie (jardinera o suelo)', 'Riego disponible (en fachada no hay dato de consumo por especie)', 'Anclajes y soporte (cables o malla) en el muro', 'Especie: ver el catálogo de nativas de Z04'],
-    resultados: [['Superficie intervenida', m2(areaOrient(d.caras, o))], ['Celosía en el mismo paño', m2(areaOrient(d.caras, o))], ['Costo, riego y CO₂e', 'Requiere datos (sin precio chileno verificado de fachada vegetada)']] });
+  {
+    const f = cat.fachada_verde, cs = d.caras.filter((c) => c.orient === o), area = cs.reduce((s, c) => s + c.ancho * c.alto, 0) * 0.75, largo = cs.reduce((s, c) => s + c.ancho, 0);
+    const sol = ['N', 'NO', 'O', 'NE'].includes(o ?? ''), e = f ? enredaderas(cat, area, largo, Array(30).fill(0.2468)) : null;
+    out.push({ id: 'trepadoras', titulo: 'Fachada vegetada con trepadoras', estado: f ? 'Estimado' : 'Requiere datos', medidas: ['trepadoras'],
+      porQue: `Sombrean el muro y enfrían por evapotranspiración: el muro baja ${f ? f.baja_temp_superficie.valor : 'varios grados'} (Pérez et al., clima mediterráneo); suman hábitat. Lado ${ORIENT_TXT[o] ?? o}${sol ? ', con sol fuerte' : ''}.`,
+      dato: f ? `Cables de acero inoxidable cada 0,5 m (precios muroverde.cl 2026), enredaderas al pie en jardinera (Sodimac 2026); ahorro de enfriamiento de Coma et al. 2017; captura de Pfoser et al. 2013 (hiedra).` : 'Superficie del paño desde la huella × altura.',
+      falta: ['Espacio para plantar al pie o lugar para la jardinera', 'Punto de agua y riego por goteo', 'Anclajes al muro (el calculista revisa el tipo de muro)', 'Ventanas reales (sin IFC se suponen: 25 % de vidrio)', 'Instalación en altura (andamio o grúa): por cotizar'],
+      resultados: f && e ? [['Superficie cubierta', `${m2(area)} (sin ventanas)`], ['Especies sugeridas', sol ? f.especies_sol : f.especies_sombra],
+        ['Costo de materiales', fmtCLP(e.costo)], ['Agua', `${Math.round(e.riego).toLocaleString('es-CL')} m³/año (${f.riego_l_m2_dia.valor} L/m²·día, ${f.dias_riego.valor} días)`],
+        ['Carbono', `instalar ${fmtKg(e.inst)}; captura bruta ${fmtKg(e.cap30)} en 30 años (medida en hiedra; la poda devuelve parte; nativas sin medición)`]] : [['Superficie', m2(area)]] });
+  }
   if (fv) {
     const fr = v.fraccion ?? FRACCION_DEFECTO, geo = d.geo?.medida === 'paneles' ? d.geo : null;
     const kwp = geo ? Math.round(geo.n * 0.4 * 10) / 10 : Math.floor((2 * fr * d.areaTecho * fv.fraccion_techo_util.valor) / fv.m2_por_kwp.valor) / 2;
@@ -63,17 +69,33 @@ export function evaluar(d: DatosEdificio, cat: Catalogo, v: Variante): Evaluacio
   const tv = cat.techo_verde;
   if (tv) {
     const fr = v.fraccion ?? FRACCION_DEFECTO, geo = d.geo?.medida === 'verde' ? d.geo : null, plano = d.pendienteTecho <= tv.pendiente_max_grados;
-    // jardineras de 0,6 × 2,0 m en hileras con pasillo de 1,2 m (ocupan ~32 % de la cubierta libre)
-    const area = geo ? Math.round(geo.n * JARDINERA_M2) : Math.floor(fr * d.areaTecho * 0.8 * (JARDINERA_M2 / (2.1 * 1.8)));
+    const area = geo ? Math.round(geo.n * JARDINERA_M2) : Math.floor(fr * d.areaTecho * 0.8 * (JARDINERA_M2 / (2.1 * 1.8))), m = verdeM2(cat);
     out.push({ id: 'verde', titulo: 'Plantas en la cubierta', estado: plano && area > 0 ? 'Estimado' : 'Requiere datos', medidas: ['verde'],
-      porQue: 'Retiene agua lluvia, baja la temperatura de la cubierta y suma hábitat para polinizadores con especies nativas de secano (Z04).',
-      dato: `Área de techo ${m2(d.areaTecho)} (${d.areaTechoFuente}); plantas en jardineras de 0,6 × 2,0 m en hileras con pasillo de mantención.`,
-      falta: ['Capacidad estructural de la cubierta (~120 kg/m² saturado)', 'Estado de la impermeabilización y barrera antirraíz', 'Zonas ocupadas (equipos de clima, estanques, salas de máquinas)', 'Acceso para mantención y punto de agua para riego'],
-      resultados: plano ? [['Jardineras', geo ? `${geo.n} (el ${Math.round(fr * 100)} % de ${geo.total} posiciones libres), ${m2(area)} plantados` : `${m2(area)} plantados (${Math.round(fr * 100)} % del espacio útil estimado)`], ['Costo', `${fmtCLP(area * tv.costo_m2.valor)} (precio estimado, sin cotización chilena)`],
-        ['Agua', `retiene ~${Math.round(tv.retencion.valor * 100)} % de la lluvia; riego ${Math.round((area * tv.riego_mm.valor) / 1000).toLocaleString('es-CL')} m³/año`],
-        ['CO₂e de instalar', `+${fmtKg(area * tv.co2_m2.valor)} (supuesto); no se compensa con captura`]] : [['Pendiente', `${Math.round(d.pendienteTecho)}°: sobre ${tv.pendiente_max_grados}° un techo verde extensivo no se sostiene`]] });
+      porQue: 'Retienen agua lluvia, bajan la temperatura de la cubierta, capturan carbono y suman hábitat para polinizadores con especies nativas de secano (Z04).',
+      dato: `Jardineras de polipropileno (Sodimac 2026) con plantas a $3.000 (Z04); carbono de fabricar de Kuronuma et al. 2018; captura medida por Getter et al. 2009 y Kuronuma et al. 2018.`,
+      falta: ['Capacidad estructural donde se apoyan las jardineras', 'Estado de la impermeabilización', 'Zonas ocupadas reales (equipos, estanques, salas de máquinas)', 'Punto de agua y riego por goteo', 'Precio de sustrato e instalación'],
+      resultados: plano ? [['Jardineras', geo ? `${geo.n} (el ${Math.round(fr * 100)} % de ${geo.total} posiciones libres), ${m2(area)} plantados` : `${m2(area)} plantados (${Math.round(fr * 100)} % del espacio útil estimado)`],
+        ['Costo', `${fmtCLP(area * m.costo)} en jardineras y plantas`], ['Agua', `retiene ~${Math.round(tv.retencion.valor * 100)} % de la lluvia; riego ${Math.round((area * tv.riego_mm.valor) / 1000).toLocaleString('es-CL')} m³/año`],
+        ['Carbono a 30 años', `${fmtKg(area * m.neto)}: fabricar y mantener ${fmtKg(area * (m.inst + m.mant30))}, captura ${fmtKg(area * m.cap30)} (punto medio entre sedum sin riego y gramíneas regadas)`]]
+        : [['Pendiente', `${Math.round(d.pendienteTecho)}°: sobre ${tv.pendiente_max_grados}° no se apoyan jardineras sin estructura`]] });
   }
   return out;
+}
+
+/** Plantas en jardineras: costo y carbono a 30 años por m² plantado (captura = punto medio entre Getter 2009 y Kuronuma 2018). */
+export function verdeM2(cat: Catalogo) {
+  const tv = cat.techo_verde!, cb = tv.captura_baja?.valor ?? 0.69, ca = tv.captura_alta?.valor ?? 2.5, cap = (cb + ca) / 2, mant = tv.mantencion_co2?.valor ?? 0.33;
+  const neto = (c: number) => tv.co2_m2.valor + 30 * (mant - c);
+  return { costo: tv.costo_m2.valor, inst: tv.co2_m2.valor, mant30: 30 * mant, cap30: 30 * cap, neto: neto(cap), rango: [neto(ca), neto(cb)] as [number, number] };
+}
+/** Enredaderas sobre cables: m² de muro cubierto (sin ventanas) y largo del lado → costo, carbono y agua. */
+export function enredaderas(cat: Catalogo, area: number, largo: number, red: number[]) {
+  const f = cat.fachada_verde!, V = (k: string) => f[k].valor as number;
+  const costo = area * (V('cable_ml_m2') * V('precio_cable_ml') + V('soportes_m2') * V('precio_soporte')) + largo * (V('plantas_ml') * (cat.techo_verde?.precio_planta?.valor ?? 3000) + V('jardinera_ml'));
+  const inst = area * V('cable_ml_m2') * V('masa_cable_kg_ml') * V('co2_inox') + largo * 0.4 * V('co2_jardinera_m2');
+  const kwh = V('ahorro_enfriamiento') * (V('enfriamiento_base') / V('cop')) * area * (V('fondo_recinto') / 2.6);
+  const evit = red.reduce((s, x) => s + kwh * x, 0), cap30 = area * V('captura') * 30;
+  return { costo, inst, kwh, evit, cap30, neto: inst - cap30 - evit, riego: (area * V('riego_l_m2_dia') * V('dias_riego')) / 1000 };
 }
 
 export interface Kpi { k: string; v: string; nota?: string; clase?: 'neg' | 'pos' | '' }
@@ -91,15 +113,19 @@ export function kpis(d: DatosEdificio, cat: Catalogo, v: Variante, red: number[]
       { k: 'Se netea', v: anio ? `año ${anio}` : 'después de 30 años', nota: 'el carbono de fabricarlos' }];
   }
   if (v.medida === 'verde' && cat.techo_verde) {
-    const tv = cat.techo_verde, area = geo ? geo.n * JARDINERA_M2 : fr * d.areaTecho * 0.8 * (JARDINERA_M2 / (2.1 * 1.8));
-    return [{ k: 'Inversión', v: fmtCLP(area * tv.costo_m2.valor), nota: 'precio estimado, sin cotización' },
-      { k: 'Carbono a 30 años', v: sg(area * tv.co2_m2.valor), nota: 'instalar; la captura de las plantas no lo compensa', clase: 'pos' },
+    const tv = cat.techo_verde, area = geo ? geo.n * JARDINERA_M2 : fr * d.areaTecho * 0.8 * (JARDINERA_M2 / (2.1 * 1.8)), m = verdeM2(cat);
+    return [{ k: 'Inversión', v: fmtCLP(area * m.costo), nota: 'jardineras y plantas; sustrato, riego e instalación por cotizar' },
+      { k: 'Carbono a 30 años', v: sg(area * m.neto), nota: `instalar ${sg(area * (m.inst + m.mant30))} · captura ${sg(-area * m.cap30)} (rango ${sg(area * m.rango[0])} a ${sg(area * m.rango[1])})`, clase: m.neto < 0 ? 'neg' : 'pos' },
       { k: 'Superficie plantada', v: `${Math.round(area).toLocaleString('es-CL')} m²`, nota: geo ? `${geo.n} jardineras` : '' },
       { k: 'Agua', v: `${Math.round((area * tv.riego_mm.valor) / 1000).toLocaleString('es-CL')} m³/año de riego`, nota: `retiene ~${Math.round(tv.retencion.valor * 100)} % de la lluvia que cae en ellas` }];
   }
-  const a = d.caras.filter((c) => c.orient === v.orient).reduce((s, c) => s + c.ancho * c.alto, 0);
-  return [{ k: 'Inversión', v: 'Requiere datos', nota: 'sin precio chileno verificado de fachada vegetada' }, { k: 'Carbono a 30 años', v: 'Requiere datos', nota: 'falta especie, riego y soporte' },
-    { k: 'Fachada cubierta', v: `${Math.round(a).toLocaleString('es-CL')} m²`, nota: `lado ${ORIENT_TXT[v.orient ?? ''] ?? v.orient ?? ''}, sin las ventanas` }, { k: 'Efecto', v: 'menos calor en el muro', nota: 'mayor en lados al norte y poniente' }];
+  const cs = d.caras.filter((c) => c.orient === v.orient), largo = cs.reduce((s, c) => s + c.ancho, 0), a = cs.reduce((s, c) => s + c.ancho * c.alto, 0) * 0.75;
+  if (!cat.fachada_verde) return [{ k: 'Fachada cubierta', v: `${Math.round(a)} m²` }];
+  const e = enredaderas(cat, a, largo, red);
+  return [{ k: 'Inversión', v: fmtCLP(e.costo), nota: 'cables, soportes, plantas y jardinera al pie; instalación en altura por cotizar' },
+    { k: 'Carbono a 30 años', v: sg(e.neto), nota: `instalar ${sg(e.inst)} · captura bruta ${sg(-e.cap30)} · menos aire acondicionado ${sg(-e.evit)}`, clase: e.neto < 0 ? 'neg' : 'pos' },
+    { k: 'Fachada cubierta', v: `${Math.round(a).toLocaleString('es-CL')} m²`, nota: `lado ${ORIENT_TXT[v.orient ?? ''] ?? v.orient ?? ''}, sin las ventanas (~25 %)` },
+    { k: 'Energía y agua', v: `−${Math.round(e.kwh).toLocaleString('es-CL')} kWh/año`, nota: `si hay aire acondicionado; riego ${Math.round(e.riego).toLocaleString('es-CL')} m³/año` }];
 }
 
 export function tarjetaHTML(e: Evaluacion, esc: (s: unknown) => string, opc: { boton?: boolean; abierta?: boolean } = {}) {

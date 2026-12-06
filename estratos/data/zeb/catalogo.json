@@ -1690,30 +1690,80 @@
   }
  },
  "techo_verde": {
-  "costo_m2": {
-   "valor": 150000,
-   "unidad": "CLP/m2",
-   "fuente": "Estimado: conversión desde EE. UU. (USD 10-20/ft²); no hay precio chileno de proveedor verificado (repo NETEO, _casos_chile_y_costos)",
-   "tipo": "estimado",
-   "confianza": "baja",
+  "costo_jardinera_m2": {
+   "valor": 269445,
+   "unidad": "CLP/m2 de jardinera",
+   "fuente": "Sodimac Chile 2026: jardinera de polipropileno 79 × 39 cm a $82.990 (por m² de jardinera); sustrato y riego por goteo requieren cotización",
+   "tipo": "cotizacion",
+   "confianza": "media",
+   "url": "https://www.sodimac.cl/sodimac-cl/b/macetero-rectangular",
+   "nota": null,
+   "registro": null
+  },
+  "precio_planta": {
+   "valor": 3000,
+   "unidad": "CLP/planta",
+   "fuente": "Z04: mediana de 106 cotizaciones de viveros chilenos (rango $2.000-7.000)",
+   "tipo": "cotizacion",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "plantas_m2": {
+   "valor": 2.5,
+   "unidad": "plantas/m2 de jardinera",
+   "fuente": "Supuesto: 3 plantas por jardinera de 0,6 × 2,0 m",
+   "tipo": "supuesto",
+   "confianza": "media",
    "url": null,
    "nota": null,
    "registro": null
   },
   "co2_m2": {
-   "valor": 25,
+   "valor": 25.2,
    "unidad": "kgCO2e/m2",
-   "fuente": "Supuesto: sustrato + membrana antirraíz + capa drenante (coeficiente ei_techo_verde_extensivo del repo)",
-   "tipo": "supuesto",
-   "confianza": "baja",
-   "url": null,
+   "fuente": "Kuronuma et al. 2018 (Sustainability 10:2256): producción de un techo verde modular (contenedor, sustrato, drenaje)",
+   "tipo": "literatura",
+   "confianza": "media",
+   "url": "https://www.mdpi.com/2071-1050/10/7/2256",
+   "nota": null,
+   "registro": null
+  },
+  "mantencion_co2": {
+   "valor": 0.33,
+   "unidad": "kgCO2e/m2·año",
+   "fuente": "Kuronuma et al. 2018: mantención anual",
+   "tipo": "literatura",
+   "confianza": "media",
+   "url": "https://www.mdpi.com/2071-1050/10/7/2256",
+   "nota": null,
+   "registro": null
+  },
+  "captura_baja": {
+   "valor": 0.69,
+   "unidad": "kgCO2/m2·año",
+   "fuente": "Getter et al. 2009 (Environ. Sci. Technol. 43:7564): 375 g C/m² en 2 años en plantas y sustrato (sedum, sin riego)",
+   "tipo": "medido",
+   "confianza": "media",
+   "url": "https://pubs.acs.org/doi/10.1021/es901539x",
+   "nota": null,
+   "registro": null
+  },
+  "captura_alta": {
+   "valor": 2.5,
+   "unidad": "kgCO2/m2·año",
+   "fuente": "Kuronuma et al. 2018: gramíneas con riego",
+   "tipo": "medido",
+   "confianza": "media",
+   "url": "https://www.mdpi.com/2071-1050/10/7/2256",
    "nota": null,
    "registro": null
   },
   "carga_kg_m2": {
    "valor": 120,
    "unidad": "kg/m2",
-   "fuente": "Manual de techos verdes U. Central 2024, sustrato de 6 cm saturado (Z14); una azotea de mantención admite ~133 kg/m² sin refuerzo (cálculo Z14)",
+   "fuente": "Manual de techos verdes U. Central 2024, sustrato de 6 cm saturado (Z14); una jardinera de 45 cm pesa más por m² y se apoya sobre vigas o muros",
    "tipo": "literatura",
    "confianza": "media",
    "url": null,
@@ -1741,24 +1791,199 @@
    "registro": null
   },
   "pendiente_max_grados": 30,
-  "plantas_m2": {
-   "valor": 8,
-   "unidad": "plantas/m2",
-   "fuente": "Supuesto: 6-9 plantas/m² (Z04); precio mediano de plantas nativas $3.000 c/u ya incluido en el costo",
-   "tipo": "supuesto",
-   "confianza": "baja",
+  "costo_m2": {
+   "valor": 276945,
+   "unidad": "CLP/m2",
+   "fuente": "Jardinera Sodimac ($269.445/m²) + 2,5 plantas × $3.000; sin sustrato, riego ni instalación",
+   "tipo": "cotizacion",
+   "confianza": "media",
    "url": null,
    "nota": null,
    "registro": null
   },
   "estructura": {
    "tipo": "condicion",
-   "texto": "Agrega ~120 kg/m² saturado: el calculista verifica la losa de cubierta."
+   "texto": "Una jardinera con tierra húmeda pesa ~400-600 kg/m²: el calculista define dónde apoyarla (sobre vigas o muros)."
   },
   "viabilidad": {
    "nivel": "revision",
    "aprueba": "Calculista (carga) y arquitecto (impermeabilización y acceso de mantención)",
    "motivo": "Carga nueva sobre la cubierta"
   }
+ },
+ "fachada_verde": {
+  "cable_ml_m2": {
+   "valor": 2.0,
+   "unidad": "m de cable/m2",
+   "fuente": "Supuesto: cables verticales cada 0,5 m (Jakob/Brimat los fija a 80-150 mm del muro)",
+   "tipo": "supuesto",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "precio_cable_ml": {
+   "valor": 4800,
+   "unidad": "CLP/m",
+   "fuente": "muroverde.cl 2026: cable inoxidable Ø4 mm 1×19 AISI 316",
+   "tipo": "cotizacion",
+   "confianza": "alta",
+   "url": "https://www.muroverde.cl/",
+   "nota": null,
+   "registro": null
+  },
+  "soportes_m2": {
+   "valor": 1.33,
+   "unidad": "soportes/m2",
+   "fuente": "Supuesto: un soporte cada 1,5 m de cable",
+   "tipo": "supuesto",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "precio_soporte": {
+   "valor": 5500,
+   "unidad": "CLP/soporte",
+   "fuente": "muroverde.cl 2026: SOPORTE 100",
+   "tipo": "cotizacion",
+   "confianza": "alta",
+   "url": "https://www.muroverde.cl/",
+   "nota": null,
+   "registro": null
+  },
+  "plantas_ml": {
+   "valor": 2,
+   "unidad": "plantas/m de fachada",
+   "fuente": "Supuesto: una enredadera cada 0,5 m, al pie de cada cable",
+   "tipo": "supuesto",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "jardinera_ml": {
+   "valor": 105051,
+   "unidad": "CLP/m",
+   "fuente": "Sodimac 2026: jardinera de polipropileno 79 × 39 cm a $82.990 (por metro lineal), si no hay suelo al pie",
+   "tipo": "cotizacion",
+   "confianza": "media",
+   "url": "https://www.sodimac.cl/sodimac-cl/b/macetero-rectangular",
+   "nota": null,
+   "registro": null
+  },
+  "masa_cable_kg_ml": {
+   "valor": 0.077,
+   "unidad": "kg/m",
+   "fuente": "Derivado: cable Ø4 mm 1×19 (sección 12,6 mm², llenado ~78 %, acero 7,9 g/cm³)",
+   "tipo": "estimado",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "co2_inox": {
+   "valor": 7.0,
+   "unidad": "kgCO2e/kg",
+   "fuente": "Promedio mundial del acero inoxidable 2023 (CRU y worldstainless, citado por Outokumpu 2024)",
+   "tipo": "literatura",
+   "confianza": "media",
+   "url": "https://www.outokumpu.com/-/media/files/investors/annual-reports/outokumpu-sustainability-review-2023.pdf",
+   "nota": null,
+   "registro": null
+  },
+  "co2_jardinera_m2": {
+   "valor": 25.2,
+   "unidad": "kgCO2e/m2 de jardinera",
+   "fuente": "Kuronuma et al. 2018 (mismo sistema que la cubierta); 0,4 m² de jardinera por metro de fachada",
+   "tipo": "literatura",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "captura": {
+   "valor": 2.3,
+   "unidad": "kgCO2/m2·año",
+   "fuente": "Pfoser et al. 2013 (TU Darmstadt): 1.000 m² de hiedra al sur, 20 cm de espesor; captura bruta, la poda devuelve parte",
+   "tipo": "medido",
+   "confianza": "media",
+   "url": "https://www.city-nature.eu/download/?id=Leitfaden_Fassade.pdf",
+   "nota": null,
+   "registro": null
+  },
+  "ahorro_enfriamiento": {
+   "valor": 0.338,
+   "unidad": "fracción",
+   "fuente": "Coma et al. 2017 (Building and Environment 111:228): fachada verde de doble piel con enredadera caducifolia, Lleida (clima mediterráneo como Santiago), −33,8 % de energía de enfriamiento",
+   "tipo": "medido",
+   "confianza": "media",
+   "url": "https://www.sciencedirect.com/science/article/abs/pii/S0360132316304383",
+   "nota": null,
+   "registro": null
+  },
+  "enfriamiento_base": {
+   "valor": 27.1,
+   "unidad": "kWh/m2·año",
+   "fuente": "Z06: demanda de enfriamiento del bloque de prueba en zona D (Santiago), mínimo DS 15",
+   "tipo": "estimado",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "cop": {
+   "valor": 3.0,
+   "unidad": "",
+   "fuente": "Supuesto: aire acondicionado split inverter",
+   "tipo": "supuesto",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "fondo_recinto": {
+   "valor": 5.0,
+   "unidad": "m",
+   "fuente": "Supuesto: recintos de 5 m de fondo detrás de la fachada cubierta",
+   "tipo": "supuesto",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "riego_l_m2_dia": {
+   "valor": 3.0,
+   "unidad": "L/m2·día",
+   "fuente": "Hoelscher 2017 (TU Berlín): hasta 3,0 L/día por m² de muro para el máximo enfriamiento",
+   "tipo": "medido",
+   "confianza": "media",
+   "url": "https://depositonce.tu-berlin.de/items/6be45e16-e5e6-4af9-8780-8e70c566a984/full",
+   "nota": null,
+   "registro": null
+  },
+  "dias_riego": {
+   "valor": 180,
+   "unidad": "días/año",
+   "fuente": "Supuesto: riego de octubre a marzo",
+   "tipo": "supuesto",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "baja_temp_superficie": {
+   "valor": "5,6 °C en promedio y hasta 15 °C",
+   "unidad": "",
+   "fuente": "Pérez et al. (Lleida): muro sombreado por la fachada verde frente al muro al sol",
+   "tipo": "medido",
+   "confianza": "media",
+   "url": "https://www.irbnet.de/daten/iconda/CIB17433.pdf",
+   "nota": null,
+   "registro": null
+  },
+  "especies_sol": "quilo (Muehlenbeckia hastulata), chupa-chupa (Eccremocarpus scaber) o tola blanca (Proustia pyrifolia): pleno sol y baja demanda de agua",
+  "especies_sombra": "voqui (Cissus striata) o coguilera (Lardizabala biternata): sombra parcial",
+  "fuente_especies": "Vivero Pumahuida (trepadoras nativas), Chilebosque y Sustainability 15:4944 (2023, especies chilenas para fachadas verdes)"
  }
 }

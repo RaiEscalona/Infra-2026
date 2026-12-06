@@ -87,10 +87,9 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   const raiz = document.createElement('div'); raiz.id = 'zeb-visor'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', `Antes y después: ${res.nombre}`);
   raiz.innerHTML = `
     <header>${opc.oportunidad ? `
-      <h2>${esc(opc.oportunidad.datos.ed ? 'Edificio seleccionado' : res.nombre)}</h2>
+      <div style="flex:1;display:flex;align-items:center;gap:10px;min-width:0"><h2>${esc(opc.oportunidad.datos.ed ? 'Edificio seleccionado' : res.nombre)}</h2></div>
       <div class="seg" role="group" aria-label="Medida">${(Object.keys(MEDIDA_CORTO) as Medida[]).map((m) => `<button data-med="${m}">${MEDIDA_CORTO[m]}</button>`).join('')}</div>
-      ${opc.etiqueta ? `<small style="color:#8b949e">${esc(opc.etiqueta)}</small>` : ''}
-      <span style="flex:1"></span><button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button>
+      <div style="flex:1;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0">${opc.etiqueta ? `<small style="color:#8b949e;text-align:right">${esc(opc.etiqueta)}</small>` : ''}<button class="btn" id="zeb-cerrar" aria-label="Cerrar el visor">Cerrar ✕</button></div>
     </header>` : `
       <h2>${esc(res.nombre)}</h2>${opc.etiqueta ? `<span class="tag" style="background:#f0b429;color:#0d1117;padding:3px 8px;border-radius:8px;font-weight:600">${esc(opc.etiqueta)}</span>` : ''}
       <div class="seg" role="group" aria-label="Hasta dónde se permite cambiar">${NIVELES.map((n) => `<button data-n="${n}">${NIVEL_TXT[n]}</button>`).join('')}</div>

@@ -12,11 +12,12 @@ const P = await p.evaluate(() => { const m = window.__visor.map, L = m.getLayer(
   const r = fs[0].geometry.coordinates[0]; let x = 0, y = 0; for (const c of r) { x += c[0]; y += c[1]; } return [x / r.length, y / r.length]; });
 const ed = await p.evaluate(async (P) => { const e = await window.__visor.elegirEdificio(P, null); return e && { id: e.id, h: e.altura_m, area: Math.round(e.area_m2) }; }, P);
 console.log('edificio', JSON.stringify(ed));
-for (const med of ['paneles', 'verde']) {
+for (const med of ['paneles', 'verde', 'trepadoras']) {
   await p.evaluate((med) => window.__visor.abrirBim({ medida: med }), med); await p.waitForSelector('#zeb-visor canvas', { timeout: 60000 }); await p.waitForTimeout(3000);
   await p.evaluate(() => { const d = document.querySelector('#zeb-visor [role=slider], #zeb-visor .divisor, #zeb-div'); });
-  console.log(med, '60 %:', (await p.textContent('#zeb-ficha label[for=op-fr]')).replace(/\s+/g, ' ').trim(), '|', (await p.textContent('#zeb-ficha .kpis')).replace(/\s+/g, ' ').trim());
+  const lab = await p.$('#zeb-ficha label[for=op-fr]'); console.log(med, lab ? (await lab.textContent()).replace(/\s+/g, ' ').trim() : '', '|', (await p.textContent('#zeb-ficha .kpis')).replace(/\s+/g, ' ').trim());
   await p.screenshot({ path: `capturas/sim-zeb-mapa-techo-${med}.png` });
+  if (!lab) { await p.screenshot({ path: `capturas/sim-zeb-mapa-techo-${med}.png` }); await p.click('#zeb-cerrar'); await p.waitForTimeout(500); continue; }
   await p.locator('#op-fr').fill('30'); await p.locator('#op-fr').dispatchEvent('change'); await p.waitForTimeout(800);
   console.log(med, '30 %:', (await p.textContent('#zeb-ficha label[for=op-fr]')).replace(/\s+/g, ' ').trim());
   await p.screenshot({ path: `capturas/sim-zeb-mapa-techo-${med}-30.png` });
