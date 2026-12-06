@@ -18,16 +18,25 @@ export const ESTRATOS: { id: Estrato; nombre: string; color: string; bajoTierra:
 ];
 
 export interface ProyectoSel { poligono: Feature<Polygon>; altura: number; pisos: number; uso: string; variante: 'A' | 'B' }
+export type ModoNeteo = 'reestructurar' | 'optimizar' | 'armar';
+export interface SeleccionNeteo {
+  modo: ModoNeteo;
+  escenaUrl?: string;        // data('neteo/escenas/<id>/base.json')
+  ifcGuid?: string[];        // elementos IFC seleccionados (modo 'optimizar')
+  restricciones?: unknown;   // neteo-restricciones/0.2 (tipo en sim/neteo/motor/tipos.ts)
+}
+
 export interface Seleccion {
   tipo: 'punto' | 'zona' | 'proyecto';
   punto: [number, number];              // lon, lat (centroide si es zona)
   zona?: Feature<Polygon | MultiPolygon>;
   cut?: string;                          // comuna (CUT 5 dígitos)
   proyecto?: ProyectoSel;
+  neteo?: SeleccionNeteo;
 }
 
 /** Controles globales compartidos por todos los módulos (los dibuja el núcleo). */
-export interface Escenario { fecha: Date; anio: number /* 2014..2040 */; variante?: 'A' | 'B' /* selector A/B global (extensión compatible del núcleo) */ }
+export interface Escenario { fecha: Date; anio: number /* 2014..2040 */; etiquetasAB?: [string, string]; variante?: 'A' | 'B' /* selector A/B global (extensión compatible del núcleo) */ }
 
 export interface Lectura {
   estrato: Estrato;

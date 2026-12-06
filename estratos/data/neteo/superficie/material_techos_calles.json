@@ -1,0 +1,147 @@
+{
+ "fuente": "Overture Maps (buildings, transportation segments; surface y roof_shape heredados de OSM) ya en data/base/",
+ "edificios": {
+  "archivo": "data/base/edificios_santiago.parquet",
+  "total": 1288362,
+  "roof_shape_con_dato": 2515,
+  "roof_shape_pct": 0.2,
+  "roof_shape_valores": {
+   "gabled": 1219,
+   "hipped": 732,
+   "flat": 311,
+   "saltbox": 164,
+   "gambrel": 31,
+   "skillion": 18,
+   "half_hipped": 13,
+   "mansard": 12,
+   "pyramidal": 8,
+   "round": 5,
+   "dome": 1,
+   "onion": 1
+  },
+  "roof_material_disponible": false,
+  "roof_color_disponible": false,
+  "nota": "El extracto no incluye roof_material ni roof_color de Overture; habría que releer Overture buildings con esas columnas (cobertura OSM en Santiago se espera <1 %)."
+ },
+ "calles": {
+  "archivo": "data/base/vialidad_santiago.parquet",
+  "segmentos_total": 261859,
+  "segmentos_road": 261162,
+  "surface_con_dato": 200755,
+  "surface_pct_road": 76.87,
+  "surface_valores": {
+   "paved": 192712,
+   "unpaved": 5291,
+   "paving_stones": 1514,
+   "dirt": 895,
+   "gravel": 267,
+   "unknown": 53,
+   "metal": 23
+  },
+  "surface_impermeable_de_los_con_dato_pct": 96.8,
+  "por_clase": [
+   {
+    "clase": "residential",
+    "tramos": 71562,
+    "con_surface": 68429,
+    "pct": 95.6
+   },
+   {
+    "clase": "living_street",
+    "tramos": 64722,
+    "con_surface": 60974,
+    "pct": 94.2
+   },
+   {
+    "clase": "footway",
+    "tramos": 34612,
+    "con_surface": 11625,
+    "pct": 33.6
+   },
+   {
+    "clase": "service",
+    "tramos": 27298,
+    "con_surface": 5221,
+    "pct": 19.1
+   },
+   {
+    "clase": "tertiary",
+    "tramos": 24772,
+    "con_surface": 24584,
+    "pct": 99.2
+   },
+   {
+    "clase": "secondary",
+    "tramos": 14352,
+    "con_surface": 14287,
+    "pct": 99.5
+   },
+   {
+    "clase": "primary",
+    "tramos": 8846,
+    "con_surface": 8820,
+    "pct": 99.7
+   },
+   {
+    "clase": "unknown",
+    "tramos": 5253,
+    "con_surface": 8,
+    "pct": 0.2
+   },
+   {
+    "clase": "unclassified",
+    "tramos": 2527,
+    "con_surface": 2258,
+    "pct": 89.4
+   },
+   {
+    "clase": "path",
+    "tramos": 1721,
+    "con_surface": 1104,
+    "pct": 64.1
+   },
+   {
+    "clase": "track",
+    "tramos": 1616,
+    "con_surface": 1085,
+    "pct": 67.1
+   },
+   {
+    "clase": "motorway",
+    "tramos": 1517,
+    "con_surface": 1485,
+    "pct": 97.9
+   },
+   {
+    "clase": "steps",
+    "tramos": 1239,
+    "con_surface": 238,
+    "pct": 19.2
+   },
+   {
+    "clase": "cycleway",
+    "tramos": 613,
+    "con_surface": 416,
+    "pct": 67.9
+   },
+   {
+    "clase": "pedestrian",
+    "tramos": 470,
+    "con_surface": 180,
+    "pct": 38.3
+   },
+   {
+    "clase": "trunk",
+    "tramos": 40,
+    "con_surface": 40,
+    "pct": 100.0
+   },
+   {
+    "clase": "bridleway",
+    "tramos": 2,
+    "con_surface": 1,
+    "pct": 50.0
+   }
+  ]
+ }
+}

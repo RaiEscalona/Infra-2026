@@ -1,0 +1,195 @@
+{
+ "factores": {
+  "electricidad_sen_2024": {
+   "valor": 0.2017,
+   "unidad": "tCO2e/MWh",
+   "anio": 2024,
+   "fuente": "Cochilco (2025), Emisiones de GEI asociadas a la minería del cobre al año 2024, Tabla 1 (factor SEN, basado en Energía Abierta/CNE)",
+   "url": "https://www.cochilco.cl/web/download/991/2025/15305/emisiones-de-gases-de-efecto-invernadero-asociadas-a-la-mineria-del-cobre-al-ano-2024.pdf",
+   "nota_calidad": "alta: valor oficial reportado por organismo público; es factor promedio de generación (location-based), no marginal. Tendencia fuerte a la baja: para proyecciones 2030+ usar escenarios PELP.",
+   "raw": "raw/cochilco_emisiones_gei_mineria_cobre_2024.pdf"
+  },
+  "electricidad_sen_historico": {
+   "valor": {
+    "2018": 0.4187,
+    "2019": 0.4056,
+    "2020": 0.3834,
+    "2021": 0.3907,
+    "2022": 0.3006,
+    "2023": 0.2421,
+    "2024": 0.2017
+   },
+   "unidad": "tCO2e/MWh",
+   "anio": "2018-2024",
+   "fuente": "Cochilco (2025) Tabla 1; 2018 coincide con Ministerio de Energía, Indicadores Ambientales (418,70 kgCO2e/MWh)",
+   "url": "https://www.cochilco.cl/web/download/991/2025/15305/emisiones-de-gases-de-efecto-invernadero-asociadas-a-la-mineria-del-cobre-al-ano-2024.pdf",
+   "nota_calidad": "alta",
+   "url_alt": "https://energia.gob.cl/node/20185",
+   "raw": "raw/minenergia_factor_sen_node20185.html"
+  },
+  "residencial_energia_por_vivienda_nacional": {
+   "valor": 8083,
+   "unidad": "kWh/vivienda/año (energía final, todos los energéticos)",
+   "anio": 2018,
+   "fuente": "CDT/IN-DATA para Ministerio de Energía (2019), Usos finales y curva de oferta de conservación de la energía en el sector residencial, Resumen ejecutivo",
+   "url": "https://www.energia.gob.cl/sites/default/files/documentos/resumen_ejecutivo_caracterizacion_residencial_2018.pdf",
+   "nota_calidad": "alta a nivel nacional (3.500 encuestas, 6,28 M viviendas, total 50.763 GWh). No es por m² ni específico de RM.",
+   "raw": "raw/cdt_resumen_ejecutivo_caracterizacion_residencial_2018.pdf"
+  },
+  "residencial_distribucion_usos_finales": {
+   "valor": {
+    "calefaccion_climatizacion": 0.53,
+    "agua_caliente_sanitaria": 0.2,
+    "refrigeracion": 0.05,
+    "coccion": 0.05,
+    "aseo_ropa": 0.03,
+    "iluminacion": 0.04,
+    "television": 0.04,
+    "stand_by": 0.02,
+    "hervidor": 0.01,
+    "aspiradora": 0.01,
+    "varios": 0.02
+   },
+   "unidad": "fracción del consumo energético residencial",
+   "anio": 2018,
+   "fuente": "CDT 2018 resumen ejecutivo",
+   "url": "https://www.energia.gob.cl/sites/default/files/documentos/resumen_ejecutivo_caracterizacion_residencial_2018.pdf",
+   "nota_calidad": "alta (nacional)"
+  },
+  "residencial_mix_energeticos": {
+   "valor": {
+    "lena": 0.396,
+    "gas_glp_gn": 0.314,
+    "electricidad": 0.257
+   },
+   "unidad": "fracción",
+   "anio": 2018,
+   "fuente": "CDT 2018 resumen ejecutivo",
+   "url": "https://www.energia.gob.cl/sites/default/files/documentos/resumen_ejecutivo_caracterizacion_residencial_2018.pdf",
+   "nota_calidad": "alta (nacional); en RM la leña está restringida (PPDA) y el mix es más eléctrico/gas"
+  },
+  "residencial_consumo_por_vivienda_usuaria_por_energetico": {
+   "valor": {
+    "electricidad": 2074,
+    "gas_natural": 6593,
+    "glp": 1917,
+    "lena": 10054
+   },
+   "unidad": "kWh/vivienda/año (viviendas que usan ese energético)",
+   "anio": 2018,
+   "fuente": "CDT 2018 resumen ejecutivo",
+   "url": "https://www.energia.gob.cl/sites/default/files/documentos/resumen_ejecutivo_caracterizacion_residencial_2018.pdf",
+   "nota_calidad": "alta (nacional); interpretación: el resumen da consumo por vivienda de cada energético, se asume promedio sobre viviendas usuarias (leña 10.054 > promedio total 8.083)"
+  },
+  "residencial_consumo_por_nse": {
+   "valor": {
+    "C1": 9273,
+    "C3": 7511
+   },
+   "unidad": "kWh/vivienda/año",
+   "anio": 2018,
+   "fuente": "CDT 2018 resumen ejecutivo",
+   "url": "https://www.energia.gob.cl/sites/default/files/documentos/resumen_ejecutivo_caracterizacion_residencial_2018.pdf",
+   "nota_calidad": "alta (nacional); el resumen solo da extremos"
+  },
+  "residencial_kwh_m2_zona_termica_3_santiago": {
+   "valor": null,
+   "unidad": "kWh/m²/año",
+   "anio": null,
+   "fuente": "CDT 2018 Informe final (tablas por zona térmica)",
+   "url": "https://www.energia.gob.cl/sites/default/files/documentos/informe_final_caracterizacion_residencial_2018.pdf",
+   "nota_calidad": "VACÍO: el informe final (16 MB) no se pudo descargar completo en el plazo (servidor lento, sin rangos). Santiago = ZT3 (MINVU 2000). Completar desde ese PDF."
+  },
+  "agua_residencial_aguas_andinas_l_hab_dia": {
+   "valor": 150,
+   "unidad": "L/habitante/día (verano 186, invierno 121)",
+   "anio": "2007-2008",
+   "fuente": "SISS (2009), Estudio 'Consumo de agua potable 2007-2008', nota de prensa con resultados por empresa",
+   "url": "https://research.csiro.au/gestionrapel/wp-content/uploads/sites/79/2016/11/SISS-da-a-conocer-nivel-de-consumo-de-agua-potable-en-el-pa%C3%ADs-2009.pdf",
+   "nota_calidad": "media: dato antiguo, previo a megasequía y campañas de ahorro; Aguas Andinas cubre la mayor parte del Gran Santiago.",
+   "raw": "raw/siss_consumo_agua_potable_2009.pdf",
+   "estacional": {
+    "verano": 186,
+    "invierno": 121
+   }
+  },
+  "agua_residencial_aguas_cordillera_l_hab_dia": {
+   "valor": 405,
+   "unidad": "L/habitante/día (verano 531, invierno 276)",
+   "anio": "2007-2008",
+   "fuente": "SISS (2009), idem",
+   "url": "https://research.csiro.au/gestionrapel/wp-content/uploads/sites/79/2016/11/SISS-da-a-conocer-nivel-de-consumo-de-agua-potable-en-el-pa%C3%ADs-2009.pdf",
+   "nota_calidad": "media: comunas oriente de alto ingreso (Las Condes, Vitacura, Lo Barnechea) con jardines y piscinas",
+   "estacional": {
+    "verano": 531,
+    "invierno": 276
+   }
+  },
+  "agua_cuenta_promedio_santiago_m3_mes": {
+   "valor": 15,
+   "unidad": "m³/cliente/mes",
+   "anio": 2025,
+   "fuente": "SISS citada en prensa (The Clinic, 29-09-2025)",
+   "url": "https://www.theclinic.cl/2025/09/29/cuentas-del-agua-en-santiago-subiran-durante-el-verano-por-nuevo-limite-de-sobreconsumo-hogares-con-jardin-o-piscina-seran-los-mas-afectados/amp/",
+   "nota_calidad": "baja: fuente secundaria de prensa; por cliente, no por persona"
+  },
+  "agua_residencial_por_m2": {
+   "valor": null,
+   "unidad": "L/m²/día",
+   "anio": null,
+   "fuente": null,
+   "url": null,
+   "nota_calidad": "VACÍO: no se encontró fuente pública chilena de consumo de agua por m² construido."
+  },
+  "combustion_gas_natural": {
+   "valor": 0.2026,
+   "unidad": "kgCO2e/kWh (PCI)",
+   "anio": 2006,
+   "fuente": "IPCC 2006 Guidelines Vol.2 Cap.2, Tablas 1.4 y 2.5 (residencial): CO2 56.100 kg/TJ, CH4 5 kg/TJ, N2O 0,1 kg/TJ; GWP AR5",
+   "url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_2_Ch2_Stationary_Combustion.pdf",
+   "nota_calidad": "alta como default IPCC; valores transcritos (el PDF del IPCC bloquea descarga automatizada, verificar). Excluye fugas aguas arriba.",
+   "componentes_kg_TJ": {
+    "CO2": 56100,
+    "CH4": 5,
+    "N2O": 0.1
+   }
+  },
+  "combustion_glp": {
+   "valor": 0.2278,
+   "unidad": "kgCO2e/kWh (PCI)",
+   "anio": 2006,
+   "fuente": "IPCC 2006 Vol.2 Cap.2 Tabla 2.5: CO2 63.100, CH4 5, N2O 0,1 kg/TJ; GWP AR5",
+   "url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_2_Ch2_Stationary_Combustion.pdf",
+   "nota_calidad": "alta como default IPCC; transcrito, verificar",
+   "componentes_kg_TJ": {
+    "CO2": 63100,
+    "CH4": 5,
+    "N2O": 0.1
+   }
+  },
+  "combustion_lena_no_co2": {
+   "valor": 0.0341,
+   "unidad": "kgCO2e/kWh (PCI), solo CH4+N2O",
+   "anio": 2006,
+   "fuente": "IPCC 2006 Vol.2 Cap.2 Tabla 2.5 (madera, residencial): CH4 300, N2O 4 kg/TJ; CO2 biogénico 112.000 kg/TJ se reporta aparte",
+   "url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_2_Ch2_Stationary_Combustion.pdf",
+   "nota_calidad": "media: default IPCC; la leña en Chile tiene humedad alta y su impacto principal es MP2,5 (no GEI). CO2 biogénico neutro solo si la leña es de manejo sostenible.",
+   "componentes_kg_TJ": {
+    "CO2_biogenico": 112000,
+    "CH4": 300,
+    "N2O": 4
+   }
+  }
+ },
+ "gwp": {
+  "base": "IPCC AR5, 100 años",
+  "CH4": 28,
+  "N2O": 265
+ },
+ "explorado_no_usado": {
+  "energia_abierta": "https://energiaabierta.cl (no consultado directamente; valores SEN vía Cochilco)",
+  "huellachile": "PDFs de factores bloquean descarga automatizada (devuelven HTML)",
+  "balance_nacional_energia": "no descargado en el plazo"
+ },
+ "generado": "2026-12-05"
+}

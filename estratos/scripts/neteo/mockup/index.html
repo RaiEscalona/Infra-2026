@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NETEO mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--panel:rgba(10,10,14,.88);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--tx:#e7e5ee;--tx2:#9b98a8;--tx3:#6b6878;--acc:#a78bfa;--acc2:#7c3aed;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;
+--suelo:#84cc16;--agua:#38bdf8;--ciudad:#e5e7eb;--aire:#5eead4;--luz:#fbbf24;--gente:#f472b6;--norma:#ef4444;--mono:'IBM Plex Mono',ui-monospace,monospace;--sans:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:#000;color:var(--tx);font:13px/1.4 var(--sans)}
+.scr{position:relative;width:1440px;height:900px;overflow:hidden;display:none}
+.scr.on{display:block}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.mono{font-family:var(--mono)}
+.pn{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(10px)}
+.top{left:12px;top:12px;right:12px;height:36px;display:flex;gap:10px}
+.top>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;padding:0 12px}
+.brand{font-family:var(--mono);letter-spacing:.08em;font-size:13px}.brand b{color:var(--acc);font-weight:500}
+.seg span{padding:4px 10px;border-radius:7px;color:var(--tx2)}.seg span.a{background:rgba(167,139,250,.18);color:#fff;border:1px solid rgba(167,139,250,.5)}
+.h{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--tx2);text-transform:uppercase}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line2);margin:0 5px 6px 0;background:rgba(255,255,255,.03)}
+.chip.d{border-color:rgba(167,139,250,.6);background:rgba(167,139,250,.1)}
+.chip.s{border-style:dashed}
+.chip.w{border-color:rgba(251,191,36,.6);color:#fde68a}
+.chip i{font-style:normal;color:var(--tx3);font-size:11px}
+.ta{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;background:rgba(0,0,0,.35);font-size:13px;color:var(--tx);min-height:62px}
+.ta em{color:var(--tx3);font-style:normal}
+.w{display:grid;grid-template-columns:92px 1fr 34px;gap:8px;align-items:center;margin:5px 0;font-size:12px}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);position:relative}.bar>div{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.bar>div::after{content:"";position:absolute;right:-5px;top:-4px;width:10px;height:14px;border-radius:3px;background:#fff;opacity:.9}
+.btn{display:block;text-align:center;font-family:var(--mono);letter-spacing:.16em;font-size:14px;padding:12px;border-radius:10px;background:var(--acc);color:#120a24;font-weight:500}
+.small{font-size:11px;color:var(--tx3)}
+.card{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:rgba(255,255,255,.02)}
+.card.sel{border-color:var(--acc);background:rgba(167,139,250,.08);box-shadow:0 0 0 1px rgba(167,139,250,.25)}
+.card .t{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--tx2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:7px 0}
+.kpis b{display:block;font-size:16px;font-weight:600}.kpis span{font-size:10.5px;color:var(--tx3)}
+.mini{display:flex;gap:3px;height:16px;align-items:flex-end}.mini div{flex:1;border-radius:2px 2px 0 0}
+.conf{font-size:10px;color:var(--tx3)}
+.ej{position:absolute;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#fde68a;background:rgba(120,80,0,.45);border:1px solid rgba(251,191,36,.4);padding:3px 8px;border-radius:6px}
+.lbl{position:absolute;font-family:var(--mono);font-size:11px;color:#ddd6fe;background:rgba(10,10,14,.75);border:1px solid rgba(167,139,250,.4);padding:3px 7px;border-radius:6px;white-space:nowrap}
+.steps{display:flex;gap:4px;margin:8px 0 12px}.steps div{flex:1;font-family:var(--mono);font-size:10px;padding:5px 0;text-align:center;border-radius:6px;background:rgba(255,255,255,.05);color:var(--tx3)}
+.steps .ok{background:rgba(74,222,128,.12);color:#bbf7d0}.steps .a{background:rgba(167,139,250,.22);color:#fff}
+.v{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line);font-size:12px}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:3px}
+.score{position:absolute;left:12px;bottom:12px;width:820px;padding:12px 16px}
+.cbar{position:relative;height:16px;border-radius:4px;background:linear-gradient(90deg,rgba(239,68,68,.25),rgba(255,255,255,.05) 62%,rgba(74,222,128,.15));margin:8px 0 6px;overflow:visible}
+.cbar .f{position:absolute;left:0;top:0;bottom:0;width:86%;border-radius:4px;background:linear-gradient(90deg,#7f1d1d,#e5e7eb 70%,#a78bfa)}
+.cbar .z{position:absolute;left:92%;top:-6px;bottom:-6px;width:2px;background:#fff;box-shadow:0 0 8px #fff}
+.nums{display:flex;gap:26px;font-size:12px;color:var(--tx2)}.nums b{color:#fff;font-size:15px;margin-right:4px}
+</style></head><body>
+
+<!-- ============ PANTALLA 1 · ENCARGO + RESULTADO ============ -->
+<section class="scr" id="p1">
+  <div class="bg" style="background-image:url(fondos/renca-mapa.png)"></div>
+  <svg width="1440" height="900" style="position:absolute;inset:0">
+    <defs><linearGradient id="scan" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity="0"/><stop offset=".85" stop-color="#a78bfa" stop-opacity=".22"/><stop offset="1" stop-color="#c4b5fd" stop-opacity=".9"/></linearGradient>
+    <radialGradient id="hot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ef4444" stop-opacity=".35"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1440" height="900" fill="#000" opacity=".38"/>
+    <polygon points="380,420 870,380 1010,640 470,720" fill="url(#hot)" stroke="#a78bfa" stroke-width="2"/>
+    <polygon points="380,420 870,380 1010,640 470,720" fill="none" stroke="#c4b5fd" stroke-width="6" opacity=".18"/>
+    <polygon points="395,470 900,428 909,446 402,490" fill="url(#scan)"/>
+  </svg>
+  <div class="lbl" style="left:540px;top:520px">40,6 °C sup. · 3,4 m²/hab · NDVI 0,25 ●</div>
+  <div class="lbl" style="left:620px;top:450px;border-color:rgba(255,255,255,.3);color:#e5e7eb">ANALIZANDO · fase 1/4 escaneo térmico</div>
+  <div class="top">
+    <div class="brand">● CHILE<b>3D</b>&nbsp;<span class="small">/ neteo · renca</span></div>
+    <div style="flex:1;color:var(--tx3)">Renca · 6 manzanas · Villa Cerro Colorado</div>
+    <div class="seg"><span>Explorar</span><span>Sondear</span><span>Polígono</span><span>Proyecto</span><span class="a">Netear ✦</span></div>
+  </div>
+  <!-- panel izquierdo: encargo -->
+  <div class="pn" style="left:12px;top:60px;width:360px;bottom:150px;padding:16px">
+    <div class="h">Encargo · qué no tocar</div>
+    <div class="ta" style="margin:10px 0">“Bajar el calor de estas cuadras sin tocar las calles ni demoler casas. Tenemos 800 millones y casi nada de agua.”</div>
+    <div><span class="chip d">Presupuesto ≤ $800 M</span><span class="chip d">No tocar calles</span><span class="chip d">No demoler · fachadas y techos</span><span class="chip w">Agua ≤ 300 L/m²·año <i>✎</i></span><span class="chip d">Normativa PRC + OGUC 🔒</span><span class="chip s">Nativas ≥ 70 %</span><span class="chip s">Sombra a vecinos ≤ 2 h</span></div>
+    <div class="h" style="margin:14px 0 6px">Objetivos · pesos</div>
+    <div class="small" style="margin-bottom:6px">Equilibrado · <span style="color:var(--acc)">Clima primero</span> · Barrio primero</div>
+    <div class="w"><span>Carbono</span><div class="bar"><div style="width:24%;background:var(--ciudad)"></div></div><span class="mono">24</span></div>
+    <div class="w"><span>Calor</span><div class="bar"><div style="width:30%;background:var(--luz)"></div></div><span class="mono">30</span></div>
+    <div class="w"><span>Aire</span><div class="bar"><div style="width:10%;background:var(--aire)"></div></div><span class="mono">10</span></div>
+    <div class="w"><span>Agua</span><div class="bar"><div style="width:14%;background:var(--agua)"></div></div><span class="mono">14</span></div>
+    <div class="w"><span>Biodiversidad</span><div class="bar"><div style="width:12%;background:var(--suelo)"></div></div><span class="mono">12</span></div>
+    <div class="w"><span>Belleza</span><div class="bar"><div style="width:10%;background:var(--gente)"></div></div><span class="mono">10</span></div>
+    <div style="position:absolute;left:16px;right:16px;bottom:16px">
+      <div class="btn">NETEAR ⟶</div>
+      <div class="small" style="text-align:center;margin-top:6px">≈ 12 s · 3 alternativas de ~480 evaluadas · Ctrl+Enter</div>
+    </div>
+  </div>
+  <!-- panel derecho: alternativas -->
+  <div class="pn" style="right:12px;top:60px;width:380px;bottom:150px;padding:16px">
+    <div class="h">Alternativas · frente de Pareto</div>
+    <svg width="346" height="96" style="margin:8px 0 6px;display:block">
+      <line x1="24" y1="80" x2="340" y2="80" stroke="#333"/><line x1="24" y1="6" x2="24" y2="80" stroke="#333"/>
+      <g fill="#4b4858">
+        <circle cx="60" cy="40" r="2"/><circle cx="90" cy="55" r="2"/><circle cx="120" cy="30" r="2"/><circle cx="150" cy="62" r="2"/><circle cx="180" cy="44" r="2"/><circle cx="210" cy="58" r="2"/><circle cx="240" cy="36" r="2"/><circle cx="270" cy="66" r="2"/><circle cx="300" cy="50" r="2"/><circle cx="130" cy="70" r="2"/><circle cx="200" cy="72" r="2"/><circle cx="260" cy="24" r="2"/><circle cx="100" cy="66" r="2"/></g>
+      <polyline points="40,18 80,28 130,44 190,58 260,68 330,74" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+      <circle cx="80" cy="28" r="6" fill="#a78bfa"/><text x="77" y="31" font-size="9" fill="#120a24" font-family="IBM Plex Mono">C</text>
+      <circle cx="190" cy="58" r="7" fill="#fff"/><text x="187" y="61" font-size="9" fill="#120a24" font-family="IBM Plex Mono">A</text>
+      <circle cx="330" cy="74" r="6" fill="#a78bfa"/><text x="327" y="77" font-size="9" fill="#120a24" font-family="IBM Plex Mono">B</text>
+      <text x="30" y="94" font-size="9" fill="#6b6878" font-family="IBM Plex Mono">costo →</text><text x="0" y="12" font-size="9" fill="#6b6878" font-family="IBM Plex Mono">CO₂</text>
+    </svg>
+    <div class="card sel"><div class="t"><span>A · EQUILIBRADA</span><span style="color:var(--acc)">● elegida</span></div>
+      <div class="kpis"><div><b>2038</b><span>netea</span></div><div><b>−2,1°</b><span>sup. ◐</span></div><div><b>+18</b><span>especies</span></div><div><b>$760M</b><span>CAPEX ○</span></div></div>
+      <div class="mini"><div style="height:70%;background:var(--ciudad)"></div><div style="height:80%;background:var(--luz)"></div><div style="height:40%;background:var(--aire)"></div><div style="height:60%;background:var(--agua)"></div><div style="height:65%;background:var(--suelo)"></div><div style="height:55%;background:var(--gente)"></div></div>
+      <div class="small" style="margin-top:6px">Pocos cambios visibles, mucho efecto: veredas, techos y 2 fachadas.</div></div>
+    <div class="card"><div class="t"><span>B · MÁXIMO CLIMA</span><span>$1.240M ✕ presupuesto</span></div>
+      <div class="kpis"><div><b>2034</b><span>netea</span></div><div><b>−3,0°</b><span>sup. ◐</span></div><div><b>+26</b><span>especies</span></div><div><b>410</b><span>L/m² agua</span></div></div></div>
+    <div class="card"><div class="t"><span>C · MÍNIMO COSTO</span><span>$310M</span></div>
+      <div class="kpis"><div><b>2047</b><span>netea</span></div><div><b>−0,9°</b><span>sup. ◐</span></div><div><b>+9</b><span>especies</span></div><div><b>180</b><span>L/m² agua</span></div></div></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><div class="btn" style="flex:1;font-size:12px;padding:9px">MIRAR DESDE AQUÍ ↓</div><div class="btn" style="flex:1;font-size:12px;padding:9px;background:transparent;color:var(--acc);border:1px solid var(--acc)">VALIDAR</div></div>
+  </div>
+  <!-- marcador -->
+  <div class="pn score">
+    <div style="display:flex;justify-content:space-between"><span class="h">Marcador de neteo · balance CO₂ alternativa A</span><span class="mono" style="font-size:12px">2026 ━━━━━━━━━━━━━ <span style="color:var(--acc)">netea en 2038</span> ◐ modelado</span></div>
+    <div class="cbar"><div class="f"></div><div class="z"></div></div>
+    <div style="display:flex;justify-content:space-between" class="small mono"><span>▲ deuda de la obra (cemento, acero)</span><span>−180 tCO₂e en 2032</span><span>cero ▲</span><span>captura + evitado ▼</span></div>
+    <div class="nums" style="margin-top:8px"><span><b>−2,1 °C</b>superficie, verano ◐</span><span><b>+4.300 m³</b>agua lluvia/año ◐</span><span><b>+18</b>especies nativas ○</span><span><b>0</b>casas demolidas ●</span></div>
+  </div>
+  <div class="ej" style="right:12px;bottom:12px">MAQUETA · cifras de A/B/C = EJEMPLO, no del motor · fondo: captura real del visor</div>
+</section>
+
+<!-- ============ PANTALLA 2 · IFC: SUBIR, UBICAR, VALIDAR ============ -->
+<section class="scr" id="p2">
+  <div class="bg" style="background-image:url(fondos/renca-calle.png)"></div>
+  <svg width="1440" height="900" style="position:absolute;inset:0">
+    <rect width="1440" height="900" fill="#000" opacity=".3"/>
+    <!-- sombra de huella en el suelo -->
+    <polygon points="640,640 840,600 900,560 700,600" fill="#a78bfa" opacity=".22" stroke="#a78bfa" stroke-dasharray="5 4"/>
+    <!-- volumen IFC flotando (6 pisos) -->
+    <g opacity=".92">
+      <polygon points="640,470 840,430 840,600 640,640" fill="rgba(167,139,250,.38)" stroke="#c4b5fd"/>
+      <polygon points="840,430 900,390 900,560 840,600" fill="rgba(124,58,237,.5)" stroke="#c4b5fd"/>
+      <polygon points="640,470 840,430 900,390 700,430" fill="rgba(221,214,254,.6)" stroke="#ede9fe"/>
+      <g stroke="#ede9fe" stroke-opacity=".5"><line x1="640" y1="498" x2="840" y2="458"/><line x1="640" y1="526" x2="840" y2="486"/><line x1="640" y1="554" x2="840" y2="514"/><line x1="640" y1="582" x2="840" y2="542"/><line x1="640" y1="610" x2="840" y2="570"/>
+      <line x1="840" y1="458" x2="900" y2="418"/><line x1="840" y1="486" x2="900" y2="446"/><line x1="840" y1="514" x2="900" y2="474"/><line x1="840" y1="542" x2="900" y2="502"/><line x1="840" y1="570" x2="900" y2="530"/></g>
+    </g>
+    <!-- manija de rotación -->
+    <ellipse cx="770" cy="610" rx="190" ry="70" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="2 6"/>
+    <circle cx="585" cy="626" r="10" fill="#a78bfa" stroke="#fff" stroke-width="2"/>
+    <path d="M575 648 a 22 22 0 0 0 26 -6" fill="none" stroke="#fff" stroke-width="1.5"/>
+    <line x1="770" y1="620" x2="770" y2="540" stroke="#fff" stroke-width="1.5"/><polygon points="770,532 765,544 775,544" fill="#fff"/>
+  </svg>
+  <div class="lbl" style="left:782px;top:530px">N 23°</div>
+  <div class="lbl" style="left:330px;top:660px">arrastra para rotar · Shift libre · imán a la calle</div>
+  <div class="lbl" style="left:640px;top:690px;border-color:rgba(74,222,128,.5);color:#bbf7d0">imán a predio ✓ · 1,2 m de la línea oficial</div>
+  <div class="top">
+    <div class="brand">● CHILE<b>3D</b>&nbsp;<span class="small">/ neteo · proyecto BIM</span></div>
+    <div style="flex:1;color:var(--tx3)">Renca · sitio eriazo junto a Av. Condell</div>
+    <div class="seg"><span>Explorar</span><span>Sondear</span><span>Polígono</span><span>Proyecto</span><span class="a">Netear ✦</span></div>
+  </div>
+  <div class="pn" style="right:12px;top:60px;width:400px;padding:16px">
+    <div class="h">Proyecto BIM · conjunto_condell.ifc</div>
+    <div class="steps"><div class="ok">1 SUBIR ✓</div><div class="a">2 UBICAR</div><div>3 VALIDAR</div><div>4 NETEAR</div><div>5 MIRAR</div></div>
+    <div class="small mono" style="color:var(--tx2);line-height:1.7">IFC2X3 · Revit 2024 · leído en 42 ms<br>6 pisos · 118 muros · 14 losas · 1 techo · 24 espacios · metros</div>
+    <div class="card" style="margin-top:10px;border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.06)">
+      <div style="color:#fde68a;font-weight:600;margin-bottom:3px">Este modelo no sabe dónde está</div>
+      <div style="font-size:12px;color:var(--tx2)">Su sitio dice 42,21° N, 71,03° O: es Boston, el valor por defecto de Revit. Suéltalo en el mapa y gíralo con la manija.</div>
+    </div>
+    <div class="card" style="font-size:12px;color:var(--tx2)">Aviso: el archivo declara milímetros y metros; usamos la unidad del proyecto (metros). 1 “espacio” parece una viga mal clasificada: se ignora.</div>
+    <div class="h" style="margin:12px 0 4px">Validación al soltar</div>
+    <div class="v"><span class="dot" style="background:var(--ok)"></span><span>Escala plausible · 18,6 m de alto</span><span class="conf">● IFC</span></div>
+    <div class="v"><span class="dot" style="background:var(--ok)"></span><span>No choca con vecinos · deja 2,4 m de vereda</span><span class="conf">● Overture</span></div>
+    <div class="v"><span class="dot" style="background:var(--warn)"></span><span>Sombra a 3 casas &gt; 2 h el 21-jun · revisar</span><span class="conf">◐ modelado</span></div>
+    <div class="v"><span class="dot" style="background:var(--ok)"></span><span>Altura bajo el máximo del PRC del predio</span><span class="conf">◐ normativa</span></div>
+    <div class="v"><span class="dot" style="background:var(--ok)"></span><span>Apoyado en el terreno (DEM) · sin flotar</span><span class="conf">● AWS Terrain</span></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><div class="btn" style="flex:1;font-size:12px;padding:10px">CONFIRMAR UBICACIÓN</div><div class="btn" style="flex:1;font-size:12px;padding:10px;background:transparent;color:var(--acc);border:1px solid var(--acc)">REEMPLAZA A UN EDIFICIO</div></div>
+    <div class="small" style="margin-top:8px">Después: Netear mejora el proyecto por elemento (muros N/O → fachada verde, techo → verde o solar) y exporta los cambios por GUID para Revit.</div>
+  </div>
+  <div class="ej" style="right:12px;bottom:12px">MAQUETA · el IFC y sus cifras son ejemplo · fondo: captura real del visor (Renca, Cerro Renca)</div>
+</section>
+
+<!-- ============ PANTALLA 3 · MIRAR DESDE AQUÍ · ANTES/DESPUÉS ============ -->
+<section class="scr" id="p3">
+  <div class="bg" style="background-image:url(fondos/calle-noche-centro.png);background-size:1600px 900px;background-position:-80px 0"></div><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,22,17,1) 0,rgba(28,22,17,1) 50px,rgba(28,22,17,.0) 90px,rgba(0,0,0,0) 600px,rgba(24,19,14,.96) 690px,rgba(20,16,12,1) 760px)"></div>
+  <svg width="1440" height="900" style="position:absolute;inset:0">
+    <defs>
+      <radialGradient id="warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb46b" stop-opacity=".55"/><stop offset="1" stop-color="#ffb46b" stop-opacity="0"/></radialGradient>
+      <radialGradient id="leaf" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3f6b2a"/><stop offset="1" stop-color="#14240f"/></radialGradient>
+      <clipPath id="after"><rect x="720" y="0" width="720" height="900"/></clipPath>
+    </defs>
+    <!-- lado DESPUÉS -->
+    <g clip-path="url(#after)">
+      <rect x="720" y="0" width="720" height="900" fill="#0b0f1a" opacity=".25"/>
+      <!-- jardineras de fachada -->
+      <g fill="#1f3a17" stroke="#4d7c2f" stroke-width="1">
+        <path d="M1045 300 q40 -10 90 -30 l0 14 q-50 22 -90 30z"/><path d="M1045 380 q40 -10 90 -30 l0 14 q-50 22 -90 30z"/><path d="M1045 460 q40 -10 90 -30 l0 14 q-50 22 -90 30z"/>
+        <path d="M1150 255 q60 -20 140 -60 l0 18 q-80 40 -140 60z"/><path d="M1150 360 q60 -20 140 -60 l0 18 q-80 40 -140 60z"/><path d="M1150 465 q60 -20 140 -60 l0 18 q-80 40 -140 60z"/>
+      </g>
+      <g fill="#2f5a22" opacity=".85"><circle cx="1060" cy="296" r="9"/><circle cx="1085" cy="290" r="11"/><circle cx="1112" cy="280" r="9"/><circle cx="1170" cy="250" r="12"/><circle cx="1205" cy="238" r="14"/><circle cx="1245" cy="220" r="12"/><circle cx="1170" cy="355" r="12"/><circle cx="1215" cy="340" r="14"/><circle cx="1262" cy="320" r="11"/><circle cx="1068" cy="376" r="10"/><circle cx="1100" cy="366" r="11"/><circle cx="1180" cy="460" r="13"/><circle cx="1230" cy="440" r="12"/></g>
+      <!-- árboles de vereda -->
+      <g>
+        <rect x="905" y="470" width="7" height="120" fill="#2a1d14"/><ellipse cx="908" cy="455" rx="70" ry="60" fill="url(#leaf)"/>
+        <rect x="826" y="520" width="4" height="60" fill="#2a1d14"/><ellipse cx="828" cy="510" rx="38" ry="32" fill="url(#leaf)"/>
+        <rect x="1010" y="420" width="10" height="200" fill="#2a1d14"/><ellipse cx="1015" cy="400" rx="110" ry="90" fill="url(#leaf)"/>
+      </g>
+      <!-- luminarias 2700 K apantalladas -->
+      <ellipse cx="870" cy="640" rx="120" ry="26" fill="url(#warm)"/><ellipse cx="790" cy="600" rx="60" ry="12" fill="url(#warm)"/>
+      <circle cx="870" cy="500" r="4" fill="#ffd3a0"/><path d="M858 498 h24 l-4 -6 h-16z" fill="#222"/>
+      <!-- suelo permeable -->
+      <path d="M720 640 L 1440 900 L 720 900 Z" fill="#3b3326" opacity=".35"/>
+      <!-- estrellas extra -->
+      <g fill="#fff"><circle cx="760" cy="80" r="1.2"/><circle cx="830" cy="140" r="1"/><circle cx="900" cy="60" r="1.4"/><circle cx="960" cy="120" r="1"/><circle cx="790" cy="200" r="1"/><circle cx="1010" cy="40" r="1.1"/><circle cx="870" cy="250" r="0.9"/><circle cx="940" cy="190" r="1"/></g>
+    </g>
+    <!-- divisor -->
+    <line x1="720" y1="60" x2="720" y2="690" stroke="#a78bfa" stroke-width="2"/><line x1="720" y1="60" x2="720" y2="690" stroke="#a78bfa" stroke-width="8" opacity=".2"/>
+    <circle cx="720" cy="380" r="16" fill="#0a0a0e" stroke="#a78bfa" stroke-width="2"/><text x="711" y="385" fill="#ddd6fe" font-size="13" font-family="IBM Plex Mono">‹›</text>
+    <!-- ancla porqué -->
+    <circle cx="1015" cy="400" r="6" fill="none" stroke="#fff" stroke-width="2"/><line x1="1021" y1="404" x2="1110" y2="470" stroke="#fff" stroke-opacity=".6"/>
+  </svg>
+  <div class="lbl" style="left:560px;top:66px">ANTES · 2026</div><div class="lbl" style="left:738px;top:66px;color:#fff;border-color:var(--acc)">DESPUÉS · 2038</div>
+  <div class="mono" style="position:absolute;top:22px;left:0;right:0;text-align:center;font-size:13px;letter-spacing:.18em;color:var(--tx2)">RENCA · AV. CONDELL · SÁB 05 DIC 2026 · 23:00</div>
+  <div class="pn mono" style="right:16px;top:14px;padding:6px 12px;border-radius:999px;font-size:12px;letter-spacing:.12em">SALIR · ESC</div>
+  <!-- tarjeta porqué -->
+  <div class="pn" style="left:1100px;top:470px;width:320px;padding:12px 14px">
+    <div style="display:flex;justify-content:space-between"><b>Quillay</b><span class="small">nativo · catálogo ●</span></div>
+    <div class="small" style="font-style:italic">Quillaja saponaria</div>
+    <div class="h" style="margin:8px 0 4px;font-size:10px">Por qué aquí</div>
+    <div style="font-size:12px;color:var(--tx2);line-height:1.55">· Vereda entre las más calientes de la cuadra (Landsat 30 m) ●<br>· Sombra al paradero de 15 a 18 h ◐<br>· Usa poca agua: sobrevive al secano ○<br>· Corredor de aves con el Cerro Renca ◐</div>
+    <div class="small" style="margin-top:6px">Si lo quitas: la cuadra se netea ~4 meses después ○</div>
+    <div style="display:flex;gap:6px;margin-top:8px"><span class="chip">Quitar</span><span class="chip">Cambiar especie ▾</span><span class="chip">Fuente</span></div>
+  </div>
+  <!-- cifra grande + interruptor -->
+  <div style="position:absolute;left:0;right:360px;bottom:150px;text-align:center">
+    <div style="font:600 64px/1 var(--sans);text-shadow:0 2px 20px #000">41 <span style="font-size:26px;color:var(--tx2)">estrellas</span></div>
+    <div class="mono" style="font-size:13px;letter-spacing:.08em;color:#e7e5ee;margin-top:8px">visibles con la reforma · antes 30 · luz 2.700 K apantallada ◐<br>de día: −2,1 °C en esta vereda ◐</div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:92px;display:flex;justify-content:center;gap:10px">
+    <div class="pn mono" style="position:static;display:flex;gap:2px;padding:4px;border-radius:999px;font-size:12px;letter-spacing:.14em">
+      <span style="padding:7px 16px;color:var(--tx2)">ANTES</span><span style="padding:7px 16px;border-radius:999px;background:rgba(167,139,250,.25);border:1px solid var(--acc);color:#fff">DESPUÉS</span></div>
+    <div class="pn mono" style="position:static;display:flex;gap:2px;padding:4px;border-radius:999px;font-size:12px;letter-spacing:.1em"><span style="padding:7px 12px;color:var(--tx2)">sin luz artificial</span><span style="padding:7px 12px;color:var(--tx2)">constelaciones</span></div>
+  </div>
+  <div style="position:absolute;left:400px;right:400px;bottom:46px;display:flex;gap:12px;align-items:center" class="mono small">
+    <span class="pn" style="position:static;padding:5px 10px;border-radius:999px">hora</span><span>06:00</span>
+    <div class="bar" style="flex:1"><div style="width:72%;background:var(--acc)"></div></div><span>06:00</span>
+    <span class="pn" style="position:static;padding:5px 10px;border-radius:999px">años 2026→2038</span>
+    <span class="pn" style="position:static;padding:5px 10px;border-radius:999px">▶ caminar · WASD</span>
+  </div>
+  <div class="small" style="position:absolute;right:16px;bottom:16px;width:330px;text-align:right">Fondo: captura real de la inmersión (Santiago centro, 30 estrellas medidas). Lado DESPUÉS dibujado a mano: <b style="color:#fde68a">MAQUETA, cifras de ejemplo</b>.</div>
+</section>
+
+<script>
+const p = new URLSearchParams(location.search).get('p') || '1';
+document.getElementById('p' + p).classList.add('on');
+</script>
+</body></html>

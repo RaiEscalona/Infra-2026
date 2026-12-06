@@ -1,0 +1,1870 @@
+{
+ "version": "neteo-coeficientes/0.1",
+ "generado_por": "scripts/neteo/generar_coeficientes.py",
+ "doc": "investigacion/neteo/metricas.md",
+ "convenciones": "rango = [min, max] plausible (no IC formal salvo que la nota lo diga). verificado=true: DOI/URL abierto y la cifra encontrada en la fuente o su resumen. confianza: alta (medido/meta-análisis), media (un estudio o guía técnica), baja (supuesto o extrapolación).",
+ "modelo_icu": "data/neteo/icu_calibracion.json",
+ "coeficientes": [
+  {
+   "id": "ef_clinker_cl",
+   "valor": 963,
+   "unidad": "kgCO2/t clinker",
+   "rango": [
+    865,
+    985
+   ],
+   "indicador": "carbono",
+   "fuente": "FICEM/ICH 2025, Hoja de Ruta Net Zero Cemento y Hormigón Chile 2050 (línea base 2020, Tabla 1)",
+   "doi_url": "https://blog.ficem.org/wp-content/uploads/2025/11/Hoja-de-Ruta-2050-Chile_Revision-Final_1.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Chile 2020; 40 % nacional (930) y 60 % importado (985)",
+   "nota": ""
+  },
+  {
+   "id": "ef_cemento_cl",
+   "valor": 690,
+   "unidad": "kgCO2/t cemento",
+   "rango": [
+    480,
+    790
+   ],
+   "indicador": "carbono",
+   "fuente": "Derivado de FICEM/ICH 2025: factor clínker ponderado 0,71 × 963",
+   "doi_url": "https://blog.ficem.org/wp-content/uploads/2025/11/Hoja-de-Ruta-2050-Chile_Revision-Final_1.pdf",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "A1-A3 aproximado, sin electricidad",
+   "nota": "cálculo propio, no es una DAP"
+  },
+  {
+   "id": "cemento_por_m3_hormigon_cl",
+   "valor": 354,
+   "unidad": "kg/m3",
+   "rango": [
+    326,
+    354
+   ],
+   "indicador": "carbono",
+   "fuente": "FICEM/ICH 2025, Tabla 3 (promedio nacional 2020)",
+   "doi_url": "https://blog.ficem.org/wp-content/uploads/2025/11/Hoja-de-Ruta-2050-Chile_Revision-Final_1.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "promedio de hormigones, no de una resistencia",
+   "nota": ""
+  },
+  {
+   "id": "ef_hormigon_cl",
+   "valor": 270,
+   "unidad": "kgCO2e/m3",
+   "rango": [
+    220,
+    330
+   ],
+   "indicador": "carbono",
+   "fuente": "Derivado: 354 kg cemento × 0,8 × 963 / 1000 (FICEM/ICH 2025) + áridos",
+   "doi_url": "https://blog.ficem.org/wp-content/uploads/2025/11/Hoja-de-Ruta-2050-Chile_Revision-Final_1.pdf",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "hormigón estructural típico H25-H30",
+   "nota": "cálculo propio"
+  },
+  {
+   "id": "ahorro_cemento_bajo_carbono",
+   "valor": 0.25,
+   "unidad": "fracción del EF del hormigón",
+   "rango": [
+    0.15,
+    0.4
+   ],
+   "indicador": "carbono",
+   "fuente": "Meta 2030 de la hoja de ruta FICEM/ICH: −25 % por m3 de hormigón",
+   "doi_url": "https://blog.ficem.org/wp-content/uploads/2025/11/Hoja-de-Ruta-2050-Chile_Revision-Final_1.pdf",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "reemplazo de clínker por puzolana/escoria",
+   "nota": ""
+  },
+  {
+   "id": "ef_acero_bfbof",
+   "valor": 2.34,
+   "unidad": "tCO2/t acero crudo",
+   "rango": [
+    2.33,
+    2.66
+   ],
+   "indicador": "carbono",
+   "fuente": "worldsteel 2025, Sustainability Indicators (datos 2024)",
+   "doi_url": "https://worldsteel.org/wp-content/uploads/Sustainability-Indicators-2025.pdf",
+   "verificado": false,
+   "confianza": "alta",
+   "validez": "puerta de acería; barra laminada +0,1-0,3",
+   "nota": "cifra vista en extracto del buscador"
+  },
+  {
+   "id": "ef_acero_eaf",
+   "valor": 0.69,
+   "unidad": "tCO2/t acero crudo",
+   "rango": [
+    0.69,
+    0.71
+   ],
+   "indicador": "carbono",
+   "fuente": "worldsteel 2025 (horno eléctrico con chatarra)",
+   "doi_url": "https://worldsteel.org/wp-content/uploads/Sustainability-Indicators-2025.pdf",
+   "verificado": false,
+   "confianza": "alta",
+   "validez": "depende de la red eléctrica",
+   "nota": ""
+  },
+  {
+   "id": "ef_acero_promedio",
+   "valor": 1.92,
+   "unidad": "tCO2/t",
+   "rango": [
+    0.69,
+    2.66
+   ],
+   "indicador": "carbono",
+   "fuente": "worldsteel 2025, promedio global",
+   "doi_url": "https://worldsteel.org/wp-content/uploads/Sustainability-Indicators-2025.pdf",
+   "verificado": false,
+   "confianza": "alta",
+   "validez": "por defecto si la ruta es desconocida",
+   "nota": ""
+  },
+  {
+   "id": "co2_biogenico_madera",
+   "valor": 0.92,
+   "unidad": "tCO2/m3",
+   "rango": [
+    0.75,
+    0.95
+   ],
+   "indicador": "carbono",
+   "fuente": "EN 16449: densidad seca × 0,5 × 44/12 (500 kg/m3; pino radiata ~0,83)",
+   "doi_url": "https://din.de/en/wdc-beuth:din21:191568489",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "carbono almacenado, se reporta aparte; no resta a la emisión fósil salvo que el usuario lo active",
+   "nota": ""
+  },
+  {
+   "id": "ei_m2_hormigon_cl",
+   "valor": 167,
+   "unidad": "kgCO2e/m2",
+   "rango": [
+    167,
+    600
+   ],
+   "indicador": "carbono",
+   "fuente": "Felmer et al. 2022, Sustainability 14:1249 (edificio de hormigón, Chile central, A1-A5)",
+   "doi_url": "https://doi.org/10.3390/su14031249",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "un caso de mediana altura; techo del rango = 600 promedio europeo (Le Den et al. 2022, usado por materia)",
+   "nota": "materia usa central 420; NETEO usa el de materia si está disponible"
+  },
+  {
+   "id": "ei_m2_clt_cl",
+   "valor": 101,
+   "unidad": "kgCO2e/m2",
+   "rango": [
+    80,
+    140
+   ],
+   "indicador": "carbono",
+   "fuente": "Felmer et al. 2022 (misma tipología en CLT, −42 %)",
+   "doi_url": "https://doi.org/10.3390/su14031249",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "un caso",
+   "nota": "no usar la cifra de biogénico del abstract (unidad errada)"
+  },
+  {
+   "id": "ei_m2_albanileria",
+   "valor": 250,
+   "unidad": "kgCO2e/m2",
+   "rango": [
+    150,
+    400
+   ],
+   "indicador": "carbono",
+   "fuente": "Supuesto: entre CLT y hormigón; materia usa RASMI LAM-M para masas",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "vivienda 1-2 pisos",
+   "nota": "SUPUESTO, reemplazar por materia"
+  },
+  {
+   "id": "ei_m2_acero",
+   "valor": 420,
+   "unidad": "kgCO2e/m2",
+   "rango": [
+    250,
+    650
+   ],
+   "indicador": "carbono",
+   "fuente": "Supuesto con el rango de Le Den et al. 2022 vía materia",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "nave industrial / estructura metálica",
+   "nota": "SUPUESTO"
+  },
+  {
+   "id": "frac_rehab_vs_nuevo",
+   "valor": 0.5,
+   "unidad": "fracción del incorporado de obra nueva",
+   "rango": [
+    0.1,
+    0.96
+   ],
+   "indicador": "carbono",
+   "fuente": "Preservation Green Lab 2011, The Greenest Building; caso Kincaid Hall (IMT): rehabilitar ahorra 50-75 % típico (4-96 %)",
+   "doi_url": "https://www.achp.gov/sites/default/files/2024-01/The_Greenest_Building.pdf",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "rehabilitación profunda que conserva estructura",
+   "nota": "el evaluador usa 1−0,5 = 0,5 del EF de obra nueva para 'rehabilitar'"
+  },
+  {
+   "id": "ei_demolicion",
+   "valor": 20,
+   "unidad": "kgCO2e/m2 demolido",
+   "rango": [
+    10,
+    50
+   ],
+   "indicador": "carbono",
+   "fuente": "Supuesto (etapa C1-C4 de EN 15978, típicamente <5 % del total)",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO"
+  },
+  {
+   "id": "frac_incorporado_ciclo_vida",
+   "valor": 0.22,
+   "unidad": "fracción",
+   "rango": [
+    0.2,
+    0.5
+   ],
+   "indicador": "carbono",
+   "fuente": "Röck et al. 2020, Applied Energy 258:114107 (238 casos)",
+   "doi_url": "https://doi.org/10.1016/j.apenergy.2019.114107",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "20-25 % típico; 45-50 % en edificios muy eficientes",
+   "nota": ""
+  },
+  {
+   "id": "ei_techo_verde_extensivo",
+   "valor": 25,
+   "unidad": "kgCO2e/m2 techo",
+   "rango": [
+    15,
+    45
+   ],
+   "indicador": "carbono",
+   "fuente": "Supuesto (sustrato + membrana + capa drenante)",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO; pedir al agente de catálogo"
+  },
+  {
+   "id": "ei_pv",
+   "valor": 1500,
+   "unidad": "kgCO2e/kWp",
+   "rango": [
+    800,
+    2500
+   ],
+   "indicador": "carbono",
+   "fuente": "Supuesto (paneles c-Si fabricados en China)",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO"
+  },
+  {
+   "id": "ei_arbol_plantado",
+   "valor": 50,
+   "unidad": "kgCO2e/árbol",
+   "rango": [
+    20,
+    150
+   ],
+   "indicador": "carbono",
+   "fuente": "Supuesto (vivero, transporte, plantación, tutor)",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO"
+  },
+  {
+   "id": "fe_sen_2024",
+   "valor": 0.2017,
+   "unidad": "tCO2e/MWh",
+   "rango": [
+    0.18,
+    0.3
+   ],
+   "indicador": "carbono",
+   "fuente": "Cochilco 2025, Emisiones GEI minería del cobre 2024 (factor promedio anual SEN; serie 2018 0,4187 → 2024 0,2017)",
+   "doi_url": "https://www.cochilco.cl/web/download/991/2025/15305/emisiones-de-gases-de-efecto-invernadero-asociadas-a-la-mineria-del-cobre-al-ano-2024.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "promedio anual, no marginal",
+   "nota": ""
+  },
+  {
+   "id": "fe_sen_2050",
+   "valor": 0.03,
+   "unidad": "tCO2e/MWh",
+   "rango": [
+    0.0,
+    0.08
+   ],
+   "indicador": "carbono",
+   "fuente": "Supuesto: descarbonización a carbono neutralidad (Ley 21.455 Marco de Cambio Climático, meta 2050)",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "interpolación lineal 2024→2050",
+   "nota": "SUPUESTO de trayectoria"
+  },
+  {
+   "id": "fe_gas_natural",
+   "valor": 0.202,
+   "unidad": "kgCO2/kWh PCI",
+   "rango": [
+    0.198,
+    0.206
+   ],
+   "indicador": "carbono",
+   "fuente": "IPCC 2006 Vol.2 cap.1 Tabla 1.4 (56.100 kgCO2/TJ)",
+   "doi_url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_1_Ch1_Introduction.pdf",
+   "verificado": false,
+   "confianza": "alta",
+   "validez": "combustión",
+   "nota": "valor estándar; PDF no abrió"
+  },
+  {
+   "id": "dem_calef_casa",
+   "valor": 152,
+   "unidad": "kWh/m2·año",
+   "rango": [
+    80,
+    250
+   ],
+   "indicador": "carbono",
+   "fuente": "MINVU, folleto Calificación Energética de Viviendas 2.0 (vivienda de referencia)",
+   "doi_url": "https://csustentable.minvu.gob.cl/wp-content/uploads/2018/08/Folleto-CEV-2.0-v2.pdf",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "zona térmica no confirmada",
+   "nota": ""
+  },
+  {
+   "id": "dem_calef_depto",
+   "valor": 85,
+   "unidad": "kWh/m2·año",
+   "rango": [
+    40,
+    150
+   ],
+   "indicador": "carbono",
+   "fuente": "MINVU, folleto CEV 2.0",
+   "doi_url": "https://csustentable.minvu.gob.cl/wp-content/uploads/2018/08/Folleto-CEV-2.0-v2.pdf",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "zona térmica no confirmada",
+   "nota": ""
+  },
+  {
+   "id": "dem_elec_no_residencial",
+   "valor": 120,
+   "unidad": "kWh/m2·año",
+   "rango": [
+    70,
+    250
+   ],
+   "indicador": "carbono",
+   "fuente": "Supuesto (oficina/comercio Santiago, electricidad total)",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO"
+  },
+  {
+   "id": "ahorro_envolvente_mejorada",
+   "valor": 0.35,
+   "unidad": "fracción de la demanda térmica",
+   "rango": [
+    0.2,
+    0.5
+   ],
+   "indicador": "carbono",
+   "fuente": "Supuesto (reacondicionamiento térmico tipo PDA Santiago)",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO"
+  },
+  {
+   "id": "ahorro_envolvente_pasiva",
+   "valor": 0.7,
+   "unidad": "fracción de la demanda térmica",
+   "rango": [
+    0.5,
+    0.85
+   ],
+   "indicador": "carbono",
+   "fuente": "Supuesto (estándar Passivhaus ≤15 kWh/m2·año)",
+   "doi_url": "https://passivehouse.com/",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO"
+  },
+  {
+   "id": "ahorro_techo_verde_energia",
+   "valor": 0.05,
+   "unidad": "fracción de la energía del último piso",
+   "rango": [
+    0.0,
+    0.1
+   ],
+   "indicador": "carbono",
+   "fuente": "Fantozzi et al. 2021, Frontiers of Architectural Research (clima mediterráneo, 5-10 % y ≤0,72 kWh/m2 en verano)",
+   "doi_url": "https://arpi.unipi.it/retrieve/e0d6c930-fdc3-fcf8-e053-d805fe0aa794/2021_FRofAR_green%20roofs.pdf",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "sólo último piso; casi nulo con techo bien aislado",
+   "nota": ""
+  },
+  {
+   "id": "ahorro_sombra_arbol_enfriamiento",
+   "valor": 0.1,
+   "unidad": "fracción de la energía de enfriamiento del edificio sombreado",
+   "rango": [
+    0.0,
+    0.3
+   ],
+   "indicador": "carbono",
+   "fuente": "Sin fuente mediterránea verificada; orden de magnitud de estudios de EE.UU.",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "NO VERIFICADO"
+  },
+  {
+   "id": "pv_rendimiento_santiago",
+   "valor": 1500,
+   "unidad": "kWh/kWp·año",
+   "rango": [
+    1350,
+    1650
+   ],
+   "indicador": "carbono",
+   "fuente": "Supuesto; cotejar con Explorador Solar (Min. Energía/U. de Chile)",
+   "doi_url": "https://solar.minenergia.cl/",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "techo sin sombra, inclinación óptima",
+   "nota": "NO VERIFICADO; cielo-comun da sombra"
+  },
+  {
+   "id": "seq_copa_kgC_m2",
+   "valor": 0.28,
+   "unidad": "kgC/m2 copa·año",
+   "rango": [
+    0.14,
+    0.28
+   ],
+   "indicador": "carbono",
+   "fuente": "Nowak et al. 2013, Environ. Pollut. 178:229 (28 ciudades EE.UU.)",
+   "doi_url": "https://doi.org/10.1016/j.envpol.2013.03.019",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "secuestro bruto; para Santiago (seco, crecimiento lento) usar 0,5-1,0 × este valor",
+   "nota": "rango bajo = descuento 50 % propuesto"
+  },
+  {
+   "id": "descuento_seq_santiago",
+   "valor": 0.65,
+   "unidad": "multiplicador",
+   "rango": [
+    0.5,
+    1.0
+   ],
+   "indicador": "carbono",
+   "fuente": "Supuesto basado en crecimiento DAP 0,12-0,36 cm/año en Santiago (Escobedo et al. 2016, Forests 7:121)",
+   "doi_url": "https://doi.org/10.3390/f7060121",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO informado"
+  },
+  {
+   "id": "stock_copa_kgC_m2",
+   "valor": 7.69,
+   "unidad": "kgC/m2 copa",
+   "rango": [
+    5.0,
+    9.0
+   ],
+   "indicador": "carbono",
+   "fuente": "Nowak et al. 2013",
+   "doi_url": "https://doi.org/10.1016/j.envpol.2013.03.019",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "árbol completo, EE.UU.",
+   "nota": ""
+  },
+  {
+   "id": "seq_suelo_cesped_tC_ha",
+   "valor": 1.4,
+   "unidad": "tC/ha·año",
+   "rango": [
+    1.0,
+    1.7
+   ],
+   "indicador": "carbono",
+   "fuente": "Phillips et al. 2023, Sci. Total Environ. 858:159974 (meta-análisis, 5,3 MgCO2/ha·año; IC 3,7-6,2)",
+   "doi_url": "https://par.nsf.gov/biblio/10438073",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "pasto <10 años; tiende a 0 a ~50 años",
+   "nota": "cifra del resumen"
+  },
+  {
+   "id": "seq_suelo_jardin_nativo_tC_ha",
+   "valor": 0.5,
+   "unidad": "tC/ha·año",
+   "rango": [
+    0.2,
+    1.0
+   ],
+   "indicador": "carbono",
+   "fuente": "Supuesto: menor que césped regado (sin riego ni fertilización)",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO"
+  },
+  {
+   "id": "c_a_co2",
+   "valor": 3.667,
+   "unidad": "kgCO2/kgC",
+   "rango": [
+    3.667,
+    3.667
+   ],
+   "indicador": "carbono",
+   "fuente": "estequiometría 44/12",
+   "doi_url": "",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "alometria_udb",
+   "valor": null,
+   "unidad": "",
+   "rango": null,
+   "indicador": "carbono",
+   "fuente": "McPherson, van Doorn & Peper 2016, Urban Tree Database (365 ecuaciones, 171 especies)",
+   "doi_url": "https://doi.org/10.2737/RDS-2016-0005",
+   "verificado": false,
+   "confianza": "alta",
+   "validez": "EE.UU.; usar para copa(edad) por especie",
+   "nota": "tabla externa"
+  },
+  {
+   "id": "factor_mantencion_cesped",
+   "valor": 0.5,
+   "unidad": "fracción del secuestro anulada por corte y fertilización",
+   "rango": [
+    0.2,
+    1.0
+   ],
+   "indicador": "carbono",
+   "fuente": "Selhorst & Lal 2013 (el secuestro neto de prados se anula con la mantención)",
+   "doi_url": "https://pubmed.ncbi.nlm.nih.gov/23124590/",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "orden de magnitud"
+  },
+  {
+   "id": "icu_b_ndvi",
+   "valor": -4.13,
+   "unidad": "°C LST por unidad de NDVI",
+   "rango": [
+    -5.249,
+    -2.909
+   ],
+   "indicador": "calor",
+   "fuente": "Calibración propia NETEO: OLS LST Landsat verano 2025-26 ~ NDVI S2 + λp + f_vial + vol + SVF + elev + x + y, tejido urbano Gran Santiago, 90 m",
+   "doi_url": "data/neteo/icu_calibracion.json",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "R2 CV por bloques 0.51, RMSE 2.0 °C; rango [0.021925872415304182, 0.560887904167175]",
+   "nota": "rango = IC95 bootstrap por bloques de 3 km; efecto sobre LST (superficie), no aire"
+  },
+  {
+   "id": "icu_b_lambda_p",
+   "valor": 6.465,
+   "unidad": "°C LST por unidad de fracción construida",
+   "rango": [
+    5.119,
+    7.779
+   ],
+   "indicador": "calor",
+   "fuente": "Calibración propia NETEO: OLS LST Landsat verano 2025-26 ~ NDVI S2 + λp + f_vial + vol + SVF + elev + x + y, tejido urbano Gran Santiago, 90 m",
+   "doi_url": "data/neteo/icu_calibracion.json",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "R2 CV por bloques 0.51, RMSE 2.0 °C; rango [0.0, 0.7037037014961243]",
+   "nota": "rango = IC95 bootstrap por bloques de 3 km; efecto sobre LST (superficie), no aire"
+  },
+  {
+   "id": "icu_b_f_vial",
+   "valor": -1.588,
+   "unidad": "°C LST por unidad de fracción de calzada",
+   "rango": [
+    -2.194,
+    -0.904
+   ],
+   "indicador": "calor",
+   "fuente": "Calibración propia NETEO: OLS LST Landsat verano 2025-26 ~ NDVI S2 + λp + f_vial + vol + SVF + elev + x + y, tejido urbano Gran Santiago, 90 m",
+   "doi_url": "data/neteo/icu_calibracion.json",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "R2 CV por bloques 0.51, RMSE 2.0 °C; rango [0.0, 0.6666666865348816]",
+   "nota": "rango = IC95 bootstrap por bloques de 3 km; efecto sobre LST (superficie), no aire"
+  },
+  {
+   "id": "icu_b_svf_proxy",
+   "valor": 7.739,
+   "unidad": "°C LST por unidad de SVF",
+   "rango": [
+    6.471,
+    9.385
+   ],
+   "indicador": "calor",
+   "fuente": "Calibración propia NETEO: OLS LST Landsat verano 2025-26 ~ NDVI S2 + λp + f_vial + vol + SVF + elev + x + y, tejido urbano Gran Santiago, 90 m",
+   "doi_url": "data/neteo/icu_calibracion.json",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "R2 CV por bloques 0.51, RMSE 2.0 °C; rango [0.1905152553319931, 1.0]",
+   "nota": "rango = IC95 bootstrap por bloques de 3 km; efecto sobre LST (superficie), no aire"
+  },
+  {
+   "id": "icu_lst_a_taire",
+   "valor": 0.35,
+   "unidad": "°C aire / °C LST",
+   "rango": [
+    0.2,
+    0.5
+   ],
+   "indicador": "calor",
+   "fuente": "Supuesto: la diferencia de temperatura del aire es una fracción de la de superficie de día",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO; ver metricas.md"
+  },
+  {
+   "id": "si_copa_umbrales",
+   "valor": [
+    10.5,
+    19.2,
+    29.1,
+    59.7
+   ],
+   "unidad": "% copa → 1,2,3,4 pts",
+   "rango": [
+    0,
+    100
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Chan et al. 2014, Singapore Index User's Manual, indicador 12",
+   "doi_url": "https://www.cbd.int/authorities/doc/Singapore-Index-User-Manual-20140730-en.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "ciudad completa; aplicado a zona como proxy",
+   "nota": ""
+  },
+  {
+   "id": "si_permeable_umbrales",
+   "valor": [
+    33.1,
+    39.8,
+    64.3,
+    75.0
+   ],
+   "unidad": "% permeable → 1,2,3,4 pts",
+   "rango": [
+    0,
+    100
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Singapore Index, indicador 11",
+   "doi_url": "https://www.cbd.int/authorities/doc/Singapore-Index-User-Manual-20140730-en.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "si_natural_umbrales",
+   "valor": [
+    1.0,
+    7.0,
+    14.0,
+    20.0
+   ],
+   "unidad": "% área natural → 1,2,3,4 pts",
+   "rango": [
+    0,
+    100
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Singapore Index, indicador 1",
+   "doi_url": "https://www.cbd.int/authorities/doc/Singapore-Index-User-Manual-20140730-en.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "si_meff_umbrales_ha",
+   "valor": [
+    200,
+    500,
+    1000,
+    1500
+   ],
+   "unidad": "ha → 1,2,3,4 pts",
+   "rango": [
+    0,
+    100000.0
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Singapore Index, indicador 2 (effective mesh size, Jaeger 2000 doi:10.1023/A:1008129329289); parches a <100 m se consideran unidos",
+   "doi_url": "https://www.cbd.int/authorities/doc/Singapore-Index-User-Manual-20140730-en.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "escala ciudad; en zona usar Δm_eff relativo",
+   "nota": ""
+  },
+  {
+   "id": "si_invasoras_max_pct",
+   "valor": 1.0,
+   "unidad": "% especies invasoras para 4 pts (0 pts si >30 %)",
+   "rango": [
+    1,
+    30
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Singapore Index, indicador 10",
+   "doi_url": "https://www.cbd.int/authorities/doc/Singapore-Index-User-Manual-20140730-en.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "baf_sellado",
+   "valor": 0.0,
+   "unidad": "peso por m2",
+   "rango": [
+    0,
+    1
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, Biotope Area Factor (BAF)",
+   "doi_url": "https://berlin.de/sen/uvk/en/nature-and-green/landscape-planning/baf-biotope-area-factor/calculating-the-baf",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "",
+   "nota": "valor visto en extracto oficial"
+  },
+  {
+   "id": "baf_parcialmente_sellado",
+   "valor": 0.3,
+   "unidad": "peso por m2",
+   "rango": [
+    0,
+    1
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, Biotope Area Factor (BAF)",
+   "doi_url": "https://berlin.de/sen/uvk/en/nature-and-green/landscape-planning/baf-biotope-area-factor/calculating-the-baf",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "valor clásico de memoria, NO VERIFICADO"
+  },
+  {
+   "id": "baf_semiabierto",
+   "valor": 0.5,
+   "unidad": "peso por m2",
+   "rango": [
+    0,
+    1
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, Biotope Area Factor (BAF)",
+   "doi_url": "https://berlin.de/sen/uvk/en/nature-and-green/landscape-planning/baf-biotope-area-factor/calculating-the-baf",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "valor clásico de memoria, NO VERIFICADO"
+  },
+  {
+   "id": "baf_veg_sin_suelo_menos_80cm",
+   "valor": 0.5,
+   "unidad": "peso por m2",
+   "rango": [
+    0,
+    1
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, Biotope Area Factor (BAF)",
+   "doi_url": "https://berlin.de/sen/uvk/en/nature-and-green/landscape-planning/baf-biotope-area-factor/calculating-the-baf",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "valor clásico de memoria, NO VERIFICADO"
+  },
+  {
+   "id": "baf_veg_sin_suelo_mas_80cm",
+   "valor": 0.7,
+   "unidad": "peso por m2",
+   "rango": [
+    0,
+    1
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, Biotope Area Factor (BAF)",
+   "doi_url": "https://berlin.de/sen/uvk/en/nature-and-green/landscape-planning/baf-biotope-area-factor/calculating-the-baf",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "valor clásico de memoria, NO VERIFICADO"
+  },
+  {
+   "id": "baf_veg_conectada_suelo",
+   "valor": 1.0,
+   "unidad": "peso por m2",
+   "rango": [
+    0,
+    1
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, Biotope Area Factor (BAF)",
+   "doi_url": "https://berlin.de/sen/uvk/en/nature-and-green/landscape-planning/baf-biotope-area-factor/calculating-the-baf",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "",
+   "nota": "valor visto en extracto oficial"
+  },
+  {
+   "id": "baf_infiltracion_lluvia_techo",
+   "valor": 0.2,
+   "unidad": "peso por m2",
+   "rango": [
+    0,
+    1
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, Biotope Area Factor (BAF)",
+   "doi_url": "https://berlin.de/sen/uvk/en/nature-and-green/landscape-planning/baf-biotope-area-factor/calculating-the-baf",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "",
+   "nota": "valor visto en extracto oficial"
+  },
+  {
+   "id": "baf_cuerpo_agua",
+   "valor": 0.5,
+   "unidad": "peso por m2",
+   "rango": [
+    0,
+    1
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, Biotope Area Factor (BAF)",
+   "doi_url": "https://berlin.de/sen/uvk/en/nature-and-green/landscape-planning/baf-biotope-area-factor/calculating-the-baf",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "",
+   "nota": "valor visto en extracto oficial"
+  },
+  {
+   "id": "baf_techo_verde_extensivo",
+   "valor": 0.5,
+   "unidad": "peso por m2",
+   "rango": [
+    0,
+    1
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, Biotope Area Factor (BAF)",
+   "doi_url": "https://berlin.de/sen/uvk/en/nature-and-green/landscape-planning/baf-biotope-area-factor/calculating-the-baf",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "",
+   "nota": "valor visto en extracto oficial"
+  },
+  {
+   "id": "baf_techo_verde_semiintensivo",
+   "valor": 0.7,
+   "unidad": "peso por m2",
+   "rango": [
+    0,
+    1
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, Biotope Area Factor (BAF)",
+   "doi_url": "https://berlin.de/sen/uvk/en/nature-and-green/landscape-planning/baf-biotope-area-factor/calculating-the-baf",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "",
+   "nota": "valor visto en extracto oficial"
+  },
+  {
+   "id": "baf_techo_verde_intensivo",
+   "valor": 0.8,
+   "unidad": "peso por m2",
+   "rango": [
+    0,
+    1
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, Biotope Area Factor (BAF)",
+   "doi_url": "https://berlin.de/sen/uvk/en/nature-and-green/landscape-planning/baf-biotope-area-factor/calculating-the-baf",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "",
+   "nota": "valor visto en extracto oficial"
+  },
+  {
+   "id": "baf_muro_verde",
+   "valor": 0.7,
+   "unidad": "peso por m2",
+   "rango": [
+    0,
+    1
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, Biotope Area Factor (BAF)",
+   "doi_url": "https://berlin.de/sen/uvk/en/nature-and-green/landscape-planning/baf-biotope-area-factor/calculating-the-baf",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "",
+   "nota": "valor visto en extracto oficial"
+  },
+  {
+   "id": "baf_meta_residencial",
+   "valor": 0.6,
+   "unidad": "BAF",
+   "rango": [
+    0.3,
+    0.6
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, BAF: meta residencial/pública 0,6; comercial 0,3",
+   "doi_url": "https://berlin.de/sen/uvk/en/nature-and-green/landscape-planning/baf-biotope-area-factor/calculating-the-baf",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "regla_10_20_30",
+   "valor": [
+    0.1,
+    0.2,
+    0.3
+   ],
+   "unidad": "fracción máx. por especie, género, familia",
+   "rango": null,
+   "indicador": "biodiversidad",
+   "fuente": "Santamour 1990, METRIA 7 (sin DOI); evaluada por Kendal, Dobbs & Lohr 2014, UFUG 13",
+   "doi_url": "https://doi.org/10.1016/j.ufug.2014.04.004",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Kendal: a nivel especie casi ninguna ciudad cumple",
+   "nota": "Santamour original no verificado"
+  },
+  {
+   "id": "castigo_monocultivo",
+   "valor": 0.5,
+   "unidad": "multiplicador del puntaje de biodiversidad si se viola 10-20-30",
+   "rango": [
+    0.3,
+    0.7
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Decisión de diseño NETEO (no compensable)",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "parámetro de política, no científico"
+  },
+  {
+   "id": "meta_frac_nativas",
+   "valor": 0.7,
+   "unidad": "fracción de individuos nativos",
+   "rango": [
+    0.5,
+    1.0
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Decisión de diseño NETEO (Singapore Index indicadores 3-8 valoran especies nativas)",
+   "doi_url": "https://www.cbd.int/authorities/doc/Singapore-Index-User-Manual-20140730-en.pdf",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "parámetro de política"
+  },
+  {
+   "id": "utci_categorias",
+   "valor": [
+    9,
+    26,
+    32,
+    38,
+    46
+   ],
+   "unidad": "°C: límites sin estrés / moderado / fuerte / muy fuerte / extremo",
+   "rango": null,
+   "indicador": "confort",
+   "fuente": "Bröde et al. 2012, Int J Biometeorol 56:481",
+   "doi_url": "https://doi.org/10.1007/s00484-011-0454-1",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "dtmrt_sombra_arbol",
+   "valor": -30,
+   "unidad": "K Tmrt bajo copa vs sol (10-16 h, ola de calor)",
+   "rango": [
+    -39,
+    -15
+   ],
+   "indicador": "confort",
+   "fuente": "Lee, Mayer & Chen 2016, Landsc. Urban Plan. 148 (Friburgo, ENVI-met): hasta −39,1 K Tmrt, −17,4 K PET",
+   "doi_url": "https://doi.org/10.1016/j.landurbplan.2015.12.004",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "día despejado de verano",
+   "nota": "cifras de resumen secundario"
+  },
+  {
+   "id": "dutci_sombra_arbol",
+   "valor": -6,
+   "unidad": "°C UTCI bajo copa vs sol",
+   "rango": [
+    -10,
+    -3
+   ],
+   "indicador": "confort",
+   "fuente": "Derivado: ΔUTCI ≈ 0,2 × ΔTmrt (pendiente típica del polinomio UTCI a 30-35 °C con viento bajo)",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO informado"
+  },
+  {
+   "id": "regla_3_30_300",
+   "valor": [
+    3,
+    0.3,
+    300
+   ],
+   "unidad": "árboles visibles / fracción de copa / m a verde",
+   "rango": null,
+   "indicador": "confort",
+   "fuente": "Konijnendijk 2023, J. Forestry Research",
+   "doi_url": "https://doi.org/10.1007/s11676-022-01523-z",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "oms_verde_min_ha",
+   "valor": 0.5,
+   "unidad": "ha de verde público a ≤300 m",
+   "rango": [
+    0.5,
+    1.0
+   ],
+   "indicador": "confort",
+   "fuente": "WHO Europe 2016, Urban green spaces and health; Egorov et al. 2016 usa 1 ha",
+   "doi_url": "https://www.who.int/europe/publications/i/item/who-euro-2016-3352-43111-60341",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "copa30_enfriamiento",
+   "valor": 0.4,
+   "unidad": "°C aire (promedio ciudad) al llevar copa a 30 %",
+   "rango": [
+    0.0,
+    1.3
+   ],
+   "indicador": "confort",
+   "fuente": "Iungman et al. 2023, Lancet 401:577 (93 ciudades europeas)",
+   "doi_url": "https://doi.org/10.1016/S0140-6736(22)02585-5",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Europa; extrapolar a Santiago es supuesto",
+   "nota": ""
+  },
+  {
+   "id": "copa30_mortalidad_evitada",
+   "valor": 0.0184,
+   "unidad": "fracción de muertes de verano evitadas",
+   "rango": [
+    0.017,
+    0.02
+   ],
+   "indicador": "confort",
+   "fuente": "Iungman et al. 2023",
+   "doi_url": "https://doi.org/10.1016/S0140-6736(22)02585-5",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Europa",
+   "nota": ""
+  },
+  {
+   "id": "gvi_definicion",
+   "valor": null,
+   "unidad": "fracción de píxeles verdes en vistas de calle",
+   "rango": [
+    0,
+    1
+   ],
+   "indicador": "confort",
+   "fuente": "Li et al. 2015, UFUG 14:675",
+   "doi_url": "https://doi.org/10.1016/j.ufug.2015.06.006",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "en el visor se calcula con render 3D desde la calle",
+   "nota": ""
+  },
+  {
+   "id": "valor_arbol_calle_usd",
+   "valor": 8870,
+   "unidad": "USD por casa con árbol de calle al frente",
+   "rango": [
+    7020,
+    8870
+   ],
+   "indicador": "atractivo",
+   "fuente": "Donovan & Butry 2010, Landsc. Urban Plan. 94:77 (Portland)",
+   "doi_url": "https://doi.org/10.1016/j.landurbplan.2009.07.019",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "EE.UU.; en Chile usar como % (~3 % del precio)",
+   "nota": ""
+  },
+  {
+   "id": "valor_arbol_calle_pct",
+   "valor": 0.03,
+   "unidad": "fracción del precio de venta",
+   "rango": [
+    0.01,
+    0.05
+   ],
+   "indicador": "atractivo",
+   "fuente": "Derivado de Donovan & Butry 2010 (8870 / precio mediano ~ 270 mil USD)",
+   "doi_url": "https://doi.org/10.1016/j.landurbplan.2009.07.019",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "conversión propia"
+  },
+  {
+   "id": "visitas_flickr_proxy",
+   "valor": null,
+   "unidad": "fotos geolocalizadas ~ visitas",
+   "rango": null,
+   "indicador": "atractivo",
+   "fuente": "Wood et al. 2013, Sci. Rep. 3:2976 (836 sitios)",
+   "doi_url": "https://doi.org/10.1038/srep02976",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "proxy de visitas a parques",
+   "nota": ""
+  },
+  {
+   "id": "meta_hedonica_parques",
+   "valor": null,
+   "unidad": "",
+   "rango": null,
+   "indicador": "atractivo",
+   "fuente": "Brander & Koetse 2011, J. Environ. Manage. 92:2763",
+   "doi_url": "https://doi.org/10.1016/j.jenvman.2011.06.019",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "parques urbanos se valoran más con densidad",
+   "nota": "coeficiente no extraído"
+  },
+  {
+   "id": "dt_albedo_ciudad_por_0_1",
+   "valor": -0.3,
+   "unidad": "K aire medio por +0,1 de albedo urbano",
+   "rango": [
+    -0.9,
+    -0.1
+   ],
+   "indicador": "calor",
+   "fuente": "Santamouris 2014, Solar Energy 103:682 'Cooling the cities' (pico ~−0,9 K)",
+   "doi_url": "https://doi.org/10.1016/j.solener.2012.07.003",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "aumento de albedo a escala ciudad (simulaciones)",
+   "nota": ""
+  },
+  {
+   "id": "dt_albedo_techos_por_0_1",
+   "valor": -0.2,
+   "unidad": "K aire por +0,1 de albedo de techos",
+   "rango": [
+    -0.33,
+    -0.1
+   ],
+   "indicador": "calor",
+   "fuente": "Santamouris 2014",
+   "doi_url": "https://doi.org/10.1016/j.solener.2012.07.003",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "techos fríos a escala ciudad",
+   "nota": ""
+  },
+  {
+   "id": "dt_techo_verde_ciudad",
+   "valor": -0.3,
+   "unidad": "K aire medio (cubrir los techos de la ciudad)",
+   "rango": [
+    -3.0,
+    -0.3
+   ],
+   "indicador": "calor",
+   "fuente": "Santamouris 2014",
+   "doi_url": "https://doi.org/10.1016/j.solener.2012.07.003",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "simulaciones a escala ciudad; con riego",
+   "nota": ""
+  },
+  {
+   "id": "dt_parque_dia",
+   "valor": -0.94,
+   "unidad": "°C aire parque vs entorno, de día",
+   "rango": [
+    -1.5,
+    -0.5
+   ],
+   "indicador": "calor",
+   "fuente": "Bowler et al. 2010, Landsc. Urban Plan. 97:147 (meta-análisis); Knight et al. 2021 actualiza a −0,8",
+   "doi_url": "https://doi.org/10.1016/j.landurbplan.2010.05.006",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "umbral_copa_40",
+   "valor": 0.4,
+   "unidad": "fracción de copa sobre la que el enfriamiento se acelera",
+   "rango": [
+    0.3,
+    0.5
+   ],
+   "indicador": "calor",
+   "fuente": "Ziter et al. 2019, PNAS 116:7575 (Madison; escala 60-90 m; poco efecto nocturno)",
+   "doi_url": "https://doi.org/10.1073/pnas.1817561116",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "clima continental",
+   "nota": ""
+  },
+  {
+   "id": "dt_agua_urbana",
+   "valor": -2.5,
+   "unidad": "K aire cerca de cuerpos de agua (meses cálidos)",
+   "rango": [
+    -3.2,
+    -1.9
+   ],
+   "indicador": "calor",
+   "fuente": "Völker et al. 2013, Erdkunde 67(4) (27 estudios)",
+   "doi_url": "https://doi.org/10.3112/erdkunde.2013.04.05",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "alcance ~30-100 m del borde; hemisferio norte",
+   "nota": ""
+  },
+  {
+   "id": "dt_mitigacion_pico",
+   "valor": -2.0,
+   "unidad": "K temperatura pico (media −0,74)",
+   "rango": [
+    -4.0,
+    -0.5
+   ],
+   "indicador": "calor",
+   "fuente": "Santamouris et al. 2017, Solar Energy 154:14 (~220 proyectos reales)",
+   "doi_url": "https://doi.org/10.1016/j.solener.2016.12.006",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "techo empírico: 90 % de proyectos <4 K",
+   "nota": ""
+  },
+  {
+   "id": "dt_fachada_verde_superficie",
+   "valor": -10,
+   "unidad": "K temperatura de superficie de fachada",
+   "rango": [
+    -15,
+    -5
+   ],
+   "indicador": "calor",
+   "fuente": "Sin fuente abierta verificada (valor típico de muros verdes en verano)",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "efecto en el aire de calle <0,5 K",
+   "nota": "NO VERIFICADO"
+  },
+  {
+   "id": "vd_pm25_3ms",
+   "valor": 0.15,
+   "unidad": "cm/s por unidad de LAI",
+   "rango": [
+    0.018,
+    0.285
+   ],
+   "indicador": "aire",
+   "fuente": "Nowak et al. 2013, Environ. Pollut. 178:395, Tabla 3 (viento 3 m/s)",
+   "doi_url": "https://doi.org/10.1016/j.envpol.2013.03.050",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "1 m/s: 0,03; 6 m/s: 0,20; 0 m/s: 0",
+   "nota": ""
+  },
+  {
+   "id": "resusp_pm25_3ms",
+   "valor": 0.045,
+   "unidad": "fracción/h del material depositado",
+   "rango": [
+    0.015,
+    0.09
+   ],
+   "indicador": "aire",
+   "fuente": "Nowak et al. 2013, Tabla 3",
+   "doi_url": "https://doi.org/10.1016/j.envpol.2013.03.050",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "vd_no2_dia",
+   "valor": 0.36,
+   "unidad": "cm/s",
+   "rango": [
+    0.29,
+    0.44
+   ],
+   "indicador": "aire",
+   "fuente": "Nowak et al. 2006, UFUG 4:115",
+   "doi_url": "https://doi.org/10.1016/j.ufug.2006.01.007",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "de día con hojas",
+   "nota": ""
+  },
+  {
+   "id": "remocion_pm25_g_m2",
+   "valor": 0.28,
+   "unidad": "g/m2 copa·año",
+   "rango": [
+    0.13,
+    0.5
+   ],
+   "indicador": "aire",
+   "fuente": "Nowak et al. 2014, Environ. Pollut. 193:119, Tabla 5 (urbano EE.UU.)",
+   "doi_url": "https://doi.org/10.1016/j.envpol.2014.05.028",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "escalar por C_local/C_EEUU (~8 µg/m3): en Santiago MP2,5 ~25 µg/m3 → ×3",
+   "nota": ""
+  },
+  {
+   "id": "remocion_no2_g_m2",
+   "valor": 0.7,
+   "unidad": "g/m2 copa·año",
+   "rango": [
+    0.3,
+    1.2
+   ],
+   "indicador": "aire",
+   "fuente": "Nowak et al. 2014, Tabla 5",
+   "doi_url": "https://doi.org/10.1016/j.envpol.2014.05.028",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "remocion_total_g_m2",
+   "valor": 10.8,
+   "unidad": "g/m2 copa·año (todos)",
+   "rango": [
+    6.2,
+    23.1
+   ],
+   "indicador": "aire",
+   "fuente": "Nowak et al. 2006 (55 ciudades)",
+   "doi_url": "https://doi.org/10.1016/j.ufug.2006.01.007",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "efecto_concentracion_pm25",
+   "valor": 0.00127,
+   "unidad": "fracción de reducción de concentración",
+   "rango": [
+    0.0005,
+    0.01
+   ],
+   "indicador": "aire",
+   "fuente": "Nowak et al. 2014",
+   "doi_url": "https://doi.org/10.1016/j.envpol.2014.05.028",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "el efecto en la concentración es <1 %: se comunica como tal",
+   "nota": ""
+  },
+  {
+   "id": "c_pm25_eeuu_ref",
+   "valor": 8.0,
+   "unidad": "µg/m3",
+   "rango": [
+    6,
+    10
+   ],
+   "indicador": "aire",
+   "fuente": "Supuesto: media urbana EE.UU. ~2010 para escalar la remoción",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO"
+  },
+  {
+   "id": "regla_canon_hw",
+   "valor": 0.5,
+   "unidad": "H/W sobre el cual árboles altos de copa densa en calzada empeoran el aire a nivel de vereda",
+   "rango": [
+    0.5,
+    1.0
+   ],
+   "indicador": "aire",
+   "fuente": "Janhäll 2015, Atmos. Environ. 105:130; Abhijith et al. 2017, Atmos. Environ. 162:71 (cualitativo)",
+   "doi_url": "https://doi.org/10.1016/j.atmosenv.2015.01.052",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "umbral numérico es decisión de diseño; los papers dan la regla cualitativa",
+   "nota": "umbral NO VERIFICADO"
+  },
+  {
+   "id": "c_escorrentia_asfalto",
+   "valor": 0.82,
+   "unidad": "adimensional",
+   "rango": [
+    0.7,
+    0.95
+   ],
+   "indicador": "agua",
+   "fuente": "SERVIU RM/MINVU, Manual de Pavimentación y Aguas Lluvias, cap. 5, Tablas 5.4-5 y 5.4-6",
+   "doi_url": "https://pavimentacion.metropolitana.minvu.cl/doc/MPALL/mpall3docs/Cap%205%20Diseno%20elementos%20Urbanos%20de%20Infraestructura%20de%20Aguas%20Lluvias.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Región Metropolitana, método racional",
+   "nota": ""
+  },
+  {
+   "id": "c_escorrentia_hormigon",
+   "valor": 0.87,
+   "unidad": "adimensional",
+   "rango": [
+    0.8,
+    0.95
+   ],
+   "indicador": "agua",
+   "fuente": "SERVIU RM/MINVU, Manual de Pavimentación y Aguas Lluvias, cap. 5, Tablas 5.4-5 y 5.4-6",
+   "doi_url": "https://pavimentacion.metropolitana.minvu.cl/doc/MPALL/mpall3docs/Cap%205%20Diseno%20elementos%20Urbanos%20de%20Infraestructura%20de%20Aguas%20Lluvias.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Región Metropolitana, método racional",
+   "nota": ""
+  },
+  {
+   "id": "c_escorrentia_adoquin_permeable",
+   "valor": 0.6,
+   "unidad": "adimensional",
+   "rango": [
+    0.5,
+    0.7
+   ],
+   "indicador": "agua",
+   "fuente": "SERVIU RM/MINVU, Manual de Pavimentación y Aguas Lluvias, cap. 5, Tablas 5.4-5 y 5.4-6",
+   "doi_url": "https://pavimentacion.metropolitana.minvu.cl/doc/MPALL/mpall3docs/Cap%205%20Diseno%20elementos%20Urbanos%20de%20Infraestructura%20de%20Aguas%20Lluvias.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Región Metropolitana, método racional",
+   "nota": ""
+  },
+  {
+   "id": "c_escorrentia_maicillo",
+   "valor": 0.4,
+   "unidad": "adimensional",
+   "rango": [
+    0.3,
+    0.5
+   ],
+   "indicador": "agua",
+   "fuente": "SERVIU RM/MINVU, Manual de Pavimentación y Aguas Lluvias, cap. 5, Tablas 5.4-5 y 5.4-6",
+   "doi_url": "https://pavimentacion.metropolitana.minvu.cl/doc/MPALL/mpall3docs/Cap%205%20Diseno%20elementos%20Urbanos%20de%20Infraestructura%20de%20Aguas%20Lluvias.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Región Metropolitana, método racional",
+   "nota": ""
+  },
+  {
+   "id": "c_escorrentia_techo_metalico",
+   "valor": 0.9,
+   "unidad": "adimensional",
+   "rango": [
+    0.85,
+    0.95
+   ],
+   "indicador": "agua",
+   "fuente": "SERVIU RM/MINVU, Manual de Pavimentación y Aguas Lluvias, cap. 5, Tablas 5.4-5 y 5.4-6",
+   "doi_url": "https://pavimentacion.metropolitana.minvu.cl/doc/MPALL/mpall3docs/Cap%205%20Diseno%20elementos%20Urbanos%20de%20Infraestructura%20de%20Aguas%20Lluvias.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Región Metropolitana, método racional",
+   "nota": ""
+  },
+  {
+   "id": "c_escorrentia_techo_teja",
+   "valor": 0.8,
+   "unidad": "adimensional",
+   "rango": [
+    0.7,
+    0.9
+   ],
+   "indicador": "agua",
+   "fuente": "SERVIU RM/MINVU, Manual de Pavimentación y Aguas Lluvias, cap. 5, Tablas 5.4-5 y 5.4-6",
+   "doi_url": "https://pavimentacion.metropolitana.minvu.cl/doc/MPALL/mpall3docs/Cap%205%20Diseno%20elementos%20Urbanos%20de%20Infraestructura%20de%20Aguas%20Lluvias.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Región Metropolitana, método racional",
+   "nota": ""
+  },
+  {
+   "id": "c_escorrentia_suelo_desnudo",
+   "valor": 0.6,
+   "unidad": "adimensional",
+   "rango": [
+    0.5,
+    0.7
+   ],
+   "indicador": "agua",
+   "fuente": "SERVIU RM/MINVU, Manual de Pavimentación y Aguas Lluvias, cap. 5, Tablas 5.4-5 y 5.4-6",
+   "doi_url": "https://pavimentacion.metropolitana.minvu.cl/doc/MPALL/mpall3docs/Cap%205%20Diseno%20elementos%20Urbanos%20de%20Infraestructura%20de%20Aguas%20Lluvias.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Región Metropolitana, método racional",
+   "nota": ""
+  },
+  {
+   "id": "c_escorrentia_pasto_arenoso",
+   "valor": 0.12,
+   "unidad": "adimensional",
+   "rango": [
+    0.05,
+    0.2
+   ],
+   "indicador": "agua",
+   "fuente": "SERVIU RM/MINVU, Manual de Pavimentación y Aguas Lluvias, cap. 5, Tablas 5.4-5 y 5.4-6",
+   "doi_url": "https://pavimentacion.metropolitana.minvu.cl/doc/MPALL/mpall3docs/Cap%205%20Diseno%20elementos%20Urbanos%20de%20Infraestructura%20de%20Aguas%20Lluvias.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Región Metropolitana, método racional",
+   "nota": ""
+  },
+  {
+   "id": "c_escorrentia_pasto_arcilloso",
+   "valor": 0.25,
+   "unidad": "adimensional",
+   "rango": [
+    0.15,
+    0.35
+   ],
+   "indicador": "agua",
+   "fuente": "SERVIU RM/MINVU, Manual de Pavimentación y Aguas Lluvias, cap. 5, Tablas 5.4-5 y 5.4-6",
+   "doi_url": "https://pavimentacion.metropolitana.minvu.cl/doc/MPALL/mpall3docs/Cap%205%20Diseno%20elementos%20Urbanos%20de%20Infraestructura%20de%20Aguas%20Lluvias.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Región Metropolitana, método racional",
+   "nota": ""
+  },
+  {
+   "id": "c_escorrentia_parque_plaza",
+   "valor": 0.17,
+   "unidad": "adimensional",
+   "rango": [
+    0.1,
+    0.25
+   ],
+   "indicador": "agua",
+   "fuente": "SERVIU RM/MINVU, Manual de Pavimentación y Aguas Lluvias, cap. 5, Tablas 5.4-5 y 5.4-6",
+   "doi_url": "https://pavimentacion.metropolitana.minvu.cl/doc/MPALL/mpall3docs/Cap%205%20Diseno%20elementos%20Urbanos%20de%20Infraestructura%20de%20Aguas%20Lluvias.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "Región Metropolitana, método racional",
+   "nota": ""
+  },
+  {
+   "id": "c_escorrentia_techo_verde_ext",
+   "valor": 0.5,
+   "unidad": "adimensional",
+   "rango": [
+    0.3,
+    0.7
+   ],
+   "indicador": "agua",
+   "fuente": "Supuesto coherente con retención anual 45 % (Mentens et al. 2006)",
+   "doi_url": "https://doi.org/10.1016/j.landurbplan.2005.02.010",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "NO VERIFICADO"
+  },
+  {
+   "id": "c_escorrentia_jardin_lluvia",
+   "valor": 0.1,
+   "unidad": "adimensional",
+   "rango": [
+    0.0,
+    0.2
+   ],
+   "indicador": "agua",
+   "fuente": "Supuesto (biofiltro dimensionado para T=2)",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO"
+  },
+  {
+   "id": "cf_t10",
+   "valor": 1.0,
+   "unidad": "coef. de frecuencia T=10",
+   "rango": [
+    1.0,
+    1.0
+   ],
+   "indicador": "agua",
+   "fuente": "MPALL cap. 5, Tabla 5.4-1 (T=2: 0,64; T=5: 0,86; T=100: 1,45)",
+   "doi_url": "https://pavimentacion.metropolitana.minvu.cl/doc/MPALL/mpall3docs/Cap%205%20Diseno%20elementos%20Urbanos%20de%20Infraestructura%20de%20Aguas%20Lluvias.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "cd1_t10",
+   "valor": 0.17,
+   "unidad": "lluvia 1 h / lluvia diaria",
+   "rango": [
+    0.17,
+    0.19
+   ],
+   "indicador": "agua",
+   "fuente": "MPALL cap. 5, Tabla 5.4-2",
+   "doi_url": "https://pavimentacion.metropolitana.minvu.cl/doc/MPALL/mpall3docs/Cap%205%20Diseno%20elementos%20Urbanos%20de%20Infraestructura%20de%20Aguas%20Lluvias.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": ""
+  },
+  {
+   "id": "pd10_santiago_mm",
+   "valor": 80,
+   "unidad": "mm (lluvia diaria T=10)",
+   "rango": [
+    65,
+    95
+   ],
+   "indicador": "agua",
+   "fuente": "Mapa de isoyetas DGA en MPALL Fig. 5.4-1 (no leído)",
+   "doi_url": "https://pavimentacion.metropolitana.minvu.cl/doc/MPALL/mpall3docs/Cap%205%20Diseno%20elementos%20Urbanos%20de%20Infraestructura%20de%20Aguas%20Lluvias.pdf",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "Santiago centro",
+   "nota": "NO VERIFICADO"
+  },
+  {
+   "id": "pp_anual_santiago_mm",
+   "valor": 286.3,
+   "unidad": "mm/año",
+   "rango": [
+    150,
+    450
+   ],
+   "indicador": "agua",
+   "fuente": "DMC, ficha estación Quinta Normal 330020 (normal anual)",
+   "doi_url": "https://climatologia.meteochile.gob.cl/application/informacion/fichaDeEstacion/330020",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "alta variabilidad interanual; megasequía 2010-",
+   "nota": ""
+  },
+  {
+   "id": "et0_anual_santiago_mm",
+   "valor": 1250,
+   "unidad": "mm/año",
+   "rango": [
+    1100,
+    1400
+   ],
+   "indicador": "agua",
+   "fuente": "Valor típico de Santiago (Penman-Monteith)",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "NO VERIFICADO; calcular desde ERA5/Open-Meteo et0_fao_evapotranspiration"
+  },
+  {
+   "id": "et0_enero_santiago_mm_dia",
+   "valor": 5.5,
+   "unidad": "mm/día",
+   "rango": [
+    5.0,
+    6.5
+   ],
+   "indicador": "agua",
+   "fuente": "Valor típico de Santiago en enero",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "NO VERIFICADO; Open-Meteo lo entrega"
+  },
+  {
+   "id": "wucols_ks",
+   "valor": {
+    "muy_bajo": 0.1,
+    "bajo": 0.2,
+    "medio": 0.5,
+    "alto": 0.8
+   },
+   "unidad": "coef. de especie (ETL = ks·kd·kmc·ET0)",
+   "rango": [
+    0.0,
+    0.9
+   ],
+   "indicador": "agua",
+   "fuente": "Costello & Jones, WUCOLS IV (UC Davis): muy bajo <0,1; bajo 0,1-0,3; medio 0,4-0,6; alto 0,7-0,9",
+   "doi_url": "https://ccuh.ucdavis.edu/wucols",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "Región 4-5 de California es análoga a Santiago (mediterráneo)",
+   "nota": "sitio devolvió 403"
+  },
+  {
+   "id": "eficiencia_riego_goteo",
+   "valor": 0.9,
+   "unidad": "fracción",
+   "rango": [
+    0.85,
+    0.95
+   ],
+   "indicador": "agua",
+   "fuente": "Supuesto estándar",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "aspersión 0,7",
+   "nota": ""
+  },
+  {
+   "id": "retencion_techo_verde_ext",
+   "valor": 0.45,
+   "unidad": "fracción de la lluvia anual retenida",
+   "rango": [
+    0.25,
+    0.6
+   ],
+   "indicador": "agua",
+   "fuente": "Mentens, Raes & Hermy 2006, Landsc. Urban Plan. 77:217",
+   "doi_url": "https://doi.org/10.1016/j.landurbplan.2005.02.010",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "climas húmedos; en Santiago (lluvia invernal concentrada) puede ser menor",
+   "nota": "cifra de cita secundaria"
+  },
+  {
+   "id": "precipitacion_efectiva_frac",
+   "valor": 0.5,
+   "unidad": "fracción de la lluvia que cuenta para riego",
+   "rango": [
+    0.3,
+    0.7
+   ],
+   "indicador": "agua",
+   "fuente": "Supuesto: lluvia invernal fuera de la temporada de riego",
+   "doi_url": "",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "SUPUESTO"
+  }
+ ]
+}

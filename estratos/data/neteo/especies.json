@@ -1,0 +1,5766 @@
+{
+ "version": "1.0",
+ "fecha": "2026-12-05",
+ "descripcion": "Catálogo de especies vegetales aptas para Santiago de Chile (clima mediterráneo, sequía prolongada) para el generador 3D NETEO. Prioriza nativas de Chile central; incluye exóticas de uso común y algunas NO recomendadas (invasoras, alergénicas, tóxicas) marcadas con recomendada=false para poder identificarlas y reemplazarlas.",
+ "metodologia": {
+  "agua": "Clase WUCOLS IV de la región South Inland Valley (análogo mediterráneo de Santiago) cuando la especie o su género está listado; si no, clase asignada por analogía ecológica (hábitat natural: ladera de solana=VL/L, quebrada o umbría=M, ribera=H) y se indica en agua.fuente. mm_anuales_riego_establecido = ETo anual Santiago (~1250 mm) x Ks WUCOLS (VL 0,1; L 0,2; M 0,5; H 0,8): demanda bruta de la planta establecida, sin descontar lluvia efectiva (~250-300 mm, casi toda en invierno) ni eficiencia de riego. Es ESTIMADO.",
+  "co2_area_foliar": "co2_kg_anio_adulto y area_foliar_m2_adulto quedan en null: no hay mediciones publicadas por especie para Santiago y no se inventaron. Calcular después con ecuaciones alométricas de i-Tree Eco o tabla CUFR para Inland Valleys.",
+  "lai": "LAI solo en algunas especies y estimado a partir de valores típicos de copas densas/medias.",
+  "mp_remocion": "Relativa (baja/media/alta) estimada por tamaño de copa, LAI y perennidad, al estilo de i-Tree Species Selector; no es un valor medido.",
+  "alergenicidad": "Exóticas: según escala OPALS (Ogren) cuando se conoce. Nativas: estimada por tipo de polinización (entomófila=baja, anemófila=media/alta); ver alergenicidad_fuente.",
+  "costos": "Rangos referenciales ESTIMADOS de precios típicos de viveros de Santiago (2024-2025) por tamaño de contenedor; no se verificaron en línea uno por uno. Usar como orden de magnitud; rango null = no se comercializa o no se recomienda comprar.",
+  "fenologia": "Meses del hemisferio sur (1=enero). Floración/fructificación según Chilebosque y Flora Chilena.",
+  "colores": "Hex elegidos visualmente para render (no son mediciones).",
+  "forma_3d": "Silueta y textura descriptivas; densidad_copa (0-1) estimada para el generador.",
+  "campo_estimado": "Cada especie lleva estimado=true y campos_estimados con la lista exacta de campos estimados."
+ },
+ "fuentes_generales": [
+  "https://ucanr.edu/sites/WUCOLS/",
+  "http://www.chilebosque.cl/",
+  "http://www.florachilena.cl/",
+  "https://www.conaf.cl/ (Programa de arborización y guía de especies)",
+  "https://www.minvu.gob.cl/ (Manual de vialidad ciclo-inclusiva / guías de arborización urbana)",
+  "https://www.itreetools.org/tools/species-selector",
+  "Ogren, T. (2015) The Allergy-Fighting Garden (escala OPALS)",
+  "Riedemann, P. & Aldunate, G. Flora nativa de valor ornamental (Chile zona centro)",
+  "https://ucanr.edu/sites/WUCOLS/ (ETo y factores de especie)"
+ ],
+ "resumen": {
+  "total": 59,
+  "nativas": 43,
+  "endemicas": 24,
+  "no_recomendadas": [
+   "litre",
+   "platano_oriental",
+   "arbol_del_cielo",
+   "palqui",
+   "carpobrotus",
+   "escarchada"
+  ],
+  "por_tipo": {
+   "arbol": 25,
+   "arbusto": 13,
+   "cubresuelo": 3,
+   "herbacea": 3,
+   "palmera": 1,
+   "suculenta": 7,
+   "trepadora": 7
+  }
+ },
+ "especies": [
+  {
+   "id": "quillay",
+   "nombre_comun": "Quillay",
+   "nombre_cientifico": "Quillaja saponaria",
+   "familia": "Quillajaceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "calle",
+    "parque",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    6,
+    15
+   ],
+   "copa_diametro_m": [
+    5,
+    10
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": 200,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": 3.0,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "alta",
+   "polinizadores": [
+    "abejas nativas",
+    "abeja de miel",
+    "mariposas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "pobre, pedregoso, bien drenado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#5f7a45",
+    "flor_hex": "#f1ecc8",
+    "fruto_hex": "#b49b6a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    11,
+    12,
+    1
+   ],
+   "fructificacion_meses": [
+    2,
+    3,
+    4
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.7,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 10-25 L, 1-1,5 m",
+    "rango": [
+     8000,
+     25000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Quillaja_saponaria",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "alergenicidad",
+    "longevidad_anos",
+    "lai",
+    "mp_remocion"
+   ],
+   "notas": "Esclerófilo emblemático; melífero. Muy usado en arbolado urbano de Santiago."
+  },
+  {
+   "id": "peumo",
+   "nombre_comun": "Peumo",
+   "nombre_cientifico": "Cryptocarya alba",
+   "familia": "Lauraceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    8,
+    20
+   ],
+   "copa_diametro_m": [
+    6,
+    12
+   ],
+   "crecimiento": "lento",
+   "longevidad_anos": 300,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": 4.0,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "alta",
+   "sombra": "alta",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)",
+    "zorro culpeo (frutos)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "media",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "profundo, fresco; prefiere laderas de umbría"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#3f6b3a",
+    "flor_hex": "#e8e3b0",
+    "fruto_hex": "#d94a5a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    11,
+    12,
+    1,
+    2
+   ],
+   "fructificacion_meses": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.85,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 10-25 L, 1-1,5 m",
+    "rango": [
+     10000,
+     30000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Cryptocarya_alba",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "lai",
+    "mp_remocion"
+   ],
+   "notas": "Sombra densa; requiere algo más de agua que el quillay los primeros años. Frutos rojos comestibles."
+  },
+  {
+   "id": "boldo",
+   "nombre_comun": "Boldo",
+   "nombre_cientifico": "Peumus boldus",
+   "familia": "Monimiaceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    4,
+    8
+   ],
+   "copa_diametro_m": [
+    3,
+    6
+   ],
+   "crecimiento": "lento",
+   "longevidad_anos": 150,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "media",
+   "polinizadores": [
+    "abejas nativas",
+    "moscas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "variado, bien drenado"
+   },
+   "riesgos": [
+    "dioico (sexos separados)"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#4d6a43",
+    "flor_hex": "#f4f0dc",
+    "fruto_hex": "#7c8f4b",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "fructificacion_meses": [
+    10,
+    11,
+    12
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.75,
+    "textura": "gruesa"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 5-10 L, 0,5-1 m",
+    "rango": [
+     5000,
+     15000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Peumus_boldus",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Hojas aromáticas, floración invernal (recurso para polinizadores en invierno)."
+  },
+  {
+   "id": "maiten",
+   "nombre_comun": "Maitén",
+   "nombre_cientifico": "Maytenus boaria",
+   "familia": "Celastraceae",
+   "origen": "nativa",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "calle",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    8,
+    15
+   ],
+   "copa_diametro_m": [
+    5,
+    8
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": 150,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "media",
+   "polinizadores": [
+    "abejas nativas",
+    "abeja de miel"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "media",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "variado"
+   },
+   "riesgos": [
+    "ramas péndulas bajas en calle"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#6f8f4e",
+    "flor_hex": "#d9d6a0",
+    "fruto_hex": "#c8553d",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    8,
+    9,
+    10
+   ],
+   "fructificacion_meses": [
+    11,
+    12,
+    1
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "pendula",
+    "densidad_copa": 0.55,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 25 L, 1,5-2 m",
+    "rango": [
+     15000,
+     40000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Maytenus_boaria",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Copa llorona fina; muy usado en arbolado urbano chileno. Tolera algo de humedad del suelo."
+  },
+  {
+   "id": "litre",
+   "nombre_comun": "Litre",
+   "nombre_cientifico": "Lithraea caustica",
+   "familia": "Anacardiaceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    4,
+    10
+   ],
+   "copa_diametro_m": [
+    4,
+    8
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": 150,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "media",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "pobre, pedregoso"
+   },
+   "riesgos": [
+    "toxica: dermatitis de contacto (resina)"
+   ],
+   "recomendada": false,
+   "color": {
+    "follaje_hex": "#4b6338",
+    "flor_hex": "#e6e3b8",
+    "fruto_hex": "#e8dcb0",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    1,
+    2,
+    3
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.75,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 5-10 L, 0,5-1 m",
+    "rango": [
+     5000,
+     15000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Lithraea_caustica",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Excelente para restauración de laderas, pero causa alergia de contacto ('el litre'): no recomendado junto a circulación peatonal ni juegos."
+  },
+  {
+   "id": "algarrobo",
+   "nombre_comun": "Algarrobo",
+   "nombre_cientifico": "Prosopis chilensis",
+   "familia": "Fabaceae",
+   "origen": "nativa",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "calle"
+   ],
+   "altura_adulta_m": [
+    5,
+    12
+   ],
+   "copa_diametro_m": [
+    6,
+    10
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": 200,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "WUCOLS IV (clase a verificar); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "media",
+   "polinizadores": [
+    "abejas nativas",
+    "abeja de miel"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "alta",
+    "suelo": "arenoso, salino tolerante"
+   },
+   "riesgos": [
+    "espinas"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#8aa05a",
+    "flor_hex": "#e9d66b",
+    "fruto_hex": "#d8c27a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    1,
+    2,
+    3
+   ],
+   "caducifolia_meses": [
+    6,
+    7,
+    8
+   ],
+   "forma_3d": {
+    "silueta": "parasol",
+    "densidad_copa": 0.45,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 10-25 L, 1-1,5 m",
+    "rango": [
+     10000,
+     30000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Prosopis_chilensis",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Leguminosa fijadora de N; especie en categoría Vulnerable. Semi-caduco en invierno."
+  },
+  {
+   "id": "espino",
+   "nombre_comun": "Espino",
+   "nombre_cientifico": "Vachellia caven",
+   "familia": "Fabaceae",
+   "origen": "nativa",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    2,
+    6
+   ],
+   "copa_diametro_m": [
+    3,
+    6
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": 100,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "media",
+   "polinizadores": [
+    "abejas nativas",
+    "abeja de miel"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "pobre, arcilloso o compactado"
+   },
+   "riesgos": [
+    "espinas"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#7e9450",
+    "flor_hex": "#f4c430",
+    "fruto_hex": "#5a4033",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    8,
+    9,
+    10
+   ],
+   "fructificacion_meses": [
+    11,
+    12,
+    1
+   ],
+   "caducifolia_meses": [
+    6,
+    7
+   ],
+   "forma_3d": {
+    "silueta": "parasol",
+    "densidad_copa": 0.4,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 5-10 L, 0,5-1 m",
+    "rango": [
+     4000,
+     12000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Vachellia_caven",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Flores amarillas aromáticas a fines de invierno; pionero del espinal de Santiago. Espinas: evitar bordes peatonales."
+  },
+  {
+   "id": "molle",
+   "nombre_comun": "Molle",
+   "nombre_cientifico": "Schinus latifolius",
+   "familia": "Anacardiaceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    3,
+    8
+   ],
+   "copa_diametro_m": [
+    3,
+    6
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": 100,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "media",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "alta",
+    "suelo": "pobre, bien drenado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#557048",
+    "flor_hex": "#efe9c4",
+    "fruto_hex": "#a06a7a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    9,
+    10,
+    11
+   ],
+   "fructificacion_meses": [
+    12,
+    1,
+    2
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.65,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 5-10 L, 0,5-1 m",
+    "rango": [
+     5000,
+     15000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Schinus_latifolius",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Molle de Chile central (incluye S. polygamus como afín). No confundir con pimiento (S. areira)."
+  },
+  {
+   "id": "pimiento",
+   "nombre_comun": "Pimiento",
+   "nombre_cientifico": "Schinus areira",
+   "familia": "Anacardiaceae",
+   "origen": "nativa",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "calle",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    8,
+    15
+   ],
+   "copa_diametro_m": [
+    8,
+    12
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": 150,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "WUCOLS IV (como Schinus molle); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "alta",
+   "polinizadores": [
+    "abejas nativas",
+    "abeja de miel"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "alta",
+    "suelo": "variado, salino tolerante"
+   },
+   "riesgos": [
+    "raíces superficiales",
+    "ramas quebradizas"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#6b8a4a",
+    "flor_hex": "#f1edc5",
+    "fruto_hex": "#d9507a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "pendula",
+    "densidad_copa": 0.55,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 25 L, 1,5-2 m",
+    "rango": [
+     12000,
+     35000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Schinus_areira",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Nativo del norte de Chile (también Perú); muy usado en plazas. En WUCOLS figura como invasor en California."
+  },
+  {
+   "id": "patagua",
+   "nombre_comun": "Patagua",
+   "nombre_cientifico": "Crinodendron patagua",
+   "familia": "Elaeocarpaceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "jardin_lluvia",
+    "humedal"
+   ],
+   "altura_adulta_m": [
+    8,
+    15
+   ],
+   "copa_diametro_m": [
+    5,
+    8
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": 150,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "alta",
+   "polinizadores": [
+    "abejas nativas",
+    "picaflor"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "baja",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "húmedo, tolera anegamiento temporal"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#3d6340",
+    "flor_hex": "#f7f5ee",
+    "fruto_hex": "#c9b48a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    11,
+    12,
+    1
+   ],
+   "fructificacion_meses": [
+    2,
+    3,
+    4
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "columnar",
+    "densidad_copa": 0.8,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 10-25 L, 1-1,5 m",
+    "rango": [
+     10000,
+     30000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Crinodendron_patagua",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Flores blancas en campana. Ideal en jardines de lluvia y quebradas; no para sitios secos sin riego."
+  },
+  {
+   "id": "canelo",
+   "nombre_comun": "Canelo",
+   "nombre_cientifico": "Drimys winteri",
+   "familia": "Winteraceae",
+   "origen": "nativa",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "jardin_lluvia",
+    "humedal"
+   ],
+   "altura_adulta_m": [
+    10,
+    20
+   ],
+   "copa_diametro_m": [
+    4,
+    8
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": 150,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "H",
+    "mm_anuales_riego_establecido": 1000,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "media",
+   "polinizadores": [
+    "abejas nativas",
+    "moscas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "baja",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "húmedo, ácido"
+   },
+   "riesgos": [
+    "alta demanda de agua en Santiago"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#5b7f4f",
+    "flor_hex": "#ffffff",
+    "fruto_hex": "#2b2440",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    1,
+    2,
+    3
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "columnar",
+    "densidad_copa": 0.7,
+    "textura": "gruesa"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 10-25 L, 1-1,5 m",
+    "rango": [
+     8000,
+     25000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Drimys_winteri",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Árbol sagrado mapuche. En Santiago solo con agua (bordes de humedal, jardín de lluvia); recomendado únicamente en esos usos."
+  },
+  {
+   "id": "belloto_norte",
+   "nombre_comun": "Belloto del norte",
+   "nombre_cientifico": "Beilschmiedia miersii",
+   "familia": "Lauraceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    10,
+    25
+   ],
+   "copa_diametro_m": [
+    6,
+    12
+   ],
+   "crecimiento": "lento",
+   "longevidad_anos": 300,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "alta",
+   "sombra": "alta",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "media",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "profundo, fresco, quebradas"
+   },
+   "riesgos": [
+    "especie Vulnerable (monumento natural): plantar de vivero certificado"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#35593a",
+    "flor_hex": "#e6e2b5",
+    "fruto_hex": "#4a6b2f",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11
+   ],
+   "fructificacion_meses": [
+    1,
+    2,
+    3
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.85,
+    "textura": "gruesa"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 10-25 L, 0,5-1 m",
+    "rango": [
+     10000,
+     30000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Beilschmiedia_miersii",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Monumento natural (DS 13/1995). Valor de conservación alto."
+  },
+  {
+   "id": "lingue",
+   "nombre_comun": "Lingue",
+   "nombre_cientifico": "Persea lingue",
+   "familia": "Lauraceae",
+   "origen": "nativa",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque"
+   ],
+   "altura_adulta_m": [
+    15,
+    30
+   ],
+   "copa_diametro_m": [
+    8,
+    12
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": 300,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "alta",
+   "sombra": "alta",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "baja",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "profundo, fresco"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#2f5233",
+    "flor_hex": "#e4e1b0",
+    "fruto_hex": "#2b2a3a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    1,
+    2,
+    3
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.85,
+    "textura": "gruesa"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 10-25 L, 1-1,5 m",
+    "rango": [
+     10000,
+     30000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Persea_lingue",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "En Santiago crece solo en quebradas húmedas; con riego moderado en parques."
+  },
+  {
+   "id": "palma_chilena",
+   "nombre_comun": "Palma chilena",
+   "nombre_cientifico": "Jubaea chilensis",
+   "familia": "Arecaceae",
+   "origen": "nativa_endemica",
+   "tipo": "palmera",
+   "uso_neteo": [
+    "parque"
+   ],
+   "altura_adulta_m": [
+    15,
+    25
+   ],
+   "copa_diametro_m": [
+    6,
+    9
+   ],
+   "crecimiento": "lento",
+   "longevidad_anos": 500,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "media",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)",
+    "roedores (coquitos)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "media",
+    "suelo": "profundo, bien drenado"
+   },
+   "riesgos": [
+    "muy lenta: 30-50 años en tener tronco",
+    "costo alto"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#5a6e4a",
+    "flor_hex": "#c9a34a",
+    "fruto_hex": "#d5a640",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    11,
+    12,
+    1
+   ],
+   "fructificacion_meses": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "parasol",
+    "densidad_copa": 0.6,
+    "textura": "gruesa"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta/bolsa 25-100 L, 1-2 m",
+    "rango": [
+     30000,
+     250000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Jubaea_chilensis",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Especie Vulnerable, emblema de Chile central. Precio muy variable según edad: ejemplares grandes superan ampliamente este rango."
+  },
+  {
+   "id": "chanar",
+   "nombre_comun": "Chañar",
+   "nombre_cientifico": "Geoffroea decorticans",
+   "familia": "Fabaceae",
+   "origen": "nativa",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "calle"
+   ],
+   "altura_adulta_m": [
+    4,
+    10
+   ],
+   "copa_diametro_m": [
+    4,
+    7
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": 100,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "media",
+   "polinizadores": [
+    "abejas nativas",
+    "abeja de miel"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "arenoso, salino"
+   },
+   "riesgos": [
+    "espinas",
+    "rebrotes de raíz"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#7c9455",
+    "flor_hex": "#f2b71c",
+    "fruto_hex": "#9c5a2c",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    9,
+    10
+   ],
+   "fructificacion_meses": [
+    12,
+    1,
+    2
+   ],
+   "caducifolia_meses": [
+    6,
+    7,
+    8
+   ],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.45,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 5-10 L, 0,5-1 m",
+    "rango": [
+     5000,
+     15000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Geoffroea_decorticans",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Nativo del norte chico; corteza verde que se descascara, muy decorativo."
+  },
+  {
+   "id": "sauce_chileno",
+   "nombre_comun": "Sauce chileno",
+   "nombre_cientifico": "Salix humboldtiana",
+   "familia": "Salicaceae",
+   "origen": "nativa",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "humedal",
+    "jardin_lluvia",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    10,
+    20
+   ],
+   "copa_diametro_m": [
+    5,
+    8
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": 60,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "H",
+    "mm_anuales_riego_establecido": 1000,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "media",
+   "polinizadores": [
+    "abeja de miel",
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "baja",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "húmedo, riberas"
+   },
+   "riesgos": [
+    "raíces invasivas en cañerías",
+    "alto consumo de agua"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#8aab5a",
+    "flor_hex": "#e3e08a",
+    "fruto_hex": null,
+    "otono_hex": "#d7c05a"
+   },
+   "floracion_meses": [
+    8,
+    9,
+    10
+   ],
+   "fructificacion_meses": [
+    10,
+    11
+   ],
+   "caducifolia_meses": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "forma_3d": {
+    "silueta": "columnar",
+    "densidad_copa": 0.5,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 10-25 L, 1,5-2 m",
+    "rango": [
+     8000,
+     20000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Salix_humboldtiana",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Solo en humedales y riberas (Mapocho, Zanjón). Fácil de propagar por estaca."
+  },
+  {
+   "id": "arrayan",
+   "nombre_comun": "Arrayán (temu rojo)",
+   "nombre_cientifico": "Luma apiculata",
+   "familia": "Myrtaceae",
+   "origen": "nativa",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "humedal",
+    "jardin_lluvia"
+   ],
+   "altura_adulta_m": [
+    6,
+    15
+   ],
+   "copa_diametro_m": [
+    4,
+    8
+   ],
+   "crecimiento": "lento",
+   "longevidad_anos": 200,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "alta",
+   "polinizadores": [
+    "abejas nativas",
+    "abeja de miel"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "baja",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "húmedo"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#3e5f36",
+    "flor_hex": "#ffffff",
+    "fruto_hex": "#3a1e2e",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    1,
+    2,
+    3
+   ],
+   "fructificacion_meses": [
+    3,
+    4,
+    5
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.8,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 10-25 L, 1-1,5 m",
+    "rango": [
+     10000,
+     30000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Luma_apiculata",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Corteza canela muy ornamental; necesita riego en Santiago."
+  },
+  {
+   "id": "jacaranda",
+   "nombre_comun": "Jacarandá",
+   "nombre_cientifico": "Jacaranda mimosifolia",
+   "familia": "Bignoniaceae",
+   "origen": "exotica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "calle",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    8,
+    15
+   ],
+   "copa_diametro_m": [
+    8,
+    12
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": 100,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "alta",
+   "polinizadores": [
+    "abejas nativas",
+    "abeja de miel",
+    "picaflor"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "Ogren, T. (2015) The Allergy-Fighting Garden (escala OPALS)",
+   "tolerancias": {
+    "sequia": "media",
+    "heladas": "baja",
+    "contaminacion": "alta",
+    "suelo": "bien drenado"
+   },
+   "riesgos": [
+    "heladas fuertes dañan árboles jóvenes"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#5f8a4a",
+    "flor_hex": "#8a6fd1",
+    "fruto_hex": "#6b5a3a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    2,
+    3,
+    4
+   ],
+   "caducifolia_meses": [
+    8,
+    9
+   ],
+   "forma_3d": {
+    "silueta": "parasol",
+    "densidad_copa": 0.5,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 25 L, 1,5-2 m",
+    "rango": [
+     15000,
+     40000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Jacaranda_mimosifolia"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Sudamericana (Argentina/Bolivia). Ícono de la floración de Santiago. WUCOLS Inland lo da M."
+  },
+  {
+   "id": "brachichito",
+   "nombre_comun": "Brachichito",
+   "nombre_cientifico": "Brachychiton populneus",
+   "familia": "Malvaceae",
+   "origen": "exotica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "calle",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    8,
+    15
+   ],
+   "copa_diametro_m": [
+    5,
+    8
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": 100,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "alta",
+   "polinizadores": [
+    "abejas nativas",
+    "abeja de miel"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "alta",
+    "suelo": "variado"
+   },
+   "riesgos": [
+    "cápsulas con pelos irritantes"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#4f6f3e",
+    "flor_hex": "#f0e2d0",
+    "fruto_hex": "#4a3a2a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "columnar",
+    "densidad_copa": 0.7,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 25 L, 1,5-2 m",
+    "rango": [
+     12000,
+     35000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Brachychiton_populneus"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Australiano; muy tolerante a sequía y calor urbano, común en calles de Santiago."
+  },
+  {
+   "id": "ceibo",
+   "nombre_comun": "Ceibo",
+   "nombre_cientifico": "Erythrina crista-galli",
+   "familia": "Fabaceae",
+   "origen": "exotica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "jardin_lluvia"
+   ],
+   "altura_adulta_m": [
+    5,
+    8
+   ],
+   "copa_diametro_m": [
+    5,
+    8
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": 60,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "media",
+   "polinizadores": [
+    "picaflor",
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "media",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "húmedo a variado"
+   },
+   "riesgos": [
+    "espinas",
+    "semillas tóxicas"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#6c8f4d",
+    "flor_hex": "#c8102e",
+    "fruto_hex": "#5a4a2a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12,
+    1,
+    2
+   ],
+   "fructificacion_meses": [
+    2,
+    3,
+    4
+   ],
+   "caducifolia_meses": [
+    6,
+    7,
+    8
+   ],
+   "forma_3d": {
+    "silueta": "extendida",
+    "densidad_copa": 0.5,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 25 L, 1,5-2 m",
+    "rango": [
+     15000,
+     35000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Erythrina_crista-galli"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Flor nacional argentina; excelente para picaflores. Tolera suelos húmedos."
+  },
+  {
+   "id": "tilo",
+   "nombre_comun": "Tilo",
+   "nombre_cientifico": "Tilia × europaea",
+   "familia": "Malvaceae",
+   "origen": "exotica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "calle",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    15,
+    25
+   ],
+   "copa_diametro_m": [
+    8,
+    14
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": 200,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": 5.0,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "WUCOLS IV (Tilia spp.); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "alta",
+   "sombra": "alta",
+   "polinizadores": [
+    "abeja de miel",
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "Ogren, T. (2015) The Allergy-Fighting Garden (escala OPALS)",
+   "tolerancias": {
+    "sequia": "baja",
+    "heladas": "alta",
+    "contaminacion": "media",
+    "suelo": "profundo, fresco"
+   },
+   "riesgos": [
+    "pulgones y mielada sobre autos"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#5a8a3e",
+    "flor_hex": "#f1e9a0",
+    "fruto_hex": "#c2b27a",
+    "otono_hex": "#e3c04a"
+   },
+   "floracion_meses": [
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    1,
+    2,
+    3
+   ],
+   "caducifolia_meses": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.85,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 25-50 L, 2-2,5 m",
+    "rango": [
+     25000,
+     60000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Tilia_×_europaea"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "longevidad_anos",
+    "lai",
+    "mp_remocion"
+   ],
+   "notas": "Gran sombra y captura de MP; pero demanda agua media en Santiago."
+  },
+  {
+   "id": "liquidambar",
+   "nombre_comun": "Liquidámbar",
+   "nombre_cientifico": "Liquidambar styraciflua",
+   "familia": "Altingiaceae",
+   "origen": "exotica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "calle",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    15,
+    25
+   ],
+   "copa_diametro_m": [
+    8,
+    12
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": 150,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "alta",
+   "sombra": "alta",
+   "polinizadores": [],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "Ogren, T. (2015) The Allergy-Fighting Garden (escala OPALS)",
+   "tolerancias": {
+    "sequia": "baja",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "profundo, fresco"
+   },
+   "riesgos": [
+    "frutos espinosos en veredas",
+    "raíces superficiales"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#4b7a3a",
+    "flor_hex": "#c8c88a",
+    "fruto_hex": "#6b4a2a",
+    "otono_hex": "#b0302a"
+   },
+   "floracion_meses": [
+    9,
+    10
+   ],
+   "fructificacion_meses": [
+    3,
+    4,
+    5
+   ],
+   "caducifolia_meses": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "forma_3d": {
+    "silueta": "columnar",
+    "densidad_copa": 0.8,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 25 L, 2 m",
+    "rango": [
+     15000,
+     40000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Liquidambar_styraciflua"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Color otoñal espectacular; anemófilo."
+  },
+  {
+   "id": "platano_oriental",
+   "nombre_comun": "Plátano oriental",
+   "nombre_cientifico": "Platanus × hispanica",
+   "familia": "Platanaceae",
+   "origen": "exotica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "calle",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    20,
+    35
+   ],
+   "copa_diametro_m": [
+    12,
+    20
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": 300,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": 4.5,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "alta",
+   "sombra": "alta",
+   "polinizadores": [],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "alta",
+   "alergenicidad_fuente": "Ogren, T. (2015) The Allergy-Fighting Garden (escala OPALS)",
+   "tolerancias": {
+    "sequia": "media",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "variado"
+   },
+   "riesgos": [
+    "ALERGENICIDAD ALTA (polen y tricomas en primavera)",
+    "raíces levantan veredas"
+   ],
+   "recomendada": false,
+   "color": {
+    "follaje_hex": "#5e8a40",
+    "flor_hex": "#b8b06a",
+    "fruto_hex": "#7a6a40",
+    "otono_hex": "#c49a4a"
+   },
+   "floracion_meses": [
+    9,
+    10
+   ],
+   "fructificacion_meses": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "caducifolia_meses": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.8,
+    "textura": "gruesa"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 25-50 L, 2-2,5 m",
+    "rango": [
+     20000,
+     50000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Platanus_×_hispanica"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "longevidad_anos",
+    "lai",
+    "mp_remocion"
+   ],
+   "notas": "El árbol más plantado de Santiago y principal causa de alergia primaveral (polen y pelusa). No recomendado en nuevas plantaciones; mantener los existentes."
+  },
+  {
+   "id": "olivo",
+   "nombre_comun": "Olivo",
+   "nombre_cientifico": "Olea europaea",
+   "familia": "Oleaceae",
+   "origen": "exotica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "calle"
+   ],
+   "altura_adulta_m": [
+    5,
+    10
+   ],
+   "copa_diametro_m": [
+    5,
+    8
+   ],
+   "crecimiento": "lento",
+   "longevidad_anos": 500,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "media",
+   "polinizadores": [],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "alta",
+   "alergenicidad_fuente": "Ogren, T. (2015) The Allergy-Fighting Garden (escala OPALS)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "alta",
+    "suelo": "pobre, calcáreo, bien drenado"
+   },
+   "riesgos": [
+    "alergenicidad alta (polen)",
+    "frutos manchan pavimento"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#7a8a6a",
+    "flor_hex": "#f1eccc",
+    "fruto_hex": "#2e2a24",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11
+   ],
+   "fructificacion_meses": [
+    4,
+    5,
+    6
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.6,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 25-50 L, 1,5-2 m",
+    "rango": [
+     20000,
+     80000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Olea_europaea"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Muy tolerante a sequía; preferir cultivares sin frutos y de bajo polen ('Swan Hill', 'Wilsonii') cerca de viviendas."
+  },
+  {
+   "id": "arbol_del_cielo",
+   "nombre_comun": "Árbol del cielo",
+   "nombre_cientifico": "Ailanthus altissima",
+   "familia": "Simaroubaceae",
+   "origen": "exotica",
+   "tipo": "arbol",
+   "uso_neteo": [],
+   "altura_adulta_m": [
+    10,
+    20
+   ],
+   "copa_diametro_m": [
+    6,
+    10
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": 50,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "WUCOLS IV (clase a verificar); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "media",
+   "polinizadores": [
+    "abeja de miel"
+   ],
+   "fauna": [],
+   "alergenicidad": "alta",
+   "alergenicidad_fuente": "Ogren, T. (2015) The Allergy-Fighting Garden (escala OPALS)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "cualquiera"
+   },
+   "riesgos": [
+    "invasora",
+    "alelopática",
+    "rebrota de raíz",
+    "olor desagradable"
+   ],
+   "recomendada": false,
+   "color": {
+    "follaje_hex": "#6e8f4a",
+    "flor_hex": "#e0d690",
+    "fruto_hex": "#b5863a",
+    "otono_hex": "#d8c060"
+   },
+   "floracion_meses": [
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    2,
+    3,
+    4
+   ],
+   "caducifolia_meses": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "forma_3d": {
+    "silueta": "extendida",
+    "densidad_copa": 0.6,
+    "textura": "gruesa"
+   },
+   "costo_vivero_clp": {
+    "tamano": "no se comercializa en viveros recomendados",
+    "rango": null,
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Ailanthus_altissima"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "NO RECOMENDADA: invasora en Santiago (quebradas, sitios eriazos). Incluida solo para identificarla y reemplazarla en el escenario actual."
+  },
+  {
+   "id": "colliguay",
+   "nombre_comun": "Colliguay",
+   "nombre_cientifico": "Colliguaja odorifera",
+   "familia": "Euphorbiaceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbusto",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki",
+    "techo_intensivo"
+   ],
+   "altura_adulta_m": [
+    1,
+    2.5
+   ],
+   "copa_diametro_m": [
+    1,
+    2
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "pobre, pedregoso"
+   },
+   "riesgos": [
+    "toxica: látex irritante"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#5e7a4a",
+    "flor_hex": "#c84a3a",
+    "fruto_hex": "#8a6a3a",
+    "otono_hex": "#c0503a"
+   },
+   "floracion_meses": [
+    8,
+    9,
+    10
+   ],
+   "fructificacion_meses": [
+    11,
+    12,
+    1
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.6,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 3-5 L",
+    "rango": [
+     3000,
+     8000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Colliguaja_odorifera",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Hojas rojizas en verano/estrés; látex irritante: evitar zonas de juegos."
+  },
+  {
+   "id": "tevo",
+   "nombre_comun": "Tevo / trevo",
+   "nombre_cientifico": "Retanilla trinervia",
+   "familia": "Rhamnaceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbusto",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    1.5,
+    4
+   ],
+   "copa_diametro_m": [
+    1.5,
+    3
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": null,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas",
+    "mariposas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "pobre"
+   },
+   "riesgos": [
+    "espinas"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#6a8550",
+    "flor_hex": "#f5f0d8",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    8,
+    9,
+    10
+   ],
+   "fructificacion_meses": [
+    11,
+    12
+   ],
+   "caducifolia_meses": [
+    1,
+    2,
+    3
+   ],
+   "forma_3d": {
+    "silueta": "extendida",
+    "densidad_copa": 0.4,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 3-5 L",
+    "rango": [
+     3000,
+     8000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Retanilla_trinervia",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Típico del matorral espinoso del valle central; muy melífero."
+  },
+  {
+   "id": "romerillo",
+   "nombre_comun": "Romerillo",
+   "nombre_cientifico": "Baccharis linearis",
+   "familia": "Asteraceae",
+   "origen": "nativa",
+   "tipo": "arbusto",
+   "uso_neteo": [
+    "parque",
+    "techo_intensivo",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    0.5,
+    2
+   ],
+   "copa_diametro_m": [
+    0.5,
+    1.5
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas",
+    "mariposas",
+    "moscas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "pobre, degradado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#6f8f55",
+    "flor_hex": "#f2efd8",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "fructificacion_meses": [
+    4,
+    5,
+    6
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.5,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 1-3 L",
+    "rango": [
+     2000,
+     5000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Baccharis_linearis",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Pionera de suelos degradados; florece en otoño (recurso tardío para insectos)."
+  },
+  {
+   "id": "chagual",
+   "nombre_comun": "Chagual",
+   "nombre_cientifico": "Puya chilensis",
+   "familia": "Bromeliaceae",
+   "origen": "nativa_endemica",
+   "tipo": "suculenta",
+   "uso_neteo": [
+    "parque",
+    "techo_intensivo"
+   ],
+   "altura_adulta_m": [
+    1,
+    4
+   ],
+   "copa_diametro_m": [
+    1,
+    2
+   ],
+   "crecimiento": "lento",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "WUCOLS IV (Puya spp.); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "picaflor",
+    "aves paseriformes",
+    "abejas nativas"
+   ],
+   "fauna": [
+    "tordo",
+    "loica",
+    "picaflor"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "rocoso, muy drenado"
+   },
+   "riesgos": [
+    "espinas en hojas"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#8a9a7a",
+    "flor_hex": "#d9e06a",
+    "fruto_hex": "#7a6a3a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    1,
+    2,
+    3
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "roseta",
+    "densidad_copa": 0.7,
+    "textura": "gruesa"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 3-10 L",
+    "rango": [
+     5000,
+     20000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Puya_chilensis",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "En los cerros de Santiago crece también P. berteroniana (flor azul-turquesa) y P. coerulea. Vara floral hasta 4 m."
+  },
+  {
+   "id": "huingan",
+   "nombre_comun": "Huingán",
+   "nombre_cientifico": "Schinus polygamus",
+   "familia": "Anacardiaceae",
+   "origen": "nativa",
+   "tipo": "arbusto",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    2,
+    5
+   ],
+   "copa_diametro_m": [
+    2,
+    4
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "media",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "pobre, salino tolerante"
+   },
+   "riesgos": [
+    "espinas"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#5d7448",
+    "flor_hex": "#efe9c4",
+    "fruto_hex": "#3a2a4a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    9,
+    10,
+    11
+   ],
+   "fructificacion_meses": [
+    12,
+    1,
+    2
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.6,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 3-5 L",
+    "rango": [
+     3000,
+     8000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Schinus_polygamus",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Arbusto espinoso muy rústico, bueno para cercos vivos."
+  },
+  {
+   "id": "guayacan",
+   "nombre_comun": "Guayacán",
+   "nombre_cientifico": "Porlieria chilensis",
+   "familia": "Zygophyllaceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbusto",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    1.5,
+    4
+   ],
+   "copa_diametro_m": [
+    1.5,
+    3
+   ],
+   "crecimiento": "lento",
+   "longevidad_anos": 200,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "media",
+    "suelo": "pedregoso, calcáreo"
+   },
+   "riesgos": [
+    "especie Vulnerable"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#3f5a35",
+    "flor_hex": "#6a5ab0",
+    "fruto_hex": "#8a6a3a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    9,
+    10,
+    11
+   ],
+   "fructificacion_meses": [
+    12,
+    1,
+    2
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.65,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 3-5 L",
+    "rango": [
+     4000,
+     12000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Porlieria_chilensis",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Madera durísima; especie en categoría Vulnerable, alto valor de conservación."
+  },
+  {
+   "id": "salvia_blanca",
+   "nombre_comun": "Salvia blanca",
+   "nombre_cientifico": "Sphacele salviae",
+   "familia": "Lamiaceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbusto",
+   "uso_neteo": [
+    "parque",
+    "techo_intensivo"
+   ],
+   "altura_adulta_m": [
+    1,
+    2
+   ],
+   "copa_diametro_m": [
+    1,
+    1.5
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas",
+    "picaflor",
+    "mariposas"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "bien drenado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#9aa98a",
+    "flor_hex": "#d9b8e0",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    12,
+    1
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.55,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 1-3 L",
+    "rango": [
+     2500,
+     6000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Sphacele_salviae",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Hojas grisáceas aromáticas; muy visitada por picaflores. (Syn. Lepechinia salviae.)"
+  },
+  {
+   "id": "mitique",
+   "nombre_comun": "Mitique",
+   "nombre_cientifico": "Podanthus mitiqui",
+   "familia": "Asteraceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbusto",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    1,
+    2.5
+   ],
+   "copa_diametro_m": [
+    1,
+    2
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas",
+    "mariposas"
+   ],
+   "fauna": [],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "variado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#5f7d48",
+    "flor_hex": "#f3cf2a",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    1,
+    2
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.55,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 1-3 L",
+    "rango": [
+     2500,
+     6000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Podanthus_mitiqui",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Floración amarilla abundante en primavera."
+  },
+  {
+   "id": "chilca",
+   "nombre_comun": "Chilca",
+   "nombre_cientifico": "Baccharis salicifolia",
+   "familia": "Asteraceae",
+   "origen": "nativa",
+   "tipo": "arbusto",
+   "uso_neteo": [
+    "humedal",
+    "jardin_lluvia"
+   ],
+   "altura_adulta_m": [
+    1.5,
+    3
+   ],
+   "copa_diametro_m": [
+    1,
+    2
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "WUCOLS IV (clase a verificar); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas",
+    "mariposas",
+    "moscas sírfidas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "media",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "húmedo, riberas, salino tolerante"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#5c7f45",
+    "flor_hex": "#f0eed8",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    12,
+    1,
+    2,
+    3,
+    4
+   ],
+   "fructificacion_meses": [
+    3,
+    4,
+    5
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.55,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 1-3 L",
+    "rango": [
+     2000,
+     5000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Baccharis_salicifolia",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Ribereña, estabiliza taludes de canales; muy buena para insectos benéficos."
+  },
+  {
+   "id": "palqui",
+   "nombre_comun": "Palqui",
+   "nombre_cientifico": "Cestrum parqui",
+   "familia": "Solanaceae",
+   "origen": "nativa",
+   "tipo": "arbusto",
+   "uso_neteo": [
+    "parque",
+    "humedal"
+   ],
+   "altura_adulta_m": [
+    1,
+    3
+   ],
+   "copa_diametro_m": [
+    1,
+    2
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "mariposas",
+    "polillas nocturnas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "alta",
+    "suelo": "variado"
+   },
+   "riesgos": [
+    "toxica: hojas y frutos venenosos para personas y ganado",
+    "olor fuerte"
+   ],
+   "recomendada": false,
+   "color": {
+    "follaje_hex": "#4f7a3e",
+    "flor_hex": "#e8d84a",
+    "fruto_hex": "#1e1e24",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12,
+    1
+   ],
+   "fructificacion_meses": [
+    2,
+    3,
+    4
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.55,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "poco comercializado",
+    "rango": null,
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Cestrum_parqui",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Muy rústico pero TÓXICO; no recomendado en espacio público, solo en restauración lejos de niños."
+  },
+  {
+   "id": "escallonia",
+   "nombre_comun": "Siete camisas / Escallonia",
+   "nombre_cientifico": "Escallonia rubra",
+   "familia": "Escalloniaceae",
+   "origen": "nativa",
+   "tipo": "arbusto",
+   "uso_neteo": [
+    "parque",
+    "calle",
+    "techo_intensivo"
+   ],
+   "altura_adulta_m": [
+    1,
+    3
+   ],
+   "copa_diametro_m": [
+    1,
+    2
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "WUCOLS IV (Escallonia spp.); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "baja",
+   "polinizadores": [
+    "picaflor",
+    "abejas nativas",
+    "mariposas"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "media",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "variado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#3e6a3a",
+    "flor_hex": "#c2185b",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    11,
+    12,
+    1,
+    2
+   ],
+   "fructificacion_meses": [
+    3,
+    4
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.75,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 3-5 L",
+    "rango": [
+     3000,
+     8000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Escallonia_rubra",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Seto nativo para medianas y bordes. Para Chile central también E. pulverulenta (corontillo, más tolerante a sequía)."
+  },
+  {
+   "id": "tupa",
+   "nombre_comun": "Tupa / Lobelia",
+   "nombre_cientifico": "Lobelia polyphylla",
+   "familia": "Campanulaceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbusto",
+   "uso_neteo": [
+    "parque",
+    "techo_intensivo"
+   ],
+   "altura_adulta_m": [
+    1,
+    2
+   ],
+   "copa_diametro_m": [
+    0.5,
+    1
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "picaflor"
+   ],
+   "fauna": [
+    "picaflor gigante",
+    "picaflor chico"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "pedregoso, bien drenado"
+   },
+   "riesgos": [
+    "toxica: látex"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#4d6b40",
+    "flor_hex": "#8a1538",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12,
+    1
+   ],
+   "fructificacion_meses": [
+    1,
+    2,
+    3
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "columnar",
+    "densidad_copa": 0.5,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 1-3 L",
+    "rango": [
+     3000,
+     7000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Lobelia_polyphylla",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Flor púrpura tubular, clave para picaflores en laderas del valle central."
+  },
+  {
+   "id": "maqui",
+   "nombre_comun": "Maqui",
+   "nombre_cientifico": "Aristotelia chilensis",
+   "familia": "Elaeocarpaceae",
+   "origen": "nativa",
+   "tipo": "arbusto",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki",
+    "jardin_lluvia"
+   ],
+   "altura_adulta_m": [
+    2,
+    5
+   ],
+   "copa_diametro_m": [
+    2,
+    4
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": 50,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "media",
+   "polinizadores": [
+    "abejas nativas",
+    "abeja de miel"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)",
+    "zorzal (frutos)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "media",
+    "heladas": "alta",
+    "contaminacion": "media",
+    "suelo": "fresco, variado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#4a7a3a",
+    "flor_hex": "#f1efd0",
+    "fruto_hex": "#2a1838",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    9,
+    10,
+    11
+   ],
+   "fructificacion_meses": [
+    12,
+    1,
+    2
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.65,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 3-5 L",
+    "rango": [
+     3000,
+     8000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Aristotelia_chilensis",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Frutos comestibles (superalimento); pionero rápido. Prefiere umbría o algo de riego en Santiago."
+  },
+  {
+   "id": "copihue",
+   "nombre_comun": "Copihue",
+   "nombre_cientifico": "Lapageria rosea",
+   "familia": "Philesiaceae",
+   "origen": "nativa_endemica",
+   "tipo": "trepadora",
+   "uso_neteo": [
+    "fachada",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    3,
+    8
+   ],
+   "copa_diametro_m": [
+    1,
+    2
+   ],
+   "crecimiento": "lento",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "picaflor"
+   ],
+   "fauna": [
+    "picaflor"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "baja",
+    "heladas": "media",
+    "contaminacion": "baja",
+    "suelo": "ácido, húmedo, con materia orgánica"
+   },
+   "riesgos": [
+    "requiere sombra y humedad; difícil en Santiago"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#2f5a35",
+    "flor_hex": "#d0103a",
+    "fruto_hex": "#c8c08a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "fructificacion_meses": [
+    7,
+    8,
+    9
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "pendula",
+    "densidad_copa": 0.4,
+    "textura": "gruesa"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 1-3 L",
+    "rango": [
+     6000,
+     18000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Lapageria_rosea",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Flor nacional. Solo en fachadas de orientación sur con riego; poco apto para condiciones de sequía."
+  },
+  {
+   "id": "voqui",
+   "nombre_comun": "Salsilla / voqui",
+   "nombre_cientifico": "Bomarea salsilla",
+   "familia": "Alstroemeriaceae",
+   "origen": "nativa_endemica",
+   "tipo": "trepadora",
+   "uso_neteo": [
+    "fachada",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    1,
+    3
+   ],
+   "copa_diametro_m": [
+    0.5,
+    1
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": null,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "picaflor",
+    "abejas nativas"
+   ],
+   "fauna": [
+    "picaflor"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "bien drenado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#5a7f45",
+    "flor_hex": "#b0306a",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    9,
+    10,
+    11
+   ],
+   "fructificacion_meses": [
+    12,
+    1
+   ],
+   "caducifolia_meses": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "forma_3d": {
+    "silueta": "pendula",
+    "densidad_copa": 0.3,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 1 L",
+    "rango": [
+     3000,
+     7000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Bomarea_salsilla",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Geófita trepadora de matorral; pierde la parte aérea en verano seco."
+  },
+  {
+   "id": "soldadito",
+   "nombre_comun": "Soldadito / relicario",
+   "nombre_cientifico": "Tropaeolum tricolor",
+   "familia": "Tropaeolaceae",
+   "origen": "nativa_endemica",
+   "tipo": "trepadora",
+   "uso_neteo": [
+    "fachada",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    1,
+    2
+   ],
+   "copa_diametro_m": [
+    0.5,
+    1
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "picaflor",
+    "abejas nativas"
+   ],
+   "fauna": [
+    "picaflor"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "bien drenado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#6a8f4a",
+    "flor_hex": "#e0402a",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "fructificacion_meses": [
+    10,
+    11
+   ],
+   "caducifolia_meses": [
+    12,
+    1,
+    2,
+    3,
+    4
+   ],
+   "forma_3d": {
+    "silueta": "pendula",
+    "densidad_copa": 0.25,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 1 L o tubérculo",
+    "rango": [
+     3000,
+     8000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Tropaeolum_tricolor",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Geófita: crece con lluvias de invierno, florece a fines de invierno y entra en reposo en verano (no requiere riego estival)."
+  },
+  {
+   "id": "clavel_del_campo",
+   "nombre_comun": "Clavel del campo",
+   "nombre_cientifico": "Mutisia ilicifolia",
+   "familia": "Asteraceae",
+   "origen": "nativa_endemica",
+   "tipo": "trepadora",
+   "uso_neteo": [
+    "fachada",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    1,
+    3
+   ],
+   "copa_diametro_m": [
+    1,
+    2
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "mariposas",
+    "abejas nativas",
+    "picaflor"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "media",
+    "suelo": "bien drenado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#6a7f55",
+    "flor_hex": "#e8a0c0",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    9,
+    10,
+    11,
+    12,
+    1
+   ],
+   "fructificacion_meses": [
+    12,
+    1,
+    2
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "pendula",
+    "densidad_copa": 0.4,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 1-3 L",
+    "rango": [
+     4000,
+     10000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Mutisia_ilicifolia",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Trepadora con zarcillos de hojas espinosas; flores rosadas grandes."
+  },
+  {
+   "id": "buganvilia",
+   "nombre_comun": "Buganvilia",
+   "nombre_cientifico": "Bougainvillea spectabilis",
+   "familia": "Nyctaginaceae",
+   "origen": "exotica",
+   "tipo": "trepadora",
+   "uso_neteo": [
+    "fachada",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    3,
+    8
+   ],
+   "copa_diametro_m": [
+    2,
+    5
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "media",
+   "polinizadores": [
+    "mariposas",
+    "picaflor"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "Ogren, T. (2015) The Allergy-Fighting Garden (escala OPALS)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "baja",
+    "contaminacion": "alta",
+    "suelo": "bien drenado"
+   },
+   "riesgos": [
+    "espinas",
+    "heladas la dañan"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#3f6a35",
+    "flor_hex": "#c2186b",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4
+   ],
+   "fructificacion_meses": [],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "extendida",
+    "densidad_copa": 0.6,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 3-10 L",
+    "rango": [
+     5000,
+     20000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Bougainvillea_spectabilis"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "mp_remocion"
+   ],
+   "notas": "Brasileña; bajo riego, muy florífera; proteger de heladas en exposición sur."
+  },
+  {
+   "id": "hardenbergia",
+   "nombre_comun": "Hardenbergia",
+   "nombre_cientifico": "Hardenbergia violacea",
+   "familia": "Fabaceae",
+   "origen": "exotica",
+   "tipo": "trepadora",
+   "uso_neteo": [
+    "fachada"
+   ],
+   "altura_adulta_m": [
+    2,
+    4
+   ],
+   "copa_diametro_m": [
+    1,
+    2
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "WUCOLS IV (clase a verificar); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas",
+    "abeja de miel"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "Ogren, T. (2015) The Allergy-Fighting Garden (escala OPALS)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "bien drenado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#3e6038",
+    "flor_hex": "#6a3aa8",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    7,
+    8,
+    9
+   ],
+   "fructificacion_meses": [
+    10,
+    11
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "pendula",
+    "densidad_copa": 0.55,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 3 L",
+    "rango": [
+     5000,
+     12000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Hardenbergia_violacea"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "mp_remocion"
+   ],
+   "notas": "Australiana; flores violetas en invierno, fija nitrógeno."
+  },
+  {
+   "id": "parthenocissus",
+   "nombre_comun": "Parra virgen",
+   "nombre_cientifico": "Parthenocissus tricuspidata",
+   "familia": "Vitaceae",
+   "origen": "exotica",
+   "tipo": "trepadora",
+   "uso_neteo": [
+    "fachada"
+   ],
+   "altura_adulta_m": [
+    10,
+    20
+   ],
+   "copa_diametro_m": [
+    5,
+    15
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "alta",
+   "sombra": "media",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "Ogren, T. (2015) The Allergy-Fighting Garden (escala OPALS)",
+   "tolerancias": {
+    "sequia": "media",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "variado"
+   },
+   "riesgos": [
+    "adhiere a muros (ventosas)"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#3f7a3a",
+    "flor_hex": "#c8d08a",
+    "fruto_hex": "#2a2a5a",
+    "otono_hex": "#b0202a"
+   },
+   "floracion_meses": [
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    3,
+    4
+   ],
+   "caducifolia_meses": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "forma_3d": {
+    "silueta": "rastrera",
+    "densidad_copa": 0.85,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 3 L",
+    "rango": [
+     4000,
+     10000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Parthenocissus_tricuspidata"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "mp_remocion"
+   ],
+   "notas": "Fachada verde autoadherente que reduce temperatura del muro en verano y deja pasar sol en invierno."
+  },
+  {
+   "id": "pata_de_guanaco",
+   "nombre_comun": "Pata de guanaco / doquilla",
+   "nombre_cientifico": "Cistanthe grandiflora",
+   "familia": "Montiaceae",
+   "origen": "nativa_endemica",
+   "tipo": "suculenta",
+   "uso_neteo": [
+    "techo_extensivo",
+    "techo_intensivo",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    0.3,
+    0.8
+   ],
+   "copa_diametro_m": [
+    0.4,
+    0.8
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "analogía (WUCOLS lista Calandrinia; clase a verificar); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas",
+    "mariposas"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "alta",
+    "suelo": "arenoso, muy drenado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#7a9a8a",
+    "flor_hex": "#d6249a",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12,
+    1,
+    2
+   ],
+   "fructificacion_meses": [
+    1,
+    2,
+    3
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "roseta",
+    "densidad_copa": 0.5,
+    "textura": "gruesa"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 1 L",
+    "rango": [
+     2500,
+     5000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Cistanthe_grandiflora",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Suculenta nativa estrella de techos verdes; flores magenta en varas."
+  },
+  {
+   "id": "sedum",
+   "nombre_comun": "Sedum (doca chica)",
+   "nombre_cientifico": "Sedum spp. (S. album, S. spurium, S. palmeri)",
+   "familia": "Crassulaceae",
+   "origen": "exotica",
+   "tipo": "suculenta",
+   "uso_neteo": [
+    "techo_extensivo"
+   ],
+   "altura_adulta_m": [
+    0.05,
+    0.2
+   ],
+   "copa_diametro_m": [
+    0.2,
+    0.5
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "WUCOLS IV (Sedum spp.); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas",
+    "abeja de miel"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "Ogren, T. (2015) The Allergy-Fighting Garden (escala OPALS)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "sustrato delgado 5-10 cm"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#8aa06a",
+    "flor_hex": "#f3d84a",
+    "fruto_hex": null,
+    "otono_hex": "#b0503a"
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12
+   ],
+   "fructificacion_meses": [],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "rastrera",
+    "densidad_copa": 0.8,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 0,5-1 L o placa precultivada",
+    "rango": [
+     1500,
+     4000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Sedum_spp."
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "mp_remocion"
+   ],
+   "notas": "Base de techos extensivos; algunas especies se tiñen de rojo con estrés hídrico."
+  },
+  {
+   "id": "carpobrotus",
+   "nombre_comun": "Doca / uña de gato",
+   "nombre_cientifico": "Carpobrotus edulis",
+   "familia": "Aizoaceae",
+   "origen": "exotica",
+   "tipo": "suculenta",
+   "uso_neteo": [],
+   "altura_adulta_m": [
+    0.1,
+    0.3
+   ],
+   "copa_diametro_m": [
+    1,
+    3
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "alta",
+    "suelo": "arenoso"
+   },
+   "riesgos": [
+    "invasora",
+    "desplaza flora nativa costera"
+   ],
+   "recomendada": false,
+   "color": {
+    "follaje_hex": "#6f9a4a",
+    "flor_hex": "#f2b8d0",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    9,
+    10,
+    11
+   ],
+   "fructificacion_meses": [],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "rastrera",
+    "densidad_copa": 0.9,
+    "textura": "gruesa"
+   },
+   "costo_vivero_clp": {
+    "tamano": "no recomendada para compra",
+    "rango": null,
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Carpobrotus_edulis"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "NO RECOMENDADA: sudafricana invasora en dunas y quebradas de Chile. Ojo: la 'doca' nativa es Carpobrotus chilensis (también discutida)."
+  },
+  {
+   "id": "echeveria",
+   "nombre_comun": "Echeveria",
+   "nombre_cientifico": "Echeveria spp.",
+   "familia": "Crassulaceae",
+   "origen": "exotica",
+   "tipo": "suculenta",
+   "uso_neteo": [
+    "techo_extensivo",
+    "techo_intensivo"
+   ],
+   "altura_adulta_m": [
+    0.05,
+    0.3
+   ],
+   "copa_diametro_m": [
+    0.1,
+    0.3
+   ],
+   "crecimiento": "lento",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "WUCOLS IV (Echeveria spp.); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "picaflor",
+    "abejas nativas"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "Ogren, T. (2015) The Allergy-Fighting Garden (escala OPALS)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "baja",
+    "contaminacion": "media",
+    "suelo": "muy drenado"
+   },
+   "riesgos": [
+    "sensible a heladas fuertes"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#9ab0a8",
+    "flor_hex": "#f08a5a",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    9,
+    10,
+    11
+   ],
+   "fructificacion_meses": [],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "roseta",
+    "densidad_copa": 0.9,
+    "textura": "gruesa"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 0,5-1 L",
+    "rango": [
+     1500,
+     5000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Echeveria_spp."
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "mp_remocion"
+   ],
+   "notas": "Mexicana; apta en techos soleados con buen drenaje; en Santiago las heladas de julio dañan algunas. Aeonium se descarta: sufre con heladas y calor seco."
+  },
+  {
+   "id": "coiron",
+   "nombre_comun": "Coirón / flechilla",
+   "nombre_cientifico": "Nassella chilensis",
+   "familia": "Poaceae",
+   "origen": "nativa",
+   "tipo": "herbacea",
+   "uso_neteo": [
+    "techo_extensivo",
+    "techo_intensivo",
+    "parque",
+    "jardin_lluvia"
+   ],
+   "altura_adulta_m": [
+    0.3,
+    0.8
+   ],
+   "copa_diametro_m": [
+    0.3,
+    0.6
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "analogía (WUCOLS lista Nassella spp. de California como L); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [],
+   "fauna": [
+    "aves granívoras (chincol)"
+   ],
+   "alergenicidad": "media",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "alta",
+    "contaminacion": "alta",
+    "suelo": "pobre, bien drenado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#a6a86a",
+    "flor_hex": "#d8cfa0",
+    "fruto_hex": null,
+    "otono_hex": "#c8b07a"
+   },
+   "floracion_meses": [
+    9,
+    10,
+    11
+   ],
+   "fructificacion_meses": [
+    11,
+    12,
+    1
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.5,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 1 L",
+    "rango": [
+     2000,
+     4500
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Nassella_chilensis",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Gramínea perenne en mata del pastizal mediterráneo; se dora en verano (aspecto natural en el render)."
+  },
+  {
+   "id": "alstroemeria",
+   "nombre_comun": "Liuto / alstroemeria",
+   "nombre_cientifico": "Alstroemeria ligtu",
+   "familia": "Alstroemeriaceae",
+   "origen": "nativa",
+   "tipo": "herbacea",
+   "uso_neteo": [
+    "parque",
+    "techo_intensivo",
+    "jardin_lluvia"
+   ],
+   "altura_adulta_m": [
+    0.3,
+    0.8
+   ],
+   "copa_diametro_m": [
+    0.3,
+    0.5
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": null,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas",
+    "mariposas"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "bien drenado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#6a8f55",
+    "flor_hex": "#f0a0b0",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    12,
+    1
+   ],
+   "caducifolia_meses": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.45,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 1 L o rizoma",
+    "rango": [
+     2500,
+     6000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Alstroemeria_ligtu",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Geófita: florece en primavera y reposa en verano. Flores rosadas a lilas con estrías."
+  },
+  {
+   "id": "oxalis",
+   "nombre_comun": "Culle / oxalis",
+   "nombre_cientifico": "Oxalis rosea",
+   "familia": "Oxalidaceae",
+   "origen": "nativa_endemica",
+   "tipo": "herbacea",
+   "uso_neteo": [
+    "parque",
+    "techo_extensivo",
+    "jardin_lluvia"
+   ],
+   "altura_adulta_m": [
+    0.1,
+    0.3
+   ],
+   "copa_diametro_m": [
+    0.2,
+    0.4
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "media",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "variado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#7aa05a",
+    "flor_hex": "#e86aa0",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    8,
+    9,
+    10
+   ],
+   "fructificacion_meses": [
+    10,
+    11
+   ],
+   "caducifolia_meses": [
+    12,
+    1,
+    2,
+    3
+   ],
+   "forma_3d": {
+    "silueta": "rastrera",
+    "densidad_copa": 0.45,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 0,5 L",
+    "rango": [
+     1500,
+     3500
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Oxalis_rosea",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Anual/bianual de invierno-primavera; se resiembra sola."
+  },
+  {
+   "id": "dichondra",
+   "nombre_comun": "Oreja de ratón / dichondra",
+   "nombre_cientifico": "Dichondra sericea",
+   "familia": "Convolvulaceae",
+   "origen": "nativa",
+   "tipo": "cubresuelo",
+   "uso_neteo": [
+    "parque",
+    "techo_intensivo",
+    "jardin_lluvia"
+   ],
+   "altura_adulta_m": [
+    0.03,
+    0.1
+   ],
+   "copa_diametro_m": [
+    0.3,
+    1
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "WUCOLS IV (Dichondra spp.); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "media",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "variado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#6a9a50",
+    "flor_hex": "#e8e8c0",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12
+   ],
+   "fructificacion_meses": [],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "rastrera",
+    "densidad_copa": 0.85,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 0,5 L o semilla",
+    "rango": [
+     1500,
+     3500
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Dichondra_sericea",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Reemplazo de césped en zonas de poco tránsito; la variedad plateada 'Silver Falls' (D. argentea) tolera más sequía. Origen nativo de D. sericea por confirmar."
+  },
+  {
+   "id": "frankenia",
+   "nombre_comun": "Hierba del salitre",
+   "nombre_cientifico": "Frankenia chilensis",
+   "familia": "Frankeniaceae",
+   "origen": "nativa_endemica",
+   "tipo": "cubresuelo",
+   "uso_neteo": [
+    "techo_extensivo",
+    "techo_intensivo",
+    "parque"
+   ],
+   "altura_adulta_m": [
+    0.1,
+    0.3
+   ],
+   "copa_diametro_m": [
+    0.3,
+    0.8
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "analogía (WUCOLS: Frankenia thymifolia L); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas",
+    "mariposas"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "alta",
+    "suelo": "salino, arenoso"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#8aa080",
+    "flor_hex": "#f0c0d8",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12,
+    1
+   ],
+   "fructificacion_meses": [
+    1,
+    2
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "rastrera",
+    "densidad_copa": 0.7,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 0,5-1 L",
+    "rango": [
+     2000,
+     4500
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Frankenia_chilensis",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Cubresuelo nativo muy tolerante a salinidad y sequía; ideal para techos."
+  },
+  {
+   "id": "lippia",
+   "nombre_comun": "Lippia / tiquitiqui",
+   "nombre_cientifico": "Phyla nodiflora",
+   "familia": "Verbenaceae",
+   "origen": "nativa",
+   "tipo": "cubresuelo",
+   "uso_neteo": [
+    "parque",
+    "jardin_lluvia",
+    "techo_intensivo"
+   ],
+   "altura_adulta_m": [
+    0.03,
+    0.1
+   ],
+   "copa_diametro_m": [
+    0.5,
+    1.5
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas",
+    "abeja de miel",
+    "mariposas"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "alta",
+    "suelo": "variado, tolera anegamiento"
+   },
+   "riesgos": [
+    "puede volverse invasiva en riego abundante",
+    "atrae abejas: cuidado en áreas de pie descalzo"
+   ],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#5f8a50",
+    "flor_hex": "#f0e0f0",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    11,
+    12,
+    1,
+    2,
+    3
+   ],
+   "fructificacion_meses": [],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "rastrera",
+    "densidad_copa": 0.85,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 0,5 L o placa",
+    "rango": [
+     1500,
+     3500
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Phyla_nodiflora",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Sustituto de césped transitable de bajo riego. Especie pantropical presente en Chile; su condición de nativa es discutida."
+  },
+  {
+   "id": "escarchada",
+   "nombre_comun": "Escarchada",
+   "nombre_cientifico": "Mesembryanthemum crystallinum",
+   "familia": "Aizoaceae",
+   "origen": "exotica",
+   "tipo": "suculenta",
+   "uso_neteo": [
+    "techo_extensivo"
+   ],
+   "altura_adulta_m": [
+    0.05,
+    0.2
+   ],
+   "copa_diametro_m": [
+    0.3,
+    0.6
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": false,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "VL",
+    "mm_anuales_riego_establecido": 125,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "baja",
+    "contaminacion": "alta",
+    "suelo": "salino, arenoso"
+   },
+   "riesgos": [
+    "naturalizada; salinizadora del suelo"
+   ],
+   "recomendada": false,
+   "color": {
+    "follaje_hex": "#9ab070",
+    "flor_hex": "#f5f0e0",
+    "fruto_hex": null,
+    "otono_hex": "#c05040"
+   },
+   "floracion_meses": [
+    9,
+    10,
+    11
+   ],
+   "fructificacion_meses": [],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "rastrera",
+    "densidad_copa": 0.7,
+    "textura": "gruesa"
+   },
+   "costo_vivero_clp": {
+    "tamano": "poco comercializada",
+    "rango": null,
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Mesembryanthemum_crystallinum"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Anual naturalizada en el norte de Chile; acumula sal. Para techos preferir Drosanthemum o Lampranthus (también exóticas) o nativas como Cistanthe/Frankenia."
+  },
+  {
+   "id": "bulbine",
+   "nombre_comun": "Bulbine",
+   "nombre_cientifico": "Bulbine frutescens",
+   "familia": "Asphodelaceae",
+   "origen": "exotica",
+   "tipo": "suculenta",
+   "uso_neteo": [
+    "techo_extensivo",
+    "techo_intensivo"
+   ],
+   "altura_adulta_m": [
+    0.3,
+    0.6
+   ],
+   "copa_diametro_m": [
+    0.3,
+    0.6
+   ],
+   "crecimiento": "rapido",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "WUCOLS IV; mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "baja",
+   "polinizadores": [
+    "abejas nativas",
+    "mariposas"
+   ],
+   "fauna": [],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "Ogren, T. (2015) The Allergy-Fighting Garden (escala OPALS)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "alta",
+    "suelo": "bien drenado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#7aa05a",
+    "flor_hex": "#f3b02a",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3
+   ],
+   "fructificacion_meses": [],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "roseta",
+    "densidad_copa": 0.6,
+    "textura": "fina"
+   },
+   "costo_vivero_clp": {
+    "tamano": "maceta 1 L",
+    "rango": [
+     2500,
+     5000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Bulbine_frutescens"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "mp_remocion"
+   ],
+   "notas": "Sudafricana; se interpretó 'Bulbinella' como Bulbine (la de uso en techos). Floración casi continua."
+  },
+  {
+   "id": "corontillo",
+   "nombre_comun": "Corontillo",
+   "nombre_cientifico": "Escallonia pulverulenta",
+   "familia": "Escalloniaceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbusto",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    2,
+    5
+   ],
+   "copa_diametro_m": [
+    1.5,
+    3
+   ],
+   "crecimiento": "medio",
+   "longevidad_anos": null,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "L",
+    "mm_anuales_riego_establecido": 250,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "baja",
+   "sombra": "media",
+   "polinizadores": [
+    "abejas nativas",
+    "mariposas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "alta",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "variado"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#5a7a45",
+    "flor_hex": "#f5f2e0",
+    "fruto_hex": null,
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    11,
+    12,
+    1
+   ],
+   "fructificacion_meses": [
+    2,
+    3
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "columnar",
+    "densidad_copa": 0.6,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 3-5 L",
+    "rango": [
+     3000,
+     8000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Escallonia_pulverulenta",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "mp_remocion"
+   ],
+   "notas": "Escallonia de Chile central, más adaptada a sequía que E. rubra; espigas blancas."
+  },
+  {
+   "id": "naranjillo",
+   "nombre_comun": "Naranjillo",
+   "nombre_cientifico": "Citronella mucronata",
+   "familia": "Cardiopteridaceae",
+   "origen": "nativa_endemica",
+   "tipo": "arbol",
+   "uso_neteo": [
+    "parque",
+    "bosque_miyawaki"
+   ],
+   "altura_adulta_m": [
+    6,
+    15
+   ],
+   "copa_diametro_m": [
+    4,
+    8
+   ],
+   "crecimiento": "lento",
+   "longevidad_anos": 150,
+   "perenne": true,
+   "area_foliar_m2_adulto": null,
+   "lai": null,
+   "agua": {
+    "wucols": "M",
+    "mm_anuales_riego_establecido": 625,
+    "fuente": "analogía (no listado en WUCOLS); mm = ETo Santiago 1250 mm x Ks WUCOLS (VL 0,1 / L 0,2 / M 0,5 / H 0,8), demanda bruta sin descontar lluvia"
+   },
+   "co2_kg_anio_adulto": null,
+   "mp_remocion": "media",
+   "sombra": "alta",
+   "polinizadores": [
+    "abejas nativas"
+   ],
+   "fauna": [
+    "aves (zorzal, chincol, tenca)"
+   ],
+   "alergenicidad": "baja",
+   "alergenicidad_fuente": "estimado por tipo de polinización (entomófila=baja, anemófila=alta)",
+   "tolerancias": {
+    "sequia": "media",
+    "heladas": "media",
+    "contaminacion": "media",
+    "suelo": "fresco"
+   },
+   "riesgos": [],
+   "recomendada": true,
+   "color": {
+    "follaje_hex": "#3a5a35",
+    "flor_hex": "#f0ead0",
+    "fruto_hex": "#2a2a3a",
+    "otono_hex": null
+   },
+   "floracion_meses": [
+    10,
+    11,
+    12
+   ],
+   "fructificacion_meses": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "caducifolia_meses": [],
+   "forma_3d": {
+    "silueta": "globosa",
+    "densidad_copa": 0.8,
+    "textura": "media"
+   },
+   "costo_vivero_clp": {
+    "tamano": "bolsa 5-10 L, 0,5-1 m",
+    "rango": [
+     6000,
+     18000
+    ],
+    "fuente": "rango referencial estimado de viveros de Santiago (nativos: Pumahuida, Rakíu, Los Coihues; exóticas: Homecenter/viveros comerciales); no verificado en línea",
+    "anio": 2025
+   },
+   "fuentes": [
+    "https://es.wikipedia.org/wiki/Citronella_mucronata",
+    "http://www.chilebosque.cl/",
+    "http://www.florachilena.cl/"
+   ],
+   "estimado": true,
+   "campos_estimados": [
+    "agua.mm_anuales_riego_establecido",
+    "costo_vivero_clp.rango",
+    "forma_3d.densidad_copa",
+    "agua.wucols",
+    "alergenicidad",
+    "longevidad_anos",
+    "mp_remocion"
+   ],
+   "notas": "Siempreverde del bosque esclerófilo de quebradas; buena sombra."
+  }
+ ]
+}

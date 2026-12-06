@@ -23,3 +23,16 @@ Chile concentra gran parte de la capacidad astronómica mundial (ESO, ALMA, Rubi
 geología, minería y agricultura. Idea en exploración: algo futurista pero con correlación científica que una el universo/cielo
 (contaminación lumínica, observatorios, satélites, clima espacial) y la tierra (suelos, geología, minería, agua) con ciudades y sociedad.
 Categorías nuevas: data/cielo, data/territorio. Investigación en investigacion/, iteración de ideas en ideas/.
+
+## Pivote (21:59): NETEO — rediseñar la ciudad para netear (o volver positiva) su huella ambiental
+Decisión de Jean. El sistema recibe una de tres entradas y genera en 3D, con animación, la mejor reconstrucción bajo restricciones:
+1. **Zona existente**: seleccionar una zona y reconstruirla completa (edificios, fachadas, techos, calles, parques, arbolado, suelos)
+   respetando restricciones (p.ej. "no cambiar calles", "no tocar edificios, solo fachadas", presupuesto, normativa, agua).
+2. **Edificio / plano / proyecto**: recibir un plano o proyecto (o un edificio existente) y mejorarlo/optimizarlo en 3D bajo restricciones
+   de espacio, presupuesto, ambientales y arquitectónicas.
+3. **Terreno vacío / obra nueva**: dar ubicación y cuántas estructuras, y que el sistema genere lo que mejor cumple.
+Objetivo: netear contaminación (carbono operacional e incorporado del cemento, isla de calor, aire, agua lluvia, biodiversidad) y además
+hacer la zona más atractiva (arquitectura integrada con naturaleza, estilo Singapur: biofilia, no soluciones triviales tipo "una sola
+enredadera que maximiza oxígeno"; diversidad de especies nativas, agua escasa de Santiago, belleza, turismo).
+Investigación en investigacion/neteo/, base de conocimiento estructurada (catálogos JSON de intervenciones, especies, materiales,
+coeficientes y costos con fuente) en data/neteo/.

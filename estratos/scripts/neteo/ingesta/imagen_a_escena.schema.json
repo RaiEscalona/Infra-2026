@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "neteo/imagen_a_escena",
+  "title": "Plano en imagen -> escena (salida del modelo de visión, en PÍXELES)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sistema", "imagen", "escala", "pisos", "volumenes", "advertencias"],
+  "properties": {
+    "sistema": { "const": "imagen", "description": "Coordenadas en píxeles de la imagen, origen arriba a la izquierda, Y hacia abajo." },
+    "imagen": {
+      "type": "object", "additionalProperties": false, "required": ["ancho_px", "alto_px"],
+      "properties": { "ancho_px": { "type": "integer" }, "alto_px": { "type": "integer" } }
+    },
+    "escala": {
+      "type": "object", "additionalProperties": false,
+      "required": ["metodo", "metros_por_px", "evidencia"],
+      "properties": {
+        "metodo": { "enum": ["escala_grafica", "cota_leida", "escala_nominal_texto", "desconocida"] },
+        "metros_por_px": { "type": ["number", "null"], "description": "null si no hay evidencia; nunca inventar." },
+        "evidencia": { "type": "string", "description": "Qué se usó: p. ej. 'cota 4,50 entre ejes A y B mide 312 px'." }
+      }
+    },
+    "norte": {
+      "type": ["object", "null"], "additionalProperties": false,
+      "properties": { "angulo_grados_desde_arriba": { "type": "number", "description": "Horario desde el borde superior de la imagen." } }
+    },
+    "pisos": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["nombre", "nivel_m"],
+        "properties": { "nombre": { "type": "string" }, "nivel_m": { "type": ["number", "null"] } }
+      }
+    },
+    "volumenes": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "tipo", "huella", "piso", "confianza"],
+        "properties": {
+          "id": { "type": "string" },
+          "tipo": { "enum": ["muro", "losa", "techo", "espacio"] },
+          "nombre": { "type": ["string", "null"], "description": "Rótulo leído del plano (p. ej. 'ESTAR', 'D1')." },
+          "huella": {
+            "type": "array", "minItems": 3,
+            "items": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "minItems": 2, "maxItems": 2 },
+            "description": "Polígono cerrado sin repetir el primer punto, en píxeles. Muros como rectángulos delgados."
+          },
+          "piso": { "type": ["string", "null"] },
+          "altura_m": { "type": ["number", "null"], "description": "Solo si está escrita en el plano (corte, cota de nivel)." },
+          "area_rotulada_m2": { "type": ["number", "null"], "description": "Superficie escrita en el plano, para validar la escala." },
+          "confianza": { "enum": ["alta", "media", "baja"] }
+        }
+      }
+    },
+    "advertencias": { "type": "array", "items": { "type": "string" } }
+  }
+}

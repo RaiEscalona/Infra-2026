@@ -1,0 +1,361 @@
+{
+ "version": 1,
+ "fuente": {
+  "formato": "ifc",
+  "archivo": "Building-Architecture-ifc4.ifc",
+  "bytes": 142325,
+  "esquema": "IFC4"
+ },
+ "unidades": "m",
+ "sistema": "local IFC: X este-ish, Y norte-ish (rotado por norte_grados), Z arriba",
+ "georef": {
+  "metodo": "IfcMapConversion",
+  "lat": null,
+  "lon": null,
+  "elevacion": 0,
+  "norte_grados": null,
+  "mapConversion": {
+   "crs": "EPSG:32760",
+   "este": 729013.3488297004,
+   "norte": 9063992.684697364,
+   "altura": 1.3000000000000018,
+   "ejeX": [
+    0.4999999999999999,
+    0.8660254037844387
+   ],
+   "escala": 0.001
+  },
+  "nota": "Origen local (0,0) = punto de referencia del sitio solo si el IfcSite está en el origen; verificar."
+ },
+ "conteo": {
+  "IfcWall": 4,
+  "IfcWallStandardCase": 0,
+  "IfcSlab": 3,
+  "IfcRoof": 1,
+  "IfcSpace": 2,
+  "IfcBuildingStorey": 1
+ },
+ "pisos": [
+  {
+   "nombre": "00 groundfloor",
+   "elevacion": 0
+  }
+ ],
+ "bbox": {
+  "minX": 2.7,
+  "minY": 2.7,
+  "maxX": 8.9,
+  "maxY": 9.3,
+  "minZ": -0.25,
+  "maxZ": 5.7
+ },
+ "huella_edificio": [
+  [
+   2.7,
+   2.7
+  ],
+  [
+   7.5,
+   2.7
+  ],
+  [
+   8.9,
+   4.5
+  ],
+  [
+   8.9,
+   9.3
+  ],
+  [
+   2.7,
+   9.3
+  ]
+ ],
+ "volumenes": [
+  {
+   "id": "ifc-53",
+   "ifcId": 53,
+   "tipo": "losa",
+   "nombre": "floor",
+   "piso": "00 groundfloor",
+   "huella": [
+    [
+     3.2,
+     3.2
+    ],
+    [
+     4.6,
+     3
+    ],
+    [
+     5.6,
+     3
+    ],
+    [
+     7,
+     3.2
+    ],
+    [
+     8.4,
+     5
+    ],
+    [
+     8.4,
+     8.8
+    ],
+    [
+     3.2,
+     8.8
+    ]
+   ],
+   "area_huella_m2": 28.34,
+   "base": -0.25,
+   "tope": 0
+  },
+  {
+   "id": "ifc-158",
+   "ifcId": 158,
+   "tipo": "muro",
+   "nombre": "house - outer wall - house right front",
+   "piso": "00 groundfloor",
+   "huella": [
+    [
+     7,
+     3
+    ],
+    [
+     7.2,
+     3
+    ],
+    [
+     7.2,
+     4.8
+    ],
+    [
+     7,
+     4.8
+    ]
+   ],
+   "area_huella_m2": 0.36,
+   "base": -0.25,
+   "tope": 3.376
+  },
+  {
+   "id": "ifc-182",
+   "ifcId": 182,
+   "tipo": "muro",
+   "nombre": "house - outer wall - house right back",
+   "piso": "00 groundfloor",
+   "huella": [
+    [
+     8.4,
+     4.8
+    ],
+    [
+     8.6,
+     4.8
+    ],
+    [
+     8.6,
+     9
+    ],
+    [
+     8.4,
+     9
+    ]
+   ],
+   "area_huella_m2": 0.84,
+   "base": -0.25,
+   "tope": 1.976
+  },
+  {
+   "id": "ifc-201",
+   "ifcId": 201,
+   "tipo": "muro",
+   "nombre": "house - outer wall - house left",
+   "piso": "00 groundfloor",
+   "huella": [
+    [
+     3,
+     3
+    ],
+    [
+     3.2,
+     3
+    ],
+    [
+     3.2,
+     9
+    ],
+    [
+     3,
+     9
+    ]
+   ],
+   "area_huella_m2": 1.2,
+   "base": -0.25,
+   "tope": 3.376
+  },
+  {
+   "id": "ifc-85",
+   "ifcId": 85,
+   "tipo": "espacio",
+   "nombre": "living room",
+   "piso": "00 groundfloor",
+   "huella": [
+    [
+     3.2,
+     5
+    ],
+    [
+     8.15,
+     5
+    ],
+    [
+     8.15,
+     8.8
+    ],
+    [
+     3.2,
+     8.8
+    ]
+   ],
+   "area_huella_m2": 18.81,
+   "base": 0,
+   "tope": 2.2
+  },
+  {
+   "id": "ifc-135",
+   "ifcId": 135,
+   "tipo": "espacio",
+   "nombre": "entry hall",
+   "piso": "00 groundfloor",
+   "huella": [
+    [
+     3.2,
+     3.2
+    ],
+    [
+     7,
+     3.2
+    ],
+    [
+     7,
+     4.8
+    ],
+    [
+     3.2,
+     4.8
+    ]
+   ],
+   "area_huella_m2": 6.08,
+   "base": 0,
+   "tope": 2.2
+  },
+  {
+   "id": "ifc-228",
+   "ifcId": 228,
+   "tipo": "muro",
+   "nombre": "plumbing wall",
+   "piso": "00 groundfloor",
+   "huella": [
+    [
+     8.15,
+     5
+    ],
+    [
+     8.174,
+     5
+    ],
+    [
+     8.174,
+     8.8
+    ],
+    [
+     8.15,
+     8.8
+    ]
+   ],
+   "area_huella_m2": 0.091,
+   "base": 0,
+   "tope": 2.226
+  },
+  {
+   "id": "ifc-285",
+   "ifcId": 285,
+   "tipo": "techo",
+   "nombre": "house - roof - slab right",
+   "piso": null,
+   "huella": [
+    [
+     5.1,
+     2.7
+    ],
+    [
+     7.5,
+     2.7
+    ],
+    [
+     8.9,
+     4.5
+    ],
+    [
+     8.9,
+     9.3
+    ],
+    [
+     5.1,
+     9.3
+    ]
+   ],
+   "area_huella_m2": 23.82,
+   "base": 1.476,
+   "tope": 5.7
+  },
+  {
+   "id": "ifc-261",
+   "ifcId": 261,
+   "tipo": "techo",
+   "nombre": "house - roof - slab left",
+   "piso": null,
+   "huella": [
+    [
+     2.7,
+     2.7
+    ],
+    [
+     5.1,
+     2.7
+    ],
+    [
+     5.1,
+     9.3
+    ],
+    [
+     2.7,
+     9.3
+    ]
+   ],
+   "area_huella_m2": 15.84,
+   "base": 2.876,
+   "tope": 5.7
+  }
+ ],
+ "stats": {
+  "volumenes_total": 9,
+  "por_tipo": {
+   "losa": 1,
+   "muro": 4,
+   "espacio": 2,
+   "techo": 2
+  },
+  "triangulos": 225,
+  "ms": {
+   "init_wasm": 11.948,
+   "abrir": 4.254,
+   "metadatos": 4.635,
+   "geometria": 8.397,
+   "total": 35.088
+  }
+ }
+}

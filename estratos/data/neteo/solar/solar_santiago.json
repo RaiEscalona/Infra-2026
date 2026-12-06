@@ -1,0 +1,369 @@
+{
+ "ubicacion": {
+  "lat": -33.45,
+  "lon": -70.66,
+  "nombre": "Santiago centro",
+  "elevacion_pvgis_m": 550.0
+ },
+ "fuentes": {
+  "pvgis": {
+   "nombre": "PVGIS 5.2 (JRC, Comisión Europea), base PVGIS-ERA5 2005-2020",
+   "url": "https://re.jrc.ec.europa.eu/api/v5_2/",
+   "licencia": "uso libre con cita (JRC/CE)"
+  },
+  "nasa_power": {
+   "nombre": "NASA POWER climatology (CERES/MERRA-2), comunidad RE",
+   "url": "https://power.larc.nasa.gov/api/temporal/climatology/point",
+   "licencia": "dominio público NASA, citar"
+  },
+  "explorador_solar": {
+   "nombre": "Explorador Solar Ministerio de Energía",
+   "url": "https://solar.minenergia.cl/",
+   "estado": "no usado: app web sin API pública documentada; no se scrapeó"
+  }
+ },
+ "supuestos_pv": "PVcalc: 1 kWp cristalino, pérdidas sistema 14 %, montaje libre (free), horizonte DEM. Azimut PVGIS: 0=sur, 180=norte, -90=este, 90=oeste. 'plano_0' = horizontal (techo plano sin inclinación).",
+ "resumen_anual": {
+  "tmy_ghi_kwh_m2_anio": 2083.0,
+  "tmy_dni_kwh_m2_anio": 2768.0,
+  "nasa_power_ghi_kwh_m2_dia_anual": 5.418,
+  "pvgis_inclinacion_optima_deg": 31
+ },
+ "pv_kwh_kwp_por_orientacion": {
+  "E_20": {
+   "inclinacion_deg": 20,
+   "azimut_pvgis_deg": -90,
+   "kwh_kwp_anio": 1551.54,
+   "irradiacion_plano_kwh_m2_anio": 2037.07,
+   "perdidas_totales_pct": -23.84,
+   "kwh_kwp_mensual": [
+    197.05,
+    161.08,
+    149.95,
+    106.93,
+    74.32,
+    56.52,
+    65.11,
+    86.08,
+    118.07,
+    153.87,
+    179.83,
+    202.72
+   ]
+  },
+  "E_30": {
+   "inclinacion_deg": 30,
+   "azimut_pvgis_deg": -90,
+   "kwh_kwp_anio": 1504.52,
+   "irradiacion_plano_kwh_m2_anio": 1977.37,
+   "perdidas_totales_pct": -23.91,
+   "kwh_kwp_mensual": [
+    190.21,
+    155.56,
+    145.5,
+    104.56,
+    72.14,
+    55.43,
+    63.47,
+    83.63,
+    114.91,
+    148.63,
+    174.47,
+    196.02
+   ]
+  },
+  "N_20": {
+   "inclinacion_deg": 20,
+   "azimut_pvgis_deg": -179,
+   "kwh_kwp_anio": 1763.27,
+   "irradiacion_plano_kwh_m2_anio": 2313.31,
+   "perdidas_totales_pct": -23.78,
+   "kwh_kwp_mensual": [
+    194.03,
+    170.32,
+    172.95,
+    138.35,
+    106.58,
+    85.86,
+    97.04,
+    116.58,
+    141.31,
+    166.9,
+    178.64,
+    194.72
+   ]
+  },
+  "N_30": {
+   "inclinacion_deg": 30,
+   "azimut_pvgis_deg": -179,
+   "kwh_kwp_anio": 1787.17,
+   "irradiacion_plano_kwh_m2_anio": 2343.13,
+   "perdidas_totales_pct": -23.73,
+   "kwh_kwp_mensual": [
+    183.56,
+    166.46,
+    176.58,
+    147.57,
+    117.38,
+    96.23,
+    108.2,
+    125.67,
+    146.41,
+    165.93,
+    170.76,
+    182.41
+   ]
+  },
+  "O_20": {
+   "inclinacion_deg": 20,
+   "azimut_pvgis_deg": 90,
+   "kwh_kwp_anio": 1526.59,
+   "irradiacion_plano_kwh_m2_anio": 2009.93,
+   "perdidas_totales_pct": -24.05,
+   "kwh_kwp_mensual": [
+    194.33,
+    157.63,
+    147.37,
+    105.5,
+    74.5,
+    55.45,
+    65.9,
+    87.36,
+    115.96,
+    152.28,
+    173.54,
+    196.78
+   ]
+  },
+  "O_30": {
+   "inclinacion_deg": 30,
+   "azimut_pvgis_deg": 90,
+   "kwh_kwp_anio": 1471.91,
+   "irradiacion_plano_kwh_m2_anio": 1940.89,
+   "perdidas_totales_pct": -24.16,
+   "kwh_kwp_mensual": [
+    186.48,
+    150.93,
+    142.61,
+    101.71,
+    73.2,
+    54.19,
+    65.22,
+    85.18,
+    111.7,
+    146.64,
+    165.91,
+    188.14
+   ]
+  },
+  "plano_0": {
+   "inclinacion_deg": 0,
+   "azimut_pvgis_deg": 0,
+   "kwh_kwp_anio": 1586.63,
+   "irradiacion_plano_kwh_m2_anio": 2086.53,
+   "perdidas_totales_pct": -23.96,
+   "kwh_kwp_mensual": [
+    202.22,
+    165.92,
+    152.79,
+    108.79,
+    75.76,
+    57.08,
+    66.11,
+    88.89,
+    120.78,
+    157.85,
+    183.18,
+    207.27
+   ]
+  }
+ },
+ "mensual": [
+  {
+   "mes": 1,
+   "mes_nombre": "ene",
+   "tmy_ghi_kwh_m2": 270.7,
+   "tmy_dni_kwh_m2": 338.2,
+   "tmy_dhi_kwh_m2": 38.2,
+   "tmy_t2m_media_c": 21.6,
+   "pvgis_2005_2020_ghi_kwh_m2": 271.7,
+   "pvgis_2005_2020_inclinado_opt31N_kwh_m2": 246.8,
+   "pvgis_2005_2020_dni_kwh_m2": 343.2,
+   "pvgis_2005_2020_t2m_c": 22.4,
+   "nasa_power_ghi_kwh_m2_dia": 8.7874,
+   "nasa_power_ghi_kwh_m2_mes": 272.4,
+   "nasa_power_t2m_c": 22.05
+  },
+  {
+   "mes": 2,
+   "mes_nombre": "feb",
+   "tmy_ghi_kwh_m2": 218.2,
+   "tmy_dni_kwh_m2": 280.8,
+   "tmy_dhi_kwh_m2": 33.6,
+   "tmy_t2m_media_c": 22.1,
+   "pvgis_2005_2020_ghi_kwh_m2": 221.7,
+   "pvgis_2005_2020_inclinado_opt31N_kwh_m2": 224.1,
+   "pvgis_2005_2020_dni_kwh_m2": 279.4,
+   "pvgis_2005_2020_t2m_c": 21.9,
+   "nasa_power_ghi_kwh_m2_dia": 7.9274,
+   "nasa_power_ghi_kwh_m2_mes": 222.0,
+   "nasa_power_t2m_c": 21.23
+  },
+  {
+   "mes": 3,
+   "mes_nombre": "mar",
+   "tmy_ghi_kwh_m2": 201.2,
+   "tmy_dni_kwh_m2": 269.5,
+   "tmy_dhi_kwh_m2": 32.9,
+   "tmy_t2m_media_c": 20.0,
+   "pvgis_2005_2020_ghi_kwh_m2": 202.8,
+   "pvgis_2005_2020_inclinado_opt31N_kwh_m2": 236.6,
+   "pvgis_2005_2020_dni_kwh_m2": 283.1,
+   "pvgis_2005_2020_t2m_c": 20.4,
+   "nasa_power_ghi_kwh_m2_dia": 6.467,
+   "nasa_power_ghi_kwh_m2_mes": 200.5,
+   "nasa_power_t2m_c": 19.56
+  },
+  {
+   "mes": 4,
+   "mes_nombre": "abr",
+   "tmy_ghi_kwh_m2": 138.0,
+   "tmy_dni_kwh_m2": 209.6,
+   "tmy_dhi_kwh_m2": 28.7,
+   "tmy_t2m_media_c": 17.4,
+   "pvgis_2005_2020_ghi_kwh_m2": 142.4,
+   "pvgis_2005_2020_inclinado_opt31N_kwh_m2": 193.9,
+   "pvgis_2005_2020_dni_kwh_m2": 213.8,
+   "pvgis_2005_2020_t2m_c": 16.9,
+   "nasa_power_ghi_kwh_m2_dia": 4.464,
+   "nasa_power_ghi_kwh_m2_mes": 133.9,
+   "nasa_power_t2m_c": 16.09
+  },
+  {
+   "mes": 5,
+   "mes_nombre": "may",
+   "tmy_ghi_kwh_m2": 109.0,
+   "tmy_dni_kwh_m2": 191.1,
+   "tmy_dhi_kwh_m2": 23.4,
+   "tmy_t2m_media_c": 14.8,
+   "pvgis_2005_2020_ghi_kwh_m2": 98.8,
+   "pvgis_2005_2020_inclinado_opt31N_kwh_m2": 151.1,
+   "pvgis_2005_2020_dni_kwh_m2": 157.8,
+   "pvgis_2005_2020_t2m_c": 13.0,
+   "nasa_power_ghi_kwh_m2_dia": 2.8711,
+   "nasa_power_ghi_kwh_m2_mes": 89.0,
+   "nasa_power_t2m_c": 12.52
+  },
+  {
+   "mes": 6,
+   "mes_nombre": "jun",
+   "tmy_ghi_kwh_m2": 80.0,
+   "tmy_dni_kwh_m2": 141.7,
+   "tmy_dhi_kwh_m2": 19.7,
+   "tmy_t2m_media_c": 8.7,
+   "pvgis_2005_2020_ghi_kwh_m2": 74.6,
+   "pvgis_2005_2020_inclinado_opt31N_kwh_m2": 121.8,
+   "pvgis_2005_2020_dni_kwh_m2": 128.2,
+   "pvgis_2005_2020_t2m_c": 9.6,
+   "nasa_power_ghi_kwh_m2_dia": 2.1355,
+   "nasa_power_ghi_kwh_m2_mes": 64.1,
+   "nasa_power_t2m_c": 9.18
+  },
+  {
+   "mes": 7,
+   "mes_nombre": "jul",
+   "tmy_ghi_kwh_m2": 91.5,
+   "tmy_dni_kwh_m2": 151.0,
+   "tmy_dhi_kwh_m2": 24.1,
+   "tmy_t2m_media_c": 9.5,
+   "pvgis_2005_2020_ghi_kwh_m2": 85.5,
+   "pvgis_2005_2020_inclinado_opt31N_kwh_m2": 136.8,
+   "pvgis_2005_2020_dni_kwh_m2": 147.8,
+   "pvgis_2005_2020_t2m_c": 8.9,
+   "nasa_power_ghi_kwh_m2_dia": 2.3458,
+   "nasa_power_ghi_kwh_m2_mes": 72.7,
+   "nasa_power_t2m_c": 8.44
+  },
+  {
+   "mes": 8,
+   "mes_nombre": "ago",
+   "tmy_ghi_kwh_m2": 119.6,
+   "tmy_dni_kwh_m2": 184.3,
+   "tmy_dhi_kwh_m2": 28.3,
+   "tmy_t2m_media_c": 10.7,
+   "pvgis_2005_2020_ghi_kwh_m2": 113.8,
+   "pvgis_2005_2020_inclinado_opt31N_kwh_m2": 160.4,
+   "pvgis_2005_2020_dni_kwh_m2": 167.5,
+   "pvgis_2005_2020_t2m_c": 10.4,
+   "nasa_power_ghi_kwh_m2_dia": 3.1346,
+   "nasa_power_ghi_kwh_m2_mes": 97.2,
+   "nasa_power_t2m_c": 9.74
+  },
+  {
+   "mes": 9,
+   "mes_nombre": "sep",
+   "tmy_ghi_kwh_m2": 152.8,
+   "tmy_dni_kwh_m2": 187.6,
+   "tmy_dhi_kwh_m2": 40.0,
+   "tmy_t2m_media_c": 13.1,
+   "pvgis_2005_2020_ghi_kwh_m2": 154.5,
+   "pvgis_2005_2020_inclinado_opt31N_kwh_m2": 188.7,
+   "pvgis_2005_2020_dni_kwh_m2": 196.3,
+   "pvgis_2005_2020_t2m_c": 12.3,
+   "nasa_power_ghi_kwh_m2_dia": 4.494,
+   "nasa_power_ghi_kwh_m2_mes": 134.8,
+   "nasa_power_t2m_c": 11.85
+  },
+  {
+   "mes": 10,
+   "mes_nombre": "oct",
+   "tmy_ghi_kwh_m2": 193.2,
+   "tmy_dni_kwh_m2": 223.7,
+   "tmy_dhi_kwh_m2": 46.9,
+   "tmy_t2m_media_c": 14.8,
+   "pvgis_2005_2020_ghi_kwh_m2": 203.8,
+   "pvgis_2005_2020_inclinado_opt31N_kwh_m2": 215.1,
+   "pvgis_2005_2020_dni_kwh_m2": 238.0,
+   "pvgis_2005_2020_t2m_c": 15.0,
+   "nasa_power_ghi_kwh_m2_dia": 5.9863,
+   "nasa_power_ghi_kwh_m2_mes": 185.6,
+   "nasa_power_t2m_c": 14.57
+  },
+  {
+   "mes": 11,
+   "mes_nombre": "nov",
+   "tmy_ghi_kwh_m2": 234.6,
+   "tmy_dni_kwh_m2": 266.6,
+   "tmy_dhi_kwh_m2": 49.2,
+   "tmy_t2m_media_c": 17.8,
+   "pvgis_2005_2020_ghi_kwh_m2": 241.0,
+   "pvgis_2005_2020_inclinado_opt31N_kwh_m2": 224.6,
+   "pvgis_2005_2020_dni_kwh_m2": 288.7,
+   "pvgis_2005_2020_t2m_c": 18.3,
+   "nasa_power_ghi_kwh_m2_dia": 7.735,
+   "nasa_power_ghi_kwh_m2_mes": 232.1,
+   "nasa_power_t2m_c": 18.01
+  },
+  {
+   "mes": 12,
+   "mes_nombre": "dic",
+   "tmy_ghi_kwh_m2": 274.0,
+   "tmy_dni_kwh_m2": 323.6,
+   "tmy_dhi_kwh_m2": 44.9,
+   "tmy_t2m_media_c": 21.4,
+   "pvgis_2005_2020_ghi_kwh_m2": 276.0,
+   "pvgis_2005_2020_inclinado_opt31N_kwh_m2": 242.6,
+   "pvgis_2005_2020_dni_kwh_m2": 339.6,
+   "pvgis_2005_2020_t2m_c": 20.6,
+   "nasa_power_ghi_kwh_m2_dia": 8.7991,
+   "nasa_power_ghi_kwh_m2_mes": 272.8,
+   "nasa_power_t2m_c": 20.51
+  }
+ ],
+ "notas_calidad": [
+  "ERA5 (reanálisis ~30 km) tiende a sobreestimar levemente GHI en zonas con nubosidad baja costera; para diseño fino usar Explorador Solar (CR2/U. de Chile, satelital ~90 m).",
+  "NASA POWER usa celda 0,5°x0,625° con elevación media 1154 m (incluye precordillera): temperaturas de NASA más bajas que Quinta Normal; usar DMC para temperatura.",
+  "El TMY de PVGIS mezcla meses de distintos años 2005-2020 (months_selected en raw)."
+ ],
+ "generado": "2026-12-05"
+}

@@ -1,0 +1,12 @@
+{
+ "estado": "SIN DATOS: no se encontró en el plazo una tabla IDF publicada y descargable para Quinta Normal/Santiago; no se inventan cifras.",
+ "estructura_esperada": {"duraciones_h": [1, 2, 4, 6, 8, 12, 24], "periodos_retorno_anios": [2, 5, 10, 25, 50, 100], "unidad": "mm/h"},
+ "intensidades_mm_h": null,
+ "fuentes_candidatas": [
+  {"fuente": "Pizarro R. et al. (2013). Curvas Intensidad-Duración-Frecuencia para las regiones Metropolitana, Maule y Biobío. Intensidades desde 15 minutos a 24 horas. PHI-LAC/UNESCO, Documento Técnico N°29", "url": "https://open-science.unesco.org/records/zp1dw-wgs94", "nota": "Fuente más directa: tablas IDF por estación DGA/DMC de la RM. Revisar si incluye Quinta Normal y transcribir."},
+  {"fuente": "Soto-Escobar et al. (2026), HESS 30:91, curvas IDF con datos subdiarios grillados e in situ; plataforma curvasIDF.cl", "url": "https://hess.copernicus.org/articles/30/91/2026/hess-30-91-2026.pdf", "nota": "curvasidf.cl no respondió (error TLS) el 2026-12-05."},
+  {"fuente": "MOP, Manual de Carreteras Vol. 3 (sección 3.700 hidrología) y DGA Manual de cálculo de crecidas y caudales mínimos (1995)", "url": "https://snia.mop.gob.cl/sad/", "nota": "Coeficientes de duración y frecuencia (método de Grunsky/coeficientes) por región; no transcrito."},
+  {"fuente": "MINVU/DOH Manual de Drenaje Urbano (2013) y Plan Maestro de Aguas Lluvias de Santiago", "url": "https://www.mop.cl/", "nota": "contiene IDF de diseño para Santiago; no descargado"}
+ ],
+ "fecha_revision": "2026-12-05"
+}

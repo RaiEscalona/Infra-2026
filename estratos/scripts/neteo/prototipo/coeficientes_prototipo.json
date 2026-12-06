@@ -1,0 +1,51 @@
+{
+  "version": "coef-prototipo/0.1",
+  "nota": "Coeficientes simples para demostrar la arquitectura. Cuando data/neteo publique sus catálogos con fuente (intervenciones, costos, emisiones), el evaluador debe leerlos de allí. 'estimado' = orden de magnitud de literatura o mercado, no calibrado.",
+  "uf_clp": { "valor": 41474.35, "fuente": "mindicador.cl, 05-12-2026 (data/neteo/costos/raw/mindicador.json)", "confianza": "medido" },
+  "clima": {
+    "precip_mm_anio": { "valor": 280, "fuente": "Entre la normal 1991-2020 de Quinta Normal (~312 mm, DMC) y la megasequía 2010-2022", "confianza": "estimado" },
+    "pv_kwh_kwp_anio": { "valor": 1763, "fuente": "PVGIS ERA5 2005-2020, Santiago, c-Si, 14% pérdidas, inclinación 20° al norte (data/neteo/solar/raw/pvgis_pvcalc_N_20.json)", "confianza": "modelado" },
+    "m2_por_kwp": { "valor": 6.0, "fuente": "Módulo ~220 W/m² con separación entre filas en techo plano", "confianza": "estimado" },
+    "fe_red_kgco2_kwh": { "valor": 0.30, "fuente": "Factor de emisión del SEN 2024, orden de magnitud CEN (Coordinador Eléctrico Nacional)", "confianza": "estimado" },
+    "vida_util_anios": { "valor": 25, "fuente": "Amortización del carbono incorporado", "confianza": "estimado" }
+  },
+  "techos": {
+    "ninguno":            { "uf_m2": 0,   "co2_incorp_kg_m2": 0,  "co2_secuestro_kg_m2_anio": 0,   "kwh_ahorro_m2_anio": 0, "retencion": 0.0,  "riego_m3_m2_anio": 0,    "fresco": 0,    "habitat": null,           "carga_kg_m2": 0 },
+    "techo_frio":         { "uf_m2": 0.4, "co2_incorp_kg_m2": 3,  "co2_secuestro_kg_m2_anio": 0,   "kwh_ahorro_m2_anio": 3, "retencion": 0.0,  "riego_m3_m2_anio": 0,    "fresco": 0.5,  "habitat": null,           "carga_kg_m2": 2 },
+    "techo_verde_nativo": { "uf_m2": 1.6, "co2_incorp_kg_m2": 25, "co2_secuestro_kg_m2_anio": 0.3, "kwh_ahorro_m2_anio": 4, "retencion": 0.5,  "riego_m3_m2_anio": 0.12, "fresco": 0.8,  "habitat": "pradera_xerofita", "carga_kg_m2": 120 },
+    "techo_parque":       { "uf_m2": 4.5, "co2_incorp_kg_m2": 60, "co2_secuestro_kg_m2_anio": 0.8, "kwh_ahorro_m2_anio": 6, "retencion": 0.7,  "riego_m3_m2_anio": 0.45, "fresco": 1.0,  "habitat": "jardin_esclerofilo", "carga_kg_m2": 450 },
+    "solar_pv":           { "uf_m2": 3.9, "co2_incorp_kg_m2": 100,"co2_secuestro_kg_m2_anio": 0,   "kwh_ahorro_m2_anio": 0, "retencion": 0.0,  "riego_m3_m2_anio": 0,    "fresco": 0.3,  "habitat": null,           "carga_kg_m2": 20, "pv": true },
+    "biosolar":           { "uf_m2": 5.0, "co2_incorp_kg_m2": 115,"co2_secuestro_kg_m2_anio": 0.2, "kwh_ahorro_m2_anio": 3, "retencion": 0.45, "riego_m3_m2_anio": 0.12, "fresco": 0.7,  "habitat": "pradera_xerofita", "carga_kg_m2": 140, "pv": true, "pv_factor": 0.85 }
+  },
+  "_fuentes_techos": "Costos: mercado chileno 2025-2026 en UF/m² (estimado). Secuestro de techo verde: Getter et al. 2009, Environ. Sci. Technol. 43:7564 (375 gC/m² en 2 años, se usa un valor de largo plazo menor). Retención: FLL 2018 y literatura de techos extensivos (40-60% anual). PV incorporado ~600 kgCO2e/kWp / 6 m² por kWp. Biosolar: PV sobre techo verde (Hui y Chan 2011; efecto de enfriamiento del módulo), estimado.",
+  "fachadas": {
+    "ninguna":          { "uf_m2": 0,   "co2_incorp_kg_m2": 0,  "kwh_ahorro_m2_anio": { "N": 0,  "O": 0,  "E": 0, "S": 0 }, "riego_m3_m2_anio": 0,   "fresco": 0,   "habitat": null },
+    "brise_jardinera":  { "uf_m2": 5.5, "co2_incorp_kg_m2": 45, "kwh_ahorro_m2_anio": { "N": 10, "O": 11, "E": 5, "S": 0 }, "riego_m3_m2_anio": 0.25,"fresco": 0.4, "habitat": "jardinera_nativa" },
+    "fachada_verde":    { "uf_m2": 8.0, "co2_incorp_kg_m2": 50, "kwh_ahorro_m2_anio": { "N": 8,  "O": 9,  "E": 5, "S": 1 }, "riego_m3_m2_anio": 0.55,"fresco": 0.7, "habitat": "muro_vivo" },
+    "enredadera_cables":{ "uf_m2": 1.8, "co2_incorp_kg_m2": 8,  "kwh_ahorro_m2_anio": { "N": 6,  "O": 7,  "E": 3, "S": 0 }, "riego_m3_m2_anio": 0.15,"fresco": 0.5, "habitat": "trepadoras_nativas" }
+  },
+  "_fuentes_fachadas": "Ahorro eléctrico de enfriamiento por m² de fachada sombreada (hemisferio sur: N y O reciben más sol), COP ~3, estimado. Pérez et al. 2014 (Renew. Sust. Energy Rev. 39:139) para fachadas verdes. Costos estimados de mercado.",
+  "suelo": {
+    "miyawaki":           { "uf_m2": 0.9, "co2_incorp_kg_m2": 2,  "co2_secuestro_kg_m2_anio": 0.4, "retencion": 0.85, "riego_m3_m2_anio": 0.25, "fresco": 1.5, "habitat": "bosque_esclerofilo", "plantas_m2": 3 },
+    "jardin_lluvia":      { "uf_m2": 1.3, "co2_incorp_kg_m2": 10, "co2_secuestro_kg_m2_anio": 0.1, "retencion": 0.9,  "riego_m3_m2_anio": 0.05, "fresco": 0.8, "habitat": "humedal_estacional" },
+    "pavimento_permeable":{ "uf_m2": 1.6, "co2_incorp_kg_m2": 30, "co2_secuestro_kg_m2_anio": 0,   "retencion": 0.7,  "riego_m3_m2_anio": 0,    "fresco": 0.3, "habitat": null },
+    "pradera_nativa":     { "uf_m2": 0.5, "co2_incorp_kg_m2": 2,  "co2_secuestro_kg_m2_anio": 0.15,"retencion": 0.6,  "riego_m3_m2_anio": 0.1,  "fresco": 0.7, "habitat": "pradera_xerofita" }
+  },
+  "_fuentes_suelo": "Miyawaki: 3 plantas/m² (Miyawaki 1999; Schirone et al. 2011 sobre sus límites); secuestro de bosque esclerófilo joven en clima mediterráneo seco, estimado bajo (no se usan cifras de marketing). Retención: coeficientes de escorrentía de superficies permeables, estimado.",
+  "calle": {
+    "arbol_calle": { "uf_unidad": 6, "co2_incorp_kg": 20, "co2_secuestro_kg_anio": 15, "riego_m3_anio": 1.2, "copa_m2": 30, "espaciado_m": 9, "habitat": "arbolado_nativo" },
+    "pavimento_permeable_calle": { "uf_m2": 1.6, "ancho_m": 4 }
+  },
+  "_fuentes_calle": "Árbol urbano nativo joven-adulto (quillay, peumo, maitén) ~10-25 kgCO2/año (i-Tree, orden de magnitud), estimado. Copa 30 m² a los 10-15 años.",
+  "enfriamiento": { "deltaT_por_fraccion_fresca": -2.0, "fuente": "Índice: ΔT aire peatonal ≈ −0,2 °C por cada +10 % de superficie 'fresca' equivalente; orden de magnitud de Bowler et al. 2010 (Landsc. Urban Plan. 97:147) y Ziter et al. 2019 (PNAS 116:7575)", "confianza": "estimado" },
+  "especies_nativas": {
+    "bosque_esclerofilo": ["Quillaja saponaria (quillay)", "Peumus boldus (boldo)", "Cryptocarya alba (peumo)", "Lithraea caustica (litre)", "Schinus latifolius (molle)", "Maytenus boaria (maitén)", "Acacia caven (espino)", "Escallonia pulverulenta (corontillo)", "Colliguaja odorifera (colliguay)", "Baccharis linearis (romerillo)"],
+    "pradera_xerofita": ["Puya berteroniana (chagual)", "Echinopsis chiloensis (quisco)", "Alstroemeria ligtu (liuto)", "Sisyrinchium striatum", "Nassella chilensis (coirón)", "Calceolaria thyrsiflora (capachito)"],
+    "trepadoras_nativas": ["Lapageria rosea (copihue, en sombra)", "Proustia pyrifolia (tola blanca)", "Tropaeolum tricolor (soldadito)", "Bomarea salsilla"],
+    "jardinera_nativa": ["Lobelia excelsa (tabaco del diablo)", "Fuchsia magellanica (chilco)", "Salvia gilliesii", "Mimulus luteus (berro amarillo)"],
+    "muro_vivo": ["Fuchsia magellanica (chilco)", "Calceolaria spp.", "Alstroemeria spp.", "Haplopappus spp."],
+    "humedal_estacional": ["Juncus procerus (junquillo)", "Mimulus luteus", "Cyperus eragrostis (cortadera)", "Equisetum bogotense (hierba del platero)"],
+    "arbolado_nativo": ["Quillaja saponaria (quillay)", "Maytenus boaria (maitén)", "Cryptocarya alba (peumo)", "Schinus areira (pimiento)"],
+    "jardin_esclerofilo": ["Peumus boldus (boldo)", "Escallonia pulverulenta", "Puya chilensis"]
+  }
+}
