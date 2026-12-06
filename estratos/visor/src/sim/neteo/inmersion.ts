@@ -984,6 +984,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       const fundirAMalla = async (r: any) => {
         velo.style.transition = 'opacity .3s ease'; velo.textContent = ''; velo.style.opacity = '0.55';
         await new Promise((res) => setTimeout(res, 320));
+        if (cancelarMalla) { r.fr.raiz.visible = true; r.quitar(); return; }   // salió durante la pausa: soltar la malla (si no, queda colgada y el mapa parpadea)
         fr = r; limpiarDron = () => { r.fr.raiz.visible = true; r.quitar(); };
         if (enDron) entornoCalle(false);
         velo.style.opacity = '0'; setTimeout(() => { velo.style.transition = 'opacity .35s ease'; }, 400);
@@ -1005,6 +1006,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         }
         if (cancelarMalla && !ok) motivo = 'cancelada';
         (window as any).__neteoInmDron = { ok, motivo, ms: Math.round(performance.now() - t0), calidad: r.fr.calidad?.(), progreso: r.fr.progreso?.() };
+        if (ok && cancelarMalla) { r.fr.raiz.visible = true; r.quitar(); return; }
         if (ok) { avisoDron.title = 'ciudad lista'; await fundirAMalla(r); setTimeout(() => { avisoDron.style.opacity = '0'; }, 1200); }
         else { r.fr.raiz.visible = true; r.quitar(); avisoDron.title = 'vista simplificada'; esperaMalla = null; }
       })());
@@ -1200,7 +1202,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       estado.teclas.delete(k);
     };
     window.addEventListener('keydown', onDown); window.addEventListener('keyup', onUp);
-    limpiar = () => { try { c3Inm?.quitar?.(); } catch { /* */ } try { limpiarDron(); } catch { /* */ } window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); veg.liberar?.(); fach.liberar?.(); cancelarDron();
+    limpiar = () => { cancelarDron(); try { c3Inm?.quitar?.(); } catch { /* */ } try { limpiarDron(); } catch { /* */ } window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); veg.liberar?.(); fach.liberar?.(); cancelarDron();
       // F4 (QA4 G5): soltar referencias globales a la escena (el motor libera geometrías y texturas de todo lo que quede en ella)
       for (const k of ['__neteoInm', '__neteoInmDronApi', '__neteoInmVista', '__neteoInmPoseDron']) delete (window as any)[k];
       for (const m of [...entornoProc, ...sueloEscena]) { m.geometry?.dispose?.(); }

@@ -18,7 +18,39 @@ import { limpiarAnillo, centroide, desplazar, dentro, areaFirmada, marcoFachada,
 
 const MAT = { corten: '#8a4b2a', hormigon: '#c9c4bb', madera: '#9c7a54', maderaClara: '#d2ab78', aluminio: '#e4e1da', jardinera: '#ece6da', cable: '#b9bec4', fv: '#1f3552', marco: '#cfd3d8', sustrato: '#6b5440', gravilla: '#a39b8b', membrana: '#e9e0cf', pretil: '#d6cdbd', sedum: '#6f8f46' };
 
-export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opciones: { mes?: number; fantasmas?: boolean } = {}): Instancias {
+// ---------------------------------------------------------------- DEMO (Jean, 06-12): sin z-fighting contra la malla real
+// La calibración mide algo de menos y la huella del dato queda más chica que el edificio de la malla: las piezas de fachada
+// quedaban metidas en las texturas reales (parpadeo). En la demo todo lo del edificio en foco se despega: 0,8 m hacia afuera
+// desde su centroide y 0,3 m hacia arriba; los materiales van con polygonOffset por delante de la malla.
+export const DEMO_INFLAR_M = 0.8, DEMO_SUBIR_M = 0.3;
+const demoActiva = () => !!(window as any).__demoActiva;
+/** aMundo que despega del edificio en foco (solo en la demo; fuera de ella devuelve el mismo aMundo). */
+export function aMundoDemo(escena: EscenaNeteo, aMundo: AMundo): AMundo {
+  if (!demoActiva()) return aMundo;
+  const f = escena.edificios.find((e) => e.foco && e.huella?.[0]?.length >= 3); if (!f) return aMundo;
+  const a = limpiarAnillo(f.huella[0]); const c = centroide(a);
+  let rmax = 0; for (const q of a) rmax = Math.max(rmax, Math.hypot(q[0] - c[0], q[1] - c[1]));
+  return ((x: number, y: number) => {
+    const dx = x - c[0], dy = y - c[1]; const d = Math.hypot(dx, dy);
+    const w = aMundo(x, y);
+    if (d < 0.5 || d > rmax + 25) return w;
+    const k = d > rmax + 5 ? Math.max(0, 1 - (d - rmax - 5) / 20) : 1;   // lo lejano (veredas) casi no se mueve
+    const [ox, , oz] = aMundo(x + (dx / d) * DEMO_INFLAR_M * k, y + (dy / d) * DEMO_INFLAR_M * k);
+    return [ox, w[1] + DEMO_SUBIR_M * k, oz] as any;
+  }) as AMundo;
+}
+/** Materiales por delante de la malla (polygonOffset) y, en la demo, fuera los muros y vidrios grises: solo verde, balcones, aleros y lamas. */
+export function limpiarDemo(objetos: any[]) {
+  if (!demoActiva()) return;
+  const GRIS = /^neteo-(sombras-muro|interv-(vidrio|lowe|piel|marco|equipo|ventilador|zocalo))/;
+  for (const o of objetos) o.traverse?.((q: any) => {
+    if (GRIS.test(q.name ?? '')) { q.visible = false; q.userData.demoOculto = true; q.onBeforeRender = () => { q.visible = false; }; return; }
+    const ms = Array.isArray(q.material) ? q.material : q.material ? [q.material] : [];
+    for (const m of ms) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; m.needsUpdate = true; }
+  });
+}
+export function instancias(THREE: any, escena: EscenaNeteo, aMundo0: AMundo, opciones: { mes?: number; fantasmas?: boolean } = {}): Instancias {
+  const aMundo = aMundoDemo(escena, aMundo0);
   const u = uniformesAnim(); const F = tiemposFases(escena); const R = rng(4211);
   const objetos: any[] = []; let tris = 0;
   const o = new THREE.Object3D();
@@ -52,7 +84,8 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aUV', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aNac', new THREE.Float32BufferAttribute(nac, 2));
     const m = new THREE.Mesh(g, materialFantasma(THREE, u)); m.frustumCulled = false; m.renderOrder = 5; m.name = 'neteo-fantasmas';
-    objetos.push(m); tris += p.length / 9;
+    // DEMO (Jean): en el «Antes» de Comparar solo se ve la malla real, sin el alambre lila del volumen que cambia
+    if (!(window as any).__demoActiva) { objetos.push(m); tris += p.length / 9; } else { g.dispose(); }
   }
 
   // ---------------- losas de techo ----------------
@@ -264,6 +297,7 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
   };
   ponerMes(opciones.mes ?? 1);
 
+  limpiarDemo(objetos);
   return {
     objetos, uniformes: u, duracion: F.duracion,
     ponerT: (t) => { u.uT.value = t; },
@@ -286,6 +320,9 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
 const ENVOLVENTE_PIEL = /^(env_sate_eifs|env_termopanel|env_dvh_control_solar)$|eifs|sate|revoque|termopanel|piel_nueva/i;
 export const tienePielNueva = (e: any) => ((e?.intervenciones ?? []) as any[]).some((x) => ENVOLVENTE_PIEL.test(String(x?.plan_id ?? x?.tipo ?? '')));
 function piel(THREE: any, escena: EscenaNeteo, aMundo: AMundo, u: ReturnType<typeof uniformesAnim>, F: ReturnType<typeof tiemposFases>, objetos: any[], sumar: (n: number) => void) {
+  // DEMO (Jean, 06-12): en el recorrido no se dibuja ninguna caja maciza de fachada nueva (ni el volumen existente del foco):
+  // solo las intervenciones pegadas a las caras reales de la malla
+  if ((window as any).__demoActiva) return;
   const p: number[] = [], n: number[] = [], uv: number[] = [], nac: number[] = [], pl: number[] = [];
   for (const e of escena.edificios) {
     if (!e.foco || e.volumen || (e as any)._sinPiel || !tienePielNueva(e) || !e.huella?.[0] || e.altura_m < 3) continue;
@@ -308,7 +345,5 @@ function piel(THREE: any, escena: EscenaNeteo, aMundo: AMundo, u: ReturnType<typ
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
   g.setAttribute('aUV', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aNac', new THREE.Float32BufferAttribute(nac, 2)); g.setAttribute('aPiel', new THREE.Float32BufferAttribute(pl, 2));
   const m = new THREE.Mesh(g, materialPiel(THREE, u)); m.frustumCulled = false; m.name = 'neteo-piel-foco'; m.renderOrder = -1;
-  // DEMO (Jean): con la malla de Google a la vista no se dibuja el volumen macizo del foco: el edificio real con las intervenciones encima
-  if ((window as any).__demoActiva && (window as any).__fotorreal) m.visible = false;
   objetos.push(m); sumar(p.length / 9);
 }

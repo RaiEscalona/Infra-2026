@@ -153,7 +153,7 @@ function poseDeMapa(map: MLMap, pj: ReturnType<typeof proyLocal>) {
 
 /** Entra a la inmersión; devuelve la función para salir. */
 export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void> {
-  activa?.();
+  activa?.(); delete g().cerrarAlEntrar;
   const map = op.map;
   (window as any).__visor?.sims?.pausarMapa?.(false); // por si quedó pausado de una entrada anterior
   let ojo = op.ojo ?? 1.7;
@@ -527,7 +527,7 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
       velo.style.transition = 'opacity .175s ease-out'; velo.style.opacity = '0';
       await esperar(190);
     }
-    vivo = false; activa = null; ponerFase('fuera');
+    vivo = false; activa = null; delete g().salir; ponerFase('fuera');
     // c) el mapa ya está en la vista anterior: no hay vuelo de vuelta
     try { op.alSalir?.(); } catch (e) { console.error(e); }
     frP?.then((r) => r?.quitar?.()).catch(() => {});
@@ -544,6 +544,7 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     raiz.style.visibility = 'hidden';
     setTimeout(() => { const ric = (window as any).requestIdleCallback; if (ric) ric(liberar, { timeout: 1500 }); else liberar(); }, 300);
   };
-  activa = salirFn;
+  activa = salirFn; g().salir = salirFn;
+  if (g().cerrarAlEntrar) { delete g().cerrarAlEntrar; setTimeout(() => salirFn(), 0); }   // la demo pidió salir mientras aún entraba (red lenta en producción)   // la demo cierra la inmersión de NETEO por aquí (sims.salirInmersion no la conoce)
   return salirFn;
 }

@@ -130,9 +130,12 @@ function ocultarExtruidos(on: boolean) {
 /** Sale de la inmersión aunque su entrada aún no haya terminado (si no, quedaba abierta encima del tramo siguiente). */
 const salirInm = () => {
   const t0 = performance.now();
+  if (document.body.classList.contains('inmersion') || (window as any).__neteoInm) ((window as any).__inmersion ??= {}).cerrarAlEntrar = true;   // si aún está entrando, se cierra apenas termine
   const intentar = () => {
     try { V().sims?.salirInmersion?.(); } catch { /* nada */ }
-    if (document.body.classList.contains('inmersion') && performance.now() - t0 < 8000) setTimeout(intentar, 150);
+    try { (window as any).__inmersion?.salir?.(); } catch { /* nada */ }   // la de NETEO (Mirar desde aquí) no pasa por sims
+    const abierta = document.body.classList.contains('inmersion') || !!(window as any).__neteoInm || !!(window as any).__inmersion?.escena;
+    if (abierta && performance.now() - t0 < 8000) setTimeout(intentar, 150);
   };
   intentar();
 };
@@ -213,6 +216,7 @@ const TRAMOS: Tramo[] = [
     await esperar(1200);
   }, fin: () => { document.body.classList.remove('demo-arriba'); ocultarExtruidos(true); salirInm(); } },
   { id: 'vecinos', dur: 8500, run: async () => {
+    await hasta(() => !document.body.classList.contains('inmersion') && !(window as any).__neteoInm, 5000);   // Jean: la vista dron no puede quedar abierta encima
     // Jean: los vecinos simulados en el mapa, coloreados por postura (grabación real de What If Chile, 200 agentes de Ñuñoa y
     // Providencia, caso «edificio escalonado»), con leyenda; la tarjeta con el % y dos frases a un lado
     const ag: any[] = vecinos?.agentes ?? [];
@@ -281,7 +285,7 @@ const TRAMOS: Tramo[] = [
     const pr = Promise.resolve(pSalir).catch(() => null); limpiezas.push(() => { void pr.then((f: any) => { try { f?.(); } catch { /* nada */ } }); });
     await hasta(() => !!inm?.estado, 4000);
     const o = altAz(5.6, -1.2, new Date('2026-12-16T04:00:00Z'), lat, lon);   // Orión (cinturón) a la 01:00 de Santiago
-    const altO = Math.max(25, Math.min(62, o.alt));
+    const altO = Math.max(48, Math.min(72, o.alt + 15));   // Jean: mirar más arriba, con más cielo y menos muros (Orión sigue en cuadro)
     const st = () => inm?.estado;
     const hh = (h: number) => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
     await animar(2600, (u) => { const h = 20 + 5 * suave(u); st()?.ponerHora?.(h >= 24 ? h - 24 : h); st()?.mirar?.(15 + (altO - 15) * suave(u), o.az); $('demo-p').textContent = `15 de diciembre · ${hh(h)}`; });

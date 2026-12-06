@@ -94,13 +94,14 @@ function ajustarAlturas(b: EdificioNeteo, h0: number, h: number) {
   for (const f of b.fachadas ?? []) { if (typeof f.z_hasta === 'number') f.z_hasta = h > h0 ? tope(f.z_hasta) : Math.min(f.z_hasta, h); if (typeof f.z_desde === 'number') f.z_desde = Math.min(f.z_desde, Math.max(0, h - 1)); }
   for (const it of ((b as any).intervenciones ?? []) as any[]) if (Array.isArray(it?.z) && it.z.length === 2) it.z = [Math.min(tope(it.z[0]), h), tope(it.z[1])];
 }
+let sueloMedido: number | null = null;
 function medirMalla(fr: any, a: P[], aLonLat: (x: number, y: number) => [number, number]): number | null {
   try {
     const loc = (q: P) => fr.local(aLonLat(q[0], q[1])) as [number, number];
     const suelos: number[] = [];
-    for (const q of borde(desplazar(a, 5))) { const [x, z] = loc(q); const y = fr.alturaEn(x, z, 'techo'); if (y != null) suelos.push(y); }
+    for (const d of [5, 10, 18]) for (const q of borde(desplazar(a, d))) { const [x, z] = loc(q); const y = fr.alturaEn(x, z, 'techo'); if (y != null) suelos.push(y); }
     if (suelos.length < 4) return null;
-    const g = pct(suelos, 0.15);
+    const g = pct(suelos, 0.15); sueloMedido = g;   // mismo criterio que la calibración completa (anillos 5/10/18 m, p15)
     const pts = interiores(a); const hs: number[] = [];
     for (const q of pts) { const [x, z] = loc(q); const y = fr.alturaEn(x, z, 'techo'); if (y != null) hs.push(y - g); }
     const altos = hs.filter((h) => h > 2.5);
@@ -157,8 +158,11 @@ export function calibrarEscena(map: MLMap, escena: EscenaNeteo, aLonLat: (x: num
     if (!lista) {
       // FIN: con la malla aún "cargando" o sin nitidez igual se intenta medir (el mismo raycast que usa la selección 3D). Si la
       // medida es confiable el edificio sigue en modo estimado, pero recortado a lo que se ve: sin techos ni bloques por encima.
+      sueloMedido = null;
       const hM = malla && fr ? medirMalla(fr, a, aLonLat) : null;
       if (hM != null) { inf.hRef = +hM.toFixed(2); }
+      // también en modo estimado la escena se apoya en el suelo medido (sin él, el marco de la malla quedaba a la cota 0)
+      const sm = sueloMedido as number | null; if (sm != null) inf.sueloY = +sm.toFixed(2);
       aContorno(b, inf, motivoGlobal, hM);
       continue;
     }
@@ -167,7 +171,10 @@ export function calibrarEscena(map: MLMap, escena: EscenaNeteo, aLonLat: (x: num
     if (malla) {
       const loc = (q: P) => fr.local(aLonLat(q[0], q[1])) as [number, number];
       const suelos: number[] = [];
-      for (const q of borde(desplazar(a, 5))) { const [x, z] = loc(q); const y = fr.alturaEn(x, z, 'techo'); if (y != null) suelos.push(y); }
+      // Jean (06-12, «la intervención quedó encima del edificio»): en manzanas densas el anillo a 5 m cae casi entero sobre los
+      // techos vecinos y el p15 daba la cota de un techo como suelo. Se mide en anillos a 5, 10 y 18 m y se toma el p15 del conjunto: basta
+      // que unos pocos rayos lleguen a la calle o al patio para tener el suelo real.
+      for (const d of [5, 10, 18]) for (const q of borde(desplazar(a, d))) { const [x, z] = loc(q); const y = fr.alturaEn(x, z, 'techo'); if (y != null) suelos.push(y); }
       if (suelos.length < 4) { aContorno(b, inf, 'sin suelo real alrededor'); continue; }
       const g = pct(suelos, 0.15); inf.sueloY = +g.toFixed(2);
       hEn = (q) => { const [x, z] = loc(q); const y = fr.alturaEn(x, z, 'techo'); return y == null ? null : y - g; };

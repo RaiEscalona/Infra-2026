@@ -28,6 +28,8 @@ export interface FollajeFachada { objetos: any[]; tris: number; tintar(colores: 
 
 export function follajeFachada(THREE: any, u: UniformesAnim, ts: Tarjeta[]): FollajeFachada | null {
   if (!ts.length) return null;
+  // DEMO (Jean): el follaje de fachada se despega 0,8 m de la malla real (z-fighting con sus texturas)
+  if ((window as any).__demoActiva) ts = ts.map((t) => ({ ...t, x: t.x + t.nx * 0.8, z: t.z + t.nz * 0.8, y: t.y + 0.3 }));
   const atlas = atlasArboles(THREE);
   const n = ts.length;
   const quad = new THREE.PlaneGeometry(1, 1);

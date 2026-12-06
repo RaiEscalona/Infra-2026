@@ -9,6 +9,7 @@
 //  - ampliación en altura: un piso de madera con la forma de la huella (tablas verticales y ventanas), nunca un bloque verde.
 // Todo va al ras del techo calibrado (la escena llega ya calibrada desde capa3d.ts → calibrar.ts). Mundo de Three: Y arriba,
 // X ≈ este, Z ≈ −norte, en metros.
+import { aMundoDemo, limpiarDemo } from './fachadas';
 import type { EscenaNeteo, P } from './motor/tipos';
 import type { AMundo, Instancias } from './vegetacion';
 import { limpiarAnillo, desplazar } from './vegetacion';
@@ -35,7 +36,8 @@ function texMadera(THREE: any): any {
   } catch { return null; }
 }
 
-export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo): Instancias {
+export function instancias(THREE: any, escena: EscenaNeteo, aMundo0: AMundo): Instancias {
+  const aMundo = aMundoDemo(escena, aMundo0);   // DEMO: despegado de la malla real (ver fachadas.ts)
   const objetos: any[] = []; const mats = new Map<string, any>(); const geos: any[] = []; const texs: any[] = [];
   const mat = (k: string, op = 1) => {
     const id = k + op; let m = mats.get(id); if (m) return m;
@@ -209,6 +211,7 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo): Ins
   // aparecen al final de la animación (antes escalaban el grupo en Y y, como el grupo está en el origen, las piezas viajaban
   // desde la cota 0 hasta su altura)
   const aplicar = () => { grupo.visible = variante === 'B' && tAct >= 6 && mostrar > 0.02; };
+  limpiarDemo(objetos);
   return { objetos, ponerT(t: number) { tAct = t; aplicar(); }, ponerVariante(v: 'A' | 'B') { variante = v; aplicar(); }, ponerMostrar(f: number) { mostrar = f; aplicar(); },
     liberar() { for (const g of geos) g.dispose(); for (const m of mats.values()) m.dispose(); for (const t of texs) t.dispose(); } } as Instancias;
 }
