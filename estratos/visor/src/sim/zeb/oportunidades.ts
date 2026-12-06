@@ -10,7 +10,13 @@ import { ORIENT_TXT, azimut, orientDe, ejePrincipal, grillaAlineada } from './vo
 export type Medida = 'trepadoras' | 'paneles' | 'verde';
 export const MEDIDA_CORTO: Record<Medida, string> = { paneles: 'Paneles solares', verde: 'Plantas', trepadoras: 'Enredaderas' };
 export const MEDIDA_TXT: Record<Medida, string> = { trepadoras: 'Fachada con trepadoras', paneles: 'Paneles solares', verde: 'Plantas en la cubierta' };
-export interface Variante { medida: Medida; orient?: string; fraccion?: number }   // fraccion: parte del espacio útil libre de la cubierta (por defecto 0,6)
+export interface Variante { medida: Medida; orient?: string; fraccion?: number; techo?: 'paneles' | 'verde' | null; fachada?: boolean }
+/** Medidas activas: una para el techo (paneles o plantas, o ninguna) y enredaderas como agregado. Sin techo/fachada se deduce de «medida». */
+export function activas(v: Variante): Medida[] {
+  if (v.techo === undefined) v.techo = v.medida === 'paneles' || v.medida === 'verde' ? v.medida : null;
+  if (v.fachada === undefined) v.fachada = v.medida === 'trepadoras';
+  return [...(v.techo ? [v.techo] : []), ...(v.fachada ? ['trepadoras' as Medida] : [])];
+}   // fraccion: parte del espacio útil libre de la cubierta (por defecto 0,6)
 export const FRACCION_DEFECTO = 0.6;
 export const JARDINERA_M2 = 1.2;   // jardinera de 0,6 × 2,0 m
 export interface Cara { guid: string; orient: string; azimut: number; ancho: number; alto: number }
@@ -98,7 +104,7 @@ export function enredaderas(cat: Catalogo, area: number, largo: number, red: num
   return { costo, inst, kwh, evit, cap30, neto: inst - cap30 - evit, riego: (area * V('riego_l_m2_dia') * V('dias_riego')) / 1000 };
 }
 
-export interface Kpi { k: string; v: string; nota?: string; clase?: 'neg' | 'pos' | '' }
+export interface Kpi { k: string; v: string; nota?: string; clase?: 'neg' | 'pos' | ''; n?: number }
 /** Impacto de la medida elegida: inversión, carbono neto a 30 años y el indicador propio de cada medida. Usa el conteo real del visor si existe. */
 export function kpis(d: DatosEdificio, cat: Catalogo, v: Variante, red: number[]): Kpi[] {
   const fr = v.fraccion ?? FRACCION_DEFECTO, geo = d.geo?.medida === v.medida ? d.geo : null, sg = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmtKg(Math.abs(x))}`;
@@ -107,23 +113,23 @@ export function kpis(d: DatosEdificio, cat: Catalogo, v: Variante, red: number[]
     const kwh1 = kwp * fv.rendimiento.valor * fv.factor_orientacion.valor, inst = kwp * fv.co2_kwp.valor;
     const evit = red.reduce((s, f, a) => s + kwh1 * Math.pow(1 - fv.degradacion_anual.valor, a) * f, 0), neto = inst - evit;
     let acc = inst, anio = 0; for (let a = 0; a < red.length && !anio; a++) { acc -= kwh1 * Math.pow(1 - fv.degradacion_anual.valor, a) * red[a]; if (acc <= 0) anio = a + 1; }
-    return [{ k: 'Inversión', v: fmtCLP(kwp * fv.costo_kwp.valor), nota: 'instalado, programa Casa Solar' },
-      { k: 'Carbono a 30 años', v: sg(neto), nota: `instalar ${sg(inst)} · evita ${sg(-evit)}`, clase: neto < 0 ? 'neg' : 'pos' },
+    return [{ k: 'Inversión', v: fmtCLP(kwp * fv.costo_kwp.valor), nota: 'instalado, programa Casa Solar', n: kwp * fv.costo_kwp.valor },
+      { k: 'Carbono a 30 años', v: sg(neto), n: neto, nota: `instalar ${sg(inst)} · evita ${sg(-evit)}`, clase: neto < 0 ? 'neg' : 'pos' },
       { k: 'Energía', v: `${Math.round(kwh1).toLocaleString('es-CL')} kWh/año`, nota: `${(Math.round(kwp * 10) / 10).toLocaleString('es-CL')} kWp` },
       { k: 'Se netea', v: anio ? `año ${anio}` : 'después de 30 años', nota: 'el carbono de fabricarlos' }];
   }
   if (v.medida === 'verde' && cat.techo_verde) {
     const tv = cat.techo_verde, area = geo ? geo.n * JARDINERA_M2 : fr * d.areaTecho * 0.8 * (JARDINERA_M2 / (2.1 * 1.8)), m = verdeM2(cat);
-    return [{ k: 'Inversión', v: fmtCLP(area * m.costo), nota: 'jardineras y plantas; sustrato, riego e instalación por cotizar' },
-      { k: 'Carbono a 30 años', v: sg(area * m.neto), nota: `instalar ${sg(area * (m.inst + m.mant30))} · captura ${sg(-area * m.cap30)} (rango ${sg(area * m.rango[0])} a ${sg(area * m.rango[1])})`, clase: m.neto < 0 ? 'neg' : 'pos' },
+    return [{ k: 'Inversión', v: fmtCLP(area * m.costo), nota: 'jardineras y plantas; sustrato, riego e instalación por cotizar', n: area * m.costo },
+      { k: 'Carbono a 30 años', v: sg(area * m.neto), n: area * m.neto, nota: `instalar ${sg(area * (m.inst + m.mant30))} · captura ${sg(-area * m.cap30)} (rango ${sg(area * m.rango[0])} a ${sg(area * m.rango[1])})`, clase: m.neto < 0 ? 'neg' : 'pos' },
       { k: 'Superficie plantada', v: `${Math.round(area).toLocaleString('es-CL')} m²`, nota: geo ? `${geo.n} jardineras` : '' },
       { k: 'Agua', v: `${Math.round((area * tv.riego_mm.valor) / 1000).toLocaleString('es-CL')} m³/año de riego`, nota: `retiene ~${Math.round(tv.retencion.valor * 100)} % de la lluvia que cae en ellas` }];
   }
   const cs = d.caras.filter((c) => c.orient === v.orient), largo = cs.reduce((s, c) => s + c.ancho, 0), a = cs.reduce((s, c) => s + c.ancho * c.alto, 0) * 0.75;
   if (!cat.fachada_verde) return [{ k: 'Fachada cubierta', v: `${Math.round(a)} m²` }];
   const e = enredaderas(cat, a, largo, red);
-  return [{ k: 'Inversión', v: fmtCLP(e.costo), nota: 'cables, soportes, plantas y jardinera al pie; instalación en altura por cotizar' },
-    { k: 'Carbono a 30 años', v: sg(e.neto), nota: `instalar ${sg(e.inst)} · captura bruta ${sg(-e.cap30)} · menos aire acondicionado ${sg(-e.evit)}`, clase: e.neto < 0 ? 'neg' : 'pos' },
+  return [{ k: 'Inversión', v: fmtCLP(e.costo), nota: 'cables, soportes, plantas y jardinera al pie; instalación en altura por cotizar', n: e.costo },
+    { k: 'Carbono a 30 años', v: sg(e.neto), n: e.neto, nota: `instalar ${sg(e.inst)} · captura bruta ${sg(-e.cap30)} · menos aire acondicionado ${sg(-e.evit)}`, clase: e.neto < 0 ? 'neg' : 'pos' },
     { k: 'Fachada cubierta', v: `${Math.round(a).toLocaleString('es-CL')} m²`, nota: `lado ${ORIENT_TXT[v.orient ?? ''] ?? v.orient ?? ''}, sin las ventanas (~25 %)` },
     { k: 'Energía y agua', v: `−${Math.round(e.kwh).toLocaleString('es-CL')} kWh/año`, nota: `si hay aire acondicionado; riego ${Math.round(e.riego).toLocaleString('es-CL')} m³/año` }];
 }
@@ -143,6 +149,15 @@ export const CSS_OP = `.op{border:1px solid #30363d;border-radius:8px;padding:8p
 
 /** Geometría simple de la propuesta para la escena «después» (marco del visor). Devuelve el grupo y los GUID resaltados. */
 export function propuesta(THREE: any, v: Variante, anclajes: { fachadas: any[]; techos: any[] }, ventanas: any[] = [], obstaculos: any[] = []): { grupo: any; resaltar: string[]; n: number; total: number } {
+  const g = new THREE.Group(), res: string[] = []; let n = 0, total = 0;
+  for (const m of activas(v)) {
+    const r = propuestaUna(THREE, { ...v, medida: m }, anclajes, ventanas, obstaculos); g.add(r.grupo); res.push(...r.resaltar);
+    if (m !== 'trepadoras') { n = r.n; total = r.total; }
+  }
+  return { grupo: g, resaltar: res, n, total };
+}
+
+function propuestaUna(THREE: any, v: Variante, anclajes: { fachadas: any[]; techos: any[] }, ventanas: any[] = [], obstaculos: any[] = []): { grupo: any; resaltar: string[]; n: number; total: number } {
   let nUsadas = 0, nTotal = 0;
   // toma la fracción pedida llenando hileras completas en orden (no salteado), para que se lea como «cuánto del techo»
   const tomar = (pos: [number, number][], ang: number) => { const c = Math.cos(ang), s = Math.sin(ang); pos.sort((a, b) => (-a[0] * s + a[1] * c) - (-b[0] * s + b[1] * c) || (a[0] * c + a[1] * s) - (b[0] * c + b[1] * s));

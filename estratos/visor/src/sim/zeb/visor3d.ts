@@ -5,7 +5,7 @@ import { cargarThree } from '../../inmersion/motor';
 import type { MallaIfc } from '../neteo/ifc/malla';
 import { triangulosElemento } from './malla_util';
 import { NIVELES, NIVEL_COLOR, NIVEL_TXT, cuentaElemento, fmtCLP, fmtKg, opcionElegida, type Catalogo, type Elemento, type Nivel, type Resultado } from './calculo';
-import { CSS_OP, FRACCION_DEFECTO, MEDIDA_CORTO, MEDIDA_TXT, kpis, carasDe, evaluar, orientaciones, propuesta, tarjetaHTML, type DatosEdificio, type Medida, type Variante } from './oportunidades';
+import { type Kpi, CSS_OP, FRACCION_DEFECTO, MEDIDA_CORTO, MEDIDA_TXT, activas, kpis, carasDe, evaluar, orientaciones, propuesta, tarjetaHTML, type DatosEdificio, type Medida, type Variante } from './oportunidades';
 import { CONTEXTO_DEFECTO, ETAPA_TXT, exportar, planificar, redAnual, type Candidato, type ContextoObra, type Etapa, type Plan, type Restricciones } from './plan';
 
 type Modo = 'carbono' | 'cambios' | 'materiales';
@@ -176,7 +176,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     const ventanas = malla.elementos.filter((em) => em.tipo === 'ventana' || em.tipo === 'puerta').map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.35));
     const obst = malla.elementos.filter((em) => em.tipo === 'otro' || /equipo|sala de m|núcleo|parapeto/i.test(porGuid.get(em.guid)?.nombre ?? '')).map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.8));
     const pr = propuesta(THREE, op.variante, malla.anclajes as any, ventanas, obst); opG = pr.grupo;
-    op.datos.geo = op.variante.medida === 'paneles' || op.variante.medida === 'verde' ? { medida: op.variante.medida, n: pr.n, total: pr.total } : undefined; opRes = new Set(pr.resaltar); escenas[1].add(opG);
+    op.datos.geo = op.variante.techo ? { medida: op.variante.techo, n: pr.n, total: pr.total } : undefined; opRes = new Set(pr.resaltar); escenas[1].add(opG);
   }
   const recalcular = () => { restr.nivelMax = nivel; plan = planificar(res, cat, restr, ctxObra); ponerDiseno(); ponerCubierta(); pintar(); };
   // Paneles: se cubren las cubiertas más grandes hasta el área de los kWp del plan (aproximado: se pinta el paño completo).
@@ -275,7 +275,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
     for (const lado of [0, 1]) for (const m of [0, 1]) colores[lado][m].needsUpdate = true;
     raiz.querySelectorAll<HTMLButtonElement>('[data-n]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.n === nivel)));
     raiz.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === modo)));
-    if (op) raiz.querySelectorAll<HTMLButtonElement>('[data-med]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.med === op.variante.medida)));
+    if (op) { const act = activas(op.variante); raiz.querySelectorAll<HTMLButtonElement>('[data-med]').forEach((b) => b.setAttribute('aria-pressed', String(act.includes(b.dataset.med as Medida)))); }
     leyenda.innerHTML = modo === 'carbono'
       ? `<b>Carbono incorporado por m³ de elemento</b> (A1-A3)<div class="ramp" style="background:linear-gradient(90deg,${RAMPA.map((c) => `rgb(${c.map((x) => Math.round(x * 255))})`).join(',')})"></div>
          <div style="display:flex;justify-content:space-between"><small>${INT_MIN} kg/m³</small><small>escala log.</small><small>${INT_MAX}+ kg/m³</small></div><span class="sw" style="background:#6e7681;margin-left:0"></span><small>sin partida en el catálogo</small>`
@@ -290,16 +290,21 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   function fichaOportunidad() {
     const d = op!.datos, v = op!.variante; d.caras = d.caras.length ? d.caras : carasDe((malla.anclajes?.fachadas ?? []) as any);
     const os = orientaciones(d.caras); if (!v.orient || !os.includes(v.orient)) v.orient = os[0];
-    const ev = evaluar(d, cat, v).find((x) => x.medidas.includes(v.medida))!;
-    const lado = v.medida === 'trepadoras';
-    const K = kpis(d, cat, v, redAnual(cat));
+    const act = activas(v), evs = evaluar(d, cat, v), red = redAnual(cat);
+    const lado = !!v.fachada;
+    const K = act.map((m) => ({ m, k: kpis(d, cat, { ...v, medida: m }, red) }));
+    const tot = (i: number) => K.reduce((s, x) => s + (x.k[i]?.n ?? 0), 0), totC = tot(1);
+    const tiles = (L: Kpi[]) => `<div class="kpis">${L.map((x) => `<div class="kpi"><small>${esc(x.k)}</small><b class="${x.clase ?? ''}">${esc(x.v)}</b>${x.nota ? `<small>${esc(x.nota)}</small>` : ''}</div>`).join('')}</div>`;
+    const sg = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmtKg(Math.abs(x))}`;
     ficha.innerHTML = `
-      <h3 style="margin-top:0">Impacto · ${esc(MEDIDA_CORTO[v.medida])}</h3>
-      <div class="kpis">${K.map((x) => `<div class="kpi"><small>${esc(x.k)}</small><b class="${x.clase ?? ''}">${esc(x.v)}</b>${x.nota ? `<small>${esc(x.nota)}</small>` : ''}</div>`).join('')}</div>
-      ${v.medida === 'paneles' || v.medida === 'verde' ? `<p><label for="op-fr">${v.medida === 'paneles' ? 'Paneles' : 'Jardineras'}: <b id="op-fr-txt">${Math.round((v.fraccion ?? FRACCION_DEFECTO) * 100)} %</b> del espacio útil libre${d.geo ? ` <small>(${d.geo.n} de ${d.geo.total})</small>` : ''}</label><br>
-        <input id="op-fr" type="range" min="0" max="100" step="5" value="${Math.round((v.fraccion ?? FRACCION_DEFECTO) * 100)}" style="width:100%" aria-label="Porcentaje del espacio útil libre de la cubierta"></p>`
-        : `<p><label>Lado <select id="op-lado">${os.map((o) => `<option value="${o}" ${o === v.orient ? 'selected' : ''}>${o}</option>`).join('')}</select></label></p>`}
-      ${tarjetaHTML(ev, esc, { abierta: false })}
+      <h3 style="margin-top:0">Impacto · ${act.length ? act.map((m) => esc(MEDIDA_CORTO[m])).join(' + ') : 'sin medidas'}</h3>
+      ${!act.length ? '<p><small>Elige paneles o plantas para el techo y suma enredaderas en la fachada con los botones de arriba.</small></p>' : ''}
+      ${act.length > 1 ? tiles([{ k: 'Inversión total', v: fmtCLP(tot(0)) }, { k: 'Carbono a 30 años total', v: sg(totC), clase: totC < 0 ? 'neg' : 'pos' }]) : ''}
+      ${K.map((x) => `${act.length > 1 ? `<h4 style="margin:8px 0 2px">${esc(MEDIDA_CORTO[x.m])}</h4>` : ''}${tiles(x.k)}`).join('')}
+      ${v.techo ? `<p><label for="op-fr">${v.techo === 'paneles' ? 'Paneles' : 'Jardineras'}: <b id="op-fr-txt">${Math.round((v.fraccion ?? FRACCION_DEFECTO) * 100)} %</b> del espacio útil libre${d.geo ? ` <small>(${d.geo.n} de ${d.geo.total})</small>` : ''}</label><br>
+        <input id="op-fr" type="range" min="0" max="100" step="5" value="${Math.round((v.fraccion ?? FRACCION_DEFECTO) * 100)}" style="width:100%" aria-label="Porcentaje del espacio útil libre de la cubierta"></p>` : ''}
+      ${v.fachada ? `<p><label>Lado de las enredaderas <select id="op-lado">${os.map((o) => `<option value="${o}" ${o === v.orient ? 'selected' : ''}>${o}</option>`).join('')}</select></label></p>` : ''}
+      ${act.map((m) => { const e = evs.find((x) => x.medidas.includes(m)); return e ? tarjetaHTML(e, esc, { abierta: false }) : ''; }).join('')}
       <details class="op"><summary><b>Detalles del edificio y supuestos</b></summary>
         ${d.ed ? `<p><small>Edificio <b>${esc(d.ed.id)}</b> · ${esc(d.ed.fuente)} · altura ${d.ed.altura_m != null ? Math.round(d.ed.altura_m) + ' m' : 'sin dato'} (${esc(d.ed.alturaFuente)}, confianza ${d.ed.confianza})</small></p>` : ''}
         ${opc.etiqueta ? `<p><small>${esc(opc.etiqueta)}</small></p>` : ''}
@@ -457,7 +462,10 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   raiz.querySelectorAll<HTMLButtonElement>('[data-n]').forEach((b) => (b.onclick = () => { nivel = b.dataset.n as Nivel; recalcular(); }));
   raiz.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => (b.onclick = () => { modo = b.dataset.m as Modo; pintar(); }));
   raiz.querySelector<HTMLButtonElement>('#zeb-cerrar')!.onclick = () => cerrar();
-  raiz.querySelectorAll<HTMLButtonElement>('[data-med]').forEach((b) => (b.onclick = () => { if (!op) return; op.variante.medida = b.dataset.med as Medida; ponerOportunidad(); pintar(); }));
+  raiz.querySelectorAll<HTMLButtonElement>('[data-med]').forEach((b) => (b.onclick = () => { if (!op) return; const v = op.variante, m = b.dataset.med as Medida; activas(v);
+    // techo: paneles o plantas (uno a la vez, se puede apagar); enredaderas se suman o se quitan
+    if (m === 'trepadoras') v.fachada = !v.fachada; else v.techo = v.techo === m ? null : m;
+    v.medida = v.techo ?? (v.fachada ? 'trepadoras' : m); ponerOportunidad(); pintar(); }));
 
   function cerrar() {
     if (!vivo) return; vivo = false;

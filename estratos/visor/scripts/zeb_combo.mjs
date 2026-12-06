@@ -1,0 +1,14 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/usr/bin/chromium-browser', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 1500, height: 900 } }); const err = []; p.on('pageerror', (e) => err.push(String(e)));
+await p.goto('http://127.0.0.1:5219/?explorar=1', { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__visor?.map && window.__visor?.elegirEdificio, null, { timeout: 120000 });
+await p.evaluate(() => window.__visor.map.jumpTo({ center: [-70.649299, -33.451339], zoom: 17, pitch: 0 })); await p.waitForTimeout(12000);
+await p.evaluate(() => window.__visor.elegirEdificio([-70.649299, -33.451339], null)); await p.waitForTimeout(1500);
+await p.evaluate(() => window.__visor.abrirBim({ medida: 'paneles' })); await p.waitForSelector('#zeb-visor canvas', { timeout: 60000 }); await p.waitForTimeout(2500);
+const estado = async (t) => console.log(t, '| activos:', (await p.$$eval('[data-med][aria-pressed=true]', (n) => n.map((x) => x.textContent))).join('+'), '|', (await p.textContent('#zeb-ficha h3')).trim(), '|', ((await p.$('#zeb-ficha .kpis')) ? (await p.textContent('#zeb-ficha .kpis')).replace(/\s+/g, ' ').slice(0, 140) : ''));
+await estado('paneles');
+await p.click('[data-med=trepadoras]'); await p.waitForTimeout(1200); await estado('+enredaderas'); await p.screenshot({ path: 'capturas/sim-zeb-mapa-combo-paneles-enredaderas.png' });
+await p.click('[data-med=verde]'); await p.waitForTimeout(1200); await estado('plantas+enredaderas'); await p.screenshot({ path: 'capturas/sim-zeb-mapa-combo-plantas-enredaderas.png' });
+await p.click('[data-med=verde]'); await p.waitForTimeout(800); await estado('solo enredaderas');
+console.log('errores:', err); await b.close();
