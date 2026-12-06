@@ -207,7 +207,7 @@ body.inmersion .s50-pin,body.modo-neteo .s50-pin{display:none!important}`; docum
     let o: any = null; for (const k of ids) { o = (C!.objetos as any).get?.(k) ?? objs.get(k); if (o) break; }
     if (!o) return null; const ll = o.ancla ?? centro(o.geom); return Number.isFinite(ll?.[0]) && Number.isFinite(ll?.[1]) ? ll : null;
   };
-  const obras = C.plan.acciones.map((acc: any) => ({ acc, ll: posDe(acc), k: acc.op === 'remove' || acc.op === 'del' ? 'Se retira' : humano(acc.medida.join('+')), anio: Number(acc.params?.anio_ejec ?? C!.anio) }))
+  const obras = C.plan.acciones.map((acc: any) => ({ acc, ll: posDe(acc), k: acc.op === 'remove' || acc.op === 'del' ? 'Se retira' : humano(acc.medida.join('+')), anio: Math.floor(Number(acc.params?.anio_ejec ?? C!.anio)) }))
     .filter((x: any) => x.ll);
   const grupos = new Map<string, any>();
   for (const x of obras) { const g = grupos.get(x.k); if (g) g.n++; else grupos.set(x.k, { ...x, n: 1 }); }
