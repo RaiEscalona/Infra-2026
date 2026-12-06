@@ -146,11 +146,26 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
     const [lx, lz] = frObj.local(origen) as [number, number];
     return { inv: frObj.tiles.group.matrixWorld.clone().invert(), T: new THREE.Matrix4().makeTranslation(lx, suelo, lz), ancla: String(frObj.ancla) };
   };
+  // Jean: piezas con materiales comunes (equipos, lamas, aleros de intervenciones3d) no leían el divisor y salían también en el
+  // lado «Antes» de Comparar. Se les inyecta el mismo descarte por pantalla que usan los shaders animados.
+  const DIV = { uDiv: { value: -1 }, uAncho: { value: 1 } };
+  const conDivisor = (raiz: any) => raiz.traverse((o: any) => {
+    const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+    for (const m of mats) {
+      if (!m || m.isShaderMaterial || m.userData?.__div) continue; m.userData.__div = true;
+      const prev = m.onBeforeCompile;
+      m.onBeforeCompile = (sh: any, r: any) => { prev?.call(m, sh, r);
+        if (sh.uniforms.uDiv) return; sh.uniforms.uDiv = DIV.uDiv; sh.uniforms.uAncho = DIV.uAncho;
+        sh.fragmentShader = 'uniform float uDiv; uniform float uAncho;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (uDiv >= 0.0 && gl_FragCoord.x < uDiv * uAncho) discard;'); };
+      const k0 = m.customProgramCacheKey?.bind(m); m.customProgramCacheKey = () => (k0 ? k0() : '') + '|div'; m.needsUpdate = true;
+    }
+  });
   const construirRanura = (e: EscenaNeteo): RanuraPlan => {
     const tc = performance.now(); const am = e === escena ? aMundo : aMundoDe(e);
     const cal = calibrar(e); const ec = cal.escena;
     const ps: Instancias[] = [instFach(THREE, ec, am, { mes: mesAct }), instVeg(THREE, ec, am, { mes: mesAct }), contornos(THREE, ec, am), instInterv(THREE, ec, am)];
     const grupo = new THREE.Group(); for (const p of ps) for (const o of p.objetos) grupo.add(o);
+    for (const p of ps) for (const o of p.objetos) conDivisor(o);
     grupo.visible = false; escena3.add(grupo);
     const r: RanuraPlan = { clave: clavePlan(e), partes: ps, grupo, duracion: Math.max(...ps.map((p) => p.duracion ?? 16)), ms: Math.round(performance.now() - tc), usado: performance.now(), escena: e, cal, marco: marcoMalla(cal) };
     ranuras.set(r.clave, r); return r;
@@ -279,7 +294,7 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
         M1.fromArray(principal);
       } else { M1.fromArray(principal); M2.fromArray(tr.getMatrixForModel(origen, (map as any).terrain ? elev(origen) : 0)); }   // R1: cota viva (el relieve se apaga/enciende con fundido sobre z15)
       descomponer(M1.multiply(M2));
-      const ancho = (_gl as WebGL2RenderingContext).drawingBufferWidth; matVelo.uniforms.uAncho.value = ancho;
+      const ancho = (_gl as WebGL2RenderingContext).drawingBufferWidth; matVelo.uniforms.uAncho.value = ancho; DIV.uAncho.value = ancho;
       for (const p of partes) if (p.uniformes) p.uniformes.uAncho.value = ancho;
       renderer.resetState();
       renderer.render(escena3, camara);
@@ -398,6 +413,7 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
     ponerDivisor(x) {
       divisor = x === null || !Number.isFinite(x) ? null : Math.min(1, Math.max(0, x)); const v = divisor ?? -1;
       for (const p of partes) if (p.uniformes) p.uniformes.uDiv.value = v;
+      DIV.uDiv.value = v;
       matVelo.uniforms.uDiv.value = v; velo.visible = mostrar < 0.99 || divisor !== null; map.triggerRepaint();
     },
     encuadreAereo(o = {}) {

@@ -28,7 +28,7 @@ class Saltar extends Error {}
 let activa = false, pausa = false, saltar = false, salir = false;
 let iTramo = 0; let tTramo = 0; let tTotal = 0;
 const marcas: { id: string; ms: number }[] = [];
-let datos: any = null; let vecinos: any = null;
+let datos: any = null; let vecinos: any = null; const ocultasNeteo: string[] = [];
 let limpiezas: (() => void)[] = [];
 
 // ---------------------------------------------------------------- tiempo (pausable y saltable)
@@ -129,15 +129,12 @@ function ocultarExtruidos(on: boolean) {
 }
 /** Sale de la inmersión aunque su entrada aún no haya terminado (si no, quedaba abierta encima del tramo siguiente). */
 const salirInm = () => {
-  const t0 = performance.now();
-  if (document.body.classList.contains('inmersion') || (window as any).__neteoInm) ((window as any).__inmersion ??= {}).cerrarAlEntrar = true;   // si aún está entrando, se cierra apenas termine
-  const intentar = () => {
-    try { V().sims?.salirInmersion?.(); } catch { /* nada */ }
-    try { (window as any).__inmersion?.salir?.(); } catch { /* nada */ }   // la de NETEO (Mirar desde aquí) no pasa por sims
-    const abierta = document.body.classList.contains('inmersion') || !!(window as any).__neteoInm || !!(window as any).__inmersion?.escena;
-    if (abierta && performance.now() - t0 < 8000) setTimeout(intentar, 150);
-  };
-  intentar();
+  // Cierra SOLO la inmersión abierta ahora (antes reintentaba 8 s y alcanzaba a cerrar la del cielo del tramo siguiente).
+  try { V().sims?.salirInmersion?.(); } catch { /* nada */ }
+  const g = ((window as any).__inmersion ??= {});
+  if (g.salir) { try { g.salir(); } catch { /* nada */ } return; }
+  // aún entrando (red lenta): el motor la cierra apenas termine de entrar; la próxima entrada borra este aviso
+  if (document.body.classList.contains('inmersion') || (window as any).__neteoInm) g.cerrarAlEntrar = true;
 };
 async function esperarMapa(tope = 1500) {   // la cámara espera como máximo 1,5 s a que el mapa termine de cargar
   const m = map(); await hasta(() => !m.isMoving() && m.areTilesLoaded(), tope);
@@ -164,6 +161,17 @@ const TRAMOS: Tramo[] = [
   { id: 'edificio', dur: 17000, run: async () => {
     titulo('NETEO', 'Un edificio de Providencia', 'Mismos m², menos calor y menos carbono, con la misma plata.');
     const m = map(); const p = punto();
+    // Jean: sin caché la malla no alcanzaba a llegar y se veían cajas grises. Primero se carga la malla del edificio (en un
+    // ensayo con caché es ~1 s; tope 25 s) y recién entonces parte el vuelo y el reloj del tramo.
+    const fr = (window as any).__fotorreal;
+    if (fr?.esperarDetalle) {
+      titulo('NETEO', 'Preparando la ciudad en 3D…', 'Un momento: se carga la malla fotorrealista de este barrio.');
+      m.jumpTo({ ...CAM_EDIFICIO, center: p });
+      await Promise.race([fr.esperarDetalle(25000), esperar(25000)]);
+      m.jumpTo({ center: p, zoom: 18.9, pitch: 55, bearing: 150 }); await Promise.race([fr.esperarDetalle(8000), esperar(8000)]);   // el encuadre de Comparar
+      titulo('NETEO', 'Un edificio de Providencia', 'Mismos m², menos calor y menos carbono, con la misma plata.');
+      tTramo = 0; ocultarExtruidos(true);   // con la malla lista, nada de cajas grises encima
+    }
     m.jumpTo({ center: [-70.625, -33.435], zoom: 12.6, pitch: 30, bearing: -30 });
     m.flyTo({ ...CAM_EDIFICIO, center: p, duration: 6000, essential: true, curve: 1.3 });
     await esperar(6000); await esperarMapa(1500);
@@ -178,8 +186,8 @@ const TRAMOS: Tramo[] = [
     await V().shell.cargarDemo(datos, ELEGIDA);
     titulo(fin()?.plan?.nombre ?? 'Propuesta', queSeVe(), 'La propuesta se construye de abajo hacia arriba.');
     await esperar(1200); tarjeta(null);
-    m.easeTo({ center: p, bearing: CAM_EDIFICIO.bearing + 28, zoom: 18.5, offset: CAM_EDIFICIO.offset, duration: 6500, easing: (u: number) => u, essential: true });
-    await esperar(5500);
+    m.easeTo({ center: p, bearing: CAM_EDIFICIO.bearing + 34, zoom: 18.5, offset: CAM_EDIFICIO.offset, duration: 10500, easing: (u: number) => u, essential: true });
+    await esperar(9500);   // Jean: que la construcción alcance a armarse completa antes de pasar al BIM
   } },
   { id: 'bim', dur: 7000, run: async () => {
     titulo('Ver en BIM 3D', 'Antes y después, pieza por pieza', 'El mismo edificio en el visor BIM, con materiales y carbono.');
@@ -216,6 +224,9 @@ const TRAMOS: Tramo[] = [
     await esperar(1200);
   }, fin: () => { document.body.classList.remove('demo-arriba'); ocultarExtruidos(true); salirInm(); } },
   { id: 'vecinos', dur: 8500, run: async () => {
+    // Jean: al volver del dron la escena del edificio se re-ancla a la malla y se veía volando unos segundos. Desde aquí la
+    // vista es de barrio: la escena NETEO se oculta hasta que termine la demo.
+    try { const m0 = map(); for (const l of m0.getStyle().layers ?? []) if (l.id.startsWith('neteo-3d')) { m0.setLayoutProperty(l.id, 'visibility', 'none'); ocultasNeteo.push(l.id); } } catch { /* nada */ }
     await hasta(() => !document.body.classList.contains('inmersion') && !(window as any).__neteoInm, 5000);   // Jean: la vista dron no puede quedar abierta encima
     // Jean: los vecinos simulados en el mapa, coloreados por postura (grabación real de What If Chile, 200 agentes de Ñuñoa y
     // Providencia, caso «edificio escalonado»), con leyenda; la tarjeta con el % y dos frases a un lado
@@ -366,6 +377,7 @@ export async function iniciarDemo() {
   terminar();
 }
 function terminar() {
+  try { const m0 = map(); for (const id of ocultasNeteo.splice(0)) if (m0.getLayer(id)) m0.setLayoutProperty(id, 'visibility', 'visible'); } catch { /* nada */ }
   activa = false; (window as any).__demoActiva = false;
   window.removeEventListener('keydown', tecla, true);
   salirInm();

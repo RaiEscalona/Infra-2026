@@ -20,10 +20,16 @@ await page.waitForFunction(() => window.__visor?.ready && window.__visor?.shell 
 await page.waitForTimeout(3000);
 // fps: cuadros de rAF por tramo
 await page.evaluate(() => { const f = (window.__fps = { por: {} }); let last = performance.now(); const loop = (t) => { const tr = window.__demo?.estado?.().tramo ?? '-'; const o = (f.por[tr] ??= { n: 0, ms: 0, peor: 0 }); const dt = t - last; last = t; o.n++; o.ms += dt; o.peor = Math.max(o.peor, dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
+if (process.argv.includes('--ensayo')) {   // como Jean antes del pitch: una corrida completa para llenar la caché, y se mide la segunda
+  await page.evaluate(() => { void window.__demo.iniciar(); });
+  await page.waitForFunction(() => window.__demo.estado().activa, null, { timeout: 30000 });
+  await page.waitForFunction(() => !window.__demo.estado().activa, null, { timeout: 240000 });
+  await page.waitForTimeout(2000);
+}
 const t0 = Date.now();
 await page.evaluate(() => { void window.__demo.iniciar(); });
 const vistos = new Set(); let ultimo = '';
-const momentos = { edificio: [5000, 10500, 15500], bim: [4500], comparar: [5500], mirar: [2500, 6000], vecinos: [6500], cielo: [1800, 6500, 9800, 14800], estudios: [], cierre: [6500] };
+const momentos = { edificio: [5000, 10500, 15500, 16200], bim: [4500], comparar: [5500], mirar: [2500, 6000], vecinos: [6500], cielo: [1800, 6500, 9800, 14800], estudios: [], cierre: [6500] };
 for (let i = 0; i < 5; i++) momentos.estudios.push(2400 + i * 3500);
 const tIni = {};
 while (Date.now() - t0 < 160000) {

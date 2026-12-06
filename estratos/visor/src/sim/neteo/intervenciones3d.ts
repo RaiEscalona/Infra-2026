@@ -12,7 +12,7 @@
 import { aMundoDemo, limpiarDemo } from './fachadas';
 import type { EscenaNeteo, P } from './motor/tipos';
 import type { AMundo, Instancias } from './vegetacion';
-import { limpiarAnillo, desplazar } from './vegetacion';
+import { limpiarAnillo, desplazar, dentro } from './vegetacion';
 
 const COL: Record<string, number> = { estanque: 0x5b7f95, acero: 0x8d969e, colector: 0x1f3a5f, agua: 0x4fa3d9, huerto: 0x6f9a3a, madera: 0xb07f4f, maderaOsc: 0x7a5434,
   bipv: 0x142544, marco: 0xc9ced4, vidrio: 0x3f6f7a, lowe: 0x2f6a68, piel: 0xf1ebe0, lamas: 0xc9c2b4, toldo: 0xd9833b, toldoB: 0xf3efe6, rampa: 0xc9c3b8,
@@ -63,6 +63,12 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo0: AMundo): In
     const r = limpiarAnillo(r0); if (r.length < 3) continue;
     let cx = 0, cy = 0; for (const v of r) { cx += v[0]; cy += v[1]; } cx /= r.length; cy /= r.length;
     const C = aMundo(cx, cy);
+    // Jean (BIM): en huellas en L o en U el centro de la caja cae en el patio y los equipos quedaban flotando. Todo lo que va sobre
+    // el techo se ajusta al punto libre más cercano dentro de la huella retranqueada 1,2 m.
+    const rIn = (() => { const a = desplazar(r, -1.2); return a.length >= 3 ? a : r; })();
+    const libres: P[] = []; { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const v of rIn) { x0 = Math.min(x0, v[0]); x1 = Math.max(x1, v[0]); y0 = Math.min(y0, v[1]); y1 = Math.max(y1, v[1]); }
+      const paso = Math.max(0.8, Math.sqrt(((x1 - x0) * (y1 - y0)) / 900)); for (let x = x0; x <= x1; x += paso) for (let y = y0; y <= y1; y += paso) if (dentro([x, y], rIn)) libres.push([x, y]); }
+    const enTecho = (x: number, y: number): P => { if (!libres.length || dentro([x, y], rIn)) return [x, y]; let b = libres[0], d = Infinity; for (const q of libres) { const dd = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (dd < d) { d = dd; b = q; } } return b; };
     const pisos = Math.max(1, Math.round((e as any).pisos ?? H / 3)); const hp = H / pisos;
     // aristas en mundo, con normal hacia afuera (lejos del centroide) y orientación N/E/S/O
     type Ar = { A: number[]; B: number[]; L: number; ux: number; uz: number; nx: number; nz: number; rotY: number; o: string; a: P; b: P };
@@ -125,21 +131,21 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo0: AMundo): In
           }
           break; }
         case 'pp_activacion': { const q = larga(it.cara); const [X, Y, Z] = en(q, 0.5, 0.25); cajaW('zocalo', X, Y, Z, q.L * 0.9, 3.6, 0.15, q.rotY, 0, 0.85); break; }
-        case 'en_solar_termico': { const n = Math.min(16, Math.max(1, Math.round(it.cantidad))); for (let k = 0; k < n; k++) { const m = cajaL('colector', cx + (k % 4) * 2.2 - 3.3, cy - Math.floor(k / 4) * 1.6, H + 0.3, 2, 0.08, 1.2); m.rotateX(-0.6); } break; }
+        case 'en_solar_termico': { const n = Math.min(16, Math.max(1, Math.round(it.cantidad))); for (let k = 0; k < n; k++) { const [qx, qy] = enTecho(cx + (k % 4) * 2.2 - 3.3, cy - Math.floor(k / 4) * 1.6); const m = cajaL('colector', qx, qy, H + 0.3, 2, 0.08, 1.2); m.rotateX(-0.6); } break; }
         case 'techo_azul': {
           // lámina de agua retenida de pocos cm, al ras del techo y retranqueada del pretil
           const a = desplazar(r, -0.8); if (a.length < 3) break; const sh = new THREE.Shape(a.map((q) => new THREE.Vector2(q[0] - cx, q[1] - cy)));
           const g = new THREE.ShapeGeometry(sh); geos.push(g); const m = new THREE.Mesh(g, mat('agua', 0.8)); m.rotation.x = -Math.PI / 2; m.position.set(C[0], C[1] + H + 0.05, C[2]); grupo.add(m);
           break; }
-        case 'techo_huerto': { const an = Math.sqrt(Math.max(16, e.area_m2)) * 0.5; for (let k = 0; k < 6; k++) cajaL('huerto', cx - an / 3 + (k % 3) * an / 3, cy + (k < 3 ? -1 : 1) * an / 5, H, an / 4, 0.4, 1.0); break; }
-        case 'techo_terraza': { const an = Math.sqrt(Math.max(16, e.area_m2)) * 0.5; cajaL('madera', cx, cy + an / 4, H, an / 2, 0.15, an / 3); for (const sx of [-1, 1]) for (const sy of [-1, 1]) cajaL('madera', cx + sx * an / 4, cy + an / 4 + sy * an / 6, H, 0.15, 2.6, 0.15); break; }
+        case 'techo_huerto': { const an = Math.sqrt(Math.max(16, e.area_m2)) * 0.5; for (let k = 0; k < 6; k++) { const [hx, hy] = enTecho(cx - an / 3 + (k % 3) * an / 3, cy + (k < 3 ? -1 : 1) * an / 5); cajaL('huerto', hx, hy, H, an / 4, 0.4, 1.0); } break; }
+        case 'techo_terraza': { const an = Math.sqrt(Math.max(16, e.area_m2)) * 0.5; const [tx, ty] = enTecho(cx, cy + an / 4); cajaL('madera', tx, ty, H, an / 2, 0.15, an / 3); for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const [px, py] = enTecho(tx + sx * an / 4, ty + sy * an / 6); cajaL('madera', px, py, H, 0.15, 2.6, 0.15); } break; }
         case 'en_bomba_calor': case 'en_clima_vrf': {
           // INM: unidades exteriores que se leen desde la vista dron: gabinete gris medio sobre una base oscura y un ventilador
           // negro en la tapa (antes cajas casi blancas de 1 m que se perdían sobre la losa clara)
           const an = Math.sqrt(Math.max(16, e.area_m2 ?? 16)) * 0.5; const n = Math.min(6, Math.max(2, Math.round((it.cantidad ?? 1) / 20)));
           const gv = new THREE.CylinderGeometry(0.5, 0.5, 0.06, 20); geos.push(gv);
           for (let k = 0; k < n; k++) {
-            const x = cx + an / 3, y = cy - an / 3 + k * 1.9; const [X, Y, Z] = aMundo(x, y);
+            const [x, y] = enTecho(cx + an / 3, cy - an / 3 + k * 1.9); const [X, Y, Z] = aMundo(x, y);
             cajaW('maderaOsc', X, Y + H, Z, 1.9, 0.15, 1.4); cajaW('equipo', X, Y + H + 0.15, Z, 1.6, 1.25, 1.1);
             const f = new THREE.Mesh(gv, mat('ventilador')); f.position.set(X, Y + H + 1.43, Z); grupo.add(f);
           }

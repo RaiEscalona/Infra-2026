@@ -26,7 +26,7 @@ export const DEMO_INFLAR_M = 0.8, DEMO_SUBIR_M = 0.3;
 const demoActiva = () => !!(window as any).__demoActiva;
 /** aMundo que despega del edificio en foco (solo en la demo; fuera de ella devuelve el mismo aMundo). */
 export function aMundoDemo(escena: EscenaNeteo, aMundo: AMundo): AMundo {
-  if (!demoActiva()) return aMundo;
+  if (!demoActiva() || (escena as any).__sinDespegue) return aMundo;   // en el visor BIM no hay malla de la que despegarse
   const f = escena.edificios.find((e) => e.foco && e.huella?.[0]?.length >= 3); if (!f) return aMundo;
   const a = limpiarAnillo(f.huella[0]); const c = centroide(a);
   let rmax = 0; for (const q of a) rmax = Math.max(rmax, Math.hypot(q[0] - c[0], q[1] - c[1]));

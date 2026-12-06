@@ -78,7 +78,7 @@ export async function abrirResultadoNeteo(data: Data, a: { escena: EscenaNeteo; 
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...ys) + Math.max(...ys)) / 2;
     const aMundo = (x: number, y: number): [number, number, number] => [x - cx, 0, -y - cz];
     const veg = (a.escena.vegetacion ?? []).filter((v) => { const [x, y] = v.pos; return xs.some(() => true) && x > Math.min(...xs) - 25 && x < Math.max(...xs) + 25 && -y > Math.min(...ys) - 25 && -y < Math.max(...ys) + 25; });
-    const sub: EscenaNeteo = { ...a.escena, edificios: [{ ...e, foco: true }], vegetacion: veg, superficies: [], calles: [], obras_acceso: [], rutas_accesibles: [] } as EscenaNeteo;
+    const sub: EscenaNeteo = { ...a.escena, edificios: [{ ...e, foco: true }], vegetacion: veg, superficies: [], calles: [], obras_acceso: [], rutas_accesibles: [], __sinDespegue: true } as unknown as EscenaNeteo;
     // BIMF 06-12: el «Antes» usa la malla fotorrealista anclada en el centro de la caja de la huella (mismo marco que aMundo)
     const [lon0, lat0] = a.escena.origen.lonlat ?? [-70.65, -33.44];
     const fotorreal = { lonlat: [lon0 + cx / (111320 * Math.cos((lat0 * Math.PI) / 180)), lat0 - cz / 110540] as [number, number], margen: 15 };
