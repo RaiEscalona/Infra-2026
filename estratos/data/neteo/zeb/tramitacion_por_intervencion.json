@@ -1,0 +1,2813 @@
+{
+ "dataset": "neteo_tramitacion_por_intervencion",
+ "version": "0.1",
+ "generado": "2026-12-05",
+ "descripcion": "Qué trámite exige cada una de las 49 intervenciones del catálogo NETEO según la etapa del proyecto, quién aprueba y cuánto tarda. Destilado de Z15 (modification_permits_cl, 70 registros y reglas D1-D10). Pensado para alimentar camino() del módulo normativa (pasos_camino usa sus mismos pasos) y REGLAS_PAGO.aprueba de ficha.ts (aprueba_ficha).",
+ "fuente_principal": "Infra-2026/zero-extra-budget/datos/modification_permits_cl.json (Z15, vigente al 2026-12-05: Ley 21.718, Ley 21.826, DS 10/2025, DDU 542/546/555)",
+ "tipos_de_tramite": {
+  "nada": "sin trámite ante la DOM",
+  "aviso": "expediente, declaración jurada o variación informada: la DOM archiva o fiscaliza después, no aprueba antes",
+  "permiso_obra_menor": "permiso DOM, 15 días hábiles",
+  "permiso_edificacion": "permiso DOM, 25 días hábiles",
+  "modificacion_proyecto": "modificación del permiso vigente, 25 días hábiles",
+  "autorizacion_externa": "no la da la DOM (municipio como dueño del BNUP, SERVIU, DGA, etc.)",
+  "incluido_en_permiso": "obra nueva: se diseña dentro del permiso"
+ },
+ "orden_de_evaluacion": "D1/D2 patrimonio → D3 copropiedad → D4 etapa (permiso sin recepción = toda modificación es OC-01) → D5-D9 tipo de obra → D10 norma urbanística (si se supera: descartar). Tomado de Z15 reglas_decision_neteo.",
+ "pasos_camino": {
+  "clave": "paso de camino() en visor/src/sim/normativa/index.ts (índice 0-10)",
+  "pasos": {
+   "MUNI": 0,
+   "DOM_CIP": 1,
+   "SEA": 2,
+   "CMN": 3,
+   "SEREMITT": 4,
+   "DOM_PERMISO": 5,
+   "SEREMI": 6,
+   "CGR": 7,
+   "CORTES": 8,
+   "DOM_RECEPCION": 9,
+   "SMA": 10
+  },
+  "autoridades_nuevas_sugeridas_para_AUT": {
+   "ASAMBLEA": "Asamblea de copropietarios (Ley 21.442)",
+   "SEC": "Superintendencia de Electricidad y Combustibles",
+   "DISTRIBUIDORA": "Empresa distribuidora (Net Billing, Ley 21.118)",
+   "SERVIU": "SERVIU (pavimentos)",
+   "SEREMI_SALUD": "SEREMI de Salud",
+   "DGA_DOH": "DGA / DOH (MOP)",
+   "CALCULISTA": "Ingeniero calculista (firma, no aprueba)",
+   "VECINO": "Vecino dueño del medianero",
+   "MINEDUC": "Sostenedor / MINEDUC"
+  }
+ },
+ "agrupar": "Con permiso vigente sin recepción, todas las modificaciones caben en un solo ingreso DOM (Z16): el producto debe agruparlas y mostrar un solo plazo.",
+ "plazos_reales": "Legal 25 días hábiles; promedio real de tramitación 147,2 días (GPS Property, 1.er sem. 2026); Colliers 2025: permiso 225 días. Mostrar ambos.",
+ "registros": [
+  {
+   "intervencion": "fachada_trepadora_cables",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · Nadie (sin trámite) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (con la recepción definitiva) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    },
+    {
+     "aut": "CMN|SEREMI",
+     "que": "Autorización previa del CMN (Monumento Histórico o Zona Típica, hasta 60 días en ZT) o de la SEREMI MINVU (ICH/ZCH); pasa a permiso, no declaración jurada",
+     "ref": "Ley 17.288 art. 30; LGUC 60 bis; Z15 PA-01..03 (reglas D1/D2)",
+     "plazo": "ZT: 60 días corridos (PA-02); resto no verificado",
+     "cuando": "predio en patrimonio (paso CMN del camino)",
+     "id": "PATRIMONIO"
+    }
+   ]
+  },
+  {
+   "intervencion": "fachada_medianero_ciego_verde",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Aviso: expediente a la DOM al terminar (vivienda exenta)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "sin plazo previo (archivo)",
+    "costo": "sin derechos",
+    "z15": "EE-02 (OGUC 5.1.2 n.1)",
+    "conf": "alta",
+    "plantilla": "expediente",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (expediente al terminar) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto ante la DOM",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente); 60 días para subsanar observaciones",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-01 (OGUC 5.1.17)",
+    "conf": "alta",
+    "plantilla": "modif",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (modificación de proyecto, 25 días háb.) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    },
+    {
+     "aut": "VECINO",
+     "que": "Autorización notarial del dueño del muro medianero",
+     "ref": "Z15 NU-05",
+     "plazo": "—",
+     "cuando": "muro compartido",
+     "id": "VECINO"
+    },
+    {
+     "aut": "CMN|SEREMI",
+     "que": "Autorización previa del CMN (Monumento Histórico o Zona Típica, hasta 60 días en ZT) o de la SEREMI MINVU (ICH/ZCH); pasa a permiso, no declaración jurada",
+     "ref": "Ley 17.288 art. 30; LGUC 60 bis; Z15 PA-01..03 (reglas D1/D2)",
+     "plazo": "ZT: 60 días corridos (PA-02); resto no verificado",
+     "cuando": "predio en patrimonio (paso CMN del camino)",
+     "id": "PATRIMONIO"
+    }
+   ]
+  },
+  {
+   "intervencion": "fachada_jardineras_balcon",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Declaración jurada de inicio de obras (alteración estructural) con calculista",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "3 días hábiles (giro de derechos); la DOM fiscaliza después",
+    "costo": "0,75 % del presupuesto de la obra",
+    "z15": "EE-09 / EE-06 caso B (OGUC 5.1.4 n.3, vigente desde 2026-04-25)",
+    "conf": "alta",
+    "plantilla": "dj",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (declaración jurada con calculista) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto con cálculo estructural modificado (y revisor de cálculo si corresponde)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente)",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-05/RS-03",
+    "conf": "alta",
+    "plantilla": "modif_est",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (modificación con cálculo estructural) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    },
+    {
+     "aut": "CMN|SEREMI",
+     "que": "Autorización previa del CMN (Monumento Histórico o Zona Típica, hasta 60 días en ZT) o de la SEREMI MINVU (ICH/ZCH); pasa a permiso, no declaración jurada",
+     "ref": "Ley 17.288 art. 30; LGUC 60 bis; Z15 PA-01..03 (reglas D1/D2)",
+     "plazo": "ZT: 60 días corridos (PA-02); resto no verificado",
+     "cuando": "predio en patrimonio (paso CMN del camino)",
+     "id": "PATRIMONIO"
+    }
+   ]
+  },
+  {
+   "intervencion": "fachada_muro_vivo_modular",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Aviso: expediente a la DOM al terminar (vivienda exenta)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "sin plazo previo (archivo)",
+    "costo": "sin derechos",
+    "z15": "EE-02 (OGUC 5.1.2 n.1)",
+    "conf": "alta",
+    "plantilla": "expediente",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (expediente al terminar) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto ante la DOM",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente); 60 días para subsanar observaciones",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-01 (OGUC 5.1.17)",
+    "conf": "alta",
+    "plantilla": "modif",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (modificación de proyecto, 25 días háb.) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    },
+    {
+     "aut": "CMN|SEREMI",
+     "que": "Autorización previa del CMN (Monumento Histórico o Zona Típica, hasta 60 días en ZT) o de la SEREMI MINVU (ICH/ZCH); pasa a permiso, no declaración jurada",
+     "ref": "Ley 17.288 art. 30; LGUC 60 bis; Z15 PA-01..03 (reglas D1/D2)",
+     "plazo": "ZT: 60 días corridos (PA-02); resto no verificado",
+     "cuando": "predio en patrimonio (paso CMN del camino)",
+     "id": "PATRIMONIO"
+    }
+   ]
+  },
+  {
+   "intervencion": "fachada_celosia_trepadora",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Aviso: expediente a la DOM al terminar (vivienda exenta)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "sin plazo previo (archivo)",
+    "costo": "sin derechos",
+    "z15": "EE-02 (OGUC 5.1.2 n.1)",
+    "conf": "alta",
+    "plantilla": "expediente",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (expediente al terminar) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto ante la DOM",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente); 60 días para subsanar observaciones",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-01 (OGUC 5.1.17)",
+    "conf": "alta",
+    "plantilla": "modif",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (modificación de proyecto, 25 días háb.) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    },
+    {
+     "aut": "CMN|SEREMI",
+     "que": "Autorización previa del CMN (Monumento Histórico o Zona Típica, hasta 60 días en ZT) o de la SEREMI MINVU (ICH/ZCH); pasa a permiso, no declaración jurada",
+     "ref": "Ley 17.288 art. 30; LGUC 60 bis; Z15 PA-01..03 (reglas D1/D2)",
+     "plazo": "ZT: 60 días corridos (PA-02); resto no verificado",
+     "cuando": "predio en patrimonio (paso CMN del camino)",
+     "id": "PATRIMONIO"
+    }
+   ]
+  },
+  {
+   "intervencion": "fachada_nidales_integrados",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    }
+   ]
+  },
+  {
+   "intervencion": "fachada_parasol_fotovoltaico",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Aviso: expediente FV a la DOM + Solicitud de Conexión a la distribuidora + energización ante la SEC",
+    "aprueba": [
+     "DOM",
+     "DISTRIBUIDORA",
+     "SEC"
+    ],
+    "plazo": "sin plazo DOM; plazos de conexión de la distribuidora no verificados",
+    "costo": "sin derechos DOM",
+    "z15": "EE-04 (OGUC 5.1.2 n.5 y n.9)",
+    "conf": "alta",
+    "plantilla": "fv",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (expediente) · distribuidora · SEC · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto ante la DOM",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente); 60 días para subsanar observaciones",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-01 (OGUC 5.1.17)",
+    "conf": "alta",
+    "plantilla": "modif",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (modificación de proyecto, 25 días háb.) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    },
+    {
+     "aut": "CMN|SEREMI",
+     "que": "Autorización previa del CMN (Monumento Histórico o Zona Típica, hasta 60 días en ZT) o de la SEREMI MINVU (ICH/ZCH); pasa a permiso, no declaración jurada",
+     "ref": "Ley 17.288 art. 30; LGUC 60 bis; Z15 PA-01..03 (reglas D1/D2)",
+     "plazo": "ZT: 60 días corridos (PA-02); resto no verificado",
+     "cuando": "predio en patrimonio (paso CMN del camino)",
+     "id": "PATRIMONIO"
+    }
+   ]
+  },
+  {
+   "intervencion": "techo_extensivo_sedum_nativas",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Aviso: expediente a la DOM al terminar (vivienda exenta)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "sin plazo previo (archivo)",
+    "costo": "sin derechos",
+    "z15": "EE-02 (OGUC 5.1.2 n.1)",
+    "conf": "alta",
+    "plantilla": "expediente",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (expediente al terminar) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto ante la DOM",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente); 60 días para subsanar observaciones",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-01 (OGUC 5.1.17)",
+    "conf": "alta",
+    "plantilla": "modif",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (modificación de proyecto, 25 días háb.) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    },
+    {
+     "aut": "CMN|SEREMI",
+     "que": "Autorización previa del CMN (Monumento Histórico o Zona Típica, hasta 60 días en ZT) o de la SEREMI MINVU (ICH/ZCH); pasa a permiso, no declaración jurada",
+     "ref": "Ley 17.288 art. 30; LGUC 60 bis; Z15 PA-01..03 (reglas D1/D2)",
+     "plazo": "ZT: 60 días corridos (PA-02); resto no verificado",
+     "cuando": "predio en patrimonio (paso CMN del camino)",
+     "id": "PATRIMONIO"
+    },
+    {
+     "aut": "CALCULISTA",
+     "que": "Si la carga neta supera la reserva de la cubierta (restricciones_viabilidad V-EST-01), pasa de expediente a declaración jurada con calculista",
+     "ref": "Z15 EE-06 caso B; Z14 REGLA-02",
+     "plazo": "3 días hábiles",
+     "cuando": "carga > W_max",
+     "id": "CARGA"
+    }
+   ]
+  },
+  {
+   "intervencion": "techo_semiintensivo_pradera_nativa",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Declaración jurada de inicio de obras (alteración estructural) con calculista",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "3 días hábiles (giro de derechos); la DOM fiscaliza después",
+    "costo": "0,75 % del presupuesto de la obra",
+    "z15": "EE-09 / EE-06 caso B (OGUC 5.1.4 n.3, vigente desde 2026-04-25)",
+    "conf": "alta",
+    "plantilla": "dj",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (declaración jurada con calculista) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto con cálculo estructural modificado (y revisor de cálculo si corresponde)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente)",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-05/RS-03",
+    "conf": "alta",
+    "plantilla": "modif_est",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (modificación con cálculo estructural) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    },
+    {
+     "aut": "CMN|SEREMI",
+     "que": "Autorización previa del CMN (Monumento Histórico o Zona Típica, hasta 60 días en ZT) o de la SEREMI MINVU (ICH/ZCH); pasa a permiso, no declaración jurada",
+     "ref": "Ley 17.288 art. 30; LGUC 60 bis; Z15 PA-01..03 (reglas D1/D2)",
+     "plazo": "ZT: 60 días corridos (PA-02); resto no verificado",
+     "cuando": "predio en patrimonio (paso CMN del camino)",
+     "id": "PATRIMONIO"
+    }
+   ]
+  },
+  {
+   "intervencion": "techo_intensivo_huerto",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Declaración jurada de inicio de obras (alteración estructural) con calculista",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "3 días hábiles (giro de derechos); la DOM fiscaliza después",
+    "costo": "0,75 % del presupuesto de la obra",
+    "z15": "EE-09 / EE-06 caso B (OGUC 5.1.4 n.3, vigente desde 2026-04-25)",
+    "conf": "alta",
+    "plantilla": "dj",
+    "aprueba_ficha": "Copropietarios (Ley 21.442, 66 %) · DOM (declaración jurada con calculista) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto con cálculo estructural modificado (y revisor de cálculo si corresponde)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente)",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-05/RS-03",
+    "conf": "alta",
+    "plantilla": "modif_est",
+    "aprueba_ficha": "Copropietarios (Ley 21.442, 66 %) · DOM (modificación con cálculo estructural) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria con mayoría reforzada de 66 % (construcción en bien común) y notario",
+     "ref": "Ley 21.442 art. 15 n.3; Z15 CP-01/CP-04",
+     "plazo": "5 a 15 días de citación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP66"
+    },
+    {
+     "aut": "CMN|SEREMI",
+     "que": "Autorización previa del CMN (Monumento Histórico o Zona Típica, hasta 60 días en ZT) o de la SEREMI MINVU (ICH/ZCH); pasa a permiso, no declaración jurada",
+     "ref": "Ley 17.288 art. 30; LGUC 60 bis; Z15 PA-01..03 (reglas D1/D2)",
+     "plazo": "ZT: 60 días corridos (PA-02); resto no verificado",
+     "cuando": "predio en patrimonio (paso CMN del camino)",
+     "id": "PATRIMONIO"
+    }
+   ]
+  },
+  {
+   "intervencion": "techo_bosquete_podio",
+   "existente_con_recepcion": {
+    "tramite": "permiso_edificacion",
+    "etiqueta": "Solo en anteproyecto o permiso nuevo: supera normas consideradas",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "15 días el anteproyecto; 25 días hábiles el permiso",
+    "costo": "1,5 % del presupuesto",
+    "z15": "AP-02/D10",
+    "conf": "alta",
+    "plantilla": "anteproy",
+    "aprueba_ficha": "Copropietarios (Ley 21.442, 66 %) · DOM (solo en anteproyecto o permiso nuevo)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "permiso_edificacion",
+    "etiqueta": "Solo en anteproyecto o permiso nuevo: supera normas consideradas",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "15 días el anteproyecto; 25 días hábiles el permiso",
+    "costo": "1,5 % del presupuesto",
+    "z15": "AP-02/D10",
+    "conf": "alta",
+    "plantilla": "anteproy",
+    "aprueba_ficha": "Copropietarios (Ley 21.442, 66 %) · DOM (solo en anteproyecto o permiso nuevo)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria con mayoría reforzada de 66 % (construcción en bien común) y notario",
+     "ref": "Ley 21.442 art. 15 n.3; Z15 CP-01/CP-04",
+     "plazo": "5 a 15 días de citación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP66"
+    }
+   ]
+  },
+  {
+   "intervencion": "techo_frio_alto_albedo",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    }
+   ]
+  },
+  {
+   "intervencion": "techo_solar_fv",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Aviso: expediente FV a la DOM + Solicitud de Conexión a la distribuidora + energización ante la SEC",
+    "aprueba": [
+     "DOM",
+     "DISTRIBUIDORA",
+     "SEC"
+    ],
+    "plazo": "sin plazo DOM; plazos de conexión de la distribuidora no verificados",
+    "costo": "sin derechos DOM",
+    "z15": "EE-04 (OGUC 5.1.2 n.5 y n.9)",
+    "conf": "alta",
+    "plantilla": "fv",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (expediente) · distribuidora · SEC · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto ante la DOM",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente); 60 días para subsanar observaciones",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-01 (OGUC 5.1.17)",
+    "conf": "alta",
+    "plantilla": "modif",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (modificación de proyecto, 25 días háb.) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    },
+    {
+     "aut": "CMN|SEREMI",
+     "que": "Autorización previa del CMN (Monumento Histórico o Zona Típica, hasta 60 días en ZT) o de la SEREMI MINVU (ICH/ZCH); pasa a permiso, no declaración jurada",
+     "ref": "Ley 17.288 art. 30; LGUC 60 bis; Z15 PA-01..03 (reglas D1/D2)",
+     "plazo": "ZT: 60 días corridos (PA-02); resto no verificado",
+     "cuando": "predio en patrimonio (paso CMN del camino)",
+     "id": "PATRIMONIO"
+    },
+    {
+     "aut": "SEC",
+     "que": "Memoria de cálculo estructural si el peso FV ≥ 10 % del peso sísmico o potencia ≥ 30 kW",
+     "ref": "SEC RGR 02/2024; Z14 REF-15",
+     "plazo": "no verificado",
+     "cuando": "siempre chequear",
+     "id": "SEC10"
+    }
+   ]
+  },
+  {
+   "intervencion": "techo_biosolar",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Declaración jurada de inicio de obras (alteración estructural) con calculista",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "3 días hábiles (giro de derechos); la DOM fiscaliza después",
+    "costo": "0,75 % del presupuesto de la obra",
+    "z15": "EE-09 / EE-06 caso B (OGUC 5.1.4 n.3, vigente desde 2026-04-25)",
+    "conf": "alta",
+    "plantilla": "dj",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (declaración jurada con calculista) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto con cálculo estructural modificado (y revisor de cálculo si corresponde)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente)",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-05/RS-03",
+    "conf": "alta",
+    "plantilla": "modif_est",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (modificación con cálculo estructural) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    },
+    {
+     "aut": "CMN|SEREMI",
+     "que": "Autorización previa del CMN (Monumento Histórico o Zona Típica, hasta 60 días en ZT) o de la SEREMI MINVU (ICH/ZCH); pasa a permiso, no declaración jurada",
+     "ref": "Ley 17.288 art. 30; LGUC 60 bis; Z15 PA-01..03 (reglas D1/D2)",
+     "plazo": "ZT: 60 días corridos (PA-02); resto no verificado",
+     "cuando": "predio en patrimonio (paso CMN del camino)",
+     "id": "PATRIMONIO"
+    },
+    {
+     "aut": "SEC",
+     "que": "Memoria de cálculo estructural si el peso FV ≥ 10 % del peso sísmico o potencia ≥ 30 kW",
+     "ref": "SEC RGR 02/2024; Z14 REF-15",
+     "plazo": "no verificado",
+     "cuando": "siempre chequear",
+     "id": "SEC10"
+    }
+   ]
+  },
+  {
+   "intervencion": "techo_habitat_arido",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Aviso: expediente a la DOM al terminar (vivienda exenta)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "sin plazo previo (archivo)",
+    "costo": "sin derechos",
+    "z15": "EE-02 (OGUC 5.1.2 n.1)",
+    "conf": "alta",
+    "plantilla": "expediente",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (expediente al terminar)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto ante la DOM",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente); 60 días para subsanar observaciones",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-01 (OGUC 5.1.17)",
+    "conf": "alta",
+    "plantilla": "modif",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (modificación de proyecto, 25 días háb.)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    },
+    {
+     "aut": "CALCULISTA",
+     "que": "Si la carga neta supera la reserva de la cubierta (restricciones_viabilidad V-EST-01), pasa de expediente a declaración jurada con calculista",
+     "ref": "Z15 EE-06 caso B; Z14 REGLA-02",
+     "plazo": "3 días hábiles",
+     "cuando": "carga > W_max",
+     "id": "CARGA"
+    }
+   ]
+  },
+  {
+   "intervencion": "techo_azul_retencion",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Aviso: expediente a la DOM al terminar (vivienda exenta)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "sin plazo previo (archivo)",
+    "costo": "sin derechos",
+    "z15": "EE-02 (OGUC 5.1.2 n.1)",
+    "conf": "alta",
+    "plantilla": "expediente",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (expediente al terminar)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto ante la DOM",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente); 60 días para subsanar observaciones",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-01 (OGUC 5.1.17)",
+    "conf": "alta",
+    "plantilla": "modif",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (modificación de proyecto, 25 días háb.)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    },
+    {
+     "aut": "CALCULISTA",
+     "que": "Si la carga neta supera la reserva de la cubierta (restricciones_viabilidad V-EST-01), pasa de expediente a declaración jurada con calculista",
+     "ref": "Z15 EE-06 caso B; Z14 REGLA-02",
+     "plazo": "3 días hábiles",
+     "cuando": "carga > W_max",
+     "id": "CARGA"
+    }
+   ]
+  },
+  {
+   "intervencion": "edificio_reuso_adaptativo",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Declaración jurada de inicio de obras (alteración estructural) con calculista",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "3 días hábiles (giro de derechos); la DOM fiscaliza después",
+    "costo": "0,75 % del presupuesto de la obra",
+    "z15": "EE-09 / EE-06 caso B (OGUC 5.1.4 n.3, vigente desde 2026-04-25)",
+    "conf": "alta",
+    "plantilla": "dj",
+    "aprueba_ficha": "DOM (declaración jurada con calculista) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto con cálculo estructural modificado (y revisor de cálculo si corresponde)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente)",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-05/RS-03",
+    "conf": "alta",
+    "plantilla": "modif_est",
+    "aprueba_ficha": "DOM (modificación con cálculo estructural) · CMN o SEREMI si es patrimonio",
+    "pasos_camino": [
+     "DOM_CIP",
+     "CMN",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "CMN|SEREMI",
+     "que": "Autorización previa del CMN (Monumento Histórico o Zona Típica, hasta 60 días en ZT) o de la SEREMI MINVU (ICH/ZCH); pasa a permiso, no declaración jurada",
+     "ref": "Ley 17.288 art. 30; LGUC 60 bis; Z15 PA-01..03 (reglas D1/D2)",
+     "plazo": "ZT: 60 días corridos (PA-02); resto no verificado",
+     "cuando": "predio en patrimonio (paso CMN del camino)",
+     "id": "PATRIMONIO"
+    },
+    {
+     "aut": "DOM",
+     "que": "Autorización de cambio de destino (30 días corridos)",
+     "ref": "Z15 EE-14",
+     "plazo": "30 días corridos",
+     "cuando": "si cambia el uso",
+     "id": "DESTINO"
+    }
+   ]
+  },
+  {
+   "intervencion": "edificio_madera_masiva",
+   "existente_con_recepcion": {
+    "tramite": "permiso_edificacion",
+    "etiqueta": "Solo en anteproyecto o permiso nuevo: supera normas consideradas",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "15 días el anteproyecto; 25 días hábiles el permiso",
+    "costo": "1,5 % del presupuesto",
+    "z15": "AP-02/D10",
+    "conf": "alta",
+    "plantilla": "anteproy",
+    "aprueba_ficha": "DOM (solo en anteproyecto o permiso nuevo)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto con cálculo estructural modificado (y revisor de cálculo si corresponde)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente)",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-05/RS-03",
+    "conf": "alta",
+    "plantilla": "modif_est",
+    "aprueba_ficha": "DOM (modificación con cálculo estructural)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "edificio_terrazas_cielo",
+   "existente_con_recepcion": {
+    "tramite": "permiso_edificacion",
+    "etiqueta": "Permiso de edificación (ampliación > 100 m² o alteración en patrimonio)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente); real promedio 147 días (GPS Property, 1.er sem. 2026)",
+    "costo": "1,5 % del presupuesto (obra nueva y ampliación)",
+    "z15": "EE-12/EE-10/PZ-03",
+    "conf": "alta",
+    "plantilla": "permiso",
+    "aprueba_ficha": "Copropietarios (Ley 21.442, 66 %) · DOM (permiso de edificación, 25 días háb.)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "permiso_edificacion",
+    "etiqueta": "Solo en anteproyecto o permiso nuevo: supera normas consideradas",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "15 días el anteproyecto; 25 días hábiles el permiso",
+    "costo": "1,5 % del presupuesto",
+    "z15": "AP-02/D10",
+    "conf": "alta",
+    "plantilla": "anteproy",
+    "aprueba_ficha": "Copropietarios (Ley 21.442, 66 %) · DOM (solo en anteproyecto o permiso nuevo)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria con mayoría reforzada de 66 % (construcción en bien común) y notario",
+     "ref": "Ley 21.442 art. 15 n.3; Z15 CP-01/CP-04",
+     "plazo": "5 a 15 días de citación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP66"
+    }
+   ]
+  },
+  {
+   "intervencion": "edificio_podio_escalonado",
+   "existente_con_recepcion": {
+    "tramite": "permiso_edificacion",
+    "etiqueta": "Permiso de edificación (ampliación > 100 m² o alteración en patrimonio)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente); real promedio 147 días (GPS Property, 1.er sem. 2026)",
+    "costo": "1,5 % del presupuesto (obra nueva y ampliación)",
+    "z15": "EE-12/EE-10/PZ-03",
+    "conf": "alta",
+    "plantilla": "permiso",
+    "aprueba_ficha": "Copropietarios (Ley 21.442, 66 %) · DOM (permiso de edificación, 25 días háb.)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "permiso_edificacion",
+    "etiqueta": "Solo en anteproyecto o permiso nuevo: supera normas consideradas",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "15 días el anteproyecto; 25 días hábiles el permiso",
+    "costo": "1,5 % del presupuesto",
+    "z15": "AP-02/D10",
+    "conf": "alta",
+    "plantilla": "anteproy",
+    "aprueba_ficha": "Copropietarios (Ley 21.442, 66 %) · DOM (solo en anteproyecto o permiso nuevo)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria con mayoría reforzada de 66 % (construcción en bien común) y notario",
+     "ref": "Ley 21.442 art. 15 n.3; Z15 CP-01/CP-04",
+     "plazo": "5 a 15 días de citación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP66"
+    }
+   ]
+  },
+  {
+   "intervencion": "edificio_patio_bioclimatico",
+   "existente_con_recepcion": {
+    "tramite": "permiso_edificacion",
+    "etiqueta": "Solo en anteproyecto o permiso nuevo: supera normas consideradas",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "15 días el anteproyecto; 25 días hábiles el permiso",
+    "costo": "1,5 % del presupuesto",
+    "z15": "AP-02/D10",
+    "conf": "alta",
+    "plantilla": "anteproy",
+    "aprueba_ficha": "DOM (solo en anteproyecto o permiso nuevo)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "permiso_edificacion",
+    "etiqueta": "Solo en anteproyecto o permiso nuevo: supera normas consideradas",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "15 días el anteproyecto; 25 días hábiles el permiso",
+    "costo": "1,5 % del presupuesto",
+    "z15": "AP-02/D10",
+    "conf": "alta",
+    "plantilla": "anteproy",
+    "aprueba_ficha": "DOM (solo en anteproyecto o permiso nuevo)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "edificio_hormigon_bajo_carbono",
+   "existente_con_recepcion": {
+    "tramite": "permiso_edificacion",
+    "etiqueta": "Solo en anteproyecto o permiso nuevo: supera normas consideradas",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "15 días el anteproyecto; 25 días hábiles el permiso",
+    "costo": "1,5 % del presupuesto",
+    "z15": "AP-02/D10",
+    "conf": "alta",
+    "plantilla": "anteproy",
+    "aprueba_ficha": "DOM (solo en anteproyecto o permiso nuevo)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto con cálculo estructural modificado (y revisor de cálculo si corresponde)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente)",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-05/RS-03",
+    "conf": "alta",
+    "plantilla": "modif_est",
+    "aprueba_ficha": "DOM (modificación con cálculo estructural)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "edificio_primer_piso_permeable",
+   "existente_con_recepcion": {
+    "tramite": "permiso_edificacion",
+    "etiqueta": "Solo en anteproyecto o permiso nuevo: supera normas consideradas",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "15 días el anteproyecto; 25 días hábiles el permiso",
+    "costo": "1,5 % del presupuesto",
+    "z15": "AP-02/D10",
+    "conf": "alta",
+    "plantilla": "anteproy",
+    "aprueba_ficha": "DOM (solo en anteproyecto o permiso nuevo)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "permiso_edificacion",
+    "etiqueta": "Solo en anteproyecto o permiso nuevo: supera normas consideradas",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "15 días el anteproyecto; 25 días hábiles el permiso",
+    "costo": "1,5 % del presupuesto",
+    "z15": "AP-02/D10",
+    "conf": "alta",
+    "plantilla": "anteproy",
+    "aprueba_ficha": "DOM (solo en anteproyecto o permiso nuevo)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "calle_arbol_copa_grande",
+   "existente_con_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "baja"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "calle_arbol_columnar",
+   "existente_con_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "baja"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "calle_suelo_estructural",
+   "existente_con_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "baja"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "calle_bandejon_miyawaki",
+   "existente_con_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "baja"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "calle_biozanja",
+   "existente_con_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "baja"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "calle_pavimento_permeable",
+   "existente_con_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "baja"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "calle_superilla_pacificada",
+   "existente_con_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI",
+     "SEREMITT"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI",
+     "SEREMITT"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "baja"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "SEREMITT",
+     "que": "Plan de tránsito y decreto municipal de zona 30; ciclovía según Manual de Vialidad Ciclo-inclusiva",
+     "ref": "intervenciones.json",
+     "plazo": "no verificado",
+     "cuando": "siempre",
+     "id": "TRANSITO"
+    }
+   ]
+  },
+  {
+   "intervencion": "calle_ciclovia_sombreada",
+   "existente_con_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI",
+     "SEREMITT"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI",
+     "SEREMITT"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "baja"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "SEREMITT",
+     "que": "Plan de tránsito y decreto municipal de zona 30; ciclovía según Manual de Vialidad Ciclo-inclusiva",
+     "ref": "intervenciones.json",
+     "plazo": "no verificado",
+     "cuando": "siempre",
+     "id": "TRANSITO"
+    }
+   ]
+  },
+  {
+   "intervencion": "calle_pergola_sombra",
+   "existente_con_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "baja"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "calle_luz_calida_rasante",
+   "existente_con_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI",
+     "SMA"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI",
+     "SMA"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "baja"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "SMA",
+     "que": "Alumbrado conforme a DS 1/2022 (arts. 5 y 6): ya es el paso SMA del camino",
+     "ref": "DS 1/2022 MMA",
+     "plazo": "—",
+     "cuando": "siempre",
+     "id": "SMA_LUZ"
+    }
+   ]
+  },
+  {
+   "intervencion": "parque_plaza_bolsillo",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "parque_bosque_esclerofilo",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "parque_jardin_polinizadores",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "parque_huerto_comunitario",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    }
+   ]
+  },
+  {
+   "intervencion": "parque_patio_escolar_oasis",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "MINEDUC",
+     "que": "Acuerdo con el sostenedor y seguridad de juego",
+     "ref": "intervenciones.json",
+     "plazo": "no verificado",
+     "cuando": "establecimiento educacional",
+     "id": "MINEDUC"
+    }
+   ]
+  },
+  {
+   "intervencion": "parque_sendero_misterio",
+   "existente_con_recepcion": {
+    "tramite": "permiso_obra_menor",
+    "etiqueta": "Permiso de obra menor",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "15 días hábiles (LGUC 118)",
+    "costo": "1 % del presupuesto (art. 130 LGUC, alteraciones y obras menores)",
+    "z15": "EE-11/EE-16",
+    "conf": "alta",
+    "plantilla": "obra_menor",
+    "aprueba_ficha": "DOM (permiso de obra menor, 15 días háb.)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto ante la DOM",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente); 60 días para subsanar observaciones",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-01 (OGUC 5.1.17)",
+    "conf": "alta",
+    "plantilla": "modif",
+    "aprueba_ficha": "DOM (modificación de proyecto, 25 días háb.)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "agua_jardin_lluvia",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "Copropietarios (Ley 21.442) · DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "ASAMBLEA",
+     "que": "Asamblea extraordinaria de copropietarios ANTES del trámite DOM: mayoría absoluta de derechos si es alteración de bien común (fachada, techo)",
+     "ref": "Ley 21.442 arts. 2 n.3, 14 n.15, 15; Z15 CP-01/CP-02 (regla D3)",
+     "plazo": "citación con 5 a 15 días de anticipación",
+     "cuando": "edificio en copropiedad",
+     "id": "COPROP"
+    }
+   ]
+  },
+  {
+   "intervencion": "agua_humedal_urbano",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "MUNI",
+     "que": "Si colinda con un humedal urbano declarado, Ley 21.202",
+     "ref": "intervenciones.json",
+     "plazo": "no verificado",
+     "cuando": "humedal declarado",
+     "id": "HUMEDAL"
+    }
+   ]
+  },
+  {
+   "intervencion": "agua_renaturalizacion_cauce",
+   "existente_con_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "autorizacion_externa",
+    "etiqueta": "Obra en bien nacional de uso público: proyecto municipal o permiso de ocupación; SERVIU si toca pavimento",
+    "aprueba": [
+     "MUNI",
+     "SERVIU"
+    ],
+    "plazo": "no verificado (fuera del alcance de Z15)",
+    "costo": "no verificado",
+    "z15": "fuera de Z15 (supuesto alineado con ficha.ts REGLAS_PAGO)",
+    "conf": "baja",
+    "plantilla": "bnup",
+    "aprueba_ficha": "Municipio (bien nacional de uso público) · SERVIU si toca pavimento",
+    "pasos_camino": [
+     "MUNI"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "DGA_DOH",
+     "que": "Autorización DGA/DOH sobre cauces y diseño hidráulico",
+     "ref": "Código de Aguas; intervenciones.json",
+     "plazo": "no verificado",
+     "cuando": "siempre",
+     "id": "DGA"
+    }
+   ]
+  },
+  {
+   "intervencion": "agua_cosecha_lluvia",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "CALCULISTA",
+     "que": "Si la carga neta supera la reserva de la cubierta (restricciones_viabilidad V-EST-01), pasa de expediente a declaración jurada con calculista",
+     "ref": "Z15 EE-06 caso B; Z14 REGLA-02",
+     "plazo": "3 días hábiles",
+     "cuando": "carga > W_max",
+     "id": "CARGA"
+    }
+   ]
+  },
+  {
+   "intervencion": "agua_reuso_aguas_grises",
+   "existente_con_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Aviso: expediente a la DOM al terminar (vivienda exenta)",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "sin plazo previo (archivo)",
+    "costo": "sin derechos",
+    "z15": "EE-02 (OGUC 5.1.2 n.1)",
+    "conf": "alta",
+    "plantilla": "expediente",
+    "aprueba_ficha": "DOM (expediente al terminar)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto ante la DOM",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente); 60 días para subsanar observaciones",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-01 (OGUC 5.1.17)",
+    "conf": "alta",
+    "plantilla": "modif",
+    "aprueba_ficha": "DOM (modificación de proyecto, 25 días háb.)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "SEREMI_SALUD",
+     "que": "Autorización sanitaria del sistema de aguas grises",
+     "ref": "Ley 21.075 y su reglamento (repo intervenciones.json)",
+     "plazo": "no verificado",
+     "cuando": "siempre",
+     "id": "SALUD"
+    }
+   ]
+  },
+  {
+   "intervencion": "agua_lecho_seco_piedra",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "suelo_despavimentacion",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "modificacion_proyecto",
+    "etiqueta": "Modificación de proyecto ante la DOM",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "25 días hábiles (15 con revisor independiente); 60 días para subsanar observaciones",
+    "costo": "0,75 % del presupuesto prorrateado",
+    "z15": "OC-01 (OGUC 5.1.17)",
+    "conf": "alta",
+    "plantilla": "modif",
+    "aprueba_ficha": "DOM (modificación de proyecto, 25 días háb.)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_PERMISO",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "DOM",
+     "que": "No bajar de la dotación mínima de estacionamientos del PRC; si se pierden cupos exigidos es modificación de proyecto",
+     "ref": "Z15 NU-08; Z16 SUB-01 (falla por 2 plazas)",
+     "plazo": "—",
+     "cuando": "si el área despavimentada tiene cupos exigidos",
+     "id": "ESTAC"
+    }
+   ]
+  },
+  {
+   "intervencion": "suelo_jardin_seco_xerofito",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "suelo_pradera_nativa",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": []
+  },
+  {
+   "intervencion": "suelo_muro_piedra_seca",
+   "existente_con_recepcion": {
+    "tramite": "nada",
+    "etiqueta": "Sin trámite",
+    "aprueba": [],
+    "plazo": "0 días",
+    "costo": "0",
+    "z15": "EE-01/EE-03/EE-05",
+    "conf": "alta",
+    "plantilla": "nada",
+    "aprueba_ficha": "Nadie (sin trámite)",
+    "pasos_camino": [
+     "DOM_CIP"
+    ]
+   },
+   "permiso_sin_recepcion": {
+    "tramite": "aviso",
+    "etiqueta": "Variación menor: se informa con la recepción definitiva",
+    "aprueba": [
+     "DOM"
+    ],
+    "plazo": "dentro del plazo de la recepción (25 días hábiles)",
+    "costo": "sin derechos adicionales",
+    "z15": "OC-04 (OGUC 5.2.2 y 5.2.8)",
+    "conf": "alta",
+    "plantilla": "variacion",
+    "aprueba_ficha": "DOM (con la recepción definitiva)",
+    "pasos_camino": [
+     "DOM_CIP",
+     "DOM_RECEPCION"
+    ]
+   },
+   "obra_nueva_sin_permiso": {
+    "tramite": "incluido_en_permiso",
+    "etiqueta": "Va dentro del permiso de edificación del proyecto (25 días háb.; 15 con revisor)",
+    "aprueba": [
+     "DOM"
+    ],
+    "z15": "PT-01/PT-02",
+    "conf": "alta"
+   },
+   "condiciones_adicionales": [
+    {
+     "aut": "DOM",
+     "que": "Si actúa como cierro o contención, se rige por cierros y deslindes",
+     "ref": "Z13; Z15 NU-05",
+     "plazo": "—",
+     "cuando": "en deslinde",
+     "id": "CIERRO"
+    }
+   ]
+  }
+ ],
+ "resumen": {
+  "existente": {
+   "nada": 16,
+   "aviso": 14,
+   "permiso_edificacion": 7,
+   "autorizacion_externa": 11,
+   "permiso_obra_menor": 1
+  },
+  "permiso_sin_recepcion": {
+   "aviso": 15,
+   "modificacion_proyecto": 18,
+   "permiso_edificacion": 5,
+   "autorizacion_externa": 11
+  }
+ },
+ "no_verificado": [
+  "Intervenciones en espacio público (calle_*, renaturalización): Z15 no las cubre; quedan como supuesto con confianza baja.",
+  "Plazos de distribuidora y SEC para FV.",
+  "EE-06 y EE-07 tienen confianza media en Z15 (límite entre obra no estructural y alteración).",
+  "Jardineras de balcón como declaración jurada: inferido de Z14 (solo con ingeniero) + Z15 EE-09."
+ ]
+}

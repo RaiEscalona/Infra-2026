@@ -1,0 +1,935 @@
+{
+ "version": "zeb-coeficientes-parche/0.1",
+ "generado_por": "agente ZEB-A (investigacion/equipo/ZEB_A_materiales_carbono_flora.md)",
+ "doc": "investigacion/equipo/ZEB_A_materiales_carbono_flora.md",
+ "convenciones": "Mismo esquema que coeficientes.json (id, valor, unidad, rango, indicador, fuente, doi_url, verificado, confianza, validez, nota) + accion (reemplaza | nuevo | ajusta_rango | reetiqueta), veredicto, valor_actual, rango_actual e informe_zeb. indexarCoeficientes() lo lee tal cual (clave coeficientes). Para fusionar: reemplazar por id y agregar los nuevos.",
+ "coeficientes": [
+  {
+   "id": "fe_sen_2024",
+   "valor": 0.2131,
+   "unidad": "tCO2e/MWh",
+   "rango": [
+    0.2017,
+    0.2468
+   ],
+   "indicador": "carbono",
+   "fuente": "CNE/Ministerio de Energía, serie oficial del factor SEN publicada en HuellaChile 2025 v2 (MMA); recalculado por Z03 desde el CSV mensual de datos.gob.cl",
+   "doi_url": "https://huellachile.mma.gob.cl/wp-content/uploads/2026/05/HuellaChile-Factores-de-emision2025_-Org-y-Ev_v2-Version-completa.xlsx",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "promedio anual location-based; no marginal ni residual",
+   "nota": "Cochilco (0,2017) usa la serie anterior a la Res. Ex. 61/2026. 2025 = 0,2468 (+16 %) y el promedio may-sep 2025 = 0,2796: el rango sube hasta el dato 2025. El evaluador interpola lineal 2024→2050; la caída real es escalonada por el retiro del carbón (ver fe_sen_trayectoria_S2).",
+   "accion": "reemplaza",
+   "veredicto": "CORRIGE",
+   "valor_actual": 0.2017,
+   "rango_actual": [
+    0.18,
+    0.3
+   ],
+   "informe_zeb": "Z03 §2.1"
+  },
+  {
+   "id": "fe_sen_2025",
+   "valor": 0.2468,
+   "unidad": "tCO2e/MWh",
+   "rango": [
+    0.2131,
+    0.2796
+   ],
+   "indicador": "carbono",
+   "fuente": "CNE vía HuellaChile 2025 v2 (MMA)",
+   "doi_url": "https://huellachile.mma.gob.cl/wp-content/uploads/2026/05/HuellaChile-Factores-de-emision2025_-Org-y-Ev_v2-Version-completa.xlsx",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": "Último año cerrado; subió por menor hidrología y más carbón. Úsese como escenario S0 (sin descarbonizar) que RICS exige reportar siempre.",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z03 §2.1"
+  },
+  {
+   "id": "fe_sen_invierno_2025",
+   "valor": 0.2796,
+   "unidad": "tCO2e/MWh",
+   "rango": [
+    0.2225,
+    0.2796
+   ],
+   "indicador": "carbono",
+   "fuente": "CNE, factor mensual SEN ponderado por generación (may-sep 2025); cálculo Z03",
+   "doi_url": "https://datos.gob.cl/dataset/d7703781-166a-4b9e-8d4b-57bbc6192a0a/resource/2120fb5e-00c2-4de6-9871-65578effa3f4/download/factor-de-emision-mensual-sen.csv",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "Para calefacción eléctrica y bombas de calor el factor relevante es el invernal (+13 % sobre el anual 2025). La FV opera en horas de menor emisión que el promedio.",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z03 §2.1"
+  },
+  {
+   "id": "fe_sen_2050",
+   "valor": 0.03,
+   "unidad": "tCO2e/MWh",
+   "rango": [
+    0.0,
+    0.05
+   ],
+   "indicador": "carbono",
+   "fuente": "PELP 2023-2027 (Min. Energía, informe definitivo abr-2025) y estudio DER oct-2024: ≈30 gCO2/kWh en 2050 con gas residual",
+   "doi_url": "https://energia.gob.cl/sites/default/files/documentos/informe_definitivo_pelp_2023-2027.pdf",
+   "verificado": true,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "Se confirma como cota superior; 0 en el escenario de transición acelerada, 0,05 en el de recuperación lenta (retiro del carbón 2040). Rango previo sin cambio de valor.",
+   "accion": "ajusta_rango",
+   "veredicto": "CONFIRMA",
+   "valor_actual": 0.03,
+   "rango_actual": [
+    0.0,
+    0.08
+   ],
+   "informe_zeb": "Z03 §2.1"
+  },
+  {
+   "id": "fe_sen_trayectoria_S2",
+   "valor": {
+    "2025": 0.2468,
+    "2026": 0.2214,
+    "2027": 0.1961,
+    "2028": 0.1707,
+    "2029": 0.1454,
+    "2030": 0.12,
+    "2031": 0.106,
+    "2032": 0.092,
+    "2033": 0.078,
+    "2034": 0.064,
+    "2035": 0.05,
+    "2036": 0.048,
+    "2037": 0.046,
+    "2038": 0.044,
+    "2039": 0.042,
+    "2040": 0.04,
+    "2041": 0.039,
+    "2042": 0.038,
+    "2043": 0.037,
+    "2044": 0.036,
+    "2045": 0.035,
+    "2046": 0.034,
+    "2047": 0.033,
+    "2048": 0.032,
+    "2049": 0.031,
+    "2050": 0.03,
+    "2051": 0.03,
+    "2052": 0.03,
+    "2053": 0.03,
+    "2054": 0.03,
+    "2055": 0.03,
+    "2056": 0.03,
+    "2057": 0.03,
+    "2058": 0.03,
+    "2059": 0.03,
+    "2060": 0.03,
+    "2061": 0.03,
+    "2062": 0.03,
+    "2063": 0.03,
+    "2064": 0.03,
+    "2065": 0.03,
+    "2066": 0.03,
+    "2067": 0.03,
+    "2068": 0.03,
+    "2069": 0.03,
+    "2070": 0.03,
+    "2071": 0.03,
+    "2072": 0.03,
+    "2073": 0.03,
+    "2074": 0.03,
+    "2075": 0.03,
+    "2076": 0.03,
+    "2077": 0.03,
+    "2078": 0.03,
+    "2079": 0.03,
+    "2080": 0.03
+   },
+   "unidad": "tCO2e/MWh por año",
+   "rango": null,
+   "indicador": "carbono",
+   "fuente": "Z03: interpolación propia entre hitos PELP (escenario Carbono Neutralidad, carbón fuera en 2035)",
+   "doi_url": "https://energia.gob.cl/sites/default/files/documentos/informe_definitivo_pelp_2023-2027.pdf",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "Valor no numérico: el evaluador actual lo ignora (Mundo.v solo lee números). Requiere cambiar feRed() para leer la tabla por año. Escenario central; reportar además S0 (0,2468 constante) y S3 (lenta) como conservador.",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z03 §2.1 y emission_factors_cl.trayectorias_FE_SEN"
+  },
+  {
+   "id": "fe_sen_trayectoria_S3",
+   "valor": {
+    "2025": 0.2468,
+    "2026": 0.2374,
+    "2027": 0.2281,
+    "2028": 0.2187,
+    "2029": 0.2094,
+    "2030": 0.2,
+    "2031": 0.188,
+    "2032": 0.176,
+    "2033": 0.164,
+    "2034": 0.152,
+    "2035": 0.14,
+    "2036": 0.126,
+    "2037": 0.112,
+    "2038": 0.098,
+    "2039": 0.084,
+    "2040": 0.07,
+    "2041": 0.068,
+    "2042": 0.066,
+    "2043": 0.064,
+    "2044": 0.062,
+    "2045": 0.06,
+    "2046": 0.058,
+    "2047": 0.056,
+    "2048": 0.054,
+    "2049": 0.052,
+    "2050": 0.05,
+    "2051": 0.05,
+    "2052": 0.05,
+    "2053": 0.05,
+    "2054": 0.05,
+    "2055": 0.05,
+    "2056": 0.05,
+    "2057": 0.05,
+    "2058": 0.05,
+    "2059": 0.05,
+    "2060": 0.05,
+    "2061": 0.05,
+    "2062": 0.05,
+    "2063": 0.05,
+    "2064": 0.05,
+    "2065": 0.05,
+    "2066": 0.05,
+    "2067": 0.05,
+    "2068": 0.05,
+    "2069": 0.05,
+    "2070": 0.05,
+    "2071": 0.05,
+    "2072": 0.05,
+    "2073": 0.05,
+    "2074": 0.05,
+    "2075": 0.05,
+    "2076": 0.05,
+    "2077": 0.05,
+    "2078": 0.05,
+    "2079": 0.05,
+    "2080": 0.05
+   },
+   "unidad": "tCO2e/MWh por año",
+   "rango": null,
+   "indicador": "carbono",
+   "fuente": "Z03: interpolación propia entre hitos PELP (escenario Recuperación Lenta, carbón fuera en 2040)",
+   "doi_url": "https://energia.gob.cl/sites/default/files/documentos/informe_definitivo_pelp_2023-2027.pdf",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "Escenario conservador que RICS pide usar como resultado principal cuando hay varios oficiales.",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z03 §2.1"
+  },
+  {
+   "id": "ef_hormigon_cl",
+   "valor": 320,
+   "unidad": "kgCO2e/m3",
+   "rango": [
+    272,
+    365
+   ],
+   "indicador": "carbono",
+   "fuente": "Chile GBC 2026 (línea base nacional del hormigón premezclado, citado por Polpaico); control FICEM: 354 kg cemento × 0,80 × 0,963 = 272 solo por clínker",
+   "doi_url": "https://www.polpaico.cl/hormigones/hormieco/",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "270 era un piso (solo clínker). 365 = G30 escalado por cemento (Z01-003). El hormigón con DAP (179) es una alternativa, no el promedio: ver ef_hormigon_dap_bajo_carbono.",
+   "accion": "reemplaza",
+   "veredicto": "CORRIGE",
+   "valor_actual": 270,
+   "rango_actual": [
+    220,
+    330
+   ],
+   "informe_zeb": "Z01 §12, Z03 §2.3"
+  },
+  {
+   "id": "ef_hormigon_dap_bajo_carbono",
+   "valor": 179,
+   "unidad": "kgCO2e/m3",
+   "rango": [
+    179,
+    224
+   ],
+   "indicador": "carbono",
+   "fuente": "DAP verificada EN 15804+A2 de Polpaico, hormigón GN35.0(10)20/10 (Santiago, mayo 2026); HormiEco declara ≥ 30 % bajo la referencia nacional (= 224)",
+   "doi_url": "https://www.emb.cl/construccion/noticia.mvc?ni=polpaico-obtiene-certificacion-ambiental-clave-para-su-hormigon-y-lanza-solucion-con-39-menos-emisiones&nid=20260512w1",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": "Primera DAP de hormigón vigente en Chile. Precio no publicado: costo neutro por confirmar con cotización.",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z01-008, Z03 §2.3"
+  },
+  {
+   "id": "ahorro_cemento_bajo_carbono",
+   "valor": 0.3,
+   "unidad": "fracción del EF del hormigón",
+   "rango": [
+    0.25,
+    0.44
+   ],
+   "indicador": "carbono",
+   "fuente": "Polpaico HormiEco (reducción mínima declarada 30 %) y DAP GN35 (−44 %); meta FICEM/ICH 2030 −25 % como piso",
+   "doi_url": "https://www.polpaico.cl/hormigones/hormieco/",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "El 0,25 era la meta 2030; hoy existe producto con ≥0,30 y DAP con 0,44. Internacional: −10 % a −35 % sin costo (Bellevue/Helen Sommers, Z05-038).",
+   "accion": "reemplaza",
+   "veredicto": "CONFIRMA (sube central)",
+   "valor_actual": 0.25,
+   "rango_actual": [
+    0.15,
+    0.4
+   ],
+   "informe_zeb": "Z01 §12, Z03 §12, Z05 §2.1"
+  },
+  {
+   "id": "ef_acero_eaf",
+   "valor": 0.287,
+   "unidad": "tCO2e/t barra de refuerzo",
+   "rango": [
+    0.287,
+    0.767
+   ],
+   "indicador": "carbono",
+   "fuente": "EPD S-P-06700 AZA barras de refuerzo (EAF con chatarra, Colina), GWP A1-A3 = 287 kgCO2e/t",
+   "doi_url": "https://www.environdec.com/library/epd6700",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": "worldsteel 0,69 es promedio global EAF. 0,287 usa contrato eléctrico 100 % renovable (market-based); con red SEN sería mayor. 0,767 = EPD AZA 2017 (obsoleta, cota superior). Válida hasta 2027-11-14.",
+   "accion": "reemplaza",
+   "veredicto": "CORRIGE para Chile",
+   "valor_actual": 0.69,
+   "rango_actual": [
+    0.69,
+    0.71
+   ],
+   "informe_zeb": "Z01 §12, Z03 §2.3"
+  },
+  {
+   "id": "ef_acero_barra_bf_cap",
+   "valor": 2.55,
+   "unidad": "tCO2e/t barra de refuerzo",
+   "rango": [
+    2.34,
+    2.6
+   ],
+   "indicador": "carbono",
+   "fuente": "EPD S-P-02002 CAP Acero (alto horno), GWP-GHG A1-A3",
+   "doi_url": "https://environdec.com/library/epd2002",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": "Huachipato no produce acero desde sep-2024: hoy representa a la barra importada de ruta integrada (worldsteel BF-BOF 2,34). Línea base del gen esp_acero_eaf.",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z01-011"
+  },
+  {
+   "id": "co2_biogenico_madera",
+   "valor": 0.787,
+   "unidad": "tCO2/m3",
+   "rango": [
+    0.787,
+    0.92
+   ],
+   "indicador": "carbono",
+   "fuente": "EN 16449 con densidad básica de pino radiata 429 kg/m3 (NCh 819 vía INFOR) × 0,5 × 44/12",
+   "doi_url": "https://bibliotecadigital.infor.cl/server/api/core/bitstreams/82e0571c-4394-4fb2-9bdd-b9d42b3a359c/content",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "0,92 corresponde a 500 kg/m3 genérico (CLT Hilam de diseño). Usar el valor de producto, no la remoción de Arauco (−3.074), para no sobrecontar.",
+   "accion": "reemplaza",
+   "veredicto": "CORRIGE central",
+   "valor_actual": 0.92,
+   "rango_actual": [
+    0.75,
+    0.95
+   ],
+   "informe_zeb": "Z03 §2.4, Z01 §12"
+  },
+  {
+   "id": "ei_m2_hormigon_tipico_cl",
+   "valor": 377,
+   "unidad": "kgCO2e/m2 (A1-A5)",
+   "rango": [
+    236,
+    565
+   ],
+   "indicador": "carbono",
+   "fuente": "Z03, ejemplo de 5.000 m2 con RASMI LAM-M RM-C (956 kg hormigón, 49 kg acero/m2) × 320 kgCO2e/m3 y acero AZA; +35 % por elementos no cubiertos",
+   "doi_url": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/reportes/Z03-carbono.md",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "ei_m2_hormigon_cl = 167 (Felmer 2022) es un edificio modelado de bajo consumo, no un promedio: no usarlo como línea base de un proyecto normal. Pedir la cubicación real reduce el rango a ±15 %.",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z03 §6.2"
+  },
+  {
+   "id": "ei_m2_albanileria",
+   "valor": 229,
+   "unidad": "kgCO2e/m2",
+   "rango": [
+    229,
+    291
+   ],
+   "indicador": "carbono",
+   "fuente": "Z01: RASMI RS-M × factores (acero AZA 229; acero BF 291)",
+   "doi_url": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/reportes/Z01-materiales.md",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "El rango depende de si el acero es EAF o de alto horno.",
+   "accion": "reemplaza",
+   "veredicto": "CONFIRMA orden y reemplaza supuesto",
+   "valor_actual": 250,
+   "rango_actual": [
+    150,
+    400
+   ],
+   "informe_zeb": "Z01 §12"
+  },
+  {
+   "id": "ei_m2_acero",
+   "valor": 420,
+   "unidad": "kgCO2e/m2",
+   "rango": [
+    117,
+    439
+   ],
+   "indicador": "carbono",
+   "fuente": "Z01: RASMI NR-S (142 kg acero/m2) × EPD CAP (BF) = 409-439; con acero EAF AZA = 117",
+   "doi_url": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/reportes/Z01-materiales.md",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "Nave o estructura metálica: con acero EAF el incorporado cae 70 %.",
+   "accion": "ajusta_rango",
+   "veredicto": "CONFIRMA solo con acero BF",
+   "valor_actual": 420,
+   "rango_actual": [
+    250,
+    650
+   ],
+   "informe_zeb": "Z01 §12"
+  },
+  {
+   "id": "ei_pv",
+   "valor": 1050,
+   "unidad": "kgCO2e/kWp",
+   "rango": [
+    800,
+    1500
+   ],
+   "indicador": "carbono",
+   "fuente": "IEA PVPS Task 12 (2023): mono-Si en techo 35,8 gCO2e/kWh con 976 kWh/kWp·año y 30 años ⇒ 1.048 kgCO2e/kWp",
+   "doi_url": "https://iea-pvps.org/wp-content/uploads/2024/05/Slides_IEA-PVPS_T12_Fact-Sheet-update-2023_v2.0.pdf",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "Con 1.500 el neteo de la FV se atrasa ~1 año (S0) a ~6 años (S2). Regla: la FV deja de evitar carbono cuando el factor de red cae bajo 0,036 tCO2e/MWh.",
+   "accion": "reemplaza",
+   "veredicto": "CORRIGE",
+   "valor_actual": 1500,
+   "rango_actual": [
+    800,
+    2500
+   ],
+   "informe_zeb": "Z03 §2.4"
+  },
+  {
+   "id": "pv_rendimiento_santiago",
+   "valor": 1510,
+   "unidad": "kWh/kWp·año (AC)",
+   "rango": [
+    1350,
+    1830
+   ],
+   "indicador": "carbono",
+   "fuente": "Explorador Solar (Min. Energía/U. de Chile): Santiago 1.510 AC con 14 % de pérdidas; PVGIS-ERA5 1.733-1.831 DC como cota superior",
+   "doi_url": "https://www.solarprochile.com/estado-solar-chile/datos.csv",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "Z03 propone 1.700-1.830 con PVGIS (DC, inclinación óptima); Z06 confirma 1.500 con el Explorador (AC). El evaluador multiplica por kWp para obtener energía entregada: usar AC. PVGIS queda como p90.",
+   "accion": "reemplaza",
+   "veredicto": "CONFIRMA (Z06) / CORRIGE al alza (Z03): se resuelve a 1.510",
+   "valor_actual": 1500,
+   "rango_actual": [
+    1350,
+    1650
+   ],
+   "informe_zeb": "Z03 §2.4, Z06 §2.5"
+  },
+  {
+   "id": "dem_base_ds15_zonaD_bloque",
+   "valor": 51.2,
+   "unidad": "kWh/m2·año (calefacción 24,1 + enfriamiento 27,1)",
+   "rango": [
+    34.1,
+    78.0
+   ],
+   "indicador": "energia",
+   "fuente": "Z06: modelo 1R1C horario (sim.py) con EPW TMYx 2011-2025 de Santiago y requisitos DS 15 MINVU zona D; bloque de 4 pisos, 1.440 m2",
+   "doi_url": "https://climate.onebuilding.org/WMO_Region_3_South_America/CHL_Chile/index.html",
+   "verificado": false,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "Nueva línea base: permisos desde el 28-nov-2025 rigen con DS 15 (9 zonas). En Santiago el enfriamiento pesa tanto como la calefacción: la fórmula dem × (1−ahorro) de metricas.md debe separar ambos.",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z06 §2.3, §6.4"
+  },
+  {
+   "id": "dem_calef_casa",
+   "valor": 152,
+   "unidad": "kWh/m2·año",
+   "rango": [
+    80,
+    250
+   ],
+   "indicador": "energia",
+   "fuente": "MINVU, Folleto CEV 2.0 (2018): ejemplo ilustrativo, casa 60 m2 en Santiago con estándar RT 2007",
+   "doi_url": "https://csustentable.minvu.gob.cl/wp-content/uploads/2018/08/Folleto-CEV-2.0-v2.pdf",
+   "verificado": true,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "No es estadística; vale solo como línea base RT 2007. Para permisos DS 15 usar thermal_zones_cl / passive_measures_cl.",
+   "accion": "reetiqueta",
+   "veredicto": "CORRIGE alcance",
+   "valor_actual": 152,
+   "rango_actual": [
+    80,
+    250
+   ],
+   "informe_zeb": "Z06 §12"
+  },
+  {
+   "id": "dem_calef_depto",
+   "valor": 85,
+   "unidad": "kWh/m2·año",
+   "rango": [
+    40,
+    150
+   ],
+   "indicador": "energia",
+   "fuente": "MINVU, Folleto CEV 2.0 (2018): ejemplo ilustrativo, departamento en Santiago, RT 2007",
+   "doi_url": "https://csustentable.minvu.gob.cl/wp-content/uploads/2018/08/Folleto-CEV-2.0-v2.pdf",
+   "verificado": true,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "Modelo Z06 de bloque RT 2007: 47,7 de calefacción y 78 total.",
+   "accion": "reetiqueta",
+   "veredicto": "CORRIGE alcance",
+   "valor_actual": 85,
+   "rango_actual": [
+    40,
+    150
+   ],
+   "informe_zeb": "Z06 §12"
+  },
+  {
+   "id": "ahorro_envolvente_mejorada",
+   "valor": 0.35,
+   "unidad": "fracción de la demanda térmica",
+   "rango": [
+    0.04,
+    0.5
+   ],
+   "indicador": "energia",
+   "fuente": "Z06: pasar de RT 2007 a DS 15 reduce 34 % la demanda total (−49 % calefacción) del bloque; sobre DS 15 cada medida aporta 0,04-0,40 según zona",
+   "doi_url": "https://www.minvu.gob.cl/nueva-reglamentacion-termica/",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "Declarar siempre la base. Sobre el mínimo DS 15 en Santiago: muro +10 cm 0,16; techo +10 cm 0,06.",
+   "accion": "ajusta_rango",
+   "veredicto": "CONFIRMA con línea base declarada",
+   "valor_actual": 0.35,
+   "rango_actual": [
+    0.2,
+    0.5
+   ],
+   "informe_zeb": "Z06 §12"
+  },
+  {
+   "id": "ahorro_envolvente_pasiva",
+   "valor": 0.7,
+   "unidad": "fracción de la demanda térmica total",
+   "rango": [
+    0.5,
+    0.93
+   ],
+   "indicador": "energia",
+   "fuente": "Passivhaus Chile: −85 % (Santiago 2020), −93 % (8 zonas 2021); modelo Z06 V3 −84 % total",
+   "doi_url": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/reportes/Z06-diseno-pasivo.md",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "Con costo +37 % a +40 % del presupuesto inicial: nunca es una medida de presupuesto neutro.",
+   "accion": "ajusta_rango",
+   "veredicto": "CONFIRMA (amplía rango)",
+   "valor_actual": 0.7,
+   "rango_actual": [
+    0.5,
+    0.85
+   ],
+   "informe_zeb": "Z06 §12"
+  },
+  {
+   "id": "ahorro_techo_verde_energia",
+   "valor": 0.05,
+   "unidad": "fracción de la energía del edificio",
+   "rango": [
+    0.0,
+    0.16
+   ],
+   "indicador": "energia",
+   "fuente": "Z06: cota física del techo 12 % (bloque 4 pisos) y 28 % (casa 1 piso); García et al. 2022 retail Santiago −16,4 % de cargas",
+   "doi_url": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/reportes/Z06-diseno-pasivo.md",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "Escalar por razón techo/superficie: 5 % para ≥4 pisos, 10-16 % para un piso.",
+   "accion": "ajusta_rango",
+   "veredicto": "CONFIRMA (amplía rango)",
+   "valor_actual": 0.05,
+   "rango_actual": [
+    0.0,
+    0.1
+   ],
+   "informe_zeb": "Z06 §6.5, §12"
+  },
+  {
+   "id": "ahorro_sombra_arbol_enfriamiento",
+   "valor": 0.1,
+   "unidad": "fracción de la energía de enfriamiento",
+   "rango": [
+    0.0,
+    0.18
+   ],
+   "indicador": "energia",
+   "fuente": "Sacramento (clima Csa): −5,2 % electricidad de verano medida en 640 casas; −7,1 % por árbol simulado; 18 % árbol de 30 años al poniente; +1,9 % calefacción por árbol",
+   "doi_url": "https://www.nist.gov/publications/value-shade-estimating-effect-urban-trees-summertime-electricity-use",
+   "verificado": true,
+   "confianza": "baja",
+   "validez": "",
+   "nota": "Aplicar solo a fachadas O y S; árboles al norte suben el consumo 1,5 %. Sin estudio chileno.",
+   "accion": "ajusta_rango",
+   "veredicto": "CONFIRMA parcialmente",
+   "valor_actual": 0.1,
+   "rango_actual": [
+    0.0,
+    0.3
+   ],
+   "informe_zeb": "Z06 §6.5, §12"
+  },
+  {
+   "id": "et0_anual_santiago_mm",
+   "valor": 1320,
+   "unidad": "mm/año",
+   "rango": [
+    1250,
+    1450
+   ],
+   "indicador": "agua",
+   "fuente": "CORFO-INNOVA 2014 (medido, 1.322); Open-Meteo 2015-2024 da 1.405",
+   "doi_url": "https://repositoriodigital.corfo.cl/server/api/core/bitstreams/c651bf74-d22b-43c3-b514-a283c3cad0d9/content",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "Fuera de Z01-Z06, pero afecta el riego: intervenciones.metodo_riego usa 1.250.",
+   "accion": "reemplaza",
+   "veredicto": "CORRIGE",
+   "valor_actual": 1250,
+   "rango_actual": [
+    1100,
+    1400
+   ],
+   "informe_zeb": "Z07 §1 (cruce)"
+  },
+  {
+   "id": "et0_enero_santiago_mm_dia",
+   "valor": 6.0,
+   "unidad": "mm/día",
+   "rango": [
+    5.5,
+    6.6
+   ],
+   "indicador": "agua",
+   "fuente": "CORFO-INNOVA 2014 (6,0); Open-Meteo 2015-2024 (6,53)",
+   "doi_url": "https://repositoriodigital.corfo.cl/server/api/core/bitstreams/c651bf74-d22b-43c3-b514-a283c3cad0d9/content",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "Es el que usa el evaluador (× 120 días): el riego de verano sube 9 %.",
+   "accion": "reemplaza",
+   "veredicto": "CORRIGE",
+   "valor_actual": 5.5,
+   "rango_actual": [
+    5.0,
+    6.5
+   ],
+   "informe_zeb": "Z07 §1 (cruce)"
+  },
+  {
+   "id": "precipitacion_efectiva_frac",
+   "valor": 0.45,
+   "unidad": "fracción",
+   "rango": [
+    0.3,
+    0.5
+   ],
+   "indicador": "agua",
+   "fuente": "Z07: balance mensual con ET0 CORFO y lluvia DMC",
+   "doi_url": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/reportes/Z07-impacto.md",
+   "verificado": false,
+   "confianza": "media",
+   "validez": "",
+   "nota": "0,5 solo era razonable para ks medio-alto.",
+   "accion": "reemplaza",
+   "veredicto": "CORRIGE",
+   "valor_actual": 0.5,
+   "rango_actual": [
+    0.3,
+    0.7
+   ],
+   "informe_zeb": "Z07 (cruce)"
+  },
+  {
+   "id": "riego_techo_extensivo_mm_anio",
+   "valor": 520,
+   "unidad": "L/m2·año bruto (goteo)",
+   "rango": [
+    442,
+    598
+   ],
+   "indicador": "agua",
+   "fuente": "Saldías, Figueroa & Lemaitre 2024, Manual de Manejo de Techos Verdes Extensivos con nativas (U. Central, FONDEF ID21I10028), Tabla 3: 7-14 / 17-20 / 10-12 L/m2·semana en primavera / verano / otoño",
+   "doi_url": "https://arquitecturadelpaisaje.ucentral.cl/pdf/manual_techos_verdes_.pdf",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "El evaluador hoy riega el techo verde con ks 0,2 × ET0 de enero × 120 días / 0,9 ≈ 150-160 L/m2·año: subestima 3×. especies.json da 125-250 mm para VL/L (planta en suelo). Usar este valor para techo_extensivo_* y techo_biosolar; contabilizar como costo operacional, nunca como CAPEX.",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z04 §2.4, §12"
+  },
+  {
+   "id": "riego_techo_supervivencia_min_mm",
+   "valor": 211,
+   "unidad": "L/m2 nov-mar",
+   "rango": [
+    211,
+    211
+   ],
+   "indicador": "agua",
+   "fuente": "Figueroa et al. 2025, Plants 14(19):3025: 1,4 L/m2·día nov-mar en parcelas de Santiago, 7 de 12 nativas con 100 % de supervivencia",
+   "doi_url": "https://doi.org/10.3390/plants14193025",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "Piso de riego para un techo de rescate (sin crecimiento). Medido en suelo, no en losa.",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z04 §2.2"
+  },
+  {
+   "id": "carga_techo_extensivo_kg_m2",
+   "valor": 200,
+   "unidad": "kg/m2 saturado (10 cm de sustrato)",
+   "rango": [
+    120,
+    250
+   ],
+   "indicador": "estructura",
+   "fuente": "Manual UCEN (práctica chilena): 120 (6 cm), 200 (10 cm), 250 (15 cm); semi-intensivo 250-500; intensivo >500",
+   "doi_url": "https://arquitecturadelpaisaje.ucentral.cl/pdf/manual_techos_verdes_.pdf",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "El catálogo usa 80-150 para techo_extensivo_sedum_nativas: corrige al alza. Evitar 5 cm (pico de 54 °C, Reyes et al. 2016).",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z04 §2.3"
+  },
+  {
+   "id": "baf_parcialmente_sellado",
+   "valor": 0.1,
+   "unidad": "peso por m2",
+   "rango": [
+    0.1,
+    0.3
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, BFF 2020 (revisión feb-2021)",
+   "doi_url": "https://www.berlin.de/sen/uvk/_assets/natur-gruen/landschaftsplanung/bff-biotopflaechenfaktor/tf_bff.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": "0,3 era el BAF antiguo.",
+   "accion": "reemplaza",
+   "veredicto": "CORRIGE",
+   "valor_actual": 0.3,
+   "rango_actual": [
+    0,
+    1
+   ],
+   "informe_zeb": "Z05 §12, Z07"
+  },
+  {
+   "id": "baf_permeable_sin_vegetacion",
+   "valor": 0.2,
+   "unidad": "peso por m2",
+   "rango": [
+    0.2,
+    0.2
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, BFF 2020",
+   "doi_url": "https://www.berlin.de/sen/uvk/_assets/natur-gruen/landschaftsplanung/bff-biotopflaechenfaktor/tf_bff.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": "El evaluador pondera el pavimento permeable con baf_semiabierto (0,5); un adoquín permeable sin vegetación vale 0,2 y con vegetación 0,4.",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z05 §12"
+  },
+  {
+   "id": "baf_pavimento_con_vegetacion",
+   "valor": 0.4,
+   "unidad": "peso por m2",
+   "rango": [
+    0.4,
+    0.4
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, BFF 2020",
+   "doi_url": "https://www.berlin.de/sen/uvk/_assets/natur-gruen/landschaftsplanung/bff-biotopflaechenfaktor/tf_bff.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": "",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z05 §12"
+  },
+  {
+   "id": "baf_cesped_cortado",
+   "valor": 0.5,
+   "unidad": "peso por m2",
+   "rango": [
+    0.5,
+    0.5
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, BFF 2020 (vegetación conectada al suelo por tipo)",
+   "doi_url": "https://www.berlin.de/sen/uvk/_assets/natur-gruen/landschaftsplanung/bff-biotopflaechenfaktor/tf_bff.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": "Pradera extensiva 0,6; hierba y setos 0,7; arbustos y árboles pequeños 0,9; completa 1,0. Un m2 de césped no vale 1,0.",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z07 (cruce)"
+  },
+  {
+   "id": "baf_muro_trepadora_suelo",
+   "valor": 0.5,
+   "unidad": "peso por m2 de muro (máx. 10 m contables)",
+   "rango": [
+    0.5,
+    0.5
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "Senado de Berlín, BFF 2020",
+   "doi_url": "https://www.berlin.de/sen/uvk/_assets/natur-gruen/landschaftsplanung/bff-biotopflaechenfaktor/tf_bff.pdf",
+   "verificado": true,
+   "confianza": "alta",
+   "validez": "",
+   "nota": "baf_muro_verde 0,7 queda para paneles con sustrato en el muro; trepadoras con raíz en suelo valen 0,5.",
+   "accion": "nuevo",
+   "veredicto": "NUEVO",
+   "valor_actual": null,
+   "rango_actual": null,
+   "informe_zeb": "Z07 (cruce)"
+  },
+  {
+   "id": "baf_veg_sin_suelo_menos_80cm",
+   "valor": 0.5,
+   "unidad": "peso por m2",
+   "rango": [
+    0.5,
+    0.6
+   ],
+   "indicador": "biodiversidad",
+   "fuente": "BFF 2020: 20-40 cm 0,5; 41-80 cm 0,6; 81-150 cm 0,7; >150 cm 0,9",
+   "doi_url": "https://www.berlin.de/sen/uvk/_assets/natur-gruen/landschaftsplanung/bff-biotopflaechenfaktor/tf_bff.pdf",
+   "verificado": true,
+   "confianza": "media",
+   "validez": "",
+   "nota": "Los pesos BAF son \"verbal-argumentativos\" (sin base empírica) y difieren hasta 0,2 entre ciudades: tratarlos como supuesto de política, no como dato.",
+   "accion": "ajusta_rango",
+   "veredicto": "MATIZA",
+   "valor_actual": 0.5,
+   "rango_actual": [
+    0,
+    1
+   ],
+   "informe_zeb": "Z05 §12"
+  }
+ ]
+}

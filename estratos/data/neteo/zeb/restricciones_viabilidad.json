@@ -1,0 +1,1162 @@
+{
+ "dataset": "neteo_restricciones_viabilidad",
+ "version": "0.1",
+ "generado": "2026-12-05",
+ "compatible_con": "neteo-restricciones/0.2 (motor/restricciones.ts) y neteo-viabilidad/0.1 (Z16 viability_schema)",
+ "descripcion": "Parche de restricciones de viabilidad arquitectónica y estructural para el motor NETEO, destilado de Z13, Z14 y Z16 (Zero Extra Budget, Infra-2026). Es un parche: no edita restricciones.ts; propone valores y reglas para que el dueño del motor los incorpore.",
+ "fuentes": {
+  "Z13": "Infra-2026/zero-extra-budget/datos/element_modifiability_architecture.json (mapeo_intervenciones, 49)",
+  "Z14": "Infra-2026/zero-extra-budget/datos/structural_constraints.json (65 registros; REGLA-01..08, INT-01..17, EST-01..16)",
+  "Z16": "Infra-2026/zero-extra-budget/datos/viability_schema.json (niveles y equivalencias)"
+ },
+ "niveles": [
+  "automatico",
+  "condicionado_revision",
+  "requiere_tramite",
+  "no_viable"
+ ],
+ "regla_de_combinacion": "Por dimensión gana el nivel más restrictivo (Z16 equivalencias_niveles); el conflicto se registra, no se resuelve en silencio.",
+ "parche_restricciones_0_2": {
+  "cambios": [
+   {
+    "campo": "carga_techo_max_kg_m2",
+    "actual": 150,
+    "propuesto": "por cubierta: ver carga_admisible_por_cubierta; por defecto 133 (cubierta de mantención HA, sin cálculo)",
+    "motivo": "El 150 fijo no sale de ninguna norma. NCh3171 (1,2D+1,6L) con L=100 kg/m² (NCh1537, techo solo de mantención) da W ≤ 133 kg/m² agregados sin refuerzo (Z14 REGLA-02).",
+    "efecto_en_motor": "Con 133: techo_verde_nativo (120) pasa, biosolar (140) y techo_parque (450) quedan fuera sin cálculo. Hoy biosolar pasa con 150."
+   },
+   {
+    "campo": "carga_techo_max_kg_m2 con \"refuerzo estructural|con cálculo estructural\"",
+    "actual": 600,
+    "propuesto": "mantener 600 pero marcar la propuesta con nivel requiere_tramite (calculista + declaración jurada EE-09 u OC-01/OC-05)",
+    "motivo": "Hoy el parser sube el tope sin dejar rastro de que eso exige ingeniero y trámite."
+   },
+   {
+    "campo": "carga_kg_m2 del techo en el gating de reparar()",
+    "actual": "valor central del coeficiente",
+    "propuesto": "usar el extremo saturado superior menos la carga retirada (grava 90-100 kg/m² si el IFC o el usuario la declara)",
+    "motivo": "Z14: la carga relevante es la saturada; reemplazar grava puede dejar el extensivo en carga neta ~0-70."
+   },
+   {
+    "campo": "restricciones (reglas)",
+    "actual": [
+     "normativa",
+     "accesibilidad_oguc_2_2_8",
+     "solo_nativas"
+    ],
+    "propuesto_agregar": [
+     "viabilidad_estructural_zeb",
+     "viabilidad_arquitectonica_zeb"
+    ],
+    "motivo": "Reglas duras de esta tabla; en modo 2 (IFC) se activan por defecto."
+   }
+  ],
+  "nuevo_campo_sugerido": {
+   "contexto_obra": {
+    "valores": [
+     "obra_nueva_sin_permiso",
+     "anteproyecto",
+     "permiso_sin_recepcion",
+     "existente_con_recepcion"
+    ],
+    "por_que": "El nivel cambia con la etapa: bosquete o edificio en madera son no_viable en existente y requiere_tramite en obra nueva. Se elige en el paso 1 del flujo IFC (Subir)."
+   }
+  }
+ },
+ "carga_admisible_por_cubierta": [
+  {
+   "id": "CUB-HA-MANT",
+   "tipologia": "Losa de hormigón armado, cubierta accesible solo para mantención (edificio de muros HA, tipología dominante sobre 4 pisos)",
+   "L_diseno_kg_m2": 100,
+   "W_max_agregado_kg_m2": 133,
+   "regla": "1,2·W ≤ 1,6·L (NCh3171:2017 §9.1.1; NCh1537 cl. 7.2)",
+   "tipo": "oficial",
+   "confianza": "media",
+   "fuente": "Z14 REF-05, REGLA-02"
+  },
+  {
+   "id": "CUB-HA-MANT-RED",
+   "tipologia": "Losa HA con sobrecarga de techo reducida por pendiente o área tributaria",
+   "L_diseno_kg_m2": 30,
+   "W_max_agregado_kg_m2": 40,
+   "regla": "ídem con L = 0,3 kPa",
+   "tipo": "oficial",
+   "confianza": "media",
+   "fuente": "Z14 REF-05, REGLA-02"
+  },
+  {
+   "id": "CUB-HA-TERRAZA",
+   "tipologia": "Losa HA de azotea o terraza transitable de vivienda",
+   "L_diseno_kg_m2": 200,
+   "W_max_agregado_kg_m2": 267,
+   "regla": "ídem con L = 2,0 kPa; si el techo verde es accesible se suma su carga de uso",
+   "tipo": "oficial",
+   "confianza": "media",
+   "fuente": "Z14 REF-06, REGLA-02"
+  },
+  {
+   "id": "CUB-HA-BALCON",
+   "tipologia": "Balcón de vivienda ≤ 10 m²",
+   "L_diseno_kg_m2": 300,
+   "W_max_agregado_kg_m2": 400,
+   "regla": "ídem con L = 3,0 kPa; jardinera de borde se chequea por momento (INT-13), no por área",
+   "tipo": "oficial",
+   "confianza": "media",
+   "fuente": "Z14 REF-02, REGLA-02"
+  },
+  {
+   "id": "CUB-PODIO-ESTAC",
+   "tipologia": "Losa de podio sobre estacionamiento de livianos",
+   "L_diseno_kg_m2": 300,
+   "W_max_agregado_kg_m2": 400,
+   "regla": "ídem; bosquete (1.500-2.200) queda 4-5 veces sobre el tope",
+   "tipo": "oficial",
+   "confianza": "media",
+   "fuente": "Z14 REF-04"
+  },
+  {
+   "id": "CUB-LIVIANA",
+   "tipologia": "Techumbre liviana (cerchas de madera o acero con cubierta de zinc o teja asfáltica): vivienda de 1-2 pisos de albañilería confinada o marco-plataforma",
+   "L_diseno_kg_m2": 30,
+   "W_max_agregado_kg_m2": 40,
+   "regla": "Supuesto: techo inclinado con L reducida a 0,3 kPa; sin datos de la estructura, solo admite FV en rieles (15-25) y techo frío",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "fuente": "Inferencia propia desde NCh1537 (reducción por pendiente) y Z14 REGLA-02; Z14 no estudió techumbres livianas. Verificar con un calculista antes de mostrarlo como cifra."
+  },
+  {
+   "id": "CUB-NUEVA",
+   "tipologia": "Obra nueva sin permiso: la carga se declara al calculista antes de dimensionar",
+   "L_diseno_kg_m2": null,
+   "W_max_agregado_kg_m2": 600,
+   "regla": "Valor actual del parser con cálculo; sobre 600 (intensivo pesado, bosquete) siempre requiere_tramite",
+   "tipo": "supuesto",
+   "confianza": "media",
+   "fuente": "restricciones.ts (600) + Z14 INT-04/INT-05"
+  }
+ ],
+ "reglas": [
+  {
+   "id": "V-EST-01",
+   "nombre": "Reserva de cubierta",
+   "aplica_a": [
+    "techo_extensivo_sedum_nativas",
+    "techo_semiintensivo_pradera_nativa",
+    "techo_intensivo_huerto",
+    "techo_bosquete_podio",
+    "techo_frio_alto_albedo",
+    "techo_solar_fv",
+    "techo_biosolar",
+    "techo_habitat_arido",
+    "techo_azul_retencion",
+    "agua_cosecha_lluvia"
+   ],
+   "expresion": "carga_saturada_max - carga_retirada <= W_max_agregado(cubierta)",
+   "si_falla": "requiere_tramite (existente) / condicionado_revision (obra nueva)",
+   "fuente": "Z14 REGLA-02",
+   "chequeable_con": "IfcSlab/IfcRoof + destino de la cubierta (o pregunta al usuario)"
+  },
+  {
+   "id": "V-EST-02",
+   "nombre": "Fracción de peso sísmico",
+   "aplica_a": [
+    "techo_extensivo_sedum_nativas",
+    "techo_semiintensivo_pradera_nativa",
+    "techo_intensivo_huerto",
+    "techo_bosquete_podio",
+    "techo_frio_alto_albedo",
+    "techo_solar_fv",
+    "techo_biosolar",
+    "techo_habitat_arido",
+    "techo_azul_retencion"
+   ],
+   "expresion": "carga_agregada*area_techo / (N_pisos*area_planta*(D+0.25L)) < 0.10, con D+0.25L = 730-980 kg/m² por piso",
+   "si_falla": "requiere_tramite (memoria de cálculo)",
+   "fuente": "Z14 REGLA-03 y REF-15 (umbral SEC 10 %)",
+   "ejemplo": "Extensivo de 250 kg/m²: 4,9-6,4 % con 5 pisos; bosquete de 1.000: 19-25 % con 5 pisos."
+  },
+  {
+   "id": "V-EST-03",
+   "nombre": "LoadBearing no es confiable",
+   "aplica_a": [
+    "*"
+   ],
+   "expresion": "Pset_WallCommon.LoadBearing == False → desconocido; nunca autoriza perforar ni retirar",
+   "si_falla": "no_viable para cualquier cambio sobre ese muro",
+   "fuente": "Z14 REGLA-01 y REGLA-08 (Duplex: 7 de 57 muros True; 20 de 21 losas True con Structural=False)"
+  },
+  {
+   "id": "V-EST-04",
+   "nombre": "Muros, vanos y subterráneos bloqueados",
+   "aplica_a": [
+    "edificio_*",
+    "cualquier cambio a IfcWall HA, IfcOpeningElement nuevo en muro HA, niveles bajo cota 0"
+   ],
+   "expresion": "tocar muro HA o subterráneo → no_viable para la IA",
+   "si_falla": "no_viable (proponer solo como pregunta al calculista)",
+   "fuente": "Z14 EST-01, EST-02, EST-07"
+  },
+  {
+   "id": "V-EST-05",
+   "nombre": "Jardinera de balcón",
+   "aplica_a": [
+    "fachada_jardineras_balcon"
+   ],
+   "expresion": "M_jardinera / M_sobrecarga <= 0.5 (balcón 1,2 m, L = 300)",
+   "si_falla": "requiere_tramite",
+   "fuente": "Z14 INT-13 (175 kg/ml = 81 %; 217 = 100 %; 345 = 152 %)",
+   "nota": "El umbral de 0,5 es un margen propio, conservador; Z14 solo dice \"solo con ingeniero\"."
+  },
+  {
+   "id": "V-EST-06",
+   "nombre": "Grado del hormigón",
+   "aplica_a": [
+    "edificio_hormigon_bajo_carbono"
+   ],
+   "expresion": "si baja f'c: N*12.2 kPa/(rho*f'c_nuevo) <= 0.35 con rho = densidad de muros; si solo cambia el cemento a igual grado: chequear descimbre NCh170",
+   "si_falla": "requiere_tramite (OC-05)",
+   "fuente": "Z14 EST-09, EST-10, REGLA-04 (confianza baja)"
+  },
+  {
+   "id": "V-EST-07",
+   "nombre": "Anclaje de fachada",
+   "aplica_a": [
+    "fachada_trepadora_cables",
+    "fachada_medianero_ciego_verde",
+    "fachada_jardineras_balcon",
+    "fachada_muro_vivo_modular",
+    "fachada_celosia_trepadora",
+    "fachada_nidales_integrados",
+    "fachada_parasol_fotovoltaico"
+   ],
+   "expresion": "soporte ∈ {muro HA, losa de borde}; EIFS, estuco o tabique → requiere detalle",
+   "si_falla": "requiere_tramite",
+   "fuente": "Z14 INT-10..12, INT-16; Z13 condiciones"
+  },
+  {
+   "id": "V-ARQ-01",
+   "nombre": "Holguras mínimas",
+   "aplica_a": [
+    "techo_*",
+    "suelo_*",
+    "cualquier capa nueva de piso o cielo"
+   ],
+   "expresion": "altura_libre - espesor_nuevo >= 2.30 m (OGUC 4.1.1); superficie_comun_nueva + actual <= 20 % útil si es vivienda económica (DFL 2)",
+   "si_falla": "no_viable",
+   "fuente": "Z13 (Prat-Lira: 5 cm de holgura en altura; 22,4 m² bajo el 20 %)"
+  },
+  {
+   "id": "V-ARQ-02",
+   "nombre": "Proponer, no aplicar",
+   "aplica_a": [
+    "*"
+   ],
+   "expresion": "nivel >= requiere_tramite → la propuesta sale con dossier para el arquitecto, nunca como cambio aplicado al IFC",
+   "fuente": "Z13 §1 punto 6; Z16 políticas anti alucinación"
+  },
+  {
+   "id": "V-ARQ-03",
+   "nombre": "Volumen y norma urbanística",
+   "aplica_a": [
+    "edificio_terrazas_cielo",
+    "edificio_podio_escalonado",
+    "edificio_patio_bioclimatico",
+    "edificio_primer_piso_permeable",
+    "edificio_madera_masiva",
+    "techo_bosquete_podio"
+   ],
+   "expresion": "contexto_obra in {permiso_sin_recepcion, existente_con_recepcion} → no_viable",
+   "fuente": "Z13 N3 + Z15 D10"
+  }
+ ],
+ "nivel_por_intervencion": [
+  {
+   "intervencion": "fachada_trepadora_cables",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "condicionado_revision",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Cables a 15 cm del muro sobre EIFS: verificar anclaje en la capa aislante, altura ≤ 15 m y que no cubra vanos; cambia el aspecto de la fachada.",
+   "condicion_estructural": "Anclar a muro HA o losa; nunca a estuco o EIFS sin soporte.",
+   "carga_repo": {
+    "rango": [
+     5,
+     15
+    ],
+    "unidad": "kg/m2"
+   },
+   "carga_z14": {
+    "rango": [
+     5,
+     15
+    ],
+    "unidad": "kg/m2",
+    "fuente": "Z14 INT-11"
+   },
+   "corrige_repo": false
+  },
+  {
+   "intervencion": "fachada_medianero_ciego_verde",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "condicionado_revision",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Requiere autorización del propietario del muro y no empotrar en muros cortafuego (4.3.14).",
+   "condicion_estructural": "Igual que trepadoras; no empotrar en muros cortafuego (OGUC 4.3.14).",
+   "carga_repo": {
+    "rango": [
+     5,
+     15
+    ],
+    "unidad": "kg/m2"
+   },
+   "carga_z14": {
+    "rango": [
+     5,
+     15
+    ],
+    "unidad": "kg/m2",
+    "fuente": "Z14 INT-11"
+   },
+   "corrige_repo": false
+  },
+  {
+   "intervencion": "fachada_jardineras_balcon",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "requiere_tramite",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "condicionado_revision",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "150-300 kg/ml sobre baranda o antepecho: verificar estructura y 0,95 m; altera el ritmo de fachada y puede salir de la línea de edificación.",
+   "condicion_estructural": "Balcón de 1,2 m con 300 kg/m²: la jardinera consume 81-152 % del momento de la sobrecarga de diseño.",
+   "carga_repo": {
+    "rango": [
+     150,
+     300
+    ],
+    "unidad": "kg/ml"
+   },
+   "carga_z14": {
+    "rango": [
+     175,
+     345
+    ],
+    "unidad": "kg/ml",
+    "fuente": "Z14 INT-13"
+   },
+   "corrige_repo": true
+  },
+  {
+   "intervencion": "fachada_muro_vivo_modular",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "requiere_tramite",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "condicionado_revision",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "60-120 kg/m² sobre la envolvente; riego con agua no potable y mantención contratada.",
+   "condicion_estructural": "Soporte debe ser muro HA; peso saturado y riego.",
+   "carga_repo": {
+    "rango": [
+     60,
+     120
+    ],
+    "unidad": "kg/m2"
+   },
+   "carga_z14": {
+    "rango": [
+     60,
+     120
+    ],
+    "unidad": "kg/m2",
+    "fuente": "Z14 INT-12"
+   },
+   "corrige_repo": false
+  },
+  {
+   "intervencion": "fachada_celosia_trepadora",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "requiere_tramite",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "condicionado_revision",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Elemento nuevo saliente: distanciamientos, rasantes y anclaje a losas.",
+   "condicion_estructural": "Elemento saliente anclado a losas: anclajes con viento y sismo, chequeo de ingeniero."
+  },
+  {
+   "intervencion": "fachada_nidales_integrados",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "condicionado_revision",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Elemento pequeño pero visible; sobre EIFS requiere detalle de anclaje.",
+   "condicion_estructural": "Detalle de anclaje sobre EIFS."
+  },
+  {
+   "intervencion": "fachada_parasol_fotovoltaico",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "requiere_tramite",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "condicionado_revision",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Elemento saliente y fuente de energía: orientación norte, anclajes, instalación eléctrica y fuego.",
+   "condicion_estructural": "Anclar a muro HA o losa de borde; no a tabiques ni albañilería sin cálculo. NCh432:2025 (viento) incluye FV."
+  },
+  {
+   "intervencion": "techo_extensivo_sedum_nativas",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "condicionado_revision",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "80-150 kg/m² saturado: calcular la losa existente; estanqueidad en buen estado; visual desde torres vecinas.",
+   "condicion_estructural": "Cabe sin refuerzo solo si carga neta ≤ reserva de la cubierta (≤133 kg/m² en cubierta de mantención): sustrato 6 cm (120) sí, 10 cm (200) y 15 cm (250) no. Descontar grava retirada (90-100 kg/m²).",
+   "carga_repo": {
+    "rango": [
+     80,
+     150
+    ],
+    "unidad": "kg/m2 saturado"
+   },
+   "carga_z14": {
+    "rango": [
+     120,
+     250
+    ],
+    "unidad": "kg/m2 saturado",
+    "fuente": "Z14 INT-01/INT-02"
+   },
+   "corrige_repo": true
+  },
+  {
+   "intervencion": "techo_semiintensivo_pradera_nativa",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "requiere_tramite",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "condicionado_revision",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "150-300 kg/m² saturado; riego y drenaje.",
+   "condicion_estructural": "Supera la reserva de cubiertas de mantención; en existente solo con ingeniero; en obra nueva declararlo al calculista antes de dimensionar.",
+   "carga_repo": {
+    "rango": [
+     150,
+     300
+    ],
+    "unidad": "kg/m2 saturado"
+   },
+   "carga_z14": {
+    "rango": [
+     250,
+     500
+    ],
+    "unidad": "kg/m2 saturado",
+    "fuente": "Z14 INT-03"
+   },
+   "corrige_repo": true
+  },
+  {
+   "intervencion": "techo_intensivo_huerto",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "requiere_tramite",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "condicionado_revision",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "400-700 kg/m² y acceso común: agrega superficie común (en Prat-Lira la holgura bajo el tope del 20 % es 22,4 m²) y exige baranda de 1,1 m y evacuación.",
+   "condicion_estructural": "Carga muerta >500 + sobrecarga de uso (200-300 vivienda). Diseño estructural de la losa.",
+   "carga_repo": {
+    "rango": [
+     400,
+     700
+    ],
+    "unidad": "kg/m2 saturado"
+   },
+   "carga_z14": {
+    "rango": [
+     500,
+     700
+    ],
+    "unidad": "kg/m2 saturado",
+    "fuente": "Z14 INT-04"
+   },
+   "corrige_repo": true
+  },
+  {
+   "intervencion": "techo_bosquete_podio",
+   "contexto_z13": "no_solo_anteproyecto",
+   "arquitectonica": "no_viable",
+   "arquitectonica_z13": "N3",
+   "estructural_existente": "no_viable",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "requiere_tramite",
+   "nivel_existente": "no_viable",
+   "nivel_obra_nueva": "requiere_tramite",
+   "condicion_arquitectonica": "1.000-1.500 kg/m²: diseño estructural; solo obra nueva.",
+   "condicion_estructural": "1 m de suelo húmedo = 1.500-2.200 kg/m², 5-7 veces la sobrecarga de una losa de estacionamiento (300). Solo obra nueva con ingeniero.",
+   "carga_repo": {
+    "rango": [
+     1000,
+     1500
+    ],
+    "unidad": "kg/m2"
+   },
+   "carga_z14": {
+    "rango": [
+     1500,
+     2200
+    ],
+    "unidad": "kg/m2",
+    "fuente": "Z14 INT-05"
+   },
+   "corrige_repo": true
+  },
+  {
+   "intervencion": "techo_frio_alto_albedo",
+   "contexto_z13": "si",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Solo cambio de terminación; evitar deslumbramiento hacia pisos altos vecinos.",
+   "condicion_estructural": "Sin efecto estructural.",
+   "carga_repo": {
+    "rango": [
+     1,
+     3
+    ],
+    "unidad": "kg/m2"
+   },
+   "carga_z14": {
+    "rango": [
+     1,
+     3
+    ],
+    "unidad": "kg/m2",
+    "fuente": "Z14 INT-07"
+   },
+   "corrige_repo": false
+  },
+  {
+   "intervencion": "techo_solar_fv",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "condicionado_revision",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "15-25 kg/m²; inversores y sala eléctrica no deben contradecir la intención de salas técnicas en subterráneo; sombra de volúmenes de azotea.",
+   "condicion_estructural": "Rieles 15-25; lastrado en losa plana 30-60 (hasta 75-100). SEC exige memoria de cálculo si el peso FV ≥ 10 % del peso sísmico o ≥ 30 kW.",
+   "carga_repo": {
+    "rango": [
+     15,
+     25
+    ],
+    "unidad": "kg/m2 sobre el arreglo"
+   },
+   "carga_z14": {
+    "rango": [
+     15,
+     100
+    ],
+    "unidad": "kg/m2 sobre el arreglo",
+    "fuente": "Z14 INT-08/INT-09/REF-15"
+   },
+   "corrige_repo": true
+  },
+  {
+   "intervencion": "techo_biosolar",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "requiere_tramite",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "condicionado_revision",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "100-180 kg/m² saturado; combina techo verde y paneles.",
+   "condicion_estructural": "Suma de extensivo (120-250) + FV rieles (15-25): supera 133 kg/m² casi siempre. Estimación propia por suma.",
+   "carga_repo": {
+    "rango": [
+     100,
+     180
+    ],
+    "unidad": "kg/m2 saturado"
+   },
+   "carga_z14": {
+    "rango": [
+     135,
+     275
+    ],
+    "unidad": "kg/m2 saturado",
+    "fuente": "Z14 INT-01+INT-08 (suma propia)"
+   },
+   "corrige_repo": true
+  },
+  {
+   "intervencion": "techo_habitat_arido",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "condicionado_revision",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "60-150 kg/m²; menor carga y riego.",
+   "condicion_estructural": "Mismo chequeo de reserva que el extensivo; el repo no tiene fuente chilena.",
+   "carga_repo": {
+    "rango": [
+     60,
+     150
+    ],
+    "unidad": "kg/m2 saturado"
+   },
+   "carga_z14": {
+    "rango": [
+     60,
+     150
+    ],
+    "unidad": "kg/m2 saturado",
+    "fuente": "Z14 repo (Z14 no lo verifica)"
+   },
+   "corrige_repo": false
+  },
+  {
+   "intervencion": "techo_azul_retencion",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "condicionado_revision",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "30-80 kg/m² y membrana nueva; recalcular aguas lluvias.",
+   "condicion_estructural": "3-8 cm de agua; verificar sobrecarga si falla el desagüe.",
+   "carga_repo": {
+    "rango": [
+     30,
+     80
+    ],
+    "unidad": "kg/m2"
+   },
+   "carga_z14": {
+    "rango": [
+     30,
+     80
+    ],
+    "unidad": "kg/m2",
+    "fuente": "Z14 INT-06"
+   },
+   "corrige_repo": false
+  },
+  {
+   "intervencion": "edificio_reuso_adaptativo",
+   "contexto_z13": "no_solo_anteproyecto",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "requiere_tramite",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "requiere_tramite",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "requiere_tramite",
+   "condicion_arquitectonica": "Aplica a edificio existente; zona de conservación suele exigirlo.",
+   "condicion_estructural": "No hay norma oficial vigente de evaluación sísmica de existentes; ingeniero."
+  },
+  {
+   "intervencion": "edificio_madera_masiva",
+   "contexto_z13": "no_solo_anteproyecto",
+   "arquitectonica": "no_viable",
+   "arquitectonica_z13": "N3",
+   "estructural_existente": "no_viable",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "requiere_tramite",
+   "nivel_existente": "no_viable",
+   "nivel_obra_nueva": "requiere_tramite",
+   "condicion_arquitectonica": "Cambia el sistema estructural completo.",
+   "condicion_estructural": "Cambia el sistema estructural; marco-plataforma hasta 6 pisos (CLT 7-8 no verificado)."
+  },
+  {
+   "intervencion": "edificio_terrazas_cielo",
+   "contexto_z13": "no_solo_anteproyecto",
+   "arquitectonica": "no_viable",
+   "arquitectonica_z13": "N3",
+   "estructural_existente": "no_viable",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "requiere_tramite",
+   "nivel_existente": "no_viable",
+   "nivel_obra_nueva": "requiere_tramite",
+   "condicion_arquitectonica": "Cambia volumen y constructibilidad.",
+   "condicion_estructural": "Discontinuidad de muros entre pisos: donde se dañaron los edificios del 27F."
+  },
+  {
+   "intervencion": "edificio_podio_escalonado",
+   "contexto_z13": "no_solo_anteproyecto",
+   "arquitectonica": "no_viable",
+   "arquitectonica_z13": "N3",
+   "estructural_existente": "no_viable",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "requiere_tramite",
+   "nivel_existente": "no_viable",
+   "nivel_obra_nueva": "requiere_tramite",
+   "condicion_arquitectonica": "Cambia volumen.",
+   "condicion_estructural": "Ídem."
+  },
+  {
+   "intervencion": "edificio_patio_bioclimatico",
+   "contexto_z13": "no_solo_anteproyecto",
+   "arquitectonica": "no_viable",
+   "arquitectonica_z13": "N3",
+   "estructural_existente": "no_viable",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "requiere_tramite",
+   "nivel_existente": "no_viable",
+   "nivel_obra_nueva": "requiere_tramite",
+   "condicion_arquitectonica": "Cambia forma y distribución.",
+   "condicion_estructural": "Cambia la planta y la densidad de muros."
+  },
+  {
+   "intervencion": "edificio_hormigon_bajo_carbono",
+   "contexto_z13": "si",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "no_viable",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "condicionado_revision",
+   "nivel_existente": "no_viable",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Equivalencia de resistencia, descimbre y durabilidad con visto bueno del calculista; no cambia la arquitectura.",
+   "condicion_estructural": "Cemento con adiciones a igual grado: permitir con chequeo de descimbre (NCh170). Bajar grado (G30→G25) exige que el muro esté hoy en Pu/(f'c·Ag) ≤ 0,29: solo con ingeniero."
+  },
+  {
+   "intervencion": "edificio_primer_piso_permeable",
+   "contexto_z13": "no_solo_anteproyecto",
+   "arquitectonica": "no_viable",
+   "arquitectonica_z13": "N3",
+   "estructural_existente": "no_viable",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "requiere_tramite",
+   "nivel_existente": "no_viable",
+   "nivel_obra_nueva": "requiere_tramite",
+   "condicion_arquitectonica": "Cambia el uso y la estructura del primer piso.",
+   "condicion_estructural": "Primer piso blando: densidad de muros del 1.er piso / piso tipo debe ser ≥ ~1."
+  },
+  {
+   "intervencion": "calle_arbol_copa_grande",
+   "contexto_z13": "no_espacio_publico",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Vereda pública: decide el municipio.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "calle_arbol_columnar",
+   "contexto_z13": "no_espacio_publico",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Vereda pública: decide el municipio.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "calle_suelo_estructural",
+   "contexto_z13": "no_espacio_publico",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Obra en espacio público.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "calle_bandejon_miyawaki",
+   "contexto_z13": "no_espacio_publico",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Espacio público.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "calle_biozanja",
+   "contexto_z13": "no_espacio_publico",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Espacio público; recalcular aguas lluvias.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "calle_pavimento_permeable",
+   "contexto_z13": "no_espacio_publico",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Mantener resistencia para bomberos y ruta accesible.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "calle_superilla_pacificada",
+   "contexto_z13": "no_espacio_publico",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Decisión urbana, no del edificio.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "calle_ciclovia_sombreada",
+   "contexto_z13": "no_espacio_publico",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Espacio público.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "calle_pergola_sombra",
+   "contexto_z13": "no_espacio_publico",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Elemento saliente en vía; decide el municipio.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "calle_luz_calida_rasante",
+   "contexto_z13": "no_espacio_publico",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Especificación de iluminación pública.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "parque_plaza_bolsillo",
+   "contexto_z13": "si_en_espacio_libre_del_predio",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Suelo libre del predio o sitio eriazo.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "parque_bosque_esclerofilo",
+   "contexto_z13": "si_en_espacio_libre_del_predio",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Suelo natural libre.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "parque_jardin_polinizadores",
+   "contexto_z13": "si_en_espacio_libre_del_predio",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Suelo natural libre.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "parque_huerto_comunitario",
+   "contexto_z13": "si_en_espacio_libre_del_predio",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Cambia el uso de un espacio común.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "parque_patio_escolar_oasis",
+   "contexto_z13": "si_en_espacio_libre_del_predio",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Equipamiento educacional: seguridad infantil.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "parque_sendero_misterio",
+   "contexto_z13": "si_en_espacio_libre_del_predio",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Sendero elevado: baranda y ruta accesible.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "agua_jardin_lluvia",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Recalcular aguas lluvias; distancia a muros y subterráneos.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "agua_humedal_urbano",
+   "contexto_z13": "si_en_espacio_libre_del_predio",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Requiere espacio libre amplio.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "agua_renaturalizacion_cauce",
+   "contexto_z13": "no_espacio_publico",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Autorización DGA/MOP.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "agua_cosecha_lluvia",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "condicionado_revision",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Estanque en subterráneo o patio: espacio y estructura.",
+   "condicion_estructural": "En azotea solo con ingeniero; a nivel de terreno o enterrado: verificar napa (subpresión).",
+   "carga_repo": {
+    "rango": [
+     100,
+     1000
+    ],
+    "unidad": "kg/m2 (cada 10 cm de agua = 100)"
+   },
+   "carga_z14": {
+    "rango": [
+     100,
+     1000
+    ],
+    "unidad": "kg/m2 (cada 10 cm de agua = 100)",
+    "fuente": "Z14 INT-14/INT-15"
+   },
+   "corrige_repo": false
+  },
+  {
+   "intervencion": "agua_reuso_aguas_grises",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Planta de tratamiento fuera de la ruta accesible.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "agua_lecho_seco_piedra",
+   "contexto_z13": "si",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Especificación de suelo libre.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "suelo_despavimentacion",
+   "contexto_z13": "si",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Mantener estacionamientos exigidos y acceso de bomberos.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "suelo_jardin_seco_xerofito",
+   "contexto_z13": "si",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Especificación vegetal.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "suelo_pradera_nativa",
+   "contexto_z13": "si",
+   "arquitectonica": "condicionado_revision",
+   "arquitectonica_z13": "N1",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "condicionado_revision",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Especificación vegetal.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  },
+  {
+   "intervencion": "suelo_muro_piedra_seca",
+   "contexto_z13": "si",
+   "arquitectonica": "requiere_tramite",
+   "arquitectonica_z13": "N2",
+   "estructural_existente": "automatico",
+   "nota_obra_nueva": "En obra nueva sin permiso el arquitecto integra el cambio al proyecto: la dimensión arquitectónica baja a condicionado_revision; el trámite es el permiso mismo.",
+   "estructural_obra_nueva": "automatico",
+   "nivel_existente": "requiere_tramite",
+   "nivel_obra_nueva": "condicionado_revision",
+   "condicion_arquitectonica": "Si actúa como cierro o contención, ver cierros.",
+   "condicion_estructural": "Sin carga sobre la estructura del edificio (suelo o espacio público)."
+  }
+ ],
+ "resumen": {
+  "existente": {
+   "requiere_tramite": 25,
+   "no_viable": 7,
+   "condicionado_revision": 17
+  },
+  "obra_nueva": {
+   "condicionado_revision": 42,
+   "requiere_tramite": 7
+  },
+  "cargas_corregidas_frente_al_repo": [
+   "fachada_jardineras_balcon",
+   "techo_extensivo_sedum_nativas",
+   "techo_semiintensivo_pradera_nativa",
+   "techo_intensivo_huerto",
+   "techo_bosquete_podio",
+   "techo_solar_fv",
+   "techo_biosolar"
+  ]
+ },
+ "no_verificado": [
+  "Tabla 4 de NCh1537:2009 leída de diapositiva universitaria (confianza media).",
+  "CUB-LIVIANA es un supuesto: Z14 no estudió techumbres livianas.",
+  "Biosolar: carga por suma propia de INT-01 e INT-08.",
+  "Z13 README dice \"6 de 49 sin arquitecto\"; su dataset cuenta 18 N1 porque incluye espacio público y suelo libre. Aquí se usa el dataset.",
+  "Ninguna cifra reemplaza la memoria de cálculo: el IFC de arquitectura no trae cargas ni armaduras (Z14 REGLA-07)."
+ ]
+}

@@ -1,0 +1,1838 @@
+{
+ "version": "zeb-0.1",
+ "generado_por": "investigacion/equipo/ZEB_A_materiales_carbono_flora.md (agente ZEB-A, 2026-12-05)",
+ "descripcion": "Tipologías nuevas (genes) para el modo 2 \"mismo proyecto, mismo presupuesto\" a partir de Zero Extra Budget Z01-Z06. Mismo esquema que intervenciones.json más `modo_zeb`. Costos en CLP como DELTA frente a la especificación base: negativo = ahorro de CAPEX. NO fusionado: decide el coordinador.",
+ "moneda": {
+  "CLP_por_UF": 41474.35,
+  "fecha": "2026-12-05",
+  "fuente": "data/neteo/costos/raw/mindicador.json (mismo que intervenciones.json)"
+ },
+ "categorias_nuevas": [
+  "especificacion",
+  "estructura",
+  "obra",
+  "pasivo"
+ ],
+ "regla_presupuesto_neutro": {
+  "base": "costo directo del presupuesto del proyecto; GG, utilidad e IVA del propio presupuesto se aplican al final (Z02 §10)",
+  "restriccion": "Σ ΔCAPEX ≤ 0 usando el extremo menos favorable de cada rango (ahorro mínimo, costo máximo)",
+  "tolerancia": "±0,5 % (Z02 recomienda reemplazar el ±2 % de PLAN.md M1: los ahorros estructurales típicos de 0,5-1,7 % caen dentro del ruido)",
+  "excluye": [
+   "ahorro de energía o agua en operación",
+   "subsidios (DS 27, DS 49)",
+   "venta de estacionamientos"
+  ],
+  "fuente": "cost_savings_levers.exclusiones_no_son_capex",
+  "informe": "Z02 §10"
+ },
+ "intervenciones": [
+  {
+   "id": "esp_acero_eaf",
+   "nombre": "Barras de refuerzo de horno eléctrico (EAF) con EPD",
+   "categoria": "especificacion",
+   "descripcion": "Especificar barras A630-420H de acería de horno eléctrico con chatarra y EPD vigente (hoy AZA) en vez de barra importada de alto horno o sin declarar. Mismo grado, misma cuantía, mismo diseño: cambia la orden de compra.",
+   "unidad": "t de barras",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "t",
+    "rango": [
+     0,
+     0
+    ],
+    "central": 0.0,
+    "rango_uf": [
+     0.0,
+     0.0
+    ],
+    "anio": 2026,
+    "fuente": "materials_lowcarbon Z01-011/Z01-012 (supuesto de igualdad de precio; no hay precio publicado por proceso)",
+    "estimado": true,
+    "metodo": "Precio retail observado $927-1.424/kg sin diferencia atribuible al proceso; supuesto Δ = 0. Cotizar en paralelo (convencional vs EPD) y adjuntar el delta firmado.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "co2e_incorporado_delta_kg": [
+     -2263,
+     -2053
+    ],
+    "co2e_kg_m2_edificio_hormigon": [
+     -111,
+     -100
+    ],
+    "co2e_kg_m2_nave_acero": [
+     -321,
+     -292
+    ],
+    "fuente": [
+     "Z01-011",
+     "Z01-012",
+     "EPD S-P-06700",
+     "EPD S-P-02002"
+    ],
+    "confianza": "media",
+    "nota": "Por m2 con cuantía RASMI 49 kg/m2 (hormigón) y 142 kg/m2 (nave). Si el proyecto ya compra a AZA el delta es 0: preguntar el proveedor."
+   },
+   "mapeo_evaluador": {
+    "campo": "Proyecto.partidas.enfierradura.proveedor",
+    "valor": "EAF_EPD",
+    "nota": "no existe en el evaluador: requiere inventario de partidas (kg de enfierradura del itemizado o IfcReinforcingBar)"
+   },
+   "restricciones": {
+    "normativa": [
+     "NCh204:2020 (A630-420H, ductilidad sísmica)",
+     "certificado de ensayo (IDIEM u otro)"
+    ],
+    "riesgo": "EPD de AZA válida hasta 2027-11-14; la de CAP sigue vigente pero la planta no produce"
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "esp_hormigon_grado_ajustado",
+     "edificio_hormigon_bajo_carbono",
+     "est_optimizacion_estructural"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [
+    "Paquete ilustrativo Z01: barras AZA + HormiEco: 295 → 137 kgCO2e/m2 (−54 %) sin cambiar diseño"
+   ],
+   "coef_ref": [
+    "ef_acero_eaf",
+    "ef_acero_barra_bf_cap"
+   ],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "binario por proyecto",
+    "zonas_termicas_validas": null
+   }
+  },
+  {
+   "id": "esp_hormigon_grado_ajustado",
+   "nombre": "Grado de hormigón ajustado al cálculo",
+   "categoria": "especificacion",
+   "descripcion": "Bajar un escalón el grado especificado donde el cálculo lo permite (G30→G25, G25→G20 en sobrecimientos y fundaciones de baja exigencia, G20→G17 en radieres). Menos cemento por m3.",
+   "unidad": "m3 de hormigón",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m3",
+    "rango": [
+     -14562,
+     -2945
+    ],
+    "central": -8753.5,
+    "rango_uf": [
+     -0.351,
+     -0.071
+    ],
+    "anio": 2026,
+    "fuente": "MINVU, Tabla de precios referenciales DS27 2026 (G25→G20: 5,2878→4,9367 UF/m3) y Global GTC (HN30→HN25: $124.675→$121.730)",
+    "estimado": false,
+    "metodo": "Rango entre lista de planta (−2,4 %) y precio unitario MINVU colocado (−6,6 %).",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "co2e_incorporado_delta_kg_m3": [
+     -19.3,
+     -19.2
+    ],
+    "co2e_frac": [
+     -0.059,
+     -0.053
+    ],
+    "fuente": [
+     "Z01-003",
+     "Z01-004",
+     "Z01-005",
+     "Z01-006"
+    ],
+    "confianza": "baja",
+    "nota": "EF escalado por sacos de cemento (ONDAC) sobre 320 kgCO2e/m3; no hay DAP por grado."
+   },
+   "mapeo_evaluador": {
+    "campo": "Proyecto.partidas.hormigon[grado]",
+    "valor": "grado − 1",
+    "nota": "requiere grado por elemento del IFC/EETT"
+   },
+   "restricciones": {
+    "requiere": "firma del calculista (f'c de diseño)",
+    "normativa": [
+     "NCh170:2016",
+     "NCh430",
+     "NCh433"
+    ],
+    "excluye_elementos": [
+     "muros de corte de edificios en altura",
+     "losas postensadas",
+     "estanques"
+    ]
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "esp_acero_eaf",
+     "edificio_hormigon_bajo_carbono"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [
+    "ef_hormigon_cl"
+   ],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "por elemento (fundación, sobrecimiento, radier, losa)",
+    "zonas_termicas_validas": null
+   }
+  },
+  {
+   "id": "esp_radier_7cm",
+   "nombre": "Radier de 7 cm en interiores sin tránsito vehicular",
+   "categoria": "especificacion",
+   "descripcion": "Radier G17 de 7 cm en lugar de 10 cm en recintos interiores de vivienda sin carga vehicular.",
+   "unidad": "m2 de radier",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     -8079,
+     -8079
+    ],
+    "central": -8079.0,
+    "rango_uf": [
+     -0.195,
+     -0.195
+    ],
+    "anio": 2026,
+    "fuente": "MINVU DS27 2026, cód. C 04 03 02 90020 (0,5445 → 0,3497 UF/m2)",
+    "estimado": false,
+    "metodo": "Precio unitario MINVU (incluye GG+utilidad del itemizado; aplicar sobre costo directo con el factor del proyecto).",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "co2e_incorporado_delta_kg_m2": [
+     -9.2,
+     -9.2
+    ],
+    "fuente": [
+     "Z01-007"
+    ],
+    "confianza": "media"
+   },
+   "mapeo_evaluador": {
+    "campo": "Proyecto.partidas.radier.espesor_cm",
+    "valor": 7
+   },
+   "restricciones": {
+    "excluye": "bodegas y estacionamientos (≥10-15 cm con malla)",
+    "normativa": [
+     "NCh170"
+    ]
+   },
+   "compatibilidades": {
+    "combina_bien": [],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [
+    "ef_hormigon_cl"
+   ],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "binario por recinto",
+    "zonas_termicas_validas": null
+   }
+  },
+  {
+   "id": "esp_cemento_puzolanico",
+   "nombre": "Cemento puzolánico (Especial) en mezclas en obra",
+   "categoria": "especificacion",
+   "descripcion": "En hormigones y morteros hechos en obra, cemento grado corriente puzolánico (factor clínker ~50 %) en vez de cemento de alta resistencia inicial.",
+   "unidad": "t de cemento",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "t",
+    "rango": [
+     -16800,
+     -16800
+    ],
+    "central": -16800.0,
+    "rango_uf": [
+     -0.405,
+     -0.405
+    ],
+    "anio": 2026,
+    "fuente": "Yolito (retail): $5.510 → $5.090 por saco de 25 kg",
+    "estimado": false,
+    "metodo": "Δ −7,6 % por saco; retail.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "co2e_incorporado_delta_kg_t": [
+     -289,
+     -289
+    ],
+    "co2e_frac_clinker": [
+     -0.375,
+     -0.375
+    ],
+    "fuente": [
+     "Z01-001",
+     "FICEM/ICH 2025"
+    ],
+    "confianza": "baja",
+    "nota": "Solo clínker. Cambiar de marca de cemento NO baja carbono demostrable (Polpaico 585 vs Cbb 588 kg/t, Z01-002)."
+   },
+   "mapeo_evaluador": {
+    "campo": "Proyecto.partidas.cemento.tipo",
+    "valor": "puzolanico"
+   },
+   "restricciones": {
+    "normativa": [
+     "NCh148"
+    ],
+    "excluye": "descimbre rápido, prefabricados y postensado (ganan resistencia más lento a edad temprana)"
+   },
+   "compatibilidades": {
+    "combina_bien": [],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [
+    "ef_cemento_cl"
+   ],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "binario",
+    "zonas_termicas_validas": null
+   }
+  },
+  {
+   "id": "esp_aislacion_lana_vidrio",
+   "nombre": "Lana de vidrio en vez de lana mineral (misma R)",
+   "categoria": "especificacion",
+   "descripcion": "Sustituir lana mineral por lana de vidrio del mismo fabricante y la misma R100 (122 a 50 mm), ambas incombustibles clase A1.",
+   "unidad": "m2 de aislación (R100 = 122)",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     -2223,
+     -788
+    ],
+    "central": -1505.5,
+    "rango_uf": [
+     -0.054,
+     -0.019
+    ],
+    "anio": 2026,
+    "fuente": "Sodimac (Volcán, $4.521 → $2.298/m2) y MINVU DS27 2026 cód. D 06 02 01 90027 (0,0695 → 0,0505 UF/m2)",
+    "estimado": false,
+    "metodo": "Dos fuentes de precio con EPD verificada de ambos productos (Volcán).",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "co2e_incorporado_delta_kg_m2": [
+     -3.72,
+     -2.97
+    ],
+    "co2e_frac": [
+     -0.77,
+     -0.69
+    ],
+    "fuente": [
+     "Z01-024",
+     "Z01-025"
+    ],
+    "confianza": "alta",
+    "nota": "El mejor par de todo Z01. Verificar R100 cuando cambia la densidad (40 mm de 18 vs 40 kg/m3)."
+   },
+   "mapeo_evaluador": {
+    "campo": "Proyecto.partidas.aislacion.material",
+    "valor": "lana_vidrio"
+   },
+   "restricciones": {
+    "normativa": [
+     "OGUC 4.1.10 (DS 15): mantener U de la zona",
+     "barrera de vapor según zona"
+    ],
+    "nota": "lana mineral es mejor en acústica y alta temperatura"
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "pas_muro_eifs_extra"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [
+    "ef_lana_vidrio"
+   ],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "binario por partida",
+    "zonas_termicas_validas": null
+   }
+  },
+  {
+   "id": "esp_tabique_pino",
+   "nombre": "Tabiquería interior con estructura de pino",
+   "categoria": "especificacion",
+   "descripcion": "Estructura de tabiques no estructurales en pino impregnado 2\"x3\" en vez de perfiles galvanizados Metalcon serie 60.",
+   "unidad": "m2 de tabique",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     -8734,
+     -8734
+    ],
+    "central": -8734.0,
+    "rango_uf": [
+     -0.211,
+     -0.211
+    ],
+    "anio": 2026,
+    "fuente": "MINVU DS27 2026, cód. C 05 04 02 090014 (0,4241 → 0,2135 UF/m2)",
+    "estimado": false,
+    "metodo": "Precio unitario MINVU.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "co2e_incorporado_delta_kg_m2": [
+     -6.13,
+     -6.13
+    ],
+    "fuente": [
+     "Z01-013"
+    ],
+    "confianza": "baja"
+   },
+   "mapeo_evaluador": {
+    "campo": "Proyecto.partidas.tabiqueria.estructura",
+    "valor": "pino"
+   },
+   "restricciones": {
+    "normativa": [
+     "OGUC 4.3 (F-60 en muros divisorios según uso)",
+     "NCh819 (impregnación)",
+     "NCh1198"
+    ],
+    "excluye": "edificios de 3+ pisos o fachadas continuas sin revisar clasificación de fuego; recintos húmedos"
+   },
+   "compatibilidades": {
+    "combina_bien": [],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "binario por partida",
+    "zonas_termicas_validas": null
+   }
+  },
+  {
+   "id": "esp_bloque_hormigon",
+   "nombre": "Albañilería armada de bloque de hormigón en vez de ladrillo",
+   "categoria": "especificacion",
+   "descripcion": "Bloque de hormigón 40x20x15 en lugar de ladrillo cerámico 7E (o bloque de 20 a 15 cm) donde el cálculo lo permite.",
+   "unidad": "m2 de muro",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     -2907,
+     -2729
+    ],
+    "central": -2818.0,
+    "rango_uf": [
+     -0.07,
+     -0.066
+    ],
+    "anio": 2026,
+    "fuente": "MINVU DS27 2026, cód. C 05 03 01 90028 y C 05 01 01 90002",
+    "estimado": false,
+    "metodo": "Precio unitario MINVU.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "co2e_incorporado_delta_kg_m2": [
+     -8.6,
+     -4.9
+    ],
+    "fuente": [
+     "Z01-020",
+     "Z01-021"
+    ],
+    "confianza": "baja",
+    "nota": "EF de ICE v3 (no chilenos; ICE ya no admite uso comercial desde 30-sep-2026: reemplazar por EPD local)."
+   },
+   "mapeo_evaluador": {
+    "campo": "Proyecto.partidas.albanileria.unidad",
+    "valor": "bloque_15"
+   },
+   "restricciones": {
+    "normativa": [
+     "NCh1928",
+     "NCh181/182"
+    ],
+    "nota": "baja la masa sísmica y la aislación acústica; R térmica distinta (revisar U de la zona)"
+   },
+   "compatibilidades": {
+    "combina_bien": [],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "binario por partida",
+    "zonas_termicas_validas": null
+   }
+  },
+  {
+   "id": "esp_ventana_pvc",
+   "nombre": "Ventana de PVC termopanel en vez de aluminio termopanel",
+   "categoria": "especificacion",
+   "descripcion": "Mismo vano y mismo vidrio doble, marco de PVC en vez de aluminio sin RPT. Baja el carbono del marco y la U del vano.",
+   "unidad": "m2 de ventana",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     -2083,
+     30276
+    ],
+    "central": 0,
+    "rango_uf": [
+     -0.05,
+     0.73
+    ],
+    "anio": 2026,
+    "fuente": "Sodimac/Wintec 120x120 ($106.243 → $104.160) y MINVU DS27 RM 2025 (>2,5 m2: 3,96 → 4,69 UF/m2)",
+    "estimado": false,
+    "metodo": "Signo ambiguo: −2 % en ventana estándar, +18 % en grandes paños instalados (Z01-030). Usar solo con cotización del proyecto.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "co2e_incorporado_delta_kg_m2": [
+     -52,
+     -52
+    ],
+    "U_marco_W_m2K": {
+     "pvc": [
+      1.3,
+      1.8
+     ],
+     "aluminio_sin_rpt": [
+      5.7,
+      7.0
+     ]
+    },
+    "ahorro_demanda_kwh_m2a_zonaD": 11.8,
+    "fuente": [
+     "Z01-029",
+     "Z01-030",
+     "passive_measures_cl ventana_U16"
+    ],
+    "confianza": "media",
+    "nota": "El ahorro de energía es operacional: se reporta aparte, no paga el CAPEX."
+   },
+   "mapeo_evaluador": {
+    "campo": "Edificio.ventanas.marco",
+    "valor": "pvc"
+   },
+   "restricciones": {
+    "normativa": [
+     "OGUC 4.1.10 Tabla 3 (U del vano vs % de vidrio)"
+    ],
+    "nota": "perfil protegido UV en zonas de alta radiación"
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "pas_redistribuir_vidrio"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [],
+   "modo_zeb": {
+    "presupuesto_neutro": "solo con cotización",
+    "gen": "binario",
+    "zonas_termicas_validas": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H",
+     "I"
+    ]
+   }
+  },
+  {
+   "id": "est_optimizacion_estructural",
+   "nombre": "Optimización estructural en anteproyecto (cubicación comparada)",
+   "categoria": "estructura",
+   "descripcion": "Revisar el diseño estructural con cubicación comparada (espesores, cuantías, luces) antes del permiso o en la etapa de ingeniería: menos m3 de hormigón y t de acero para el mismo desempeño sísmico.",
+   "unidad": "m2 construido",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     -8876,
+     -7714
+    ],
+    "central": -8295.0,
+    "rango_uf": [
+     -0.214,
+     -0.186
+    ],
+    "anio": 2026,
+    "fuente": "cost_savings_levers L01: Canelo (La Florida, 13.667 m2, −403 m3 y −71 t, 2.843 UF) y Punta Brava (5.687 m2, 1.057 UF)",
+    "estimado": false,
+    "metodo": "Solo materiales; sin moldaje ni mano de obra (cota inferior del ahorro). Honorarios de la revisión no descontados.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "co2e_incorporado_delta_kg_m2": [
+     -18.7,
+     -10.9
+    ],
+    "costo_abatimiento_UF_tCO2e": [
+     -19.0,
+     -10.0
+    ],
+    "ahorro_pct_costo_directo": [
+     0.5,
+     1.7
+    ],
+    "fuente": [
+     "L01"
+    ],
+    "confianza": "media",
+    "nota": "Doble dividendo real: el carbono se abate con ahorro. Competidor directo: INGAZ OptimiZa. Alerta automática posible: kg acero/m2 vs 20/24/32/40 según pisos; m3 H.A. = 16-18 × t acero."
+   },
+   "mapeo_evaluador": {
+    "campo": "Proyecto.estructura.factor_material",
+    "valor": [
+     0.9,
+     0.97
+    ],
+    "nota": "multiplicador de m3 de hormigón y t de acero; requiere cubicación del IFC"
+   },
+   "restricciones": {
+    "requiere": "calculista; antes del permiso o con modificación de proyecto si cambia la estructura aprobada",
+    "normativa": [
+     "NCh433",
+     "NCh430"
+    ]
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "esp_acero_eaf",
+     "esp_hormigon_grado_ajustado"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [
+    "Canelo, La Florida",
+    "Punta Brava, Quintay"
+   ],
+   "coef_ref": [
+    "ef_hormigon_cl",
+    "ef_acero_eaf"
+   ],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "continuo 0,90-0,97",
+    "zonas_termicas_validas": null
+   }
+  },
+  {
+   "id": "est_acero_cortado_doblado",
+   "nombre": "Acero cortado y doblado en fábrica",
+   "categoria": "estructura",
+   "descripcion": "Armaduras predimensionadas en planta: la pérdida de acero baja de ~8 % a ~2 %.",
+   "unidad": "m2 construido",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     -3235,
+     -2032
+    ],
+    "central": -2633.5,
+    "rango_uf": [
+     -0.078,
+     -0.049
+    ],
+    "anio": 2026,
+    "fuente": "cost_savings_levers L10 (20-32 kg/m2 × 6 % × $1.690/kg)",
+    "estimado": true,
+    "metodo": "Cálculo propio de Z02 sobre cuantías típicas.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "co2e_incorporado_delta_kg_m2": [
+     -1.47,
+     -0.34
+    ],
+    "acero_kg_m2": [
+     -1.9,
+     -1.2
+    ],
+    "fuente": [
+     "L10"
+    ],
+    "confianza": "media"
+   },
+   "mapeo_evaluador": {
+    "campo": "Proyecto.partidas.enfierradura.merma",
+    "valor": 0.02
+   },
+   "restricciones": {},
+   "compatibilidades": {
+    "combina_bien": [
+     "esp_acero_eaf"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [
+    "ef_acero_eaf"
+   ],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "binario",
+    "zonas_termicas_validas": null
+   }
+  },
+  {
+   "id": "est_menos_estacionamiento_subterraneo",
+   "nombre": "Rebajar cupos de estacionamiento subterráneo",
+   "categoria": "estructura",
+   "descripcion": "Reducir cupos subterráneos hasta el mínimo que permita la norma (DS 68: rebaja de hasta 50 %) o eliminar un nivel. Es la única palanca grande de presupuesto.",
+   "unidad": "cupo evitado",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "cupo",
+    "rango": [
+     -26958100,
+     -20322260
+    ],
+    "central": -23640180.0,
+    "rango_uf": [
+     -649.995,
+     -489.996
+    ],
+    "anio": 2026,
+    "fuente": "cost_savings_levers L12: 20 UF/m2 de subterráneo complejo (CChC) ≈ 650 UF/cupo; 490 UF (2011)",
+    "estimado": true,
+    "metodo": "El cupo se vende ~350 UF (mediana de 1.049 edificios, SII): la venta perdida es ingreso, no CAPEX; reportarla aparte.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "co2e_incorporado_delta_t": [
+     -6.8,
+     -4.5
+    ],
+    "ahorro_pct_costo_directo_mitad_cupos": [
+     5.7,
+     7.6
+    ],
+    "fuente": [
+     "L12"
+    ],
+    "confianza": "media",
+    "nota": "Carbono estimado: 137-210 kgCO2e/m2 × 32,5 m2/cupo, sin excavación ni entibación."
+   },
+   "mapeo_evaluador": {
+    "campo": "Proyecto.estacionamientos.subterraneos",
+    "valor": "n − k"
+   },
+   "restricciones": {
+    "normativa": [
+     "PRC (mínimos de estacionamiento)",
+     "OGUC 2.4.1 modificada por DS 68 (DO 02-10-2026)"
+    ],
+    "riesgo": "DS 68 en el Tribunal Constitucional (Rol 18.201-26-CDS); sin sentencia al 23-11-2026. Excluye condominios de vivienda de interés público.",
+    "requiere": "modificación de proyecto si el permiso ya está otorgado"
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "est_compactar_subterraneo"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "entero (cupos)",
+    "zonas_termicas_validas": null
+   }
+  },
+  {
+   "id": "est_compactar_subterraneo",
+   "nombre": "Compactar el layout del subterráneo",
+   "categoria": "estructura",
+   "descripcion": "Grilla de pilares múltiplo del módulo de estacionamiento para bajar m2 por cupo (supuesto −10 %).",
+   "unidad": "cupo",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "cupo",
+    "rango": [
+     -2695810,
+     -2032226
+    ],
+    "central": -2364018.0,
+    "rango_uf": [
+     -64.999,
+     -49.0
+    ],
+    "anio": 2026,
+    "fuente": "cost_savings_levers L13 (10 % de L12; supuesto)",
+    "estimado": true,
+    "metodo": "SUPUESTO de Z02; sin caso medido.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "co2e_incorporado_delta_t": [
+     -0.68,
+     -0.45
+    ],
+    "fuente": [
+     "L13"
+    ],
+    "confianza": "baja"
+   },
+   "mapeo_evaluador": {
+    "campo": "Proyecto.estacionamientos.m2_por_cupo",
+    "valor": "× 0,9"
+   },
+   "restricciones": {
+    "requiere": "antes del permiso"
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "est_menos_estacionamiento_subterraneo"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "binario",
+    "zonas_termicas_validas": null
+   }
+  },
+  {
+   "id": "obra_gestion_rcd",
+   "nombre": "Plan de gestión y reducción de residuos (RCD) y modulación",
+   "categoria": "obra",
+   "descripcion": "Plan de RCD con segregación y modulación de tabiques y placas a medidas estándar (1,20 / 0,90 / 0,30 m).",
+   "unidad": "% del costo directo",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "% del costo directo",
+    "rango": [
+     -0.64,
+     -0.1
+    ],
+    "central": -0.4,
+    "rango_uf": [
+     -0.0,
+     -0.0
+    ],
+    "anio": 2026,
+    "fuente": "cost_savings_levers L11 (1,19 % del presupuesto en gestión de RCD × 8-54 % de reducción) y L09 (−17,7 % de compra de placas)",
+    "estimado": true,
+    "metodo": "Unidad porcentual: multiplicar por el costo directo del proyecto. Solo costo de gestión; sin merma del material.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "residuos_frac": [
+     -0.54,
+     -0.08
+    ],
+    "fuente": [
+     "L09",
+     "L11"
+    ],
+    "confianza": "media",
+    "nota": "Carbono no cuantificado (menos material comprado y transporte); no afirmar doble dividendo numérico."
+   },
+   "mapeo_evaluador": {
+    "campo": "Proyecto.obra.plan_rcd",
+    "valor": true
+   },
+   "restricciones": {},
+   "compatibilidades": {
+    "combina_bien": [],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "binario",
+    "zonas_termicas_validas": null
+   }
+  },
+  {
+   "id": "pas_orientacion_ns",
+   "nombre": "Orientar fachadas largas a norte y sur",
+   "categoria": "pasivo",
+   "descripcion": "Eje largo del edificio E-O (fachadas largas a N y S). Decisión de implantación sin costo.",
+   "unidad": "edificio",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "edificio",
+    "rango": [
+     0,
+     0
+    ],
+    "central": 0.0,
+    "rango_uf": [
+     0.0,
+     0.0
+    ],
+    "anio": 2026,
+    "fuente": "passive_measures_cl orient_NS (decisión de diseño)",
+    "estimado": false,
+    "metodo": "Costo cero.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "ahorro_demanda_kwh_m2a": {
+     "A": 14.3,
+     "D": 20.69,
+     "E": 11.2,
+     "F": 7.5,
+     "I": 1.4
+    },
+    "ahorro_frac_zonaD": 0.404,
+    "co2e_kg_m2a_zonaD": 1.77,
+    "fuente": [
+     "Z06 §2.3",
+     "passive_measures_cl"
+    ],
+    "confianza": "media",
+    "nota": "Ahorro operacional: se reporta aparte. Solo en modo terreno o anteproyecto: con permiso otorgado es un rediseño."
+   },
+   "mapeo_evaluador": {
+    "campo": "Edificio.orientacion_eje_largo",
+    "valor": "E-O"
+   },
+   "restricciones": {
+    "condicion": "forma del terreno, distanciamientos y rasantes (OGUC)",
+    "modo": "terreno/anteproyecto"
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "pas_redistribuir_vidrio",
+     "pas_alero_norte"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [
+    "dem_base_ds15_zonaD_bloque"
+   ],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "binario",
+    "zonas_termicas_validas": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H",
+     "I"
+    ]
+   }
+  },
+  {
+   "id": "pas_redistribuir_vidrio",
+   "nombre": "Redistribuir vidrio hacia el norte (N 40 / S 20 / E-O 10 %)",
+   "categoria": "pasivo",
+   "descripcion": "Mover superficie vidriada al norte y reducir la total (−13 %); el m2 de vidrio que sale se reemplaza por muro opaco con EIFS 50 mm.",
+   "unidad": "m2 de vidrio sustituido por muro",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     -77972,
+     -32350
+    ],
+    "central": -55161.0,
+    "rango_uf": [
+     -1.88,
+     -0.78
+    ],
+    "anio": 2026,
+    "fuente": "MINVU DS27 RM 2025: ventana aluminio DVH 3,59-3,96 UF/m2 y PVC grande 4,69 vs muro albañilería + EIFS 50 + estuco + pintura 2,81 UF/m2",
+    "estimado": false,
+    "metodo": "Hasta −3,1 UF/m2 en zonas F-I donde la base exige ventana triple (prima supuesta).",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "ahorro_demanda_kwh_m2a_zonaD": 3.06,
+    "ahorro_frac_zonaD": 0.06,
+    "capex_uf_edificio_1440m2": [
+     -36.1,
+     -24.4
+    ],
+    "fuente": [
+     "passive_measures_cl vidrio_N40_S20"
+    ],
+    "confianza": "media",
+    "nota": "Ahorra CAPEX en todas las zonas; el efecto energético cambia de signo en zonas frías si se reduce vidrio norte."
+   },
+   "mapeo_evaluador": {
+    "campo": "Edificio.wwr_por_orientacion",
+    "valor": {
+     "N": 0.4,
+     "S": 0.2,
+     "E": 0.1,
+     "O": 0.1
+    }
+   },
+   "restricciones": {
+    "normativa": [
+     "DS 15 Tabla 3 (% máx. de vidrio por orientación y U)",
+     "OGUC 4.1.10 iluminación y ventilación mínima de recintos"
+    ],
+    "arquitectura": "toca la fachada aprobada: requiere al arquitecto y modificación de proyecto si hay permiso"
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "pas_alero_norte",
+     "esp_ventana_pvc"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [
+    "dem_base_ds15_zonaD_bloque"
+   ],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "continuo WWR por orientación",
+    "zonas_termicas_validas": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H",
+     "I"
+    ]
+   }
+  },
+  {
+   "id": "pas_reducir_vidrio",
+   "nombre": "Reducir 10 puntos de vidrio en todas las fachadas",
+   "categoria": "pasivo",
+   "descripcion": "Bajar la razón ventana/muro 10 puntos; cada m2 de vidrio eliminado pasa a muro opaco.",
+   "unidad": "m2 de vidrio eliminado",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     -77972,
+     -32350
+    ],
+    "central": -55161.0,
+    "rango_uf": [
+     -1.88,
+     -0.78
+    ],
+    "anio": 2026,
+    "fuente": "MINVU DS27 RM 2025 (ver pas_redistribuir_vidrio)",
+    "estimado": false,
+    "metodo": "Igual que redistribuir.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "ahorro_demanda_kwh_m2a": {
+     "A": 2.2,
+     "D": 9.43,
+     "E": 0.8,
+     "F": 0.3,
+     "I": -5.3
+    },
+    "capex_uf_edificio_1440m2_zonaD": [
+     -86.6,
+     -58.5
+    ],
+    "fuente": [
+     "passive_measures_cl wwr_menos10"
+    ],
+    "confianza": "baja",
+    "nota": "PROHIBIR en zonas donde domina la calefacción (E a I): empeora la demanda."
+   },
+   "mapeo_evaluador": {
+    "campo": "Edificio.wwr",
+    "valor": "−0,10"
+   },
+   "restricciones": {
+    "zonas_prohibidas": [
+     "G",
+     "H",
+     "I"
+    ],
+    "normativa": [
+     "OGUC 4.1.10 iluminación mínima"
+    ]
+   },
+   "compatibilidades": {
+    "combina_bien": [],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [
+    "dem_base_ds15_zonaD_bloque"
+   ],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "continuo",
+    "zonas_termicas_validas": [
+     "A",
+     "C",
+     "D"
+    ]
+   }
+  },
+  {
+   "id": "pas_ventilacion_cruzada",
+   "nombre": "Ventilación cruzada nocturna",
+   "categoria": "pasivo",
+   "descripcion": "Aberturas enfrentadas y shafts desde el anteproyecto para ventilar de noche en verano (6 ach).",
+   "unidad": "edificio",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "edificio",
+    "rango": [
+     0,
+     0
+    ],
+    "central": 0.0,
+    "rango_uf": [
+     0.0,
+     0.0
+    ],
+    "anio": 2026,
+    "fuente": "passive_measures_cl vent_cruzada",
+    "estimado": false,
+    "metodo": "Costo cero si se diseña desde el anteproyecto.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "ahorro_demanda_kwh_m2a_zonaD": 5.69,
+    "ahorro_frac_zonaD": 0.111,
+    "fuente": [
+     "passive_measures_cl"
+    ],
+    "confianza": "media"
+   },
+   "mapeo_evaluador": {
+    "campo": "Edificio.ventilacion_cruzada",
+    "valor": true
+   },
+   "restricciones": {
+    "condicion": "seguridad nocturna (antepechos, rejas) y ruido"
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "pas_masa_termica"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "binario",
+    "zonas_termicas_validas": [
+     "A",
+     "C",
+     "D",
+     "E"
+    ]
+   }
+  },
+  {
+   "id": "pas_masa_termica",
+   "nombre": "Masa térmica expuesta",
+   "categoria": "pasivo",
+   "descripcion": "Dejar accesible la masa interior de hormigón o albañilería (sin cielos falsos ni revestimientos livianos en losas).",
+   "unidad": "edificio",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "edificio",
+    "rango": [
+     0,
+     0
+    ],
+    "central": 0.0,
+    "rango_uf": [
+     0.0,
+     0.0
+    ],
+    "anio": 2026,
+    "fuente": "passive_measures_cl masa_alta",
+    "estimado": false,
+    "metodo": "Costo cero si la estructura ya es H.A. o albañilería; puede ahorrar cielo falso (no cuantificado).",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "ahorro_demanda_kwh_m2a_zonaD": 8.67,
+    "ahorro_frac_zonaD": 0.169,
+    "fuente": [
+     "passive_measures_cl"
+    ],
+    "confianza": "baja"
+   },
+   "mapeo_evaluador": {
+    "campo": "Edificio.masa_expuesta",
+    "valor": true
+   },
+   "restricciones": {
+    "condicion": "acústica y paso de instalaciones"
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "pas_ventilacion_cruzada"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "binario",
+    "zonas_termicas_validas": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E"
+    ]
+   }
+  },
+  {
+   "id": "pas_alero_norte",
+   "nombre": "Alero o balcón de 0,6 m sobre ventanas al norte",
+   "categoria": "pasivo",
+   "descripcion": "Protección solar fija al norte. Neutro si el balcón o la losa ya existe; financiable con el ahorro de vidrio.",
+   "unidad": "m2 de alero",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     0,
+     62212
+    ],
+    "central": 31106.0,
+    "rango_uf": [
+     0.0,
+     1.5
+    ],
+    "anio": 2026,
+    "fuente": "passive_measures_cl alero_N (≤ 1,5 UF/m2 de alero adicional)",
+    "estimado": true,
+    "metodo": "Supuesto de Z06 para alero adicional.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "ahorro_demanda_kwh_m2a": {
+     "A": 0.1,
+     "D": 6.21,
+     "E": -0.4,
+     "I": -3.3
+    },
+    "fuente": [
+     "passive_measures_cl"
+    ],
+    "confianza": "media",
+    "nota": "Cambia de signo en zonas frías."
+   },
+   "mapeo_evaluador": {
+    "campo": "Edificio.alero_norte_m",
+    "valor": 0.6
+   },
+   "restricciones": {
+    "zonas_prohibidas": [
+     "E",
+     "F",
+     "G",
+     "H",
+     "I"
+    ],
+    "normativa": [
+     "rasantes y adosamiento OGUC"
+    ]
+   },
+   "compatibilidades": {
+    "combina_bien": [
+     "pas_redistribuir_vidrio"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [],
+   "modo_zeb": {
+    "presupuesto_neutro": true,
+    "gen": "continuo 0-1,2 m",
+    "zonas_termicas_validas": [
+     "A",
+     "D"
+    ]
+   }
+  },
+  {
+   "id": "pas_muro_eifs_extra",
+   "nombre": "Aislación de muro +5 cm EPS (pagada con ahorros)",
+   "categoria": "pasivo",
+   "descripcion": "Subir EIFS de 50 a 100 mm sobre el mínimo DS 15. Tiene costo: solo entra al paquete si otro gen libera el CAPEX.",
+   "unidad": "m2 de muro",
+   "forma_3d": {
+    "geometria": null,
+    "parametros": {},
+    "materiales": [],
+    "vegetacion": null
+   },
+   "costo": {
+    "moneda": "CLP",
+    "unidad": "m2",
+    "rango": [
+     6636,
+     6636
+    ],
+    "central": 6636,
+    "rango_uf": [
+     0.16,
+     0.16
+    ],
+    "anio": 2026,
+    "fuente": "MINVU DS27 RM 2025: EIFS 50 mm 1,27 → 100 mm 1,43 UF/m2",
+    "estimado": false,
+    "metodo": "Costo marginal +0,033 UF/m2 por cm.",
+    "signo": "negativo = ahorro de CAPEX (delta frente a la especificación base del proyecto)"
+   },
+   "mantencion": {},
+   "agua": {
+    "riego_m3_anio": 0
+   },
+   "efectos_por_unidad": {
+    "ahorro_demanda_kwh_m2a_zonaD": 6.39,
+    "capex_uf_edificio_1440m2": 103.2,
+    "fuente": [
+     "passive_measures_cl muro_5cm"
+    ],
+    "confianza": "media",
+    "nota": "Ahorro operacional aparte; no es neutro."
+   },
+   "mapeo_evaluador": {
+    "campo": "Edificio.muro.eifs_mm",
+    "valor": 100
+   },
+   "restricciones": {},
+   "compatibilidades": {
+    "combina_bien": [
+     "esp_aislacion_lana_vidrio"
+    ],
+    "excluye": []
+   },
+   "patrones_biofilicos": [],
+   "casos": [],
+   "coef_ref": [],
+   "modo_zeb": {
+    "presupuesto_neutro": false,
+    "gen": "binario",
+    "zonas_termicas_validas": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H",
+     "I"
+    ]
+   }
+  }
+ ],
+ "correcciones_a_existentes": [
+  {
+   "id": "edificio_hormigon_bajo_carbono",
+   "campo": "efectos_por_unidad.co2e_reduccion_frac_cemento",
+   "valor_actual": [
+    0.2,
+    0.45
+   ],
+   "valor_nuevo": [
+    0.3,
+    0.44
+   ],
+   "campo_extra": {
+    "co2e_incorporado_delta_kg_m3": [
+     -141,
+     -96
+    ]
+   },
+   "fuente": "DAP Polpaico GN35 (179 vs 320) y HormiEco (≥30 %)",
+   "url": "https://www.emb.cl/construccion/noticia.mvc?ni=polpaico-obtiene-certificacion-ambiental-clave-para-su-hormigon-y-lanza-solucion-con-39-menos-emisiones&nid=20260512w1",
+   "informe": "Z01-008, Z02 L05, Z03",
+   "nota": "Costo [0, 15.000] CLP/m3 sigue siendo SUPUESTO: no hay precio publicado. −52 a −76 kgCO2e/m2 construido con 0,54 m3/m2."
+  },
+  {
+   "id": "edificio_madera_masiva",
+   "campo": "costo.metodo",
+   "valor_actual": "prima de madera 0-15 %",
+   "valor_nuevo": "prima CLT/glulam +10 % a +22 % frente a H.A. (UNAB, CIM UC); no es presupuesto neutro",
+   "fuente": "UNAB; CIM UC; Felmer 2022",
+   "url": "https://repositorio.unab.cl/items/e4cacf82-7823-4ba2-af8c-04c9591b8f5d",
+   "informe": "Z01-019, Z05 (+1,25 % en un caso de EE.UU.)",
+   "nota": "Entramado ligero 1-2 pisos sí es −0,3 % a −6 % frente a albañilería (CIM UC, INFOR). Marcar modo_zeb.presupuesto_neutro=false."
+  },
+  {
+   "id": "techo_extensivo_sedum_nativas",
+   "campo": "restricciones.carga_kg_m2_saturado",
+   "valor_actual": [
+    80,
+    150
+   ],
+   "valor_nuevo": [
+    120,
+    250
+   ],
+   "fuente": "Manual UCEN 2024",
+   "url": "https://arquitecturadelpaisaje.ucentral.cl/pdf/manual_techos_verdes_.pdf",
+   "informe": "Z04 §2.3"
+  },
+  {
+   "id": "techo_extensivo_sedum_nativas",
+   "campo": "forma_3d.parametros.espesor_sustrato_m",
+   "valor_actual": [
+    0.08,
+    0.12
+   ],
+   "valor_nuevo": [
+    0.1,
+    0.15
+   ],
+   "fuente": "Reyes et al. 2016 Ecol. Eng. 97:624 (5 cm: pico 54 °C) y Manual UCEN",
+   "url": "https://arquitecturadelpaisaje.ucentral.cl/pdf/manual_techos_verdes_.pdf",
+   "informe": "Z04 §2.3"
+  },
+  {
+   "id": "techo_extensivo_sedum_nativas",
+   "campo": "agua.riego_m3_m2_anio",
+   "valor_actual": [
+    0.05,
+    0.15
+   ],
+   "valor_nuevo": [
+    0.442,
+    0.598
+   ],
+   "fuente": "Manual UCEN, Tabla 3",
+   "url": "https://arquitecturadelpaisaje.ucentral.cl/pdf/manual_techos_verdes_.pdf",
+   "informe": "Z04 §2.4",
+   "nota": "Mismo ajuste para techo_biosolar [0,03-0,12] y techo_semiintensivo_pradera_nativa. Piso de rescate: 0,211 m3/m2 (nov-mar)."
+  },
+  {
+   "id": "techo_extensivo_sedum_nativas",
+   "campo": "forma_3d.vegetacion.especies_sugeridas",
+   "valor_actual": [
+    "sedum",
+    "pata_de_guanaco",
+    "frankenia",
+    "oxalis",
+    "bulbine"
+   ],
+   "valor_nuevo": [
+    "erigeron_luxurians",
+    "glandularia_berteroi",
+    "haplopappus_valparadisiacus",
+    "menodora_linoides",
+    "nassella_laevissima",
+    "cistanthe_laxiflora",
+    "frankenia",
+    "eryngium_paniculatum"
+   ],
+   "fuente": "Manual UCEN: asociación \"Todo Terreno\" (RM) y \"Costa\", supervivencia medida en azotea de Santiago",
+   "url": "https://arquitecturadelpaisaje.ucentral.cl/pdf/manual_techos_verdes_.pdf",
+   "informe": "Z04 §4",
+   "nota": "oxalis (O. rosea) sin respaldo: su congénere falló en el techo UCEN. Sedum es exótica y sin ensayo chileno comparado. Ver ids exactos en especies_parche.json."
+  },
+  {
+   "id": "techo_extensivo_sedum_nativas",
+   "campo": "mantencion.clp_m2_anio",
+   "valor_actual": [
+    1000,
+    20000
+   ],
+   "valor_nuevo": [
+    7600,
+    15300
+   ],
+   "fuente": "Melbourne/Arup 2018: 5-10 % del CAPEX al año (5 % si > 100 m2) × 152.500 CLP/m2",
+   "url": "https://www.toronto.ca/city-government/planning-development/official-plan-guidelines/green-roofs/green-roof-bylaw/",
+   "informe": "Z05 §12",
+   "nota": "Costo operacional: aparte del presupuesto."
+  },
+  {
+   "id": "techo_extensivo_sedum_nativas",
+   "campo": "costo",
+   "valor_actual": [
+    100000,
+    205000
+   ],
+   "valor_nuevo": [
+    100000,
+    205000
+   ],
+   "fuente": "Toronto green roof bylaw, pago en lugar C$200/m2 ≈ US$145 ≈ CLP 150.000/m2",
+   "url": "https://www.toronto.ca/city-government/planning-development/official-plan-guidelines/green-roofs/green-roof-bylaw/",
+   "informe": "Z05 §12, Z02 §12, Z04 §10",
+   "nota": "CONFIRMA orden de magnitud, pero sigue SIN precio chileno (Z02). Solo plantas nativas: $18.000-27.000/m2 (6-9 plantas/m2 supuesto × mediana $3.000). Toda la fuente de conversión con USD 950 en _casos_chile_y_costos.md está 8 % baja."
+  },
+  {
+   "id": "techo_frio_alto_albedo",
+   "campo": "costo.rango",
+   "valor_actual": [
+    8000,
+    25000
+   ],
+   "valor_nuevo": [
+    0,
+    7258
+   ],
+   "fuente": "passive_measures_cl techo_frio: costo 0 si el color se especifica de partida; hasta 0,175 UF/m2 si requiere pintura (MINVU DS27)",
+   "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+   "informe": "Z06 §10",
+   "nota": "Solo zonas A, C, D: en zonas frías penaliza calefacción (−0,9 kWh/m2·año en I)."
+  },
+  {
+   "id": "techo_solar_fv",
+   "campo": "costo.rango",
+   "valor_actual": [
+    1000000,
+    2000000
+   ],
+   "valor_nuevo": [
+    460000,
+    655000
+   ],
+   "fuente": "Índice de precios FV Minenergía 2025, techo, sin IVA, suma de medianas por componente (100-300 kW 460.000; 30-100 kW 551.000; 10-30 kW 655.000 CLP/kW)",
+   "url": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/reportes/Z06-diseno-pasivo.md",
+   "informe": "Z06 §2.4",
+   "nota": "Sin IVA y suma de medianas (no es la mediana del total). Con IVA 19 %: 547.000-779.000. La FV nunca es presupuesto neutro: es una mejora que se financia con genes de ahorro."
+  },
+  {
+   "id": "fachada_trepadora_cables",
+   "campo": "coef_ref",
+   "valor_actual": [
+    "dt_fachada_verde_superficie",
+    "baf_muro_verde"
+   ],
+   "valor_nuevo": [
+    "dt_fachada_verde_superficie",
+    "baf_muro_trepadora_suelo"
+   ],
+   "fuente": "BFF 2020",
+   "url": "https://www.berlin.de/sen/uvk/_assets/natur-gruen/landschaftsplanung/bff-biotopflaechenfaktor/tf_bff.pdf",
+   "informe": "Z07 (cruce)",
+   "nota": "Vásquez et al. 2020 (PUC, 4 fachadas de Santiago): hasta −8 °C y +30 % HR de día; da fuente a dt_fachada_verde_superficie (hoy \"sin fuente\")."
+  },
+  {
+   "id": "(metodo_riego)",
+   "campo": "metodo_riego.ET0_mm_anio",
+   "valor_actual": 1250,
+   "valor_nuevo": 1320,
+   "fuente": "CORFO-INNOVA 2014",
+   "url": "https://repositoriodigital.corfo.cl/server/api/core/bitstreams/c651bf74-d22b-43c3-b514-a283c3cad0d9/content",
+   "informe": "Z07"
+  }
+ ],
+ "recetas_zeb": {
+  "zeb_obra_gruesa_neutra": {
+   "genes": [
+    "esp_acero_eaf",
+    "esp_hormigon_grado_ajustado",
+    "est_optimizacion_estructural",
+    "est_acero_cortado_doblado",
+    "edificio_hormigon_bajo_carbono"
+   ],
+   "efecto_estimado": "edificio H.A. 5+ pisos: 295 → ~137 kgCO2e/m2 con barras EAF + hormigón DAP (Z01); ahorro 0,2-0,3 UF/m2 de L01+L10",
+   "nota": "Ahorros de L01 y L10 financian el sobrecosto (aún sin cotizar) del hormigón DAP."
+  },
+  "zeb_terminaciones_neutras": {
+   "genes": [
+    "esp_aislacion_lana_vidrio",
+    "esp_tabique_pino",
+    "esp_bloque_hormigon",
+    "obra_gestion_rcd"
+   ]
+  },
+  "zeb_pasivo_zonaD": {
+   "genes": [
+    "pas_orientacion_ns",
+    "pas_redistribuir_vidrio",
+    "pas_ventilacion_cruzada",
+    "pas_masa_termica",
+    "pas_alero_norte",
+    "techo_frio_alto_albedo"
+   ],
+   "efecto_estimado": "51,2 → 34,1 kWh/m2·año (−33 %) con ΔCAPEX −36 a +147 UF en 1.440 m2 (Z06)",
+   "zonas": [
+    "D"
+   ]
+  },
+  "zeb_mejora_financiada": {
+   "genes_ahorro": [
+    "est_menos_estacionamiento_subterraneo",
+    "est_optimizacion_estructural",
+    "pas_redistribuir_vidrio"
+   ],
+   "genes_mejora": [
+    "techo_extensivo_sedum_nativas",
+    "calle_arbol_copa_grande",
+    "pas_muro_eifs_extra",
+    "techo_solar_fv"
+   ],
+   "regla": "Σ ΔCAPEX(p10 de ahorros, el menos favorable) + Σ costo(p90 de mejoras) ≤ 0; ahorro operacional nunca entra"
+  }
+ },
+ "fuentes": {
+  "Z01": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/reportes/Z01-materiales.md",
+  "Z02": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/reportes/Z02-presupuesto.md",
+  "Z03": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/reportes/Z03-carbono.md",
+  "Z04": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/reportes/Z04-flora.md",
+  "Z05": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/reportes/Z05-internacional.md",
+  "Z06": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/reportes/Z06-diseno-pasivo.md",
+  "materials_lowcarbon": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/datos/materials_lowcarbon.json",
+  "cost_savings_levers": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/datos/cost_savings_levers.json",
+  "passive_measures_cl": "/home/jeanfb/proyectos/Infra-2026/zero-extra-budget/datos/passive_measures_cl.json"
+ }
+}
