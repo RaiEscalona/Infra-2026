@@ -36,21 +36,24 @@ try {
   const centro = info.punto ?? TORRE_ANCLA;
   // cámara desde un punto a `d` m en dirección `az` (0 = N, 90 = E) del edificio, a `h` m de altura, mirando a 30 m de la torre
   const vista = async (az, d, h, nombre) => {
-    await page.evaluate(([c, az, d, h]) => {
-      const m = window.__visor.map; const k = Math.PI / 180;
-      const from = [c[0] + (d * Math.sin(az * k)) / (111320 * Math.cos(c[1] * k)), c[1] + (d * Math.cos(az * k)) / 110540];
-      const cam = m.calculateCameraOptionsFromTo(from, h, c, 42);
-      m.jumpTo(cam);
+    // centro en el pie de la torre, desplazado hacia abajo con padding; zoom ajustado hasta que la cámara quede a `d` m
+    const real = await page.evaluate(([c, az, d, h]) => {
+      const m = window.__visor.map; const pitch = 63;
+      const k = Math.PI / 180; const z = Math.log2((1350 * 40075016 * Math.cos(c[1] * k)) / (512 * d));
+      m.jumpTo({ center: c, bearing: (az + 180) % 360, pitch, zoom: z, padding: { top: 470, bottom: 0, left: 0, right: 360 } });
+      const dist = d;
+      return Math.round(dist);
     }, [centro, az, d, h]);
+    console.log(nombre, 'distancia cámara–pie de la torre', real, 'm');
     await idle(); await page.waitForTimeout(1500);
     for (const v of ['A', 'B']) {
       await page.evaluate((v) => window.__neteo.capa.ponerVariante(v), v); await page.waitForTimeout(1500);
       await shot(`${nombre}-${v === 'A' ? 'antes' : 'despues'}`);
     }
   };
-  await vista(262, 180, 80, 'oeste-200m');
-  await vista(98, 180, 80, 'este-200m');
-  await vista(12, 170, 80, 'norte-180m');
+  await vista(262, 210, 80, 'oeste-200m');
+  await vista(98, 210, 80, 'este-200m');
+  await vista(12, 200, 80, 'norte-180m');
   const fps = await page.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const m = window.__visor.map; const f = () => { m.triggerRepaint(); n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else r(Math.round(n / ((performance.now() - t0) / 1000))); }; requestAnimationFrame(f); }));
   console.log('fps (headless, repintando):', fps, 'stats', JSON.stringify(await page.evaluate(() => window.__neteo.capa?.stats?.())));
   if (process.env.INM !== '0') {

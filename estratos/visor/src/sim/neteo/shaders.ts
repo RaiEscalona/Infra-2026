@@ -245,7 +245,7 @@ export function materialPiel(THREE: any, u: UniformesAnim) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uT: u.uT, uMostrar: u.uMostrar, uRealce: u.uRealce, uDiv: u.uDiv, uAncho: u.uAncho, uSol: { value: new THREE.Vector3(...SOL) },
-      uMuro: { value: new THREE.Color('#ecd2b0') }, uAntepecho: { value: new THREE.Color('#d6a57c') }, uVidrio: { value: new THREE.Color('#4d6576') },
+      uMuro: { value: new THREE.Color('#f3e6d3') }, uAntepecho: { value: new THREE.Color('#e4cdb0') }, uVidrio: { value: new THREE.Color('#566e7e') },
       uMontante: { value: new THREE.Color('#efe6d6') }, uTecho: { value: new THREE.Color('#e9e2d4') },
     },
     vertexShader: /* glsl */ `
