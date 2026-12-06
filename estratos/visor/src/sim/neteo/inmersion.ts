@@ -553,7 +553,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     // ---------------- punto de vista por VISIBILIDAD REAL (render de ids a baja resolución)
     // Candidatos en el eje de las calzadas (cada 6 m) y en el punto de la vereda; 8 rumbos a 8° de altura. Rojo = fachadas,
     // FV y suelos intervenidos; azul = techos intervenidos; verde = árboles (ocluyen y restan si dominan el cuadro); negro = resto.
-    const elegirVista = () => {
+    const elegirVista = async () => {
       const W = 80, H = 50; const rt = new THREE.WebGLRenderTarget(W, H); const buf = new Uint8Array(W * H * 4);
       const cam = new THREE.PerspectiveCamera(70, W / H, 0.3, 2000); cam.rotation.order = 'YXZ';
       const mR = new THREE.MeshBasicMaterial({ color: 0xff0000, fog: false, side: THREE.DoubleSide }), mB = new THREE.MeshBasicMaterial({ color: 0x0000ff, fog: false, side: THREE.DoubleSide });
@@ -577,7 +577,9 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         for (let t = 3; t < L - 2; t += 8) { const x = A[0] + dir[0] * t, y = A[1] + dir[1] * t; if (Math.hypot(x, y) < 110) cand.push({ x, y, dir }); }
       }
       let mejor = { sc: -1e9, x: 0, y: 0, az: azMirada, dir: obs.dir as P }, mejorT = { sc: 0, x: 0, y: 0, az: 0 };
+      let ic = 0;
       for (const c of cand) {
+        if (++ic % 12 === 0) await e.ceder();   // no trabar el vuelo del mapa mientras se buscan vistas
         const dm = distMuro(c.x, c.y); if (dm < 4.5) continue;
         if (plantas.some((q) => Math.hypot(q[0] - c.x, q[1] - c.y) < q[2])) continue;
         cam.position.set(c.x, OJO, -c.y);
@@ -596,7 +598,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       scene.fog = fog0; renderer.toneMapping = tm0; renderer.setClearColor(cc0, ca0); renderer.setRenderTarget(rt0); rt.dispose(); [mR, mB, mG, mK].forEach((m) => m.dispose());
       return { mejor, mejorT, n: cand.length };
     };
-    const vista = elegirVista();
+    const vista = await elegirVista();
     const P0 = { x: vista.mejor.x, y: vista.mejor.y };
     // el riel sigue la calle en el sentido más parecido a la mirada elegida
     let D0: P = vista.mejor.dir; { const dz = dirAltAz(0, vista.mejor.az); if (D0[0] * dz[0] + D0[1] * -dz[2] < 0) D0 = [-D0[0], -D0[1]]; }

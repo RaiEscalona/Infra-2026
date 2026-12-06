@@ -168,3 +168,46 @@ export function puntosRutas(A: Acceso, completos: number[], aLocal: (lon: number
   }
   return out;
 }
+
+// ---------- paquetes estimados para escenas en vivo (escena_viva.ts): sin grafo peatonal ----------
+export interface DestinoEstimado { tipo: 'cesfam' | 'paradero' | 'plaza'; lonlat: [number, number]; nombre?: string; id?: string }
+const UMBRAL_M: Record<string, number> = { cesfam: 800, paradero: 400, plaza: 400 };
+export const FACTOR_DESVIO = 1.3;       // largo de ruta ≈ línea recta × 1,3 (supuesto de desvío urbano; sin grafo)
+export const CRUCE_CADA_M = 100;        // supuesto: un cruce (2 rebajes) cada 100 m de ruta
+export const FRAC_VEREDA_A_REHACER = 0.3; // supuesto: 30 % de la ruta con vereda a rehacer (1,5 m de ancho)
+const distM = (a: [number, number], b: [number, number]) => { const kx = 111320 * Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180); return Math.hypot((a[0] - b[0]) * kx, (a[1] - b[1]) * 110540); };
+
+/**
+ * Paquetes de acceso ESTIMADOS (formato neteo-paquetes-acceso/0.1 de H) para una escena sin precálculo: desde el origen `escena`
+ * (sus manzanas, con el Censo agregado) hasta el destino más cercano de cada tipo, en línea recta × 1,3. Obras supuestas: un cruce
+ * con rebaje en ambos extremos cada 100 m y el 30 % de la ruta con vereda a rehacer, a costos SERVIU (rebaje 9,0355 UF; acera 1,0089 UF/m²).
+ * Todo rotulado `estimado` (modo_evidencia 'estimado_linea_recta'): sirve para ordenar, no para presupuestar.
+ */
+export function paquetesEstimados(origen: [number, number], personas: Record<string, number>, destinos: DestinoEstimado[], escenaId = 'viva'): any {
+  const obras: any[] = []; const paquetes: any[] = [];
+  for (const tipo of ['cesfam', 'paradero', 'plaza'] as const) {
+    const ds = destinos.filter(d => d.tipo === tipo); if (!ds.length) continue;
+    const d = ds.reduce((b, x) => (distM(origen, x.lonlat) < distM(origen, b.lonlat) ? x : b));
+    const largo = distM(origen, d.lonlat) * FACTOR_DESVIO;
+    const ids: string[] = [];
+    const nCruces = Math.max(1, Math.round(largo / CRUCE_CADA_M));
+    for (let k = 0; k < nCruces; k++) {
+      const u = (k + 0.5) / nCruces; const ll: [number, number] = [origen[0] + (d.lonlat[0] - origen[0]) * u, origen[1] + (d.lonlat[1] - origen[1]) * u];
+      const id = `e_${tipo}_x${k}`; ids.push(id);
+      obras.push({ id, tipologia: 'calle_rebaje_accesible', unidad: 'dispositivo', cantidad: 2, evidencia: 'supuesto_linea_recta', lonlat: ll, escenario: 'base', costo_clp: 2 * 9.0355 * 41474.35 });
+    }
+    const m2 = largo * FRAC_VEREDA_A_REHACER * 1.5; const idv = `e_${tipo}_v`; ids.push(idv);
+    obras.push({ id: idv, tipologia: 'calle_ensanche_vereda', unidad: 'm2', cantidad: +m2.toFixed(1), evidencia: 'supuesto_linea_recta', lonlat: [(origen[0] + d.lonlat[0]) / 2, (origen[1] + d.lonlat[1]) / 2], escenario: 'base', costo_clp: m2 * 1.0089 * 41474.35 });
+    const costo = obras.filter(o => ids.includes(o.id)).reduce((s, o) => s + o.costo_clp, 0);
+    paquetes.push({ id: `p_escena_${tipo}`, origen: 'escena', destino_tipo: tipo, destino: { id: d.id ?? '', nombre: d.nombre ?? tipo, lonlat: d.lonlat }, largo_m: +largo.toFixed(0), umbral_m: UMBRAL_M[tipo],
+      dentro_de_umbral: largo <= UMBRAL_M[tipo], obras: ids, obras_pesimista: [], obras_opcionales: [], personas, costo_clp: costo, geometria: { type: 'LineString', coordinates: [origen, d.lonlat] } });
+  }
+  return { version: 'neteo-paquetes-acceso/0.1', escena: escenaId, escena_neteo: { id: escenaId }, modo_evidencia: 'estimado_linea_recta',
+    nota_evidencia: `Rutas estimadas en línea recta × ${FACTOR_DESVIO} sin grafo peatonal; obras supuestas (un cruce cada ${CRUCE_CADA_M} m, ${FRAC_VEREDA_A_REHACER * 100} % de vereda a rehacer). Estimado: auditar en terreno.`, obras, paquetes };
+}
+
+/** Registra (o borra, si vienen vacíos) los paquetes de una escena en vivo. Acepta el JSON de H o la salida de paquetesEstimados. */
+export function registrarPaquetesDeEscena(escenaId: string, paq: any) {
+  if (!paq || !(paq.paquetes ?? []).length) { registrarAcceso(escenaId, null); return null; }
+  const a = indexarPaquetes(paq, escenaId); registrarAcceso(escenaId, a); return a;
+}

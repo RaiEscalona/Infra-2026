@@ -7,7 +7,7 @@ import { parsearRestricciones, violaciones } from './restricciones';
 import { evaluarCompleto, frenteAReferencia, cargarCoeficientes, type CoefCompletos } from './evaluador';
 import { aplicarSombra } from './sombra';
 import { cargarReglasAcceso } from './accesibilidad';
-import { cargarAcceso } from './acceso';
+import { cargarAcceso, registrarPaquetesDeEscena } from './acceso';
 
 const ctx = self as unknown as { postMessage: (m: DelWorker, t?: Transferable[]) => void; onmessage: ((ev: MessageEvent<AlWorker>) => void) | null };
 const enviar = (m: DelWorker, t?: Transferable[]) => ctx.postMessage(m, t);
@@ -34,7 +34,10 @@ ctx.onmessage = async (ev) => {
       if (msg.coef) C = msg.coef as Coef;
       K = K ?? (await cargarCoeficientes().catch(() => null));
       if (!reglasAcceso) reglasAcceso = await cargarReglasAcceso().catch(() => null);
-      if (escena.id) await cargarAcceso(escena.id).catch(() => null);
+      // eje Acceso: paquetes estimados de una escena en vivo (extras.paquetesAcceso) o, si no vienen, los precalculados de H por id
+      const pa = (msg.extras as any)?.paquetesAcceso;
+      if (pa !== undefined) registrarPaquetesDeEscena(escena.id ?? '', pa);
+      else if (escena.id) await cargarAcceso(escena.id).catch(() => null);
       if (!especiesCargadas) { especiesCargadas = true; await fetch('/data/neteo/especies.json').then(r => r.json()).then(registrarEspecies).catch(() => null); }
       const p = preparar(escena);
       enviar({ tipo: 'preparada', resumen: { edificios: p.edificios.length, aristas: p.edificios.reduce((s, e) => s + e.aristas.length, 0), medianeras: p.edificios.reduce((s, e) => s + e.aristas.filter(a => a.medianera).length, 0), areaLibre: Math.round(p.areaLibre), calles: p.calles.length } });

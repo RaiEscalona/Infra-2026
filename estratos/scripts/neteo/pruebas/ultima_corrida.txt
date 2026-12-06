@@ -1,5 +1,5 @@
-OK   ≥ 20.000 evaluaciones · 20201 en 545 ms (Node)
-OK   corrida ≤ 4 s · 545 ms
+OK   ≥ 20.000 evaluaciones · 20201 en 574 ms (Node)
+OK   corrida ≤ 4 s · 574 ms
 OK   métricas de la recomendada = escena_resultado_A ± 1 % · costo_uf 0.00%, co2_neto_t_anio 0.00%, kwh_pv_anio 0.00%, retencion_m3_anio 0.00%, riego_m3_anio 0.00%, fraccion_fresca 0.00%, shannon_habitats 0.00%, gasto_vertical 0.00%
 OK   mismas celdas llenas que el prototipo · 52 vs 52
 OK   todas las élites respetan presupuesto y agua
@@ -18,12 +18,12 @@ OK   caso A: todas las métricas con p10–p90, confianza y fuente · 15 métric
       A: carbono neto 30a Δ -1100 [-1800, -820] tCO2e (estimado); PV 720000 kWh/año (sustituto sin sombra 845664); escorrentía inv 1100 m3; riego ver 810 m3; BAF 0.24; sombra vereda 0.043→0.045; ΔUTCI -0.011 °C; año neteo 9
 OK   caso A: carbono neto 30a < 0 en todo el rango · netea
 OK   caso A: cifras a 2 significativas
-OK   caso B: todas las métricas con p10–p90, confianza y fuente · 15 métricas, Monte Carlo N=200 en 85 ms; PV descontado por sombra de vecinos (horizonte de Cielo Común): factor medio 0.90 en 37 techos
+OK   caso B: todas las métricas con p10–p90, confianza y fuente · 15 métricas, Monte Carlo N=200 en 78 ms; PV descontado por sombra de vecinos (horizonte de Cielo Común): factor medio 0.90 en 37 techos
       B: carbono neto 30a Δ 0.24 [0.12, 0.25] tCO2e (estimado); PV 0 kWh/año (sustituto sin sombra 0); escorrentía inv 0 m3; riego ver 1.3 m3; BAF 0.0003; sombra vereda 0.043→0.043; ΔUTCI 0 °C; año neteo no
 OK   caso B: "solo fachadas no netea" · no netea: el carbono incorporado supera lo evitado y capturado en 30 años; consume 1.3 m³ de riego en verano sin retener lluvia en invierno
 OK   caso B: cifras a 2 significativas
 OK   m1: usa las 6 parcelas · 6 parcelas, 24326 m², libre 12010 m²
-OK   m1: finalistas con CAPEX = X ± 2 % · X 2352.5 UF; 2399, 2398, 2399, 2399; 2229 ms
+OK   m1: finalistas con CAPEX = X ± 2 % · X 2352.5 UF; 2399, 2398, 2399, 2399; 1917 ms
 OK   m1: se conservan los árboles existentes · 21
 OK   m1: la propuesta no quita sombra ni sube el UTCI de la vereda · sombra 0.035→0.036, ΔUTCI -0.0043
       m1: neto30 Δ -0.19 [-0.45, -0.13]; PV 0 kWh/año; escorrentía 13 m3; riego 9.5 m3; BAF 0→0.0027; veredicto netea
@@ -33,13 +33,13 @@ OK   vereda 3 m: árbol en vereda con alcorque a nivel · deja 2.00 m libres (�
 OK   escena con peatonales de 1,8 m: 0 árboles en las peatonales (en calles locales van a oreja) y el panel dice por qué · Ahumada: vereda de 1.80 m: un árbol dejaría 0.80 m (< 1.2 m) y las calles no se tocan; esta cuadra no admite árboles sin quitar estacionamiento
 OK   ninguna vereda queda bajo 1,20 m libres ni con superficie no firme en la ruta · 432 árboles de calle; permeable en ruta: ninguno
 OK   stgo-centro: paquetes de ruta cargados · 12 paquetes con obras, 19 obras, evidencia observado
-OK   stgo-centro: ninguna finalista con un paquete a medias · 567 ms
+OK   stgo-centro: ninguna finalista con un paquete a medias · 543 ms
       stgo-centro: curva [{"presupuesto_uf":617,"neteo":98,"regla_simple":88},{"presupuesto_uf":1235,"neteo":101.5,"regla_simple":91.5},{"presupuesto_uf":2470,"neteo":109,"regla_simple":108.5},{"presupuesto_uf":4940,"neteo":109,"regla_simple":109}]
       stgo-centro: NETEO ×1.0 frente a la regla simple (lo más barato primero) con el mismo presupuesto en calle · NETEO 109 (10 rutas) vs simple 108.5 (10) con 2470 UF en calle; capex 29972 UF
 OK   stgo-centro, fondo de 1.000 UF: NETEO conecta ≥ 2× la demanda de la regla simple y sin paquetes a medias · NETEO ×343.0 frente a la regla simple (lo más barato primero) con el mismo presupuesto en calle: 171.5 vs 0.5 con 586 UF en calle; curva [{"presupuesto_uf":147,"neteo":88,"regla_simple":0},{"presupuesto_uf":293,"neteo":148.5,"regla_simple":0.5},{"presupuesto_uf":586,"neteo":171.5,"regla_simple":0.5},{"presupuesto_uf":1173,"neteo":181.5,"regla_simple":88}]
 OK   stgo-centro: los 4 indicadores de H y la demanda en la ficha · demanda 110→220; personas 0→23; ruta_continua_m 840→3000; cruces_accesibles_frac 0→0.67; ruta_sombra_frac 0→0.052; vereda_mal_estado_2011 4→0
 OK   m1-cerro-navia: paquetes de ruta cargados · 31 paquetes con obras, 110 obras, evidencia escenario
-OK   m1-cerro-navia: ninguna finalista con un paquete a medias · 1810 ms
+OK   m1-cerro-navia: ninguna finalista con un paquete a medias · 1827 ms
       m1-cerro-navia: curva [{"presupuesto_uf":581,"neteo":512,"regla_simple":91},{"presupuesto_uf":1162,"neteo":781.5,"regla_simple":224},{"presupuesto_uf":2324,"neteo":1062.5,"regla_simple":420},{"presupuesto_uf":4648,"neteo":1431.5,"regla_simple":1344.5}]
       m1-cerro-navia: NETEO ×2.5 frente a la regla simple (lo más barato primero) con el mismo presupuesto en calle · NETEO 1070.5 (20 rutas) vs simple 420 (10) con 2324 UF en calle; capex 2399 UF
 OK   m1-cerro-navia: los 4 indicadores de H y la demanda en la ficha · demanda 160→1200; personas 0→300; ruta_continua_m 30→4500; cruces_accesibles_frac 0→0.61; ruta_sombra_frac 0→0.0031; vereda_mal_estado_2011 37→20
@@ -53,5 +53,7 @@ OK   stgo-centro: anioNeteo = año en que la curva acumulada cruza 0
 OK   Pudahuel con 20 casas: el motor las rechaza con el mensaje de la norma · La zona L del PRC prohíbe «Residencial (todos)». No se pueden armar 20 casas (uso residencial) en este sitio.
 OK   m1 "solo fachadas y techos": la recomendada interviene techos o fachadas · 36 techos, 15 fachadas, 45 edificios con intervención visible
 OK   presupuesto que no alcanza para ninguna fachada: no hay recomendada y lo dice · ninguna propuesta interviene fachadas con este presupuesto y estas restricciones: no hay recomendada
+OK   escena en vivo sin paquetes: corre sin eje Acceso · 52 celdas; 
+OK   escena en vivo con paquetes estimados: eje Acceso activo, rotulado estimado, sin paquetes a medias · cesfam 572 m (dentro del umbral), paradero 295 m (dentro del umbral), plaza 143 m (dentro del umbral); completos p_escena_cesfam,p_escena_paradero,p_escena_plaza; demanda 0→260
 
 TODO OK

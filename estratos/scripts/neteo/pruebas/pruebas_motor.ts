@@ -8,7 +8,7 @@ import { aplicarSombra, factorSombraTecho, lonlatDe } from '../../../visor/src/s
 import { indexar } from '../../../visor/src/sim/cielo-comun/calc';
 import { disponerPrograma } from '../../../visor/src/sim/neteo/motor/programa';
 import { registrarPrograma } from '../../../visor/src/sim/neteo/motor/motor';
-import { comparacionReglaSimple, evaluarBits } from '../../../visor/src/sim/neteo/motor/acceso';
+import { comparacionReglaSimple, evaluarBits, paquetesEstimados, registrarPaquetesDeEscena } from '../../../visor/src/sim/neteo/motor/acceso';
 import { ubicarArbol, configurarAccesibilidad, contarEmpeorados } from '../../../visor/src/sim/neteo/motor/accesibilidad';
 import type { EscenaNeteo, RestriccionesNeteo } from '../../../visor/src/sim/neteo/motor/tipos';
 
@@ -226,6 +226,26 @@ for (const id of ['m1-cerro-navia', 'm2-ifc', 'stgo-centro']) {
   const p2 = preparar(escena, R2); const c2 = crearCorrida(p2, R2, C, { iter: 2000, semilla: 7, escena }); c2.paso(2000); const r2 = c2.resultado();
   const f2 = elegirFinalistas(r2, 5);
   ok(!f2.some(f => f.nombre === 'recomendada') && (r2.avisos ?? []).some(a => /no hay recomendada/.test(a)), 'presupuesto que no alcanza para ninguna fachada: no hay recomendada y lo dice', (r2.avisos ?? [])[0]);
+}
+// ---------- escena en vivo: paquetes de acceso estimados (línea recta × 1,3) por extras.paquetesAcceso ----------
+{
+  const escV: EscenaNeteo = { ...leer('data/neteo/escenas/m1-cerro-navia/base.json'), id: 'viva-prueba' };
+  const R = leer('data/neteo/escenas/m1-cerro-navia/restricciones_calle_vivible.json') as RestriccionesNeteo;
+  registrarPaquetesDeEscena('viva-prueba', null);   // vacío: sin eje Acceso, y todo sigue funcionando
+  const p0 = preparar(escV, R); const c0 = crearCorrida(p0, R, C, { iter: 2000, semilla: 7, escena: escV }); c0.paso(2000);
+  ok(p0.acceso === null && c0.archivo.size > 0, 'escena en vivo sin paquetes: corre sin eje Acceso', `${c0.archivo.size} celdas; ${c0.motivos()[0]?.[0] ?? ''}`);
+  const H = leer('data/neteo/accesibilidad/paquetes_cerro-navia.json');
+  const destinos = H.paquetes.filter((k: any) => k.origen === 'escena').map((k: any) => ({ tipo: k.destino_tipo, lonlat: k.destino.lonlat, nombre: k.destino.nombre }));
+  const paq = paquetesEstimados(escV.origen.lonlat!, escV.censo ?? {}, destinos, 'viva-prueba');
+  registrarPaquetesDeEscena('viva-prueba', paq);
+  const p1 = preparar(escV, R); aplicarSombra(p1, escV); const c1 = crearCorrida(p1, R, C, { iter: 5000, semilla: 7, escena: escV }); c1.paso(5000);
+  const f = elegirFinalistas(c1.resultado(), 3)[0];
+  const ev = evaluarCompleto(materializar(escV, p1, f.e.g, f.e.m, C), escV, p1, f.e, K, C, { muestras: 20, semilla: 7 });
+  const dem = ev.metricas['acceso.demanda'];
+  ok(!!p1.acceso && dem && dem.confianza === 'estimado' && ev.acceso?.modo_evidencia === 'estimado_linea_recta' && ev.acceso.paquetes_a_medias === 0 && ev.acceso.paquetes_completos.length > 0,
+    'escena en vivo con paquetes estimados: eje Acceso activo, rotulado estimado, sin paquetes a medias',
+    `${paq.paquetes.map((k: any) => `${k.destino_tipo} ${k.largo_m} m (${k.dentro_de_umbral ? 'dentro' : 'fuera'} del umbral)`).join(', ')}; completos ${ev.acceso?.paquetes_completos.join(',')}; demanda ${dem?.base.central}→${dem?.propuesta.central}`);
+  registrarPaquetesDeEscena('viva-prueba', null);
 }
 void cota; void violaciones; void plano; void evaluar;
 console.log(fallas ? `\n${fallas} FALLAS` : '\nTODO OK');

@@ -424,3 +424,13 @@ Cambios **compatibles** (nada se quitó ni cambió de firma; solo se agregó). D
 ## Para A (motor) — de Z · escena en vivo
 - Las escenas `viva-*` no tienen paquetes de H: `cargarAcceso` responde null y uso `paquetes_acceso: false`. Si quieres paquetes estimados en vivo,
   propongo aceptar `extras.paquetesAcceso` (formato `neteo-paquetes-acceso/0.1`) en el mensaje `cargar` y llamar `registrarAcceso(escena.id, indexarPaquetes(...))`.
+
+## Para Z (escena en vivo) y C — de A · motor, 23:30: eje Acceso en escenas en vivo
+- `cargar` acepta `extras.paquetesAcceso` (formato de H `neteo-paquetes-acceso/0.1`). Si viene `null` o sin `paquetes`, la escena corre sin eje
+  Acceso. Si no viene el campo, el Worker busca los precalculados de H por `escena.id` (m1-cerro-navia, stgo-centro).
+- Para armarlos: `paquetesEstimados(origenLonLat, censoAgregado, destinos, escena.id)` en `motor/acceso.ts`, con
+  `destinos = [{ tipo: 'cesfam' | 'paradero' | 'plaza', lonlat, nombre? }]` (los servicios que ya junta escena_viva.ts).
+  Ruta = línea recta × 1,3 al más cercano de cada tipo; obras supuestas: un cruce con 2 rebajes cada 100 m y el 30 % de la ruta con vereda a
+  rehacer (costos SERVIU). `modo_evidencia: 'estimado_linea_recta'`: las métricas `acceso.*` salen con confianza `estimado` y la ficha dice
+  "rutas estimadas en línea recta × 1,3 y obras supuestas: auditar en terreno". Dar a la escena un `id` propio (p. ej. `viva-<hash>`).
+- Chequeo en m1: el CESFAM estimado queda a 572 m (H, con grafo: 660 m).

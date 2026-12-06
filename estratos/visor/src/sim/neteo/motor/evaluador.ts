@@ -281,7 +281,7 @@ export function evaluarCompleto(esc: EscenaNeteo, base: EscenaNeteo, prep: Prep,
     };
     const largoYa = A.yaAccesibles.filter(k => k.dentro).reduce((s, k) => s + k.largo, 0);
     const yaDem = A.yaAccesibles.reduce((s, k) => s + k.demanda, 0);
-    fija('acceso.demanda', 'Demanda con ruta accesible completa', 'personas-destino', yaDem, yaDem + eP.demanda, 'mayor', `Σ por ruta (CESFAM 800 m, paradero y plaza 400 m) de personas con dificultad para caminar + 0,5 × mayores de 60; solo rutas completas; ${A.modo_evidencia === 'escenario' ? 'escenario: sin evidencia observada, auditar en terreno' : 'barreras observadas (Project Sidewalk)'}`);
+    fija('acceso.demanda', 'Demanda con ruta accesible completa', 'personas-destino', yaDem, yaDem + eP.demanda, 'mayor', `Σ por ruta (CESFAM 800 m, paradero y plaza 400 m) de personas con dificultad para caminar + 0,5 × mayores de 60; solo rutas completas; ${A.modo_evidencia === 'observado' ? 'barreras observadas (Project Sidewalk)' : A.modo_evidencia === 'escenario' ? 'escenario: sin evidencia observada, auditar en terreno' : 'rutas estimadas en línea recta × 1,3 y obras supuestas: auditar en terreno'}`);
     fija('acceso.personas', 'Personas con dificultad para caminar que ganan una ruta', 'personas', 0, eP.personasOrigen, 'mayor', 'Censo 2024 por manzana, agregado por origen; nunca personas individuales');
     fija('acceso.ruta_continua_m', 'Ruta accesible continua', 'm', largoYa, largoYa + eP.largoRuta - eB.largoRuta, 'mayor', 'largo de las rutas completas dentro del umbral (las que comparten tramo se suman: cota superior)');
     const fc = (x: { resueltos: number; total: number }) => (x.total ? x.resueltos / x.total : 0);
