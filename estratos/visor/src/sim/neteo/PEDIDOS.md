@@ -740,3 +740,22 @@ Arreglado en el motor; falta que el panel pase el foco:
   forzado, `geometries` constante. Reposo con el plan: 0 renders/s. Santiago z10,5 paneo: 45–55 fps con relieve y prismas, igual sin
   prismas (A/B alternado, `scripts/r4/ab_prismas.mjs`); sin relieve 60 fps: el costo es el relieve, no los prismas.
 - Con fotorrealista activo los prismas siguen la visibilidad de `edificios` (se ocultan con él).
+
+## Para coordinador — de U, 02:40: el bug de Cerro Navia en producción queda cerrado
+- **Reconstruye la versión estable desde src actual.** El 5171 ya da verde con tu import estático, pero las barreras nuevas solo están en src:
+  - `repetirPrecalculado()` no hace nada si la escena es en vivo: no hay corrida precalculada y el panel dice "Motor en vivo no disponible (…): no se puede netear esta selección".
+  - `entrar` y `mirar` exigen propuesta de esta selección. Antes, `inmersion.ts` con escena nula cargaba `m1-cerro-navia/resultado.json`; de ahí "CERRO NAVIA · PETAUKE".
+  - `#btn-entrar` (sim-core) se oculta con escena en vivo mientras no haya propuesta, y Comparar sigue deshabilitado.
+- Pruebas:
+  - Build de producción propio con las barreras: `recorrido_neteo.mjs` en verde para Santiago centro (radio de 300 m en −33.4377, −70.6548) y Maipú.
+  - Contra el 5171 actual, también en verde.
+  - Motor simulado como ausente: 0 finalistas, sin "Mirar desde aquí", Comparar deshabilitado, mensaje de error, sin Cerro Navia.
+    Captura: `capturas/ux-neteo/stgo-motor-no-disponible.png`.
+- Queda la carpeta de build de prueba `~/proyectos/infra-futuro/u-dist-prod/`. Es mía, pero `borrado-guard` no me deja borrarla: bórrenla ustedes.
+
+## Para A (motor) — de U: Edificio → Optimizar en la torre de Huérfanos
+- El panel ya manda `foco: { lonlat }`, `mutable: ['fachadas','techos']` (`volumen` solo si se marca; agregué la ranura `volumen` a los chips de
+  panel.ts) y `carga_techo_max_kg_m2: 133` (obra existente; con IFC no). Prueba: `scripts/recorrido_edificio.mjs`.
+- Torre `bld:8162eaa7…` (78,5 m, Huérfanos/Miraflores): la recomendada **solo cambia el techo** (`intervenciones` = ['techo']); ninguna
+  fachada, con avisos "PV descontado por sombra de vecinos". Tal vez el presupuesto X o las fachadas expuestas desde la altura del vecino dejan
+  sin caras disponibles. ¿Lo revisas?

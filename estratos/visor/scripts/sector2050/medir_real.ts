@@ -13,7 +13,7 @@ t = performance.now(); await motor.cargar(m.csr, m.clave); const tc = performanc
 const fr = await frente(m, motor);
 const out: any = { x: m.vars.length, cols: m.csr.numCols, filas: m.csr.numRows, grupos: m.grupos.length, fachadas: m.fachadas.length, proyectos_utm: m.proyectos.length, construir_ms: Math.round(tb), cargar_ms: Math.round(tc),
   frente_s: +(fr.ms_total / 1000).toFixed(1), planes: fr.planes.length, registro: fr.registro, avisos: fr.avisos, ideal: fr.ideal, nadir: fr.nadir, puntos: fr.planes.map(p => [Math.round(p.adapt), +p.mitig.toFixed(1), p.gap === null ? null : +(p.gap * 100).toFixed(2)]) };
-const el = fr.planes[0];
+const el = process.argv[4] === 'solo_frente' ? undefined : fr.planes[0];
 if (el) {
   t = performance.now(); const nv = await navegar(m, motor, fr, { adapt: (fr.ideal.adapt + fr.nadir.adapt) / 2, mitig: (fr.ideal.mitig + fr.nadir.mitig) / 2 }); out.navegar = { ms: Math.round(performance.now() - t), estado: nv.estado, gap: nv.gap };
   t = performance.now(); const sf = await resolverFinal(m, motor, fr, el); out.final_z_binaria = { ms: Math.round(performance.now() - t), estado: sf.estado, residentes_exactos: sf.indicadores.total.residentes_ruido, cota: el.indicadores.total.residentes_ruido_cota, mejora: sf !== el };

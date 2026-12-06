@@ -10,7 +10,7 @@ const OUT = process.argv[3];
 const CASOS = (process.env.CASOS ?? 'm1,nunoa,providencia,huerfanos').split(',');
 // selecciones en vivo: [centro, zoom inicial] (providencia = caso de Jean: Seminario, #15.97/-33.438255/-70.633154)
 // huerfanos = caso de Jean (optimizar-edificio-12..14): un edificio seleccionado en Huérfanos, torres alrededor (selección chica)
-const VIVOS = { nunoa: [[-70.6008, -33.4553], 16.6], providencia: [[-70.633154, -33.438255], 15.97], huerfanos: [[-70.6450, -33.4386], 17.53, 0.00022] };
+const VIVOS = { nunoa: [[-70.6008, -33.4553], 16.6], providencia: [[-70.633154, -33.438255], 15.97], huerfanos: [[-70.6450, -33.4386], 17.53, 0.00022], centro: [[-70.6506, -33.4378], 16.6] };
 const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu', `--use-angle=${process.env.GL ?? 'vulkan'}`] });
 const res = { fecha: new Date().toISOString(), casos: {} };
 for (const caso of CASOS) {
@@ -55,7 +55,7 @@ for (const caso of CASOS) {
     window.__loaf = loaf;
     const t0 = performance.now();
     const reg = window.__visor.sims.regs.find((x) => x.mod.id === 'neteo'); reg.mod.entrar(reg.ctx, null);
-    while (window.__inmersion?.fase !== 'libre' && performance.now() - t0 < 30000) await new Promise((r) => setTimeout(r, 30));
+    while (window.__inmersion?.fase !== 'libre' && performance.now() - t0 < 60000) await new Promise((r) => setTimeout(r, 30));
     const tLibre = performance.now() - t0;
     await new Promise((r) => setTimeout(r, 1500)); vivo = false;
     const inm = window.__neteoInm; let sat = null; window.__inmersion?.escena?.scene?.traverse((o) => { if (o.userData?.fuente === 'Esri World Imagery') sat = o.userData; });
@@ -84,7 +84,25 @@ for (const caso of CASOS) {
   await page.evaluate(() => window.__neteoInm?.ir?.('despues')); await page.waitForTimeout(5500);
   await page.screenshot({ path: `${process.env.CAPS ?? 'capturas/render'}/entrada-${caso}-despues.png` });
   res.casos[caso + '_despues_fps'] = await page.evaluate(() => new Promise((r) => { let n = 0, mx = 0, p = performance.now(); const t0 = p; const f = (t) => { n++; mx = Math.max(mx, t - p); p = t; if (t - t0 < 3000) requestAnimationFrame(f); else r({ fps: +(n / 3).toFixed(1), max: +mx.toFixed(1) }); }; requestAnimationFrame(f); }));
-  res.casos[caso] = { ...r, aceptacion: acept, errores: [...new Set(errores)] };
+  // vista dron (DRON=1): subir (primera vez: velo + espera de malla nítida), captura, bajar y volver a subir midiendo la curva
+  let dron = null;
+  if (process.env.DRON) {
+    const t0 = Date.now();
+    await page.evaluate(() => window.__neteoInmDronApi?.subir());
+    const ms_subir = Date.now() - t0;
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${process.env.CAPS ?? 'capturas/render'}/dron-${caso}.png` });
+    const curva = await page.evaluate(async () => {
+      const ft = []; let prev = performance.now(), vivo = true; const f = (t) => { ft.push(t - prev); prev = t; if (vivo) requestAnimationFrame(f); }; requestAnimationFrame(f);
+      await window.__neteoInmDronApi.bajar(); const nb = ft.length; await window.__neteoInmDronApi.subir(); vivo = false;
+      const s = [...ft].sort((a, b) => a - b); return { cuadros: ft.length, p95: +s[Math.floor(s.length * 0.95)].toFixed(1), max: +s[s.length - 1].toFixed(1), sobre33: ft.filter((x) => x > 33.4).length, nb };
+    });
+    await page.evaluate(() => window.__neteoInmDronApi.bajar()); await page.waitForTimeout(800);
+    await page.screenshot({ path: `${process.env.CAPS ?? 'capturas/render'}/calle-${caso}.png` });
+    dron = { ms_subir, curva_bajar_subir: curva, malla: await page.evaluate(() => window.__neteoInmDronApi.conMalla()), detalle: await page.evaluate(() => window.__neteoInmDron ?? null) };
+    console.log(caso, 'DRON', JSON.stringify(dron).slice(0, 400));
+  }
+  res.casos[caso] = { ...r, aceptacion: acept, dron, errores: [...new Set(errores)] };
   const { ft, ...corto } = r; console.log(caso, JSON.stringify(corto));
   await page.close();
 }

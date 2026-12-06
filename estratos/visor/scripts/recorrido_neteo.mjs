@@ -12,7 +12,7 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROME ?? '/usr/bin/chromium', headless: true,
   args: ['--ignore-gpu-blocklist', '--enable-gpu', `--use-angle=${process.env.GL ?? 'vulkan'}`],
 });
-const LUGARES = { nunoa: [-70.6008, -33.4553], maipu: [-70.7530, -33.5080] };   // manzanas cerca de Plaza Ñuñoa y de Plaza de Maipú
+const LUGARES = { nunoa: [-70.6008, -33.4553], maipu: [-70.7530, -33.5080], stgo: [-70.6548, -33.4377] };   // stgo: radio de 300 m (caso de Jean en producción)   // manzanas cerca de Plaza Ñuñoa y de Plaza de Maipú
 const SOLO = process.env.LUGARES ? process.env.LUGARES.split(',') : Object.keys(LUGARES);
 let fallos = 0;
 for (const [W, H] of TAM) {
@@ -43,9 +43,16 @@ for (const [W, H] of TAM) {
     await page.evaluate((c) => window.__visor.map.jumpTo({ center: c, zoom: 16.6, pitch: 55, bearing: -20 }), LUGARES[lugar]);
     await idle(); await page.waitForTimeout(1000);
     // polígono de una manzana alrededor del centro de la pantalla
+    if (lugar === 'stgo') {
+      // Radio de 300 m: clic en el centro y otro a 300 m al este (proyectados con el mapa)
+      await page.evaluate(() => window.__visor.map.setZoom(15.6)); await idle();
+      const [c0, c1] = await page.evaluate((c) => { const m = window.__visor.map; const a = m.project(c), b = m.project([c[0] + 300 / 93300, c[1]]); return [[a.x, a.y], [b.x, b.y]].map((p) => p.map(Math.round)); }, LUGARES[lugar]);
+      await page.click('#nt-herr [data-tool="radio"]'); await page.mouse.click(c0[0], c0[1]); await page.waitForTimeout(300); await page.mouse.move(c1[0], c1[1], { steps: 4 }); await page.mouse.click(c1[0], c1[1]);
+    } else {
     await page.click('#nt-herr [data-tool="poligono"]');
     for (const [dx, dy] of [[-110, -60], [90, -75], [120, 55], [-95, 70]]) { await page.mouse.click(cx + dx, cy + dy); await page.waitForTimeout(250); }
     await page.mouse.click(cx - 110, cy - 60);
+    }
     await page.waitForTimeout(9000); await idle();
     const cam0 = await camara();
     await check('selección: menú "¿Qué hacer aquí?" junto a la selección y torre ahí', () => {
@@ -81,7 +88,7 @@ for (const [W, H] of TAM) {
       const S = window.__neteo.S; const o = window.__neteoInm?.obs; const s = window.__visor.shell.estado().sel.punto;
       const d = o ? Math.hypot((o.lon - s[0]) * 93300, (o.lat - s[1]) * 111100) : Infinity;
       const titulo = (document.body.innerText || '').toLowerCase();
-      const okTitulo = lugar === 'maipu' ? /maip[uú]/.test(titulo) : lugar === 'nunoa' ? /ñuñoa|nunoa/.test(titulo) : true;
+      const okTitulo = lugar === 'maipu' ? /maip[uú]/.test(titulo) : lugar === 'nunoa' ? /ñuñoa|nunoa/.test(titulo) : lugar === 'stgo' ? /santiago/.test(titulo) : true;
       return (window.__neteo.viva && String(S.base?.id ?? '').startsWith('viva') && d < 800 && okTitulo && !/cerro navia/.test(titulo)) || `base=${S.base?.id} d=${Math.round(d)} m titulo=${okTitulo}`;
     }, lugar);
     await shot(P('5b-mirar-desde-aqui'));
