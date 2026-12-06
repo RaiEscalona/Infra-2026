@@ -109,8 +109,8 @@ export function tramoDuplex(h: HelpersDuplex) {
       const pv = q<HTMLInputElement>('#zeb-pvfr');
       if (pv) {
         const v0 = +pv.value;
-        h.titulo('Qué colocar en el techo', 'Paneles en todo el techo', 'Más paneles, más ahorro: el número se recalcula.');
-        await h.animar(1600, (u) => { pv.value = String(Math.round((v0 + (100 - v0) * h.suave(u)) / 5) * 5); pv.dispatchEvent(new Event('input', { bubbles: true })); });
+        h.titulo('Qué colocar en el techo', 'Paneles en el techo', 'Más paneles, más ahorro: el número se recalcula.');
+        await h.animar(1600, (u) => { pv.value = String(Math.round((v0 + (60 - v0) * h.suave(u)) / 5) * 5); pv.dispatchEvent(new Event('input', { bubbles: true })); });
         pv.dispatchEvent(new Event('change', { bubbles: true }));
       }
       await h.esperar(1800);

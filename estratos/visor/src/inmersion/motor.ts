@@ -153,7 +153,7 @@ function poseDeMapa(map: MLMap, pj: ReturnType<typeof proyLocal>) {
 
 /** Entra a la inmersión; devuelve la función para salir. */
 export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void> {
-  activa?.(); delete g().cerrarAlEntrar;
+  activa?.(); delete g().cerrarAlEntrar; g().activa = true;   // la precarga del fotorreal solo corre con esto
   const map = op.map;
   (window as any).__visor?.sims?.pausarMapa?.(false); // por si quedó pausado de una entrada anterior
   let ojo = op.ojo ?? 1.7;
@@ -229,7 +229,7 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     d.style.cssText = 'position:absolute;left:16px;bottom:16px;width:7px;height:7px;border-radius:50%;background:rgba(200,200,205,.75);box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:auto;cursor:help';
     d.title = 'vista simplificada'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'vista de respaldo'); ui.appendChild(d);
   };
-  let salirFn: () => void = () => {};
+  let salirFn: () => void = () => {}; let alSalirHecho = false;
   // F4 (QA4 G2/G3): UNA barra para toda la preparación (NETEO y Cielo). Parte en 0, sube de forma continua (curva de tiempo
   // como piso + avance real del módulo o de la malla), nunca baja, tope 97 % y 100 % solo en el cuadro del fundido.
   const barraM = { t0: performance.now(), mostrado: 0, modulo: 0, rotulo: 'preparando la vista', tau: 3500, fuente: null as null | (() => number), iv: 0 as any, on: true };
@@ -510,26 +510,21 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     // nítida en zonas densas: la caché de 450 MB se llena antes (Providencia, solo mapa: z17,5 → 452 MB y p95 40 px con objetivo
     // 20; z16,6 → 351 MB y p95 19 en 13 s) y volvían las cajas grises.
     map.jumpTo({ ...vistaMapa, zoom: Math.min(vistaMapa.zoom, Z_SALIDA_MAX) });
-    const desde = { x: camera.position.x, y: camera.position.y, z: camera.position.z, alt: mirada.alt, az: mirada.az, fov: mirada.fov };
-    const hacia = poseDeMapa(map, pj);
-    await new Promise<void>((res) => { salida = { t0: performance.now(), dur: Math.min(2200, 1300 + Math.hypot(hacia.x - desde.x, hacia.y - desde.y, hacia.z - desde.z) * 2), desde, hacia, res }; });
-    // b) el mapa se pone exactamente en esa cámara, se dibuja y Three se desvanece encima
+    // Jean: nada de vuelo de salida (la cámara subía 1–2 s por la escena del dron, con niebla y ciudad gris, y todo parpadeaba).
+    // Velo corto y opaco; tras él la malla vuelve al mapa con su propia cámara, el mapa se dibuja y el velo se abre.
+    velo.style.transition = 'opacity .16s ease-in'; velo.style.opacity = '1';
+    await esperar(170);
+    raiz.style.transition = 'none'; raiz.style.opacity = '0'; raiz.style.pointerEvents = 'none';
+    try { (await frP)?.quitar?.(); } catch { /* */ }
+    try { op.alSalir?.(); } catch (e) { console.error(e); }   // malla del dron / del cielo de vuelta al mapa ANTES de mostrarlo
+    alSalirHecho = true;
     (window as any).__visor?.sims?.pausarMapa?.(false);
     await new Promise<void>((r) => { const t = setTimeout(r, 400); map.once('render', () => { clearTimeout(t); setTimeout(r, 60); }); });
-    raiz.style.pointerEvents = 'none';
-    if (g().calce) {   // R1: misma cámara → fundido cruzado, sin velo
-      raiz.style.transition = 'opacity .4s ease-in-out'; raiz.style.opacity = '0';
-      await esperar(410);
-    } else {
-      velo.style.transition = 'opacity .175s ease-in'; velo.style.opacity = '1';
-      await esperar(185);
-      raiz.style.transition = 'none'; raiz.style.opacity = '0';
-      velo.style.transition = 'opacity .175s ease-out'; velo.style.opacity = '0';
-      await esperar(190);
-    }
-    vivo = false; activa = null; delete g().salir; ponerFase('fuera');
+    velo.style.transition = 'opacity .22s ease-out'; velo.style.opacity = '0';
+    await esperar(230);
+    vivo = false; activa = null; delete g().salir; g().activa = false; ponerFase('fuera');
     // c) el mapa ya está en la vista anterior: no hay vuelo de vuelta
-    try { op.alSalir?.(); } catch (e) { console.error(e); }
+    if (!alSalirHecho) { try { op.alSalir?.(); } catch (e) { console.error(e); } }
     frP?.then((r) => r?.quitar?.()).catch(() => {});
     // R1: liberar la escena DESPUÉS del vuelo de vuelta y en un momento ocioso (antes caía en los primeros cuadros del vuelo)
     const liberar = () => {

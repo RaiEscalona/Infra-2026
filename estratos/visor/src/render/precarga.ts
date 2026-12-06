@@ -4,6 +4,9 @@
 let ultima = '';
 let parar: (() => void) | null = null;
 export async function precargarEn(ll: [number, number]) {
+  // Jean: con el mapa a la vista la precarga hacía parpadear la ciudad y re-anclaba la malla (piezas que se movían): ya no corre al
+  // seleccionar ni al pasar el puntero; la inmersión la lanza sola al entrar (fotorrealEnInmersion / motor).
+  if (!(window as any).__inmersion?.activa && !document.body.classList.contains('inmersion')) return;
   const k = `${ll[0].toFixed(4)},${ll[1].toFixed(4)}`; if (k === ultima) return; ultima = k;
   try {
     const F = await import('./fotorreal'); if (!F.fuenteFotorreal()) return;

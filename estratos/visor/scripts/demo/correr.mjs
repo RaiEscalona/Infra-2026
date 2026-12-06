@@ -29,10 +29,10 @@ if (process.argv.includes('--ensayo')) {   // como Jean antes del pitch: una cor
 const t0 = Date.now();
 await page.evaluate(() => { void window.__demo.iniciar(); });
 const vistos = new Set(); let ultimo = '';
-const momentos = { edificio: [5000, 10500, 15500, 16200], bim: [4500], comparar: [5500], mirar: [2500, 6000], vecinos: [6500], cielo: [1800, 6500, 9800, 14800], estudios: [], cierre: [6500] };
+const momentos = { edificio: [5000, 10500, 15500, 16200], bim: [4500], comparar: [5500], mirar: [2500, 6000], vecinos: [6500], cielo: [1800, 6500, 9800, 14800], estudios: [], duplex: [4200, 9500, 16000, 21000, 24500, 27000], cierre: [6500] };
 for (let i = 0; i < 5; i++) momentos.estudios.push(2400 + i * 3500);
 const tIni = {};
-while (Date.now() - t0 < 160000) {
+while (Date.now() - t0 < 220000) {
   const e = await page.evaluate(() => window.__demo.estado()).catch(() => null);
   if (!e || !e.activa) break;
   if (e.tramo !== ultimo) { ultimo = e.tramo; tIni[e.tramo] = Date.now(); }

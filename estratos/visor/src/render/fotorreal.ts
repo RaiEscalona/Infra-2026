@@ -814,6 +814,8 @@ export async function fotorrealEnInmersion(esc: { THREE: any; scene: any; camera
       // F8 (V1 F-1): si la malla de la inmersión quedó nítida, su zona queda marcada para el mapa: al salir vuelve de inmediato
       // (lo cargado sigue en la caché) en vez de las cajas grises
       try { const q = fr.calidad(); if (q.visibles >= 20 && q.gruesas === 0) marcarZona(zonasDe(fr), esc.lon, esc.lat); } catch { /* */ }
+      // Jean: al volver al mapa se sueltan YA las cámaras virtuales de precarga (si no, 1–3 s de parpadeo en tercera persona)
+      for (const c of [...tiles.cameras]) if ((c as any).userData?.r2precarga) { try { tiles.deleteCamera(c); } catch { /* */ } }
       vivo = false; off(); esc.scene.remove(fr.raiz); if (padrePrevio) padrePrevio.add(fr.raiz); fr.vaciarColas(); try { tiles.deleteCamera(esc.camera); } catch { /* */ } (tiles as any).__errorDeseado = errPrevio; (tiles as any).__lejos = lejosPrevio; (tiles as any).__enInmersion = false; for (const c of camsMapa) tiles.setCamera(c); },
   };
 }
@@ -869,6 +871,10 @@ export async function precargarZona(ll: LonLat, op: { fuente?: FuenteFotorreal; 
   const paso = () => {
     if (!vivo) return;
     if (!permitido) return parar();   // se apagó el modo: no se pide nada más
+    // Jean: la cámara virtual de la precarga gira cada 1,5 s y sus teselas se ven en el mapa: con el mapa a la vista (fuera de la
+    // inmersión) el detalle cambiaba cada 1,5 s y la ciudad parpadeaba. La precarga solo corre mientras se está entrando o dentro.
+    if (!tiles.cameras.includes(ojo)) { vivo = false; return; }   // ya la soltó la salida de la inmersión
+    if (!(tiles as any).__enInmersion && !(window as any).__inmersion?.activa && !document.body.classList.contains('inmersion')) return parar();
     const az = (Math.floor((performance.now() - t0) / 1500) % 4) * Math.PI / 2;
     ojo.position.set(0, 1.7, 0); ojo.lookAt(Math.sin(az) * 100, 1.7, -Math.cos(az) * 100); marco(ojo); marco(cenit);
     const err = (tiles as any).__errorDeseado; tiles.update(); (tiles as any).__errorDeseado = err;
