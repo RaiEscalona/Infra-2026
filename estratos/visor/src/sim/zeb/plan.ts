@@ -196,7 +196,7 @@ export function fotovoltaica(res: Resultado, cat: Catalogo, ctx: ContextoObra, h
   const techo = areaTecho(res); if (!techo) return null;
   const area = techo * fv.fraccion_techo_util.valor, kwpTecho = Math.floor((2 * area) / fv.m2_por_kwp.valor) / 2;
   const kwpPlata = Math.max(0, Math.floor((2 * holgura) / fv.costo_kwp.valor) / 2);
-  const kwp = kwpFijo != null ? kwpFijo : Math.min(kwpTecho, kwpPlata);   // kwpFijo: el usuario eligió cuánta cubierta cubrir
+  const kwp = Math.round((kwpFijo != null ? kwpFijo : Math.min(kwpTecho, kwpPlata)) * 100) / 100;   // sin restos de coma flotante (28 × 0,4 = 11.200000000000001)   // kwpFijo: el usuario eligió cuánta cubierta cubrir
   // con lugar conocido: PVGIS de la ciudad más cercana según la orientación de cada agua; si no, el valor general con −15 % por orientación
   const rendimiento = ctx.pv_local ? ctx.pv_local.anual : (ctx.rendimiento_pv ?? fv.rendimiento.valor) * fv.factor_orientacion.valor;
   const co2 = kwp * fv.co2_kwp.valor, serie = [co2]; let acc = co2, anioNeteo: number | null = null;
@@ -254,7 +254,7 @@ export function planificar(res: Resultado, cat: Catalogo, r: Restricciones, ctx:
   const pv = r.cubierta === 'paneles' ? fotovoltaica(res, cat, ctx, holg, r.pvKwp ?? null) : null;
   const verde = r.cubierta === 'verde' ? techoVerde(res, cat, holg, r.pendienteTecho ?? 0) : null;
   if (pv && pv.kwp > 0) revision.push({ id: 'G9', nombre: 'Fotovoltaica', estado: 'condicion',
-    detalle: `${pv.kwp} kWp en ${(pv.kwp * cat.fotovoltaica!.m2_por_kwp.valor).toFixed(1)} m² de cubierta, pagados con el ahorro: ${cat.fotovoltaica!.estructura.texto}` });
+    detalle: `${pv.kwp.toLocaleString('es-CL')} kWp en ${(pv.kwp * cat.fotovoltaica!.m2_por_kwp.valor).toFixed(1)} m² de cubierta, pagados con el ahorro: ${cat.fotovoltaica!.estructura.texto}` });
   const cPv = (pv?.costo ?? 0) + (verde?.costo ?? 0);
   Object.assign(e, { costo_base: Math.round(base), costo: Math.round(desp.c + cPlazo + cPv), co2_base_kg: Math.round(co2b), co2_kg: Math.round(desp.e + (verde?.co2 ?? 0)),
     delta_costo: Math.round(desp.c + cPlazo + cPv - base), delta_co2_kg: Math.round(desp.e + (verde?.co2 ?? 0) - co2b), delta_co2_pct: co2b ? Math.round((10000 * (desp.e + (verde?.co2 ?? 0) - co2b)) / co2b) / 100 : 0 });

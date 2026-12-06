@@ -52,7 +52,7 @@ export function tramoDuplex(h: HelpersDuplex) {
       // los extruidos del mapa vuelven: el panel de Rai lee los edificios vecinos de esa capa (sombras en el visor)
       h.ocultarExtruidos(false);
       h.titulo('Proyecto nuevo', 'Un terreno libre en La Reina', 'Calle Ossa con Echeñique, en el límite con Ñuñoa.');
-      m.flyTo({ center: p, zoom: 17.6, pitch: 45, bearing: -20, duration: 3000, essential: true });
+      m.flyTo({ center: p, zoom: 17.6, pitch: 45, bearing: -20, duration: 3000 / 1.15, essential: true });
       await h.esperar(3000);
       await h.hasta(() => !m.isMoving() && m.areTilesLoaded(), 1500);
 
@@ -86,7 +86,7 @@ export function tramoDuplex(h: HelpersDuplex) {
       h.titulo('Orientar', `Girarlo ${GIRO_DUPLEX}° para el mejor sol`, 'Así el techo recibe más sol del norte para los paneles.');
       const rg = q<HTMLInputElement>('#ub-r');
       if (rg) await h.animar(2600, (u) => { const v = Math.round((GIRO_DUPLEX * h.suave(u)) / 5) * 5; if (+rg.value !== v) { rg.value = String(v); rg.dispatchEvent(new Event('input', { bubbles: true })); } });
-      m.easeTo({ bearing: 10, pitch: 55, zoom: 18.2, center: p, duration: 1600, essential: true });
+      m.easeTo({ bearing: 10, pitch: 55, zoom: 18.2, center: p, duration: 1600 / 1.15, essential: true });
       await h.esperar(1600);
 
       // 4) abrir el visor 3D con su entorno
@@ -127,7 +127,7 @@ export function tramoDuplex(h: HelpersDuplex) {
       // 7) cerrar y volver al mapa
       h.titulo('Proyecto nuevo', 'De vuelta al mapa', '');
       cerrarTodo();
-      m.easeTo({ center: p, zoom: 16.8, pitch: 45, bearing: -20, duration: 1800, essential: true });
+      m.easeTo({ center: p, zoom: 16.8, pitch: 45, bearing: -20, duration: 1800 / 1.15, essential: true });
       await h.esperar(1800);
     },
     fin: () => { cerrarTodo(); h.ocultarExtruidos(true); },

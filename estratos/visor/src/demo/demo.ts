@@ -34,10 +34,12 @@ let limpiezas: (() => void)[] = [];
 
 // ---------------------------------------------------------------- tiempo (pausable y saltable)
 let ultimo = 0;
+/** Velocidad de la demo: 1 = guion original. */
+const VEL = 1.15;
 function reloj(now: number) {
   if (!activa) return;
   const dt = Math.min(1000, now - ultimo); ultimo = now;   // con cuadros lentos el reloj no se estira
-  if (!pausa) { tTramo += dt; tTotal += dt; }
+  if (!pausa) { tTramo += dt * VEL; tTotal += dt; }   // Jean: animaciones y esperas 1,15× más rápidas (las cargas reales no)
   pintarBarra();
   requestAnimationFrame(reloj);
 }
@@ -171,7 +173,7 @@ const TRAMOS: Tramo[] = [
       tTramo = 0; ocultarExtruidos(true);
     }
     m.jumpTo({ center: [-70.625, -33.435], zoom: 12.6, pitch: 30, bearing: -30 });
-    m.flyTo({ ...CAM_EDIFICIO, center: p, duration: 6000, essential: true, curve: 1.3 });
+    m.flyTo({ ...CAM_EDIFICIO, center: p, duration: 6000 / VEL, essential: true, curve: 1.3 });
     await esperar(6000); await esperarMapa(1500);
     if (!datos) await hasta(() => !!datos, 1500);
     if (!datos) return;
@@ -184,7 +186,7 @@ const TRAMOS: Tramo[] = [
     await V().shell.cargarDemo(datos, ELEGIDA);
     titulo(fin()?.plan?.nombre ?? 'Propuesta', queSeVe(), 'La propuesta se construye de abajo hacia arriba.');
     await esperar(1200); tarjeta(null);
-    m.easeTo({ center: p, bearing: CAM_EDIFICIO.bearing + 34, zoom: 18.5, offset: CAM_EDIFICIO.offset, duration: 10500, easing: (u: number) => u, essential: true });
+    m.easeTo({ center: p, bearing: CAM_EDIFICIO.bearing + 34, zoom: 18.5, offset: CAM_EDIFICIO.offset, duration: 10500 / VEL, easing: (u: number) => u, essential: true });
     await esperar(9500);   // Jean: que la construcción alcance a armarse completa antes de pasar al BIM
   } },
   { id: 'bim', dur: 7000, run: async () => {
@@ -199,7 +201,7 @@ const TRAMOS: Tramo[] = [
     document.body.classList.add('demo-panel');
     V().shell.irPaso('comparar');
     titulo('Comparar', 'Qué cambia, en números', 'La tabla compara hoy con la propuesta; el divisor muestra el antes y el después.');
-    const m = map(); m.easeTo({ ...CAM_EDIFICIO, zoom: 18.9, pitch: 55, center: punto(), offset: [-200, 40], duration: 1400, essential: true });
+    const m = map(); m.easeTo({ ...CAM_EDIFICIO, zoom: 18.9, pitch: 55, center: punto(), offset: [-200, 40], duration: 1400 / VEL, essential: true });
     await esperar(800);
     await animar(6300, (u) => (window as any).__ntSplit?.(0.36 + 0.12 * Math.sin(u * Math.PI * 2)));   // el divisor barre el edificio (≈ 36 % del ancho)
   }, fin: () => { document.body.classList.remove('demo-panel'); try { V().shell.irPaso('netear', false); } catch { /* nada */ } } },
@@ -258,7 +260,7 @@ const TRAMOS: Tramo[] = [
         'circle-color': ['match', ['get', 'p'], 'favor', '#15803d', 'neutral', '#9aa0a6', '#c2410c'], 'circle-opacity': 0 } });
       limpiezas.push(() => { try { if (m.getLayer(src)) m.removeLayer(src); if (m.getSource(src)) m.removeSource(src); } catch { /* nada */ } });
     } catch (e) { console.warn('[demo] vecinos', e); }
-    m.flyTo({ center: punto(), zoom: 16.5, pitch: 50, bearing: 150, offset: [-200, 0], duration: 2200, essential: true });
+    m.flyTo({ center: punto(), zoom: 16.5, pitch: 50, bearing: 150, offset: [-200, 0], duration: 2200 / VEL, essential: true });
     const fins = (vecinos?.negociacion?.eventos ?? []).filter((e: any) => e.tipo === 'fin');
     const ap: number[] = fins.at(-1)?.data?.apoyos ?? [0.38, 0.47];
     const voces = (vecinos?.negociacion?.eventos ?? []).filter((e: any) => e.tipo === 'voces' && e.data.caso === 1).flatMap((e: any) => e.data.r.map((x: any) => x[1] as string));
@@ -285,7 +287,7 @@ const TRAMOS: Tramo[] = [
     activarEstudio('cielo-comun');
     const [lon, lat] = punto();
     // Jean: primero ~2 s la vista del estudio en el mapa, con su domo, y después la primera persona
-    map().flyTo({ center: [lon, lat], zoom: 16.6, pitch: 55, bearing: 20, duration: 1400, essential: true });
+    map().flyTo({ center: [lon, lat], zoom: 16.6, pitch: 55, bearing: 20, duration: 1400 / VEL, essential: true });
     try { void V().sims?.sondear?.({ tipo: 'punto', punto: [lon, lat], cut: CUT }); } catch { /* nada */ }
     await esperar(2300);
     const inm = (window as any).__inmersion;
@@ -293,11 +295,15 @@ const TRAMOS: Tramo[] = [
     // la salida se registra YA (aunque la entrada no haya terminado): si se salta el tramo, el cielo se cierra igual al resolver
     const pr = Promise.resolve(pSalir).catch(() => null); limpiezas.push(() => { void pr.then((f: any) => { try { f?.(); } catch { /* nada */ } }); });
     await hasta(() => !!inm?.estado, 4000);
+    // Jean (producción): con red lenta la primera persona tardaba > 6 s en abrirse y el tramo corría mostrando el mapa. El reloj
+    // del tramo parte recién cuando el cielo está a la vista (tope 12 s).
+    { const tc = performance.now(); while (!['primera-persona', 'libre'].includes((window as any).__inmersion?.fase) && performance.now() - tc < 12000) { if (salir || saltar) throw new Saltar(); await new Promise((r) => setTimeout(r, 80)); } tTramo = 2300; }
     const o = altAz(5.6, -1.2, new Date('2026-12-16T04:00:00Z'), lat, lon);   // Orión (cinturón) a la 01:00 de Santiago
-    const altO = Math.max(48, Math.min(72, o.alt + 15));   // Jean: mirar más arriba, con más cielo y menos muros (Orión sigue en cuadro)
+    const altO = Math.max(62, Math.min(80, o.alt + 25));   // Jean: mirar más arriba, con más cielo y menos muros (Orión sigue en cuadro)
+    const azO = o.az - 60;   // Jean: girado hacia el lado sin el edificio vecino (tapaba la mitad del cuadro); Orión queda a la izquierda
     const st = () => inm?.estado;
     const hh = (h: number) => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
-    await animar(2600, (u) => { const h = 20 + 5 * suave(u); st()?.ponerHora?.(h >= 24 ? h - 24 : h); st()?.mirar?.(15 + (altO - 15) * suave(u), o.az); $('demo-p').textContent = `15 de diciembre · ${hh(h)}`; });
+    await animar(2600, (u) => { const h = 20 + 5 * suave(u); st()?.ponerHora?.(h >= 24 ? h - 24 : h); st()?.mirar?.(15 + (altO - 15) * suave(u), azO); $('demo-p').textContent = `15 de diciembre · ${hh(h)}`; });
     const n0 = st()?.n?.hoy ?? 0;
     $('demo-n').textContent = fmt(n0); $('demo-ns').textContent = 'estrellas a la vista hoy'; $('demo-estrellas').classList.add('on');
     titulo('Hoy · 01:00', 'Casi sin estrellas', 'La luz artificial de Santiago tapa el cielo.');
@@ -309,7 +315,7 @@ const TRAMOS: Tramo[] = [
     await animar(2000, (u) => { $('demo-n').textContent = fmt(Math.round(n0 + (n1 - n0) * suave(u))); });
     st()?.constelaciones?.(true);
     titulo('Orión', 'Orión, sobre Providencia', 'Lo que nos estamos perdiendo.');
-    await animar(4600, (u) => st()?.mirar?.(altO, o.az - 4 + 8 * u));
+    await animar(4600, (u) => st()?.mirar?.(altO, azO - 4 + 8 * u));
   }, fin: () => { $('demo-estrellas').classList.remove('on'); document.body.classList.remove('demo-arriba'); salirInm(); try { V().toggleNight?.(false); } catch { /* nada */ } } },
   { id: 'estudios', dur: ESTUDIOS.length * DUR_ESTUDIO + 600, run: async () => {
     document.body.classList.remove('demo-sinleyenda');
@@ -317,7 +323,7 @@ const TRAMOS: Tramo[] = [
     for (const e of ESTUDIOS) {
       titulo(e.k, e.h, e.p);
       activarEstudio(e.id);
-      map().flyTo({ center: e.cam.center ?? p, zoom: e.cam.zoom, pitch: e.cam.pitch, bearing: e.cam.bearing, duration: 1500, essential: true });
+      map().flyTo({ center: e.cam.center ?? p, zoom: e.cam.zoom, pitch: e.cam.pitch, bearing: e.cam.bearing, duration: 1500 / VEL, essential: true });
       if (e.sondear) setTimeout(() => { try { void V().sims?.sondear?.({ tipo: 'punto', punto: p, cut: CUT }); } catch { /* nada */ } }, 300);
       for (const ms of [200, 700, 1500]) setTimeout(() => document.getElementById('leyenda-sim')?.classList.remove('plegada'), ms);   // leyenda siempre desplegada
       await esperar(DUR_ESTUDIO);
@@ -326,7 +332,7 @@ const TRAMOS: Tramo[] = [
   tramoDuplex({ titulo, esperar, animar, hasta, map, limpiezas, ocultarExtruidos, suave }),   // flujo de Rai (zeb): dúplex nuevo en La Reina
   { id: 'cierre', dur: 9000, run: async () => {
     activarEstudio('neteo');
-    const m = map(); m.flyTo({ ...CAM_EDIFICIO, center: punto(), offset: [0, -190], zoom: 18.1, duration: 2400, essential: true });
+    const m = map(); m.flyTo({ ...CAM_EDIFICIO, center: punto(), offset: [0, -190], zoom: 18.1, duration: 2400 / VEL, essential: true });
     titulo('NETEO', 'Del dato a la obra, en minutos', 'Un edificio, el barrio y su cielo, con la misma plata.');
     const f = fin(); const pl = escena()?.plan_edificio?.totales ?? {};
     const co2 = Math.abs(f?.sus?.['carbono.neto_30a_t'] ?? pl.co2_30a_t ?? 0), kwh = f?.sus?.['energia.ahorro_kwh_anio'] ?? ((pl.kwh_e ?? 0) + (pl.kwh_t ?? 0)), verde = pl.verde_m2 ?? 0;

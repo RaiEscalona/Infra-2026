@@ -515,14 +515,15 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     velo.style.transition = 'opacity .16s ease-in'; velo.style.opacity = '1';
     await esperar(170);
     raiz.style.transition = 'none'; raiz.style.opacity = '0'; raiz.style.pointerEvents = 'none';
-    try { (await frP)?.quitar?.(); } catch { /* */ }
+    // sin esperar una carga pendiente de la malla (en producción tardaba y la limpieza tardía borraba el lienzo de la inmersión siguiente)
+    try { const r = await Promise.race([frP ?? Promise.resolve(null), new Promise((res) => setTimeout(() => res(null), 30))]); (r as any)?.quitar?.(); } catch { /* */ }
     try { op.alSalir?.(); } catch (e) { console.error(e); }   // malla del dron / del cielo de vuelta al mapa ANTES de mostrarlo
     alSalirHecho = true;
     (window as any).__visor?.sims?.pausarMapa?.(false);
     await new Promise<void>((r) => { const t = setTimeout(r, 400); map.once('render', () => { clearTimeout(t); setTimeout(r, 60); }); });
     velo.style.transition = 'opacity .22s ease-out'; velo.style.opacity = '0';
     await esperar(230);
-    vivo = false; activa = null; delete g().salir; g().activa = false; ponerFase('fuera');
+    vivo = false; const yoActiva = activa === salirFn || activa === null; if (yoActiva) { activa = null; delete g().salir; g().activa = false; ponerFase('fuera'); }   // si ya entró otra inmersión, no se le pisa el estado
     // c) el mapa ya está en la vista anterior: no hay vuelo de vuelta
     if (!alSalirHecho) { try { op.alSalir?.(); } catch (e) { console.error(e); } }
     frP?.then((r) => r?.quitar?.()).catch(() => {});
@@ -533,7 +534,8 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
       // F4 (QA4 G5): soltar TODAS las referencias JS a la escena (geometrías con sus Float32Array, instancias, callbacks):
       // antes __inmersion.escena y los callbacks por cuadro retenían la escena anterior y el heap no volvía a su nivel
       scene.clear(); cbs.length = 0; tAD = null; if (g().escena === esc) { delete g().escena; delete g().saltar; }
-      renderer.renderLists?.dispose?.(); renderer.info?.reset?.(); renderer.setSize(1, 1, false); renderer.domElement.remove(); raiz.remove();
+      // el renderer es compartido: si otra inmersión ya lo usa, no se le encoge ni se le saca el lienzo
+      if (activa === null && !g().activa) { renderer.renderLists?.dispose?.(); renderer.info?.reset?.(); renderer.setSize(1, 1, false); renderer.domElement.remove(); } raiz.remove();
       aviso.remove(); velo.remove();
     };
     raiz.style.visibility = 'hidden';
