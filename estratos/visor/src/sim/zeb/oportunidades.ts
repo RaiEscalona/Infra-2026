@@ -22,7 +22,7 @@ export const JARDINERA_M2 = 1.2;   // jardinera de 0,6 × 2,0 m
 export interface Cara { guid: string; orient: string; azimut: number; ancho: number; alto: number }
 export interface DatosEdificio {
   ed: EdificioSel | null; caras: Cara[]; areaTecho: number; areaTechoFuente: string; pendienteTecho: number;
-  vecinosConAltura: number | null; geo?: { medida: Medida; n: number; total: number }; entorno?: { dato: string; estado: string; detalle: string }[];
+  vecinosConAltura: number | null; pvLocal?: import('./pv').PvLocal; geo?: { medida: Medida; n: number; total: number }; entorno?: { dato: string; estado: string; detalle: string }[];
   insumos: { uActual?: number; uPropuesta?: number; sistema?: 'electrico' | 'gas' | '' };
 }
 export interface Evaluacion { id: string; titulo: string; estado: 'Estimado' | 'Requiere datos'; porQue: string; dato: string; falta: string[]; resultados: [string, string][]; medidas: Medida[] }
@@ -110,13 +110,14 @@ export function kpis(d: DatosEdificio, cat: Catalogo, v: Variante, red: number[]
   const fr = v.fraccion ?? FRACCION_DEFECTO, geo = d.geo?.medida === v.medida ? d.geo : null, sg = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmtKg(Math.abs(x))}`;
   if (v.medida === 'paneles' && cat.fotovoltaica) {
     const fv = cat.fotovoltaica, kwp = geo ? geo.n * 0.4 : (fr * d.areaTecho * fv.fraccion_techo_util.valor) / fv.m2_por_kwp.valor;
-    const kwh1 = kwp * fv.rendimiento.valor * fv.factor_orientacion.valor, inst = kwp * fv.co2_kwp.valor;
+    const kwh1 = kwp * (d.pvLocal ? d.pvLocal.anual : fv.rendimiento.valor * fv.factor_orientacion.valor), inst = kwp * fv.co2_kwp.valor;
     const evit = red.reduce((s, f, a) => s + kwh1 * Math.pow(1 - fv.degradacion_anual.valor, a) * f, 0), neto = inst - evit;
     let acc = inst, anio = 0; for (let a = 0; a < red.length && !anio; a++) { acc -= kwh1 * Math.pow(1 - fv.degradacion_anual.valor, a) * red[a]; if (acc <= 0) anio = a + 1; }
     return [{ k: 'Inversión', v: fmtCLP(kwp * fv.costo_kwp.valor), nota: 'instalado, programa Casa Solar', n: kwp * fv.costo_kwp.valor },
       { k: 'Carbono a 30 años', v: sg(neto), n: neto, nota: `instalar ${sg(inst)} · evita ${sg(-evit)}`, clase: neto < 0 ? 'neg' : 'pos' },
       { k: 'Energía', v: `${Math.round(kwh1).toLocaleString('es-CL')} kWh/año`, nota: `${(Math.round(kwp * 10) / 10).toLocaleString('es-CL')} kWp` },
-      { k: 'Se netea', v: anio ? `año ${anio}` : 'después de 30 años', nota: 'el carbono de fabricarlos' }];
+      d.pvLocal ? { k: 'Ahorro anual aprox.', v: fmtCLP(kwh1 * d.pvLocal.valorKwh), nota: `en la cuenta de luz · ${d.pvLocal.ciudad} · se netea ${anio ? `en el año ${anio}` : 'después de 30 años'}`, clase: 'neg' }
+        : { k: 'Se netea', v: anio ? `año ${anio}` : 'después de 30 años', nota: 'el carbono de fabricarlos' }];
   }
   if (v.medida === 'verde' && cat.techo_verde) {
     const tv = cat.techo_verde, area = geo ? geo.n * JARDINERA_M2 : fr * d.areaTecho * 0.8 * (JARDINERA_M2 / (2.1 * 1.8)), m = verdeM2(cat);

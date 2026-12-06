@@ -8,7 +8,7 @@ import { NIVELES, cantidades, derivada, cuentaElemento, type Catalogo, type Dato
 export type Etapa = 'diseno' | 'permiso' | 'obra';
 export const ETAPA_TXT: Record<Etapa, string> = { diseno: 'Diseño (anteproyecto)', permiso: 'Permiso aprobado, obra sin iniciar', obra: 'Obra gruesa en ejecución' };
 
-export interface ContextoObra { viviendas?: number | null; plazo_base_dias: number; gg_pct: number; etapa: Etapa; zona_termica?: string | null; fuente: string; rendimiento_pv?: number | null; fuente_pv?: string; superficie_util_m2?: number | null;
+export interface ContextoObra { pv_local?: import('./pv').PvLocal; viviendas?: number | null; plazo_base_dias: number; gg_pct: number; etapa: Etapa; zona_termica?: string | null; fuente: string; rendimiento_pv?: number | null; fuente_pv?: string; superficie_util_m2?: number | null;
   candados?: { nombre: string; regla: string; motivo: string }[] }
 export const CONTEXTO_DEFECTO: ContextoObra = { plazo_base_dias: 150, gg_pct: 0.15, etapa: 'permiso', zona_termica: null,
   fuente: 'Supuesto: obra de 150 días y gastos generales de 15 % del costo directo (Z02 midió 7,3-22,8 % en itemizados chilenos)' };
@@ -197,7 +197,8 @@ export function fotovoltaica(res: Resultado, cat: Catalogo, ctx: ContextoObra, h
   const area = techo * fv.fraccion_techo_util.valor, kwpTecho = Math.floor((2 * area) / fv.m2_por_kwp.valor) / 2;
   const kwpPlata = Math.max(0, Math.floor((2 * holgura) / fv.costo_kwp.valor) / 2);
   const kwp = kwpFijo != null ? kwpFijo : Math.min(kwpTecho, kwpPlata);   // kwpFijo: el usuario eligió cuánta cubierta cubrir
-  const rendimiento = (ctx.rendimiento_pv ?? fv.rendimiento.valor) * fv.factor_orientacion.valor;
+  // con lugar conocido: PVGIS de la ciudad más cercana según la orientación de cada agua; si no, el valor general con −15 % por orientación
+  const rendimiento = ctx.pv_local ? ctx.pv_local.anual : (ctx.rendimiento_pv ?? fv.rendimiento.valor) * fv.factor_orientacion.valor;
   const co2 = kwp * fv.co2_kwp.valor, serie = [co2]; let acc = co2, anioNeteo: number | null = null;
   for (let a = 1; a <= fv.vida_anios; a++) {
     const anio = fv.red.anio0 + a, f = Math.max(fv.red.fe2050.valor, fv.red.fe0.valor + ((fv.red.fe2050.valor - fv.red.fe0.valor) * (anio - fv.red.anio0)) / (2050 - fv.red.anio0));
@@ -205,7 +206,7 @@ export function fotovoltaica(res: Resultado, cat: Catalogo, ctx: ContextoObra, h
     if (anioNeteo === null && acc <= 0) anioNeteo = a;
   }
   return { kwp, kwpTecho, area, techo, costo: kwp * fv.costo_kwp.valor, co2, kwh1: kwp * rendimiento, serie, anioNeteo, neto30: acc, rendimiento,
-    fuenteRend: ctx.fuente_pv ?? fv.rendimiento.fuente, limite: kwpFijo != null ? 'usuario' : kwp <= 0 ? 'sin ahorro' : kwpPlata <= kwpTecho ? 'presupuesto' : 'techo' };
+    fuenteRend: ctx.pv_local?.detalle ?? ctx.fuente_pv ?? fv.rendimiento.fuente, limite: kwpFijo != null ? 'usuario' : kwp <= 0 ? 'sin ahorro' : kwpPlata <= kwpTecho ? 'presupuesto' : 'techo' };
 }
 
 function areaTecho(res: Resultado) {

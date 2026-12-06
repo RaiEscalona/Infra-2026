@@ -46,7 +46,8 @@ function dentro(anillo: number[][], x: number, y: number) { let r = false; for (
 export async function ubicacionDe(opc: { comuna?: string | null; texto?: string | null; buf?: ArrayBuffer | null; punto?: { lat: number; lon: number } | null }): Promise<Ubicacion> {
   const fs = (await comunas()).features as any[];
   const porNombre = (n: string) => fs.find((f) => sinTilde(f.properties.nombre) === sinTilde(n));
-  const con = async (u: Ubicacion, f?: any): Promise<Ubicacion> => { u.cut = f?.properties?.cut ?? null; u.normas = await normasDe(u.comuna, u.region, u.cut ?? null); return u; };
+  const con = async (u: Ubicacion, f?: any): Promise<Ubicacion> => { u.cut = f?.properties?.cut ?? null;
+    if (u.lat == null && f) { const pts = (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).flat(2) as number[][]; u.lon = pts.reduce((s, q) => s + q[0], 0) / pts.length; u.lat = pts.reduce((s, q) => s + q[1], 0) / pts.length; } u.normas = await normasDe(u.comuna, u.region, u.cut ?? null); return u; };
   if (opc.comuna) { const f = porNombre(opc.comuna); if (f) return con({ comuna: f.properties.nombre, region: f.properties.region, fuente: 'comuna indicada por el usuario' }, f); }
   const s = opc.punto ?? (opc.buf ? sitioIfc(opc.buf) : null);
   if (s) {

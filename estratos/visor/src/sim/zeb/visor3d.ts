@@ -9,6 +9,7 @@ import { type Kpi, verdeM2, CSS_OP, FRACCION_DEFECTO, MEDIDA_CORTO, MEDIDA_TXT, 
 import { TEMA } from './tema';
 import { CLASES, ambiente, orientarSol, materiales, uvCaja, type ClaseMat } from './realismo';
 import { aplicables, type Alerta, type Ubicacion } from './normativa';
+import { barrasAhorro, rendimientoLocal } from './pv';
 import { CONTEXTO_DEFECTO, ETAPA_TXT, exportar, planificar, redAnual, type Candidato, type ContextoObra, type Etapa, type Plan, type Restricciones } from './plan';
 
 type Modo = 'carbono' | 'cambios' | 'materiales';
@@ -196,6 +197,9 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   let nivel: Nivel = opc.nivel ?? 'revision', modo: Modo = 'materiales';   // BIM 06-12: se entra en la vista realista; carbono y cambios quedan a un clic
   const op = opc.oportunidad; let opRes = new Set<string>(), opG: any = null;
   const ctxObra: ContextoObra = { ...CONTEXTO_DEFECTO, ...(opc.ctx ?? {}) };
+  // paneles según el lugar (comuna, punto del mapa o IfcSite) y la orientación de cada agua del techo
+  ctxObra.pv_local = await rendimientoLocal(opc.ubicacion?.lat ?? opc.oportunidad?.datos.ed?.centro[1], opc.ubicacion?.lon ?? opc.oportunidad?.datos.ed?.centro[0], (malla.anclajes as any)?.techos ?? [], opc.entorno?.rot ?? 0).catch(() => undefined);
+  if (opc.oportunidad && ctxObra.pv_local) opc.oportunidad.datos.pvLocal = ctxObra.pv_local;
   const restr: Restricciones = { nivelMax: nivel, etapa: ctxObra.etapa, diasMax: 5, costoPlazo: true, robusto: false, excluidas: [], forzadas: [], cubierta: opc.oportunidad ? 'nada' : 'paneles' };
   let plan: Plan = planificar(res, cat, restr, ctxObra);
   /** Equipos, salas de máquinas, núcleos y parapetos que paneles y plantas deben evitar (no la cubierta misma). */
@@ -376,7 +380,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
       ${act.length > 1 ? tiles([{ k: 'Inversión total', v: fmtCLP(tot(0)) }, { k: 'Carbono a 30 años total', v: sg(totC), clase: totC < 0 ? 'neg' : 'pos' }]) : ''}
       ${K.map((x) => `${act.length > 1 ? `<h4 style="margin:8px 0 2px">${esc(MEDIDA_CORTO[x.m])}</h4>` : ''}${tiles(x.k)}`).join('')}
       ${v.techo ? `<p><label for="op-fr">${v.techo === 'paneles' ? 'Paneles' : 'Jardineras'}: <b id="op-fr-txt">${Math.round((v.fraccion ?? FRACCION_DEFECTO) * 100)} %</b> del espacio útil libre${d.geo ? ` <small>(${d.geo.n} de ${d.geo.total})</small>` : ''}</label><br>
-        <input id="op-fr" type="range" min="0" max="100" step="5" value="${Math.round((v.fraccion ?? FRACCION_DEFECTO) * 100)}" style="width:100%" aria-label="Porcentaje del espacio útil libre de la cubierta"></p>` : ''}
+        <input id="op-fr" type="range" min="0" max="100" step="5" value="${Math.round((v.fraccion ?? FRACCION_DEFECTO) * 100)}" style="width:100%" aria-label="Porcentaje del espacio útil libre de la cubierta"></p>${v.techo === 'paneles' && d.pvLocal && d.geo ? `<p style="margin:2px 0 0"><b>Ahorro anual aprox.: <span class="neg">${fmtCLP(d.geo.n * 0.4 * d.pvLocal.anual * d.pvLocal.valorKwh)}</span></b> <small>(${Math.round(d.geo.n * 0.4 * d.pvLocal.anual).toLocaleString('es-CL')} kWh/año)</small></p>${barrasAhorro(d.pvLocal, d.geo.n * 0.4, fmtCLP)}<p class="si"><small>${esc(d.pvLocal.detalle)}. Tarifa ${d.pvLocal.tarifa} CLP/kWh, 60 % autoconsumo (supuesto). Sin sombra de vecinos.</small></p>` : ''}` : ''}
       ${v.fachada ? `<p><label>Lado de las enredaderas <select id="op-lado">${os.map((o) => `<option value="${o}" ${o === v.orient ? 'selected' : ''}>${o}</option>`).join('')}</select></label></p>` : ''}
       ${act.map((m) => { const e = evs.find((x) => x.medidas.includes(m)); return e ? tarjetaHTML(e, esc, { abierta: false }) : ''; }).join('')}
       <details class="op"><summary><b>Detalles del edificio y supuestos</b></summary>
@@ -448,7 +452,9 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
       <div class="seg" role="group" aria-label="Qué agregar en la cubierta">${opcionCub('nada', 'Nada')}${opcionCub('paneles', 'Paneles')}${conPlantas ? opcionCub('verde', 'Plantas') : ''}</div>${conPlantas ? '' : `<p class="si"><small>Plantas en la cubierta: solo en edificios de 4 pisos o más (este tiene ${pisosEdificio}).</small></p>`}
       ${restr.cubierta === 'paneles' && pv && totalPv() ? `<p><label for="zeb-pvfr">Paneles: <b id="zeb-pvfr-t">${Math.round((pv.kwp / 0.4 / totalPv()) * 100)} %</b> de la cubierta útil <small>(${Math.round(pv.kwp / 0.4)} de ${totalPv()} módulos${(restr.pendienteTecho ?? 0) > 5 ? '; con techo inclinado, 100 % es todo el techo' : ''})</small></label><br>
         <input id="zeb-pvfr" type="range" min="0" max="100" step="5" value="${Math.round((pv.kwp / 0.4 / totalPv()) * 100)}" style="width:100%" aria-label="Porcentaje de la cubierta con paneles"></p>
-        ${e.delta_costo > 0 ? `<p class="si"><small><b class="pos">Supera el ahorro en ${fmtCLP(e.delta_costo)}</b>: con este porcentaje el presupuesto sube.</small></p>` : ''}` : ''}
+        ${e.delta_costo > 0 ? `<p class="si"><small><b class="pos">Supera el ahorro en ${fmtCLP(e.delta_costo)}</b>: con este porcentaje el presupuesto sube.</small></p>` : ''}
+        ${ctxObra.pv_local ? `<p style="margin:4px 0 0"><b>Ahorro anual aprox.: <span class="neg">${fmtCLP(pv.kwp * ctxObra.pv_local.anual * ctxObra.pv_local.valorKwh)}</span></b> en la cuenta de luz <small>(${Math.round(pv.kwp * ctxObra.pv_local.anual).toLocaleString('es-CL')} kWh/año)</small></p>
+          ${barrasAhorro(ctxObra.pv_local, pv.kwp, fmtCLP)}<p class="si"><small>${esc(ctxObra.pv_local.detalle)}. Tarifa ${ctxObra.pv_local.tarifa} CLP/kWh; 60 % autoconsumo y 40 % inyectado con netbilling a la mitad del valor (supuesto). El ahorro de la cuenta no paga la obra.</small></p>` : ''}` : ''}
       ${restr.cubierta === 'paneles' && pv ? `<ul class="ef"><li><b>${pv.kwp} kWp</b> en ${(pv.kwp * (fv?.m2_por_kwp.valor ?? 5.5)).toFixed(0)} m² · ${fmtCLP(pv.costo)} <small>(${pv.limite === 'presupuesto' ? 'lo limita el ahorro' : pv.limite === 'techo' ? 'lo limita el techo' : 'sin ahorro para pagarlos'})</small></li>
         <li><b>Carbono</b> <span class="pos">+${fmtKg(pv.co2)}</span> al instalar · se netea ${pv.anioNeteo ? `en el año ${pv.anioNeteo}` : 'después de 30 años'} · <span class="${cl(pv.neto30)}">${sg(pv.neto30, fmtKg)} a 30 años</span></li>
         <li><b>Energía</b> ${Math.round(pv.kwh1).toLocaleString('es-CL')} kWh el primer año</li></ul>` : ''}
