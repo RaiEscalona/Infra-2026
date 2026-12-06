@@ -209,11 +209,11 @@ const CORTO: Record<string, string> = { 'acceso.personas': 'Personas con ruta', 
   'calor.dt_c': 'Temp. superficie (LST)', 'carbono.neto_30a_t': 'Carbono 30 años', 'calor.sombra_vereda_frac': 'Vereda en sombra', 'agua.riego_verano_m3': 'Riego verano' };
 /** FIN · cifras de la tarjeta con plan del edificio (Edificio → Optimizar): las de la estrategia del plan de MV, nunca métricas de
  *  calle (calor de vereda, personas con ruta) que no aplican a un edificio, y nunca una cifra en 0. Orden según la estrategia. */
-function cifrasPlan(p: any): string {
-  return cifrasPlanDatos(p).map(([v, l, tt]) => `<div title="${esc(tt)}"><b>${v}</b><small>${esc(l)}</small></div>`).join('');
+function cifrasPlan(p: any, objs?: Objetivo[]): string {
+  return cifrasPlanDatos(p, 3, objs).map(([v, l, tt]) => `<div title="${esc(tt)}"><b>${v}</b><small>${esc(l)}</small></div>`).join('');
 }
 /** Las cifras de cifrasPlan como [valor, rótulo, explicación], en el orden de la estrategia (INM las reutiliza en «Mirar desde aquí»). */
-export function cifrasPlanDatos(p: any, max = 3): [string, string, string][] {
+export function cifrasPlanDatos(p: any, max = 3, objs?: Objetivo[]): [string, string, string][] {
   const t = p?.totales ?? {}; const items: any[] = p?.items ?? [];
   const n = (x: number, d = 0) => x.toLocaleString('es-CL', { maximumFractionDigits: d, minimumFractionDigits: 0 });
   const kwh = (t.kwh_e ?? 0) + (t.kwh_t ?? 0); const dT = Math.max(0, ...items.map((x) => Number(x.dT_c) || 0));
@@ -226,7 +226,14 @@ export function cifrasPlanDatos(p: any, max = 3): [string, string, string][] {
   };
   const orden: Record<string, string[]> = { energia: ['energia', 'carbono', 'temp', 'agua', 'verde'], envolvente: ['energia', 'temp', 'carbono', 'agua', 'verde'],
     clima_verde: ['temp', 'verde', 'carbono', 'agua', 'energia'], agua_calle: ['agua', 'verde', 'temp', 'carbono', 'energia'], bajo_costo: ['energia', 'carbono', 'temp', 'agua', 'verde'] };
-  return (orden[p?.estrategia] ?? orden.energia).map((k) => c[k]).filter((x): x is [string, string, string] => !!x).slice(0, max);
+  // ENC: primero las cifras de los objetivos del encargo, por peso (calor en la vereda → superficie más fresca en un edificio;
+  // captura de CO₂ → verde nuevo, que es lo que captura; carbono → carbono 30 años); después el orden de la estrategia
+  const CIFRA_DE: Partial<Record<string, string[]>> = { calor: ['temp', 'verde'], carbono_neto_30a: ['carbono', 'energia'], evitar_cemento: ['carbono'], captura_co2: ['verde', 'carbono'],
+    produccion_o2: ['verde'], biodiversidad: ['verde'], agua: ['agua'], agua_riego: ['agua'], belleza: ['verde'], transformacion: ['verde', 'temp'] };
+  const pri: string[] = [];
+  for (const o of [...(objs ?? [])].sort((a, b) => b.peso - a.peso)) for (const k of CIFRA_DE[o.id] ?? []) if (c[k] && !pri.includes(k)) { pri.push(k); break; }
+  const ord = [...pri, ...(orden[p?.estrategia] ?? orden.energia).filter((k) => !pri.includes(k))];
+  return ord.map((k) => c[k]).filter((x): x is [string, string, string] => !!x).slice(0, max);
 }
 function tarjetaHTML(f: FinVista, i: number, s: EstadoNeteo): string {
   const plan: any = (f as any).plan;
@@ -235,7 +242,7 @@ function tarjetaHTML(f: FinVista, i: number, s: EstadoNeteo): string {
     return `<button class="ne-card ${i === s.elegida ? 'on' : ''}" data-elegir="${i}" aria-pressed="${i === s.elegida}">
     <div class="ne-card-h"><span>${LETRA[i]} · ${esc(plan.nombre ?? f.etiqueta)}</span>${capexP != null ? `<span class="ne-capex">${fmtUF(capexP)} UF</span>` : ''}</div>
     ${plan.lema ? `<div class="ne-card-lema">${esc(plan.lema)}</div>` : ''}
-    <div class="ne-cifras">${cifrasPlan(plan)}</div>
+    <div class="ne-cifras">${cifrasPlan(plan, s.R.objetivos)}</div>
     <div class="ne-card-p">${f.cumple ? '<span class="ok">✓ Cumple el encargo</span>' : '<span class="no">✕ No cumple</span>'}<span class="ne-dim">${plan.items.length} intervenciones</span><span class="ne-ver">Ficha ›</span></div></button>`;
   }
   const ids = cifrasDe(f, s.R.objetivos);

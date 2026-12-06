@@ -17,7 +17,7 @@ import { limpiarAnillo, desplazar, centroide, dentro, areaFirmada } from './vege
 export type ModoCalib = 'malla' | 'mapa';
 export interface InformeEdificio {
   id: string; modo: ModoCalib; hDato: number; hRef: number | null; hDibujada: number | null; inset: number | null;
-  contorno: boolean; estimado: boolean; motivo: string; queSeHizo: string; muestras: number; validas: number; aleroMax_m: number | null; centro: [number, number];
+  contorno: boolean; estimado: boolean; motivo: string; /** ENC: cota (y) del suelo real alrededor en el marco local de la malla al medir */ sueloY?: number; queSeHizo: string; muestras: number; validas: number; aleroMax_m: number | null; centro: [number, number];
 }
 export interface Calibracion { escena: EscenaNeteo; informe: InformeEdificio[]; modo: ModoCalib; lista: boolean; clave: string; /** FIN: hay edificios dibujados al dato sin medir (malla pendiente): reintentar */ remedir?: boolean }
 
@@ -166,7 +166,7 @@ export function calibrarEscena(map: MLMap, escena: EscenaNeteo, aLonLat: (x: num
       const suelos: number[] = [];
       for (const q of borde(desplazar(a, 5))) { const [x, z] = loc(q); const y = fr.alturaEn(x, z, 'techo'); if (y != null) suelos.push(y); }
       if (suelos.length < 4) { aContorno(b, inf, 'sin suelo real alrededor'); continue; }
-      const g = pct(suelos, 0.15);
+      const g = pct(suelos, 0.15); inf.sueloY = +g.toFixed(2);
       hEn = (q) => { const [x, z] = loc(q); const y = fr.alturaEn(x, z, 'techo'); return y == null ? null : y - g; };
     } else hEn = (q) => mapaEn!(aLonLat(q[0], q[1]));
     const pts = interiores(a); const hs = pts.map(hEn).filter((h): h is number => h != null);

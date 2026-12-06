@@ -25,7 +25,14 @@ export function finalistasDePlan(escena: EscenaNeteo, prep: Prep, R: Restriccion
   const presupuesto = Number.isFinite(capHi) ? capHi : 1500;
   const carga = cargaTechoMax(R, escena, escena.edificios[i]?.cubierta);
   const pf = perfilEdificio(escena, prep, i, carga, presupuesto, clima);
-  const { planes, descartadas } = planesEdificio(pf, prep.edificios[i], C);
+  const { planes, descartadas, pesos } = planesEdificio(pf, prep.edificios[i], C, { objetivos: R.objetivos, mutable: R.mutable });
+  if (pesos) {
+    const NOM: Record<string, string> = { calor: 'calor en la vereda', carbono_neto_30a: 'carbono neto', captura_co2: 'captura de CO₂', aire: 'aire', acceso: 'acceso a pie', agua: 'agua de lluvia', evitar_cemento: 'evitar cemento', produccion_o2: 'producción de O₂', biodiversidad: 'biodiversidad', belleza: 'belleza', costo: 'costo', superficie: 'superficie útil', agua_riego: 'riego de verano', transformacion: 'transformación' };
+    avisos.push(`Plan armado con los objetivos del encargo (${R.objetivos.map(o => `${NOM[o.id] ?? o.id} ${o.dir === 'min' ? '↓' : '↑'} peso ${o.peso}`).join(', ')}); A es la estrategia que mejor los cumple.`);
+    if (R.objetivos.some(o => o.id === 'calor')) avisos.push('En un edificio, «calor en la vereda» se mide como superficie más fresca (techo y fachada, °C) y verde o sombra en su vereda: el efecto sobre el UTCI de la calle es pequeño.');
+    if (pesos.poco.length) avisos.push(`Poco efecto en un edificio: ${pesos.poco.map(x => NOM[x] ?? x).join(', ')}.`);
+    if (pesos.contrarios.length) avisos.push(`Objetivos con dirección contraria a la que mejora la ciudad: no se empujan (${pesos.contrarios.map(x => NOM[x] ?? x).join(', ')}).`);
+  }
   avisos.push(`Edificio leído como ${pf.tipologiaTxt}: ${pf.datos.join('; ')}.`);
   if (descartadas.length) avisos.push(`Descartadas por los datos del edificio: ${descartadas.slice(0, 4).map(d => `${d.id.replace(/_/g, ' ')} (${d.motivo})`).join('; ')}.`);
   const celdasUsadas = new Set<string>(); const lista: Finalista[] = []; const escenas: { celda: [number, number]; escena: EscenaNeteo }[] = [];
@@ -53,7 +60,7 @@ export function finalistasDePlan(escena: EscenaNeteo, prep: Prep, R: Restriccion
     (f as any).escena = undefined;
     lista.push(f); escenas.push({ celda, escena: esc });
   });
-  return { lista, escenas, avisos, perfil: pf, planes };
+  return { lista, escenas, avisos, perfil: pf, planes, pesos };
 }
 
 /** Deja en la escena cada intervención del plan (tipo, cara, tramo, por qué, impacto) para la ficha, el 3D y el "por qué está aquí". */

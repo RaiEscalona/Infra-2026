@@ -54,5 +54,24 @@ ok(maxJA <= 0.5, 'diversidad entre tipologías: Jaccard de la alternativa A ≤ 
 ok(maxJ <= 0.5, 'diversidad entre tipologías: Jaccard de la unión A+B+C ≤ 0,5 en todos los pares', `máx ${maxJ.toFixed(2)}`);
 console.log('\npares (A / unión):', pares.join(' · '));
 console.log('\n| edificio | alternativa | intervenciones | UF | Δ carbono 30a (t) | kWh/año | m³/año |\n|---|---|---|---|---|---|---|\n' + filas.join('\n'));
+// ENC · el encargo manda: pesos distintos → planes distintos; lo que no se puede cambiar no se toca; el presupuesto es tope
+for (const id of ['torre', 'bloque', 'altura']) {
+  const f = `scripts/neteo/pruebas/edificios_mv/${id}.json`; if (!existsSync(`${RAIZ}/${f}`)) continue;
+  const d = leer(f); const esc = d.base as EscenaNeteo; const R0 = presupuestoEdificio(d.R as RestriccionesNeteo);
+  const p = preparar(esc, R0); aplicarSombra(p, esc); const c = crearCorrida(p, R0, C, { iter: 300, semilla: 7, escena: esc }); c.paso(300); const res = c.resultado();
+  const correr = (R: RestriccionesNeteo) => finalistasDePlan(esc, p, R, C, K, res, d.clima ?? {}, 7);
+  const cap = correr({ ...R0, objetivos: [{ id: 'captura_co2', dir: 'max', peso: 5 }, { id: 'carbono_neto_30a', dir: 'min', peso: 1 }] });
+  const car = correr({ ...R0, objetivos: [{ id: 'carbono_neto_30a', dir: 'min', peso: 5 }, { id: 'captura_co2', dir: 'max', peso: 1 }] });
+  const A = (x: typeof cap) => x.planes[0]; const ids = (x: typeof cap) => A(x).items.map(y => y.id).join(',');
+  const VERDE = /techo_verde|verde_|pp_jardin|biosolar/; const CARB = /en_fv_techo|en_bipv|en_bomba|en_clima|env_|en_solar|biosolar/;
+  console.log(`\n## ENC ${id}\n  captura ↑5: A = ${A(cap).nombre} [${ids(cap)}] verde ${A(cap).totales.verde_m2.toFixed(0)} m², CO₂ 30a ${A(cap).totales.co2_30a_t.toFixed(1)} t\n  carbono ↓5: A = ${A(car).nombre} [${ids(car)}] verde ${A(car).totales.verde_m2.toFixed(0)} m², CO₂ 30a ${A(car).totales.co2_30a_t.toFixed(1)} t`);
+  ok(ids(cap) !== ids(car), `${id}: pesos distintos → alternativa A distinta`, `${A(cap).nombre} vs ${A(car).nombre}`);
+  ok(A(cap).totales.verde_m2 > A(car).totales.verde_m2 && A(cap).items.some(y => VERDE.test(y.id)), `${id}: captura de CO₂ al máximo privilegia verde`, `${A(cap).totales.verde_m2.toFixed(0)} > ${A(car).totales.verde_m2.toFixed(0)} m²`);
+  ok(A(car).totales.co2_30a_t < A(cap).totales.co2_30a_t && A(car).items.some(y => CARB.test(y.id)), `${id}: carbono al máximo privilegia FV o envolvente`, `${A(car).totales.co2_30a_t.toFixed(1)} < ${A(cap).totales.co2_30a_t.toFixed(1)} t`);
+  const sinTecho = correr({ ...R0, mutable: ['fachadas'] });
+  ok(sinTecho.planes.every(x => x.items.every(y => !/^(en_fv_techo|techo_|env_cubierta_fria|env_aislacion_techo|en_solar_termico)/.test(y.id) && y.grupo !== 'volumen')), `${id}: sin «techos» en lo que se puede cambiar, ningún plan toca el techo`, sinTecho.planes.map(x => x.items.map(y => y.id).join('+')).join(' / '));
+  const chico = correr({ ...R0, restricciones: [...R0.restricciones.filter((r: any) => r.metrica !== 'costo.capex_uf'), { metrica: 'costo.capex_uf', op: '<=', valor: 200 }] });
+  ok(chico.planes.every(x => x.totales.costo_uf <= 200 * 1.001), `${id}: presupuesto de 200 UF es tope real`, chico.planes.map(x => Math.round(x.totales.costo_uf)).join(' / '));
+}
 console.log(fallas ? `\n${fallas} FALLAS` : '\nTODO OK');
 process.exit(fallas ? 1 : 0);

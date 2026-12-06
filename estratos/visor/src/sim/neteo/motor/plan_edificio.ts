@@ -1,7 +1,7 @@
 // NETEO · MV · plan del edificio en foco (Edificio → Optimizar): perfil con los datos del edificio y su lugar → intervenciones
 // aplicables del catálogo (catalogo_edificio.ts) con cantidad, por qué e impacto → 3 estrategias realmente distintas (A, B, C).
 // Puro y sin DOM: corre en el Worker y en Node (pruebas_diversidad.ts).
-import type { EscenaNeteo, P } from './tipos';
+import type { EscenaNeteo, P, Objetivo, IdObjetivo, Ranura } from './tipos';
 import { CAT, LUGAR, type DefIntervencion, type GrupoEd, type Tipologia } from './catalogo_edificio';
 import { TECHOS, FACHADAS, type Coef as CoefMotor, type EdificioPrep, type Genoma, type Prep } from './motor';
 
@@ -215,8 +215,9 @@ const clave = (it: ItemPlan) => (it.gen?.fachada ? `fachada:${it.cara}` : GEN_TE
 
 /** Arma una estrategia con mochila voraz: valor ponderado por la estrategia / costo^α, bajo el presupuesto, con exclusiones
  *  (un solo techo del motor, una fachada verde por cara, el techo no se ocupa más del 100 %) y castigo a lo que ya usó otra alternativa. */
-export function armarEstrategia(id: IdEstrategia, cands: ItemPlan[], presupuesto: number, usados: Map<string, number> = new Map()): PlanEstrategia {
-  const E = ESTRATEGIAS[id]; const tope = presupuesto * (E.fracPres ?? 1);
+export function armarEstrategia(id: IdEstrategia, cands: ItemPlan[], presupuesto: number, usados: Map<string, number> = new Map(), pe: PesosEncargo | null = null): PlanEstrategia {
+  const E0 = ESTRATEGIAS[id]; const tope = presupuesto * (E0.fracPres ?? 1);
+  const E = pe ? mezclar(E0, pe) : E0;
   const esc: Record<Dim, number> = { kwh: 1, co2: 1, agua: 1, calor: 1, verde: 1, confort: 1, gente: 1 };
   for (const it of cands) { const d = dims(it); for (const k of Object.keys(esc) as Dim[]) esc[k] = Math.max(esc[k], d[k]); }
   const valor = (it: ItemPlan) => { const d = dims(it); let v = 0; for (const [k, w] of Object.entries(E.w) as [Dim, number][]) v += w * d[k] / esc[k]; return v * (E.g[it.grupo] ?? (Object.keys(E.g).length ? 0.35 : 1)) * Math.pow(0.3, usados.get(it.id) ?? 0); };
@@ -255,14 +256,17 @@ function escalarItem(it: ItemPlan, k: number): ItemPlan {
 }
 
 /** Las 3 alternativas A, B y C del edificio: estrategias distintas según la tipología, cada una castigando lo que ya usaron las anteriores. */
-export function planesEdificio(pf: PerfilEdificio, pr: EdificioPrep, C: CoefMotor): { perfil: PerfilEdificio; planes: PlanEstrategia[]; descartadas: { id: string; motivo: string }[] } {
-  const { items, descartadas } = candidatos(pf, pr, C);
+export function planesEdificio(pf: PerfilEdificio, pr: EdificioPrep, C: CoefMotor, enc: Encargo = {}): { perfil: PerfilEdificio; planes: PlanEstrategia[]; descartadas: { id: string; motivo: string }[]; pesos: PesosEncargo | null } {
+  const c0 = candidatos(pf, pr, C); const descartadas = [...c0.descartadas];
+  // ENC: lo que el encargo no deja cambiar (Restricciones → Qué se puede cambiar) no se toca
+  const items = c0.items.filter(it => { const r = ranuraDe(it); if (!r || !enc.mutable || enc.mutable.includes(r)) return true; descartadas.push({ id: it.id, motivo: `el encargo no deja cambiar ${r}` }); return false; });
+  const pe = pesosEncargo(enc.objetivos);
   const usados = new Map<string, number>(); const planes: PlanEstrategia[] = [];
-  for (const id of ESTRATEGIAS_POR_TIPO[pf.tipologia]) {
-    const pl = armarEstrategia(id, items, pf.presupuesto, usados); planes.push(pl);
+  for (const id of ordenEstrategias(pf.tipologia, pe)) {
+    const pl = armarEstrategia(id, items, pf.presupuesto, usados, pe); planes.push(pl);
     for (const x of pl.items) usados.set(x.id, (usados.get(x.id) ?? 0) + 1);
   }
-  return { perfil: pf, planes, descartadas };
+  return { perfil: pf, planes, descartadas, pesos: pe };
 }
 
 /** Genes del motor que dibujan las partes del plan que ya tienen 3D (techo del motor y fachadas verdes por cara). */
@@ -274,3 +278,75 @@ export function genomaDePlan(g: Genoma, pl: PlanEstrategia, i: number, j: number
   return g;
 }
 export const jaccard = (a: Set<string>, b: Set<string>) => { const u = new Set([...a, ...b]); let n = 0; for (const x of a) if (b.has(x)) n++; return u.size ? n / u.size : 0; };
+
+// ---------- ENC: el encargo (objetivos con dirección y peso, qué se puede cambiar) manda sobre el plan del edificio ----------
+export interface Encargo { objetivos?: Objetivo[]; mutable?: Ranura[] }
+/** Pesos del usuario llevados a las dimensiones que un edificio sí cambia, más el énfasis por grupo y la sensibilidad al costo. */
+export interface PesosEncargo { w: Partial<Record<Dim, number>>; g: Partial<Record<GrupoEd, number>>; costo: number; poco: IdObjetivo[]; contrarios: IdObjetivo[] }
+/** Objetivo → dimensiones del catálogo de edificio. «Calor en la vereda» se lee en un edificio como superficie más fresca (techo y
+ *  fachada) y sombra/verde en su vereda; aire casi no depende de un edificio (se marca «poco efecto»). */
+const OBJ_DIM: Partial<Record<IdObjetivo, { w: Partial<Record<Dim, number>>; g?: Partial<Record<GrupoEd, number>>; poco?: boolean }>> = {
+  calor: { w: { calor: 1, verde: 0.3 }, g: { verde: 0.6, techo: 0.6, envolvente: 0.3 } },
+  carbono_neto_30a: { w: { co2: 1, kwh: 0.4 }, g: { energia: 1, envolvente: 0.6, materiales: 0.6 } },
+  evitar_cemento: { w: { co2: 0.6 }, g: { materiales: 1.5 } },
+  captura_co2: { w: { verde: 1 }, g: { verde: 1.2, primer_piso: 0.5, techo: 0.3 } },
+  produccion_o2: { w: { verde: 1 }, g: { verde: 1.2, primer_piso: 0.5 } },
+  biodiversidad: { w: { verde: 1 }, g: { verde: 1, primer_piso: 0.4 } },
+  agua: { w: { agua: 1 }, g: { agua: 1.2, techo: 0.3 } },
+  agua_riego: { w: { agua: 0.5 }, g: { agua: 0.6 } },
+  acceso: { w: { gente: 1 }, g: { primer_piso: 1.2 } },
+  belleza: { w: { verde: 0.5, gente: 0.5 }, g: { verde: 0.6, primer_piso: 0.4 } },
+  transformacion: { w: { verde: 0.5, confort: 0.5 }, g: { verde: 0.5, envolvente: 0.5 } },
+  superficie: { w: { gente: 0.3 }, g: { volumen: 1.5 } },
+  aire: { w: { verde: 0.3 }, poco: true },
+};
+const DIR_POR_DEFECTO: Partial<Record<IdObjetivo, 'min' | 'max'>> = { calor: 'min', carbono_neto_30a: 'min', evitar_cemento: 'max', captura_co2: 'max', produccion_o2: 'max', agua: 'max', agua_riego: 'min',
+  biodiversidad: 'max', aire: 'max', acceso: 'max', belleza: 'max', costo: 'min', superficie: 'max', transformacion: 'max' };
+export function pesosEncargo(objs?: Objetivo[]): PesosEncargo | null {
+  if (!objs?.length) return null;
+  const w: Partial<Record<Dim, number>> = {}, g: Partial<Record<GrupoEd, number>> = {}; let costo = 0; const poco: IdObjetivo[] = [], contrarios: IdObjetivo[] = [];
+  let tot = 0; for (const o of objs) tot += Math.max(0, o.peso);
+  if (tot <= 0) return null;
+  for (const o of objs) {
+    const p = Math.max(0, o.peso) / tot; if (!p) continue;
+    // dirección: la que mejora (calor ↓, captura ↑…); al revés el plan no empuja en contra de la ciudad: se avisa y no suma
+    if (DIR_POR_DEFECTO[o.id] && o.dir !== DIR_POR_DEFECTO[o.id]) { contrarios.push(o.id); continue; }
+    if (o.id === 'costo') { costo += p; continue; }
+    const m = OBJ_DIM[o.id]; if (!m) { poco.push(o.id); continue; }
+    if (m.poco) poco.push(o.id);
+    for (const [k, v] of Object.entries(m.w) as [Dim, number][]) w[k] = (w[k] ?? 0) + p * v;
+    for (const [k, v] of Object.entries(m.g ?? {}) as [GrupoEd, number][]) g[k] = (g[k] ?? 0) + p * v;
+  }
+  return { w, g, costo, poco, contrarios };
+}
+/** Mezcla la estrategia con el encargo: el valor de cada intervención suma lo que pide el usuario (con el mismo peso total que
+ *  la estrategia) y el énfasis por grupo se multiplica; el objetivo de costo vuelve el armado más sensible al precio. */
+function mezclar(E: DefEstrategia, pe: PesosEncargo): DefEstrategia {
+  const sumE = Object.values(E.w).reduce((a, b) => a + (b ?? 0), 0) || 1; const sumU = Object.values(pe.w).reduce((a, b) => a + (b ?? 0), 0);
+  const w: Partial<Record<Dim, number>> = { ...E.w };
+  if (sumU > 0) for (const [k, v] of Object.entries(pe.w) as [Dim, number][]) w[k] = (w[k] ?? 0) + 1.5 * sumE * v / sumU;
+  const maxG = Math.max(0, ...Object.values(pe.g).map(v => v ?? 0));
+  const grupos: GrupoEd[] = ['envolvente', 'energia', 'agua', 'techo', 'verde', 'primer_piso', 'volumen', 'materiales'];
+  const base = Object.keys(E.g).length ? 0.35 : 1;
+  const g: Partial<Record<GrupoEd, number>> = {};
+  for (const k of grupos) g[k] = (E.g[k] ?? base) * (1 + (maxG > 0 ? 2 * (pe.g[k] ?? 0) / maxG : 0));
+  return { ...E, w, g, alfa: E.alfa + pe.costo };
+}
+/** Orden de las estrategias A, B y C: la que más se parece a lo que pide el encargo primero; la tipología desempata. */
+export function ordenEstrategias(tip: Tipologia, pe: PesosEncargo | null): IdEstrategia[] {
+  const def = ESTRATEGIAS_POR_TIPO[tip];
+  if (!pe) return def;
+  const sumU = Object.values(pe.w).reduce((a, b) => a + (b ?? 0), 0); if (sumU <= 0) return def;
+  const af = (id: IdEstrategia) => { const E = ESTRATEGIAS[id]; const sE = Object.values(E.w).reduce((a, b) => a + (b ?? 0), 0) || 1; let v = 0;
+    for (const [k, u] of Object.entries(pe.w) as [Dim, number][]) v += (u / sumU) * (E.w[k] ?? 0) / sE;
+    const i = def.indexOf(id); return v + (i >= 0 ? 0.06 * (3 - i) : 0); };
+  return (Object.keys(ESTRATEGIAS) as IdEstrategia[]).sort((a, b) => af(b) - af(a)).slice(0, 3);
+}
+/** Ranura del encargo que toca cada intervención (techos, fachadas, volumen); el resto (equipos, primer piso, materiales) no se filtra. */
+export function ranuraDe(it: ItemPlan): Ranura | null {
+  if (it.grupo === 'volumen') return 'volumen';
+  if (it.gen?.techo || it.techoFrac != null || it.grupo === 'techo' || /^(en_fv_techo|techo_|env_aislacion_techo|env_cubierta_fria|en_solar_termico|agua_cosecha_lluvia)/.test(it.id)) return it.id === 'agua_cosecha_lluvia' ? null : 'techos';
+  if (it.gen?.fachada || it.grupo === 'envolvente' || it.id === 'en_bipv_fachada' || (it.grupo === 'verde' && it.cara)) return 'fachadas';
+  if (it.grupo === 'verde') return 'fachadas';
+  return null;
+}

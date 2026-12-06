@@ -128,17 +128,31 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
   let mesAct = op.mes ?? new Date().getMonth() + 1;
   // R4 (T1): una ranura por plan. La capa, el renderer, la cámara, el escaneo y el velo se crean una sola vez; cambiar de plan
   // apaga el grupo anterior y enciende el del plan nuevo (construido una vez y guardado). Máximo MAX_RANURAS planes en memoria.
-  interface RanuraPlan { clave: string; partes: Instancias[]; grupo: any; duracion: number; ms: number; usado: number; escena: EscenaNeteo; cal: Calibracion }
+  // ENC (pedido de Jean 06-12, «techo corrido»): con la malla encendida la escena intervenida se dibuja EN EL MARCO DE LA MALLA,
+  // igual que la selección 3D de SEL: al construir se guarda el marco de la malla (inversa de tiles.group.matrixWorld), dónde
+  // cae el origen de la escena en ese marco (fr.local) y la cota del suelo real medida por calibrar.ts; en cada cuadro se usa
+  // getMatrixForModel(fr.ancla) · matrixWorld vigente · marco guardado. Así la losa y la FV siguen a la malla cuando _calibrar
+  // mueve su suelo o anclar la re-ancla, en vez de quedar a la cota 0 del mapa (paralaje: el techo se veía corrido).
+  interface MarcoMalla { inv: any; T: any; ancla: string }
+  interface RanuraPlan { clave: string; partes: Instancias[]; grupo: any; duracion: number; ms: number; usado: number; escena: EscenaNeteo; cal: Calibracion; marco: MarcoMalla | null }
   const MAX_RANURAS = 6;
   const ranuras = new Map<string, RanuraPlan>();
   const escena3 = new THREE.Scene();
+  const marcoMalla = (cal: Calibracion): MarcoMalla | null => {
+    if (cal.modo !== 'malla' || !frObj?.tiles?.group || typeof frObj.local !== 'function') return null;
+    const ys = cal.informe.map((i) => i.sueloY).filter((y): y is number => y != null).sort((a, b) => a - b);
+    const suelo = ys.length ? ys[Math.floor(ys.length / 2)] : 0;
+    frObj.tiles.group.updateMatrixWorld(true);
+    const [lx, lz] = frObj.local(origen) as [number, number];
+    return { inv: frObj.tiles.group.matrixWorld.clone().invert(), T: new THREE.Matrix4().makeTranslation(lx, suelo, lz), ancla: String(frObj.ancla) };
+  };
   const construirRanura = (e: EscenaNeteo): RanuraPlan => {
     const tc = performance.now(); const am = e === escena ? aMundo : aMundoDe(e);
     const cal = calibrar(e); const ec = cal.escena;
     const ps: Instancias[] = [instFach(THREE, ec, am, { mes: mesAct }), instVeg(THREE, ec, am, { mes: mesAct }), contornos(THREE, ec, am), instInterv(THREE, ec, am)];
     const grupo = new THREE.Group(); for (const p of ps) for (const o of p.objetos) grupo.add(o);
     grupo.visible = false; escena3.add(grupo);
-    const r: RanuraPlan = { clave: clavePlan(e), partes: ps, grupo, duracion: Math.max(...ps.map((p) => p.duracion ?? 16)), ms: Math.round(performance.now() - tc), usado: performance.now(), escena: e, cal };
+    const r: RanuraPlan = { clave: clavePlan(e), partes: ps, grupo, duracion: Math.max(...ps.map((p) => p.duracion ?? 16)), ms: Math.round(performance.now() - tc), usado: performance.now(), escena: e, cal, marco: marcoMalla(cal) };
     ranuras.set(r.clave, r); return r;
   };
   const liberarRanura = (r: RanuraPlan) => { escena3.remove(r.grupo); for (const p of r.partes) p.liberar?.(); ranuras.delete(r.clave); };
@@ -258,7 +272,12 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
       }
       const tr = (map as any).transform;
       const principal = args?.defaultProjectionData?.mainMatrix ?? args?.modelViewProjectionMatrix ?? args;
-      M1.fromArray(principal); M2.fromArray(tr.getMatrixForModel(origen, (map as any).terrain ? elev(origen) : 0));   // R1: cota viva (el relieve se apaga/enciende con fundido sobre z15)
+      const mk = activa.marco;
+      if (mk && frObj?.tiles?.group && enMalla()) {
+        // ENC: mismo marco que la malla en este cuadro (ver MarcoMalla)
+        M2.fromArray(tr.getMatrixForModel(frObj.ancla, 0)).multiply(frObj.tiles.group.matrixWorld).multiply(mk.inv).multiply(mk.T);
+        M1.fromArray(principal);
+      } else { M1.fromArray(principal); M2.fromArray(tr.getMatrixForModel(origen, (map as any).terrain ? elev(origen) : 0)); }   // R1: cota viva (el relieve se apaga/enciende con fundido sobre z15)
       descomponer(M1.multiply(M2));
       const ancho = (_gl as WebGL2RenderingContext).drawingBufferWidth; matVelo.uniforms.uAncho.value = ancho;
       for (const p of partes) if (p.uniformes) p.uniformes.uAncho.value = ancho;
@@ -285,7 +304,9 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
     if (!frObj) pedirFr();
     const k = claveAhora();
     // FIN: con la malla "pendiente" se vuelve a medir cada 3 s (máx. 12 veces) mientras haya edificios dibujados al dato sin medir
-    if (k === activa.cal.clave) { if (!(activa.cal.remedir && frObj && remedidas < 12 && ++tickRemedir % 3 === 0)) return; remedidas++; }
+    // ENC: si la malla se re-ancló (o recién hay malla para guardar su marco), se vuelve a medir alturas y suelo
+    const reanclada = activa.cal.modo === 'malla' && !!frObj?.tiles && (!activa.marco || activa.marco.ancla !== String(frObj.ancla));
+    if (k === activa.cal.clave && !reanclada) { if (!(activa.cal.remedir && frObj && remedidas < 12 && ++tickRemedir % 3 === 0)) return; remedidas++; }
     const e = activa.escena; for (const r of [...ranuras.values()]) if (r !== activa) liberarRanura(r);
     const vieja = activa; const nueva = construirRanura(e); (nueva as any).mes = mesAct;
     activar(nueva, mesAct); escena3.remove(vieja.grupo); for (const p of vieja.partes) p.liberar?.();
