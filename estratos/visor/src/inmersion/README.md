@@ -62,6 +62,29 @@ baja altura, con relieve y edificios 3D, más los trozos de construcción.
 
 Cuadros revisados: `visor/capturas/inmersion/transicion-00..17.png` (entrada) y `salida-00..07.png` (salida).
 
+**Precalentamiento (después del primer cierre).** Mientras el mapa baja, el motor compila los shaders con `compileAsync`,
+sube las texturas con `initTexture` y dibuja un cuadro completo a un render target oculto de 1×1, más uno en el canvas aún
+oculto. Con eso el fundido bajó de un máximo de 333 ms a uno de 67 ms, medido con capturas en curso, que agregan tirones.
+El trabajo se movió a la espera, con un cuadro de unos 200 ms mientras el mapa está quieto.
+
+**Calce de cámara en el fundido.** `scripts/inmersion/fundido.mjs` fotografía el último cuadro del mapa y el primero de
+Three con la misma cámara:
+- `fundido-mapa.png`: último cuadro del mapa.
+- `fundido-three.png`: primer cuadro de Three.
+- `fundido-three-realzado.png`: el mismo cuadro con más brillo, para comparar.
+- `fundido-superpuesto.png`: los dos mezclados al 50 %.
+- `fundido-bordes.png`: bordes del mapa en rojo y de Three en verde.
+
+La pose se lee del transform de MapLibre: centro, zoom, pitch, rumbo, `cameraToCenterDistance` y fov de 36,87°. Coincide
+con `transform.cameraPosition`: la cámara queda 120,6 m sobre el suelo del centro y unos 425 m detrás de él.
+
+**Pendiente: el calce no es píxel a píxel.**
+- Las torres lejanas caen en las mismas columnas de pantalla.
+- En el primer plano, el mapa muestra edificios grandes junto a la cámara que en Three no calzan.
+- Sospechas: el relieve del mapa va exagerado 1,3× y el suelo local de Three es plano; o faltan huellas cerca de la cámara
+  de entrega (el radio de edificios ya subió a 850 m).
+
+
 ## Qué es medido, modelado o estimado
 
 | Elemento | Confianza | Fuente y método |

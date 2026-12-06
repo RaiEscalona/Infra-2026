@@ -10,6 +10,9 @@ import { indexar, horizonte, dentro, tsl, fechaLocal, gammaEn } from './calc';
 import { emision, hav } from '../boveda/modelo';
 import { sunPosition } from '../../geo';
 
+// RADIO: horizonte que tapa estrellas (como cielo-comun). RADIO_MALLA: edificios dibujados; cubre también la cámara de entrega
+// (~430 m detrás del observador), para que el primer cuadro de Three calce con el último del mapa.
+const RADIO_MALLA = 850;
 const RADIO = 460, OJO = 1.7, NAT_SQM = 22.0, K_EXT = 0.2;
 
 export const NOMBRES_ES: Record<string, string> = {
@@ -102,7 +105,7 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
 
   // edificios antes del vuelo (vista actual) para elegir el punto de calle y hacia dónde mirar
   // con el mapa lejos (zoom < 15) la consulta decodificaría cientos de miles de huellas: se omite
-  const pre = map.getZoom() >= 15 ? edificiosDelMapa(map, lon, lat, RADIO) : { edificios: [] as Edificio[], fuente: '', zooms: {} };
+  const pre = map.getZoom() >= 15 ? edificiosDelMapa(map, lon, lat, RADIO_MALLA) : { edificios: [] as Edificio[], fuente: '', zooms: {} };
   {
     const pj0 = (lo: number, la: number): [number, number] => [(lo - lon) * 111320 * Math.cos(lat * DEG), (la - lat) * 110540];
     const obs = [...pre.edificios, ...proyectoEdificios(sel, pj0, 'A')].map((e, id) => ({ xy: e.ring.flat(), h: e.h, id }));
@@ -138,12 +141,12 @@ export async function entrarCielo(ctx: Contexto, sel: Seleccion, op: OpcionesEnt
 
       // ---- entorno (se arma en trozos, cediendo el hilo, mientras el mapa sigue su vuelo)
       await e.teselas();
-      let post = edificiosDelMapa(map, lon, lat, RADIO);
+      let post = edificiosDelMapa(map, lon, lat, RADIO_MALLA);
       // si las teselas del punto aún no están "renderizables" (p. ej. al entrar dos veces seguidas), forzar cuadros y reintentar
       for (let i = 0; i < 8 && post.edificios.length < 4; i++) {
         map.triggerRepaint();
         await new Promise((r) => setTimeout(r, 300));
-        post = edificiosDelMapa(map, lon, lat, RADIO);
+        post = edificiosDelMapa(map, lon, lat, RADIO_MALLA);
       }
       // solo las huellas de después del vuelo (zoom alto); las de antes pueden venir de teselas simplificadas
       const eds: Edificio[] = post.edificios.length > 3 ? post.edificios

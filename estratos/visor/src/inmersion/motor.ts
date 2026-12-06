@@ -224,6 +224,7 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
       renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null);
       prevCull.forEach((v, o) => { o.frustumCulled = v; });
       rt.dispose();
+      renderer.render(scene, camera);   // y un cuadro a tamaño completo en el canvas aún oculto (asigna el framebuffer)
       const gl = renderer.getContext(); const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); // espera a la GPU
     } catch (e) { console.warn('[inmersion] precalentamiento', e); }
     listo = true;
@@ -259,6 +260,10 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     renderer.render(scene, camera);
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     await cap('three');
+    raiz.style.filter = 'brightness(6) contrast(1.4)';   // copia realzada solo para comparar bordes
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await cap('three-realzado');
+    raiz.style.filter = '';
     raiz.style.opacity = '0'; void raiz.offsetWidth; raiz.style.transition = 'opacity .7s ease';
   }
   raiz.style.visibility = 'visible';
