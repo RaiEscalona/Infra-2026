@@ -6,6 +6,7 @@
 // No edita archivos de NETEO (C, D, E, Z): usa window.__neteo, window.__visor.sims y escena_viva.ts (Z) si existe.
 import './shell.css';
 import { METR, fmtM, type FinVista } from '../sim/neteo/ficha';
+import { cabPaso } from '../sim/neteo/panel';
 import { esc } from '../datalayers';
 import { GOOGLE_KEY as FOTO_FUENTE, COMO_ACTIVAR } from '../photoreal';
 
@@ -170,6 +171,7 @@ function posicionarMenu() {
   const g = sel.zona?.geometry; const ring = g?.type === 'Polygon' ? g.coordinates[0] : g?.type === 'MultiPolygon' ? g.coordinates[0][0] : null;
   if (ring) for (let i = 0; i < ring.length; i += Math.max(1, Math.floor(ring.length / 48))) xd = Math.max(xd, map.project(ring[i]).x + 40);
   const w = el.offsetWidth || 260, h = el.offsetHeight || 220;
+  if (innerWidth < 700) { el.style.transform = `translate(${Math.round((innerWidth - w) / 2)}px, 64px)`; return; }   // móvil: arriba y centrado, sobre el panel
   const x = Math.min(innerWidth - w - 380, Math.max(12, xd));
   const y = Math.min(innerHeight - h - 90, Math.max(76, p.y - h / 2));
   el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
@@ -340,20 +342,30 @@ function render() {
   if (paso === 'validar') renderValidar();
   $('info-panel').scrollTop = 0;
 }
+/** Por qué un paso está deshabilitado (se dice en el title del botón). */
+function porQue(p: Paso): string {
+  if (habilitado(p)) return '';
+  if (!modo) return 'Primero elige qué hacer aquí';
+  if (preparando) return 'Construyendo la escena de tu selección…';
+  return 'Primero netea y elige una alternativa';
+}
 function renderCabecera() {
   const h = $('nt-lado-h'); if (!h) return;
   const idx = PASOS.findIndex(([p]) => p === paso);
   const t = sel ? `${esc(sel.titulo ?? 'Selección')}${sel.zona ? ` · ${fmtArea(areaM2(sel.zona))}` : ''}` : '';
-  const html = `<div class="nl-t"><div><span class="k">${paso === 'plan' ? 'Plan municipal (4 años)' : modo ? esc(MODOS[modo].verbo) : 'Tu selección'}</span><b>${t}</b></div>
-      ${modo ? '' : '<button class="nl-q" id="nl-q">¿Qué hacer aquí? ▸</button>'}<button class="nl-x" id="nl-x" title="Limpiar">✕</button></div>
-    <nav class="nl-steps" ${paso === 'plan' ? 'hidden' : ''}>${PASOS.map(([p, nn], i) => `<button data-p="${p}" class="${p === paso ? 'on' : i < idx ? 'hecho' : ''}" ${habilitado(p) ? '' : 'disabled'}><i>${i + 1}</i>${nn}</button>`).join('')}</nav>
-    ${error ? `<div class="nl-aviso nl-error">✕ ${esc(error)}</div>` : ''}`;
+  const kicker = paso === 'plan' ? 'Plan municipal (4 años)' : modo ? esc(MODOS[modo].verbo) : 'Tu selección';
+  const html = `<div class="nl-t"><div><span class="k">${kicker}</span><b title="${t}">${t}</b>${sel?.sub ? `<small>${esc(sel.sub)}</small>` : ''}</div>
+      <div class="nl-iconos">${paso !== 'plan' && modo ? '<button class="nl-ico" id="nl-ir" title="Centrar la cámara en la selección" aria-label="Centrar la cámara en la selección">◎</button>' : ''}<button class="nl-ico" id="nl-x" title="Cerrar y limpiar la selección" aria-label="Cerrar y limpiar la selección">✕</button></div></div>
+    ${modo && paso !== 'plan' ? `<div class="nl-modo"><button class="nx-link" id="nl-q" title="Reestructurar, Optimizar o Armar">Cambiar de modo</button></div>` : ''}
+    <nav class="nl-steps" aria-label="Pasos" ${paso === 'plan' ? 'hidden' : ''}>${PASOS.map(([p, nn], i) => `<button data-p="${p}" class="${p === paso ? 'on' : i < idx ? 'hecho' : ''}" ${p === paso ? 'aria-current="step"' : ''} ${habilitado(p) ? '' : `disabled title="${porQue(p)}"`}><i>${i < idx && habilitado(p) ? '✓' : i + 1}</i><span>${nn}</span></button>`).join('')}</nav>
+    ${error ? `<div class="nx-aviso error nl-error"><b>No se pudo construir la escena</b><span>${esc(error.replace(/^No se pudo construir la escena de tu selección\s*/, '').replace(/^\((.*)\)\.\s*/, '($1). '))}</span><div class="nx-acc"><button class="nx-btn sec" id="nl-otra">Elegir otra zona</button></div></div>` : ''}`;
   if (h.dataset.html === html) return;   // sin reconstruir si no cambió (no mueve el scroll del panel)
   h.dataset.html = html; h.innerHTML = html;
   h.querySelectorAll<HTMLButtonElement>('.nl-steps button').forEach((b) => (b.onclick = () => irPaso(b.dataset.p as Paso)));
   $('nl-x').onclick = limpiar;
   const q = document.getElementById('nl-q'); if (q) q.onclick = menu;
   const ir = document.getElementById('nl-ir'); if (ir) ir.onclick = () => N()?.acciones?.irEscena?.();
+  const otra = document.getElementById('nl-otra'); if (otra) otra.onclick = () => { limpiar(); herramienta('poligono'); };
 }
 
 // ---------------------------------------------------------------- Diagnóstico (línea base + capas por eje + torre)
@@ -403,11 +415,12 @@ function renderDiagnostico() {
     + EJES.map((e) => eje(e, '', e.id === 'acceso' ? sw : '')).join('');
   const fuentes = lb ? [c.lst_verano_c, vd.copa_pct, p.n_per, v11, vr.area_m2].filter(Boolean).map((x: any) => `<li>${CONF[x.confianza] ?? ''} ${esc(x.fuente)}${x.nota ? ` — ${esc(x.nota)}` : ''}</li>`).join('') : '';
   const ICO: Record<string, string> = { ok: '●', estimado: '○', falta: '✕' };
-  const cob = cobertura.length ? `<details class="nz-metodo nz-cob"><summary>Cobertura de datos · ${cobertura.filter((c) => c.estado === 'ok').length} medidos, ${cobertura.filter((c) => c.estado === 'estimado').length} estimados, ${cobertura.filter((c) => c.estado === 'falta').length} faltan</summary><ul>${cobertura.map((c) => `<li class="${esc(c.estado)}">${ICO[c.estado] ?? ''} <b>${esc(c.dato)}</b> — ${esc(c.detalle)}</li>`).join('')}</ul></details>` : '';
+  const cob = cobertura.length ? `<details class="nx-det nz-cob"><summary>Cobertura de datos · ${cobertura.filter((c) => c.estado === 'ok').length} medidos, ${cobertura.filter((c) => c.estado === 'estimado').length} estimados, ${cobertura.filter((c) => c.estado === 'falta').length} faltan</summary><ul class="nx-det-c nz-lista">${cobertura.map((c) => `<li class="${esc(c.estado)}">${ICO[c.estado] ?? ''} <b>${esc(c.dato)}</b> — ${esc(c.detalle)}</li>`).join('')}</ul></details>` : '';
   const ej = lb && aviso ? `<div class="nz-nota" style="margin-bottom:10px">Línea base de la escena de ejemplo (${esc(modo ? MODOS[modo].ej : '')}).</div>` : '';
   const s2050 = sel?.zona ? `<div class="nz-chips" style="margin:0 0 12px"><button class="nz-chip ${diag2050 ? 'on' : ''}" data-s2050="1" title="Escena base sector 2050: objetos con ID estable, tipo, fuente y confianza (clic en un objeto para su ficha)">Objetos (diagnóstico)</button></div>` : '';
-  $('nt-diag').innerHTML = `${ej}${cob}${s2050}${cuerpo}${fuentes ? `<details class="nz-metodo"><summary>ⓘ Método y fuentes</summary><ul>${fuentes}</ul></details>` : ''}
-    ${modo ? '' : '<button class="nz-btn" id="nd-q" style="width:100%;margin-top:12px">¿Qué hacer aquí? ▸</button>'}`;
+  const cargandoLB = !lb && !!vivaDiag && !sel?.ejemplo ? '<div class="nx-cargando" style="margin-bottom:16px"><i class="nx-spin"></i><span>Leyendo las cifras de tu selección…</span></div>' : '';
+  $('nt-diag').innerHTML = `${cabPaso('Así está hoy', 'Cifras de tu selección por tema. Toca una capa para verla en el mapa.')}${cargandoLB}${ej}${cob}${s2050}${cuerpo}${fuentes ? `<details class="nx-det"><summary>Método y fuentes</summary><ul class="nx-det-c nz-lista">${fuentes}</ul></details>` : ''}
+    <div class="nx-pie">${modo ? '<button class="nx-btn" id="nd-enc">Encargo →</button>' : '<button class="nx-btn" id="nd-q">¿Qué hacer aquí? →</button>'}</div>`;
   const el = $('nt-diag');
   el.querySelectorAll<HTMLButtonElement>('[data-capa]').forEach((b) => (b.onclick = async () => {
     b.classList.add('cargando'); const on = !b.classList.contains('on');
@@ -416,6 +429,7 @@ function renderDiagnostico() {
   }));
   el.querySelector<HTMLButtonElement>('[data-sidewalk]')?.addEventListener('click', (ev) => { sidewalkOn = !sidewalkOn; (ev.currentTarget as HTMLElement).classList.toggle('on', sidewalkOn); capaSidewalk(sidewalkOn); });
   const q = document.getElementById('nd-q'); if (q) q.onclick = menu;
+  const enc = document.getElementById('nd-enc'); if (enc) enc.onclick = () => irPaso('encargo');
   el.querySelector<HTMLButtonElement>('[data-s2050]')?.addEventListener('click', (ev) => objetosDiagnostico(ev.currentTarget as HTMLElement));
 }
 /** Chip "Objetos (diagnóstico)": capa de sim/sector2050/diagnostico.ts (S) sobre el corte de la selección. */
@@ -495,7 +509,7 @@ function renderComparar() {
   const f = fins()[S()?.elegida ?? 0];
   const el = $('nt-cmp');
   $('neteo-split').classList.toggle('on', soportaCorte());
-  if (!f) { el.innerHTML = '<div class="nz-nota">Aún no hay propuesta: vuelve a Netear.</div>'; return; }
+  if (!f) { el.innerHTML = `${cabPaso('Aún no hay propuesta', 'Netea y elige una alternativa para compararla con hoy.')}<div class="nx-pie"><button class="nx-btn" id="nc-volver">← Netear</button></div>`; $('nc-volver').onclick = () => irPaso('netear'); return; }
   const filas = filasComparar(f).map((r) => {
     const d = METR[r.id];
     const bien = r.d == null || r.d === 0 ? '' : (r.d > 0) === (d.mejor === 'mayor') ? 'bien' : 'mal';
@@ -503,11 +517,12 @@ function renderComparar() {
     return `<tr><td>${esc(d.n)}${est}</td><td>${fmtM(r.id, r.b)}</td><td>${fmtM(r.id, r.p)}</td><td class="d ${bien}">${fmtM(r.id, r.d, true)} <small>${esc(d.u === '%' ? 'pp' : d.u)}</small></td></tr>`;
   }).join('');
   const va = S()?.variante ?? 'B';
-  el.innerHTML = `<div class="nc-h"><span class="k">Alternativa ${esc(f.etiqueta)}</span></div>
-    ${soportaCorte() ? '<div class="nz-nota">Arrastra el divisor del mapa: antes a la izquierda, después a la derecha.</div>' : `<div class="nc-ab" id="nc-ab"><button data-v="A" class="${va === 'A' ? 'on' : ''}">Antes</button><button data-v="B" class="${va === 'B' ? 'on' : ''}">Después</button></div>`}
-    <table class="nc-tabla"><tr><th>Métrica</th><th>Base</th><th>Propuesta</th><th>Δ</th></tr>${filas}</table>
-    <div class="nc-acc"><button class="nz-btn" id="nc-mirar">Mirar desde aquí ↓</button><button class="nz-btn sec" id="nc-val">Validar →</button></div>
-    <div class="nc-nota">${f.ev ? 'Cifras centrales del evaluador completo; la ficha trae p10–p90.' : 'Cifras del sustituto rápido.'}</div>`;
+  el.innerHTML = `${cabPaso('Compara antes y después', soportaCorte() ? 'Arrastra el divisor del mapa: hoy a la izquierda, la propuesta a la derecha.' : 'Cambia entre hoy y la propuesta para ver la diferencia en el mapa.')}
+    <div class="nc-h"><span class="k">Alternativa</span><b>${esc(f.etiqueta)}</b></div>
+    ${soportaCorte() ? '' : `<div class="nc-ab" id="nc-ab" role="group" aria-label="Antes o después"><button data-v="A" class="${va === 'A' ? 'on' : ''}" aria-pressed="${va === 'A'}">Antes</button><button data-v="B" class="${va === 'B' ? 'on' : ''}" aria-pressed="${va === 'B'}">Después</button></div>`}
+    <div class="nx-card nc-card"><table class="nc-tabla"><tr><th>Métrica</th><th>Hoy</th><th>Propuesta</th><th>Cambio</th></tr>${filas}</table></div>
+    <div class="nc-nota">${f.ev ? 'Cifras centrales del evaluador completo; la ficha trae el rango p10–p90.' : 'Cifras del sustituto rápido.'}</div>
+    <div class="nx-pie nc-acc"><button class="nx-btn" id="nc-val">Validar →</button><button class="nx-btn sec" id="nc-mirar" title="Entrar a la calle y mirar la propuesta en 3D">Mirar desde aquí</button></div>`;
   el.querySelectorAll<HTMLButtonElement>('#nc-ab button').forEach((b) => (b.onclick = () => { fijarVariante(b.dataset.v as 'A' | 'B'); setTimeout(renderComparar, 50); }));
   $('nc-mirar').onclick = () => N()?.acciones?.mirar?.();
   $('nc-val').onclick = () => irPaso('validar');
@@ -553,15 +568,13 @@ function renderValidar() {
     ? (asambleaHTML || '<div class="nz-nota">Leyendo la corrida grabada…</div>')
     : modo === 'reestructurar' ? (asambleaHTML ? `<div class="nz-nota">Corrida grabada de la escena de ejemplo (Cerro Navia):</div>${asambleaHTML}` : '<div class="nz-nota">Leyendo la corrida grabada…</div>')
       : '<div class="nz-nota">La corrida de vecinos sintéticos (What If Chile) existe solo para Reestructurar.</div>';
-  $('nt-val').innerHTML = `
+  $('nt-val').innerHTML = `${cabPaso('Revisa si se puede construir', 'Normativa, opinión de vecinos y archivos para llevar la propuesta.')}
     <div class="nv-card"><h4>Normativa <span>camino del permiso</span></h4>
       <ul class="nv-pasos">${pasos.map((p) => `<li class="${p.ok ? 'ok' : p.av ? 'av' : ''}">${p.t}</li>`).join('')}</ul>
       ${lect ? `<div class="nz-nota" style="margin-top:6px">En tu selección:</div><ul class="nv-lect">${lect}</ul>` : ''}
-      ${avisos.length ? `<details class="nz-metodo"><summary>${avisos.length} aviso${avisos.length > 1 ? 's' : ''} del motor</summary><ul>${avisos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>` : ''}</div>
+      ${avisos.length ? `<details class="nx-det"><summary>Avisos del motor<small>${avisos.length}</small></summary><ul class="nx-det-c nz-lista">${avisos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>` : ''}</div>
     <div class="nv-card"><h4>Vecinos <span>What If · exploración, no encuesta</span></h4>${vecinos}</div>
-    <div class="nv-card"><h4>Exportar</h4><div class="nv-exp">
-      <button id="nv-json">Escena propuesta<small>neteo-escena · JSON</small></button>
-      <button id="nv-csv">Base / propuesta<small>CSV con Δ</small></button></div></div>`;
+    <div class="nx-pie"><button class="nx-btn" id="nv-json" title="neteo-escena · JSON">↓ Descargar propuesta</button><button class="nx-btn sec" id="nv-csv" title="Base, propuesta y cambio por métrica">CSV</button></div>`;
   $('nv-json').onclick = () => descargar(`neteo-${modo}.json`, JSON.stringify(S()?.escenaRes ?? f?.escena ?? {}, null, 1), 'application/json');
   $('nv-csv').onclick = () => {
     if (!f) return;

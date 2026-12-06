@@ -59,14 +59,16 @@ export function render(root: HTMLElement, s: EstadoNeteo, a: Acciones) {
       ${s.escena.respaldo ? `<div class="ne-pre-l">${esc(s.escena.respaldo)}</div>` : ''}</div>
       <button class="btn sec2" data-a="ir" title="Lleva la cámara a la escena de demostración de este modo">Ir a la escena</button></div>`;
   const pasos: [Vista, string][] = [['encargo', 'Encargo'], ['alternativas', 'Alternativas'], ['detalle', 'Detalle']];
-  const encH = s.encargos.length > 1 ? `<div class="ne-k mono">ENCARGO DE DEMOSTRACIÓN</div><div class="seg ne-encargos" role="group" aria-label="Encargo de demostración">${s.encargos.map((e) => `<button data-encargo="${esc(e.id)}" class="${e.id === s.encargo ? 'on' : ''}" aria-pressed="${e.id === s.encargo}">${esc(e.n)}</button>`).join('')}</div>` : '';
+  const encH = s.encargos.length > 1 ? `<div class="ne-k mono">Encargo de ejemplo</div><div class="seg ne-encargos" role="group" aria-label="Encargo de demostración">${s.encargos.map((e) => `<button data-encargo="${esc(e.id)}" class="${e.id === s.encargo ? 'on' : ''}" aria-pressed="${e.id === s.encargo}">${esc(e.n)}</button>`).join('')}</div>` : '';
   const navH = `<nav class="ne-pasos">${pasos.map(([v, n], i) => `<button data-vista="${v}" class="${s.vista === v ? 'on' : ''}" ${v !== 'encargo' && !s.fins.length && !(v === 'alternativas' && s.corrida) ? 'disabled' : ''}><i>${i + 1}</i>${n}</button>`).join('')}</nav>`;
-  const motorH = s.motor === 'listo' ? '' : (s as any).viva && s.motor !== 'cargando' ? `<div class="ne-motor error">Motor en vivo no disponible${s.motorMsg ? ' (' + esc(s.motorMsg) + ')' : ''}: no se puede netear esta selección. No se usa ninguna corrida precalculada.</div>` : `<div class="ne-motor ${s.motor}">${s.motor === 'cargando' ? 'Preparando el motor…' : s.motor === 'ausente' ? 'Motor en vivo aún no disponible: se usa la corrida precalculada.' : (s.motorMsg?.startsWith('sin respuesta') ? `El motor en vivo tardó más de ${esc(s.motorMsg.replace(/\D+/g, ''))} s: se muestra la corrida precalculada de esta escena.` : 'Motor con error: ' + esc(s.motorMsg ?? '') + ' · se usa la corrida precalculada.')}</div>`;
+  const motorH = s.motor === 'listo' ? '' : s.motor === 'cargando' ? `<div class="nx-cargando ne-motor"><i class="nx-spin"></i><span>Preparando el motor para esta escena…</span></div>`
+    : (s as any).viva ? `<div class="nx-aviso error ne-motor"><b>No se puede netear esta selección</b><span>El motor en vivo no respondió${s.motorMsg ? ` (${esc(s.motorMsg)})` : ''}. Recarga la página o prueba con otra selección.</span></div>`
+    : `<div class="nx-aviso info ne-motor"><span>${s.motor === 'ausente' ? 'El motor en vivo no está disponible: se muestra la corrida ya calculada de esta escena.' : s.motorMsg?.startsWith('sin respuesta') ? `El motor en vivo tardó más de ${esc(s.motorMsg.replace(/\D+/g, ''))} s: se muestra la corrida ya calculada de esta escena.` : `El motor falló (${esc(s.motorMsg ?? '')}): se muestra la corrida ya calculada de esta escena.`}</span></div>`;
   let cuerpo = '';
   if (s.vista === 'encargo') cuerpo = lineaBaseHTML(s) + encargoHTML(s);
   else if (s.vista === 'alternativas') cuerpo = alternativasHTML(s);
   else cuerpo = detalleHTML(s);
-  root.innerHTML = `<div class="neteo" data-estado="${s.vista}">${modoH}${escH}${encH}${navH}${motorH}${s.trabajando ? `<div class="ne-motor">${esc(s.trabajando)}</div>` : ''}<div class="ne-cuerpo">${cuerpo}</div>
+  root.innerHTML = `<div class="neteo" data-estado="${s.vista}">${modoH}${escH}${encH}${navH}${motorH}${s.trabajando ? `<div class="nx-cargando ne-motor"><i class="nx-spin"></i><span>${esc(s.trabajando)}</span></div>` : ''}<div class="ne-cuerpo">${cuerpo}</div>
     <p class="ne-sr" aria-live="polite">${esc(resumenTexto(s))}</p></div>`;
   enlazar(root, s, a);
 }
@@ -109,6 +111,11 @@ export function lineaBaseHTML(s: EstadoNeteo): string {
     <details class="metodo"><summary>ⓘ Fuentes</summary><ul class="lst">${fuentes}<li>${esc(C4.fuente)}</li></ul></details></section>`;
 }
 
+/** Encabezado de un paso: qué hacer y una línea de ayuda. */
+export const cabPaso = (t: string, p: string) => `<header class="nx-paso"><h3>${t}</h3><p>${p}</p></header>`;
+const seccion = (k: string, cuerpo: string, extra = '') => `<section class="nx-sec"><div class="ne-k">${k}${extra}</div>${cuerpo}</section>`;
+const RANURA_N: Record<string, string> = { calles: 'Calles', edificios: 'Edificios', fachadas: 'Fachadas', techos: 'Techos', volumen: 'Volumen', suelo: 'Suelo', programa: 'Programa' };
+
 // ---------------------------------------------------------------- Encargo
 function chipR(r: Restriccion, i: number, s: EstadoNeteo): string {
   if ('regla' in r) {
@@ -118,7 +125,7 @@ function chipR(r: Restriccion, i: number, s: EstadoNeteo): string {
   const d = METR[r.metrica]; const nom = d?.n ?? r.metrica; const u = d?.u ?? '';
   if (r.op === 'entre') return `<span class="ne-chip duro">${esc(nom)} <input type="number" data-r="${i}" data-k="min" value="${r.min}" aria-label="${esc(nom)} mínimo">–<input type="number" data-r="${i}" data-k="max" value="${r.max}" aria-label="${esc(nom)} máximo"> ${esc(u)}<button class="x" data-quitar="${i}" aria-label="Quitar">×</button></span>`;
   if ('relativo_a' in r) {
-    const ref = r.relativo_a === 'base' ? 'la base' : r.relativo_a === 'X' ? `repavimentar${s.escena.X ? ` (${fmt(s.escena.X)} UF)` : ''}` : r.relativo_a;
+    const ref = r.relativo_a === 'base' ? 'la base' : r.relativo_a === 'X' ? ((s.R.referencias as any)?.X?.tipo === 'edificio' ? 'renovar el edificio' : `repavimentar${s.escena.X ? ` (${fmt(s.escena.X)} UF)` : ''}`) : r.relativo_a;
     const f = r.factor ?? 1;
     return `<span class="ne-chip duro" title="${esc(r.nota ?? '')}">${esc(nom)} ${OP[r.op] ?? r.op} ${f !== 1 ? `${fmt(f)} × ` : ''}${esc(ref)}${r.tol ? ` <span class="ne-dim">± ${fmt(r.tol * 100)} %</span>` : ''}<button class="x" data-quitar="${i}" aria-label="Quitar">×</button></span>`;
   }
@@ -132,38 +139,43 @@ function programaHTML(s: EstadoNeteo): string {
     if (p.pieza === 'parque') return `<span class="ne-chip prog">Parque ≥ ${inp('m2_min', c.m2_min, 4)} m²<button class="x" data-quitarp="${i}" aria-label="Quitar">×</button></span>`;
     return `<span class="ne-chip prog">${inp('cantidad', p.cantidad, 1)} ${esc(PIEZA[p.pieza] ?? p.pieza)} ${esc(String(c.uso ?? ''))} · ${inp('m2', c.m2, 4)} m²<button class="x" data-quitarp="${i}" aria-label="Quitar">×</button></span>`;
   }).join('');
-  return `<div class="ne-k mono">PROGRAMA</div><div class="ne-chips">${filas}
+  return seccion('Programa', `<div class="ne-chips">${filas}
     <button class="ne-chip mas" data-addp="casa">+ casas</button><button class="ne-chip mas" data-addp="parque">+ parque</button><button class="ne-chip mas" data-addp="edificio">+ equipamiento</button></div>
-    ${s.escena.normaAviso ? `<div class="ne-aviso-norma">${esc(s.escena.normaAviso)}</div>` : ''}`;
+    ${s.escena.normaAviso ? `<div class="nx-aviso error" style="margin-top:12px"><span>${esc(s.escena.normaAviso)}</span></div>` : ''}`);
 }
 function objetivosHTML(s: EstadoNeteo): string {
   const sel = new Map(s.R.objetivos.map((o, i) => [o.id, { o, i }]));
   const lleno = s.R.objetivos.length >= 4;
-  const filas = OBJETIVOS.map((d) => {
+  const fila = (d: (typeof OBJETIVOS)[number]) => {
     const x = sel.get(d.id); const on = !!x; const o = x?.o;
-    const cmp = d.id === 'captura_co2' || d.id === 'produccion_o2' ? comparadorHTML(d.id, s.coef, null) : '';
+    const cmp = on && (d.id === 'captura_co2' || d.id === 'produccion_o2') ? comparadorHTML(d.id, s.coef, null) : '';
     return `<li class="ne-obj ${on ? 'on' : ''} ${cmp ? 'con-cmp' : ''}" style="--c:${d.color}">
       <label><input type="checkbox" data-obj="${d.id}" ${on ? 'checked' : ''} ${!on && lleno ? 'disabled' : ''}><span>${esc(d.n)}</span></label>
       ${on ? `<button class="ne-dir" data-dir="${d.id}" aria-label="Dirección: ${o!.dir === 'min' ? 'minimizar' : 'maximizar'}" title="Cambiar dirección">${o!.dir === 'min' ? '↓ min' : '↑ max'}</button>
         <input type="range" min="1" max="5" step="1" value="${o!.peso}" data-peso="${d.id}" aria-label="Peso de ${esc(d.n)}"><output>${o!.peso}</output>` : `<span class="ne-dim ne-u">${esc(d.u)}</span>`}
       <span class="ne-i" title="${esc(d.honesto)}" aria-label="${esc(d.honesto)}">ⓘ</span>${cmp}</li>`;
-  }).join('');
-  return `<div class="ne-k mono">OBJETIVOS <span class="ne-dim">· hasta 4, el frente de Pareto se calcula sobre ellos</span></div><ul class="ne-objs">${filas}</ul>`;
+  };
+  const elegidos = OBJETIVOS.filter((d) => sel.has(d.id)).map(fila).join('');
+  const otros = OBJETIVOS.filter((d) => !sel.has(d.id));
+  return seccion('Qué mejorar', `${elegidos ? `<ul class="ne-objs">${elegidos}</ul>` : '<div class="ne-dim">Sin objetivos: elige al menos uno.</div>'}
+    <details class="nx-det ne-objs-mas"><summary>${lleno ? 'Ver los demás objetivos (máximo 4)' : 'Agregar otro objetivo'}<small>${otros.length}</small></summary><ul class="ne-objs nx-det-c">${otros.map(fila).join('')}</ul></details>`,
+    ` <span class="ne-dim">· hasta 4</span>`);
 }
 function encargoHTML(s: EstadoNeteo): string {
   const mut = new Set(s.R.mutable);
-  const ranH = RANURAS.filter((r) => s.modo === 'armar' || r !== 'programa').map((r) => `<button class="ne-ran ${mut.has(r) ? 'on' : ''}" data-ran="${r}" aria-pressed="${mut.has(r)}">${mut.has(r) ? '' : '🔒 '}${r}</button>`).join('');
+  const ranH = RANURAS.filter((r) => s.modo === 'armar' || r !== 'programa').map((r) => `<button class="ne-ran ${mut.has(r) ? 'on' : ''}" data-ran="${r}" aria-pressed="${mut.has(r)}" title="${mut.has(r) ? 'Se puede cambiar: toca para fijarlo' : 'Fijo: toca para permitir cambiarlo'}"><i aria-hidden="true">${mut.has(r) ? '✓' : '🔒'}</i>${RANURA_N[r] ?? r}</button>`).join('');
   const chips = s.R.restricciones.map((r, i) => chipR(r, i, s)).join('');
   const sinInt = s.sinInterpretar.map((t) => `<span class="ne-chip gris">sin interpretar: ${esc(t)}</span>`).join('');
-  const ifcH = s.modo === 'optimizar' ? `<label class="ne-ifc"><input type="file" accept=".ifc,.json" data-ifc hidden><span class="btn sec2">${s.ifcNombre ? '↻ ' + esc(s.ifcNombre) : 'Subir IFC'}</span><span class="ne-dim">${s.ifcNombre ? 'cargado' : 'o se usa el IFC de muestra'}</span></label>` : '';
+  const ifcH = s.modo === 'optimizar' ? `<label class="ne-ifc"><input type="file" accept=".ifc,.json" data-ifc hidden><span class="nx-btn sec" role="button" tabindex="0">${s.ifcNombre ? '↻ ' + esc(s.ifcNombre) : '↑ Subir IFC'}</span><span class="ne-dim">${s.ifcNombre ? 'IFC cargado' : 'Opcional: sin IFC se usa el edificio del mapa'}</span></label>` : '';
   const listo = !!s.base || s.motor !== 'listo';
-  return `${ifcH}<textarea class="ne-frase" rows="3" aria-label="Encargo en palabras" placeholder="Qué quieres y qué no se toca">${esc(s.texto)}</textarea>
-    <div class="ne-k mono">QUÉ SE PUEDE CAMBIAR</div><div class="ne-rans">${ranH}</div>
-    <div class="ne-chips">${chips}${sinInt}</div>
+  return `${cabPaso('Escribe el encargo', 'Di qué quieres lograr y qué no se toca. Puedes afinarlo con los controles de abajo.')}
+    ${seccion('El encargo', `<textarea class="ne-frase" rows="3" aria-label="Encargo en palabras" placeholder="Qué quieres y qué no se toca">${esc(s.texto)}</textarea>${ifcH}`)}
+    ${seccion('Qué se puede cambiar', `<div class="ne-rans">${ranH}</div>`)}
+    ${seccion('Reglas que debe cumplir', `<div class="ne-chips">${chips}${sinInt}</div>`)}
     ${s.modo === 'armar' ? programaHTML(s) : ''}
     ${objetivosHTML(s)}
-    <button class="ne-netear" data-a="netear" ${listo ? '' : 'disabled'}>NETEAR →</button>
-    <div class="ne-meta mono">${s.motor === 'listo' ? '≈ 20.000 propuestas · 3 alternativas · Ctrl+Enter' : 'corrida precalculada · 3 alternativas'}</div>`;
+    <div class="nx-pie col"><button class="ne-netear" data-a="netear" ${listo ? '' : 'disabled'}>Netear →</button>
+    <div class="ne-meta">${s.motor === 'listo' ? 'Prueba unas 20.000 combinaciones y deja las 3 mejores · Ctrl+Enter' : 'Usa la corrida ya calculada · 3 alternativas'}</div></div>`;
 }
 
 // ---------------------------------------------------------------- Alternativas
@@ -192,22 +204,59 @@ function tarjetaHTML(f: FinVista, i: number, s: EstadoNeteo): string {
   const capex = evm['costo.capex_uf']?.propuesta.central ?? f.sus['costo.capex_uf'];
   return `<button class="ne-card ${i === s.elegida ? 'on' : ''}" data-elegir="${i}" aria-pressed="${i === s.elegida}">
     <div class="ne-card-h"><span class="mono">${LETRA[i]} · ${esc(f.etiqueta.toUpperCase())}</span>${capex != null ? `<span class="mono ne-capex">${fmt(capex)} UF</span>` : ''}</div>
-    <div class="ne-cifras">${cif}</div>${rapida ? '<div class="ne-rapida">ESTIMACIÓN RÁPIDA · la ficha trae el evaluador completo</div>' : ''}
-    <div class="ne-card-p">${f.cumple ? '<span class="ok">cumple las restricciones</span>' : '<span class="no">no cumple</span>'}${f.avisos.length ? ` · ${f.avisos.length} aviso${f.avisos.length > 1 ? 's' : ''}` : ''}<span class="ne-ver">ficha ›</span></div></button>`;
+    <div class="ne-cifras">${cif}</div>
+    <div class="ne-card-p">${f.cumple ? '<span class="ok">✓ Cumple el encargo</span>' : '<span class="no">✕ No cumple</span>'}${rapida ? '<span class="ne-rapida" title="Cifras del sustituto rápido; la ficha trae el evaluador completo">· estimación rápida</span>' : ''}<span class="ne-ver">Ficha ›</span></div></button>`;
+}
+const runH = (c: Corrida) => `<span><b>${c.evals.toLocaleString('es-CL')}</b> evaluadas</span><span><b>${c.celdas}</b> nichos</span><span>${c.fin ? `<b>${((c.fin - c.t0) / 1000).toLocaleString('es-CL', { maximumFractionDigits: 1 })} s</b> desde el clic` : 'buscando…'}</span>`;
+const progresoH = (c: Corrida) => `<b>${c.evals.toLocaleString('es-CL')}</b> combinaciones probadas${c.total ? ` de ${c.total.toLocaleString('es-CL')}` : ''}`;
+/** Lee un límite de violaciones() ("∞", "-∞" o número). */
+const lim = (x: string) => (x.trim() === '∞' ? Infinity : x.trim() === '-∞' ? -Infinity : Number(x));
+/** Traduce un aviso del motor ("costo.capex_uf = 5397 fuera de [11883, 12368]") a lenguaje humano. */
+export function humanizar(a: string): { t: string; presupuesto?: boolean } {
+  const m = /^([\w.]+) = (-?[\d.]+) fuera de \[([^,]+), ([^\]]+)\]/.exec(a.trim());
+  if (!m) return { t: a.charAt(0).toUpperCase() + a.slice(1) };
+  const id = m[1], v = Number(m[2]), lo = lim(m[3]), hi = lim(m[4]);
+  const d = METR[id]; const u = d?.u ?? ''; const N = (x: number) => `${fmt(x)}${u ? ' ' + u : ''}`;
+  const rango = lo === -Infinity ? `como máximo ${N(hi)}` : hi === Infinity ? `al menos ${N(lo)}` : `entre ${N(lo)} y ${N(hi)}`;
+  if (id === 'costo.capex_uf') return v < lo
+    ? { t: `Con este presupuesto no hay propuestas: las intervenciones posibles cuestan ${N(v)} y el encargo pide gastar ${rango}.`, presupuesto: true }
+    : { t: `Ninguna propuesta cabe en el presupuesto: la más barata cuesta ${N(v)} y el encargo permite ${rango}.`, presupuesto: true };
+  return { t: `${d?.n ?? id}: la mejor propuesta llega a ${N(v)} y el encargo pide ${rango}.` };
+}
+function detallesBusqueda(s: EstadoNeteo, abierto = false): string {
+  const c = s.corrida; if (!c) return '';
+  const tecnicos = s.avisos.filter((x) => !/^Ninguna propuesta cumple/.test(x));
+  return `<details class="nx-det ne-busqueda" ${abierto ? 'open' : ''}><summary>Detalles de la búsqueda<small>${c.evals.toLocaleString('es-CL')}</small></summary><div class="nx-det-c">
+    <div class="ne-run mono">${runH(c)}</div>
+    ${c.origen === 'precalculado' ? '<div class="ne-nota">Repetición de la corrida ya calculada (sin red ni motor en vivo).</div>' : ''}
+    <div class="ne-graf"><figure class="ne-elites" aria-label="Mapa de élites"><div class="ne-svg">${elitesSVG(s)}</div><figcaption>Catálogo de propuestas: cada celda es un tipo de solución</figcaption></figure>
+      <figure class="ne-pareto" aria-label="Frente de Pareto"><div class="ne-svg">${paretoSVG(s)}</div><figcaption>Inversión contra el primer objetivo</figcaption></figure></div>
+    ${s.descartadas ? `<div class="ne-nota">${s.descartadas.toLocaleString('es-CL')} propuestas descartadas por no cumplir las reglas del encargo.</div>` : ''}
+    ${tecnicos.length ? `<div class="ne-k" style="margin-top:12px">Avisos del motor</div><ul class="ne-avisos">${tecnicos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  </div></details>`;
 }
 function alternativasHTML(s: EstadoNeteo): string {
   const c = s.corrida;
-  const est = c ? `<div class="ne-run mono"><span><b>${c.evals.toLocaleString('es-CL')}</b> evaluadas</span><span><b>${c.celdas}</b> celdas</span><span>${c.fin ? `<b>${((c.fin - c.t0) / 1000).toLocaleString('es-CL', { maximumFractionDigits: 1 })} s</b> desde el clic` : '<i class="ne-pulso"></i> buscando'}</span></div>
-     ${c.origen === 'precalculado' ? '<div class="ne-pre-l">Repetición de la corrida precalculada (sin red ni motor en vivo).</div>' : ''}` : '';
+  if (!c) return `${cabPaso('Aún no hay propuestas', 'Escribe el encargo y netea para que el motor busque alternativas.')}
+    <div class="nx-pie"><button class="nx-btn" data-a="ajustar">← Ir al encargo</button></div>`;
+  if (!s.fins.length && !c.fin) return `${cabPaso('Buscando propuestas', 'El motor combina fachadas, techos y suelo dentro de las reglas del encargo. Toma unos segundos.')}
+    <div class="nx-cargando"><i class="nx-spin"></i><span class="ne-progreso">${progresoH(c)}</span></div>${detallesBusqueda(s)}`;
+  if (!s.fins.length) {
+    const motivos = s.avisos.filter((x) => !/^Ninguna propuesta cumple/.test(x)).map(humanizar);
+    const pres = motivos.some((m) => m.presupuesto);
+    const error = s.avisos.some((x) => /falló|no se pudo|no quedó listo/i.test(x));
+    return `${cabPaso(error ? 'No se pudo netear' : 'No hay propuestas con este encargo', error ? 'El motor no terminó la búsqueda en esta selección.' : 'Ninguna combinación cumple todas las reglas. Ajusta el encargo y vuelve a netear.')}
+      <div class="nx-aviso ${error ? 'error' : ''}">${motivos.length ? (motivos.length === 1 ? `<span>${esc(motivos[0].t)}</span>` : `<ul>${motivos.slice(0, 3).map((m) => `<li>${esc(m.t)}</li>`).join('')}</ul>`) : '<span>Ninguna propuesta cumple las reglas del encargo.</span>'}
+        <div class="nx-acc"><button class="nx-btn" data-a="ajustar">${pres ? 'Ajustar presupuesto' : 'Ajustar el encargo'}</button></div></div>
+      ${detallesBusqueda(s)}`;
+  }
   const cards = s.fins.slice(0, 3).map((f, i) => tarjetaHTML(f, i, s)).join('');
-  return `${est}<div class="ne-graf"><figure class="ne-elites" aria-label="Mapa de élites">${elitesSVG(s)}</figure><figure class="ne-pareto" aria-label="Frente de Pareto">${paretoSVG(s)}</figure></div>
-    ${s.avisos.length ? `<ul class="ne-avisos">${s.avisos.slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${s.descartadas ? `<div class="ne-nota">${s.descartadas.toLocaleString('es-CL')} propuestas descartadas por restricciones duras.</div>` : ''}
-    <div class="ne-cards">${cards || '<div class="ne-dim">Las tarjetas aparecen al terminar la búsqueda.</div>'}</div>
-    ${s.fins.length ? accionesH(s) : ''}`;
+  return `${cabPaso('Elige una alternativa', `Las 3 mejores de ${c.evals.toLocaleString('es-CL')} combinaciones. Toca una para ver su ficha completa.`)}
+    <div class="ne-cards">${cards}</div>
+    ${detallesBusqueda(s)}
+    ${accionesH(s)}`;
 }
-const accionesH = (s: EstadoNeteo) => `<div class="ne-acc"><button class="ne-mirar" data-a="mirar">MIRAR DESDE AQUÍ ↓</button><button class="btn sec2" data-a="anim" title="Repetir la animación en el mapa">▶ Ver transformación</button></div>
-  <div class="ne-ab mono">En el selector global: <b class="${s.variante === 'A' ? 'on' : ''}">A = Antes</b> · <b class="${s.variante === 'B' ? 'on' : ''}">B = Después</b></div>`;
+const accionesH = (_s: EstadoNeteo) => `<div class="nx-pie ne-acc"><button class="nx-btn" data-a="comparar">Comparar →</button><button class="nx-btn sec ne-mirar" data-a="mirar" title="Entrar a la calle y mirar la propuesta en 3D">Mirar desde aquí</button></div>`;
 
 /** Mapa de élites: una celda por nicho; se llena con los mensajes `avance` del Worker. */
 export function elitesSVG(s: EstadoNeteo): string {
@@ -220,7 +269,7 @@ export function elitesSVG(s: EstadoNeteo): string {
   for (let i = 0; i < nb; i++) for (let j = 0; j < nb; j++) g += `<rect x="${i * cw + 0.5}" y="${H - (j + 1) * ch + 0.5}" width="${cw - 1}" height="${ch - 1}" rx="1.5" fill="rgba(255,255,255,.04)"/>`;
   for (const x of celdas) { const t = (x.aptitud - lo) / (hi - lo || 1); g += `<rect class="ne-cel" x="${x.celda[0] * cw + 0.5}" y="${H - (x.celda[1] + 1) * ch + 0.5}" width="${cw - 1}" height="${ch - 1}" rx="1.5" fill="#a78bfa" fill-opacity="${(0.2 + 0.8 * t).toFixed(2)}"/>`; }
   s.fins.slice(0, 3).forEach((f, i) => { g += `<g><rect x="${f.celda[0] * cw}" y="${H - (f.celda[1] + 1) * ch}" width="${cw}" height="${ch}" rx="2" fill="none" stroke="#fff" stroke-width="1.4"/><text x="${f.celda[0] * cw + cw / 2}" y="${H - f.celda[1] * ch - ch / 2 + 3.5}" text-anchor="middle" font-size="9" fill="#fff" font-family="IBM Plex Mono">${LETRA[i]}</text></g>`; });
-  return `<svg viewBox="0 0 ${W} ${H + 14}" class="chart">${g}<text x="0" y="${H + 11}" font-size="8.5" fill="#6b6878" font-family="IBM Plex Mono">catálogo de propuestas · ${celdas.length || '—'} nichos</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart">${g}</svg>`;
 }
 
 const RESUMEN_DE: Record<string, keyof CeldaMapa['m']> = {
@@ -239,7 +288,7 @@ export function paretoSVG(s: EstadoNeteo): string {
   if (rk) for (const c of s.corrida?.mapa ?? []) pts.push({ x: c.m.capex_uf, y: c.m[rk], k: 'c' });
   const fin = s.fins.slice(0, 3).map((f, i) => ({ x: f.sus['costo.capex_uf'], y: f.sus[yId], k: LETRA[i] })).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
   const todos = [...pts, ...fin];
-  if (!todos.length) return `<svg viewBox="0 0 ${W} ${H}" class="chart"><text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="9" fill="#6b6878">frente de Pareto</text></svg>`;
+  if (!todos.length) return `<svg viewBox="0 0 ${W} ${H}" class="chart"><text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="9" fill="#6b6878">aparece con las propuestas</text></svg>`;
   const xs = todos.map((p) => p.x), ys = todos.map((p) => p.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const X = (v: number) => P + ((v - x0) / (x1 - x0 || 1)) * (W - P - 6), Y = (v: number) => H - P - ((v - y0) / (y1 - y0 || 1)) * (H - P - 8);
@@ -257,17 +306,18 @@ export function paretoSVG(s: EstadoNeteo): string {
 
 /** Actualización en vivo sin re-dibujar todo el panel (mensajes `avance` cada 250 ms). */
 export function pintarAvance(root: HTMLElement, s: EstadoNeteo) {
-  const e = root.querySelector('.ne-elites'); if (e) e.innerHTML = elitesSVG(s);
-  const p = root.querySelector('.ne-pareto'); if (p) p.innerHTML = paretoSVG(s);
+  const e = root.querySelector('.ne-elites .ne-svg'); if (e) e.innerHTML = elitesSVG(s);
+  const p = root.querySelector('.ne-pareto .ne-svg'); if (p) p.innerHTML = paretoSVG(s);
   const r = root.querySelector('.ne-run'); const c = s.corrida;
-  if (r && c) r.innerHTML = `<span><b>${c.evals.toLocaleString('es-CL')}</b> evaluadas</span><span><b>${c.celdas}</b> celdas</span><span>${c.fin ? `<b>${((c.fin - c.t0) / 1000).toLocaleString('es-CL', { maximumFractionDigits: 1 })} s</b> desde el clic` : '<i class="ne-pulso"></i> buscando'}</span>`;
+  if (r && c) r.innerHTML = runH(c);
+  const g = root.querySelector('.ne-progreso'); if (g && c) g.innerHTML = progresoH(c);
 }
 
 // ---------------------------------------------------------------- Detalle
 function detalleHTML(s: EstadoNeteo): string {
-  const f = s.fins[s.elegida]; if (!f) return '<div class="ne-dim">Elige una alternativa.</div>';
-  const otras = s.fins.slice(0, 3).map((x, i) => `<button class="${i === s.elegida ? 'on' : ''}" data-elegir-d="${i}">${LETRA[i]}</button>`).join('');
-  return `<div class="ne-det-h"><button class="btn sec2" data-vista="alternativas">‹ Alternativas</button><span class="seg ne-letras">${otras}</span></div>
+  const f = s.fins[s.elegida]; if (!f) return `${cabPaso('Elige una alternativa', 'Vuelve a la lista y toca una tarjeta.')}<div class="nx-pie"><button class="nx-btn" data-vista="alternativas">‹ Alternativas</button></div>`;
+  const otras = s.fins.slice(0, 3).map((x, i) => `<button class="${i === s.elegida ? 'on' : ''}" data-elegir-d="${i}" aria-pressed="${i === s.elegida}" aria-label="Alternativa ${LETRA[i]}">${LETRA[i]}</button>`).join('');
+  return `<div class="ne-det-h"><button class="nx-btn sec" data-vista="alternativas">‹ Alternativas</button><span class="seg ne-letras" role="group" aria-label="Cambiar de alternativa">${otras}</span></div>
     ${fichaHTML(f, { escena: s.escenaRes, coef: s.coef, objetivos: s.R.objetivos.map((o) => o.id), titulo: `${LETRA[s.elegida]} · ${f.etiqueta}`, asamblea: s.asamblea })}${accionesH(s)}`;
 }
 
@@ -277,7 +327,11 @@ function enlazar(root: HTMLElement, s: EstadoNeteo, a: Acciones) {
   $$('[data-modo]').forEach((b) => (b.onclick = () => a.modo(b.dataset.modo as ModoNeteo)));
   $$('[data-encargo]').forEach((b) => (b.onclick = () => a.encargo(b.dataset.encargo!)));
   $$('[data-vista]').forEach((b) => (b.onclick = () => a.vista(b.dataset.vista as Vista)));
-  $$('[data-a]').forEach((b) => (b.onclick = () => ({ ir: a.irEscena, netear: a.netear, mirar: a.mirar, anim: a.reproducir } as Record<string, () => void>)[b.dataset.a!]?.()));
+  // con el shell de NETEO (window.__visor.shell) "Comparar" y "Ajustar" mueven el stepper; sin él, la vista del panel
+  const sh = () => (window as any).__visor?.shell;
+  const comparar = () => { if (sh()?.irPaso) sh().irPaso('comparar'); else a.mirar(); };
+  const ajustar = () => { if (sh()?.irPaso && sh().estado?.().modo) sh().irPaso('encargo'); else a.vista('encargo'); };
+  $$('[data-a]').forEach((b) => (b.onclick = () => ({ ir: a.irEscena, netear: a.netear, mirar: a.mirar, anim: a.reproducir, comparar, ajustar } as Record<string, () => void>)[b.dataset.a!]?.()));
   $$('[data-elegir]').forEach((b) => (b.onclick = () => { a.elegir(Number(b.dataset.elegir)); a.vista('detalle'); }));
   $$('[data-elegir-d]').forEach((b) => (b.onclick = () => a.elegir(Number(b.dataset.elegirD))));
   const ta = root.querySelector<HTMLTextAreaElement>('.ne-frase');

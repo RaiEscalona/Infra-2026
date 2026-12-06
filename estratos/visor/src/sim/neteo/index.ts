@@ -87,7 +87,8 @@ function interpretarLocal(texto: string, modo: ModoNeteo, prev: RestriccionesNet
   if (/solo fachadas( y techos)?/.test(t)) { R.mutable = /techos/.test(t) ? ['fachadas', 'techos'] : ['fachadas']; usados.push('solo fachadas'); }
   if (/(sin|no) (tocar|cambiar|modificar) (las )?calles/.test(t)) { R.mutable = R.mutable.filter((x) => x !== 'calles'); usados.push('calles'); }
   else if (/(se puede|puedes|cambiar|tocar) (las )?calles/.test(t)) R.mutable = [...new Set([...R.mutable, 'calles' as const])];
-  if (/mismo presupuesto que/.test(t)) { R.referencias = { ...(R.referencias ?? {}), X: { tipo: 'escena', id: 'repavimentacion_convencional' } }; R.restricciones.unshift({ metrica: 'costo.capex_uf', op: '==', relativo_a: 'X', factor: 1, tol: 0.02 }); usados.push('presupuesto'); }
+  if (/mismo presupuesto que renovar/.test(t)) { R.restricciones.unshift({ metrica: 'costo.capex_uf', op: '<=', relativo_a: 'X', factor: 1 }); usados.push('presupuesto'); }
+  else if (/mismo presupuesto que/.test(t)) { R.referencias = { ...(R.referencias ?? {}), X: { tipo: 'escena', id: 'repavimentacion_convencional' } }; R.restricciones.unshift({ metrica: 'costo.capex_uf', op: '==', relativo_a: 'X', factor: 1, tol: 0.02 }); usados.push('presupuesto'); }
   else { const m = /presupuesto(?: adicional)?(?: de| hasta| <=| ≤| maximo)?\s*([\d.,]+)\s*(mil)?\s*uf/.exec(t); if (m) { R.restricciones.unshift({ metrica: 'costo.capex_uf', op: '<=', valor: num(m[1]) * (m[2] ? 1000 : 1) }); usados.push('presupuesto'); } }
   const ag = /agua\s*(?:<|≤|menor a|hasta)\s*([\d.,]+)\s*m3/.exec(t); if (ag) R.restricciones.push({ metrica: 'agua.riego_verano_m3', op: '<=', valor: num(ag[1]) });
   if (/m(2|²) (utiles )?(al menos|minimo|>=|≥).{0,20}(proyecto|base)|m(2|²) utiles al menos/.test(t)) R.restricciones.unshift({ metrica: 'superficie.util_m2', op: '>=', relativo_a: 'base', factor: 1 });

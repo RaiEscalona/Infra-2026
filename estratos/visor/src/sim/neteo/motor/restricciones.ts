@@ -122,7 +122,7 @@ export function parsearRestricciones(texto: string, modo: ModoNeteo = 'reestruct
       const fq = t.match(/([\d.,]+)\s*%\s*de(?:l| su)? costo de reposicion/); const fr = fq ? num(fq[1]) / 100 : 0.1;
       r.referencias = { ...(r.referencias ?? {}), X: { tipo: 'edificio', id: 'renovacion_convencional', fraccion: fr } };
       r.restricciones = r.restricciones.filter(y => !('metrica' in y) || y.metrica !== 'costo.capex_uf');
-      add({ metrica: 'costo.capex_uf', op: '==', relativo_a: 'X', factor: 1, tol: r.tolerancia_presupuesto ?? 0.02, nota: 'X = fracción indicada (10 % por defecto) del costo de reposición del edificio (m² × UF/m² tabla MINVU, clase B o C cat. 3): supuesto de renovación convencional, editable' });
+      add({ metrica: 'costo.capex_uf', op: '<=', relativo_a: 'X', factor: 1, nota: 'tope de gasto (≤ X): X = fracción indicada (10 % por defecto) del costo de reposición del edificio (m² × UF/m² tabla MINVU, clase B o C cat. 3): supuesto de renovación convencional, editable' });
       r.notas.push('referencia X: 10 % del costo de reposición del edificio (tabla MINVU Res. Ex. 2016/2025); supuesto editable');
     }
     const repav = !edif && /repavim|vereda|acera/.test(mp[1]);
@@ -205,7 +205,7 @@ export function presupuestoEdificio(R: RestriccionesNeteo, fraccion = 0.1): Rest
   const r = structuredClone(R);
   r.restricciones = r.restricciones.filter(x => !('metrica' in x && x.metrica === 'costo.capex_uf'));
   r.referencias = { ...(r.referencias ?? {}), X: { tipo: 'edificio', id: 'renovacion_convencional', fraccion } };
-  r.restricciones.unshift({ metrica: 'costo.capex_uf', op: '==', relativo_a: 'X', factor: 1, tol: r.tolerancia_presupuesto ?? 0.02, nota: `X = ${Math.round(fraccion * 100)} % del costo de reposición del edificio (m² construidos × 7,34 UF/m² hormigón o 6,42 UF/m² albañilería, tabla MINVU Res. Ex. 2016/2025 cat. 3): supuesto editable` });
+  r.restricciones.unshift({ metrica: 'costo.capex_uf', op: '<=', relativo_a: 'X', factor: 1, nota: `tope de gasto (≤ X; gastar menos también vale): X = ${Math.round(fraccion * 100)} % del costo de reposición del edificio (m² construidos × 7,34 UF/m² hormigón o 6,42 UF/m² albañilería, tabla MINVU Res. Ex. 2016/2025 cat. 3): supuesto editable` });
   if (!r.texto_original || /sin superar el presupuesto|^optimizar edificios/.test(r.texto_original)) r.texto_original = fraccion === 0.1 ? TEXTO_EDIFICIO : TEXTO_EDIFICIO.replace('10 %', `${Math.round(fraccion * 100)} %`);
   r.notas = [...(r.notas ?? []), `presupuesto del edificio: ${Math.round(fraccion * 100)} % de su costo de reposición (decisión del coordinador; editable en el texto)`];
   return r;
