@@ -1,0 +1,3 @@
+# Vendor de R2 (fotorrealista)
+- `3d-tiles-renderer@0.3.46/src`: es una copia de `npm pack 3d-tiles-renderer@0.3.46` (Apache-2.0), la última versión 0.3.x, que acepta three >= 0.123; la 0.4 pide three >= 0.166. Se le quitaron `r3f/`, `*.d.ts` y `*.md`. Los imports `'three'` y `'three/examples/jsm/…'` se reescribieron con sed a rutas relativas, `../three@0.160.0/build/three.module.js` y `../three@0.160.0/examples/jsm/…`, para que el navegador cargue LA MISMA instancia de Three que `cargarThree()`.
+- `three@0.160.0/examples/jsm/`: contiene GLTFLoader, DRACOLoader, BufferGeometryUtils y Pass de `three@0.160.0`, con `'three'` reescrito a `../../../build/three.module.js`, y además el decodificador Draco (`libs/draco/gltf`).

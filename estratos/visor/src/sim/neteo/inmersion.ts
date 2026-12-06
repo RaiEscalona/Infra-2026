@@ -11,6 +11,8 @@ import { utmALonLat } from './capa3d';
 import { instancias as instVeg, especie, type AMundo } from './vegetacion';
 import { instancias as instFach } from './fachadas';
 import { resumenPaquetes } from './motor/accesibilidad';
+import { leerPixelesAsync } from '../../render/lectura_async';
+import { sueloSatelital } from '../../render/fotorreal_procedural';
 
 // ---------------------------------------------------------------- parámetros
 const FECHA_SOL = new Date('2027-01-21T18:00:00Z');   // 21 de enero, 15:00 hora de verano de Chile (UTC−3): la hora de la sombra de H
@@ -430,6 +432,13 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     // shadow map: en Chromium/ANGLE-Vulkan headless con este motor la compilación con sombras pierde el contexto WebGL (medido 23:20);
     // queda opcional (__neteoInmSombras = true) y la sombra de los árboles la dan los discos de contacto de D.
     renderer.shadowMap.enabled = false; renderer.shadowMap.type = THREE.PCFShadowMap;
+    // causa (medido 06-12, capturas/render/sombras): en ANGLE-Vulkan + NVIDIA 615 el pase de sombras de Three (cualquier tipo y
+    // tamaño, aun sin receptores ni emisores) tumba el proceso GPU y se pierden los dos contextos; en ANGLE-GL funciona (+0,3 ms).
+    // Por defecto: sombras reales salvo en ANGLE-Vulkan; __neteoInmSombras = true/false fuerza.
+    const sombrasReales: boolean = (window as any).__neteoInmSombras ?? (() => {
+      try { const gl = renderer.getContext(); const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        return !/vulkan/i.test(String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER))); } catch { return false; }
+    })();
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
     renderer.setClearColor(0xb9c3c9, 1);
     camera.near = 0.1; camera.far = 30000; camera.updateProjectionMatrix();
@@ -449,6 +458,9 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     // suelo, manzanas, veredas y calles de la escena
     const suelo = new THREE.Mesh(new THREE.CircleGeometry(1500, 64).rotateX(-Math.PI / 2), materialSuelo(THREE, 'campo', '#cfc9be'));
     suelo.receiveShadow = true; suelo.position.y = -0.01; scene.add(suelo);
+    // R1 + R2: suelo satelital (ESRI z17–18, ≤ 16 teselas) bajo la escena; se pide ya y se espera antes del fundido (precarga)
+    const satP: Promise<any> = (window as any).__neteoInmSin?.sat ? Promise.resolve(null)
+      : Promise.race([sueloSatelital(THREE, lon, lat, 320).catch(() => null), new Promise((r) => setTimeout(() => r(null), 2500))]);
     const parcelas = E.parcelas.map((p) => p.poligono.map((r) => r.map(aXY)));
     scene.add(losas(THREE, parcelas, 0.05, '#d2bf9c', { tipo: 'tierra' }));
     const veredas: any[] = (E as any).veredas ?? [];
@@ -468,18 +480,23 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       const anillos = parcelas.map((p) => p[0]);
       const fuera = edificios.filter((b) => { const c = centroide(b.ring as P[]); return !anillos.some((a) => dentro(c, a)) && !hEsc.some((h) => dentro(c, h.ring)); });
       nMapa = fuera.length;
-      if (fuera.length) scene.add(mallaDia(THREE, fuera.map((b) => ({ ring: b.ring as P[], holes: (b.holes ?? []) as P[][], h: b.h, base: b.base })), 5));
+      // R1: por trozos de 300 edificios cediendo entre ellos (un solo bloque eran ~90 ms de hilo bloqueado)
+      for (let i0 = 0; i0 < fuera.length; i0 += 300) {
+        scene.add(mallaDia(THREE, fuera.slice(i0, i0 + 300).map((b) => ({ ring: b.ring as P[], holes: (b.holes ?? []) as P[][], h: b.h, base: b.base })), 5 + i0));
+        await e.ceder();
+      }
       const cm = callesMapa(THREE, ctx.map, lon, lat, 420);
       for (const [x1, y1, x2, y2] of cm.ejes) { const m: P = [(x1 + x2) / 2, (y1 + y2) / 2]; if (!anillos.some((a) => dentro(m, a))) ejes.push({ a: [x1, y1], b: [x2, y2], w: 7 }); }
       cm.grupo.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
     } catch (err) { console.warn('[neteo-inm] entorno del mapa', err); }
     scene.add(asfalto(THREE, ejes));
+    { const sat = await satP; if (sat?.userData?.ok) { sat.position.y = -0.005; scene.add(sat); } }
     await e.ceder();
 
     // la propuesta: instancias compartidas de D (vegetación, suelos, techos, FV, jardineras, muros vivos)
     const sinD = (window as any).__neteoInmSin ?? {};
     const vacio = { objetos: [] as any[], ponerT() {}, ponerVariante() {}, stats: undefined } as any;
-    const veg = sinD.veg ? vacio : instVeg(THREE, E, aMundo, { mes: 1, sombras: !(window as any).__neteoInmSombras });
+    const veg = sinD.veg ? vacio : instVeg(THREE, E, aMundo, { mes: 1, sombras: !sombrasReales });
     const fach = sinD.fach ? vacio : instFach(THREE, E, aMundo, { mes: 1, fantasmas: false });
     for (const p of [veg, fach]) { p.ponerT(1e4); p.ponerVariante('B'); p.ponerMostrar?.(1); }
     const U = { uFrente: { value: 1e5 }, uLado: { value: -1 }, uCentro: { value: new THREE.Vector2(0, 0) } };
@@ -525,27 +542,35 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     };
 
     // ---------------- GVI: verde visible desde los ojos (Li et al. 2015: 6 rumbos × 3 inclinaciones, fracción de píxeles verdes)
-    const medirGVI = () => {
+    // R1: las 18 vistas de cada estado se dibujan en un atlas (6×3) y se leen sin bloquear (leerPixelesAsync); antes eran
+    // 36 readPixels síncronos (~200 ms de hilo bloqueado justo al llegar a primera persona).
+    const medirGVI = async () => {
       const W = 160, H = 120;
-      const rt = new THREE.WebGLRenderTarget(W, H); rt.texture.colorSpace = THREE.SRGBColorSpace;
       const cam = new THREE.PerspectiveCamera(60, W / H, 0.1, 30000); cam.rotation.order = 'YXZ'; cam.position.copy(camera.position);
-      const buf = new Uint8Array(W * H * 4); const prevRT = renderer.getRenderTarget();
-      const contar = () => {
-        let v = 0, n = 0;
-        for (const alt of [-45, 0, 45]) for (let k = 0; k < 6; k++) {
+      const prevRT = renderer.getRenderTarget();
+      const dibujar = () => {
+        const rt = new THREE.WebGLRenderTarget(W * 6, H * 3); rt.texture.colorSpace = THREE.SRGBColorSpace; rt.scissorTest = true;
+        [-45, 0, 45].forEach((alt, fila) => { for (let k = 0; k < 6; k++) {
           cam.rotation.y = -(k * 60) * Math.PI / 180; cam.rotation.x = alt * Math.PI / 180; cam.updateMatrixWorld();
-          renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, W, H, buf);
-          let sr = 0, sg = 0, sb = 0;
-          for (let i = 0; i < buf.length; i += 4) { const r = buf[i], g = buf[i + 1], b = buf[i + 2]; sr += r; sg += g; sb += b; n++; if (g > r * 1.04 + 2 && g > b * 1.04 + 2) v++; }
-          (estado as any).gviDbg = [sr, sg, sb].map((x) => Math.round(x / (W * H)));
-        }
+          rt.viewport.set(k * W, fila * H, W, H); rt.scissor.set(k * W, fila * H, W, H); renderer.setRenderTarget(rt); renderer.render(scene, cam);
+        } });
+        return rt;
+      };
+      const contar = (buf: Uint8Array) => {
+        let v = 0, n = 0, sr = 0, sg = 0, sb = 0;
+        for (let i = 0; i < buf.length; i += 4) { const r = buf[i], g = buf[i + 1], b = buf[i + 2]; sr += r; sg += g; sb += b; n++; if (g > r * 1.04 + 2 && g > b * 1.04 + 2) v++; }
+        (estado as any).gviDbg = [sr, sg, sb].map((x) => Math.round(x / n));
         return (100 * v) / n;
       };
-      const lado0 = U.uLado.value, fr0 = U.uFrente.value;
-      U.uLado.value = -1; U.uFrente.value = 1e5; estado.gvi.antes = contar();
-      U.uLado.value = 0; estado.gvi.despues = contar();
-      U.uLado.value = lado0; U.uFrente.value = fr0;
-      renderer.setRenderTarget(prevRT); rt.dispose(); e.sucio(); pintar();
+      // un estado por cuadro (18 vistas cada uno), restaurando los uniforms antes de ceder
+      const lado0 = U.uLado.value, fr0 = U.uFrente.value; const cuadro = () => new Promise((r) => requestAnimationFrame(r));
+      U.uLado.value = -1; U.uFrente.value = 1e5; const rtA = dibujar(); U.uLado.value = lado0; U.uFrente.value = fr0; renderer.setRenderTarget(prevRT);
+      await cuadro();
+      U.uLado.value = 0; const rtD = dibujar(); U.uLado.value = lado0; U.uFrente.value = fr0; renderer.setRenderTarget(prevRT);
+      const bA = new Uint8Array(W * 6 * H * 3 * 4), bD = new Uint8Array(bA.length);
+      await Promise.all([leerPixelesAsync(renderer, rtA, 0, 0, W * 6, H * 3, bA), leerPixelesAsync(renderer, rtD, 0, 0, W * 6, H * 3, bD)]);
+      estado.gvi.antes = contar(bA); estado.gvi.despues = contar(bD);
+      rtA.dispose(); rtD.dispose(); e.sucio(); pintar();
     };
 
     // ---------------- recorrido guionado por un riel (Catmull-Rom) a lo largo de la vereda
@@ -577,23 +602,40 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       }
       { const paso = Math.max(1, Math.ceil(cand.length / 56)); const sel = cand.filter((_, i) => i % paso === 0); cand.splice(0, cand.length, ...sel); }   // presupuesto: ≤ 56 × 8 renders repartidos (criterio de 4 s)
       let mejor = { sc: -1e9, x: 0, y: 0, az: azMirada, dir: obs.dir as P }, mejorT = { sc: 0, x: 0, y: 0, az: 0 };
-      let ic = 0;
-      for (const c of cand) {
-        if (++ic % 12 === 0) await e.ceder();   // no trabar el vuelo del mapa mientras se buscan vistas
-        const dm = distMuro(c.x, c.y); if (dm < 6) continue;
-        if (plantas.some((q) => Math.hypot(q[0] - c.x, q[1] - c.y) < q[2])) continue;
-        cam.position.set(c.x, OJO, -c.y);
-        for (let k = 0; k < 8; k++) {
-          const az = k * 45; cam.rotation.y = -az * Math.PI / 180; cam.rotation.x = 8 * Math.PI / 180; cam.updateMatrixWorld();
-          renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, W, H, buf);
-          let r = 0, g = 0, bl = 0; for (let i = 0; i < buf.length; i += 4) { if (buf[i] > 127) r++; else if (buf[i + 2] > 127) bl++; else if (buf[i + 1] > 127) g++; }
-          const n = W * H; const fg = g / n;
-          // más cambio estructural visible, pocos árboles tapando (si dominan, penaliza) y lejos del muro (hasta 12 m)
-          const sc = (r + 1.5 * bl) / n - 0.8 * Math.max(0, fg - 0.12) + 0.06 * Math.min(12, dm) / 12;
-          if (sc > mejor.sc) mejor = { sc, x: c.x, y: c.y, az, dir: c.dir };
-          if (bl / n > mejorT.sc) mejorT = { sc: bl / n, x: c.x, y: c.y, az };
-        }
+      // R1: las 8 vistas de K candidatos se dibujan en un atlas (viewport por baldosa) y se leen con UN readPixels por lote,
+      // cediendo un cuadro entre lotes. Antes eran hasta 448 readPixels síncronos (~320 ms de bloqueo durante el vuelo).
+      // R1 (pedido de Jean): entre vistas parecidas gana la más cercana a donde mira el usuario ahora (centro del mapa):
+      // la entrada recorre el camino más corto y nunca cruza la zona.
+      const cm = ctx.map.getCenter(); const [cmx, cmy] = e.pj.xy(cm.lng, cm.lat);
+      const cerca = (x: number, y: number) => 0.12 * Math.min(1, Math.hypot(x - cmx, y - cmy) / 300);
+      const K = 4; const atlas = new THREE.WebGLRenderTarget(W * 8, H * K); atlas.scissorTest = true; const abuf = new Uint8Array(W * 8 * H * K * 4);
+      const validos = cand.map((c) => ({ c, dm: distMuro(c.x, c.y) })).filter(({ c, dm }) => dm >= 6 && !plantas.some((q) => Math.hypot(q[0] - c.x, q[1] - c.y) < q[2]));
+      for (let l = 0; l < validos.length; l += K) {
+        const lote = validos.slice(l, l + K);
+        renderer.setRenderTarget(atlas);
+        lote.forEach(({ c }, jc) => {
+          cam.position.set(c.x, OJO, -c.y);
+          for (let k = 0; k < 8; k++) {
+            cam.rotation.y = -k * 45 * Math.PI / 180; cam.rotation.x = 8 * Math.PI / 180; cam.updateMatrixWorld();
+            atlas.viewport.set(k * W, jc * H, W, H); atlas.scissor.set(k * W, jc * H, W, H); renderer.setRenderTarget(atlas);
+            renderer.render(scene, cam);
+          }
+        });
+        renderer.setRenderTarget(null);
+        await leerPixelesAsync(renderer, atlas, 0, 0, W * 8, H * K, abuf);   // sin bloquear: resuelve 1–2 cuadros después
+        lote.forEach(({ c, dm }, jc) => {
+          for (let k = 0; k < 8; k++) {
+            const az = k * 45; let r = 0, g = 0, bl = 0;
+            for (let y = 0; y < H; y++) { const fila = ((jc * H + y) * W * 8 + k * W) * 4; for (let x = 0; x < W; x++) { const i = fila + x * 4; if (abuf[i] > 127) r++; else if (abuf[i + 2] > 127) bl++; else if (abuf[i + 1] > 127) g++; } }
+            const n = W * H; const fg = g / n;
+            // más cambio estructural visible, pocos árboles tapando (si dominan, penaliza) y lejos del muro (hasta 12 m)
+            const sc = (r + 1.5 * bl) / n - 0.8 * Math.max(0, fg - 0.12) + 0.06 * Math.min(12, dm) / 12 - cerca(c.x, c.y);
+            if (sc > mejor.sc) mejor = { sc, x: c.x, y: c.y, az, dir: c.dir };
+            if (bl / n > mejorT.sc) mejorT = { sc: bl / n, x: c.x, y: c.y, az };
+          }
+        });
       }
+      atlas.dispose(); void buf; void rt;
       for (const [o, m] of guardado) o.material = m;
       scene.fog = fog0; renderer.toneMapping = tm0; renderer.setClearColor(cc0, ca0); renderer.setRenderTarget(rt0); rt.dispose(); [mR, mB, mG, mK].forEach((m) => m.dispose());
       return { mejor, mejorT, n: cand.length };
@@ -724,7 +766,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       if (!gviHecho && g?.fase === 'libre') {
         gviHecho = true;
         // sombras reales solo después de compilar (con el mapa de sombras activo durante compileAsync el contexto se perdía)
-        if ((window as any).__neteoInmSombras) {   // opcional: en Chromium/ANGLE-Vulkan pierde el contexto (medido)
+        if (sombrasReales) {   // no en ANGLE-Vulkan: ahí el pase de sombras pierde el contexto (medido)
           renderer.shadowMap.enabled = true; renderer.shadowMap.needsUpdate = true;
           scene.traverse((o: any) => { const m = o.material; if (m && !Array.isArray(m)) m.needsUpdate = true; });
         }

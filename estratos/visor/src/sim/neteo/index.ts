@@ -126,6 +126,7 @@ let workerListo: Promise<boolean> | null = null;
 let corridaId = '';
 let pedidoParse = '';
 let capa: any = null;
+let capaBim: any = null;       // U: malla real del IFC (ifc/malla_capa.ts de R2), colocada con la pose de ubicar.ts
 let viva = false;              // U: escena construida en vivo desde la selección (escena_viva.ts); nunca se usa el precalculado
 let netearPendiente = false;   // D: tras apretar Netear la capa queda en el DESPUÉS, anima y encuadra en aérea (una vez)
 let reproduccion = 0;
@@ -401,10 +402,20 @@ const acciones: Acciones = {
       const mc = await opcional('./ifc/cargar.ts');
       const cargar = fn(mc, ['cargarIfc', 'cargar', 'ifcAEscena']);
       if (!cargar) throw new Error('la carga de IFC (ifc/cargar.ts) aún no está disponible');
-      let escena: EscenaNeteo = await cargar(file, { map: ctxG!.map, centro: S.escena.centro });
+      let escena: EscenaNeteo = await cargar(file, { map: ctxG!.map, centro: S.escena.centro, ...(viva && S.base ? { base: S.base } : {}) });
       const mu = await opcional('./ifc/ubicar.ts');
       const ubicar = fn(mu, ['ubicarIfc', 'ubicar']);
       if (ubicar) escena = (await ubicar(ctxG!.map, escena, { centro: S.escena.centro })) ?? escena;
+      // BIM real (R2): la geometría del modelo en el mapa, en la pose que dejó el ubicador (centro de planta → lon/lat)
+      try {
+        const pose = (escena as any).ifc?.pose; const o = (escena as any).origen?.origen_utm;
+        if (pose && o && ctxG) {
+          const [mm, mcap, mub] = await Promise.all([import('./ifc/malla'), import('./ifc/malla_capa'), import('./ifc/ubicar')]);
+          const malla = await mm.mallaIfc(await file.arrayBuffer(), file.name);
+          const ll = mub.localALonlat({ origenUtm: o, centroIfc: malla.centroPlanta, nivelTerreno: 0 }, [pose.x, pose.y]) as [number, number];
+          capaBim?.quitar?.(); capaBim = await mcap.crearCapaBim(ctxG.map, malla, ll, pose.rot);
+        }
+      } catch (e) { console.warn('[neteo] BIM real', e); }
       S.base = escena; S.ifcNombre = file.name; datos.optimizar = { base: escena, resultado: datos.optimizar?.resultado, restricciones: null, lineaBase: null, respaldo: false };
       cargarEnMotor(escena);
     } catch (e) { S.avisos = [String((e as any)?.message ?? e)]; console.warn('[neteo] IFC', e); }
@@ -502,5 +513,5 @@ export const montarAlternativas = (el: HTMLElement) => montar(el, 'alternativas'
 export const montarFicha = (el: HTMLElement) => montar(el, 'ficha');
 export const montarLineaBase = (el: HTMLElement) => montar(el, 'lineaBase');
 export const neteoAcciones = acciones;
-(window as any).__neteo = { S, acciones, netear, aplicarModo, usarEscena, get viva() { return viva; }, get capa() { return capa; }, montarEncargo, montarAlternativas, montarFicha, montarLineaBase };
+(window as any).__neteo = { S, acciones, netear, aplicarModo, usarEscena, get viva() { return viva; }, get capa() { return capa; }, get capaBim() { return capaBim; }, montarEncargo, montarAlternativas, montarFicha, montarLineaBase };
 export default modulo;

@@ -77,7 +77,7 @@ if (uR2On > 0.5 && (uR2Div < 0.0 || gl_FragCoord.x > uR2Div * uR2Ancho)) {
 }
 `;
 
-export interface HuellaRecorte { anillo: LonLat[]; /** cota (m sobre el suelo del ancla) desde la que se recorta; 0,6 por defecto */ desde?: number }
+export interface HuellaRecorte { anillo: LonLat[]; /** m sobre el suelo real local desde los que se recorta (0,35 por defecto) */ desde?: number }
 
 export interface Fotorreal {
   fuente: FuenteFotorreal;
@@ -199,7 +199,7 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
 
   function rasterizarRecorte() {
     datosRec.fill(-1e4);
-    const polis = huellas.map((h) => ({ p: h.anillo.map(local), d: h.desde ?? 0.6 })).filter((h) => h.p.length >= 3);
+    const polis = huellas.map((h) => ({ p: h.anillo.map(local), d: h.desde ?? 0.35 })).filter((h) => h.p.length >= 3);
     U.uR2On.value = polis.length && recorteActivo ? 1 : 0;
     if (!polis.length) { texRec.needsUpdate = true; avisar(); return; }
     let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
@@ -209,18 +209,27 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
     U.uR2Caja.value.set(x0, z0, lado, lado);
     const px = lado / N;
     for (const h of polis) {
-      // la cota de corte se mide desde el suelo real bajo la huella (si hay malla), para no comerse la vereda
-      const cx = h.p.reduce((s, q) => s + q[0], 0) / h.p.length, cz = h.p.reduce((s, q) => s + q[1], 0) / h.p.length;
-      const suelo = alturaEnLocal(cx, cz, 'suelo', Math.max(8, Math.sqrt(Math.abs(areaP(h.p))) * 0.9)) ?? 0;
-      const corte = suelo + h.d;
-      // un margen de 0,8 m alrededor de la huella (aleros, error de la malla)
-      const pe = inflar(h.p, 0.8);
+      // La cota de corte sigue el suelo REAL bajo la huella: grilla de 1,5 m con el primer impacto (techo de lo que haya) y,
+      // por celda, el mínimo de una ventana de 7,5 m (los autos y arbustos no alcanzan a cubrirla entera) + h.d. Así se recorta
+      // todo lo que sobresale (autos, árboles, el edificio que se reemplaza) sin abrir un hoyo negro en la vereda.
+      const pe = inflar(h.p, 0.8);   // margen de 0,8 m (aleros, error de la malla)
       let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
       for (const [x, z] of pe) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); }
+      const G = 1.5, VEN = 2, gx = Math.ceil((c - a) / G) + 1 + 2 * VEN, gz = Math.ceil((d - b) / G) + 1 + 2 * VEN;
+      const ga = a - VEN * G, gb = b - VEN * G;
+      const hit = new Float32Array(gx * gz).fill(NaN);
+      if (gx * gz <= 6000) for (let j = 0; j < gz; j++) for (let i = 0; i < gx; i++) { const hs = impactos(ga + i * G, gb + j * G); if (hs.length) hit[j * gx + i] = Math.max(...hs); }
+      const sueloRes = alturaEnLocal((a + c) / 2, (b + d) / 2, 'suelo', Math.max(8, Math.sqrt(Math.abs(areaP(h.p))) * 0.9)) ?? 0;
+      const sueloEn = (x: number, z: number) => {
+        const i = Math.round((x - ga) / G), j = Math.round((z - gb) / G); let m = Infinity;
+        for (let dj = -VEN; dj <= VEN; dj++) for (let di = -VEN; di <= VEN; di++) { const v = hit[(j + dj) * gx + (i + di)]; if (v === v && v < m) m = v; }
+        return m === Infinity ? sueloRes : Math.min(m, sueloRes + 3);
+      };
       const i0 = Math.max(0, Math.floor((a - x0) / px)), i1 = Math.min(N - 1, Math.ceil((c - x0) / px));
       const j0 = Math.max(0, Math.floor((b - z0) / px)), j1 = Math.min(N - 1, Math.ceil((d - z0) / px));
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-        if (dentro([x0 + (i + 0.5) * px, z0 + (j + 0.5) * px], pe)) datosRec[j * N + i] = Math.max(datosRec[j * N + i], corte);
+        const X = x0 + (i + 0.5) * px, Z = z0 + (j + 0.5) * px;
+        if (dentro([X, Z], pe)) datosRec[j * N + i] = Math.max(datosRec[j * N + i], sueloEn(X, Z) + h.d);
       }
     }
     texRec.needsUpdate = true; avisar();

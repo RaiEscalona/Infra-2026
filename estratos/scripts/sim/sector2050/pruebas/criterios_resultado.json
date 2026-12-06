@@ -1,0 +1,51 @@
+{
+ "fecha": "2026-12-06T03:26:22.665Z",
+ "snapshot_id": "s2050-ec9efa9cc307e95b",
+ "resultados": [
+  {
+   "nombre": "9.6 rendimiento 500×500 m Santiago centro",
+   "cumple": true,
+   "detalle": "75 ms en frío, 29 ms con caché; 1692 objetos {\"edificio\":190,\"cable\":141,\"fachada\":564,\"luminaria\":131,\"manzana\":14,\"techo\":190,\"tramo\":120,\"vereda\":35,\"sitio\":126,\"arbol\":181}, 3441 de contexto, 3317 receptores; tiempos {\"celdas\":39,\"objetos\":68,\"pedazos\":74}"
+  },
+  {
+   "nombre": "9.7 cobertura (edificio, tramo, vereda, manzana y entradas por comuna)",
+   "cumple": true,
+   "detalle": "1 pedazo(s) con entradas"
+  },
+  {
+   "nombre": "9.2 invariancia al corte (A y B solapados 300 m)",
+   "cumple": true,
+   "detalle": "1040 objetos comunes idénticos (incl. generados: sitio 75, luminaria 67, cable 77); 1492 receptores de vereda comunes, 0 distintos; 0 objetos distintos "
+  },
+  {
+   "nombre": "9.3 suma por comuna",
+   "cumple": true,
+   "detalle": "3 comunas: SANTIAGO (1370 obj, 1914.9 hab); PROVIDENCIA (3541 obj, 2475.4 hab); RECOLETA (319 obj, 164.8 hab); objetos Σpedazos+compartidos 5250 = 5250; población Σ 4555.10 vs total 4555.10; 60+ 734.50 vs 734.50; compartidos 20; B_ref SANTIAGO 447.8 MM$, PROVIDENCIA 1743.9 MM$, RECOLETA 22.9 MM$"
+  },
+  {
+   "nombre": "7.2 pilar dentro de corte ∩ comuna",
+   "cumple": true,
+   "detalle": "SANTIAGO (-70.63642,-33.43795, 131400 m²); PROVIDENCIA (-70.63276,-33.43686, 322700 m²); RECOLETA (-70.63664,-33.43469, 35800 m²)"
+  },
+  {
+   "nombre": "9.4 nada permitido por omisión",
+   "cumple": true,
+   "detalle": "8086 evaluaciones: 4309 permitidas (todas con datos completos), 3709 condicionadas; 311 edificios sin altura OCUC, ninguno permitido; comuna sin OCUC (LO BARNECHEA): 103 edificios, 0 permitidos. Ejemplo: {\"estado\":\"condicionada\",\"llave\":\"verificar altura máxima con DOM; verificar dominio con SII o DOM\",\"autoridad\":\"DOM · SII o DOM\",\"dato_faltante\":[\"altura_ocuc_m\",\"dominio\"],\"motivo\":\"bajo la altura máxima — condicionada por falta de datos (§6)\"}"
+  },
+  {
+   "nombre": "9.5 etiquetado (generado con regla y versión; atributos S con fuente)",
+   "cumple": true,
+   "detalle": "381 generados con gen.regla y gen.version; 4632 atributos con conf S"
+  },
+  {
+   "nombre": "9.8 cita (src → snapshot.fuentes)",
+   "cumple": true,
+   "detalle": "todas las fuentes citadas; snapshot s2050-ec9efa9cc307e95b"
+  },
+  {
+   "nombre": "conversión neteo-escena/0.1",
+   "cumple": true,
+   "detalle": "564 EdificioNeteo (190 en parcela), 1650 fachadas_s2050, 532 con datos faltantes"
+  }
+ ]
+}

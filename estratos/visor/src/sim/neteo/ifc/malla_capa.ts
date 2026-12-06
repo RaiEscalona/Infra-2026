@@ -11,6 +11,10 @@ export interface CapaBim {
   ponerPose(lonlat: [number, number], rotGrados: number): void;
   ponerIntervenciones(o: { fachadas: boolean; techo: boolean; techoTipo?: 'verde' | 'fv' }): void;
   resaltar(guid: string | null): void;
+  /** Antes/después: a la izquierda de x01 (fracción del ancho del lienzo) el BIM no se dibuja (antes); null = siempre visible. */
+  ponerDivisor(x01: number | null): void;
+  /** Cota de la base (m sobre el plano del mapa), p. ej. el suelo real del fotorrealista (fr.alturaEn). null = terreno del mapa. */
+  ponerBase(m: number | null): void;
   renderInfo(): { llamadas: number; triangulos: number };
   quitar(): void;
 }
@@ -30,8 +34,26 @@ export async function crearCapaBim(map: MLMap, malla: MallaIfc, lonlat: [number,
   escena.add(new THREE.HemisphereLight(0xeef3ff, 0x8a7a60, 1.3));
   const sol = new THREE.DirectionalLight(0xfff1dc, 2.2); sol.position.set(-40, 90, 30); escena.add(sol);
   let interv: any = null, resalte: any = null;
-  let ll = lonlat, elev = 0;
-  const calcElev = () => { try { elev = map.getTerrain() ? map.queryTerrainElevation(ll) ?? 0 : 0; } catch { elev = 0; } };
+  let ll = lonlat, elev = 0, baseFija: number | null = null;
+  const calcElev = () => { if (baseFija != null) { elev = baseFija; return; } try { elev = map.getTerrain() ? map.queryTerrainElevation(ll) ?? 0 : 0; } catch { elev = 0; } };
+  // divisor antes/después en el shader (mismo criterio que capa3d: izquierda = antes)
+  const uDiv = { value: -1 }, uAncho = { value: 1 };
+  const parchados = new WeakSet<any>();
+  const parchar = (obj: any) => obj.traverse((o: any) => {
+    const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of ms) {
+      if (parchados.has(m)) continue; parchados.add(m);
+      const previo = m.onBeforeCompile;
+      m.onBeforeCompile = (sh: any, r: any) => {
+        previo?.call(m, sh, r);
+        sh.uniforms.uR2BimDiv = uDiv; sh.uniforms.uR2BimAncho = uAncho;
+        sh.fragmentShader = 'uniform float uR2BimDiv; uniform float uR2BimAncho;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>',
+          '#include <clipping_planes_fragment>\nif (uR2BimDiv >= 0.0 && gl_FragCoord.x < uR2BimDiv * uR2BimAncho) discard;');
+      };
+      m.customProgramCacheKey = () => 'r2-bim-div'; m.needsUpdate = true;
+    }
+  });
+  parchar(m3.grupo);
   const ponerRot = (r: number) => { raiz.rotation.y = -r * Math.PI / 180; raiz.updateMatrixWorld(true); };
   ponerRot(rotGrados); calcElev();
   const camara = new THREE.Camera();
@@ -51,6 +73,7 @@ export async function crearCapaBim(map: MLMap, malla: MallaIfc, lonlat: [number,
       const principal = args?.defaultProjectionData?.mainMatrix ?? args?.modelViewProjectionMatrix ?? args;
       M1.fromArray(principal); M2.fromArray(tr.getMatrixForModel(ll, elev));
       camara.projectionMatrix.copy(M1.multiply(M2)); camara.projectionMatrixInverse.copy(camara.projectionMatrix).invert();
+      uAncho.value = gl.drawingBufferWidth;
       renderer.resetState();
       renderer.render(escena, camara);
       renders++;
@@ -72,15 +95,17 @@ export async function crearCapaBim(map: MLMap, malla: MallaIfc, lonlat: [number,
     ponerPose(l, r) { ll = l; calcElev(); ponerRot(r); map.triggerRepaint(); },
     ponerIntervenciones(o) {
       if (interv) { raiz.remove(interv); interv.traverse((x: any) => { x.geometry?.dispose(); }); interv = null; }
-      if (o.fachadas || o.techo) { interv = intervencionesSobreAnclajes(THREE, m3.anclajes, o); raiz.add(interv); }
+      if (o.fachadas || o.techo) { interv = intervencionesSobreAnclajes(THREE, m3.anclajes, o); parchar(interv); raiz.add(interv); }
       map.triggerRepaint();
     },
     resaltar(guid) {
       if (resalte) { raiz.remove(resalte); resalte.geometry.dispose(); resalte.material.dispose(); resalte = null; }
       const el = guid ? elementoPorGuid(malla, guid) : null;
-      if (el) { resalte = resaltarElemento(THREE, malla, el); raiz.add(resalte); }
+      if (el) { resalte = resaltarElemento(THREE, malla, el); parchar(resalte); raiz.add(resalte); }
       map.triggerRepaint();
     },
+    ponerDivisor(x) { uDiv.value = x == null || !Number.isFinite(x) ? -1 : Math.min(1, Math.max(0, x)); map.triggerRepaint(); },
+    ponerBase(m) { baseFija = m; calcElev(); map.triggerRepaint(); },
     renderInfo: () => ({ llamadas: renderer?.info.render.calls ?? 0, triangulos: renderer?.info.render.triangles ?? 0 }),
     quitar() {
       quitada = true; map.off('webglcontextrestored', alRestaurar); map.off('style.load', alRestaurar);

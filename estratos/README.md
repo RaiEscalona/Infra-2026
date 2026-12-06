@@ -95,3 +95,11 @@ Las escenas de la demo están en `data/neteo/escenas/`:
 | `herramientas/` | `sync_repo.sh` (sube lo terminado) y `descargar_grandes.sh` |
 
 Los datos crudos (`raw/`) no se versionan.
+
+### Escena base con objetos (sector 2050)
+Las celdas de objetos de Gran Santiago (`data/sim/sector2050/web/celdas/`, ~132 MB) están en el release `datos` como tar:
+```bash
+cd Infra-2026/estratos
+gh release download datos -R RaiEscalona/Infra-2026 -p data__sim__sector2050__web__celdas.tar -O /tmp/celdas.tar && tar -C data/sim/sector2050/web -xf /tmp/celdas.tar
+```
+Sin ellas, la escena en vivo usa el camino anterior (PMTiles).

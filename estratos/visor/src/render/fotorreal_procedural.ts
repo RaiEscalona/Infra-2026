@@ -82,7 +82,7 @@ const DECL_FRAG = /* glsl */ `
 
 const CUERPO_FRAG = /* glsl */ `
   float bordeFrente = frente(vW);
-  float uso = vE.z, kind = vE.w, s = vF.z;
+  float uso = floor(vE.z + 0.5), kind = floor(vE.w + 0.5), s = floor(vF.z * 251.0 + 0.5) / 251.0; // redondeo: sin moteado por interpolación
   float y = vF.y - vE.x, H = vE.y - vE.x;
   vec3 V = normalize(cameraPosition - vW); vec3 Nw = normalize(vNw);
   float ct = abs(dot(Nw, V));
@@ -150,7 +150,7 @@ const CUERPO_FRAG = /* glsl */ `
           alb = mix(alb, lin(colL), letrero * 0.85);
           vec3 interior = lin(vec3(0.10, 0.09, 0.08)) * (0.6 + 0.8 * hash13(vec3(floor(q.x), 1.0, s)));
           alb = mix(alb, interior, vit); vid = max(vid, vit);
-          luzV += vit * vec3(1.0, 0.82, 0.6) * (0.35 + 0.4 * rr) * step(rr, 0.85) * uNoche;
+          luzV += vit * vec3(1.0, 0.80, 0.58) * (0.10 + 0.18 * rr) * (0.75 + 0.25 * smoothstep(0.3, gf - 0.85, y)) * step(rr, 0.85) * uNoche;
           luzV += letrero * lin(colL) * 0.25 * uNoche * step(0.5, rr);
         } else {
           // acceso y rejas: banda de puertas oscuras cada tanto
@@ -188,7 +188,7 @@ const CUERPO_FRAG = /* glsl */ `
           alb = mix(alb, lin(vec3(0.55, 0.57, 0.6)), max(mx, my));
           ven = (1.0 - sp) * (1.0 - max(mx, my)); vid = max(sp * 0.7, ven); pMetal = 0.2 * (1.0 - max(mx, my));
           alb = mix(alb, interiorV * 0.7 + vidC * 0.25, ven * 0.5);
-          luzV += ven * tono * inten;
+          luzV += ven * tono * inten * 0.6;
           pRough = 0.15 + 0.5 * max(mx, my);
           alb = mix(alb, vidC * 0.55 + lin(vec3(0.05)) , lejos * 0.7);
         } else {
@@ -425,7 +425,7 @@ const lat2y = (lat: number, z: number) => ((1 - Math.log(Math.tan(Math.PI / 4 + 
 const x2lon = (x: number, z: number) => (x / 2 ** z) * 360 - 180;
 const y2lat = (y: number, z: number) => { const n = Math.PI - (2 * Math.PI * y) / 2 ** z; return (180 / Math.PI) * Math.atan(Math.sinh(n)); };
 
-function imgTesela(url: string, ms = 7000): Promise<HTMLImageElement | null> {
+function imgTesela(url: string, ms = 10000): Promise<HTMLImageElement | null> {
   return new Promise((res) => {
     const img = new Image(); img.crossOrigin = 'anonymous';
     const t = setTimeout(() => { img.src = ''; res(null); }, ms);

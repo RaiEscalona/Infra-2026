@@ -106,4 +106,6 @@ export function addBuildings(map: MLMap, src: BuildingSource, mode: ColorMode) {
   } as any, 'anchor-buildings');
   // R1: render 3D compartido (relieve adaptativo). Se instala una sola vez por mapa; U puede mover esta llamada a main.ts.
   terrenoAdaptativo(map);
+  // R1: el contexto WebGL de la inmersión se crea en un momento ocioso (no al hacer clic en «Mirar desde aquí»)
+  if (!(map as any).__r1Inm) { (map as any).__r1Inm = true; map.once('idle', () => { const ric = (window as any).requestIdleCallback ?? ((f: any) => setTimeout(f, 2000)); ric(() => import('./inmersion/motor').then((m) => m.prepararInmersion()), { timeout: 8000 }); }); }
 }

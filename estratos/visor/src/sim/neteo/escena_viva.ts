@@ -19,6 +19,12 @@ import { MUTABLE_POR_MODO } from './motor/tipos';
 import { ANCHO_VEREDA_SUPUESTO } from './motor/motor';
 import { lonlatAUtm } from './ifc/ubicar';
 import { paquetesEstimados, FACTOR_DESVIO, type DestinoEstimado } from './motor/acceso';
+// Sector 2050 (agente S): escena base con objetos e ID estable precalculada para Gran Santiago. Si existe, los edificios salen de ahí
+// (bld:<id Overture>, altura con fuente y confianza, dominio, población por edificio, fachadas por tramo enfrentado); si no, se usa
+// el camino anterior (PMTiles). Ver visor/src/sim/sector2050/ y data/sim/sector2050/web/snapshot.json.
+import { cortar } from '../sector2050/corte';
+import { edificiosNeteo, resumenCorte } from '../sector2050/aneteo';
+import type { CorteListo } from '../sector2050/tipos';
 
 // ============================== contrato ==============================
 export type LonLat = [number, number];
@@ -38,6 +44,8 @@ export interface EscenaViva {
   paquetesAcceso: any;
   ms: number;
   tiempos: Record<string, number>;
+  /** Corte del sector 2050 (objetos con ID, pedazos por comuna, receptores, calidad de datos), si existe la escena base. */
+  corte?: CorteListo | null;
 }
 export interface OpcionesViva { base?: string; alSaber?: (paso: string) => void; maxManzanas?: number }
 
@@ -370,27 +378,38 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
 
   // ---------- edificios: los que tienen su centro dentro de alguna manzana elegida (como manzent en escena.py) ----------
   const patr = [...fZch, ...fMon].flatMap(f => anillosDe(f.geom));
-  const edificios: (EdificioNeteo & Record<string, unknown>)[] = [];
-  const vistos = new Set<string>();
+  let edificios: (EdificioNeteo & Record<string, unknown>)[] = [];
   let nEstim = 0;
-  for (const f of fEd) {
-    const ring = anilloMayor(f.geom); if (!ring || ring.length < 4) continue;
-    const c = centroide(ring as P[]) as LonLat;
-    if (!dentroTesela(c, f)) continue;                // la pieza recortada pertenece a la tesela que tiene su centro
-    if (!enZona(c)) continue;
-    const k = `${c[0].toFixed(6)},${c[1].toFixed(6)}`; if (vistos.has(k)) continue; vistos.add(k);
-    const r = ring.map(loc); const a = Math.abs(areaFirmada(r)); if (a < 2) continue;
-    const hNum = Number(f.props.height); const h = Number.isFinite(hNum) && hNum > 0 ? hNum : 6.0;
-    const fuente = f.props.height_src ?? (Number.isFinite(hNum) ? 'overture' : 'supuesto 6 m');
-    const est = !['overture', 'pisos'].includes(fuente); if (est) nEstim++;
-    const mzIdx = zonaLL.findIndex(z => dentro(c as P, z as P[]));
-    edificios.push({
-      id: `vt-${hashId(k)}`, clase: f.props.class ?? null as any, huella: [r.map(r2)], area_m2: redondo(a, 1), altura_m: redondo(h, 1),
-      pisos: Math.max(1, Math.round(h / 2.6)), altura_fuente: fuente, altura_estimada: est,
-      patrimonio: patr.some(z => dentro(c as P, z as P[])), manzent: mzs[mzIdx]?.manzent, en_parcela: true,
-      techo: { tipo: 'plano', area_m2: redondo(a, 1), apto_pv: a >= 22, apto_techo_verde: a >= 22, kwp_max: redondo(a >= 22 ? a * 0.6 * 0.18 : 0, 2) } as any,
-      fachadas: [], intervenciones: [],
-    });
+  // ---- sector 2050: corte = manzanas elegidas (pertenencia por ancla) ----
+  let corte: CorteListo | null = null;
+  try { corte = await cortar({ type: 'MultiPolygon', coordinates: zonaLL.map(r => [r]) }, { base, receptores: true }); } catch (e) { cob.push({ dato: 'escena base sector 2050', estado: 'falta', detalle: `error al cortar: ${(e as Error).message}` }); }
+  marca('sector2050');
+  if (corte && corte.objetos.some(o => o.tipo === 'edificio')) {
+    edificios = edificiosNeteo(corte, (ll) => loc(ll as LonLat)).filter(e => e.en_parcela);
+    nEstim = edificios.filter(e => e.altura_estimada).length;
+    cob.push({ dato: 'escena base sector 2050', estado: 'ok', detalle: `snapshot ${corte.snapshot_id}: ${corte.objetos.length} objetos con ID estable (${corte.receptores.length} receptores) en ${corte.pedazos.length} pedazo(s) comunal(es), ${corte.ms} ms` });
+  } else {
+    if (!corte) cob.push({ dato: 'escena base sector 2050', estado: 'falta', detalle: 'sin data/sim/sector2050/web (generador no corrido): edificios desde buildings.pmtiles' });
+    const vistos = new Set<string>();
+    for (const f of fEd) {
+      const ring = anilloMayor(f.geom); if (!ring || ring.length < 4) continue;
+      const c = centroide(ring as P[]) as LonLat;
+      if (!dentroTesela(c, f)) continue;                // la pieza recortada pertenece a la tesela que tiene su centro
+      if (!enZona(c)) continue;
+      const k = `${c[0].toFixed(6)},${c[1].toFixed(6)}`; if (vistos.has(k)) continue; vistos.add(k);
+      const r = ring.map(loc); const a = Math.abs(areaFirmada(r)); if (a < 2) continue;
+      const hNum = Number(f.props.height); const h = Number.isFinite(hNum) && hNum > 0 ? hNum : 6.0;
+      const fuente = f.props.height_src ?? (Number.isFinite(hNum) ? 'overture' : 'supuesto 6 m');
+      const est = !['overture', 'pisos'].includes(fuente); if (est) nEstim++;
+      const mzIdx = zonaLL.findIndex(z => dentro(c as P, z as P[]));
+      edificios.push({
+        id: `vt-${hashId(k)}`, clase: f.props.class ?? null as any, huella: [r.map(r2)], area_m2: redondo(a, 1), altura_m: redondo(h, 1),
+        pisos: Math.max(1, Math.round(h / 2.6)), altura_fuente: fuente, altura_estimada: est,
+        patrimonio: patr.some(z => dentro(c as P, z as P[])), manzent: mzs[mzIdx]?.manzent, en_parcela: true,
+        techo: { tipo: 'plano', area_m2: redondo(a, 1), apto_pv: a >= 22, apto_techo_verde: a >= 22, kwp_max: redondo(a >= 22 ? a * 0.6 * 0.18 : 0, 2) } as any,
+        fachadas: [], intervenciones: [],
+      });
+    }
   }
   cob.push(edificios.length ? { dato: 'edificios', estado: nEstim ? 'estimado' : 'ok', detalle: `${edificios.length} edificios Overture (teselas z16); ${nEstim} con altura estimada (GHSL o supuesto 6 m); aptitud de techo por área ≥ 22 m² (estimada, sin data/neteo/techos en vivo)` }
     : { dato: 'edificios', estado: 'falta', detalle: 'no hay edificios Overture en la selección (buildings.pmtiles cubre Santiago, Valparaíso y Concepción)' });
@@ -520,7 +539,8 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
     origen: { manzent: mzs[0].manzent, manzanas: mzs.map(m => m.manzent), cut: mzs[0].cut, comuna: mzs[0].comuna, crs_local: 'EPSG:32719 relativo a origen_utm',
       origen_utm: [redondo(cx), redondo(cy)], lonlat: [redondo(zc[0], 6), redondo(zc[1], 6)] } as any,
     censo, parcelas, edificios, calles, veredas, superficies: [], vegetacion: [], rutas_accesibles: rutas,
-    fuentes: { manzanas: 'INE Censo 2024', edificios: 'Overture (data/base/web/buildings.pmtiles, z16)', calles: 'Overture (data/base/web/roads.pmtiles, z15)',
+    ...(corte ? { sector2050: resumenCorte(corte) } : {}),
+    fuentes: { manzanas: 'INE Censo 2024', edificios: corte ? `sector 2050 ${corte.snapshot_id} (Overture con ID estable bld:<id>)` : 'Overture (data/base/web/buildings.pmtiles, z16)', calles: 'Overture (data/base/web/roads.pmtiles, z15)',
       veredas: 'derivadas del borde de manzana; ancho supuesto por clase de calle (estimado)', normativa: 'PRC/PRMS RM (normativa_rm.pmtiles)', vegetacion: 'sin CHM en vivo' },
     avisos: cob.filter(c => c.estado !== 'ok').map(c => `${c.dato}: ${c.detalle}`), confianza: 'escena en vivo (navegador); ver cobertura', generado: new Date().toISOString().slice(0, 10),
   };
@@ -600,7 +620,7 @@ export async function escenaDesdeSeleccion(map: MLMap | null, sel: SeleccionViva
     cob.push({ dato: 'sitio del programa', estado: 'estimado', detalle: `modo armar usa una sola manzana (${parcelas[0].id}, ${Math.round(libre)} m² libres según huellas Overture); en manzanas llenas el programa puede no caber` });
   }
   marca('total');
-  return { escena, lineaBase, restriccionesPorDefecto: R, cobertura: cob, paquetesAcceso, ms: Math.round(performance.now() - t0), tiempos: T };
+  return { escena, lineaBase, restriccionesPorDefecto: R, cobertura: cob, paquetesAcceso, ms: Math.round(performance.now() - t0), tiempos: T, corte };
 }
 
 /** Lon/lat del centro (promedio de los centros de manzana, ponderado por área; basta para servicios y rutas). */

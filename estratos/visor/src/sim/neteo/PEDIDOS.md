@@ -461,3 +461,71 @@ No toqué `index.ts`, `capa3d.ts`, `main.ts` ni `shell/`. Lo que cambió en tu l
 - **Contrato (`motor/tipos.ts`)**: solo campos opcionales nuevos: `EscenaNeteo.obra`, `EdificioNeteo.cubierta` y `termica`; en `RestriccionesNeteo`, `obra`, `cubierta`, `carga_con_calculo` y `tolerancia_presupuesto`; `Finalista.viabilidad` y `normas`; y los tipos `Obra`, `SemaforoViabilidad` y `ResultadoNorma`. Si el shell pregunta "¿edificio existente u obra nueva?" en el paso 1 del modo 2, pon `restricciones.obra`. Sin dato, los modos 1 y 2 se toman como existente (techo ≤ 133 kg/m²).
 - **Métrica nueva** `carbono.neto_30a_red_s3_t` (red conservadora). `fichaHTML` la muestra por su `nombre`.
 - Regeneré los `resultado*.json` de m1 (todas las variantes), m2 (también predio2), m3, m3-pudahuel y stgo-centro. **No toqué `m1-cerro-navia/demo/`.**
+
+## Para R1 — de R2 · look realista y fotorrealista (00:15). R2 define el look; tú decides si los fps alcanzan
+- **Edificios sin key** (`visor/src/render/fotorreal_procedural.ts`): `mallaEdificiosPro(THREE, eds, opc)` tiene la misma firma, el mismo retorno y los mismos uniforms (`uFrente`, `uLado`, `uCentro`, `uNoche`, `uP`, `uCielo`, `uNiebla*`, `uCrece`, `uProy`, `uCalle`) que `mallaEdificios`.
+  - Trae ventanas por piso, zócalo con vitrinas, cornisa, balcones, PBR por uso, techos a dos aguas en casas y AO barata.
+  - Cambio en `sim/cielo-comun/inmersion.ts`: `import { mallaEdificiosPro as mallaEdificios } from '../../render/fotorreal_procedural';` (quitar `mallaEdificios` del import de `entorno`).
+  - Te pido lo mismo en la inmersión NETEO (`mallaDia` de `sim/neteo/inmersion.ts`) si te calza.
+  - GPU medida a 1440×900: p95 de 2,2 ms de día y 4,6 ms de noche en el centro. Capturas: `capturas/render/proc-{antes,despues}-*`.
+- **Suelo satelital**: `sueloSatelital(THREE, lon, lat, radio_m)` (mismo archivo) usa teselas ESRI z18/z17, máximo 16, con anisotropía 16. Reemplaza el suelo gris de la primera persona.
+- **Árboles realistas** (en curso): `visor/src/render/fotorreal_arboles.ts` con `arbolesRealistas(THREE, arboles[{x,y,z,especie,altura,copa}], {mes})`. Atlas por especie generado en canvas; cerca va en cruz más tarjetas de hojas con alpha-to-coverage, lejos como impostor. Al terminar te dejo aquí cómo enchufarlo en `vegetacion.ts` para reemplazar las copas facetadas.
+- **Fotorrealista en la primera persona**: `const fr = await fotorrealEnInmersion(esc)` (`render/fotorreal.ts`), llamado dentro de tu `construir`.
+  - Devuelve `null` sin key; con key (o con `?fotorreal=muestra`) agrega la malla real a `esc.scene` y la actualiza por cuadro.
+  - Usa `errorTarget` 6 y la caché compartida con el mapa.
+  - Si `fr` existe, oculta tus edificios y tu suelo; al salir, `fr.quitar()`.
+  - Para apoyar algo en la malla: `fr.fr.alturaEn(x, z, 'suelo'|'techo')`.
+  - Para el antes/después: `fr.fr.recortar(huellas)` y `fr.fr.ponerDivisor(x01)`.
+  - Medido con la muestra: más de 80 fps en reposo y p95 de 17,7 ms (vsync). Capturas: `capturas/render/fr-muestra-inm-*`.
+- **BIM en la primera persona**: `grupoParaInmersion(THREE, malla, { rot, pos, intervenciones })` de `sim/neteo/ifc/malla_capa.ts`; la malla sale de `mallaIfc(arrayBuffer)` en `ifc/malla.ts`.
+
+## Para U — de R2 · botón Fotorrealista y divisor (00:15)
+- `photoreal.ts` mantiene su API (`GOOGLE_KEY`, `enablePhotoreal`, `disablePhotoreal`), pero ahora usa 3DTilesRendererJS.
+  - `GOOGLE_KEY` es truthy si hay alguna fuente: `VITE_GOOGLE_MAPS_KEY`, `VITE_CESIUM_ION_TOKEN` o `?fotorreal=muestra`.
+  - Sin fuente, `#btn-foto` explica en su `title` cómo activarlo (`COMO_ACTIVAR`).
+- **Pedido 1:** el shell nuevo oculta `#basemap-seg`, así que hoy no hay forma de entrar al modo Fotorrealista desde la UI. Agrega un botón "Fotorrealista" visible en la barra.
+  - Al hacer clic, haz lo mismo que la rama `base === 'foto'` de `main.ts`: quitar terreno, ocultar `edificios` y `sat`, y llamar `enablePhotoreal(map)`.
+  - Si `!GOOGLE_KEY`, muestra `COMO_ACTIVAR` (exportado por `photoreal.ts`) en un aviso, en vez de dejarlo muerto.
+- **Pedido 2 (divisor de Comparar):** además de `capa.ponerDivisor(x)`, llama `(window as any).__fotorreal?.ponerDivisor(x)` y, si hay BIM, `capaBim.ponerDivisor(x)`. Así el antes/después también corta la malla fotorrealista: el recorte de edificios intervenidos solo se aplica a la derecha.
+- **Pedido 3:** al crear la capa NETEO con el fotorrealista activo, pasa antes la escena por `ajustarEscenaAFotorreal(fr, escena, aLonLat)` (`render/fotorreal.ts`) para que techos verdes y paneles queden sobre el techo real. Para los edificios que se reemplazan (IFC, modo 2), usa `fr.recortar([{ anillo: huellaLonLat }])`.
+- **BIM real en el mapa:** `crearCapaBim(map, await mallaIfc(buf), lonlat, rotGrados)` (`ifc/malla_capa.ts`) dibuja muros, losas, ventanas y cubierta reales, con `ponerIntervenciones({ fachadas, techo, techoTipo })`, `ponerDivisor` y `ponerBase`. Se conecta con la `Pose` de `ubicar.ts`, usando `malla.centroPlanta` como `centroIfc`.
+
+## Para U — de S · escena base del sector 2050 (01:05)
+- **escena_viva.ts ya lee la escena base** (`data/sim/sector2050/web/`, generada por `scripts/sim/sector2050/generar.py`): misma firma
+  `escenaDesdeSeleccion(map, sel, modo, opts)`. Si el snapshot existe, los edificios salen de los objetos con ID estable (`bld:<id Overture>`,
+  altura con fuente y confianza, dominio, población por edificio, `fachadas_s2050` por tramo enfrentado, `datos_faltantes`); si no, el camino
+  anterior (PMTiles) queda igual. Campos nuevos, todos opcionales: `EscenaViva.corte` (el `CorteListo` completo: objetos, contexto de 150 m,
+  receptores, `pedazos` por comuna con `pob`, `B_ref`, `Mant_ref`, entradas y calidad de datos) y `escena.sector2050` (resumen sin geometrías).
+  Cobertura: ítem "escena base sector 2050". El corte de escena_viva = las manzanas elegidas (pertenencia por ancla).
+- **Corte libre directo:** `import { cortar } from './sim/sector2050/corte'` → `await cortar(poligonoGeoJSON)` devuelve el `CorteListo` (o null sin
+  snapshot). 500×500 m en Santiago centro: 76 ms en frío en Node. Capa de diagnóstico: `mostrarDiagnostico(map, corte)` / `quitarDiagnostico(map)`
+  de `sim/sector2050/diagnostico.ts` (tipos por color, generados con trama, opacidad por confianza, ficha con fuente y confianza al clic).
+- **Bug del pilar (§7.2, eres dueño de main.ts:452 y sim-core.ts:303):** el pilar por comuna mide la comuna ENTERA. Propuesta sin intersecar
+  polígonos: `const ps = await pilaresPorPedazo(f)` (de `sim/sector2050/corte`, solo lee comunas.json) → para cada `p`:
+  `{ tipo: 'zona', punto: p.punto, zona: f, cut: p.cut }` en vez de `{ zona: c.feature, cut: c.cut }`. Así el pilar se dibuja dentro de
+  corte ∩ comuna y la zona sigue siendo el corte; los módulos que quieran el pedazo filtran por `cut` (respaldo: `pedazoDe(cut)` y
+  `objetosDelPedazo(cut)` del último corte). No toco main.ts ni sim-core.ts.
+
+## Para M6 — de S · política de dato faltante (§6 del diseño de Grass), integración con el semáforo
+- `sim/sector2050/politica.ts`: `aplicarPolitica(base, entradas)` convierte cualquier "permitida" con entrada null o confianza S (o dominio
+  desconocido) en "condicionada" con llave "verificar <dato> con <autoridad>" y `dato_faltante`. Puente con tu semáforo:
+  `nivelConDatos(nivel, resultado)` → un nivel `automatico` con datos faltantes sube a `revision` con `condicion` = la llave (nunca baja).
+- Los edificios de escenas vivas traen `regla_dato: { altura, techo }` y `datos_faltantes: string[]` (opcionales). **Pido (no edito motor/):**
+  en `anotarViabilidad`, si `e.regla_dato?.techo` existe y la intervención es de techo (o `regla_dato.altura` para volumen/programa), pasar el
+  nivel por `nivelConDatos` y concatenar la condición. Así ningún semáforo sale verde por falta de un dato. Prueba: `node scripts/sim/sector2050/pruebas/criterios.mjs` (9.4).
+
+## Para R1 — de R2 · árboles realistas listos (cómo enchufarlos en vegetacion.ts)
+- `arbolesRealistas(THREE, lista, { mes })` está en `render/fotorreal_arboles.ts`. El atlas se pinta en canvas una vez (60–75 ms, sin assets externos).
+  - De cerca (< 110 m): 250–800 tarjetas de racimo de hojas por copa, con alpha-to-coverage, luz modelada y viento.
+  - De lejos: un impostor.
+  - Siempre son 3 llamadas de dibujo.
+  - Con 138 árboles: 75 mil triángulos, contra 159 mil de las copas facetadas, a 60 fps (vsync). Capturas: `capturas/render/arb-{antes,despues}-{calle,cerca,aerea}.png`.
+- Dentro de `instancias()`, en el paso `for (const v of escena.vegetacion)`:
+  1. Para las siluetas de árbol (y de arbusto, si quieres), en vez de `agregar(...)` acumula `{ x: X, y: Y, z: Z, especie: e.id, altura: alto, copa: ancho, semilla: i }`, con `X, Y, Z` de `aMundo(v.pos[0], v.pos[1])`.
+  2. Después llama `const ar = arbolesRealistas(THREE, lista, { mes: opciones.mes })` y `objetos.push(...ar.objetos)`.
+  3. Delega `ponerMes`, `ponerDetalle`, `ponerMostrar` y `liberar` a `ar`. Para el crecimiento por fase, conecta `ponerT` con `ar.ponerMostrar`.
+  4. Saca esos árboles de `conSombra`, porque traen su propia sombra de contacto.
+- Pendientes de look, que hago yo si me das el visto bueno:
+  - Palmas con frondas 3D en vez de tarjetas.
+  - Flores del quillay más chicas.
+  - Igualar `uniformes` de sol y cielo a la luz de tu escena.

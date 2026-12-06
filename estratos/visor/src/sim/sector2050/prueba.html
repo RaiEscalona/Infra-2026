@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Sector 2050 · prueba</title>
+<link rel="stylesheet" href="/node_modules/maplibre-gl/dist/maplibre-gl.css">
+<style>html,body,#m{margin:0;height:100%;background:#0b0d12}#o{position:absolute;top:8px;left:8px;z-index:5;color:#e5e7eb;font:12px system-ui;background:#000a;padding:8px;max-width:520px;white-space:pre-wrap}</style>
+</head><body><div id="m"></div><div id="o">cargando…</div>
+<script type="module">
+// Página de prueba del agente S (no forma parte de la app): corte libre → CorteListo → capa de diagnóstico; y escena_viva con la escena base.
+import maplibregl from 'maplibre-gl';
+import { cortar } from './corte';
+import { mostrarDiagnostico } from './diagnostico';
+import { escenaDesdeSeleccion } from '../neteo/escena_viva';
+const q = new URLSearchParams(location.search);
+const lon = +(q.get('lon') ?? -70.6506), lat = +(q.get('lat') ?? -33.4378), lado = +(q.get('lado') ?? 500);
+const dLat = lado / 2 / 110574, dLon = lado / 2 / (111320 * Math.cos(lat * Math.PI / 180));
+const poly = { type: 'Polygon', coordinates: [[[lon - dLon, lat - dLat], [lon + dLon, lat - dLat], [lon + dLon, lat + dLat], [lon - dLon, lat + dLat], [lon - dLon, lat - dLat]]] };
+const map = new maplibregl.Map({ container: 'm', style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#11151c' } }] }, center: [lon, lat], zoom: 16.3, pitch: 50, bearing: -20 });
+window.__map = map;
+map.on('load', async () => {
+  const t0 = performance.now(); const cl = await cortar(poly); const t1 = performance.now();
+  mostrarDiagnostico(map, cl, { contexto: true });
+  const porTipo = {}; for (const o of cl.objetos) porTipo[o.tipo] = (porTipo[o.tipo] ?? 0) + 1;
+  let viva = null; try { const t2 = performance.now(); const r = await escenaDesdeSeleccion(map, { tipo: 'poligono', anillo: poly.coordinates[0] }, 'reestructurar'); viva = { ms: Math.round(performance.now() - t2), edificios: r.escena.edificios.length, id0: r.escena.edificios[0]?.id, cob: r.cobertura.find(c => c.dato === 'escena base sector 2050') }; } catch (e) { viva = String(e); }
+  const res = { corte_ms: Math.round(t1 - t0), snapshot: cl.snapshot_id, objetos: porTipo, contexto: cl.contexto.length, receptores: cl.receptores.length, pedazos: cl.pedazos.map(p => `${p.nombre}: ${p.objetos_ids.length} obj, ${p.pob} hab, B_ref ${p.B_ref} MM$`), viva };
+  document.getElementById('o').textContent = JSON.stringify(res, null, 1); window.__res = res;
+});
+</script></body></html>

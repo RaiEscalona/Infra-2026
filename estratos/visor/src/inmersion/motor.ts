@@ -87,6 +87,22 @@ export interface OpcionesInmersion {
 }
 
 let activa: (() => void) | null = null;
+
+// R1: UN solo renderer de inmersión, creado en un momento ocioso y reutilizado entre entradas. Crear el contexto WebGL
+// (ANGLE-Vulkan) al hacer clic costaba un cuadro de 600–750 ms medido; además los programas compilados quedan en caché.
+let rendererUnico: any = null;
+function obtenerRenderer(THREE: any) {
+  if (rendererUnico && !rendererUnico.getContext().isContextLost()) return rendererUnico;
+  const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  // sin getProgramInfoLog/getShaderInfoLog síncronos en cada programa nuevo (~100 ms medidos al entrar); ?gldebug los vuelve a revisar
+  r.debug.checkShaderErrors = location.search.includes('gldebug');
+  r.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+  return (rendererUnico = r);
+}
+/** Crea el renderer de la inmersión por adelantado (llamar en un momento ocioso, p. ej. tras el primer 'idle' del mapa). */
+export async function prepararInmersion() {
+  try { obtenerRenderer(await cargarThree()).setSize(1, 1, false); } catch (e) { console.warn('[inmersion] preparar', e); }
+}
 const g = () => ((window as any).__inmersion ??= {});
 
 function volar(map: MLMap, o: any, dur: number): Promise<void> {
@@ -129,24 +145,27 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   ponerFase('vuelo');
   g().renders = { total: 0 };
 
-  // 1) vuelo: el mapa baja hacia el punto mientras se cargan Three y los datos.
-  // R1: si el lugar es plano, el relieve del mapa se apaga con fundido durante el vuelo (render/terreno.ts): el mapa se dibuja
-  // mucho más barato y, sin relieve, la cámara de Three calza exacta con la del mapa, así que la costura no necesita velo.
+  // R1 (pedido de Jean): la entrada NO mueve el mapa. 1) preparar: con la cámara del usuario quieta se arma TODA la escena
+  // (teselas ya cargadas, mallas, instancias, shaders y texturas, por trozos); 2) fundido cruzado en la cámara actual del
+  // usuario (con relieve plano la geometría del mapa y la de Three es la misma: calce exacto) y 3) UNA sola curva continua
+  // de 1,5 a 2,5 s desde esa cámara hasta los ojos, por el camino más corto. Nada se construye durante la animación.
+  // Si el lugar es plano, el relieve del mapa se apaga con fundido mientras se prepara (render/terreno.ts).
   const terreno = (window as any).__render?.terreno;
   const planoP: Promise<boolean> = terreno?.planoEn ? terreno.planoEn(op.lon, op.lat, 600).catch(() => false) : Promise.resolve(!map.getTerrain());
   let rumbo = op.rumbo ?? map.getBearing();
-  const vueloA = volar(map, { center: [op.lon, op.lat], zoom: 17.2, pitch: 62, bearing: rumbo }, 2400 * R);
+  void R; void volar;
   const THREE = await cargarThree();
 
   const raiz = document.createElement('div');
   raiz.className = 'inm-raiz';
   raiz.style.cssText = 'position:fixed;inset:0;z-index:9000;opacity:0;pointer-events:none;will-change:opacity;transition:opacity .7s ease;background:transparent;cursor:grab;touch-action:none;';
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = obtenerRenderer(THREE);
   renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  // estado limpio (el módulo anterior pudo cambiarlo)
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.toneMappingExposure = 1;
+  renderer.shadowMap.enabled = false; renderer.setRenderTarget(null);
   renderer.setClearColor(op.fondo ?? 0x000000, 1);
-  renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
   const ui = document.createElement('div');
   ui.className = 'inm-ui-capa';
   ui.style.cssText = 'position:absolute;inset:0;pointer-events:none;color:#e9e7f5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;';
@@ -175,12 +194,10 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
 
   let salirFn: () => void = () => {};
   const teselasP = (async () => {
-    await vueloA;
     const t0 = performance.now();
     // basta con las fuentes de edificios y calles (areTilesLoaded incluye satélite y relieve, que pueden no terminar nunca)
     const fuentes = ['omt', 'bld-overture'].filter((s) => map.getSource(s));
-    while (performance.now() - t0 < 3500 && !fuentes.every((s) => map.isSourceLoaded(s))) await new Promise((r) => setTimeout(r, 100));
-    map.triggerRepaint(); await new Promise((r) => setTimeout(r, 120));
+    while (performance.now() - t0 < 1200 && !fuentes.every((s) => map.isSourceLoaded(s))) await new Promise((r) => setTimeout(r, 100));
   })();
   const ceder = () => new Promise<void>((r) => { const ric = (window as any).requestIdleCallback; if (ric) ric(() => r(), { timeout: 40 }); else setTimeout(r, 0); });
 
@@ -198,29 +215,12 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     }),
   };
 
-  // el módulo construye en paralelo al vuelo
+  // 1) preparar: el módulo construye con el mapa quieto; a los 1,2 s aparece un indicador sobrio
+  ponerFase('espera');
   const construirP = Promise.resolve().then(() => op.construir(esc)).catch((e) => console.error('[inmersion] construir', e));
-  // mientras el módulo decide dónde se para el observador, el mapa "respira" (órbita lenta) en vez de quedarse quieto
-  await teselasP;
-  let ojoHecho = false; ojoP.then(() => { ojoHecho = true; }); construirP.then(() => { ojoHecho = true; });
-  const tOjo = performance.now();
-  // (sin órbita aquí: mover el mapa mientras el módulo consulta teselas multiplica las teselas a decodificar)
-  while (!ojoHecho && vivo) {
-    if (performance.now() - tOjo > 2000) aviso.style.opacity = '1';
-    await Promise.race([new Promise((r) => setTimeout(r, 200)), ojoP, construirP]);
-  }
-
-
-  // 2) descenso: pose de entrega detrás del observador, mirando a lo largo de la calle
-  ponerFase('descenso');
-  // Pose de entrega: centro en el observador, zoom 17,6 y pitch 74 (a más zoom o inclinación MapLibre, con relieve, mete
-  // la cámara bajo el suelo o se traba). La cámara queda ~60 m sobre la calle mirando a lo largo de ella.
-  const ZOOM_ENTREGA = 17.6, pitchEntrega = 74;
-  const centroObs = pj.ll(ojoPos.x, -ojoPos.z);
-  // Probado: llevar la exageración del relieve del mapa a 1,0 durante el descenso (setTerrain por pasos) deja el mapa negro
-  // y a ~5 fps mientras recarga el relieve. Se descartó; la costura se cubre con el velo del fundido.
-  if (vivo) await volar(map, { center: centroObs, zoom: ZOOM_ENTREGA, pitch: pitchEntrega, bearing: rumbo }, 2600 * R);
-
+  const tAviso = setTimeout(() => { if (vivo) { aviso.textContent = 'preparando la vista'; aviso.style.opacity = '1'; } }, 1200);
+  // pose de entrega usada al salir si el usuario movió el mapa mientras se preparaba (compatibilidad)
+  const ZOOM_ENTREGA = 17.6, pitchEntrega = 74; void ZOOM_ENTREGA; void pitchEntrega; void ojoP;
   // 3) espera: si la escena no está lista, órbita lenta (nunca congelado) y, pasados 2 s, un indicador sobrio
   let listo = false;
   const listoP = construirP.then(async () => {
@@ -241,7 +241,9 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
       for (const o of objs) o.visible = false;
       for (const o of objs) {
         o.visible = true; o.frustumCulled = false;
-        renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null);
+        // al canvas (aún con opacidad 0), no a un render target: con RT Three compila otra variante del programa (salida
+        // lineal en vez de sRGB) y la real se enlazaba de forma síncrona en el primer cuadro visible
+        renderer.render(scene, camera);
         o.visible = false; await cuadro();
       }
       objs.forEach((o) => { o.visible = vis.get(o); o.frustumCulled = cull.get(o); });
@@ -251,18 +253,15 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     } catch (e) { console.warn('[inmersion] precalentamiento', e); }
     listo = true;
   });
-  const tEspera = performance.now();
-  while (!listo && vivo) {
-    ponerFase('espera');
-    if (performance.now() - tEspera > 2000) aviso.style.opacity = '1';
-    await Promise.race([volar(map, { bearing: map.getBearing() + 4 }, 1400), listoP]);
-  }
+  await listoP; void listo;
+  clearTimeout(tAviso);
   if (map.isMoving()) { map.stop(); }
   aviso.style.opacity = '0';
   if (!vivo) return () => {};
 
   // 4) fundido: misma cámara que el último cuadro del mapa
   ponerFase('fundido');
+  Object.assign(vistaMapa, { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() });
   const pose0 = poseDeMapa(map, pj);
   camera.position.set(pose0.x, pose0.y, pose0.z);
   Object.assign(mirada, { alt: pose0.alt, az: pose0.az, fov: pose0.fov });
@@ -293,7 +292,7 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   // velo azul noche (175 ms) → Three aparece detrás del velo → el velo se abre (175 ms).
   const calce = await planoP;   // true: relieve plano (o sin relieve) → misma geometría en el mapa y en Three
   g().calce = calce;
-  const TF = 450 * R;
+  const TF = 450;
   if (calce) {
     raiz.style.transition = `opacity ${TF}ms ease-in-out`; raiz.style.visibility = 'visible'; raiz.style.opacity = '1';
     setTimeout(() => { if (vivo && fase !== 'salida') (window as any).__visor?.sims?.pausarMapa?.(true); }, TF + 30);
@@ -331,7 +330,10 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   window.addEventListener('keydown', onKey); window.addEventListener('resize', onResize);
 
   // 5) primera persona: una sola curva — la posición baja a los ojos (s1) y, solapada, la mirada sube al cielo (s2)
-  const TP = (2.6 + (op.duracionMirada ?? 4.2)) * 1000 * R;
+  // duración de la curva según la distancia a recorrer: 1,5 s (cerca) a 2,5 s (lejos)
+  const dist0 = Math.hypot(ojoPos.x - pose0.x, ojo - pose0.y, ojoPos.z - pose0.z);
+  const TP = Math.min(2500, 1500 + dist0 * 2.5);
+  g().curva = { ms: Math.round(TP), dist_m: Math.round(dist0) };
   const tIni = performance.now();
   let tPrev = tIni, tUltRender = 0, claveUlt = '';
   let salida: { t0: number; dur: number; desde: typeof pose0; hacia: typeof pose0; res: () => void } | null = null;
@@ -342,21 +344,22 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     const t = (now - tIni) / 1000, dt = Math.min(0.1, (now - tPrev) / 1000); tPrev = now;
     let anim = false;
     if (salida) {
-      const u = easeInOut(clamp01((now - salida.t0) / salida.dur)), a = salida.desde, b = salida.hacia;
-      camera.position.set(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u);
+      // al revés que la entrada: primero sube y luego se desplaza en planta (no cruza edificios)
+      const w = clamp01((now - salida.t0) / salida.dur), u = easeInOut(w), uy = easeInOut(clamp01(w / 0.88)), uxz = easeInOut(clamp01((w - 0.12) / 0.88)), a = salida.desde, b = salida.hacia;
+      camera.position.set(a.x + (b.x - a.x) * uxz, a.y + (b.y - a.y) * uy, a.z + (b.z - a.z) * uxz);
       mirada.alt = a.alt + (b.alt - a.alt) * u; mirada.az = a.az + angDif(a.az, b.az) * u; mirada.fov = a.fov + (b.fov - a.fov) * u;
       anim = true; if (u >= 1) { const r = salida.res; salida = null; r(); }
-    } else if (fase === 'fundido' && now - tIni < TF) {
-      anim = true; // cámara quieta: es la misma del mapa mientras se funde
     } else if (fase === 'fundido' || fase === 'primera-persona') {
-      if (fase === 'fundido') ponerFase('primera-persona');
-      const u = clamp01((now - tIni - TF) / TP);
-      const s1 = easeInOut(clamp01(u / 0.45)), s2 = easeSine(clamp01((u - 0.28) / 0.72));
-      camera.position.set(pose0.x + (ojoPos.x - pose0.x) * s1, pose0.y + (ojo - pose0.y) * s1, pose0.z + (ojoPos.z - pose0.z) * s1);
-      const azCalle = pose0.az + angDif(pose0.az, rumbo) * s1;
+      // una sola curva continua (el fundido cruzado ocurre en su arranque lento: la cámara casi no se mueve en esos 0,45 s).
+      // Primero avanza en planta y luego baja (s_y va detrás de s_xz): llega a los ojos desde arriba, sin cruzar edificios.
+      if (fase === 'fundido' && now - tIni >= TF) ponerFase('primera-persona');
+      const u = clamp01((now - tIni) / TP);
+      const sxz = easeInOut(clamp01(u / 0.85)), sy = easeInOut(clamp01((u - 0.12) / 0.88)), s2 = easeSine(clamp01((u - 0.35) / 0.65));
+      camera.position.set(pose0.x + (ojoPos.x - pose0.x) * sxz, pose0.y + (ojo - pose0.y) * sy, pose0.z + (ojoPos.z - pose0.z) * sxz);
+      const azCalle = pose0.az + angDif(pose0.az, rumbo) * sxz;
       mirada.az = azCalle + angDif(azCalle, fin.az) * s2;
-      mirada.alt = pose0.alt * (1 - s1) + fin.alt * s2;
-      mirada.fov = pose0.fov + (62 - pose0.fov) * s1 + 8 * s2;
+      mirada.alt = pose0.alt * (1 - sy) + fin.alt * s2;
+      mirada.fov = pose0.fov + (62 - pose0.fov) * sy + 8 * s2;
       prog = s2; anim = true;
       if (u >= 1) { ponerFase('libre'); controles = true; prog = 1; ui.classList.add('inm-listo'); }
     }
@@ -386,10 +389,10 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     ui.classList.remove('inm-listo');
     window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize);
     // a) Three sube a una pose de entrega detrás del observador, mirando hacia donde mira la persona
-    map.jumpTo({ center: centroObs, zoom: ZOOM_ENTREGA, pitch: pitchEntrega, bearing: mirada.az });
+    map.jumpTo(vistaMapa);   // R1: el mapa sigue (o vuelve) en la cámara del usuario; Three regresa a esa misma pose
     const desde = { x: camera.position.x, y: camera.position.y, z: camera.position.z, alt: mirada.alt, az: mirada.az, fov: mirada.fov };
     const hacia = poseDeMapa(map, pj);
-    await new Promise<void>((res) => { salida = { t0: performance.now(), dur: 1700 * R, desde, hacia, res }; });
+    await new Promise<void>((res) => { salida = { t0: performance.now(), dur: Math.min(2200, 1300 + Math.hypot(hacia.x - desde.x, hacia.y - desde.y, hacia.z - desde.z) * 2), desde, hacia, res }; });
     // b) el mapa se pone exactamente en esa cámara, se dibuja y Three se desvanece encima
     (window as any).__visor?.sims?.pausarMapa?.(false);
     await new Promise<void>((r) => { const t = setTimeout(r, 400); map.once('render', () => { clearTimeout(t); setTimeout(r, 60); }); });
@@ -405,17 +408,17 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
       await esperar(190);
     }
     vivo = false; activa = null; ponerFase('fuera');
-    // c) vuelo de vuelta a la vista anterior
-    map.easeTo({ ...vistaMapa, duration: 2200 * R, easing: easeInOut, essential: true });
+    // c) el mapa ya está en la vista anterior: no hay vuelo de vuelta
     try { op.alSalir?.(); } catch (e) { console.error(e); }
     // R1: liberar la escena DESPUÉS del vuelo de vuelta y en un momento ocioso (antes caía en los primeros cuadros del vuelo)
     const liberar = () => {
       scene.traverse((o: any) => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x: any) => { for (const k in x) x[k]?.isTexture && x[k].dispose(); x.dispose?.(); }); });
-      renderer.renderLists?.dispose?.(); renderer.dispose(); raiz.remove();   // sin forceContextLoss: con él el mapa perdía sus capas custom al salir (D, NETEO)
+      // el renderer NO se destruye: se reutiliza en la próxima entrada (sin forceContextLoss: con él el mapa perdía sus capas custom)
+      renderer.renderLists?.dispose?.(); renderer.setSize(1, 1, false); renderer.domElement.remove(); raiz.remove();
       aviso.remove(); velo.remove();
     };
     raiz.style.visibility = 'hidden';
-    setTimeout(() => { const ric = (window as any).requestIdleCallback; if (ric) ric(liberar, { timeout: 1500 }); else liberar(); }, 2200 * R + 150);
+    setTimeout(() => { const ric = (window as any).requestIdleCallback; if (ric) ric(liberar, { timeout: 1500 }); else liberar(); }, 300);
   };
   activa = salirFn;
   return salirFn;
