@@ -34,15 +34,21 @@ const netearYComparar = async (n) => {
 try {
   // A · sin key: el botón explica cómo activarlo y ofrece la muestra
   await abrir();
-  await page.click('#nt-foto'); await page.waitForTimeout(500);
-  await check('sin key: aviso con cómo activarlo y "ver muestra"', () => document.getElementById('nt-foto-m').classList.contains('on') && /VITE_GOOGLE_MAPS_KEY/.test(document.getElementById('nt-foto-m').textContent) && !!document.getElementById('nt-foto-muestra'));
-  await shot('f0-sin-key-aviso');
-  await page.click('#nt-foto');
+  const hayFuente = await page.evaluate(() => !/cómo activarlo/i.test(document.getElementById('nt-foto').title));
+  await page.click('#nt-foto'); await page.waitForTimeout(hayFuente ? 12000 : 500);
+  if (hayFuente) { await check('con key (Google/ion): el botón activa el fotorrealista real', () => !!window.__fotorreal && document.getElementById('nt-foto').classList.contains('on')); await idle(30000); await shot('f0-con-key-fotorreal'); await page.click('#nt-foto'); }
+  else await check('sin key: aviso con cómo activarlo y "ver muestra"', () => document.getElementById('nt-foto-m').classList.contains('on') && /VITE_GOOGLE_MAPS_KEY/.test(document.getElementById('nt-foto-m').textContent) && !!document.getElementById('nt-foto-muestra'));
+  if (!hayFuente) { await shot('f0-sin-key-aviso'); await page.click('#nt-foto'); }
   // B · muestra: fotorrealista + selección + netear + divisor
   await abrir('&fotorreal=muestra');
   await page.click('#nt-foto'); await page.waitForTimeout(12000); await idle(30000);
   await check('muestra: capa fotorrealista activa', () => !!window.__fotorreal && document.getElementById('nt-foto').classList.contains('on'));
   await shot('f1-fotorreal-muestra');
+  // bug de Jean: con Fotorrealista los edificios extruidos están ocultos; Edificio debe consultar la fuente
+  await page.click('#nt-herr [data-tool="edificio"]'); await page.mouse.click(cx + 10, cy + 5); await page.waitForTimeout(4000);
+  await check('fotorrealista: la herramienta Edificio selecciona un edificio', () => !!window.__visor.shell.estado().sel?.edificio);
+  await shot('f1b-fotorreal-edificio');
+  await page.evaluate(() => window.__visor.shell.limpiar());
   await poligono(); await page.click('#nt-menu [data-m="reestructurar"]'); await page.waitForTimeout(4000);
   await netearYComparar('muestra');
   await check('muestra: divisor visible en Comparar', () => getComputedStyle(document.getElementById('neteo-split')).display !== 'none');

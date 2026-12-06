@@ -1,0 +1,29 @@
+{
+ "et": "gl_sin",
+ "op": {
+  "sombras": false
+ },
+ "consola": [],
+ "perdido": [],
+ "fase": "libre",
+ "tLibre": 9.512,
+ "err": null,
+ "perdidos": [],
+ "ctxPerdido": false,
+ "sombras": false,
+ "tipo": 1,
+ "ajuste": null,
+ "fps": 59.9,
+ "cuadros": 301,
+ "p95ms": 16.8,
+ "cpuRenderMedMs": 0.4,
+ "gpuSyncMedMs": 3.3,
+ "progs": 22,
+ "calls": 20,
+ "vram": {
+  "tex": 1,
+  "geo": 20
+ },
+ "nCanvas": 4,
+ "progErr": []
+}

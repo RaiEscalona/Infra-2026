@@ -1,0 +1,209 @@
+{
+  "a-mapa-debajo": {
+    "gpu": "ANGLE (NVIDIA, Vulkan 1.4.351 (NVIDIA NVIDIA RTX 1000 Ada Generation Laptop GPU (0x000028B9)), NVIDIA)",
+    "reposoMapa": {
+      "n": 168,
+      "p50": 15.299999999995634,
+      "p95": 34,
+      "max": 150,
+      "fps": 55.46018750825292
+    },
+    "opciones": {
+      "ocultarCapas": false,
+      "sinTerreno": false
+    },
+    "fuenteEdificios": "Overture Maps (data/base)",
+    "edificiosReales": 671,
+    "cajas": 671,
+    "calce": {
+      "maxPx": 480.4834,
+      "ojoMapa": [
+        176.7,
+        274.7,
+        485.48
+      ],
+      "fovMapa": 36.87,
+      "fovTransform": 36.86989764584402,
+      "pitch": 62,
+      "bearing": -20,
+      "zoom": 17.2,
+      "elev0": 823.6473186621441
+    },
+    "fases": {
+      "mapa": {
+        "n": 148,
+        "p50": 16.5,
+        "p95": 43.3,
+        "max": 86.2,
+        "sobre33": 24,
+        "fps": 47.9
+      },
+      "transicion": {
+        "n": 66,
+        "p50": 18.7,
+        "p95": 50.6,
+        "max": 85.6,
+        "sobre33": 10,
+        "fps": 43.8
+      },
+      "primera": {
+        "n": 212,
+        "p50": 19.8,
+        "p95": 51,
+        "max": 136.2,
+        "sobre33": 42,
+        "fps": 41.6
+      }
+    },
+    "rendersCapa": {
+      "mapa": 150,
+      "transicion": 66,
+      "primera": 211
+    },
+    "capasMapa": 85,
+    "terreno": true,
+    "dpr": 1,
+    "canvas": [
+      1440,
+      900
+    ]
+  },
+  "b-ocultar-capas": {
+    "gpu": "ANGLE (NVIDIA, Vulkan 1.4.351 (NVIDIA NVIDIA RTX 1000 Ada Generation Laptop GPU (0x000028B9)), NVIDIA)",
+    "reposoMapa": {
+      "n": 157,
+      "p50": 16.599999999998545,
+      "p95": 34.200000000004366,
+      "max": 48.5,
+      "fps": 52.35951308987827
+    },
+    "opciones": {
+      "ocultarCapas": true,
+      "sinTerreno": false
+    },
+    "fuenteEdificios": "Overture Maps (data/base)",
+    "edificiosReales": 671,
+    "cajas": 671,
+    "calce": {
+      "maxPx": 480.4834,
+      "ojoMapa": [
+        176.7,
+        274.7,
+        485.48
+      ],
+      "fovMapa": 36.87,
+      "fovTransform": 36.86989764584402,
+      "pitch": 62,
+      "bearing": -20,
+      "zoom": 17.2,
+      "elev0": 823.6473186621441
+    },
+    "fases": {
+      "mapa": {
+        "n": 148,
+        "p50": 1.8,
+        "p95": 3.8,
+        "max": 94.4,
+        "sobre33": 1,
+        "fps": 371
+      },
+      "transicion": {
+        "n": 1527,
+        "p50": 0.7,
+        "p95": 2.4,
+        "max": 34.7,
+        "sobre33": 1,
+        "fps": 1019
+      },
+      "primera": {
+        "n": 5382,
+        "p50": 0.7,
+        "p95": 2.4,
+        "max": 13.1,
+        "sobre33": 0,
+        "fps": 1070
+      }
+    },
+    "rendersCapa": {
+      "mapa": 150,
+      "transicion": 1527,
+      "primera": 5381
+    },
+    "capasMapa": 85,
+    "terreno": true,
+    "dpr": 1,
+    "canvas": [
+      1440,
+      900
+    ]
+  },
+  "c-ocultar-sin-terreno": {
+    "gpu": "ANGLE (NVIDIA, Vulkan 1.4.351 (NVIDIA NVIDIA RTX 1000 Ada Generation Laptop GPU (0x000028B9)), NVIDIA)",
+    "reposoMapa": {
+      "n": 147,
+      "p50": 15.599999999998545,
+      "p95": 34.5,
+      "max": 119.5,
+      "fps": 49.17374724024885
+    },
+    "opciones": {
+      "ocultarCapas": true,
+      "sinTerreno": true
+    },
+    "fuenteEdificios": "Overture Maps (data/base)",
+    "edificiosReales": 671,
+    "cajas": 671,
+    "calce": {
+      "maxPx": 480.4834,
+      "ojoMapa": [
+        176.7,
+        274.7,
+        485.48
+      ],
+      "fovMapa": 36.87,
+      "fovTransform": 36.86989764584402,
+      "pitch": 62,
+      "bearing": -20,
+      "zoom": 17.2,
+      "elev0": 0
+    },
+    "fases": {
+      "mapa": {
+        "n": 148,
+        "p50": 0.5,
+        "p95": 3.5,
+        "max": 151.7,
+        "sobre33": 2,
+        "fps": 453.6
+      },
+      "transicion": {
+        "n": 2466,
+        "p50": 0.4,
+        "p95": 2.3,
+        "max": 35.3,
+        "sobre33": 1,
+        "fps": 1647.2
+      },
+      "primera": {
+        "n": 10686,
+        "p50": 0.3,
+        "p95": 0.8,
+        "max": 18,
+        "sobre33": 0,
+        "fps": 2126.7
+      }
+    },
+    "rendersCapa": {
+      "mapa": 150,
+      "transicion": 2466,
+      "primera": 10685
+    },
+    "capasMapa": 85,
+    "terreno": false,
+    "dpr": 1,
+    "canvas": [
+      1440,
+      900
+    ]
+  }
+}

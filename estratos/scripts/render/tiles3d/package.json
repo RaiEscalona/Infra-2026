@@ -1,0 +1,2 @@
+{ "name": "tiles3d-santiago", "private": true, "type": "module",
+  "dependencies": { "meshoptimizer": "0.22.0", "earcut": "3.0.1", "pngjs": "7.0.0" } }

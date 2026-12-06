@@ -1,0 +1,36 @@
+[
+ {
+  "punto": "centro",
+  "visita": "fria",
+  "ms_nitido": 30161,
+  "ms_desde_navegacion": 30414,
+  "nitido_ok": true,
+  "errorTarget": 20,
+  "sseP95": 41,
+  "sseMax": 72.3,
+  "gruesas": 10,
+  "visibles": 153,
+  "sw": {
+   "controla": true,
+   "entradas": 443
+  },
+  "errores": ""
+ },
+ {
+  "punto": "centro",
+  "visita": "cache",
+  "ms_nitido": 30140,
+  "ms_desde_navegacion": 30258,
+  "nitido_ok": true,
+  "errorTarget": 20,
+  "sseP95": 23.1,
+  "sseMax": 63.5,
+  "gruesas": 3,
+  "visibles": 298,
+  "sw": {
+   "controla": true,
+   "entradas": 1259
+  },
+  "errores": ""
+ }
+]

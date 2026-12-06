@@ -1,0 +1,73 @@
+{
+ "fuente": "muestra",
+ "lugar": "cerro-navia",
+ "gpu": "ANGLE (NVIDIA, Vulkan 1.4.351 (NVIDIA NVIDIA RTX 1000 Ada Generation Laptop GPU (0x000028B9)), NVIDIA)",
+ "ms_carga": 64328,
+ "stats": {
+  "parsing": 0,
+  "downloading": 0,
+  "failed": 0,
+  "inFrustum": 70,
+  "used": 70,
+  "active": 46,
+  "visible": 46,
+  "h0": 306.90158758023256,
+  "errorTarget": 16,
+  "cacheMB": 0,
+  "msPorCuadro": 7.29,
+  "cuadros": 5582
+ },
+ "raycast": {
+  "techo": 8.5072279147493,
+  "suelo": 0.5501079500333859
+ },
+ "reposo": {
+  "fps_raf": 58.7,
+  "renders_s": 0,
+  "p95_ms": 17.5,
+  "max_ms": 17.7
+ },
+ "paneo": {
+  "fps_raf": 132,
+  "renders_s": 131.8,
+  "p95_ms": 11,
+  "max_ms": 199.7
+ },
+ "reposo2": {
+  "fps_raf": 155.9,
+  "renders_s": 129.7,
+  "p95_ms": 17.5,
+  "max_ms": 17.8
+ },
+ "stats2": {
+  "parsing": 0,
+  "downloading": 0,
+  "failed": 0,
+  "inFrustum": 77,
+  "used": 80,
+  "active": 51,
+  "visible": 48,
+  "h0": 306.90158758023256,
+  "errorTarget": 16,
+  "cacheMB": 0,
+  "msPorCuadro": 5.85,
+  "cuadros": 7062
+ },
+ "errores": [
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback.",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback.",
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback.",
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback.",
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback.",
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback.",
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback.",
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback.",
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback.",
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback.",
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback.",
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback.",
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback.",
+  "warning: performance warning: READ-usage buffer was written, then fenced, but written again before being read back. This discarded the shadow copy that was created to accelerate readback."
+ ]
+}

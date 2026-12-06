@@ -7,7 +7,9 @@ import fs from 'node:fs';
 
 const BASE = process.argv[2] ?? 'http://127.0.0.1:5220';
 const OUT = process.argv[3];
-const CASOS = (process.env.CASOS ?? 'm1,nunoa').split(',');
+const CASOS = (process.env.CASOS ?? 'm1,nunoa,providencia').split(',');
+// selecciones en vivo: [centro, zoom inicial] (providencia = caso de Jean: Seminario, #15.97/-33.438255/-70.633154)
+const VIVOS = { nunoa: [[-70.6008, -33.4553], 16.6], providencia: [[-70.633154, -33.438255], 15.97] };
 const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu', `--use-angle=${process.env.GL ?? 'vulkan'}`] });
 const res = { fecha: new Date().toISOString(), casos: {} };
 for (const caso of CASOS) {
@@ -16,7 +18,7 @@ for (const caso of CASOS) {
   const idle = () => page.evaluate(() => new Promise((r) => { const m = window.__visor.map; const t = setTimeout(r, 20000); m.once('idle', () => { clearTimeout(t); r(); }); }));
   await page.goto(`${BASE}/?sinvuelo&t=${Date.now()}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__visor?.ready && window.__visor?.sims?.regs?.length > 0, null, { timeout: 120000 });
-  await page.evaluate(async (caso) => {
+  await page.evaluate(async ([caso, vivos]) => {
     const s = window.__visor.sims; if (s.protagonista?.() !== 'neteo') s.activar('neteo');
     await new Promise((r) => setTimeout(r, 800));
     const espera = async (f, ms) => { const t0 = performance.now(); while (!f() && performance.now() - t0 < ms) await new Promise((r) => setTimeout(r, 150)); };
@@ -24,9 +26,9 @@ for (const caso of CASOS) {
       await window.__neteo.aplicarModo('reestructurar'); await espera(() => window.__neteo.S.base, 20000);
       window.__visor.map.jumpTo({ center: [-70.738, -33.4204], zoom: 16.6, pitch: 58, bearing: -25 });
     } else {
-      const c = [-70.6008, -33.4553], d = 0.0009;   // una manzana cerca de Plaza Ñuñoa
+      const [c, z0] = vivos[caso]; const d = 0.0009;   // una manzana alrededor del centro
       const anillo = [[c[0] - d, c[1] - d * 0.8], [c[0] + d, c[1] - d * 0.8], [c[0] + d, c[1] + d * 0.8], [c[0] - d, c[1] + d * 0.8], [c[0] - d, c[1] - d * 0.8]];
-      window.__visor.map.jumpTo({ center: c, zoom: 16.6, pitch: 55, bearing: -20 });
+      window.__visor.map.jumpTo({ center: c, zoom: z0, pitch: 55, bearing: -20 });
       await new Promise((r) => setTimeout(r, 3000));
       const m = await import('/src/sim/neteo/escena_viva.ts');
       const r = await m.escenaDesdeSeleccion(window.__visor.map, { tipo: 'poligono', anillo }, 'reestructurar');
@@ -35,7 +37,7 @@ for (const caso of CASOS) {
     window.__neteo.netear();
     await espera(() => window.__neteo.capa?.estado?.().enMapa, 30000);
     window.__neteo.capa?.saltar?.();
-  }, caso);
+  }, [caso, VIVOS]);
   await page.waitForTimeout(3500); await idle(); await page.waitForTimeout(1000);
   let cdp = null;
   if (process.env.PERFIL) { cdp = await page.context().newCDPSession(page); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 }); await cdp.send('Profiler.start'); }
@@ -57,7 +59,7 @@ for (const caso of CASOS) {
     const dts = ft.map((x) => x[0]).sort((a, b) => a - b);
     const por = {}; for (const [dt, fa] of ft) { const p = (por[fa] ??= { n: 0, max: 0, sobre33: 0 }); p.n++; p.max = Math.max(p.max, dt); if (dt > 33.4) p.sobre33++; }
     return { ms_hasta_libre: Math.round(tLibre), cuadros: ft.length, p50: dts[Math.floor(dts.length / 2)], p95: dts[Math.floor(dts.length * 0.95)], max: dts[dts.length - 1],
-      sobre33: dts.filter((x) => x > 33.4).length, por_fase: por, mapa_se_movio_m: Math.round(maxDist), zoom_min: +minZoom.toFixed(2), calce: window.__inmersion?.calce, entorno: window.__neteoInmEntorno, visible: window.__neteoInmVisible, gvi: inm?.estado?.gvi, gviDbg: inm?.estado?.gviDbg, sat, loaf: window.__loaf, curva: window.__inmersion?.curva,
+      sobre33: dts.filter((x) => x > 33.4).length, por_fase: por, mapa_se_movio_m: Math.round(maxDist), zoom_min: +minZoom.toFixed(2), calce: window.__inmersion?.calce, entorno: window.__neteoInmEntorno, visible: window.__neteoInmVisible, vista: window.__neteoInmVista, gvi: inm?.estado?.gvi, gviDbg: inm?.estado?.gviDbg, sat, loaf: window.__loaf, curva: window.__inmersion?.curva,
       largos: ft.map((x, i) => [i, ...x]).filter((x) => x[1] > 33.4), ft };
   });
   if (cdp) {
@@ -68,10 +70,18 @@ for (const caso of CASOS) {
     for (const [t, n] of filas) { const st = []; let c = n.id; for (let k = 0; k < 6 && c; k++) { const x = by.get(c); st.push(`${x.callFrame.functionName || '(anon)'}:${x.callFrame.url.split('/').pop().split('?')[0]}:${x.callFrame.lineNumber}`); c = par.get(c); } console.log(t.toFixed(0).padStart(5), st.join(' < ')); }
   }
   await page.screenshot({ path: `${process.env.CAPS ?? 'capturas/render'}/entrada-${caso}-libre.png` });
+  const acept = await page.evaluate(() => {
+    const i = window.__neteoInm; const cerca8 = i?.cercania?.(8) ?? null; const control30 = i?.cercania?.(30) ?? null; const cambio = i?.cambio?.() ?? null; const aviso = window.__neteoInmVisible?.aviso ?? '';
+    let facetadas = 0; window.__inmersion?.escena?.scene?.traverse((o) => { if (o.visible && /neteo-veg-(globosa|pendula|parasol|columnar|palma|arbusto)/.test(o.name ?? '') && o.count > 0) facetadas += o.count; });
+    return { control_muros_30m: control30 == null ? null : +control30.toFixed(3), cerca8: cerca8 == null ? null : +cerca8.toFixed(3), cambio: cambio == null ? null : +cambio.toFixed(3), aviso: !!aviso, facetadas, google: window.__neteoInmEntorno?.google ?? false,
+      pasa_cercania: cerca8 != null && cerca8 <= 0.25, pasa_cambio: (cambio != null && cambio > 0.05) || !!aviso };
+  });
+  acept.pasa = acept.pasa_cercania && acept.pasa_cambio && acept.facetadas === 0;
+  console.log(caso, 'ACEPTACIÓN', JSON.stringify(acept));
   await page.evaluate(() => window.__neteoInm?.ir?.('despues')); await page.waitForTimeout(5500);
   await page.screenshot({ path: `${process.env.CAPS ?? 'capturas/render'}/entrada-${caso}-despues.png` });
   res.casos[caso + '_despues_fps'] = await page.evaluate(() => new Promise((r) => { let n = 0, mx = 0, p = performance.now(); const t0 = p; const f = (t) => { n++; mx = Math.max(mx, t - p); p = t; if (t - t0 < 3000) requestAnimationFrame(f); else r({ fps: +(n / 3).toFixed(1), max: +mx.toFixed(1) }); }; requestAnimationFrame(f); }));
-  res.casos[caso] = { ...r, errores: [...new Set(errores)] };
+  res.casos[caso] = { ...r, aceptacion: acept, errores: [...new Set(errores)] };
   const { ft, ...corto } = r; console.log(caso, JSON.stringify(corto));
   await page.close();
 }

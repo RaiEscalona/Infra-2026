@@ -5,7 +5,7 @@ import { Protocol } from 'pmtiles';
 import * as turf from './geo';
 import { baseStyle, ofmTiles, VECTOR_ONLY } from './basemap';
 import { loadAllManifests, DISCIPLINAS, CATS, type LayerDef } from './manifest';
-import { addLayer, setOpacity, setVisible, legendHtml, fmt, esc, type LayerState } from './datalayers';
+import { addLayer, cargarSoloDatos, setOpacity, setVisible, legendHtml, fmt, esc, type LayerState } from './datalayers';
 import { OSM_BUILDINGS, detectOverture, addBuildings, colorExpr, legendHtml as bldLegend, type BuildingSource, type ColorMode } from './buildings';
 import { buildingStats, layerStats, H_BINS, type Zone, type LayerStat } from './stats';
 import { hbars, columns, stack } from './charts';
@@ -73,6 +73,7 @@ map.on('load', async () => {
   if (params.has('sinhill')) map.setLayoutProperty('hillshade', 'visibility', 'none');
   initNight(map);
   addBuildings(map, bsrc, colorMode);
+  import('./render/prismas').then((m) => m.agregarPrismas(map)).catch(() => {});   // R4: Santiago entero en 3D bajo z13 (prismas por celda de 500 m)
   refreshBldUi();
   (window as any).__visor.ready = true;
   initSims(map, (e) => { if (proyecto) { proyecto.fecha = e.fechaTxt; proyecto.hora = e.hora; schedule(); } })
@@ -381,23 +382,7 @@ map.on('click', (e: MapMouseEvent) => {
     return setZone(c as any, `Radio de ${r < 1 ? Math.round(r * 1000) + ' m' : r.toFixed(2) + ' km'}`, `${p[1].toFixed(4)}, ${p[0].toFixed(4)}`);
   }
   if (tool === 'sondear') { sondearPunto(p); return; }
-  if (tool === 'edificio') {
-    // predio/edificio: la huella del edificio bajo el cursor (Overture u OSM) es la zona
-    // fill-extrusion sobre terreno: queryRenderedFeatures a veces no devuelve nada; respaldo con las teselas cargadas y punto en polígono
-    const L = map.getLayer('edificios') as any;
-    let b: any = L ? map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: ['edificios'] })[0] : undefined;
-    if (!b && L) {
-      // en vista inclinada el punto del suelo bajo el cursor suele caer en la calle: el edificio que lo contiene o el más cercano (≤ 30 m)
-      const polys = map.querySourceFeatures(L.source, { sourceLayer: L.sourceLayer }).filter((g) => g.geometry.type === 'Polygon' || g.geometry.type === 'MultiPolygon');
-      b = polys.find((g) => turf.booleanPointInPolygon(p, g));
-      if (!b) { let dm = 0.03; for (const g of polys) { const d = turf.distance(p, turf.centroid(g)); if (d < dm) { dm = d; b = g; } } }
-    }
-    if (!b || (b.geometry.type !== 'Polygon' && b.geometry.type !== 'MultiPolygon')) { hint('Ahí no hay un edificio: acércate (z15+) y haz clic sobre uno', 3000); return; }
-    const g = { type: 'Feature', properties: { ...b.properties, _edificio: true }, geometry: b.geometry } as any;
-    const h = Number(b.properties?.height ?? b.properties?.render_height ?? NaN);
-    setTool('explorar');
-    return setZone(g, 'Edificio', `${fmt(turf.area(g), 0)} m² de planta${Number.isFinite(h) ? ` · ${fmt(h, 0)} m de alto` : ''}`);
-  }
+  if (tool === 'edificio') { elegirEdificio(p); return; }
   if (tool === 'proyecto') {
     if (drawingFootprint) { drawPts.push(p); drawPreview(); return; }
     return placeProject(p);
@@ -453,10 +438,11 @@ async function setZone(f: Zone, titulo: string, sub?: string, cut?: string, opts
   openInfo(titulo.toUpperCase(), `<div class="note">${esc(sub ?? '')}</div><div class="note">Calculando indicadores…</div>`);
   // Carga perezosa: capas vectoriales no activas se agregan invisibles para poder agregarlas a la zona.
   // Solo capas livianas (< 3 MB; PMTiles siempre): cargar 290 MB de GeoJSON a la vez hacía caer la pestaña.
-  const cand = [...states.values()].filter((s) => !s.added && s.geom !== 'raster');
+  const cand = [...states.values()].filter((s) => !s.added && !s.soloDatos && s.geom !== 'raster');
   const livianas = await Promise.all(cand.map(async (s) => (s.def.formato !== 'geojson' || (await pesoArchivo(s.def.url)) < 3e6 ? s : null)));
   const pend = livianas.filter(Boolean).slice(0, 20) as LayerState[];
-  await Promise.allSettled(pend.map((s) => addLayer(map, s, { analysisOnly: true })));
+  // R4 (T6): las GeoJSON se cargan solo como datos (sin fuente ni capa invisible); las PMTiles necesitan la capa para cargar teselas
+  await Promise.allSettled(pend.map((s) => (s.def.formato === 'geojson' ? cargarSoloDatos(s) : addLayer(map, s, { analysisOnly: true }))));
   await new Promise<void>((res) => { if (map.loaded()) setTimeout(res, 50); else map.once('idle', () => res()); setTimeout(res, 6000); });
   if (zone?.feature !== f) return;
   renderZone();
@@ -501,7 +487,7 @@ function renderZone() {
   const f = zone.feature;
   const area = turf.area(f as any) / 1e6;
   const b = buildingStats(map, f, bsrc);
-  const ls = layerStats(map, f, [...states.values()].filter((s) => s.added));
+  const ls = layerStats(map, f, [...states.values()].filter((s) => s.added || s.soloDatos));
   const pop = ls.find((s) => s.modo === 'suma' && /pob|personas|habit/i.test(s.st.def.campo ?? ''));
   const kpis = [
     `<div class="kpi"><div class="v">${fmt(area, 2)}<small> km²</small></div><div class="l">Superficie</div></div>`,
@@ -560,12 +546,12 @@ function renderProject() {
   const area = turf.area(proyecto.footprint);
   const r500 = turf.circle(c, 0.5, { steps: 64 }) as any, r1k = turf.circle(c, 1, { steps: 64 }) as any;
   const b500 = buildingStats(map, r500, bsrc);
-  const ls500 = layerStats(map, r500, [...states.values()].filter((s) => s.added));
-  const ls1k = layerStats(map, r1k, [...states.values()].filter((s) => s.added));
+  const ls500 = layerStats(map, r500, [...states.values()].filter((s) => s.added || s.soloDatos));
+  const ls1k = layerStats(map, r1k, [...states.values()].filter((s) => s.added || s.soloDatos));
   // normativa en el punto (si hay capa de urbano con campo de altura)
   let norma = '';
   for (const s of states.values()) {
-    if (!s.added || s.def.disciplina !== 'normativa') continue;
+    if ((!s.added && !s.soloDatos) || s.def.disciplina !== 'normativa') continue;
     const feats = s.geojson ? s.geojson.features : map.querySourceFeatures(s.sourceId, { sourceLayer: s.sourceLayer });
     const hit = feats.find((f: any) => /Polygon/.test(f.geometry?.type) && turf.booleanPointInPolygon(c, f));
     if (hit) {
@@ -697,6 +683,35 @@ async function toggleCapa(key: string, on: boolean) {
   if (el) { (el.querySelector('input[type=checkbox]') as HTMLInputElement).checked = on; el.querySelector('.ctl')!.classList.toggle('hidden', !on); el.querySelector('.legend')!.innerHTML = on ? legendHtml(st) : ''; }
 }
 (window as any).__visor.toggleCapa = toggleCapa;
+/** Herramienta Edificio: consulta las FUENTES, no lo dibujado (con Fotorrealista los edificios extruidos están ocultos).
+ *  1) objetos 'edificio' de la escena base sector 2050 en un cuadrado de ~80 m (punto en polígono, o el más cercano ≤ 30 m);
+ *  2) respaldo: teselas de edificios cargadas (querySourceFeatures), con el mismo criterio. */
+async function elegirEdificio(p: [number, number]) {
+  const poli = (g: any) => g && (g.type === 'Polygon' || g.type === 'MultiPolygon');
+  const masCercano = (cands: { geom: any; props: any }[]) => {
+    let b = cands.find((c) => turf.booleanPointInPolygon(p, { type: 'Feature', geometry: c.geom, properties: {} }));
+    if (!b) { let dm = 0.03; for (const c of cands) { const d = turf.distance(p, turf.centroid({ type: 'Feature', geometry: c.geom, properties: {} })); if (d < dm) { dm = d; b = c; } } }
+    return b;
+  };
+  let elegido: { geom: any; props: any } | undefined;
+  try {
+    const { cortar } = await import('./sim/sector2050/corte');
+    const d = 0.0008, q = { type: 'Polygon', coordinates: [[[p[0] - d, p[1] - d], [p[0] + d, p[1] - d], [p[0] + d, p[1] + d], [p[0] - d, p[1] + d], [p[0] - d, p[1] - d]]] };
+    const c = await cortar(q as any);
+    const eds = (c ? [...c.objetos, ...c.contexto] : []).filter((o) => o.tipo === 'edificio' && poli(o.geom));
+    const b = masCercano(eds.map((o) => ({ geom: o.geom, props: { id: o.id, height: (o.attrs?.altura_m ?? o.attrs?.altura)?.v } })));
+    if (b) elegido = b;
+  } catch (e) { console.warn('[edificio] sector2050', e); }
+  if (!elegido) {
+    const L = map.getLayer('edificios') as any;
+    if (L) elegido = masCercano(map.querySourceFeatures(L.source, { sourceLayer: L.sourceLayer }).filter((g) => poli(g.geometry)).map((g) => ({ geom: g.geometry, props: g.properties })));
+  }
+  if (!elegido) { hint('Ahí no hay un edificio: acércate (z15+) y haz clic sobre uno', 3000); return; }
+  const g = { type: 'Feature', properties: { ...elegido.props, _edificio: true }, geometry: elegido.geom } as any;
+  const h = Number(elegido.props?.height ?? elegido.props?.render_height ?? NaN);
+  setTool('explorar');
+  setZone(g, 'Edificio', `${fmt(turf.area(g), 0)} m² de planta${Number.isFinite(h) ? ` · ${fmt(h, 0)} m de alto` : ''}`);
+}
 /** Avisa al shell NETEO de cada selección (punto, polígono, radio, edificio, comuna). */
 function avisarSeleccion(sel: any) { try { (window as any).__visor?.alSeleccionar?.(sel); } catch (e) { console.error('[shell] selección', e); } }
 initShell();

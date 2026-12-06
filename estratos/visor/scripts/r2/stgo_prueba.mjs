@@ -14,7 +14,8 @@ const errores = [];
 page.on('pageerror', (e) => errores.push(red(e).slice(0, 300)));
 page.on('console', (m) => { if (m.type() === 'error') errores.push(red(m.text()).slice(0, 200)); });
 page.on('response', (r) => { if (r.status() >= 400) errores.push(red(`HTTP ${r.status()} ${r.url()}`).slice(0, 200)); });
-const shot = (n) => page.screenshot({ path: `${OUT}/stgo-${n}.png` });
+const TAG = process.argv[4] ?? 'baquedano';
+const shot = (n) => page.screenshot({ path: `${OUT}/stgo-${TAG}-${n}.png` });
 const res = {};
 await page.goto(`${BASE}/?vista=hash&sinvuelo&t=${Date.now()}#${HASH}`, { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => window.__visor?.map?.loaded?.(), null, { timeout: 120000 });
@@ -33,8 +34,9 @@ for (const s of [3, 6, 10, 20]) {
   res[`t${s}`] = await page.evaluate(() => { const f = window.__fotorreal; if (!f) return null; const st = f.stats(); return { cargando: f.cargando(), visible: st.visible, activos: st.active, desc: st.downloading, h0: +st.h0.toFixed(1), err: st.errorTarget, fallos: st.failed }; });
   if (s === 10) await shot('1-aerea-10s');
 }
-await page.waitForFunction(() => !window.__fotorreal.cargando(), null, { timeout: 40000, polling: 500 }).catch(() => {});
-res.ms_completo = Date.now() - t0;
+res.nitido = await page.evaluate(() => window.__fotorreal.esperarDetalle(60000));
+res.ms_nitido = Date.now() - t0 - 1000;
+res.prog = await page.evaluate(() => window.__fotorreal.progreso());
 await shot('2-aerea');
 res.ray = await page.evaluate(() => ({ techo: window.__fotorreal.alturaEn(0, 0, 'techo'), suelo: window.__fotorreal.alturaEn(0, 0, 'suelo') }));
 // fps paneo
@@ -49,8 +51,7 @@ res.reposo_renders = await page.evaluate(() => new Promise((ok) => { const m = w
 // nivel calle
 await page.evaluate(() => { const m = window.__visor.map; const c = m.getCenter(); m.jumpTo({ center: c, zoom: 19.2, pitch: 78, bearing: 20 }); });
 await page.waitForTimeout(1000);
-await page.waitForFunction(() => !window.__fotorreal.cargando(), null, { timeout: 40000, polling: 500 }).catch(() => {});
-await page.waitForTimeout(500);
+const tc = Date.now(); res.calle_nitido = await page.evaluate(() => window.__fotorreal.esperarDetalle(60000)); res.ms_calle_nitido = Date.now() - tc - 2500;
 await shot('3-calle');
 res.errores = [...new Set(errores)].slice(0, 12);
 console.log(JSON.stringify(res, null, 1));

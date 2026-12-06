@@ -1,0 +1,33 @@
+{
+ "et": "gl_pcf1024",
+ "op": {
+  "sombras": true,
+  "mapa": 1024
+ },
+ "consola": [],
+ "perdido": [],
+ "fase": "libre",
+ "tLibre": 10.806,
+ "err": null,
+ "perdidos": [],
+ "ctxPerdido": false,
+ "sombras": true,
+ "tipo": 1,
+ "ajuste": {
+  "tipo": 1,
+  "t": 41589.29999999702
+ },
+ "fps": 59.9,
+ "cuadros": 291,
+ "p95ms": 16.8,
+ "cpuRenderMedMs": 0.6,
+ "gpuSyncMedMs": 5.8,
+ "progs": 42,
+ "calls": 19,
+ "vram": {
+  "tex": 1,
+  "geo": 19
+ },
+ "nCanvas": 4,
+ "progErr": []
+}

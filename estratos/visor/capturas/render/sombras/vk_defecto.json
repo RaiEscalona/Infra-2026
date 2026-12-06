@@ -1,0 +1,29 @@
+{
+ "et": "vk_defecto",
+ "op": {},
+ "consola": [
+  "[warning] THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+ ],
+ "perdido": [],
+ "fase": "libre",
+ "tLibre": 7.654,
+ "err": null,
+ "perdidos": [],
+ "ctxPerdido": false,
+ "sombras": false,
+ "tipo": 1,
+ "ajuste": null,
+ "fps": 59.9,
+ "cuadros": 301,
+ "p95ms": 16.7,
+ "cpuRenderMedMs": 0.4,
+ "gpuSyncMedMs": 1.8,
+ "progs": 22,
+ "calls": 20,
+ "vram": {
+  "tex": 1,
+  "geo": 20
+ },
+ "nCanvas": 4,
+ "progErr": []
+}

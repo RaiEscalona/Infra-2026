@@ -127,7 +127,8 @@ let corridaId = '';
 let pedidoParse = '';
 let capa: any = null;
 let capaBim: any = null;       // U: malla real del IFC (ifc/malla_capa.ts de R2), colocada con la pose de ubicar.ts
-let viva = false;              // U: escena construida en vivo desde la selección (escena_viva.ts); nunca se usa el precalculado
+let viva = false;
+let genEscena = 0;             // U: cada aplicarModo/usarEscena invalida las cargas anteriores (una carga de ejemplo lenta no pisa la escena en vivo)              // U: escena construida en vivo desde la selección (escena_viva.ts); nunca se usa el precalculado
 let netearPendiente = false;   // D: tras apretar Netear la capa queda en el DESPUÉS, anima y encuadra en aérea (una vez)
 let reproduccion = 0;
 
@@ -156,7 +157,7 @@ async function cargarDatosEscena(modo: ModoNeteo) {
 }
 
 async function aplicarModo(modo: ModoNeteo, conservarTexto = false) {
-  viva = false;
+  viva = false; const gen = ++genEscena;
   S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor; S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined;
   const d = ESCENAS[modo];
   if (!conservarTexto) S.texto = d.texto;
@@ -168,7 +169,7 @@ async function aplicarModo(modo: ModoNeteo, conservarTexto = false) {
   S.R = presetR(modo, S.texto);
   repintar();
   const D = await cargarDatosEscena(modo);
-  if (S.modo !== modo) return;
+  if (S.modo !== modo || gen !== genEscena) return;
   if (D.restricciones?.version === 'neteo-restricciones/0.2' && !encargoDef().mismoEncargo) { S.R = D.restricciones; S.texto = D.restricciones.texto_original ?? S.texto; }
   const X = D.restricciones?.referencias?.X?.valores?.['costo.capex_uf'];
   S.escena = { ...S.escena, X: typeof X === 'number' ? X : null,
@@ -191,10 +192,17 @@ async function cargarAsamblea(modo: ModoNeteo) {
     S.asamblea = m.panelHTML(m.resultadoDeGrabacion(g)); if (S.vista === 'detalle') repintar();
   } catch (e) { console.warn('[neteo] asamblea', ruta, e); }
 }
+/** U: marca que viene una escena en vivo (antes de construirla): desde aquí nada puede caer en el ejemplo ni en la escena anterior. */
+function prepararViva(modo: ModoNeteo) {
+  viva = true; ++genEscena; S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion);
+  S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.encargo = ''; S.encargos = []; S.base = null;
+  S.motor = worker ? 'cargando' : S.motor; S.trabajando = 'Construyendo la escena de tu selección…';
+  capa?.quitar?.(); capa = null; repintar();
+}
 /** U: usa una escena construida en vivo desde la selección (escena_viva.ts: escena, lineaBase, restriccionesPorDefecto, paquetesAcceso).
  *  Como aplicarModo, pero sin escena de ejemplo ni corrida precalculada: el motor netea ahí mismo. */
 async function usarEscena(modo: ModoNeteo, r: { escena: EscenaNeteo; lineaBase?: any; restriccionesPorDefecto?: RestriccionesNeteo; paquetesAcceso?: any; nombre?: string; lugar?: string }) {
-  viva = true;
+  viva = true; ++genEscena;
   S.modo = modo; S.vista = 'encargo'; corridaId = ''; cancelAnimationFrame(reproduccion); if (S.motor === 'error') S.motor = worker ? 'listo' : S.motor;
   S.fins = []; S.corrida = null; S.escenaRes = null; S.avisos = []; S.descartadas = 0; S.ifcNombre = undefined; S.asamblea = undefined;
   S.encargo = ''; S.encargos = [];
@@ -204,7 +212,7 @@ async function usarEscena(modo: ModoNeteo, r: { escena: EscenaNeteo; lineaBase?:
   const X = (R as any)?.referencias?.X?.valores?.['costo.capex_uf'];
   S.escena = { id: String(r.escena.id ?? 'viva'), nombre: r.nombre ?? 'Tu selección', lugar: r.lugar ?? 'Escena construida en vivo desde la selección',
     centro: ll ?? ESCENAS[modo].centro, zoom: 17, X: typeof X === 'number' ? X : null, normaAviso: avisoNorma(r.escena) };
-  S.base = r.escena; S.lineaBase = r.lineaBase ?? null;
+  S.base = r.escena; S.lineaBase = r.lineaBase ?? null; S.trabajando = undefined;
   datos[modo] = undefined;   // la escena de ejemplo del modo se vuelve a leer si se elige un ejemplo
   capa?.quitar?.(); capa = null;
   repintar();
@@ -352,6 +360,7 @@ async function mostrarEnMapa(escena: EscenaNeteo, buffers: any) {
     if (capa && typeof capa.actualizar === 'function') capa.actualizar(escena, buffers);
     else { capa?.quitar?.(); capa = await montar(ctxG.map, escena, { buffers, variante: S.variante, reducido: reducido(), base: S.base }); }
     capa?.ponerVariante?.(S.variante);
+    capa?.reservar?.(S.fins.map((f) => f.escena).filter(Boolean));   // R4 (T1): las otras finalistas se construyen en ratos ociosos; elegirlas no reconstruye
     if (netearPendiente && capa) {
       netearPendiente = false;
       // el "después" queda fijo en el selector global A/B (notifica a todos los módulos y a esta capa)
@@ -368,8 +377,9 @@ async function mostrarEnMapa(escena: EscenaNeteo, buffers: any) {
 // ---------------------------------------------------------------- acciones del panel
 const selDeEscena = (): Seleccion => ({ tipo: 'zona', punto: S.escena.centro, neteo: { modo: S.modo, escenaUrl: ctxG?.data(`${ESCENAS[S.modo].dir}/base.json`) } });
 const acciones: Acciones = {
-  modo: (m) => { if (m !== S.modo) { S.encargo = ''; aplicarModo(m); } },
-  encargo: (id) => { if (id === S.encargo) return; S.encargo = id; delete datos[S.modo]; aplicarModo(S.modo); },
+  // con selección en vivo, cambiar de modo reconstruye la escena de la selección (shell), nunca carga el ejemplo
+  modo: (m) => { if (m === S.modo) return; if (viva) { (window as any).__visor?.shell?.accion?.(m); return; } S.encargo = ''; aplicarModo(m); },
+  encargo: (id) => { if (viva || id === S.encargo) return; S.encargo = id; delete datos[S.modo]; aplicarModo(S.modo); },
   irEscena: () => {
     // única acción que mueve la cámara (regla del visor): la pide el usuario con este botón
     if (viva) { if (capa?.encuadreAereo) capa.encuadreAereo({ animar: !reducido() }); else ctxG?.map.easeTo({ center: S.escena.centro, zoom: 17, pitch: 50, duration: 1200 }); return; }
@@ -487,7 +497,7 @@ const modulo: ModuloSim = {
       root = ctx.panel('NETEO · la ciudad con las cuentas claras');
       root.classList.add('ne-root');
       S.variante = e.variante ?? 'A';
-      if (!datos[S.modo]) aplicarModo(S.modo, true); else repintar();
+      if (!datos[S.modo] && !viva) aplicarModo(S.modo, true); else repintar();   // con selección en vivo nunca se carga el ejemplo
       capa?.mostrar?.(true); habilitarPorque(true);
     } else {
       delete e.etiquetasAB;
@@ -513,5 +523,5 @@ export const montarAlternativas = (el: HTMLElement) => montar(el, 'alternativas'
 export const montarFicha = (el: HTMLElement) => montar(el, 'ficha');
 export const montarLineaBase = (el: HTMLElement) => montar(el, 'lineaBase');
 export const neteoAcciones = acciones;
-(window as any).__neteo = { S, acciones, netear, aplicarModo, usarEscena, get viva() { return viva; }, get capa() { return capa; }, get capaBim() { return capaBim; }, montarEncargo, montarAlternativas, montarFicha, montarLineaBase };
+(window as any).__neteo = { S, acciones, netear, aplicarModo, usarEscena, prepararViva, get viva() { return viva; }, get capa() { return capa; }, get capaBim() { return capaBim; }, montarEncargo, montarAlternativas, montarFicha, montarLineaBase };
 export default modulo;

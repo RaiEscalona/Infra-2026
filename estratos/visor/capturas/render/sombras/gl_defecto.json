@@ -1,0 +1,30 @@
+{
+ "et": "gl_defecto",
+ "op": {},
+ "consola": [],
+ "perdido": [],
+ "fase": "libre",
+ "tLibre": 5.886,
+ "err": null,
+ "perdidos": [],
+ "ctxPerdido": false,
+ "sombras": true,
+ "tipo": 1,
+ "ajuste": {
+  "tipo": 1,
+  "t": 35976.199999999255
+ },
+ "fps": 59.9,
+ "cuadros": 301,
+ "p95ms": 16.7,
+ "cpuRenderMedMs": 0.6,
+ "gpuSyncMedMs": 4.1,
+ "progs": 42,
+ "calls": 19,
+ "vram": {
+  "tex": 1,
+  "geo": 19
+ },
+ "nCanvas": 4,
+ "progErr": []
+}

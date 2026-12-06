@@ -20,6 +20,8 @@ export interface LayerState {
   cats?: string[];
   geojson?: any;
   error?: string;
+  /** R4 (T6): GeoJSON cargado solo para estadísticas, sin fuente ni capa MapLibre (no se tesela en el worker ni sube a la GPU). */
+  soloDatos?: boolean;
 }
 
 const pmCache = new Map<string, PMTiles>();
@@ -81,9 +83,11 @@ async function inspect(st: LayerState) {
       else st.kind = 'none';
     }
   } else {
-    const r = await fetch(d.url);
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    st.geojson = await r.json();
+    if (!st.geojson) {   // R4: ya cargado como soloDatos → no se vuelve a bajar al hacerlo visible
+      const r = await fetch(d.url);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      st.geojson = await r.json();
+    }
     const feats: any[] = st.geojson.features ?? [];
     if (st.geom === 'unknown') {
       const t = feats[0]?.geometry?.type ?? '';
@@ -100,6 +104,13 @@ async function inspect(st: LayerState) {
       } else st.kind = 'none';
     }
   }
+}
+
+/** R4 (T6, doc 15 §B.3): las capas GeoJSON que solo se necesitan para las estadísticas de zona no se agregan al mapa
+ *  (las PMTiles sí: querySourceFeatures necesita una capa para cargar teselas). `layerStats` lee `st.geojson` directo. */
+export async function cargarSoloDatos(st: LayerState) {
+  if (st.added || st.soloDatos) return;
+  await inspect(st); st.soloDatos = true;
 }
 
 export async function addLayer(map: MLMap, st: LayerState, opts: { analysisOnly?: boolean } = {}) {

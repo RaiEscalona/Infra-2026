@@ -1,0 +1,32 @@
+{
+ "et": "gl_pcf2048",
+ "op": {
+  "sombras": true
+ },
+ "consola": [],
+ "perdido": [],
+ "fase": "libre",
+ "tLibre": 8.257,
+ "err": null,
+ "perdidos": [],
+ "ctxPerdido": false,
+ "sombras": true,
+ "tipo": 1,
+ "ajuste": {
+  "tipo": 1,
+  "t": 54522.300000000745
+ },
+ "fps": 59.9,
+ "cuadros": 302,
+ "p95ms": 16.7,
+ "cpuRenderMedMs": 0.6,
+ "gpuSyncMedMs": 3.6,
+ "progs": 42,
+ "calls": 19,
+ "vram": {
+  "tex": 1,
+  "geo": 19
+ },
+ "nCanvas": 4,
+ "progErr": []
+}

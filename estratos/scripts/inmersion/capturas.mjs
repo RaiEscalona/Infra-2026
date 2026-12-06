@@ -1,12 +1,12 @@
 // Capturas de verificación de la inmersión (Cielo Común). Uso, desde cualquier carpeta:
 //   GL=vulkan node scripts/inmersion/capturas.mjs [base_url] [escena...]
 // Escenas: providencia, vicuna, centro, transicion, proyecto. Salida: visor/capturas/inmersion/.
-import { chromium } from '/home/jeanfb/proyectos/Infra-2026/estratos/visor/node_modules/playwright-core/index.mjs';
+import { chromium } from '/home/jeanfb/proyectos/infra-futuro/visor/node_modules/playwright-core/index.mjs';
 import fs from 'node:fs';
 
 const BASE = process.argv[2] ?? 'http://127.0.0.1:5199';
 const only = process.argv.slice(3);
-const OUT = '/home/jeanfb/proyectos/Infra-2026/estratos/visor/capturas/inmersion';
+const OUT = '/home/jeanfb/proyectos/infra-futuro/visor/capturas/inmersion';
 fs.mkdirSync(OUT, { recursive: true });
 const gl = process.env.GL ?? 'vulkan';
 const browser = await chromium.launch({

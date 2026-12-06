@@ -1,0 +1,117 @@
+{
+ "fecha": "2026-12-06T03:06:54.910Z",
+ "viewport": "1440x900",
+ "res": {
+  "proc-antes-centro-dia": {
+   "msGPU_p50": 0.5,
+   "msGPU_p95": 0.9,
+   "fpsSinVsync": 2000,
+   "fpsRaf": 60,
+   "rafP95ms": 16.7,
+   "n": 1097,
+   "verts": 32910,
+   "tGeo": 19.4,
+   "sat": null
+  },
+  "proc-despues-centro-dia": {
+   "msGPU_p50": 1.1,
+   "msGPU_p95": 2.2,
+   "fpsSinVsync": 909,
+   "fpsRaf": 60,
+   "rafP95ms": 16.8,
+   "n": 1097,
+   "verts": 107658,
+   "tGeo": 65.9,
+   "sat": {
+    "ok": true,
+    "teselas": 12,
+    "z": 17,
+    "fuente": "Esri World Imagery"
+   }
+  },
+  "proc-antes-centro-noche": {
+   "msGPU_p50": 0.5,
+   "msGPU_p95": 1.1,
+   "fpsSinVsync": 2000,
+   "fpsRaf": 60,
+   "rafP95ms": 16.8,
+   "n": 1097,
+   "verts": 32910,
+   "tGeo": 11.5,
+   "sat": null
+  },
+  "proc-despues-centro-noche": {
+   "msGPU_p50": 1.9,
+   "msGPU_p95": 4.6,
+   "fpsSinVsync": 526,
+   "fpsRaf": 60,
+   "rafP95ms": 16.7,
+   "n": 1097,
+   "verts": 107658,
+   "tGeo": 53.1,
+   "sat": {
+    "ok": true,
+    "teselas": 12,
+    "z": 17,
+    "fuente": "Esri World Imagery"
+   }
+  },
+  "proc-antes-navia-dia": {
+   "msGPU_p50": 0.7,
+   "msGPU_p95": 2,
+   "fpsSinVsync": 1429,
+   "fpsRaf": 60,
+   "rafP95ms": 16.8,
+   "n": 1142,
+   "verts": 34260,
+   "tGeo": 18.8,
+   "sat": null
+  },
+  "proc-despues-navia-dia": {
+   "msGPU_p50": 0.4,
+   "msGPU_p95": 1,
+   "fpsSinVsync": 2500,
+   "fpsRaf": 60,
+   "rafP95ms": 16.7,
+   "n": 1142,
+   "verts": 49284,
+   "tGeo": 37.8,
+   "sat": {
+    "ok": true,
+    "teselas": 12,
+    "z": 17,
+    "fuente": "Esri World Imagery"
+   }
+  },
+  "proc-antes-navia-noche": {
+   "msGPU_p50": 0.3,
+   "msGPU_p95": 0.8,
+   "fpsSinVsync": 3333,
+   "fpsRaf": 60,
+   "rafP95ms": 16.7,
+   "n": 1142,
+   "verts": 34260,
+   "tGeo": 11.4,
+   "sat": null
+  },
+  "proc-despues-navia-noche": {
+   "msGPU_p50": 0.4,
+   "msGPU_p95": 1.5,
+   "fpsSinVsync": 2500,
+   "fpsRaf": 60,
+   "rafP95ms": 16.8,
+   "n": 1142,
+   "verts": 49284,
+   "tGeo": 37.1,
+   "sat": {
+    "ok": true,
+    "teselas": 12,
+    "z": 17,
+    "fuente": "Esri World Imagery"
+   }
+  }
+ },
+ "errores": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

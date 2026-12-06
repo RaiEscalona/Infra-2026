@@ -1,0 +1,96 @@
+{
+ "fecha": "2026-12-06T03:19:19.232Z",
+ "viewport": "1440x900",
+ "res": {
+  "arb-antes-calle": {
+   "fpsMedio": 60,
+   "p95ms": 16.7,
+   "n": 205,
+   "calls": 10,
+   "tris": 159018,
+   "arboles": 138,
+   "msArmar": 56.7,
+   "stats": {
+    "instancias": 138,
+    "mallas": 7,
+    "triangulos": 156376
+   }
+  },
+  "arb-despues-calle": {
+   "fpsMedio": 60,
+   "p95ms": 16.7,
+   "n": 205,
+   "calls": 6,
+   "tris": 75314,
+   "arboles": 138,
+   "msArmar": 87.3,
+   "stats": {
+    "arboles": 138,
+    "tarjetas": 36060,
+    "llamadas": 3,
+    "msAtlas": 75.4
+   }
+  },
+  "arb-antes-cerca": {
+   "fpsMedio": 60,
+   "p95ms": 16.7,
+   "n": 205,
+   "calls": 10,
+   "tris": 159018,
+   "arboles": 138,
+   "msArmar": 43.5,
+   "stats": {
+    "instancias": 138,
+    "mallas": 7,
+    "triangulos": 156376
+   }
+  },
+  "arb-despues-cerca": {
+   "fpsMedio": 60,
+   "p95ms": 16.7,
+   "n": 205,
+   "calls": 6,
+   "tris": 75314,
+   "arboles": 138,
+   "msArmar": 72.2,
+   "stats": {
+    "arboles": 138,
+    "tarjetas": 36060,
+    "llamadas": 3,
+    "msAtlas": 61.5
+   }
+  },
+  "arb-antes-aerea": {
+   "fpsMedio": 60,
+   "p95ms": 16.7,
+   "n": 205,
+   "calls": 10,
+   "tris": 159018,
+   "arboles": 138,
+   "msArmar": 49.6,
+   "stats": {
+    "instancias": 138,
+    "mallas": 7,
+    "triangulos": 156376
+   }
+  },
+  "arb-despues-aerea": {
+   "fpsMedio": 60,
+   "p95ms": 16.8,
+   "n": 205,
+   "calls": 6,
+   "tris": 75314,
+   "arboles": 138,
+   "msArmar": 75.1,
+   "stats": {
+    "arboles": 138,
+    "tarjetas": 36060,
+    "llamadas": 3,
+    "msAtlas": 62.9
+   }
+  }
+ },
+ "errores": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

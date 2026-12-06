@@ -1,0 +1,24 @@
+{
+ "ms_entrar": 47597,
+ "fase": "libre",
+ "stats": {
+  "parsing": 0,
+  "downloading": 0,
+  "failed": 0,
+  "inFrustum": 166,
+  "used": 190,
+  "active": 150,
+  "visible": 126,
+  "h0": 306.90158758023256,
+  "errorTarget": 6,
+  "cacheMB": 0
+ },
+ "fps": {
+  "fps": 82.8,
+  "p95": 17.7
+ },
+ "giro_pasos": 198,
+ "giro_renders_s": 1650.2,
+ "inm_render": null,
+ "errores": []
+}

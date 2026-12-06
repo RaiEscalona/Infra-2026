@@ -13,6 +13,7 @@ import { instancias as instFach } from './fachadas';
 import { resumenPaquetes } from './motor/accesibilidad';
 import { leerPixelesAsync } from '../../render/lectura_async';
 import { edificiosCeldas } from '../../render/entorno_celdas';
+import { fuenteFotorreal, fotorrealEnInmersion } from '../../render/fotorreal';
 import { sueloSatelital, mallaEdificiosPro } from '../../render/fotorreal_procedural';
 
 // ---------------------------------------------------------------- parámetros
@@ -447,6 +448,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     : cargarThree().then((T) => sueloSatelital(T, lon, lat, 900)).catch(() => null);
   const estado = { v: 'antes' as Estado, animando: false, gvi: { antes: NaN, despues: NaN }, riel: null as null | { t0: number }, teclas: new Set<string>() };
   let limpiar: () => void = () => {};
+  let limpiarFr: () => void = () => {};
 
   const construir = async (e: EscenaInmersion) => {
     const { THREE, scene, renderer, camera } = e;
@@ -481,9 +483,15 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     luz.shadow.bias = -0.0004; luz.shadow.normalBias = 0.35;
     scene.add(luz, luz.target);
 
+    const entornoProc: any[] = []; let anillosEntorno: P[][] = [];
+    // R1: puente a la malla de Google (R2): con fuente activa se pide en paralelo y, si llega lista, reemplaza el entorno procedural
+    // Se activa cuando R2 la declare lista (globalThis.__fotorrealInmersion = true, o ?inmgoogle en la URL): con la malla a medio
+    // cargar el entorno queda peor que el procedural (medido 03:10: manchas borrosas y calle vacía en headless).
+    const usarGoogle = !!fuenteFotorreal() && ((globalThis as any).__fotorrealInmersion === true || location.search.includes('inmgoogle'));
+    const frP: Promise<any> = usarGoogle ? fotorrealEnInmersion(e).catch(() => null) : Promise.resolve(null);
     // suelo, manzanas, veredas y calles de la escena
     const suelo = new THREE.Mesh(new THREE.CircleGeometry(1500, 64).rotateX(-Math.PI / 2), materialSuelo(THREE, 'campo', '#cfc9be'));
-    suelo.receiveShadow = true; suelo.position.y = -0.01; scene.add(suelo);
+    suelo.receiveShadow = true; suelo.position.y = -0.01; scene.add(suelo); entornoProc.push(suelo);
     // R1 + R2: suelo satelital (ESRI z17–18, ≤ 16 teselas) bajo la escena; se pide ya y se espera antes del fundido (precarga)
     const satP: Promise<any> = Promise.race([satPre, new Promise((r) => setTimeout(() => r(null), 1500))]);
     const parcelas = E.parcelas.map((p) => p.poligono.map((r) => r.map(aXY)));
@@ -497,7 +505,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
     await e.ceder();
     // edificios: los de la escena (exactos, son los que D viste) y, alrededor, los del mapa fuera de las manzanas
     const hEsc: Huella[] = E.edificios.map((b) => ({ ring: b.huella[0].map(aXY), holes: b.huella.slice(1).map((r) => r.map(aXY)), h: b.altura_m, base: 0 }));
-    scene.add(edificiosDia(THREE, hEsc, 1));
+    { const mE = edificiosDia(THREE, hEsc, 1); scene.add(mE); entornoProc.push(mE); }
     await e.teselas();
     let nMapa = 0;
     try {
@@ -506,6 +514,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       const anillos = parcelas.map((p) => p[0]);
       const libre = (b: { ring: any }) => { const c = centroide(b.ring as P[]); return !anillos.some((a) => dentro(c, a)) && !hEsc.some((h) => dentro(c, h.ring)); };
       let cerca = (await celdasP).filter(libre);
+      anillosEntorno = cerca.filter((b) => Math.hypot(...(centroide(b.ring as P[]) as [number, number])) < 260).map((b) => b.ring as P[]);
       const delMapa = edificiosDelMapa(ctx.map, lon, lat, 1800).edificios;
       if (!cerca.length) cerca = delMapa.filter((b) => libre(b) && Math.hypot(...(centroide(b.ring as P[]) as [number, number])) < 700);
       nMapa = cerca.length;
@@ -514,11 +523,11 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       (window as any).__neteoInmEntorno = { cerca: cerca.length, lejos: lejos.length, fuente: cerca.length && cerca !== delMapa ? 'celdas sector2050' : 'teselas del mapa' };
       // por trozos de 120 edificios cediendo entre ellos (≤ ~16 ms cada uno)
       for (let i0 = 0; i0 < cerca.length; i0 += 120) {
-        scene.add(edificiosDia(THREE, cerca.slice(i0, i0 + 120).map((b) => ({ ring: b.ring as P[], holes: (b.holes ?? []) as P[][], h: b.h, base: b.base, uso: (b as any).uso })), 5 + i0));
+        const mC = edificiosDia(THREE, cerca.slice(i0, i0 + 120).map((b) => ({ ring: b.ring as P[], holes: (b.holes ?? []) as P[][], h: b.h, base: b.base, uso: (b as any).uso })), 5 + i0); scene.add(mC); entornoProc.push(mC);
         await e.ceder();
       }
       for (let i0 = 0; i0 < lejos.length; i0 += 400) {
-        scene.add(mallaDia(THREE, lejos.slice(i0, i0 + 400).map((b) => ({ ring: b.ring as P[], holes: (b.holes ?? []) as P[][], h: b.h, base: b.base })), 900 + i0));
+        const mL = mallaDia(THREE, lejos.slice(i0, i0 + 400).map((b) => ({ ring: b.ring as P[], holes: (b.holes ?? []) as P[][], h: b.h, base: b.base })), 900 + i0); scene.add(mL); entornoProc.push(mL);
         await e.ceder();
       }
       const cm = callesMapa(THREE, ctx.map, lon, lat, 420);
@@ -536,11 +545,22 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWxz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWxz = (modelMatrix * vec4(transformed, 1.0)).xz;');
           sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vWxz;').replace('void main() {', 'void main() {\n  if (length(vWxz) < 220.0) discard;');
         };
-        mt.customProgramCacheKey = () => 'neteo-sat-lejos'; scene.add(sat);
+        mt.customProgramCacheKey = () => 'neteo-sat-lejos'; scene.add(sat); entornoProc.push(sat);
       }
     }
     await e.ceder();
 
+    // R1: malla de Google (R2) como entorno si hay fuente: se espera a que cargue (máx. 2 s, en la preparación, nunca durante la
+    // curva); si llega, el entorno procedural (edificios, suelo, satélite) queda oculto como respaldo
+    {
+      const fr = await Promise.race([frP, new Promise((r) => setTimeout(() => r(null), 2000))]) as any;
+      if (fr) {
+        const t0 = performance.now(); while (fr.fr?.cargando?.() && performance.now() - t0 < 2000) await new Promise((r) => setTimeout(r, 60));
+        if (fr.fr?.cargando?.()) { fr.quitar(); }          // no alcanzó a cargar: respaldo procedural, sin mezclar
+        else { for (const m of entornoProc) m.visible = false; limpiarFr = () => fr.quitar(); }
+      }
+      (window as any).__neteoInmEntorno = { ...((window as any).__neteoInmEntorno ?? {}), google: !!fr && limpiarFr !== undefined && !entornoProc.some((m) => m.visible) };
+    }
     // la propuesta: instancias compartidas de D (vegetación, suelos, techos, FV, jardineras, muros vivos)
     const sinD = (window as any).__neteoInmSin ?? {};
     const vacio = { objetos: [] as any[], ponerT() {}, ponerVariante() {}, stats: undefined } as any;
@@ -633,20 +653,22 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       const guardado: [any, any][] = [];
       scene.traverse((o: any) => {
         if (!o.material || !(o.isMesh) || o.userData?.realista) return; guardado.push([o, o.material]); const nom = String(o.name ?? '');
-        o.material = /neteo-techos|neteo-fv/.test(nom) ? mB : (o.isInstancedMesh && o.geometry?.attributes?.aParte) ? mG : propuesta.includes(o) && /fachada|muro|cajas|lama|jardinera/.test(nom) ? mR : mK;
+        o.material = /neteo-techos|neteo-fv/.test(nom) ? mB : (o.isInstancedMesh && o.geometry?.attributes?.aParte) ? mG : propuesta.includes(o) && /fachada|muro|cajas|lama|jardinera|suelo/.test(nom) ? mR : mK;
       });
       const fog0 = scene.fog; scene.fog = null; const rt0 = renderer.getRenderTarget(); const tm0 = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
       const cc0 = new THREE.Color(); renderer.getClearColor(cc0); const ca0 = renderer.getClearAlpha(); renderer.setClearColor(0x000000, 1);
       // candidatos
-      const anillos = hEsc.map((h) => h.ring);
+      const anillos = [...hEsc.map((h) => h.ring), ...anillosEntorno];
       const distMuro = (x: number, y: number) => { let d = 1e9; for (const r of anillos) for (let i = 0; i < r.length; i++) { const [x1, y1] = r[i], [x2, y2] = r[(i + 1) % r.length]; const dx = x2 - x1, dy = y2 - y1; const L2 = dx * dx + dy * dy || 1; const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / L2)); d = Math.min(d, Math.hypot(x - x1 - t * dx, y - y1 - t * dy)); } return d; };
-      const plantas = (E.vegetacion ?? []).filter((q) => (q.altura_m ?? 0) > 0.6).map((q) => { const w = aXY(q.pos); return [w[0], w[1], Math.max(2.2, (q.radio_copa_m ?? 1.5) + 0.6)]; });
+      const plantas = (E.vegetacion ?? []).filter((q) => (q.altura_m ?? 0) > 0.6).map((q) => { const w = aXY(q.pos); return [w[0], w[1], 6 + (q.radio_copa_m ?? 1.5)]; });   // R1: nunca a menos de 6 m de una copa
       const cand: { x: number; y: number; dir: P }[] = [{ x: 0, y: 0, dir: obs.dir }];
+      // R1: también calles frente a los edificios intervenidos (si la propuesta está lejos del observador inicial)
+      const focos = E.edificios.filter((b) => (b.intervenciones?.length ?? 0) + (b.fachadas?.length ?? 0) > 0).map((b) => aXY(centroide(limpio(b.huella[0]))));
       for (const c of E.calles) for (let i = 0; i < c.eje.length - 1; i++) {
         if (/foot|path|ped|cycle|steps|service/.test(c.clase)) continue;
         const A = aXY(c.eje[i]), B = aXY(c.eje[i + 1]); const L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 1) continue;
         const dir: P = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];
-        for (let t = 3; t < L - 2; t += 8) { const x = A[0] + dir[0] * t, y = A[1] + dir[1] * t; if (Math.hypot(x, y) < 110) cand.push({ x, y, dir }); }
+        for (let t = 3; t < L - 2; t += 8) { const x = A[0] + dir[0] * t, y = A[1] + dir[1] * t; if (Math.hypot(x, y) < 110 || focos.some((f) => Math.hypot(f[0] - x, f[1] - y) < 55)) cand.push({ x, y, dir }); }
       }
       { const paso = Math.max(1, Math.ceil(cand.length / 56)); const sel = cand.filter((_, i) => i % paso === 0); cand.splice(0, cand.length, ...sel); }   // presupuesto: ≤ 56 × 8 renders repartidos (criterio de 4 s)
       let mejor = { sc: -1e9, x: 0, y: 0, az: azMirada, dir: obs.dir as P }, mejorT = { sc: 0, x: 0, y: 0, az: 0 };
@@ -657,15 +679,24 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       const cm = ctx.map.getCenter(); const [cmx, cmy] = e.pj.xy(cm.lng, cm.lat);
       const cerca = (x: number, y: number) => 0.12 * Math.min(1, Math.hypot(x - cmx, y - cmy) / 300);
       const evals: { sc: number; est: number; x: number; y: number; az: number; dir: P; dc: number }[] = [];
+      // R1: los 8 rumbos van a lo largo de la calle (eje de la calzada), hacia adelante y hacia atrás: profundidad y cielo en el cuadro
+      const azDeK = (c: { dir: P }, k: number) => (azDe(c.dir[0], c.dir[1]) + (k >= 4 ? 180 : 0) + [-20, -8, 8, 20][k % 4] + 360) % 360;
       const K = 4; const atlas = new THREE.WebGLRenderTarget(W * 8, H * K); atlas.scissorTest = true; const abuf = new Uint8Array(W * 8 * H * K * 4);
-      const validos = cand.map((c) => ({ c, dm: distMuro(c.x, c.y) })).filter(({ c, dm }) => dm >= 6 && !plantas.some((q) => Math.hypot(q[0] - c.x, q[1] - c.y) < q[2]));
+      // ≥ 13 m de la fachada más cercana; en pasajes angostos donde ningún punto llega, el umbral baja al mejor disponible
+      const conDm = cand.map((c) => ({ c, dm: distMuro(c.x, c.y) }));
+      const dmMax = Math.max(0, ...conDm.map((v) => v.dm)); const umbral = Math.min(13, Math.max(4, dmMax * 0.85));
+      let validos = conDm.filter(({ c, dm }) => dm >= umbral && !plantas.some((q) => Math.hypot(q[0] - c.x, q[1] - c.y) < q[2]));
+      // con mucho arbolado no queda ningún punto a 6 m de toda copa: se relaja a 2,5 m y luego a la fachada mínima
+      if (validos.length < 3) validos = conDm.filter(({ c, dm }) => dm >= umbral && !plantas.some((q) => Math.hypot(q[0] - c.x, q[1] - c.y) < q[2] - 3.5));
+      if (validos.length < 3) validos = conDm.filter(({ dm }) => dm >= Math.min(umbral, 6));
+      (window as any).__neteoInmVista = { candidatos: cand.length, validos: validos.length, umbral: +umbral.toFixed(1), dmMax: +dmMax.toFixed(1) };
       for (let l = 0; l < validos.length; l += K) {
         const lote = validos.slice(l, l + K);
         renderer.setRenderTarget(atlas);
         lote.forEach(({ c }, jc) => {
           cam.position.set(c.x, OJO, -c.y);
           for (let k = 0; k < 8; k++) {
-            cam.rotation.y = -k * 45 * Math.PI / 180; cam.rotation.x = 8 * Math.PI / 180; cam.updateMatrixWorld();
+            cam.rotation.y = -azDeK(c, k) * Math.PI / 180; cam.rotation.x = 6 * Math.PI / 180; cam.updateMatrixWorld();
             atlas.viewport.set(k * W, jc * H, W, H); atlas.scissor.set(k * W, jc * H, W, H); renderer.setRenderTarget(atlas);
             renderer.render(scene, cam);
           }
@@ -674,7 +705,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
         await leerPixelesAsync(renderer, atlas, 0, 0, W * 8, H * K, abuf);   // sin bloquear: resuelve 1–2 cuadros después
         lote.forEach(({ c, dm }, jc) => {
           for (let k = 0; k < 8; k++) {
-            const az = k * 45; let r = 0, g = 0, bl = 0;
+            const az = azDeK(c, k); let r = 0, g = 0, bl = 0;
             for (let y = 0; y < H; y++) { const fila = ((jc * H + y) * W * 8 + k * W) * 4; for (let x = 0; x < W; x++) { const i = fila + x * 4; if (abuf[i] > 127) r++; else if (abuf[i + 2] > 127) bl++; else if (abuf[i + 1] > 127) g++; } }
             const n = W * H; const fg = g / n;
             // más cambio estructural visible, pocos árboles tapando (si dominan, penaliza) y lejos del muro (hasta 12 m)
@@ -827,7 +858,7 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       estado.teclas.delete(k);
     };
     window.addEventListener('keydown', onDown); window.addEventListener('keyup', onUp);
-    limpiar = () => { window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); veg.liberar?.(); fach.liberar?.(); delete (window as any).__neteoInm; };
+    limpiar = () => { limpiarFr(); window.removeEventListener('keydown', onDown); window.removeEventListener('keyup', onUp); veg.liberar?.(); fach.liberar?.(); delete (window as any).__neteoInm; };
 
     let gviHecho = false;
     // R1: los árboles realistas nuevos (R2) no llevan el parche del frente: crecen con la onda del antes/después
@@ -873,6 +904,29 @@ export async function entrarNeteo(ctx: Contexto, _sel?: Seleccion | null, arg?: 
       estado, ir, recorrido, medirGVI, riel, techo, vista,
       mirarTecho: () => { if (!techo) return false; estado.riel = null; camera.position.set(techo.desde[0], OJO, techo.desde[1]); Object.assign(e.mirada, { alt: techo.alt, az: techo.az }); e.sucio(); return true; }, obs: { ...obs, lon, lat, rumbo, azMirada, sol }, radio,
       stats: { edificiosEscena: hEsc.length, edificiosMapa: nMapa, propuesta: propuesta.length, veg: veg.stats, fach: fach.stats },
+      // R1 · pruebas de aceptación: fracción del cuadro actual ocupada por superficies verticales (muros, troncos, copas) a menos de `d` m de la cámara (el suelo bajo los pies no cuenta), y fracción
+      // de píxeles que cambian entre el antes y el después desde esta misma cámara (umbral de 24/255 en algún canal)
+      cercania: (d = 8) => {
+        const W = 160, H = 90; const rt = new THREE.WebGLRenderTarget(W, H); const buf = new Uint8Array(W * H * 4);
+        const mat = new THREE.ShaderMaterial({ uniforms: { uCam: { value: camera.position.clone() }, uD: { value: d } },
+          vertexShader: '#include <common>\nvarying vec3 vW; varying vec3 vNw;\nvoid main() {\n#include <begin_vertex>\n#include <project_vertex>\nvNw = normalize(mat3(modelMatrix) * normal);\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#ifdef USE_INSTANCING\nvW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#endif\n}',
+          fragmentShader: 'uniform vec3 uCam; uniform float uD; varying vec3 vW; varying vec3 vNw; void main() { float muro = abs(normalize(vNw).y) < 0.7 ? 1.0 : 0.0; gl_FragColor = vec4(distance(vW, uCam) < uD ? muro : 0.0, 0.0, 0.0, 1.0); }', side: THREE.DoubleSide });
+        const cam = camera.clone(); cam.aspect = W / H; cam.updateProjectionMatrix();
+        const fog0 = scene.fog; scene.fog = null; scene.overrideMaterial = mat; const rt0 = renderer.getRenderTarget(); const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
+        renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, W, H, buf);
+        scene.overrideMaterial = null; scene.fog = fog0; renderer.setRenderTarget(rt0); renderer.toneMapping = tm; rt.dispose(); mat.dispose(); e.sucio();
+        let n = 0; for (let i = 0; i < buf.length; i += 4) if (buf[i] > 127) n++; return n / (W * H);
+      },
+      cambio: () => {
+        const W = 240, H = 135; const cam = camera.clone(); cam.aspect = W / H; cam.updateProjectionMatrix();
+        const leer = () => { const rt = new THREE.WebGLRenderTarget(W, H); rt.texture.colorSpace = THREE.SRGBColorSpace; const b = new Uint8Array(W * H * 4); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, W, H, b); rt.dispose(); return b; };
+        const rN = (veg as any).realistas?.nuevos; const l0 = U.uLado.value, f0 = U.uFrente.value, rt0 = renderer.getRenderTarget();
+        U.uLado.value = -1; U.uFrente.value = 1e5; rN?.ponerMostrar(0); const a = leer();
+        U.uLado.value = 0; rN?.ponerMostrar(1); const b = leer();
+        U.uLado.value = l0; U.uFrente.value = f0; renderer.setRenderTarget(rt0); e.sucio();
+        let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 24 || Math.abs(a[i + 1] - b[i + 1]) > 24 || Math.abs(a[i + 2] - b[i + 2]) > 24) n++;
+        return n / (W * H);
+      },
       pose: (x: number, z: number, alt: number, az: number) => { camera.position.set(x, OJO, z); Object.assign(e.mirada, { alt, az }); e.sucio(); },
     };
   };

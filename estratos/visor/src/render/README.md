@@ -46,3 +46,25 @@ Prioridad de las fuentes: Google, luego ion y por último muestra. `?fotorreal=g
 - `sueloSatelital` arma el suelo con teselas ESRI.
 - `arbolesRealistas` dibuja los árboles con un atlas generado en canvas por especie: cerca, como cruz más tarjetas de hojas con alpha-to-coverage; lejos, como impostor.
 - Pruebas y capturas: `visor/scripts/r2/*` y `visor/capturas/render/`.
+
+## Caché de teselas entre visitas (`public/sw-teselas.js`)
+Encabezados reales, medidos el 06-12-2026 con el token de ion del proyecto:
+
+| Recurso | Cache-Control | Qué hace el SW |
+|---|---|---|
+| `api.cesium.com/v1/assets/2275207/endpoint` | `no-cache` | No lo intercepta |
+| `tile.googleapis.com/v1/3dtiles/root.json` (trae la sesión) | `private, max-age=0, must-revalidate` + `Expires: 1990` | Nunca lo guarda |
+| `tile.googleapis.com/v1/3dtiles/datasets/…/*.glb` y `*.json` | `private, max-age=14400, must-revalidate` (4 h) | Lo guarda como máximo 4 h y luego lo vuelve a pedir |
+
+- La clave de caché es la URL sin `key`, `session` ni `access_token`. La sesión cambia en cada visita, así que sin esto la caché HTTP del navegador no reusa nada de una visita a otra, aunque el encabezado permita 4 h.
+- `private` admite cachés del navegador, y Cache Storage lo es.
+- No se descarga nada que la sesión no haya pedido para mostrar (los términos de Google y Cesium prohíben precalcular o descargar en masa). La precarga (`precargarZona`) es streaming normal de la sesión, desde el punto de vista hacia afuera.
+- `?sincache` desactiva el registro del SW.
+
+## Nitidez y espera (sin estados intermedios feos)
+- `fr.progreso()` da el progreso real; `fr.esperarDetalle(ms)` resuelve cuando la malla lleva 2,5 s sin carga, después de al menos 5 recorridos con las cámaras actuales.
+- La inmersión debe esperar eso antes del fundido. Ver PEDIDOS.md, sección Para R1.
+- Bugs corregidos:
+  - el plugin de Google, registrado por ion, forzaba `errorTarget` 40;
+  - el mapa dejaba de repintar cuando la cola se vaciaba por un instante, y quedaba congelado en LOD grueso;
+  - la calibración del suelo con teselas gruesas llegó a mover la malla 900 m hacia abajo (vista vacía): ahora va en pasos de ±60 m como máximo y dentro de un rango plausible.

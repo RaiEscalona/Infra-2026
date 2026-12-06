@@ -198,3 +198,22 @@ body.modo-explorar #topbar { right: 150px; }
 /* tarjeta del ubicador de IFC (ifc/validar.ts, estilo en línea): en NETEO va a la izquierda para no quedar bajo el panel lateral */
 body.modo-neteo #map > div[style*="width: 320px"][style*="right: 12px"],
 body.modo-neteo #map > div[style*="width:320px"][style*="right:12px"] { right: auto !important; left: 12px !important; top: 66px !important; z-index: 7 !important; }
+
+.nl-error { background: rgba(248, 113, 113, .1); border-top-color: rgba(248, 113, 113, .35); color: #fca5a5; }
+
+body.modo-neteo[data-paso='plan'] #nt-plan { display: block; padding: 12px 16px 16px; }
+#nt-plan { display: none; }
+.nl-steps[hidden] { display: none; }
+#nt-menu [data-plan] { display: block; width: 100%; text-align: left; background: rgba(74, 222, 128, .06); border: 1px dashed rgba(74, 222, 128, .4); color: var(--tx); border-radius: 8px; padding: 8px 10px; margin-top: 6px; cursor: pointer; font: inherit; }
+#nt-menu [data-plan]:hover { border-color: var(--ok); }
+#nt-menu [data-plan] b { display: block; font: 600 13px var(--mono); color: #fff; }
+#nt-menu [data-plan] small { color: var(--tx-3); font-size: 11px; }
+.np-prog { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font: 11px var(--mono); color: var(--tx-2); }
+.np-prog[hidden] { display: none; }
+.np-bar { flex: 1; height: 4px; background: rgba(255, 255, 255, .08); border-radius: 2px; overflow: hidden; position: relative; }
+.np-bar i { position: absolute; top: 0; bottom: 0; width: 35%; background: var(--acc); border-radius: 2px; animation: np-ir 1.4s ease-in-out infinite; }
+.np-prog.listo .np-bar i { animation: none; width: 100%; background: var(--ok); }
+@keyframes np-ir { 0% { left: -35%; } 100% { left: 100%; } }
+#nt-plan .s50 label { display: block; margin: 4px 0; color: var(--tx-2); font-size: 12px; }
+#nt-plan .s50 select, #nt-plan .s50 input { background: #15131d; color: var(--tx); border: 1px solid var(--line-2); border-radius: 5px; padding: 3px 6px; }
+#nt-plan #s50-run { background: var(--acc); color: #120b24; border: 0; border-radius: 8px; padding: 9px 12px; font: 600 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; margin-top: 8px; }

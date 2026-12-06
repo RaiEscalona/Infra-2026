@@ -92,6 +92,9 @@ export interface Fotorreal {
   local(ll: LonLat): [number, number];
   /** Cota local (m) de la malla real bajo (x, z): 'suelo' = la más baja de un anillo de muestras, 'techo' = el primer impacto. */
   alturaEn(x: number, z: number, que?: 'suelo' | 'techo'): number | null;
+  /** Punto de calle libre más cercano a (x, z) (sin edificio ni copa encima, con 3 m de holgura) y el rumbo (grados) con más
+   *  vista despejada; para pararse en "Mirar desde aquí" sin quedar dentro de un árbol o una fachada. */
+  buscarCalle(x: number, z: number, radio?: number): { x: number; z: number; y: number; rumbo: number } | null;
   /** Recorta (oculta) del tileset lo que está dentro de estas huellas y sobre su cota; [] lo apaga. */
   recortar(huellas: HuellaRecorte[]): void;
   /** Divisor antes/después en fracción del ancho del lienzo (null = sin divisor: el recorte se ve en todo el lienzo). */
@@ -99,6 +102,13 @@ export interface Fotorreal {
   /** Activa/desactiva el recorte sin perder las huellas ("antes" = malla intacta). */
   ponerRecorteActivo(on: boolean): void;
   cargando(): boolean;
+  /** Progreso real de la carga para el indicador: teselas activas (listas) / necesarias (listas + en descarga, parseo o cola). */
+  progreso(): { listas: number; necesarias: number; fraccion: number };
+  /** Calidad medida de lo que se ve: error en pantalla (px) de las teselas visibles que AÚN podrían refinarse (no hojas). Si la
+   *  malla quedara pegada en LOD grueso, sseP95 ≫ errorTarget. `gruesas` = visibles no-hoja con error > 2·errorTarget. */
+  calidad(): { visibles: number; errorTarget: number; sseP95: number; sseMax: number; gruesas: number; profMedia: number };
+  /** Resuelve cuando la malla deja de cargar por ≥ 1 s seguido (o al vencer `ms`). true = quedó completa. */
+  esperarDetalle(ms?: number): Promise<boolean>;
   creditos(): string;
   stats(): Record<string, number>;
   alCambiar(cb: () => void): () => void;
@@ -113,23 +123,34 @@ export function obtenerFotorreal(ancla: LonLat, fuente = fuenteFotorreal()): Pro
 }
 export function fotorrealActivo(): Promise<Fotorreal> | null { return unico; }
 
+/** Service Worker que guarda teselas según su Cache-Control (Google: max-age 14400 = 4 h). Ver public/sw-teselas.js. */
+function registrarCacheTeselas() {
+  try {
+    if (!('serviceWorker' in navigator) || paramUrl('sincache') != null) return;
+    navigator.serviceWorker.register(new URL('/sw-teselas.js', location.href).href, { scope: '/' }).catch(() => { /* sin SW: solo caché HTTP */ });
+  } catch { /* */ }
+}
+if (fuenteFotorreal() && fuenteFotorreal() !== 'muestra') registrarCacheTeselas();
+
 async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<Fotorreal> {
   const { THREE, T, P, D } = await cargarLib();
   const url = fuente === 'muestra' ? MUESTRA_URL : fuente === 'google' ? 'https://tile.googleapis.com/v1/3dtiles/root.json' : undefined;
   const tiles = new T.TilesRenderer(url);
   if (fuente === 'google') tiles.registerPlugin(new P.GoogleCloudAuthPlugin({ apiToken: GOOGLE_KEY, autoRefreshToken: true }));
   if (fuente === 'ion') tiles.registerPlugin(new P.CesiumIonAuthPlugin({ apiToken: ION_TOKEN, assetId: String(ION_ASSET_GOOGLE), autoRefreshToken: true }));
-  const draco = new D.DRACOLoader().setDecoderPath(VENDOR('three@0.160.0/examples/jsm/libs/draco/gltf/') );
+  const draco = new D.DRACOLoader().setDecoderPath(VENDOR('three@0.160.0/examples/jsm/libs/draco/gltf/'));
+  // el cuello de botella medido era el parseo (cola de ~380 teselas con 4 workers Draco por defecto)
+  draco.setWorkerLimit(Math.max(4, Math.min(12, (navigator.hardwareConcurrency || 8) - 2)));
   tiles.registerPlugin(new P.GLTFExtensionsPlugin({ dracoLoader: draco }));
   // Calidad a nivel calle sin ahogar la GPU: el plugin de Google pone errorTarget 40 (aéreo); el mapa usa 16 y la inmersión 6.
   tiles.errorTarget = 16;
   (tiles as any).__errorDeseado = 16;
   // Saltar niveles: sin esto (errorThreshold = ∞) se descarga CADA ancestro desde el globo hasta la calle (≈ 18 niveles en
   // cadena, 45–60 s en Santiago). Con 20, solo se piden teselas cuyo error en pantalla esté a ≤ (errorTarget+1)·20 px.
-  tiles.errorThreshold = 40;
+  tiles.errorThreshold = Infinity;   // 20–40 dejaba hoyos grandes cerca de la cámara (padres saltados sin hijos aún): se carga la cadena completa y se recorta lejos
   // Lejos no se refina: más allá de `lejos` m el error en pantalla se divide por (d/lejos)². Con pitch alto el mapa ve hasta el
   // horizonte y sin esto se piden miles de teselas lejanas antes que las de la calle (la carga no terminaba en 60 s).
-  (tiles as any).__lejos = 2500;
+  (tiles as any).__lejos = 1800;   // medido: errorTarget 8 + 2,5 km pedía > 1.300 teselas en Santiago centro (> 60 s)
   const calcOrig = tiles.calculateError.bind(tiles);
   tiles.calculateError = (tile: any) => {
     calcOrig(tile);
@@ -138,13 +159,14 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
   };
   tiles.lruCache.minBytesSize = 0.35 * 2 ** 30; tiles.lruCache.maxBytesSize = 0.6 * 2 ** 30;
   tiles.lruCache.maxSize = 4000;
-  tiles.downloadQueue.maxJobs = 24; tiles.parseQueue.maxJobs = 4; // parseo en el hilo principal: pocos a la vez para no trabar
+  tiles.downloadQueue.maxJobs = 64; tiles.parseQueue.maxJobs = 16; // parseo en el hilo principal: pocos a la vez para no trabar
   // Cesium ion con el asset de Google registra por dentro un GoogleCloudAuthPlugin con "recommended settings" (errorTarget 40,
   // colas 10/30) DESPUÉS de esto: se reaplica lo nuestro en cada update.
   const updOrig = tiles.update.bind(tiles);
   tiles.update = () => {
     const e = (tiles as any).__errorDeseado; if (tiles.errorTarget !== e) tiles.errorTarget = e;
-    if (tiles.parseQueue.maxJobs !== 4) { tiles.parseQueue.maxJobs = 4; tiles.downloadQueue.maxJobs = 24; }
+    if (tiles.parseQueue.maxJobs !== 16) { tiles.parseQueue.maxJobs = 16; tiles.downloadQueue.maxJobs = 64; }
+    (tiles as any).__nUpd = ((tiles as any).__nUpd ?? 0) + 1;
     return updOrig();
   };
 
@@ -199,7 +221,15 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
   tiles.addEventListener('load-model', (e: any) => {
     e.scene.traverse((o: any) => {
       if (!o.isMesh) return;
-      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      // La fotogrametría ya trae la luz horneada en su textura: sin iluminar (MeshBasic) se ve con sus colores reales.
+      // Con MeshStandard + nuestras luces salía oscura y verdosa.
+      const ms0 = Array.isArray(o.material) ? o.material : [o.material];
+      const ms = ms0.map((m: any) => {
+        if (!m || m.isMeshBasicMaterial || !m.map) return m;
+        const b = new THREE.MeshBasicMaterial({ map: m.map, side: m.side, transparent: m.transparent, opacity: m.opacity });
+        m.map = null; m.dispose(); return b;
+      });
+      o.material = Array.isArray(o.material) ? ms : ms[0];
       ms.forEach(parchar);
     });
     avisar();
@@ -282,7 +312,12 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
     if (calibrado || !tiles.root) return;
     const y = alturaEnLocal(0, 0, 'suelo', 25);
     if (y == null) return;
-    if (Math.abs(y) > 0.3) { h0 += y; aplicarMarco(); }
+    // Con teselas gruesas un rayo puede tocar algo absurdo (se vio y = −909 m en Independencia: la malla se iba 900 m abajo y
+    // la vista quedaba vacía, "nunca refina"). Pasos de ±60 m como máximo y h0 dentro de un rango terrestre plausible.
+    if (Math.abs(y) > 0.3) {
+      const nuevo = h0 + Math.max(-60, Math.min(60, y));
+      if (nuevo > -50 && nuevo < 5000) { h0 = nuevo; aplicarMarco(); }
+    }
     if (!cargandoInt()) calibrado = true;
     if (huellas.length) rasterizarRecorte();
   }
@@ -302,9 +337,55 @@ async function crearFotorreal(fuente: FuenteFotorreal, ancla0: LonLat): Promise<
     local,
     alturaEn: (x, z, que = 'suelo') => alturaEnLocal(x, z, que),
     recortar(hs) { huellas = hs.slice(); rasterizarRecorte(); },
+    buscarCalle(x0, z0, radio = 60) {
+      const libre = (x: number, z: number) => { const h = impactos(x, z); if (!h.length) return null; const t = Math.max(...h), b = Math.min(...h); return t - b < 0.6 ? t : null; };
+      let mejor: any = null;
+      for (let r = 0; r <= radio && !mejor; r += 3) for (let k = 0; k < Math.max(1, Math.round(r * 1.5)); k++) {
+        const a = (k / Math.max(1, Math.round(r * 1.5))) * Math.PI * 2, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r;
+        const y = libre(x, z); if (y == null) continue;
+        let ok = true; for (let j = 0; j < 8 && ok; j++) { const yy = libre(x + Math.cos(j * Math.PI / 4) * 3, z + Math.sin(j * Math.PI / 4) * 3); if (yy == null || Math.abs(yy - y) > 0.8) ok = false; }
+        if (ok) { mejor = { x, z, y }; break; }
+      }
+      if (!mejor) return null;
+      // rumbo: la dirección con más metros despejados (a 1,7 m sobre el suelo, cada 4 m hasta 80 m)
+      let rb = 0, dmax = -1;
+      for (let j = 0; j < 16; j++) {
+        const az = j * 22.5, dx = Math.sin(az * Math.PI / 180), dz = -Math.cos(az * Math.PI / 180); let d = 0;
+        for (let m = 4; m <= 80; m += 4) { const h = impactos(mejor.x + dx * m, mejor.z + dz * m); if (!h.length || Math.max(...h) - mejor.y > 2.5) break; d = m; }
+        if (d > dmax) { dmax = d; rb = az; }
+      }
+      return { ...mejor, rumbo: rb };
+    },
     ponerDivisor(x01, ancho) { U.uR2Div.value = x01 == null ? -1 : Math.min(1, Math.max(0, x01)); if (ancho) U.uR2Ancho.value = ancho; avisar(); },
     ponerRecorteActivo(on) { recorteActivo = on; U.uR2On.value = on && huellas.length ? 1 : 0; avisar(); },
     cargando: cargandoInt,
+    progreso() {
+      const st = tiles.stats, pend = st.downloading + st.parsing + (tiles.downloadQueue.items?.length ?? 0) + (tiles.parseQueue.items?.length ?? 0);
+      const listas = st.active, necesarias = listas + pend;
+      return { listas, necesarias, fraccion: necesarias ? +(listas / necesarias).toFixed(3) : (tiles.root ? 1 : 0) };
+    },
+    calidad() {
+      const et = tiles.errorTarget; const es: number[] = []; let prof = 0, n = 0, gruesas = 0;
+      for (const t of tiles.visibleTiles as Set<any>) {
+        n++; prof += t.__depth ?? 0;
+        const hoja = !t.children?.length;
+        if (!hoja && t.__inFrustum !== false) { es.push(t.__error); if (t.__error > 2 * et) gruesas++; }
+      }
+      es.sort((a, b) => a - b);
+      return { visibles: n, errorTarget: et, sseP95: es.length ? +es[Math.floor(es.length * 0.95)].toFixed(1) : 0, sseMax: es.length ? +es[es.length - 1].toFixed(1) : 0, gruesas, profMedia: n ? +(prof / n).toFixed(1) : 0 };
+    },
+    esperarDetalle(ms = 15000) {
+      const t0 = performance.now(); let quieto = 0; const n0 = (tiles as any).__nUpd ?? 0;
+      return new Promise<boolean>((ok) => { const f = () => {
+        // nítido = hubo recorridos con las cámaras actuales, hay teselas activas y la cola lleva 2,5 s vacía
+        const c = api.calidad(), pr = api.progreso();
+        // nítido = lo visible cumple el error en pantalla (p95 ≤ 1,5·errorTarget, ≤ 3 % de teselas gruesas) y la cola está
+        // prácticamente vacía (≤ 3 % pendiente; los bordes del encuadre pueden quedar pidiendo teselas sin afectar lo que se ve)
+        const listo = tiles.root && ((tiles as any).__nUpd ?? 0) - n0 >= 5 && tiles.stats.active > 0 && c.visibles > 0
+          && c.sseP95 <= 1.5 * c.errorTarget && c.gruesas <= Math.max(3, 0.03 * c.visibles) && (pr.fraccion >= 0.97 || !cargandoInt());
+        if (listo) quieto += 200; else quieto = 0;
+        if (quieto >= 1000) return ok(true); if (performance.now() - t0 > ms) return ok(false); setTimeout(f, 200); }; f(); });
+    },
     creditos() {
       try { return (tiles.getAttributions?.() ?? []).map((a: any) => a.value).filter((v: any) => typeof v === 'string' && v).join(' · '); } catch { return ''; }
     },
@@ -345,8 +426,8 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
   escena.add(new THREE.HemisphereLight(0xffffff, 0x6b6257, 2.2));
   const sol = new THREE.DirectionalLight(0xfff1dc, 1.4); sol.position.set(-0.4, 1, 0.3); escena.add(sol);
   escena.add(fr.raiz);
-  const cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false;
-  let renderer: any = null, glActual: any = null, camAgregada = false;
+  const cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false; cam.userData.r2mapa = true;
+  let renderer: any = null, glActual: any = null, camAgregada = false, movia = false, ultimaCarga = performance.now();
   const MVP = new THREE.Matrix4(), MM = new THREE.Matrix4(), INV = new THREE.Matrix4(), MW = new THREE.Matrix4();
   const v4 = new THREE.Vector4(), eye = new THREE.Vector3(), tgt = new THREE.Vector3(), upP = new THREE.Vector3(), up = new THREE.Vector3();
   const unproj = (x: number, y: number, z: number, out: any) => { v4.set(x, y, z, 1).applyMatrix4(INV); return out.set(v4.x / v4.w, v4.y / v4.w, v4.z / v4.w); };
@@ -378,6 +459,10 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       cam.matrix.copy(MW); cam.updateMatrixWorld(true);
       cam.projectionMatrix.copy(MVP).multiply(MW); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
       if (!camAgregada) { tiles.setCamera(cam); camAgregada = true; }
+      const base = op.errorTarget ?? 20, mov = map.isMoving();
+      if (!(tiles as any).__enInmersion) (tiles as any).__errorDeseado = mov ? base * 2.5 : base;
+      if (!mov && movia) map.triggerRepaint();   // un cuadro más tras detenerse para pedir el detalle fino
+      movia = mov;
       tiles.setResolution(cam, gl.drawingBufferWidth, gl.drawingBufferHeight);
       (fr as any)._U.uR2Ancho.value = gl.drawingBufferWidth;
       tiles.update();
@@ -385,7 +470,9 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
       renderer.resetState();
       renderer.render(escena, cam);
       msUpdate += performance.now() - t0; cuadros++;
-      if (fr.cargando()) map.triggerRepaint();
+      const ahora = performance.now();
+      if (fr.cargando()) ultimaCarga = ahora;
+      if (ahora - ultimaCarga < 1500) map.triggerRepaint();
       op.alCreditos?.(fr.creditos());
     },
     onRemove() { try { renderer?.dispose(); } catch { /* */ } renderer = null; glActual = null; },
@@ -396,8 +483,10 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
     renderer.autoClear = false; glActual = gl;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
   }
-  (tiles as any).__errorDeseado = op.errorTarget ?? 16;
+  (tiles as any).__errorDeseado = op.errorTarget ?? 20;
   const antes = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+  const ocultas = map.getStyle().layers.filter((l: any) => l.type === 'symbol' && l.layout?.['symbol-placement'] === 'line' && (l.layout?.visibility ?? 'visible') === 'visible').map((l) => l.id);
+  for (const lid of ocultas) map.setLayoutProperty(lid, 'visibility', 'none');
   map.addLayer(capa, antes);
   map.triggerRepaint();
   void ultimoCentro;
@@ -405,6 +494,7 @@ export async function crearCapaFotorreal(map: MLMap, op: { fuente?: FuenteFotorr
     id, fr,
     quitar() {
       map.off('moveend', alMover); off();
+      for (const lid of ocultas) if (map.getLayer(lid)) map.setLayoutProperty(lid, 'visibility', 'visible');
       if (map.getLayer(id)) map.removeLayer(id);
       try { tiles.deleteCamera(cam); } catch { /* */ }
       escena.remove(fr.raiz);
@@ -429,14 +519,17 @@ export async function fotorrealEnInmersion(esc: { THREE: any; scene: any; camera
   await fr.anclar([esc.lon, esc.lat]);
   const tiles = fr.tiles;
   const errPrevio = (tiles as any).__errorDeseado, lejosPrevio = (tiles as any).__lejos;
-  (tiles as any).__errorDeseado = op.errorTarget ?? 6; (tiles as any).__lejos = 900;
+  (tiles as any).__errorDeseado = op.errorTarget ?? 8; (tiles as any).__lejos = 700; (tiles as any).__enInmersion = true;
   // la cámara del mapa deja de pedir teselas mientras se está en primera persona
-  const camsMapa = tiles.cameras.filter((c: any) => c !== esc.camera);
+  const camsMapa = tiles.cameras.filter((c: any) => c !== esc.camera && c.userData?.r2mapa);
+  // durante el vuelo la cámara de la inmersión está alta: el detalle de calle lo piden las cámaras virtuales a la altura de los
+  // ojos de la precarga (si R1/U no la lanzó al seleccionar, se lanza aquí)
+  if (!tiles.cameras.some((c: any) => c.userData?.r2precarga)) void precargarZona([esc.lon, esc.lat], { fuente });
   for (const c of camsMapa) tiles.deleteCamera(c);
   esc.scene.add(fr.raiz);
   tiles.setCamera(esc.camera);
   const v = new esc.THREE.Vector2();
-  let vivo = true;
+  let vivo = true, ultima = performance.now();
   const off = fr.alCambiar(() => esc.sucio());
   esc.alCuadro(() => {
     if (!vivo) return false;
@@ -445,12 +538,13 @@ export async function fotorrealEnInmersion(esc: { THREE: any; scene: any; camera
     (fr as any)._U.uR2Ancho.value = v.x;
     tiles.update();
     (fr as any)._calibrar();
-    return fr.cargando();
+    const ah = performance.now(); if (fr.cargando()) ultima = ah;
+    return ah - ultima < 1500;
   });
   esc.sucio();
   return {
     fr,
-    quitar() { vivo = false; off(); esc.scene.remove(fr.raiz); try { tiles.deleteCamera(esc.camera); } catch { /* */ } (tiles as any).__errorDeseado = errPrevio; (tiles as any).__lejos = lejosPrevio; for (const c of camsMapa) tiles.setCamera(c); },
+    quitar() { vivo = false; off(); esc.scene.remove(fr.raiz); try { tiles.deleteCamera(esc.camera); } catch { /* */ } (tiles as any).__errorDeseado = errPrevio; (tiles as any).__lejos = lejosPrevio; (tiles as any).__enInmersion = false; for (const c of camsMapa) tiles.setCamera(c); },
   };
 }
 
@@ -478,4 +572,41 @@ export function ajustarEscenaAFotorreal(fr: Fotorreal, escena: any, aLonLat: (x:
     for (const f of ed.fachadas ?? []) { if (typeof f.z_hasta === 'number') f.z_hasta = Math.min(f.z_hasta, h); if (typeof f.z_desde === 'number') f.z_desde = Math.min(f.z_desde, Math.max(0, h - 1)); }
   }
   return { escena: e, ajustados, deltas };
+}
+
+// ================================================================== precarga por cercanía (streaming, sin descarga masiva)
+/**
+ * Empieza a traer la malla de la zona apenas se selecciona (antes de Netear / Mirar desde aquí), en segundo plano: una cámara
+ * virtual a la altura de los ojos que mira en 4 direcciones (rota cada 1,5 s) + una cenital, con errorTarget 10 y `lejos` 700 m.
+ * Las teselas quedan en la caché LRU de la sesión (la misma del mapa y de la inmersión), así entrar es inmediato.
+ * Respeta los términos de Google: es streaming normal de la sesión, nada se guarda en disco. Devuelve una función para detenerla.
+ */
+export async function precargarZona(ll: LonLat, op: { fuente?: FuenteFotorreal; ms?: number } = {}): Promise<() => void> {
+  const fuente = op.fuente ?? fuenteFotorreal();
+  if (!fuente) return () => {};
+  const fr = await obtenerFotorreal(ll, fuente);
+  const { THREE, tiles } = fr;
+  await fr.anclar(ll);
+  const ojo = new THREE.PerspectiveCamera(70, 16 / 9, 0.5, 4000);
+  const cenit = new THREE.PerspectiveCamera(80, 1, 1, 4000);
+  ojo.userData.r2precarga = cenit.userData.r2precarga = true;
+  cenit.position.set(0, 350, 0.01); cenit.lookAt(0, 0, 0);
+  const marco = (c: any) => { fr.raiz.updateMatrixWorld(true); c.updateMatrixWorld(true); };
+  tiles.setCamera(ojo); tiles.setCamera(cenit);
+  tiles.setResolution(ojo, 1440, 810); tiles.setResolution(cenit, 900, 900);
+  let k = 0, quieto = 0, vivo = true; const t0 = performance.now();
+  const paso = () => {
+    if (!vivo) return;
+    const az = (Math.floor((performance.now() - t0) / 1500) % 4) * Math.PI / 2;
+    ojo.position.set(0, 1.7, 0); ojo.lookAt(Math.sin(az) * 100, 1.7, -Math.cos(az) * 100); marco(ojo); marco(cenit);
+    const err = (tiles as any).__errorDeseado; tiles.update(); (tiles as any).__errorDeseado = err;
+    (fr as any)._calibrar();
+    k++;
+    quieto = fr.cargando() ? 0 : quieto + 1;
+    if (performance.now() - t0 > (op.ms ?? 45000) || (quieto >= 25 && performance.now() - t0 > 8000)) return parar();
+    setTimeout(paso, 120);
+  };
+  const parar = () => { if (!vivo) return; vivo = false; try { tiles.deleteCamera(ojo); tiles.deleteCamera(cenit); } catch { /* */ } };
+  paso();
+  return parar;
 }

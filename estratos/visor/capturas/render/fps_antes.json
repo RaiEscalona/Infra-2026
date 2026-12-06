@@ -1,0 +1,195 @@
+{
+ "fecha": "2026-12-06T02:53:52.149Z",
+ "base": "http://127.0.0.1:5220",
+ "q": "",
+ "casos": {
+  "1-santiago-paneo": {
+   "n": 189,
+   "fps": 31.2,
+   "p50": 33.3,
+   "p95": 50,
+   "max": 66.7,
+   "sobre33": 31
+  },
+  "2-netear": {
+   "n": 1613,
+   "fps": 57.3,
+   "p50": 16.7,
+   "p95": 16.8,
+   "max": 200,
+   "sobre33": 11
+  },
+  "2-neteo-paneo-cerca": {
+   "n": 148,
+   "fps": 29.3,
+   "p50": 33.3,
+   "p95": 50,
+   "max": 66.7,
+   "sobre33": 30
+  },
+  "2-neteo-paneo-ancho": {
+   "n": 203,
+   "fps": 40.3,
+   "p50": 16.7,
+   "p95": 33.4,
+   "max": 83.3,
+   "sobre33": 5
+  },
+  "inm": {
+   "n": 2,
+   "fps": 59.9,
+   "p50": 16.8,
+   "p95": 16.8,
+   "max": 16.8,
+   "sobre33": 0
+  },
+  "inm-vuelo": {
+   "n": 26,
+   "fps": 33.9,
+   "p50": 33.3,
+   "p95": 50,
+   "max": 66.6,
+   "sobre33": 4
+  },
+  "inm-descenso": {
+   "n": 14,
+   "fps": 16.2,
+   "p50": 50,
+   "p95": 183.3,
+   "max": 183.3,
+   "sobre33": 8
+  },
+  "inm-espera": {
+   "n": 3,
+   "fps": 13.8,
+   "p50": 83.3,
+   "p95": 100.1,
+   "max": 100.1,
+   "sobre33": 2
+  },
+  "inm-fundido": {
+   "n": 15,
+   "fps": 30,
+   "p50": 16.7,
+   "p95": 166.7,
+   "max": 166.7,
+   "sobre33": 3
+  },
+  "inm-primera-persona": {
+   "n": 63,
+   "fps": 60,
+   "p50": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "sobre33": 0
+  },
+  "inm-libre": {
+   "n": 1,
+   "fps": 59.9,
+   "p50": 16.7,
+   "p95": 16.7,
+   "max": 16.7,
+   "sobre33": 0
+  },
+  "4-libre-reposo": {
+   "n": 179,
+   "fps": 59.7,
+   "p50": 16.7,
+   "p95": 16.8,
+   "max": 33.4,
+   "sobre33": 0
+  },
+  "4-arrastre": {
+   "n": 181,
+   "fps": 60,
+   "p50": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "sobre33": 0
+  },
+  "4-antes-despues": {
+   "n": 601,
+   "fps": 60,
+   "p50": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "sobre33": 0
+  },
+  "4-despues-reposo": {
+   "n": 120,
+   "fps": 60,
+   "p50": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "sobre33": 0
+  },
+  "inm-salida": {
+   "n": 40,
+   "fps": 40,
+   "p50": 16.7,
+   "p95": 66.6,
+   "max": 66.6,
+   "sobre33": 7
+  },
+  "inm-fuera": {
+   "n": 1,
+   "fps": 20,
+   "p50": 50,
+   "p95": 50,
+   "max": 50,
+   "sobre33": 1
+  },
+  "5-vuelta-mapa": {
+   "n": 134,
+   "fps": 51.9,
+   "p50": 16.7,
+   "p95": 33.4,
+   "max": 83.4,
+   "sobre33": 6
+  }
+ },
+ "extra": {
+  "santiago_reposo_renders_s": 0,
+  "neteo_stats": {
+   "llamadas": 14,
+   "triangulos": 17680,
+   "instancias": 141,
+   "msConstruir": 70
+  },
+  "neteo_reposo_renders_s": 0,
+  "neteo_stats_ancho": {
+   "llamadas": 14,
+   "triangulos": 17680,
+   "instancias": 141,
+   "msConstruir": 70
+  },
+  "ms_hasta_libre": 3442,
+  "inm_stats": {
+   "edificiosEscena": 100,
+   "edificiosMapa": 1576,
+   "propuesta": 13,
+   "veg": {
+    "instancias": 124,
+    "mallas": 11,
+    "triangulos": 47058
+   },
+   "fach": {
+    "instancias": 17,
+    "mallas": 2,
+    "triangulos": 206
+   },
+   "renders": {
+    "total": 763,
+    "fundido": 7,
+    "primera-persona": 63,
+    "libre": 693
+   }
+  },
+  "tras_salir_reposo_renders_s": 0,
+  "capa_tras_salir": true
+ },
+ "gpu": "ANGLE (NVIDIA, Vulkan 1.4.351 (NVIDIA NVIDIA RTX 1000 Ada Generation Laptop GPU (0x000028B9)), NVIDIA)",
+ "errores": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

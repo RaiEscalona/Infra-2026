@@ -472,8 +472,14 @@ export function instancias(THREE: any, escena: EscenaNeteo, aMundo: AMundo, opci
   const usarReal = opciones.realistas ?? (globalThis as any).__neteoArbolesFacetados !== true;
   const lisExist: ArbolEntrada[] = [], lisNuevos: ArbolEntrada[] = []; let t0Nuevos = Infinity, t1Nuevos = 0;
   if (usarReal) for (let i = plantas.length - 1; i >= 0; i--) {
-    const p = plantas[i]; if (!ESTRATO_ARBOL.has(p.sil)) continue;
-    const a: ArbolEntrada = { x: p.X, y: p.Y, z: p.Z, especie: p.esp.id, altura: p.alto, copa: p.ancho, semilla: i * 7919 + 13 };
+    const p = plantas[i];
+    // árboles y TAMBIÉN arbustos de suelo (las copas facetadas de varios metros en primer plano eran arbustos); las trepadoras
+    // (aplastadas contra el muro, `prof`) y las colgantes de jardinera siguen instanciadas
+    const arbusto = (p.sil === 'arbusto' || p.sil === 'arbusto_col') && p.prof === undefined && p.alto >= 0.3;
+    if (!ESTRATO_ARBOL.has(p.sil) && !arbusto) continue;
+    // escala real de la especie (± 25 %): nada de copas gigantes por una altura de catastro mal leída
+    const alto = Math.min(p.alto, Math.max(1, p.esp.altura) * 1.25), copa = Math.min(p.ancho, Math.max(0.8, p.esp.copa) * 1.25);
+    const a: ArbolEntrada = { x: p.X, y: p.Y, z: p.Z, especie: p.esp.id, altura: alto, copa, semilla: i * 7919 + 13 };
     if (p.dur < 0) lisExist.push(a); else { lisNuevos.push(a); t0Nuevos = Math.min(t0Nuevos, p.t0); t1Nuevos = Math.max(t1Nuevos, p.t0 + p.dur); }
     plantas.splice(i, 1);
   }
@@ -625,13 +631,14 @@ function construirSuelos(THREE: any, escena: EscenaNeteo, aMundo: AMundo, u: Uni
       if (tipo === 'miyawaki' && a.length > 2) {
         let minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
         for (const p of a) { minx = Math.min(minx, p[0]); maxx = Math.max(maxx, p[0]); miny = Math.min(miny, p[1]); maxy = Math.max(maxy, p[1]); }
-        const area = Math.abs(areaFirmada(a)); const n = Math.min(160, Math.round(area * 0.35));
-        const cub = ['dichondra', 'frankenia', 'coiron', 'alstroemeria'].map((id) => POR_ID.get(id)!);
+        // R1: cubresuelo denso y bajo (sin mechones de pasto alto, que se veían como cartón a la altura de los ojos)
+        const area = Math.abs(areaFirmada(a)); const n = Math.min(700, Math.round(area * 1.3));
+        const cub = ['dichondra', 'frankenia'].map((id) => POR_ID.get(id)!).filter(Boolean);
         for (let j = 0, it = 0; j < n && it < n * 5; it++) {
           const p: P = [minx + R() * (maxx - minx), miny + R() * (maxy - miny)]; if (!dentro(p, a)) continue; j++;
           const e = cub[Math.floor(hash3(Math.floor(p[0] / 3), Math.floor(p[1] / 3), i) * cub.length)]; const sil = silueta(e);
-          const [X, Y, Z] = aMundo(p[0], p[1]); const alto = (sil === 'tapiz' ? 0.25 : 0.55) * (0.7 + R() * 0.6);
-          plantas.push({ sil, esp: e, X, Y: Y + 0.1, Z, alto, ancho: alto * (sil === 'tapiz' ? 3 : 1.1), rot: R() * 6.28, inc: 0, t0: tSuelo.t0 + tSuelo.dur * 0.5 + R() * 1.5, dur: 0.8, jit: [R(), R(), R()], sombra: false });
+          const [X, Y, Z] = aMundo(p[0], p[1]); const alto = 0.14 * (0.7 + R() * 0.6);
+          plantas.push({ sil, esp: e, X, Y: Y + 0.08, Z, alto, ancho: 1.1 + R() * 0.6, rot: R() * 6.28, inc: 0, t0: tSuelo.t0 + tSuelo.dur * 0.5 + R() * 1.5, dur: 0.8, jit: [R(), R(), R()], sombra: false });
         }
       }
     });

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Ciudad 3D · prueba R3</title>
+<link rel="stylesheet" href="/node_modules/maplibre-gl/dist/maplibre-gl.css">
+<style>html,body,#m{margin:0;height:100%;background:#9fb3c8}#o{position:absolute;top:8px;left:8px;z-index:5;color:#e5e7eb;font:12px system-ui;background:#000a;padding:6px 8px;white-space:pre}
+#fp{position:absolute;inset:0;display:none}</style>
+</head><body><div id="m"></div><canvas id="fp"></canvas><div id="o">cargando…</div>
+<script type="module">
+// Arnés de R3 (no forma parte de la app): mapa satelital + ciudad 3D precalculada; ?fp=1 abre una primera persona con su
+// propio renderer (como la inmersión) que usa la MISMA instancia y caché.
+import maplibregl from 'maplibre-gl';
+import { crearCapaCiudad3D, ciudad3dEnInmersion } from '/src/render/ciudad3d.ts';
+import { TERRARIUM, ESRI } from '/src/basemap.ts';
+const q = new URLSearchParams(location.search);
+const lon = +(q.get('lon') ?? -70.6506), lat = +(q.get('lat') ?? -33.4378);
+const terreno = q.get('terreno') === '1';
+const style = { version: 8, sources: {
+  sat: { type: 'raster', tiles: [ESRI], tileSize: 256, maxzoom: 19, attribution: 'Esri World Imagery' },
+  dem: { type: 'raster-dem', tiles: [TERRARIUM], encoding: 'terrarium', tileSize: 512, maxzoom: 13 } },
+  sky: { 'sky-color': '#86a7cf', 'horizon-color': '#d6dde6', 'fog-color': '#c9d3de', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-ground-blend': 0.2 },
+  layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#9aa39a' } }, { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-saturation': -0.25, 'raster-brightness-max': 0.92 } }] };
+if (terreno) style.terrain = { source: 'dem', exaggeration: 1 };
+const map = new maplibregl.Map({ container: 'm', style, center: [lon, lat], zoom: +(q.get('z') ?? 16.4), pitch: +(q.get('pitch') ?? 60), bearing: +(q.get('bearing') ?? -25), maxPitch: 85, canvasContextAttributes: { antialias: true } });
+window.__map = map;
+const o = document.getElementById('o');
+map.on('load', async () => {
+  const t0 = performance.now();
+  const capa = await crearCapaCiudad3D(map);
+  window.__capa = capa;
+  const tick = () => { o.textContent = JSON.stringify(capa.stats()); };
+  setInterval(tick, 500);
+  window.__listo = async (ms) => capa.c3.listo(ms);
+  window.__fp = async (lonP, latP, rumbo = 0) => {
+    const c3 = capa.c3, THREE = c3.THREE;
+    const cv = document.getElementById('fp'); cv.style.display = 'block';
+    const renderer = window.__rendFP ??= new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+    renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight, false);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9cb8d8);
+    const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.5, 6000);
+    camera.position.set(0, 1.7, 0); camera.rotation.order = 'YXZ'; camera.rotation.y = -rumbo * Math.PI / 180; camera.rotation.x = 0.06;
+    const cbs = []; let sucio = true;
+    const esc = { THREE, scene, camera, renderer, lon: lonP, lat: latP, alCuadro: (cb) => cbs.push(cb), sucio: () => { sucio = true; } };
+    const t1 = performance.now();
+    const r = await ciudad3dEnInmersion(esc);
+    const tEntrada = performance.now() - t1;
+    const tiempos = [];
+    let last = performance.now(), girar = 0;
+    window.__girar = (v) => { girar = v; };
+    const loop = () => {
+      const now = performance.now(); tiempos.push(now - last); last = now;
+      camera.rotation.y += girar * 0.01; camera.updateMatrixWorld();
+      for (const cb of cbs) cb(now, 0);
+      renderer.render(scene, camera);
+      if (!window.__fpStop) requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    window.__fpTiempos = tiempos;
+    return { tEntrada, stats: c3.stats() };
+  };
+  o.textContent = 'listo en ' + Math.round(performance.now() - t0) + ' ms';
+});
+</script></body></html>

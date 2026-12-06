@@ -1,0 +1,59 @@
+{
+  "segundo-canvas": {
+    "gpu": "ANGLE (NVIDIA, Vulkan 1.4.351 (NVIDIA NVIDIA RTX 1000 Ada Generation Laptop GPU (0x000028B9)), NVIDIA)",
+    "reposoMapa": {
+      "n": 155,
+      "p50": 16.59999999999127,
+      "p95": 34.80000000000291,
+      "max": 64.80000000000291,
+      "fps": 51.23628189871724
+    },
+    "fases": {
+      "vuelo": {
+        "n": 107,
+        "p50": 30.1,
+        "p95": 50.9,
+        "max": 101.9,
+        "sobre33": 47,
+        "fps": 33.6
+      },
+      "descenso": {
+        "n": 62,
+        "p50": 44.4,
+        "p95": 62.4,
+        "max": 85.8,
+        "sobre33": 52,
+        "fps": 23.1
+      },
+      "espera": {
+        "n": 17,
+        "p50": 48.4,
+        "p95": 242,
+        "max": 242,
+        "sobre33": 12,
+        "fps": 18.3
+      },
+      "fundido": {
+        "n": 794,
+        "p50": 0.4,
+        "p95": 1.9,
+        "max": 218.5,
+        "sobre33": 6,
+        "fps": 849.4
+      },
+      "primera-persona": {
+        "n": 6200,
+        "p50": 0.3,
+        "p95": 0.8,
+        "max": 344.7,
+        "sobre33": 17,
+        "fps": 1056
+      }
+    },
+    "renders": {
+      "total": 6988,
+      "fundido": 787,
+      "primera-persona": 6201
+    }
+  }
+}

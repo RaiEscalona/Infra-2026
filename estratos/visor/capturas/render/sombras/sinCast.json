@@ -1,0 +1,143 @@
+{
+ "et": "sinCast",
+ "op": {
+  "sombras": true,
+  "soloCast": "ninguno"
+ },
+ "consola": [
+  "[warning] THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "[error] THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[warning] WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost",
+  "[warning] WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost",
+  "[pageerror] TypeError: Cannot read properties of null (reading 'trim')",
+  "[log] THREE.WebGLRenderer: Context Lost.",
+  "[warning] WebGL: INVALID_OPERATION: bindFramebuffer: object does not belong to this context",
+  "[warning] WebGL: INVALID_OPERATION: bindFramebuffer: object does not belong to this context",
+  "[log] THREE.WebGLRenderer: Context Restored.",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[error] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nProgram Info Log: \n\n",
+  "[warning] WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost",
+  "[warning] WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost",
+  "[log] THREE.WebGLRenderer: Context Lost."
+ ],
+ "perdido": [],
+ "fase": "libre",
+ "tLibre": 7.955,
+ "err": null,
+ "perdidos": [
+  {
+   "t": 61139.5,
+   "w": 1440,
+   "h": 900,
+   "cls": "maplibregl-canvas"
+  },
+  {
+   "t": 61140.400000002235,
+   "w": 1440,
+   "h": 900,
+   "cls": ""
+  },
+  {
+   "t": 62673.5,
+   "w": 1440,
+   "h": 900,
+   "cls": "maplibregl-canvas"
+  },
+  {
+   "t": 62673.900000002235,
+   "w": 1440,
+   "h": 900,
+   "cls": ""
+  }
+ ],
+ "ctxPerdido": true,
+ "sombras": true,
+ "tipo": 1,
+ "ajuste": {
+  "tipo": 1,
+  "t": 60301
+ },
+ "fps": 59.9,
+ "cuadros": 301,
+ "p95ms": 16.8,
+ "cpuRenderMedMs": 0,
+ "gpuSyncMedMs": 0,
+ "progs": 10,
+ "calls": 19,
+ "vram": {
+  "tex": 2,
+  "geo": 19
+ },
+ "nCanvas": 4,
+ "progErr": [
+  {
+   "name": "",
+   "key": "physical,STANDARD,,highp,srgb-linear,false,,false,false,false,false,false,false,",
+   "fs": "",
+   "vs": "",
+   "pl": ""
+  },
+  {
+   "name": "",
+   "key": "physical,STANDARD,,highp,srgb-linear,false,,false,false,false,false,false,false,",
+   "fs": "",
+   "vs": "",
+   "pl": ""
+  },
+  {
+   "name": "",
+   "key": "physical,STANDARD,,highp,srgb-linear,false,,false,false,false,false,false,false,",
+   "fs": "",
+   "vs": "",
+   "pl": ""
+  },
+  {
+   "name": "",
+   "key": "physical,STANDARD,,highp,srgb-linear,false,,false,false,false,false,false,false,",
+   "fs": "",
+   "vs": "",
+   "pl": ""
+  },
+  {
+   "name": "",
+   "key": "lambert,highp,srgb-linear,false,,false,false,false,false,false,false,false,false",
+   "fs": "",
+   "vs": "",
+   "pl": ""
+  },
+  {
+   "name": "",
+   "key": "lambert,highp,srgb-linear,false,,false,false,false,false,false,false,false,false",
+   "fs": "",
+   "vs": "",
+   "pl": ""
+  },
+  {
+   "name": "",
+   "key": "lambert,highp,srgb-linear,false,,false,false,false,false,false,false,false,false",
+   "fs": "",
+   "vs": "",
+   "pl": ""
+  },
+  {
+   "name": "",
+   "key": "6,7,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,fal",
+   "fs": "",
+   "vs": "",
+   "pl": ""
+  }
+ ]
+}

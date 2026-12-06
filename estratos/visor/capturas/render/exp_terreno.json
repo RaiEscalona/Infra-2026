@@ -1,0 +1,197 @@
+{
+ "fecha": "2026-12-06T03:00:18.630Z",
+ "base": "http://127.0.0.1:5220",
+ "q": "",
+ "casos": {
+  "1-santiago-paneo": {
+   "n": 347,
+   "fps": 57.7,
+   "p50": 16.7,
+   "p95": 16.8,
+   "max": 49.9,
+   "sobre33": 1
+  },
+  "2-netear": {
+   "n": 656,
+   "fps": 55.6,
+   "p50": 16.7,
+   "p95": 16.8,
+   "max": 133.3,
+   "sobre33": 12
+  },
+  "2-neteo-paneo-cerca": {
+   "n": 301,
+   "fps": 60,
+   "p50": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "sobre33": 0
+  },
+  "2-neteo-paneo-ancho": {
+   "n": 302,
+   "fps": 60,
+   "p50": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "sobre33": 0
+  },
+  "inm": {
+   "n": 2,
+   "fps": 60.1,
+   "p50": 16.7,
+   "p95": 16.7,
+   "max": 16.7,
+   "sobre33": 0
+  },
+  "inm-vuelo": {
+   "n": 44,
+   "fps": 60,
+   "p50": 16.7,
+   "p95": 16.7,
+   "max": 16.7,
+   "sobre33": 0
+  },
+  "inm-descenso": {
+   "n": 36,
+   "fps": 46,
+   "p50": 16.7,
+   "p95": 100,
+   "max": 116.8,
+   "sobre33": 2
+  },
+  "inm-espera": {
+   "n": 3,
+   "fps": 12.9,
+   "p50": 50,
+   "p95": 133.3,
+   "max": 133.3,
+   "sobre33": 3
+  },
+  "inm-fundido": {
+   "n": 18,
+   "fps": 38.6,
+   "p50": 16.7,
+   "p95": 116.7,
+   "max": 116.7,
+   "sobre33": 2
+  },
+  "inm-primera-persona": {
+   "n": 63,
+   "fps": 60,
+   "p50": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "sobre33": 0
+  },
+  "inm-libre": {
+   "n": 1,
+   "fps": 59.9,
+   "p50": 16.7,
+   "p95": 16.7,
+   "max": 16.7,
+   "sobre33": 0
+  },
+  "4-libre-reposo": {
+   "n": 179,
+   "fps": 59.7,
+   "p50": 16.7,
+   "p95": 16.8,
+   "max": 33.3,
+   "sobre33": 0
+  },
+  "4-arrastre": {
+   "n": 171,
+   "fps": 60,
+   "p50": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "sobre33": 0
+  },
+  "4-antes-despues": {
+   "n": 598,
+   "fps": 59.7,
+   "p50": 16.7,
+   "p95": 16.7,
+   "max": 66.6,
+   "sobre33": 1
+  },
+  "4-despues-reposo": {
+   "n": 120,
+   "fps": 60,
+   "p50": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "sobre33": 0
+  },
+  "inm-salida": {
+   "n": 51,
+   "fps": 47.1,
+   "p50": 16.7,
+   "p95": 33.4,
+   "max": 83.4,
+   "sobre33": 2
+  },
+  "inm-fuera": {
+   "n": 1,
+   "fps": 59.9,
+   "p50": 16.7,
+   "p95": 16.7,
+   "max": 16.7,
+   "sobre33": 0
+  },
+  "5-vuelta-mapa": {
+   "n": 132,
+   "fps": 51.1,
+   "p50": 16.7,
+   "p95": 33.4,
+   "max": 83.3,
+   "sobre33": 5
+  }
+ },
+ "extra": {
+  "santiago_reposo_renders_s": 0,
+  "neteo_stats": {
+   "llamadas": 14,
+   "triangulos": 17680,
+   "instancias": 141,
+   "msConstruir": 57
+  },
+  "neteo_reposo_renders_s": 0,
+  "neteo_stats_ancho": {
+   "llamadas": 14,
+   "triangulos": 17680,
+   "instancias": 141,
+   "msConstruir": 57
+  },
+  "ms_hasta_libre": 3307,
+  "inm_stats": {
+   "edificiosEscena": 100,
+   "edificiosMapa": 1576,
+   "propuesta": 13,
+   "veg": {
+    "instancias": 124,
+    "mallas": 11,
+    "triangulos": 47058
+   },
+   "fach": {
+    "instancias": 17,
+    "mallas": 2,
+    "triangulos": 206
+   },
+   "renders": {
+    "total": 752,
+    "fundido": 7,
+    "primera-persona": 63,
+    "libre": 682
+   }
+  },
+  "tras_salir_reposo_renders_s": 0,
+  "capa_tras_salir": true
+ },
+ "gpu": "ANGLE (NVIDIA, Vulkan 1.4.351 (NVIDIA NVIDIA RTX 1000 Ada Generation Laptop GPU (0x000028B9)), NVIDIA)",
+ "errores": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: net::ERR_TIMED_OUT",
+  "pt: AJAXError: Failed to fetch (0): https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/4971/9808.png\n    at http://127.0.0.1:5220/node_modules/.vite/deps/maplibre-gl.js?v=600838aa:411:27\n    a"
+ ]
+}

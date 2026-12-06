@@ -1,0 +1,31 @@
+{
+ "et": "base_sin3",
+ "op": {
+  "sombras": false
+ },
+ "consola": [
+  "[warning] THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+ ],
+ "perdido": [],
+ "fase": "libre",
+ "tLibre": 5.898,
+ "err": null,
+ "perdidos": [],
+ "ctxPerdido": false,
+ "sombras": false,
+ "tipo": 1,
+ "ajuste": null,
+ "fps": 59.9,
+ "cuadros": 301,
+ "p95ms": 16.7,
+ "cpuRenderMedMs": 0.4,
+ "gpuSyncMedMs": 0.7,
+ "progs": 22,
+ "calls": 19,
+ "vram": {
+  "tex": 1,
+  "geo": 19
+ },
+ "nCanvas": 4,
+ "progErr": []
+}

@@ -73,6 +73,7 @@ if (SOLO.includes('2') || SOLO.includes('3') || SOLO.includes('4')) {
   await page.evaluate(() => window.__neteo.capa?.saltar?.());
   await page.waitForTimeout(2500); await idle(); await fase('pausa');
   salida.extra.neteo_stats = await page.evaluate(() => window.__neteo.capa?.stats?.());
+  if (process.env.SHOT) { await page.evaluate(() => window.__visor.map.jumpTo({ center: [-70.738, -33.4204], zoom: 17.4, pitch: 62, bearing: -25 })); await page.waitForTimeout(2500); await idle(); await page.screenshot({ path: process.env.SHOT }); await page.evaluate(() => window.__visor.map.jumpTo({ center: [-70.738, -33.4204], zoom: 16.6, pitch: 58, bearing: -25 })); await idle(); }
   if (SOLO.includes('2')) {
     salida.extra.neteo_reposo_renders_s = await renders(3000);
     await fase('2-neteo-paneo-cerca'); await panear(5000, [-70.738, -33.4204], 0.002, 0.0012); await fase('pausa');

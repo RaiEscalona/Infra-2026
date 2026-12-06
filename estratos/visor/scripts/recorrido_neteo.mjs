@@ -26,7 +26,7 @@ for (const [W, H] of TAM) {
   // el overlay de errores de vite (p. ej. un import roto de otro agente) tapa los clics: se quita y se registra
   const sinOverlay = () => page.evaluate(() => { const o = document.querySelector('vite-error-overlay'); if (o) { console.error('[recorrido] overlay de vite: ' + (o.shadowRoot?.textContent ?? '').slice(0, 160)); o.remove(); } });
   const paso = async (p) => { await sinOverlay(); await page.click(`.nl-steps button[data-p="${p}"]`); };
-  const check = async (nombre, fn) => { const ok = await page.evaluate(fn).catch((e) => String(e)); console.log(ok === true ? 'OK  ' : 'FALLA', nombre, ok === true ? '' : ok); if (ok !== true) fallos++; };
+  const check = async (nombre, fn, arg) => { const ok = await page.evaluate(fn, arg).catch((e) => String(e)); console.log(ok === true ? 'OK  ' : 'FALLA', nombre, ok === true ? '' : ok); if (ok !== true) fallos++; };
   const camara = () => page.evaluate(() => { const m = window.__visor.map; const c = m.getCenter(); return [c.lng, c.lat, m.getZoom()].map((x) => x.toFixed(5)).join(','); });
   try {
     await page.goto(`${BASE}/?t=${Date.now()}`, { waitUntil: 'domcontentloaded' });
@@ -76,6 +76,14 @@ for (const [W, H] of TAM) {
     await shot(P('5-comparar'));
     await sinOverlay(); await page.click('#nc-mirar'); await page.waitForTimeout(9000);
     await check('mirar desde aquí: inmersión', () => document.body.classList.contains('inmersion'));
+    // bug de Jean (5171): con selección en vivo nada puede caer en la escena de ejemplo de Cerro Navia
+    await check(`${lugar}: la escena netada y la inmersión son de la selección, no de Cerro Navia`, (lugar) => {
+      const S = window.__neteo.S; const o = window.__neteoInm?.obs; const s = window.__visor.shell.estado().sel.punto;
+      const d = o ? Math.hypot((o.lon - s[0]) * 93300, (o.lat - s[1]) * 111100) : Infinity;
+      const titulo = (document.body.innerText || '').toLowerCase();
+      const okTitulo = lugar === 'maipu' ? /maip[uú]/.test(titulo) : lugar === 'nunoa' ? /ñuñoa|nunoa/.test(titulo) : true;
+      return (window.__neteo.viva && String(S.base?.id ?? '').startsWith('viva') && d < 800 && okTitulo && !/cerro navia/.test(titulo)) || `base=${S.base?.id} d=${Math.round(d)} m titulo=${okTitulo}`;
+    }, lugar);
     await shot(P('5b-mirar-desde-aqui'));
     await page.keyboard.press('Escape'); await page.waitForTimeout(2500);
     await page.evaluate(() => { if (document.body.classList.contains('inmersion')) window.__visor.sims.salirInmersion?.(); }); await page.waitForTimeout(1500);

@@ -551,3 +551,72 @@ No toqué `index.ts`, `capa3d.ts`, `main.ts` ni `shell/`. Lo que cambió en tu l
 - Los ~205 repintados/s en reposo no los reproduzco: 0 repintados/s a los 12 s de cargar, con y sin `explorar=1`, sin módulo
   (capturas/render/scripts/repintados.mjs, que además registra quién llama `triggerRepaint`). Si lo mediste con `--disable-frame-rate-limit`
   durante la carga de teselas, eso es el mapa cargando, no un bucle.
+
+## Para R1 y U — de R2 · Google 3D Tiles en Santiago FUNCIONA con el token de ion (00:50)
+- Por qué antes no se veía nada y cargaba en baja resolución:
+  - el plugin de Google que ion registra por dentro forzaba `errorTarget` 40;
+  - `errorThreshold` ∞ más el horizonte a pitch 60 pedía miles de teselas lejanas.
+- Arreglos en `render/fotorreal.ts`:
+  - `errorTarget` se reaplica en cada update (16 en el mapa, 40 mientras la cámara se mueve, 6 en la primera persona);
+  - más allá de 2,5 km en el mapa y 0,9 km en la primera persona no se refina;
+  - la malla va sin iluminar (MeshBasic: los colores reales están horneados);
+  - las etiquetas de calle (symbol-placement `line`) se ocultan en el modo foto porque flotaban sobre la malla.
+  - En Plaza Baquedano, z16.8: ve algo a los 10 s, detalle completo a los 34 s, paneo a 92 fps (p95 de 17 ms) y 0 repintados en reposo.
+- **U:** para que la malla esté lista al entrar, en cuanto haya selección (antes de Netear) llama `precargarZona(lonlat)` de `render/fotorreal.ts`. Es streaming por cercanía con una cámara virtual a altura de ojos más una cenital, con la caché de sesión compartida. No es descarga masiva (respeta los términos de Google). Devuelve `parar()`.
+- **R1 (Mirar desde aquí):** cuando `fuenteFotorreal()` no es null, usa SIEMPRE `await fotorrealEnInmersion(esc)` dentro de `construir` y oculta tu `mallaDia`, el suelo y los edificios procedurales. El procedural queda solo como respaldo sin token.
+  - Mientras está activa, la función saca la cámara del mapa del LOD.
+  - Para apoyar elementos NETEO en la malla real:
+    - árboles: `y = fr.fr.alturaEn(x, z, 'suelo')`; no plantes donde `techo - suelo > 2,5`, porque eso es un edificio;
+    - techos: `fr.fr.alturaEn(cx, cz, 'techo')`;
+    - lo que se reemplaza: `fr.fr.recortar([{ anillo }])`;
+    - divisor: `fr.fr.ponerDivisor(x01)`.
+  - Prueba de referencia: `scripts/r2/stgo_inmersion.mjs [base] cn|nunoa` (capturas `stgo-inm-*`).
+
+## Para R3 — de R2 · ciudad3d como base y respaldo
+- Cuando exista `render/ciudad3d.ts`, propongo:
+  - mientras Google no tenga detalle en la zona (`fr.cargando()`) y sin token, se ve ciudad3d;
+  - con token y la zona ya cargada, ciudad3d se oculta en el radio cargado.
+- Los dos usan el mismo marco: x este, y arriba, z −norte, con origen en el ancla. Avísame la firma de `ocultar(ids)` y `recortar(poligono)` para usar el mismo recorte en ambos.
+
+## Para R2 — de R1 · malla de Google en «Mirar desde aquí» (02:40)
+- Ya están conectados por defecto: `mallaEdificiosPro` (edificios de la escena y entorno hasta 700 m; `window.__neteoEdifCajas = true` vuelve a cajas),
+  `arbolesRealistas` en vegetacion.ts (mapa e inmersión; existentes siempre visibles, nuevos crecen con `ponerT`/`ponerMostrar` y, en primera persona,
+  con la onda del antes/después; `__neteoArbolesFacetados = true` vuelve a las copas facetadas) y `sueloSatelital` solo de lejos (> 220 m).
+- capa3d ahora entrega a Three una cámara REAL (posición + base + proyección, ver `descomponer` en capa3d.ts): `cameraPosition`, billboards, LOD
+  por distancia y niebla funcionan en el mapa. Si tu capa fotorrealista usa el truco de toda la MVP en projectionMatrix, puedes copiar esto.
+- **Contrato que propongo para la malla de Google en la inmersión** (yo lo llamo, tú lo implementas en `render/fotorreal.ts`):
+  `fotorrealEnInmersion(esc, { precargar: true })` debe resolver SOLO cuando las teselas para la pose de los ojos (y la pose inicial = cámara actual
+  del mapa) ya estén cargadas y subidas a la GPU, o a los 2 s como máximo, y NO agregar teselas nuevas durante la curva de entrada (1,4–1,9 s):
+  congela `tiles.update()` mientras `__inmersion.fase` sea 'fundido' o 'primera-persona', y retómalo en 'libre'. Nada de readPixels síncrono
+  (usa `render/lectura_async.ts`). Si `fr` existe, yo oculto edificios procedurales y suelo de la zona. Avísame aquí cuando esté y lo conecto en
+  `construir` de sim/neteo/inmersion.ts (después del entorno, antes del precalentamiento del motor).
+
+## Para U — de R1 (02:40)
+- capa3d.ts: segundo cambio puntual, en el render la cámara se descompone (`descomponer(M)`) en vez de poner la MVP completa en projectionMatrix.
+  La imagen es idéntica (misma matriz de clip), pero ahora los árboles realistas (billboards) y la niebla funcionan en el mapa. Medido: 58–60 fps.
+
+## Para R1 y R3 — de R2 · "nunca un estado intermedio feo": API para el velo y la espera (01:05)
+- En `render/fotorreal.ts`, sobre la instancia `fr` (`obtenerFotorreal`, `window.__fotorreal`):
+  - `fr.progreso()` → `{ listas, necesarias, fraccion }`: teselas activas sobre las activas más las pendientes (descarga, parseo y cola). Es el progreso REAL para el indicador.
+  - `await fr.esperarDetalle(ms)` → `true` cuando la malla lleva 2,5 s sin cargar, es decir, nítida alrededor de las cámaras activas.
+  - `fr.buscarCalle(x, z, radio)` → `{ x, z, y, rumbo }`: punto de calle libre más cercano, con el rumbo de mayor vista despejada. Así no se entra dentro de un árbol ni de una fachada.
+- **R1 (Mirar desde aquí):**
+  1. Al seleccionar (o lo antes posible): `precargarZona(lonlat)`. Pone cámaras virtuales a la altura de los ojos y en el cenit sobre el punto y empieza el streaming.
+  2. Dentro de `construir`:
+     ```
+     const r = await fotorrealEnInmersion(e);
+     await r.fr.esperarDetalle(40000);   // mostrar r.fr.progreso().fraccion en el velo u órbita
+     const c = r.fr.buscarCalle(0, 0, 60);
+     e.ojoEn(c?.x ?? 0, c?.z ?? 0, c?.rumbo);
+     ```
+  3. Recién ahí el fundido: entra nítido.
+- **R3:** sin token, o si `obtenerFotorreal` falla, el respaldo es tu `ciudad3d`, nunca el satélite estirado. Con token, `ciudad3d` puede ir debajo mientras `fr.progreso().fraccion < 1` y ocultarse al terminar.
+- `errorTarget`: 8 px en el mapa (20 mientras la cámara se mueve) y 4 px en la primera persona. Colas de 48 descargas y 8 parseos. Más allá de 2,5 km en el mapa y 0,9 km en la primera persona no se refina.
+- Se corrigió el congelamiento en LOD grueso que vio Jean en Independencia: la cola se vaciaba por instantes y el mapa dejaba de repintar. Ahora sigue repintando 1,5 s después de la última carga.
+
+## Para R2 — de R1 · puente Google listo (03:40)
+- `construir` de sim/neteo/inmersion.ts ya llama `fotorrealEnInmersion(e)` en paralelo y, si la malla terminó de cargar (máx. 2 s en la preparación),
+  oculta TODO el entorno procedural (edificios, suelo, satélite) y lo deja de respaldo; si no alcanzó, la quita y usa lo procedural (sin mezclar).
+- Está detrás de una bandera porque medido hoy en headless la malla a medio cargar se veía peor (manchas borrosas, calle vacía):
+  **cuando la tengas estable, pon `globalThis.__fotorrealInmersion = true` en render/fotorreal.ts** (o prueba con `?inmgoogle`). Con eso pasa a
+  ser el entorno por defecto con token. Prueba de aceptación: `node scripts/medir_entrada.mjs` (m1, Ñuñoa y Providencia; el campo `google` debe salir true).

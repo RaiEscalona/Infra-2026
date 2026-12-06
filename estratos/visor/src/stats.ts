@@ -78,7 +78,7 @@ export function layerStats(map: MLMap, zone: Zone, states: LayerState[]): LayerS
   const bbox = turf.bbox(zone as any);
   const out: LayerStat[] = [];
   for (const st of states) {
-    if (!st.added || st.geom === 'raster') { out.push({ st, n: -1 }); continue; }
+    if ((!st.added && !st.soloDatos) || st.geom === 'raster') { out.push({ st, n: -1 }); continue; }
     let feats: any[];
     if (st.geojson) feats = st.geojson.features;
     else { try { feats = map.querySourceFeatures(st.sourceId, { sourceLayer: st.sourceLayer }); } catch { feats = []; } }

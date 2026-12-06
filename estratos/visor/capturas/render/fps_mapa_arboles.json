@@ -1,0 +1,50 @@
+{
+ "fecha": "2026-12-06T03:59:02.765Z",
+ "base": "http://127.0.0.1:5220",
+ "q": "",
+ "casos": {
+  "2-netear": {
+   "n": 1667,
+   "fps": 59,
+   "p50": 16.7,
+   "p95": 16.7,
+   "max": 133.3,
+   "sobre33": 3
+  },
+  "2-neteo-paneo-cerca": {
+   "n": 301,
+   "fps": 60,
+   "p50": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "sobre33": 0
+  },
+  "2-neteo-paneo-ancho": {
+   "n": 294,
+   "fps": 58.4,
+   "p50": 16.7,
+   "p95": 16.8,
+   "max": 33.4,
+   "sobre33": 0
+  }
+ },
+ "extra": {
+  "neteo_stats": {
+   "llamadas": 14,
+   "triangulos": 12552,
+   "instancias": 141,
+   "msConstruir": 32
+  },
+  "neteo_reposo_renders_s": 0,
+  "neteo_stats_ancho": {
+   "llamadas": 14,
+   "triangulos": 12552,
+   "instancias": 141,
+   "msConstruir": 32
+  }
+ },
+ "gpu": "ANGLE (NVIDIA, Vulkan 1.4.351 (NVIDIA NVIDIA RTX 1000 Ada Generation Laptop GPU (0x000028B9)), NVIDIA)",
+ "errores": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

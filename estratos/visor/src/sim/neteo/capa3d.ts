@@ -15,7 +15,7 @@ import maplibregl, { type Map as MLMap } from 'maplibre-gl';
 import { cargarThree } from '../../inmersion/motor';
 import type { EscenaNeteo, P } from './motor/tipos';
 import type { Escenario } from '../contrato';
-import { instancias as instVeg, type AMundo, type Instancias } from './vegetacion';
+import { instancias as instVeg, tiemposFases, type AMundo, type Instancias } from './vegetacion';
 import { instancias as instFach } from './fachadas';
 import { materialEscaneo, SOL, DESFASE_ESCANEO } from './shaders';
 
@@ -33,8 +33,31 @@ export interface Capa3d {
   encuadreAereo(op?: { animar?: boolean; pitch?: number }): void;   // cámara a ~45° mostrando la zona completa
   estado(): { t: number; mostrar: number; reproduciendo: boolean; enMapa: boolean; realce: boolean };
   duracion: number;
-  stats(): { llamadas: number; triangulos: number; instancias: number; msConstruir: number };
+  stats(): { llamadas: number; triangulos: number; instancias: number; msConstruir: number; geometrias: number; ranuras: number; msActualizar: number };
+  /** R4 (doc 15 T1): cambia de plan sin quitar la capa. Cada plan (escena) ocupa una ranura con clave estable (`escena.id` o
+   *  huella del contenido); un plan ya visto es solo un cambio de visibilidad y de uniformes, sin geometría nueva ni subida. */
+  actualizar(escena: EscenaNeteo, buffers?: unknown): void;
+  /** R4: construye por adelantado (en ratos ociosos) las ranuras de los planes que el usuario puede elegir (las finalistas). */
+  reservar(escenas: EscenaNeteo[]): void;
+  /** R4 (doc 15 T2): año del slider → reloj `uT` (obra y luego crecimiento). Solo uniformes: no reconstruye nada. */
+  ponerAnio(anio: number): void;
   quitar(): void;
+}
+
+/** R4: año de obra y años a madurez visual para el slider de año (T2). */
+export const ANIO_OBRA = 2026, ANIOS_MADUREZ = 15;
+
+/** Clave estable de un plan: `escena.id` si viene; si no, huella FNV-1a del contenido (mismo contenido → misma ranura). */
+const claves = new WeakMap<object, string>();
+export function clavePlan(e: EscenaNeteo): string {
+  let k = claves.get(e); if (k) return k;
+  if (e.id) k = `id:${e.id}`;
+  else {
+    const txt = JSON.stringify([e.origen?.origen_utm, e.edificios?.map((b) => [b.id, b.techo?.tipo, b.fachadas?.map((f) => f.tipo), b.intervenciones?.length]), e.superficies, e.vegetacion]);
+    let h = 0x811c9dc5; for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    k = `h:${(h >>> 0).toString(36)}:${txt.length}`;
+  }
+  claves.set(e, k); return k;
 }
 
 /** UTM (WGS84) → [lon, lat]. Serie de Krüger/Snyder; error < 1 mm en la zona. */
@@ -70,20 +93,38 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
     if (!conTerreno) return 0; const k = `${Math.round(x / 8)},${Math.round(y / 8)}`;
     let v = cotas.get(k); if (v === undefined) { v = elev(ll) - elev0; cotas.set(k, v); } return v;
   };
-  const aMundo: AMundo = (x, y) => {
-    const ll = usarUTM ? utmALonLat(ox + x, oy + y) : lonlatLocal(origen, x, y);
-    const m = maplibregl.MercatorCoordinate.fromLngLat(ll, 0);
-    return [(m.x - m0.x) / s, cota(x, y, ll), (m.y - m0.y) / s];
+  const aMundoDe = (e: EscenaNeteo): AMundo => {
+    const utmE = Array.isArray(e.origen?.origen_utm); const [ex, ey] = utmE ? e.origen.origen_utm : [ox, oy];
+    const oE: [number, number] = utmE ? origen : ((e.origen?.lonlat as [number, number]) ?? origen);
+    return (x, y) => {
+      const ll = utmE ? utmALonLat(ex + x, ey + y) : lonlatLocal(oE, x, y);
+      const m = maplibregl.MercatorCoordinate.fromLngLat(ll, 0);
+      return [(m.x - m0.x) / s, cota(ex - ox + x, ey - oy + y, ll), (m.y - m0.y) / s];
+    };
   };
+  const aMundo: AMundo = aMundoDe(escena);
 
-  const mes0 = op.mes ?? new Date().getMonth() + 1;
-  const tc = performance.now();
-  const partes: Instancias[] = [instFach(THREE, escena, aMundo, { mes: mes0 }), instVeg(THREE, escena, aMundo, { mes: mes0 })];
-  const msConstruir = Math.round(performance.now() - tc);
-  const duracion = Math.max(...partes.map((p) => p.duracion ?? 16));
-
+  let mesAct = op.mes ?? new Date().getMonth() + 1;
+  // R4 (T1): una ranura por plan. La capa, el renderer, la cámara, el escaneo y el velo se crean una sola vez; cambiar de plan
+  // apaga el grupo anterior y enciende el del plan nuevo (construido una vez y guardado). Máximo MAX_RANURAS planes en memoria.
+  interface RanuraPlan { clave: string; partes: Instancias[]; grupo: any; duracion: number; ms: number; usado: number }
+  const MAX_RANURAS = 6;
+  const ranuras = new Map<string, RanuraPlan>();
   const escena3 = new THREE.Scene();
-  for (const p of partes) for (const o of p.objetos) escena3.add(o);
+  const construirRanura = (e: EscenaNeteo): RanuraPlan => {
+    const tc = performance.now(); const am = e === escena ? aMundo : aMundoDe(e);
+    const ps: Instancias[] = [instFach(THREE, e, am, { mes: mesAct }), instVeg(THREE, e, am, { mes: mesAct })];
+    const grupo = new THREE.Group(); for (const p of ps) for (const o of p.objetos) grupo.add(o);
+    grupo.visible = false; escena3.add(grupo);
+    const r: RanuraPlan = { clave: clavePlan(e), partes: ps, grupo, duracion: Math.max(...ps.map((p) => p.duracion ?? 16)), ms: Math.round(performance.now() - tc), usado: performance.now() };
+    ranuras.set(r.clave, r); return r;
+  };
+  const liberarRanura = (r: RanuraPlan) => { escena3.remove(r.grupo); for (const p of r.partes) p.liberar?.(); ranuras.delete(r.clave); };
+  let activa = construirRanura(escena); activa.grupo.visible = true;
+  let partes: Instancias[] = activa.partes;
+  const msConstruir = activa.ms; let msActualizar = 0;
+  let duracion = activa.duracion;
+  let fasesAct = tiemposFases(escena);
   escena3.add(new THREE.HemisphereLight(0xeef3ff, 0x8a7a60, 1.25));
   const sol = new THREE.DirectionalLight(0xfff1dc, 2.1); sol.position.set(SOL[0] * 100, SOL[1] * 100, SOL[2] * 100); escena3.add(sol);
 
@@ -108,7 +149,7 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
   });
   const gVelo = new THREE.PlaneGeometry(2, 2); const velo = new THREE.Mesh(gVelo, matVelo); velo.frustumCulled = false; velo.renderOrder = 100; velo.visible = false;
   escena3.add(velo);
-  let realceActivo = true, tFin = -1e9; let detalle = -1; let divisor: number | null = null;
+  let realceActivo = true, tFin = -1e9; let detalle = -1; let divisor: number | null = null; let anioVisto: number | null = null;
 
   const camara = new THREE.Camera();
   // R1: la cámara se descompone (posición + base + proyección) en vez de meter toda la MVP en projectionMatrix: así
@@ -209,17 +250,70 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
   };
   if (op.teclado !== false) window.addEventListener('keydown', tecla);
 
+  /** Copia el estado vivo (t, antes/después, realce, LOD, mes, divisor, ancho) a las partes de una ranura recién activada. */
+  const sincronizar = (r: RanuraPlan) => {
+    for (const p of r.partes) {
+      p.ponerT(t); p.ponerMostrar ? p.ponerMostrar(mostrar) : p.ponerVariante(mostrar > 0.5 ? 'B' : 'A');
+      if (detalle >= 0) p.ponerDetalle?.(detalle);
+      if (p.uniformes) { p.uniformes.uDiv.value = divisor ?? -1; p.uniformes.uAncho.value = matVelo.uniforms.uAncho.value; }
+    }
+    aplicarRealce(performance.now());
+  };
+  const activar = (r: RanuraPlan, mes: number) => {
+    const enFinal = !reproduciendo && t >= duracion - 1e-6;   // en reposo al final → el plan nuevo también queda terminado
+    if (r !== activa) { activa.grupo.visible = false; activa = r; }
+    r.grupo.visible = true; r.usado = performance.now();
+    partes = r.partes; duracion = r.duracion; api.duracion = r.duracion;
+    if (enFinal || t > duracion) t = duracion;
+    if ((r as any).mes !== mes) { for (const p of r.partes) p.ponerMes?.(mes); (r as any).mes = mes; }
+    sincronizar(r);
+    // tope de memoria: se libera el plan menos usado que no esté activo
+    while (ranuras.size > MAX_RANURAS) {
+      const viejo = [...ranuras.values()].filter((x) => x !== activa).sort((a, b) => a.usado - b.usado)[0]; if (!viejo) break; liberarRanura(viejo);
+    }
+  };
+  (activa as any).mes = mesAct;
+  let colaReserva: EscenaNeteo[] = []; let reservando = false;
+  const reservarSiguiente = () => {
+    if (quitada) { colaReserva = []; reservando = false; return; }
+    const e = colaReserva.shift(); if (!e) { reservando = false; return; }
+    if (!ranuras.has(clavePlan(e))) { const r = construirRanura(e); (r as any).mes = mesAct; }
+    const ric = (window as any).requestIdleCallback ?? ((f: any) => setTimeout(f, 60));
+    ric(reservarSiguiente, { timeout: 1500 });
+  };
+
   const api: Capa3d = {
     id, duracion,
+    actualizar(e) {
+      const t0 = performance.now();
+      const r = ranuras.get(clavePlan(e)) ?? construirRanura(e);
+      fasesAct = tiemposFases(e);
+      activar(r, mesAct);
+      msActualizar = Math.round((performance.now() - t0) * 100) / 100;
+      map.triggerRepaint();
+    },
+    reservar(es) {
+      for (const e of es) if (e && !ranuras.has(clavePlan(e)) && !colaReserva.includes(e)) colaReserva.push(e);
+      if (!reservando && colaReserva.length) { reservando = true; const ric = (window as any).requestIdleCallback ?? ((f: any) => setTimeout(f, 60)); ric(reservarSiguiente, { timeout: 1500 }); }
+    },
+    ponerAnio(anio) {
+      // antes de la obra: nada nuevo; año de obra: lo construido y lo recién plantado; + ANIOS_MADUREZ: estado final
+      const k = (anio - ANIO_OBRA) / ANIOS_MADUREZ;
+      const tc = fasesAct.crecer.t0;
+      const tt = anio < ANIO_OBRA ? 0 : Math.min(duracion, tc + (duracion - tc) * Math.min(1, Math.max(0, k)));
+      reproduciendo = false; salto = null; t = tt; aplicarT(tt); aplicarRealce(performance.now()); map.triggerRepaint();
+    },
     ponerRealce(a) { realceActivo = a; aplicarRealce(performance.now()); map.triggerRepaint(); },
     reproducir() { tInicio = performance.now(); t = 0; salto = null; reproduciendo = true; aplicarT(0); map.triggerRepaint(); },
     saltar() { if (!reproduciendo) return; salto = { desde: t, en: performance.now() }; map.triggerRepaint(); },
     ponerT(tt) { reproduciendo = false; salto = null; t = tt; aplicarT(tt); aplicarRealce(performance.now()); map.triggerRepaint(); },
     ponerVariante(v) { fundido = { desde: mostrar, hacia: v === 'B' ? 1 : 0, en: performance.now() }; map.triggerRepaint(); },
-    ponerMes(mm) { for (const p of partes) p.ponerMes?.(mm); map.triggerRepaint(); },
+    ponerMes(mm) { mesAct = mm; (activa as any).mes = mm; for (const p of partes) p.ponerMes?.(mm); map.triggerRepaint(); },
     ponerEscenario(e) {
       if (e.variante && (e.variante === 'B') !== (mostrar > 0.5)) api.ponerVariante(e.variante);
-      if (e.fecha) api.ponerMes(e.fecha.getMonth() + 1);
+      if (e.fecha && e.fecha.getMonth() + 1 !== mesAct) api.ponerMes(e.fecha.getMonth() + 1);
+      // T2: el año solo manda cuando el usuario lo mueve (el primer valor visto no congela la animación de Netear)
+      if (typeof e.anio === 'number') { if (anioVisto !== null && e.anio !== anioVisto) api.ponerAnio(e.anio); anioVisto = e.anio; }
     },
     animando: () => reproduciendo || !!fundido,
     ponerDivisor(x) {
@@ -242,11 +336,12 @@ export async function crearCapa3d(map: MLMap, escena: EscenaNeteo, op: { mes?: n
     stats: () => ({
       llamadas: renderer?.info.render.calls ?? 0, triangulos: renderer?.info.render.triangles ?? 0,
       instancias: partes.reduce((a, p) => a + (p.stats?.instancias ?? 0), 0), msConstruir,
+      geometrias: renderer?.info.memory.geometries ?? 0, ranuras: ranuras.size, msActualizar,
     }),
     quitar() {
       quitada = true; clearInterval(vigilante); map.off('webglcontextrestored', alRestaurar); map.off('style.load', alRestaurar);
       window.removeEventListener('keydown', tecla); try { if (map.getLayer(id)) map.removeLayer(id); } catch { /* */ }
-      for (const p of partes) p.liberar?.(); gEsc.dispose(); matEsc.dispose(); gVelo.dispose(); matVelo.dispose();
+      colaReserva = []; for (const r of [...ranuras.values()]) liberarRanura(r); gEsc.dispose(); matEsc.dispose(); gVelo.dispose(); matVelo.dispose();
     },
   };
   (window as any).__neteo3d = api;   // depuración y capturas
