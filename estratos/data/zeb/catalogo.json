@@ -83,9 +83,9 @@
       "por": {
        "clase": "IFCSLAB",
        "partida": "hormigon_estructural",
-       "excluir_nombre": "radier"
+       "excluir_nombre": "radier|on grade|sobre terreno|finish|terminaci|tile|cer[aá]mic|pavimento"
       },
-      "texto": "Supuesto: +3 días de descimbre por cada losa con moldaje (resistencia temprana menor). Muros, cimientos y radier no lo suman."
+      "texto": "Supuesto: +3 días de descimbre por cada losa con moldaje (resistencia temprana menor). Muros, cimientos, radieres (losas sobre terreno) y pisos de terminación no lo suman."
      }
     },
     {

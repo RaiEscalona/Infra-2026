@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const id = process.argv[2] ?? 'duplex';
+const b = await chromium.launch({ executablePath: '/usr/bin/chromium-browser', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 1500, height: 900 } }); const err = []; p.on('pageerror', (e) => err.push(String(e)));
+await p.goto(`http://127.0.0.1:5219/src/sim/zeb/demo.html?id=${id}`); await p.waitForSelector('#zeb-visor canvas', { timeout: 120000 }); await p.waitForTimeout(4000);
+console.log('resumen:', (await p.textContent('#zeb-ficha p.resumen').catch(() => '')).replace(/\s+/g, ' ').trim());
+console.log('no elegidas:', (await p.$$eval('#zeb-ficha .cambio.off h4', (n) => n.map((x) => x.textContent.replace(/\s+/g, ' ').trim()))).join(' | ') || 'ninguna');
+await p.screenshot({ path: `capturas/sim-zeb-${id}-techo.png` });
+await p.click('[data-cub=verde]').catch(() => {}); await p.waitForTimeout(1200); await p.screenshot({ path: `capturas/sim-zeb-${id}-techo-verde.png` });
+console.log('errores:', err); await b.close();

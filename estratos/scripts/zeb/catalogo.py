@@ -261,8 +261,8 @@ EFECTOS = {
     "hormigon_bajo_carbono": {
         "descripcion": "Hormigón premezclado con cemento con adiciones (puzolana o escoria) que reemplazan parte del clínker, con declaración ambiental (DAP) verificada. Se pide la misma resistencia especificada.",
         "estructura": {"tipo": "condicion", "texto": "Resistencia final igual, pero gana resistencia más lento: el calculista debe confirmar resistencia a 28 días con ensayos (NCh 1037) y el plazo de descimbre. No cambia el diseño."},
-        "plazo": {"dias": 3, "por": {"clase": "IFCSLAB", "partida": "hormigon_estructural", "excluir_nombre": "radier"},
-                  "texto": "Supuesto: +3 días de descimbre por cada losa con moldaje (resistencia temprana menor). Muros, cimientos y radier no lo suman."}},
+        "plazo": {"dias": 3, "por": {"clase": "IFCSLAB", "partida": "hormigon_estructural", "excluir_nombre": "radier|on grade|sobre terreno|finish|terminaci|tile|cer[aá]mic|pavimento"},
+                  "texto": "Supuesto: +3 días de descimbre por cada losa con moldaje (resistencia temprana menor). Muros, cimientos, radieres (losas sobre terreno) y pisos de terminación no lo suman."}},
     "grado_menor": {
         "descripcion": "Especificar un grado de hormigón menor (G30 → G25) en elementos donde el cálculo da holgura: menos cemento por m³.",
         "estructura": {"tipo": "resistencia", "texto": "Cambia la resistencia de diseño: requiere recalcular y modificar la memoria (DS 60). El límite axial 0,35·f'c·Ag en muros puede impedirlo."},

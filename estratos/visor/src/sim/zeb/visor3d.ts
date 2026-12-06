@@ -5,7 +5,7 @@ import { cargarThree } from '../../inmersion/motor';
 import type { MallaIfc } from '../neteo/ifc/malla';
 import { triangulosElemento } from './malla_util';
 import { NIVELES, NIVEL_COLOR, NIVEL_TXT, cuentaElemento, fmtCLP, fmtKg, opcionElegida, type Catalogo, type Elemento, type Nivel, type Resultado } from './calculo';
-import { type Kpi, CSS_OP, FRACCION_DEFECTO, MEDIDA_CORTO, MEDIDA_TXT, activas, kpis, carasDe, evaluar, orientaciones, propuesta, tarjetaHTML, type DatosEdificio, type Medida, type Variante } from './oportunidades';
+import { type Kpi, verdeM2, CSS_OP, FRACCION_DEFECTO, MEDIDA_CORTO, MEDIDA_TXT, activas, kpis, carasDe, evaluar, orientaciones, propuesta, tarjetaHTML, type DatosEdificio, type Medida, type Variante } from './oportunidades';
 import { TEMA } from './tema';
 import { CLASES, ambiente, materiales, uvCaja, type ClaseMat } from './realismo';
 import { CONTEXTO_DEFECTO, ETAPA_TXT, exportar, planificar, redAnual, type Candidato, type ContextoObra, type Etapa, type Plan, type Restricciones } from './plan';
@@ -183,12 +183,17 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   const ctxObra: ContextoObra = { ...CONTEXTO_DEFECTO, ...(opc.ctx ?? {}) };
   const restr: Restricciones = { nivelMax: nivel, etapa: ctxObra.etapa, diasMax: 5, costoPlazo: true, robusto: false, excluidas: [], forzadas: [], cubierta: opc.oportunidad ? 'nada' : 'paneles' };
   let plan: Plan = planificar(res, cat, restr, ctxObra);
+  /** Equipos, salas de máquinas, núcleos y parapetos que paneles y plantas deben evitar (no la cubierta misma). */
+  function obstaculosTecho() {
+    const techosG = new Set((malla.anclajes?.techos ?? []).map((x) => x.guid));
+    return malla.elementos.filter((em) => !techosG.has(em.guid) && em.tipo !== 'cubierta' && ((em.tipo === 'otro' && /equipo|sala de m|clima|estanque/i.test(porGuid.get(em.guid)?.nombre ?? '')) || /equipo|sala de m|núcleo|parapeto/i.test(porGuid.get(em.guid)?.nombre ?? '')))
+      .map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.8));
+  }
   function ponerOportunidad() {
     if (!op) return;
     if (opG) { escenas[1].remove(opG); opG.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); }
     const ventanas = malla.elementos.filter((em) => em.tipo === 'ventana' || em.tipo === 'puerta').map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.35));
-    const techosG = new Set((malla.anclajes?.techos ?? []).map((x) => x.guid));
-    const obst = malla.elementos.filter((em) => !techosG.has(em.guid) && em.tipo !== 'cubierta' && ((em.tipo === 'otro' && /equipo|sala de m|clima|estanque/i.test(porGuid.get(em.guid)?.nombre ?? '')) || /equipo|sala de m|núcleo|parapeto/i.test(porGuid.get(em.guid)?.nombre ?? ''))).map((em) => new THREE.Box3().setFromBufferAttribute(new THREE.Float32BufferAttribute(triangulosElemento(malla, em).pos, 3)).expandByScalar(0.8));
+    const obst = obstaculosTecho();
     const pr = propuesta(THREE, op.variante, malla.anclajes as any, ventanas, obst); opG = pr.grupo;
     op.datos.geo = op.variante.techo ? { medida: op.variante.techo, n: pr.n, total: pr.total } : undefined;
     if (op.sinGeometria) { opRes = new Set(); return; }   // BIM 06-12: desde NETEO el después lo dibujan sus propios constructores
@@ -233,7 +238,21 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
   }).sort((x, y) => y.area - x.area);
   const inclinado = malla.anclajes?.techos?.length ? malla.anclajes.techos.reduce((m, x) => (x.area_m2 > m.area_m2 ? x : m)) : null;
   restr.pendienteTecho = techos.some((x) => x.plano) ? 0 : inclinado?.pendiente_grados ?? 0;
+  // Paneles o plantas del plan sobre las caras reales de la cubierta (anclajes de la malla), alineados y a ≥ 0,5 m del borde;
+  // si la malla no detectó cubiertas, se usa el método por nombre de elemento.
   function ponerCubierta() {
+    if (cubiertaG) { escenas[1].remove(cubiertaG); cubiertaG.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); cubiertaG = null; }
+    const pv = plan.pv, vd = plan.verde; if (!(pv?.kwp) && !(vd?.area)) return;
+    const anc = malla.anclajes as any;
+    if (!anc?.techos?.length) return ponerCubiertaPorNombre();
+    const medida: Medida = pv?.kwp ? 'paneles' : 'verde', necesita = pv?.kwp ? Math.ceil(pv.kwp / 0.4) : Math.ceil((vd?.area ?? 0) / 1.2), obst = obstaculosTecho();
+    const todo = propuesta(THREE, { medida, techo: medida as any, fachada: false, fraccion: 1 }, anc, [], obst);
+    todo.grupo.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
+    if (!todo.total) return ponerCubiertaPorNombre();
+    cubiertaG = propuesta(THREE, { medida, techo: medida as any, fachada: false, fraccion: Math.min(1, necesita / todo.total) }, anc, [], obst).grupo;
+    escenas[1].add(cubiertaG);
+  }
+  function ponerCubiertaPorNombre() {
     if (cubiertaG) { escenas[1].remove(cubiertaG); cubiertaG.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); cubiertaG = null; }
     const pv = plan.pv, vd = plan.verde; if (!(pv?.kwp) && !(vd?.area)) return;
     cubiertaG = new THREE.Group(); const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3(), E = new THREE.Euler();
@@ -397,7 +416,7 @@ export async function abrirVisor(malla: MallaIfc, res: Resultado, cat: Catalogo,
       ${restr.cubierta === 'verde' && vd && tv ? (vd.limite === 'pendiente' ? `<p class="si"><small>El techo tiene ${Math.round(vd.pendiente)}° de pendiente: un techo verde extensivo no se sostiene sobre ${tv.pendiente_max_grados}°.</small></p>` : `<ul class="ef">
         <li><b>${vd.area} m²</b> de plantas nativas de secano · ${fmtCLP(vd.costo)} <small>(${vd.limite === 'presupuesto' ? 'lo limita el ahorro' : vd.limite === 'techo' ? 'lo limita el techo' : 'sin ahorro para pagarlo'}; precio estimado)</small></li>
         <li><b>Agua</b> retiene ~${Math.round(tv.retencion.valor * 100)} % de la lluvia · riego ${Math.round(vd.riego_m3).toLocaleString('es-CL')} m³/año</li>
-        <li><b>Carbono</b> <span class="pos">+${fmtKg(vd.co2)}</span> al construir; no se compensa con captura</li>
+        <li><b>Carbono</b> <span class="pos">+${fmtKg(vd.co2)}</span> al construir · <span class="${verdeM2(cat).neto < 0 ? 'neg' : 'pos'}">${verdeM2(cat).neto < 0 ? '−' : '+'}${fmtKg(Math.abs(vd.area * verdeM2(cat).neto))} a 30 años</span> con mantención y captura <small>(Kuronuma 2018, Getter 2009)</small></li>
         <li><b>Estructura</b> ${esc(tv.estructura.texto)}</li></ul>`) : ''}`;
     const cats = (cat.categorias ?? []).filter((c) => c.id !== 'energia');
     // BIM 06-12: impacto primero (carbono, costo, balance a 30 años, plazo); el detalle por partida va plegado debajo
