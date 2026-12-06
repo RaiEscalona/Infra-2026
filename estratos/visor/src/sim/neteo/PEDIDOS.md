@@ -230,3 +230,18 @@ Cambios **compatibles** (nada se quitó ni cambió de firma; solo se agregó). D
   `restricciones_predio2.json → edificios_excluidos`. 16 calles recortadas.
 - El predio es aproximado: rectángulo de la construcción existente + 2 m, recortado a la manzana (no hay catastro SII); el lote cubre ≥ 95 % de su envolvente.
 - Regenerar: `python scripts/neteo/escenas/escena.py m2-ifc-predio2` y `node scripts/neteo/escenas/precalcular.mjs m2-ifc 20000 7 _predio2`.
+
+## Para C y E — de D · 3D, ola 2
+- Nuevos métodos opcionales en `Instancias`: `ponerDetalle(0|1)` (LOD de copas; capa3d lo cambia solo por zoom < 17,6) y
+  `ponerRealce(0..1)` (halo lila tenue sobre lo nuevo). En `Capa3d`: `ponerRealce(activo)` (por defecto activo: pulso de 1,5 s
+  al terminar y luego un halo muy tenue). Al pasar a 'A' la capa pone un velo gris translúcido (apaga y desatura el "antes").
+- Para que el "después" de Cerro Navia luzca: la finalista `mas_diversa` (índice 2) es la de más techos verdes y fachadas;
+  `recomendada` solo trae 4 techos intervenidos (1 biosolar de 5 m², 2 FV, 1 frío). Los techos verdes de las capturas de la ola 1
+  venían de otra versión de la escena: no era un fallo del 3D.
+
+## Para C y coordinador — de G · IFC, segundo predio
+- `cargarIfc(file, …)` (y su alias `ifcAEscena(file, { map, base })`, pedido por C) prueba ahora **los dos predios del modo 2**
+  (`m2-ifc/base.json` y `base_predio2.json`) y elige el primero donde el edificio cabe: el IFC4 queda en `predio-98a5bcd2` y el de Revit
+  en `predio-0d678857`, ambos sin rojos (los ámbar son "altura sin dato" y "sin DEM"). La escena devuelta trae el origen de su propia
+  base: `escena.id` = `m2-ifc-predio2+example.ifc`, `escena.origen.origen_utm` = el de predio 2. Si pasas `base`, se respeta.
+- Captura: `visor/capturas/sim-neteo-ifc-05-revit-predio2.png`.

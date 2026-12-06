@@ -210,16 +210,9 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
   // la cámara bajo el suelo o se traba). La cámara queda ~60 m sobre la calle mirando a lo largo de ella.
   const ZOOM_ENTREGA = 17.6, pitchEntrega = 74;
   const centroObs = pj.ll(ojoPos.x, -ojoPos.z);
-  // durante el descenso el relieve del mapa pasa de su exageración (1,3 en el visor) a 1,0, igual que el suelo de Three
-  const terreno = (map as any).getTerrain?.() as { source: string; exaggeration?: number } | null;
-  const exag0 = terreno?.exaggeration ?? 1;
-  const rampaExag = (hasta: number, ms: number) => new Promise<void>((res) => {
-    if (!terreno || Math.abs(exag0 - 1) < 1e-3) return res();
-    const desde = (map as any).getTerrain?.()?.exaggeration ?? exag0, t0 = performance.now();
-    const paso = () => { const u = Math.min(1, (performance.now() - t0) / ms); try { map.setTerrain({ ...terreno, exaggeration: desde + (hasta - desde) * easeInOut(u) }); } catch { /* */ } if (u < 1) setTimeout(paso, 90); else res(); };
-    paso();
-  });
-  if (vivo) await Promise.all([volar(map, { center: centroObs, zoom: ZOOM_ENTREGA, pitch: pitchEntrega, bearing: rumbo }, 2600 * R), rampaExag(1, 2400 * R)]);
+  // Probado: llevar la exageración del relieve del mapa a 1,0 durante el descenso (setTerrain por pasos) deja el mapa negro
+  // y a ~5 fps mientras recarga el relieve. Se descartó; la costura se cubre con el velo del fundido.
+  if (vivo) await volar(map, { center: centroObs, zoom: ZOOM_ENTREGA, pitch: pitchEntrega, bearing: rumbo }, 2600 * R);
 
   // 3) espera: si la escena no está lista, órbita lenta (nunca congelado) y, pasados 2 s, un indicador sobrio
   let listo = false;
@@ -382,7 +375,6 @@ export async function entrarInmersion(op: OpcionesInmersion): Promise<() => void
     raiz.style.transition = 'none'; raiz.style.opacity = '0';
     velo.style.transition = 'opacity .175s ease-out'; velo.style.opacity = '0';
     await esperar(190);
-    rampaExag(exag0, 1800 * R);
     vivo = false; activa = null; ponerFase('fuera');
     // c) vuelo de vuelta a la vista anterior
     map.easeTo({ ...vistaMapa, duration: 2200 * R, easing: easeInOut, essential: true });

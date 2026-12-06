@@ -150,7 +150,7 @@ export function mutar(g: Genoma, p: Prep, r: () => number, tasa = 0.08): Genoma 
   for (let k = 0; k < h.suelo.length; k++) if (r() < 0.3) h.suelo[k] = Math.min(1, Math.max(0, h.suelo[k] + (r() - 0.5) * 0.4));
   if (r() < 0.3) h.calle.arboles = Math.min(1, Math.max(0, h.calle.arboles + (r() - 0.5) * 0.5));
   if (r() < 0.3) h.calle.permeable = Math.min(1, Math.max(0, h.calle.permeable + (r() - 0.5) * 0.5));
-  if (h.programa) {
+  if (h.programa && r() < 0.1) {   // solo ≤ 10 % de los hijos cambia el programa (lo caro); el resto viste las mismas piezas
     const pr = h.programa; const m = (x: number) => (r() < 0.2 ? r() : x);
     pr.disposicion = m(pr.disposicion); pr.orientacion = m(pr.orientacion); pr.tipologia = m(pr.tipologia); pr.reparto = m(pr.reparto);
     pr.genes = pr.genes.map(x => (r() < tasa ? Math.min(0.999, Math.max(0, x + (r() - 0.5) * 0.4)) : x));
@@ -184,8 +184,11 @@ function aplicarPrograma(h: Genoma, p: Prep, R: RestriccionesNeteo, escena: Esce
   if (!p.nSlots && !(R.programa ?? []).some(x => x.pieza === 'parque')) return { ok: true };
   if (!disponer) return { ok: false, motivo: 'el módulo de programa (programa.ts) aún no está disponible' };
   const par = escena.parcelas[0];
+  const clave = h.programa ? `${h.programa.disposicion},${h.programa.orientacion},${h.programa.tipologia},${h.programa.reparto},${h.programa.genes.join(',')}` : '';
+  const enCache = cacheProg.get(clave);
+  if (enCache && enCache.R === R && enCache.esc === escena) { if (!enCache.res.ok) return { ok: false, motivo: enCache.res.avisos[0] ?? enCache.res.rechazadas?.[0]?.motivo ?? 'el programa no cabe' }; prepDin.set(h, { p: enCache.p, res: enCache.res }); return { ok: true }; }
   const res = disponer({ poligono: par.poligono[0], normativa: par.normativa, calles: escena.calles }, R.programa ?? [], h.programa ?? { disposicion: 0, orientacion: 0, tipologia: 0, reparto: 0, genes: [] });
-  if (!res.ok) return { ok: false, motivo: res.avisos[0] ?? res.rechazadas?.[0]?.motivo ?? 'el programa no cabe' };
+  if (!res.ok) { guardarProg(clave, { R, esc: escena, res, p }); return { ok: false, motivo: res.avisos[0] ?? res.rechazadas?.[0]?.motivo ?? 'el programa no cabe' }; }
   const p2: Prep = { ...p, edificios: p.edificios.slice(0, p.nExistentes) };
   const huellas = res.piezas.filter(x => x.pieza !== 'parque').map(x => cerrar(x.huella));
   res.piezas.filter(x => x.pieza !== 'parque').forEach((pz: PiezaColocada, j) => {
@@ -194,9 +197,12 @@ function aplicarPrograma(h: Genoma, p: Prep, R: RestriccionesNeteo, escena: Esce
   });
   while (p2.edificios.length < p.edificios.length) p2.edificios.push({ ...p.edificios[p2.edificios.length] });
   p2.areaLibre = Math.max(0, res.area_libre_m2);
-  prepDin.set(h, { p: p2, res });
+  prepDin.set(h, { p: p2, res }); guardarProg(clave, { R, esc: escena, res, p: p2 });
   return { ok: true };
 }
+/** Caché de disposiciones del programa por genes (la mayoría de los hijos hereda el programa del padre). */
+const cacheProg = new Map<string, { R: RestriccionesNeteo; esc: EscenaNeteo; res: ResultadoPrograma; p: Prep }>();
+function guardarProg(k: string, v: { R: RestriccionesNeteo; esc: EscenaNeteo; res: ResultadoPrograma; p: Prep }) { if (cacheProg.size > 4000) cacheProg.clear(); cacheProg.set(k, v); }
 const cerrar = (r: P[]): P[] => (r.length && (r[0][0] !== r[r.length - 1][0] || r[0][1] !== r[r.length - 1][1]) ? [...r, r[0]] : r);
 
 // ---------- sustituto (coeficientes del prototipo; O(n edificios), microsegundos) ----------
@@ -205,7 +211,7 @@ export interface Metricas {
   retencion_m3_anio: number; riego_m3_anio: number; agua_neta_m3_anio: number;
   fraccion_fresca: number; deltaT_c: number; shannon_habitats: number; n_habitats: number; n_especies: number;
   gasto_vertical: number; areas: Record<string, number>;
-  acceso_demanda: number; acceso_personas: number; acceso_uf: number; gasto_calle: number; acceso_a_medias: number;
+  dutci_proxy: number; acceso_demanda: number; acceso_personas: number; acceso_uf: number; gasto_calle: number; acceso_a_medias: number;
   secuestro_kg_anio: number; n_arboles: number; copa_m2: number; m2_util: number; area_parque_m2: number;
 }
 export function evaluar(g: Genoma, p0: Prep, C: Coef): Metricas {
@@ -247,15 +253,19 @@ export function evaluar(g: Genoma, p0: Prep, C: Coef): Metricas {
   // veredas de calles locales (modo "ambiciosa", calles mutables): árboles a ambos lados (en vereda si quedan 1,20 m libres,
   // si no en oreja) y vereda drenante continua (ACC-06); mismos coeficientes del árbol de calle y del pavimento permeable
   const LL = (p.callesLocales ?? []).reduce((s, c) => s + c.largo * 2, 0);
+  let dutciProxy = 0;
   if (LL > 0) {
     const ac = C.calle.arbol_calle; const n = Math.floor((LL / ac.espaciado_m) * g.calle.arboles); nArb += n;
+    // proxy de la sombra nueva en vereda (lo que mide el evaluador a las 15:00): ~30 % de la sombra de cada copa cae en la vereda
+    const m2v = Math.max(1, p.m2Vereda || p.callesLocales.reduce((s, c) => s + c.largo * c.ancho * 2, 0));
+    dutciProxy = -6 * Math.min(1, (n * ac.copa_m2 * 0.3) / m2v);   // dutci_sombra_arbol = −6 °C bajo copa
     costo += n * ac.uf_unidad; inc += n * ac.co2_incorp_kg; sec += n * ac.co2_secuestro_kg_anio; riego += n * ac.riego_m3_anio; fresco += n * ac.copa_m2 * 1.5;
     add('arbol_calle', n * ac.copa_m2);
     const ap = p.callesLocales.reduce((s, c) => s + c.largo * c.ancho * 2, 0) * g.calle.permeable;
     costo += ap * C.calle.pavimento_permeable_calle.uf_m2; inc += ap * C.suelo.pavimento_permeable.co2_incorp_kg_m2; ret += ap * Pp * 0.7; fresco += ap * 0.3; add('pavimento_permeable_calle', ap);
   }
   const co2Neto = ((kwhPV + kwhAh) * fe + sec - inc / vida) / 1000;
-  const fraccion = fresco / (p.areaManzana + L * 10);
+  const fraccion = Math.min(1, fresco / (p.areaManzana + L * 10));   // fracción en [0,1]: en un predio chico las fachadas suman más m² que el suelo
   const hab: Record<string, number> = {};
   for (const [k, a] of Object.entries(areas)) {
     const h = C.techos[k]?.habitat ?? C.fachadas[k]?.habitat ?? C.suelo[k]?.habitat ?? (k === 'arbol_calle' ? 'arbolado_nativo' : null);
@@ -273,7 +283,7 @@ export function evaluar(g: Genoma, p0: Prep, C: Coef): Metricas {
     retencion_m3_anio: ret, riego_m3_anio: riego, agua_neta_m3_anio: ret - riego, fraccion_fresca: fraccion,
     deltaT_c: fraccion * C.enfriamiento.deltaT_por_fraccion_fresca, shannon_habitats: tot > 0 ? H : 0, n_habitats: Object.keys(hab).length,
     n_especies: nEsp, gasto_vertical: costo > 0 ? costoFach / costo : 0, areas,
-    acceso_demanda: accD, acceso_personas: accP, acceso_uf: accUF, gasto_calle: costo > 0 ? accUF / costo : 0, acceso_a_medias: accMed,
+    dutci_proxy: dutciProxy, acceso_demanda: accD, acceso_personas: accP, acceso_uf: accUF, gasto_calle: costo > 0 ? accUF / costo : 0, acceso_a_medias: accMed,
     secuestro_kg_anio: sec, n_arboles: nArb, copa_m2: nArb * (C.calle.arbol_calle.copa_m2 ?? 0) + (areas.miyawaki ?? 0),
     m2_util: res ? res.m2_util : p.edificios.reduce((s, e) => s + e.m2Util, 0), area_parque_m2: res?.area_parque_m2 ?? 0,
   };
@@ -294,6 +304,7 @@ export function plano(m: Metricas): MetricasSustituto {
     'agua.riego_verano_m3': m.riego_m3_anio,
     'agua.neta_m3': m.agua_neta_m3_anio,
     'calor.dt_c': m.deltaT_c,
+    'calor.indice': m.deltaT_c + m.dutci_proxy,   // ΔT del sustituto + proxy de ΔUTCI en vereda (solo árboles de calles locales)
     'calor.fresca_frac': m.fraccion_fresca,
     'biodiversidad.shannon': m.shannon_habitats,
     'biodiversidad.n_especies': m.n_especies,
@@ -317,7 +328,7 @@ export const DEF_OBJETIVOS: Record<IdObjetivo, DefObjetivo> = {
   evitar_cemento: { metrica: 'carbono.evitado_30a_t', escalaMin: 1 },
   captura_co2: { metrica: 'carbono.captura_t_anio', escalaMin: 0.01 },
   produccion_o2: { metrica: 'carbono.o2_t_anio', escalaMin: 0.01 },
-  calor: { metrica: 'calor.dt_c', escalaMin: 0.02 },
+  calor: { metrica: 'calor.indice', escalaMin: 0.02 },
   aire: { metrica: 'aire.copa_m2', escalaMin: 1 },
   agua: { metrica: 'agua.neta_m3', escalaMin: 1, metricaEscala: 'agua.escorrentia_invierno_m3' },
   agua_riego: { metrica: 'agua.riego_verano_m3', escalaMin: 1 },
