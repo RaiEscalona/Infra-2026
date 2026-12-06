@@ -293,7 +293,16 @@ function elegirManzanas(I: IndiceCenso, sel: SeleccionViva): Manzana[] {
   if (porCentro.length) return porCentro;
   // polígono más chico que una manzana: las que lo tocan (su centro cae dentro de la manzana)
   const c = centroide(anillo as P[]) as LonLat;
-  return cand.filter(m => dentroLL(c, m.anillo));
+  const porCentroide = cand.filter(m => dentroLL(c, m.anillo));
+  if (porCentroide.length) return porCentroide;
+  // issue #8 (Grass): zona chica con el centro en la calle → las manzanas que contienen algún vértice; si no, la más
+  // cercana al centroide (≤ ~30 m), igual que Punto
+  const porVertice = cand.filter(m => anillo.some(v => dentroLL(v as LonLat, m.anillo)));
+  if (porVertice.length) return porVertice;
+  const cu = lonlatAUtm(c as P); let best: Manzana | null = null, bd = Infinity;
+  const cand2 = cand.length ? cand : manzanasEnBbox(I, [c[0] - 0.0005, c[1] - 0.0005, c[0] + 0.0005, c[1] + 0.0005]);
+  for (const m of cand2) { const d = distLinea(cu, m.anillo.map(q => lonlatAUtm(q as P))); if (d < bd) { bd = d; best = m; } }
+  return best && bd <= 30 ? [best] : [];
 }
 
 // ============================== escena ==============================

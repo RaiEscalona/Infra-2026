@@ -43,6 +43,7 @@ let preparando = false;    // construyendo la escena en vivo: Netear y lo que si
 let ifcPendiente: File | null = null;
 let cobertura: { dato: string; estado: string; detalle: string }[] = [];
 let vivaDiag: Promise<any> | null = null;
+let diagSinCifras = false;   // issue #8: el diagnóstico falló → no girar para siempre
 let diag2050 = false;   // escena en vivo de la selección (para el Diagnóstico, antes de elegir acción)
 /** Selección del shell → SeleccionViva de escena_viva.ts (Z). */
 function aViva(s: Sel): any {
@@ -266,8 +267,8 @@ function alSeleccionar(s: Sel) {
   sel = s; modo = null; aviso = ''; error = ''; lineaBase = null; cobertura = []; normaLect = null; asambleaHTML = null;
   if (!s.ejemplo) {
     const yo = s;
-    vivaDiag = escenaViva(s, 'reestructurar').catch((e) => { console.warn('[shell] escena viva', e); return null; });
-    vivaDiag.then((r) => { if (sel !== yo || !r) return; lineaBase = r.lineaBase ?? null; cobertura = r.cobertura ?? []; if (paso === 'diagnostico') render(); else renderCabecera(); });
+    diagSinCifras = false; vivaDiag = escenaViva(s, 'reestructurar').catch((e) => { console.warn('[shell] escena viva', e); return null; });
+    vivaDiag.then((r) => { if (sel !== yo) return; if (!r) { vivaDiag = null; diagSinCifras = true; if (paso === 'diagnostico') render(); return; } diagSinCifras = false; lineaBase = r.lineaBase ?? null; cobertura = r.cobertura ?? []; if (paso === 'diagnostico') render(); else renderCabecera(); });
   } else vivaDiag = null;
   document.querySelectorAll('#nt-herr button').forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
   $('nt-ayuda').textContent = 'Los datos del lugar están en el panel de la derecha';
@@ -627,7 +628,8 @@ function renderDiagnostico() {
   const cob = cobertura.length ? `<details class="nx-det nz-cob"><summary>Cobertura de datos · ${cobertura.filter((c) => c.estado === 'ok').length} medidos, ${cobertura.filter((c) => c.estado === 'estimado').length} estimados, ${cobertura.filter((c) => c.estado === 'falta').length} faltan</summary><ul class="nx-det-c nz-lista">${cobertura.map((c) => `<li class="${esc(c.estado)}">${ICO[c.estado] ?? ''} ${esc(supuestoHumano(`${c.dato}: ${c.detalle}`) ?? `${c.dato.charAt(0).toUpperCase()}${c.dato.slice(1)}: ${sinJerga(c.detalle)}`)}</li>`).join('')}</ul></details>` : '';
   const ej = lb && aviso ? `<div class="nz-nota" style="margin-bottom:10px">Línea base de la escena de ejemplo (${esc(modo ? MODOS[modo].ej : '')}).</div>` : '';
   const s2050 = sel?.zona ? `<div class="nz-chips" style="margin:0 0 12px"><button class="nz-chip ${diag2050 ? 'on' : ''}" data-s2050="1" title="Escena base sector 2050: objetos con ID estable, tipo, fuente y confianza (clic en un objeto para su ficha)">Objetos (diagnóstico)</button></div>` : '';
-  const cargandoLB = !lb && !!vivaDiag && !sel?.ejemplo ? '<div class="nx-cargando" style="margin-bottom:16px"><i class="nx-spin"></i><span>Leyendo las cifras de tu selección…</span></div>' : '';
+  const cargandoLB = !lb && !!vivaDiag && !sel?.ejemplo ? '<div class="nx-cargando" style="margin-bottom:16px"><i class="nx-spin"></i><span>Leyendo las cifras de tu selección…</span></div>'
+    : !lb && diagSinCifras && !sel?.ejemplo ? '<div class="nx-cargando" style="margin-bottom:16px"><span>No pudimos leer las cifras de esta selección (no toca manzanas con datos del Censo). Prueba con un punto o una zona más grande.</span></div>' : '';
   $('nt-diag').innerHTML = `${cabPaso('Así está hoy', 'Cifras de tu selección por tema.')}${cargandoLB}${ej}${cob}${s2050}${cuerpo}${fuentes ? `<details class="nx-det"><summary>Método y fuentes</summary><ul class="nx-det-c nz-lista">${fuentes}</ul></details>` : ''}
     ${modo ? '<div class="nx-pie"><button class="nx-btn" id="nd-enc">Encargo →</button></div>' : ''}`;
   const el = $('nt-diag');
