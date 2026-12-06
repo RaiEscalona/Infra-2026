@@ -6,7 +6,7 @@
 // No edita archivos de NETEO (C, D, E, Z): usa window.__neteo, window.__visor.sims y escena_viva.ts (Z) si existe.
 import './shell.css';
 import { METR, fmtM, type FinVista } from '../sim/neteo/ficha';
-import { cabPaso } from '../sim/neteo/panel';
+import { cabPaso, avisoHumano, avisoVisible } from '../sim/neteo/panel';
 import { esc } from '../datalayers';
 import { GOOGLE_KEY as FOTO_FUENTE, COMO_ACTIVAR } from '../photoreal';
 
@@ -666,7 +666,7 @@ async function cargarValidar() {
 function renderValidar() {
   const f = fins()[S()?.elegida ?? 0]; const R = S()?.R;
   const reglas: string[] = (R?.restricciones ?? []).map((r: any) => r.regla).filter(Boolean);
-  const avisos: string[] = f?.avisos ?? [];
+  const avisos: string[] = (f?.avisos ?? []).filter(avisoVisible).map(avisoHumano);
   const n = S()?.base?.parcelas?.[0]?.normativa;
   const pasos = [
     { ok: !!n, t: `<b>Zona del plan regulador</b>${n?.zona ? ` · ${esc(String(n.zona))}` : ''}: usos y altura` },

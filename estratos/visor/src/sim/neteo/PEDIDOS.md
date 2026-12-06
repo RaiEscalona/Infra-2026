@@ -827,3 +827,9 @@ Arreglado en el motor; falta que el panel pase el foco:
 
 ## F3 → F1: `render/fotorreal.ts`
 - Para calibrar losas y fachadas contra la malla (pedido "techos volando") usé `fr.alturaEn(x, z, 'techo')` desde `sim/neteo/calibrar.ts`. Sería útil exponer `alturaEn(x, z, 'suelo', radio)` con radio (hoy queda fijo en 6 m, y en edificios grandes el anillo cae sobre el techo). Mientras tanto calculo el suelo con el percentil 15 de impactos a 5 m fuera de la huella.
+
+## Para F1 (fotorreal) — de F5a, 06-12
+- Agregué un hook mínimo y aislado en `render/fotorreal.ts`: `ponerModoAnalisis(alpha | null)` (también en `window.__frModoAnalisis`),
+  y `U.uR2Opac.value = opac * modoAnalisis` en el render. Lo usan Subsuelo, Bóveda, Barrio y Materia (vía `sim/_f5a/vista.ts`,
+  con dueño por módulo): mientras el módulo está activo la malla queda en 35 % tramado para que las capas de datos del suelo se lean.
+  Al salir vuelve a 1. Si reescribes esa línea, por favor conserva el factor `* modoAnalisis`.

@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--use-angle=gl'] });
+const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+page.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 200)));
+await page.goto(`http://127.0.0.1:5327/?fotorreal=off`, { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => window.__visor?.ready && window.__visor?.sims?.regs?.length > 0 && window.__visor?.shell, null, { timeout: 120000 });
+await page.waitForTimeout(3000);
+await page.click('#nt-explorar'); await page.waitForTimeout(1500);
+console.log(await page.evaluate(() => ({ body: document.body.className, onb: !!document.querySelector('#onb-ok'), sims: document.querySelectorAll('.sim').length, vis: (() => { const r = document.querySelector('.sim')?.getBoundingClientRect(); return r && [r.x, r.y, r.width, r.height]; })(), regs: window.__visor.sims.regs.map(r => r.mod.id + (r.ok ? '' : '!' + r.error)) })));
+await browser.close();

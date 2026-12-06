@@ -85,6 +85,9 @@ function cercanas(p: Pos, tipos: string[], n: number): Fuente[] {
   for (const f of st.fuentes.features) {
     const q = f.properties as any; if (!tipos.includes(q.tipo)) continue;
     const pos = (f.geometry as GeoJSON.Point).coordinates as Pos;
+    // F5a: nodos OSM sueltos (sin polígono) en pleno centro no son pozos de extracción (p. ej. «Filippo», node/4630984071,
+    // a 1,3 km de la Plaza de Armas: es un local de venta). Se excluyen a menos de 6 km de la Plaza.
+    if (q.tipo === 'aridos' && !q.area_ha && turf.distance(pos, [-70.6506, -33.4378]) < 6) continue;
     out.push({ tipo: q.tipo, nombre: q.nombre || TIPO_FUENTE[q.tipo]?.nombre || q.tipo, pos, dist: turf.distance(p, pos), area: q.area_ha || 0 });
   }
   out.sort((a, b) => a.dist - b.dist);
@@ -324,6 +327,8 @@ async function cargarDatos(ctx: Contexto) {
     map.addSource(S + 'fuentes', { type: 'geojson', data: fuentes });
     map.addSource(S + 'fuentes-pol', { type: 'geojson', data: ctx.data('sim/materia/web/fuentes_pol.geojson') });
     map.addSource(S + 'bld', { type: 'vector', url: `pmtiles://${location.origin}${ctx.data('base/web/buildings.pmtiles')}` });
+    // nodos de venta de áridos en pleno centro (no son pozos): ver cercanas()
+    const noPozo: any = ['!', ['in', ['get', 'fuente'], ['literal', ['OSM node/4630984071', 'OSM node/8576815585']]]];
     const colTipo: any = ['match', ['get', 'tipo'], ...Object.entries(TIPO_FUENTE).flatMap(([k, v]) => [k, v.color]), '#84cc16'];
 
     // Escala ciudad: columnas de 500 m con la masa construida de cada celda.
@@ -345,11 +350,11 @@ async function cargarDatos(ctx: Contexto) {
       paint: { 'fill-color': colTipo, 'fill-opacity': 0.28 } } as any, before('anchor-data'));
     map.addLayer({ id: S + 'fuentes-pol-l', type: 'line', source: S + 'fuentes-pol', layout: hid,
       paint: { 'line-color': colTipo, 'line-width': 1.6, 'line-blur': 0.6, 'line-opacity': 0.9 } } as any, before('anchor-overlay'));
-    map.addLayer({ id: S + 'fuentes-halo', type: 'circle', source: S + 'fuentes', layout: hid,
+    map.addLayer({ id: S + 'fuentes-halo', type: 'circle', source: S + 'fuentes', filter: noPozo, layout: hid,
       paint: { 'circle-color': colTipo, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 6, 14, 16], 'circle-blur': 1, 'circle-opacity': 0.55 } } as any, before('anchor-overlay'));
-    map.addLayer({ id: S + 'fuentes', type: 'circle', source: S + 'fuentes', layout: hid,
+    map.addLayer({ id: S + 'fuentes', type: 'circle', source: S + 'fuentes', filter: noPozo, layout: hid,
       paint: { 'circle-color': colTipo, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 2, 14, 4.5], 'circle-stroke-color': '#0a0910', 'circle-stroke-width': 0.8 } } as any, before('anchor-overlay'));
-    map.addLayer({ id: S + 'fuentes-txt', type: 'symbol', source: S + 'fuentes', minzoom: 10.5, filter: ['!=', ['get', 'nombre'], ''], layout: { ...hid,
+    map.addLayer({ id: S + 'fuentes-txt', type: 'symbol', source: S + 'fuentes', minzoom: 10.5, filter: ['all', noPozo, ['!=', ['get', 'nombre'], '']], layout: { ...hid,
       'text-field': ['get', 'nombre'], 'text-font': ['Noto Sans Regular'], 'text-size': 10.5, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 12 },
       paint: { 'text-color': '#ecfccb', 'text-halo-color': '#0a0910', 'text-halo-width': 1.4 } } as any, before('anchor-overlay'));
     // Línea en el suelo: halo ancho y difuso + núcleo con pulso animado (line-gradient).

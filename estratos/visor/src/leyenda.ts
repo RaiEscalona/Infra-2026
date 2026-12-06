@@ -37,7 +37,7 @@ export const num = (x: number | null | undefined, d = 1): string => {
 const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 const ESTILO = `
-#leyenda-sim{position:absolute;left:472px;bottom:96px;z-index:6;width:262px;max-height:calc(100% - 260px);overflow:auto;background:rgba(9,9,13,.92);
+#leyenda-sim{position:absolute;left:312px;top:64px;z-index:6;width:262px;max-height:calc(100% - 210px);overflow:auto;background:rgba(9,9,13,.92);
   border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;color:#e7e5ee;font:12px/1.4 Inter,system-ui,sans-serif;
   backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.35);transition:opacity .25s ease-out}
 #leyenda-sim.hidden{display:none}
@@ -98,6 +98,10 @@ export function leyenda(cfg: Leyenda | null) {
   const malla = usaMalla && foto ? `<label class="lg-m"><input type="checkbox" id="lg-malla" ${quiereMalla ? 'checked' : ''}> Ver los datos a través de la malla 3D</label>` : '';
   d.innerHTML = `<div class="lg-t">${esc(cfg.titulo)}</div><div class="lg-x">${esc(cfg.explica)}</div>${sel}${items}${escala}${cfg.nota ? `<div class="lg-n">${esc(cfg.nota)}</div>` : ''}${malla}`;
   d.classList.remove('hidden');
+  // al lado de la lista de simulaciones (su ancho cambia con el shell)
+  const lp = document.getElementById('layers-panel')?.getBoundingClientRect();
+  if (lp && lp.width > 0 && innerWidth > 900) { d.style.left = `${Math.round(lp.right + 12)}px`; d.style.top = `${Math.round(Math.max(64, lp.top))}px`; }
+  else { d.style.left = ''; d.style.top = ''; }
   const cb = d.querySelector<HTMLInputElement>('#lg-malla');
   if (cb) cb.onchange = () => { quiereMalla = cb.checked; analisis(quiereMalla); };
 }
