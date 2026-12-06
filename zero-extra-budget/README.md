@@ -38,6 +38,7 @@ Las descargas crudas y scripts (`scratch/`) quedaron en la máquina de Raimundo.
 | Z14 | Viabilidad estructural | `structural_constraints` |
 | Z15 | Tramitación de modificaciones de proyecto | `modification_permits_cl` |
 | Z16 | Integración de las cinco dimensiones | `viability_schema` |
+| Z17 | Incentivos para edificios nuevos y existentes | [Informe](reportes/Z17-incentivos-zerodelta.md) · [Datos](datos/incentivos_edificios_cl.json) · [Motor](incentivos/README.md) |
 
 ## Hallazgos principales
 - **Presupuesto neutro: se sostiene en especificación, no en lo visible.** Acero de horno eléctrico (AZA 287 kgCO2e/t vs 2.550 de alto

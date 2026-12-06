@@ -1,0 +1,58 @@
+{
+  "predio": {
+    "cut": "13123",
+    "poligono_aguilucho_verificado": true,
+    "zona": "E3",
+    "constructibilidad_base": 1.1,
+    "densidad_base": 400,
+    "superficie_computable_m2": 800,
+    "zona_con_incentivo_184_verificado": true
+  },
+  "edificio": {
+    "tipo": "nuevo",
+    "destino": "residencial",
+    "tramite_dom": "nuevo_o_modificacion_aplicable"
+  },
+  "solicitante": {"tipo": "inmobiliaria"},
+  "diseno": {
+    "plano_detalle_03_verificado": true,
+    "antejardin_perpetuo_permeable_y_reglamentario": false,
+    "fraccion_cubierta_verde": 0.55
+  },
+  "documentos": {"cvs_precertificado_minvu": true},
+  "evaluar_combinacion": ["aguilucho_cvs"],
+  "guardas": {
+    "intencion": true,
+    "prestaciones": true,
+    "normativa": true,
+    "estructura": true,
+    "impacto_menor": true
+  },
+  "presupuesto": {
+    "titular": "promotor_demo",
+    "fin_obra": "2027-12-31",
+    "obra_base_clp": 1000000000,
+    "obra_propuesta_bruta_clp": 1015000000,
+    "flujos": [
+      {
+        "id": "compra_luminarias",
+        "tipo": "ahorro_obra",
+        "titular": "promotor_demo",
+        "monto_clp": 16000000,
+        "fecha": "2027-09-01",
+        "estado": "confirmado",
+        "evidencia": "SUPUESTO DE EJEMPLO. Diferencia en cotización de partida, todavía no descontada del costo bruto."
+      },
+      {
+        "id": "venta_superficie_adicional",
+        "tipo": "ingreso_adicional",
+        "incentivo_id": "aguilucho_cvs",
+        "titular": "promotor_demo",
+        "monto_clp": 20000000,
+        "fecha": "2028-01-01",
+        "estado": "proyectado",
+        "evidencia": "SUPUESTO DE EJEMPLO. Margen incremental por verificar."
+      }
+    ]
+  }
+}

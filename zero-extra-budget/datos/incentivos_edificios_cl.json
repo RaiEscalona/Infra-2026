@@ -1,0 +1,5107 @@
+{
+  "dataset": "incentivos_edificios_cl",
+  "version": "1.0",
+  "generado": "2026-12-06",
+  "agente": "ZeroDelta / Opus y Sonnet / implementación Codex",
+  "descripcion": "Instrumentos ambientales, económicos y jurídicos aplicables a edificios de Chile.",
+  "campos": {
+    "id": "Clave estable del instrumento o variante.",
+    "estado": "Estado al corte, con periodos cuando se verificó su delimitación.",
+    "periodos": "Ventanas inclusivas en el calendario civil con estado por ventana.",
+    "regla": "Árbol trivalente de requisitos y comprobaciones documentales.",
+    "monto": "Magnitud urbanística, techo, fórmula o cotización según el instrumento.",
+    "compatibilidad": "Notas y pares verificados o pendientes. Ausencia de par implica revisión.",
+    "fuentes": "Claves del registro de fuentes y localizadores primarios de este archivo.",
+    "flujos_permitidos": "Categorías admisibles para flujos financieros vinculados."
+  },
+  "registros": [
+    {
+      "id": "lguc_184",
+      "nombre": "Marco habilitante de incentivos urbanísticos",
+      "categoria": "marco_normativo",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "DFL 458, art. 184 y 184 bis; leyes 20.958, 21.078, 21.450 y 21.807",
+      "periodos": [],
+      "beneficiarios": "Titulares de proyectos sujetos a un IPT aplicable.",
+      "modificaciones_arquitectonicas": "Proyectar el aporte vigente, ejecutarlo y acreditarlo para la recepción, también por etapa cuando corresponda.",
+      "monto": {
+        "tipo": "sin_transferencia_directa",
+        "detalle": "La magnitud proviene de la ordenanza y la zona aplicables."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "predio.zona_con_incentivo_184_verificado",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "edificio.tramite_dom",
+            "op": "eq",
+            "valor": "nuevo_o_modificacion_aplicable"
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "El art. 184 excluye los arts. 63, 107, 108 y 109 en el área respectiva, incluso si un proyecto no se acoge. Revisar regla local y el régimen de patrimonio.",
+        "pares": [
+          {
+            "id": "lguc_63_fusion",
+            "estado": "incompatible",
+            "nota": "Art. 184: exclusión territorial del art. 63."
+          }
+        ]
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "lguc",
+        "20958",
+        "21078",
+        "21450",
+        "21807",
+        "ddu540",
+        "21558"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Incluye desde 2026 equipamiento y obras de cuidado ambiental o eficiencia energética. No crea un bono uniforme."
+    },
+    {
+      "id": "lguc_63_fusion",
+      "nombre": "Aumento de constructibilidad por fusión predial",
+      "categoria": "urbanistico_general",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "LGUC art. 63, condicionado por art. 184",
+      "periodos": [],
+      "beneficiarios": "Titular de predios fusionados.",
+      "modificaciones_arquitectonicas": "Verificar fusión, superficie y bases ante DOM.",
+      "monto": {
+        "tipo": "parametros_prc",
+        "variaciones": {
+          "constructibilidad": {
+            "incremento_relativo": 0.3
+          }
+        }
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.tramite_dom",
+            "op": "eq",
+            "valor": "nuevo_o_modificacion_aplicable"
+          },
+          {
+            "campo": "predio.fusion_inscrita",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "predio.zona_con_incentivo_184_verificado",
+            "op": "eq",
+            "valor": false
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional"
+      ],
+      "fuentes": [
+        "lguc",
+        "21807"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "aguilucho_cvs",
+      "nombre": "El Aguilucho – certificación CVS",
+      "categoria": "bonificacion_urbanistica",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Providencia, polígono Plano de Detalle 03, barrio El Aguilucho",
+        "cut": [
+          "13123"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Decreto Ex. 701/2025, Ordenanza Local art. 4.2.28 a)",
+      "periodos": [
+        {
+          "desde": "2025-05-29",
+          "hasta": null,
+          "estado": "vigente"
+        }
+      ],
+      "beneficiarios": "Titulares de proyectos residenciales dentro del polígono. El propietario mantiene las condiciones a perpetuidad.",
+      "modificaciones_arquitectonicas": "Diseñar conforme al Plano de Detalle 03 y manual CVS; integrar confort, agua, energía, materiales y residuos según proyecto.",
+      "monto": {
+        "tipo": "parametros_prc",
+        "variaciones": {
+          "constructibilidad": {
+            "incremento_relativo": 0.3
+          }
+        }
+      },
+      "regla": {
+        "todos": [
+          {
+            "todos": [
+              {
+                "campo": "predio.cut",
+                "op": "eq",
+                "valor": "13123"
+              },
+              {
+                "campo": "predio.poligono_aguilucho_verificado",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "predio.zona",
+                "op": "en",
+                "valor": [
+                  "E5 (C+A)",
+                  "E3",
+                  "EA3",
+                  "EA5",
+                  "EA5/pa",
+                  "EA7/pa"
+                ]
+              },
+              {
+                "campo": "edificio.tramite_dom",
+                "op": "eq",
+                "valor": "nuevo_o_modificacion_aplicable"
+              },
+              {
+                "campo": "diseno.plano_detalle_03_verificado",
+                "op": "eq",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "nuevo"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "documentos.cvs_precertificado_minvu",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "alguno": [
+              {
+                "campo": "documentos.cvs_final",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.declaracion_jurada_acredita_cvs_obtenido",
+                "op": "eq",
+                "valor": true
+              }
+            ]
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Art. 4.2.28 desplaza arts. 3.3.04 y 3.3.05 locales. Confirmar acumulación con letras b) y c) en DOM.",
+        "pares": [
+          {
+            "id": "lguc_63_fusion",
+            "estado": "incompatible",
+            "nota": "Art. 184: exclusión territorial del art. 63."
+          },
+          {
+            "id": "aguilucho_vegetal",
+            "estado": "requiere_verificacion",
+            "nota": "Sin suma automática; confirmar aplicación conjunta, parámetro y destino con DOM."
+          },
+          {
+            "id": "aguilucho_integracion",
+            "estado": "requiere_verificacion",
+            "nota": "Sin suma automática; confirmar aplicación conjunta, parámetro y destino con DOM."
+          },
+          {
+            "id": "cvs_nueva",
+            "estado": "compatible",
+            "nota": "La CVS aporta la evidencia exigida por la letra a)."
+          },
+          {
+            "id": "cev_privada_nueva",
+            "estado": "compatible",
+            "nota": "La CEV de vivienda nueva y la CVS pueden coexistir."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional"
+      ],
+      "fuentes": [
+        "aguilucho_do",
+        "aguilucho_plano",
+        "cvs",
+        "lguc"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "En diseño, si falta certificado final, la oportunidad queda pendiente. Se presenta precertificación al permiso y CVS nivel Certificado o superior, o declaración jurada de obtención efectiva, a recepción.",
+      "regla_permiso": {
+        "todos": [
+          {
+            "todos": [
+              {
+                "campo": "predio.cut",
+                "op": "eq",
+                "valor": "13123"
+              },
+              {
+                "campo": "predio.poligono_aguilucho_verificado",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "predio.zona",
+                "op": "en",
+                "valor": [
+                  "E5 (C+A)",
+                  "E3",
+                  "EA3",
+                  "EA5",
+                  "EA5/pa",
+                  "EA7/pa"
+                ]
+              },
+              {
+                "campo": "edificio.tramite_dom",
+                "op": "eq",
+                "valor": "nuevo_o_modificacion_aplicable"
+              },
+              {
+                "campo": "diseno.plano_detalle_03_verificado",
+                "op": "eq",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "nuevo"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "documentos.cvs_precertificado_minvu",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "aguilucho_vegetal",
+      "nombre": "El Aguilucho – superficie vegetal",
+      "categoria": "bonificacion_urbanistica",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Providencia, polígono Plano de Detalle 03, barrio El Aguilucho",
+        "cut": [
+          "13123"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Decreto Ex. 701/2025, Ordenanza Local art. 4.2.28 b)",
+      "periodos": [
+        {
+          "desde": "2025-05-29",
+          "hasta": null,
+          "estado": "vigente"
+        }
+      ],
+      "beneficiarios": "Titulares de proyectos en el polígono; mantenimiento a perpetuidad a cargo del propietario.",
+      "modificaciones_arquitectonicas": "Cubierta conforme NCh 3626, suelo natural con flora adaptada y riego, o antejardín accesible y a nivel. En E3/EA aplicar restricciones de estacionamientos, rampas, subterráneos, medidores y pavimentos.",
+      "monto": {
+        "tipo": "parametros_prc",
+        "variaciones": {
+          "densidad": {
+            "incremento_relativo": 0.2
+          }
+        }
+      },
+      "regla": {
+        "todos": [
+          {
+            "todos": [
+              {
+                "campo": "predio.cut",
+                "op": "eq",
+                "valor": "13123"
+              },
+              {
+                "campo": "predio.poligono_aguilucho_verificado",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "predio.zona",
+                "op": "en",
+                "valor": [
+                  "E5 (C+A)",
+                  "E3",
+                  "EA3",
+                  "EA5",
+                  "EA5/pa",
+                  "EA7/pa"
+                ]
+              },
+              {
+                "campo": "edificio.tramite_dom",
+                "op": "eq",
+                "valor": "nuevo_o_modificacion_aplicable"
+              },
+              {
+                "campo": "diseno.plano_detalle_03_verificado",
+                "op": "eq",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "alguno": [
+              {
+                "todos": [
+                  {
+                    "campo": "predio.zona",
+                    "op": "eq",
+                    "valor": "E5 (C+A)"
+                  },
+                  {
+                    "alguno": [
+                      {
+                        "todos": [
+                          {
+                            "campo": "diseno.fraccion_cubierta_verde",
+                            "op": "min",
+                            "valor": 0.5
+                          },
+                          {
+                            "campo": "diseno.nch3626",
+                            "op": "eq",
+                            "valor": true
+                          }
+                        ]
+                      },
+                      {
+                        "todos": [
+                          {
+                            "campo": "diseno.fraccion_area_libre_plantada",
+                            "op": "min",
+                            "valor": 0.2
+                          },
+                          {
+                            "campo": "diseno.plantacion_natural_y_riego",
+                            "op": "eq",
+                            "valor": true
+                          }
+                        ]
+                      },
+                      {
+                        "todos": [
+                          {
+                            "campo": "diseno.antejardin_perpetuo_permeable_y_reglamentario",
+                            "op": "eq",
+                            "valor": true
+                          },
+                          {
+                            "campo": "documentos.dom_confirma_antejardin_e5",
+                            "op": "eq",
+                            "valor": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "todos": [
+                  {
+                    "campo": "predio.zona",
+                    "op": "en",
+                    "valor": [
+                      "E3",
+                      "EA3",
+                      "EA5",
+                      "EA5/pa",
+                      "EA7/pa"
+                    ]
+                  },
+                  {
+                    "campo": "diseno.antejardin_perpetuo_permeable_y_reglamentario",
+                    "op": "eq",
+                    "valor": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": [
+          {
+            "id": "lguc_63_fusion",
+            "estado": "incompatible",
+            "nota": "Art. 184: exclusión territorial del art. 63."
+          },
+          {
+            "id": "aguilucho_integracion",
+            "estado": "requiere_verificacion",
+            "nota": "Sin suma automática; confirmar aplicación conjunta, parámetro y destino con DOM."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional"
+      ],
+      "fuentes": [
+        "aguilucho_do",
+        "aguilucho_plano"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "E5 tiene alternativa de antejardín en la tabla con asterisco y una norma de zona sin antejardín; requiere confirmación predial."
+    },
+    {
+      "id": "aguilucho_integracion",
+      "nombre": "El Aguilucho – integración social",
+      "categoria": "bonificacion_urbanistica",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Providencia, polígono Plano de Detalle 03, barrio El Aguilucho",
+        "cut": [
+          "13123"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Decreto Ex. 701/2025, Ordenanza Local art. 4.2.28 c)",
+      "periodos": [
+        {
+          "desde": "2025-05-29",
+          "hasta": null,
+          "estado": "vigente"
+        }
+      ],
+      "beneficiarios": "Titular que destina al menos 20% de viviendas a programas MINVU de interés público.",
+      "modificaciones_arquitectonicas": "Incorporar viviendas de interés público; singularizarlas en permisos y recepciones. Revisar estacionamientos de estas unidades.",
+      "monto": {
+        "tipo": "parametros_prc",
+        "variaciones": {
+          "constructibilidad": {
+            "incremento_relativo": 0.3
+          },
+          "densidad": {
+            "incremento_relativo": 0.3
+          }
+        }
+      },
+      "regla": {
+        "todos": [
+          {
+            "todos": [
+              {
+                "campo": "predio.cut",
+                "op": "eq",
+                "valor": "13123"
+              },
+              {
+                "campo": "predio.poligono_aguilucho_verificado",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "predio.zona",
+                "op": "en",
+                "valor": [
+                  "E5 (C+A)",
+                  "E3",
+                  "EA3",
+                  "EA5",
+                  "EA5/pa",
+                  "EA7/pa"
+                ]
+              },
+              {
+                "campo": "edificio.tramite_dom",
+                "op": "eq",
+                "valor": "nuevo_o_modificacion_aplicable"
+              },
+              {
+                "campo": "diseno.plano_detalle_03_verificado",
+                "op": "eq",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "diseno.fraccion_vip_minvu",
+            "op": "min",
+            "valor": 0.2
+          },
+          {
+            "campo": "diseno.incrementos_destinados_exclusivamente_vip",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": [
+          {
+            "id": "lguc_63_fusion",
+            "estado": "incompatible",
+            "nota": "Art. 184: exclusión territorial del art. 63."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional"
+      ],
+      "fuentes": [
+        "aguilucho_do",
+        "aguilucho_plano",
+        "lguc"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Aumentos exclusivos para vivienda de interés público; no monetizar como superficie vendible libre."
+    },
+    {
+      "id": "aguilucho_borrador",
+      "nombre": "Anteproyecto El Aguilucho",
+      "categoria": "antecedente",
+      "estado": "anteproyecto",
+      "ubicacion": {
+        "ambito": "Providencia, barrio El Aguilucho",
+        "cut": [
+          "13123"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Texto previo a publicación del Decreto Ex. 701/2025",
+      "periodos": [],
+      "beneficiarios": "Consulta histórica.",
+      "modificaciones_arquitectonicas": "Consultar la versión publicada para diseñar.",
+      "monto": {
+        "tipo": "sin_transferencia_directa",
+        "detalle": "Documento de tramitación."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "predio.cut",
+            "op": "eq",
+            "valor": "13123"
+          },
+          {
+            "campo": "predio.poligono_aguilucho_verificado",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "predio.zona",
+            "op": "en",
+            "valor": [
+              "E5 (C+A)",
+              "E3",
+              "EA3",
+              "EA5",
+              "EA5/pa",
+              "EA7/pa"
+            ]
+          },
+          {
+            "campo": "edificio.tramite_dom",
+            "op": "eq",
+            "valor": "nuevo_o_modificacion_aplicable"
+          },
+          {
+            "campo": "diseno.plano_detalle_03_verificado",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "aguilucho_anteproyecto",
+        "aguilucho_do"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "lobarnechea_cvs",
+      "nombre": "Lo Barnechea – Incentivo 8 CVS",
+      "categoria": "bonificacion_urbanistica",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Lo Barnechea, cinco zonas tabuladas",
+        "cut": [
+          "13115"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Decreto Alcaldicio 970/2025, Incentivo 8 de Ordenanza Local",
+      "periodos": [
+        {
+          "desde": "2025-10-30",
+          "hasta": null,
+          "estado": "vigente"
+        }
+      ],
+      "beneficiarios": "Titular de proyecto de vivienda nueva en zona con Incentivo 8.",
+      "modificaciones_arquitectonicas": "Incorporar medidas de certificación y verificar envolvente, uso y cuadros de zona con DOM.",
+      "monto": {
+        "tipo": "parametros_prc",
+        "por_zona": {
+          "ZHE-2-DC1": {
+            "densidad": {
+              "base": 10,
+              "final": 12
+            },
+            "ocupacion_suelo": {
+              "base": 0.1,
+              "final": 0.12
+            },
+            "constructibilidad": {
+              "base": 0.2,
+              "final": 0.24
+            }
+          },
+          "ZHE-2-DC2": {
+            "densidad": {
+              "base": 10,
+              "final": 12
+            },
+            "ocupacion_suelo": {
+              "base": 0.1,
+              "final": 0.12
+            },
+            "constructibilidad": {
+              "base": 0.2,
+              "final": 0.24
+            }
+          },
+          "ZHE-2-DC3": {
+            "densidad": {
+              "base": 8,
+              "final": 10
+            },
+            "ocupacion_suelo": {
+              "base": 0.1,
+              "final": 0.12
+            },
+            "constructibilidad": {
+              "base": 0.1,
+              "final": 0.12
+            }
+          },
+          "ZHE-2.1": {
+            "densidad": {
+              "base": 40,
+              "final": 60
+            },
+            "ocupacion_suelo": {
+              "base": 0.35,
+              "final": 0.4
+            },
+            "constructibilidad": {
+              "base": 0.4,
+              "final": 0.45
+            }
+          },
+          "ZEE-3c": {
+            "densidad": {
+              "base": 40,
+              "final": 60
+            },
+            "ocupacion_suelo": {
+              "base": 0.35,
+              "final": 0.4
+            },
+            "constructibilidad": {
+              "base": 0.4,
+              "final": 0.45
+            }
+          }
+        }
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "predio.cut",
+            "op": "eq",
+            "valor": "13115"
+          },
+          {
+            "campo": "predio.zona",
+            "op": "en",
+            "valor": [
+              "ZHE-2-DC1",
+              "ZHE-2-DC2",
+              "ZHE-2-DC3",
+              "ZHE-2.1",
+              "ZEE-3c"
+            ]
+          },
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "nuevo"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "edificio.tramite_dom",
+            "op": "eq",
+            "valor": "nuevo_o_modificacion_aplicable"
+          },
+          {
+            "campo": "documentos.asesor_cvs_permiso",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.cvs_final",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.dom_zona_incentivo_8_confirmada",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": [
+          {
+            "id": "lguc_63_fusion",
+            "estado": "incompatible",
+            "nota": "Art. 184: exclusión territorial del art. 63."
+          },
+          {
+            "id": "lobarnechea_laderas",
+            "estado": "incompatible",
+            "nota": "Usar solo la fila conjunta publicada 5+8 para calcular el escenario acumulado, evitando repetir componentes."
+          },
+          {
+            "id": "lobarnechea_laderas_cvs",
+            "estado": "incompatible",
+            "nota": "Usar solo la fila conjunta publicada 5+8 para calcular el escenario acumulado, evitando repetir componentes."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional"
+      ],
+      "fuentes": [
+        "lobarnechea",
+        "lobarnechea_do",
+        "lobarnechea_web",
+        "cvs"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Cobertura parcial del Incentivo 8. La ausencia de otra zona en esta regla no determina su situación en el PRC.",
+      "regla_permiso": {
+        "todos": [
+          {
+            "campo": "predio.cut",
+            "op": "eq",
+            "valor": "13115"
+          },
+          {
+            "campo": "predio.zona",
+            "op": "en",
+            "valor": [
+              "ZHE-2-DC1",
+              "ZHE-2-DC2",
+              "ZHE-2-DC3",
+              "ZHE-2.1",
+              "ZEE-3c"
+            ]
+          },
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "nuevo"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "edificio.tramite_dom",
+            "op": "eq",
+            "valor": "nuevo_o_modificacion_aplicable"
+          },
+          {
+            "campo": "documentos.asesor_cvs_permiso",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.dom_zona_incentivo_8_confirmada",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "papudo_z2b",
+      "nombre": "Papudo – mitigación y sustentabilidad Z2b",
+      "categoria": "bonificacion_urbanistica",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Papudo, zona Z2b",
+        "cut": [
+          "05403"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Decreto Alcaldicio 405/2023, zona Z2b",
+      "periodos": [
+        {
+          "desde": "2023-03-23",
+          "hasta": null,
+          "estado": "vigente"
+        }
+      ],
+      "beneficiarios": "Titular de proyecto en zona Z2b.",
+      "modificaciones_arquitectonicas": "Evaluar pasivo energético, tratamiento de aguas grises, cubierta vegetal y exigencias de prevención de maremoto.",
+      "monto": {
+        "tipo": "parametros_prc",
+        "por_zona": {
+          "Z2b": {
+            "densidad": {
+              "base": 72,
+              "final": 180
+            },
+            "ocupacion_suelo": {
+              "base": 0.2,
+              "final": 0.2
+            },
+            "constructibilidad": {
+              "base": 0.4,
+              "final": 0.8
+            },
+            "altura_m": {
+              "base": 7,
+              "final": 14
+            },
+            "pisos": {
+              "base": 2,
+              "final": 4
+            }
+          }
+        }
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "predio.cut",
+            "op": "eq",
+            "valor": "05403"
+          },
+          {
+            "campo": "predio.zona",
+            "op": "eq",
+            "valor": "Z2b"
+          },
+          {
+            "campo": "edificio.tramite_dom",
+            "op": "eq",
+            "valor": "nuevo_o_modificacion_aplicable"
+          },
+          {
+            "campo": "diseno.sistemas_pasivos_energia",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "diseno.fraccion_aguas_grises_tratadas",
+            "op": "min",
+            "valor": 1
+          },
+          {
+            "campo": "diseno.riego_tecnificado_aguas_tratadas",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "diseno.cubierta_verde_fraccion_ocupacion_suelo",
+            "op": "min",
+            "valor": 0.8
+          },
+          {
+            "campo": "diseno.cesion_evacuacion_fraccion_ocupacion_admitida",
+            "op": "min",
+            "valor": 0.5
+          },
+          {
+            "campo": "documentos.dom_confirma_condiciones_y_bono_z2b",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": [
+          {
+            "id": "lguc_63_fusion",
+            "estado": "incompatible",
+            "nota": "Art. 184: exclusión territorial del art. 63."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional"
+      ],
+      "fuentes": [
+        "papudo",
+        "papudo_ordenanza"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Verificar restricciones AR1, permisos sanitarios y cesión con DOM."
+    },
+    {
+      "id": "papudo_modificacion",
+      "nombre": "Papudo – modificación en evaluación ambiental",
+      "categoria": "antecedente",
+      "estado": "futuro",
+      "ubicacion": {
+        "ambito": "Comuna de Papudo",
+        "cut": [
+          "05403"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Inicio de EAE, Decreto Alcaldicio 591",
+      "periodos": [],
+      "beneficiarios": "Consulta de planificación.",
+      "modificaciones_arquitectonicas": "Seguir expediente y publicación.",
+      "monto": {
+        "tipo": "sin_transferencia_directa",
+        "detalle": "Proceso de planificación."
+      },
+      "regla": {
+        "campo": "predio.cut",
+        "op": "eq",
+        "valor": "05403"
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "papudo_mod"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "cvs_nueva",
+      "nombre": "Certificación de Vivienda Sustentable",
+      "categoria": "certificacion",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Manual CVS MINVU, Res. Ex. 1827/2025 y 796/2026",
+      "periodos": [],
+      "beneficiarios": "Titular de vivienda nueva individual o colectiva.",
+      "modificaciones_arquitectonicas": "Evaluar categorías del manual y coordinar asesor CVS, diseño, obra y evidencias de recepción.",
+      "monto": {
+        "tipo": "sin_transferencia_directa",
+        "detalle": "Costos de asesoría y certificación por cotizar."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "nuevo"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "documentos.asesor_cvs_designado",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "diseno.obligatorios_manual_cvs_verificados",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Puede acreditar PRC que exige CVS. CEV y CVS cumplen funciones distintas. Confirmar versión y etapas del manual.",
+        "pares": []
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "cvs",
+        "cvs_2026"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "cev_privada_nueva",
+      "nombre": "CEV – vivienda nueva privada",
+      "categoria": "requisito_regulatorio",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Ley 21.305 art. 3 y DS 5/2022 MINVU; Res. Ex. 1339/2025",
+      "periodos": [
+        {
+          "desde": "2025-10-05",
+          "hasta": null,
+          "estado": "vigente"
+        }
+      ],
+      "beneficiarios": "Empresas constructoras e inmobiliarias; consultar régimen SERVIU en reglamento habitacional respectivo.",
+      "modificaciones_arquitectonicas": "Evaluar envolvente, orientación, infiltración, calefacción, iluminación y ACS según manual; publicar etiqueta y aportar CEV a recepción.",
+      "monto": {
+        "tipo": "sin_transferencia_directa",
+        "detalle": "Requisito de información y recepción. El costo del evaluador se incorpora al presupuesto."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "nuevo"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "solicitante.tipo",
+            "op": "en",
+            "valor": [
+              "constructora",
+              "inmobiliaria"
+            ]
+          },
+          {
+            "alguno": [
+              {
+                "campo": "edificio.fecha_ingreso_anteproyecto_o_permiso_aplicable",
+                "op": "desde",
+                "valor": "2025-10-06"
+              },
+              {
+                "campo": "documentos.reingreso_dom_por_cambio_destino_sujeto_cev",
+                "op": "eq",
+                "valor": true
+              }
+            ]
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "21305",
+        "cev_ds5",
+        "cev_manual"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Para nuevos ingresos, el transitorio dice con posterioridad a la entrada en vigencia. La regla usa el 6 de octubre, día siguiente al 5; confirmar deslindes en DOM y casos de cambio de destino."
+    },
+    {
+      "id": "cev_existente",
+      "nombre": "CEV – evaluación voluntaria de vivienda existente",
+      "categoria": "certificacion",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "DS 5/2022 MINVU y Res. Ex. 1339/2025",
+      "periodos": [],
+      "beneficiarios": "Propietario de vivienda existente, evaluador del registro.",
+      "modificaciones_arquitectonicas": "Levantar características reales y recalificar si cambian significativamente; diagnosticar la mejora térmica.",
+      "monto": {
+        "tipo": "sin_transferencia_directa",
+        "detalle": "Sin transferencia directa."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "existente"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "documentos.recepcion_final",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.evaluador_cev_registrado",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.procedimiento_cev_existente_confirmado",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar si el producto bancario admite vivienda usada.",
+        "pares": []
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "cev_ds5",
+        "cev_manual"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "ces_nuevo_retrofit",
+      "nombre": "CES Uso Público – nueva y remodelación mayor",
+      "categoria": "certificacion",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Manual CES Uso Público v1.1",
+      "periodos": [],
+      "beneficiarios": "Mandantes de edificios de uso público compatibles con la versión.",
+      "modificaciones_arquitectonicas": "Modelar desempeño interior, envolvente, energía, agua y construcción; verificar superficies de ocupación regular.",
+      "monto": {
+        "tipo": "sin_transferencia_directa",
+        "detalle": "Costos de inscripción, evaluación y asesoría por cotizar."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.tipologia_ces_uso_publico",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.asesor_ces",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "alguno": [
+              {
+                "campo": "edificio.tipo",
+                "op": "eq",
+                "valor": "nuevo"
+              },
+              {
+                "todos": [
+                  {
+                    "campo": "edificio.tipo",
+                    "op": "eq",
+                    "valor": "existente"
+                  },
+                  {
+                    "campo": "diseno.fraccion_remodelada_superficie_regularmente_ocupada",
+                    "op": "min",
+                    "valor": 0.5
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Hospitales, aeropuertos e inmobiliario tienen versiones específicas; verificar bases de licitación o financiamiento.",
+        "pares": []
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "ces",
+        "ces_manual"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "ces_existente_operacion",
+      "nombre": "CES Edificios Existentes",
+      "categoria": "certificacion",
+      "estado": "por_verificar",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Versión CES Edificios Existentes, confirmar manual habilitado con operador",
+      "periodos": [],
+      "beneficiarios": "Mandantes de edificios existentes interesados en certificar mejoras.",
+      "modificaciones_arquitectonicas": "Levantar línea base y medir desempeño; la herramienta de Uso Público remite a esta vía para intervenciones menores a 50%.",
+      "monto": {
+        "tipo": "sin_transferencia_directa",
+        "detalle": "Sin transferencia; aranceles y protocolo aplicable por confirmar."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "existente"
+          },
+          {
+            "campo": "documentos.asesor_ces",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.ruta_ces_existente_confirmada",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "ces",
+        "ces_existentes",
+        "ces_manual"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "La evidencia pública de pilotos no permite fijar un umbral universal de ahorro para admisión."
+    },
+    {
+      "id": "ecovivienda_bancoestado",
+      "nombre": "BancoEstado EcoVivienda – línea propia",
+      "categoria": "financiamiento",
+      "estado": "comercial",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Condiciones de producto BancoEstado",
+      "periodos": [],
+      "beneficiarios": "Comprador persona natural de vivienda nueva.",
+      "modificaciones_arquitectonicas": "Acreditar CEV. En zona indicada por BancoEstado entre O’Higgins y Aysén, verificar nivel C o superior.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Cotizar tasa, CAE, LTV, seguros y vigencia. Ficha propia sin tope de valor; campañas y tramos subsidiados tienen otros límites."
+      },
+      "regla": {
+        "todos": [
+          {
+            "todos": [
+              {
+                "campo": "edificio.tipo",
+                "op": "eq",
+                "valor": "nuevo"
+              },
+              {
+                "campo": "edificio.destino",
+                "op": "eq",
+                "valor": "residencial"
+              },
+              {
+                "campo": "operacion.primera_venta",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "solicitante.tipo",
+                "op": "eq",
+                "valor": "persona_natural"
+              },
+              {
+                "campo": "finanzas.banco_aprueba",
+                "op": "eq",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "alguno": [
+              {
+                "todos": [
+                  {
+                    "campo": "predio.ecovivienda_zona_exige_c",
+                    "op": "eq",
+                    "valor": true
+                  },
+                  {
+                    "campo": "documentos.cev_letra",
+                    "op": "en",
+                    "valor": [
+                      "A+",
+                      "A",
+                      "B",
+                      "C"
+                    ]
+                  }
+                ]
+              },
+              {
+                "todos": [
+                  {
+                    "campo": "predio.ecovivienda_zona_exige_c",
+                    "op": "eq",
+                    "valor": false
+                  },
+                  {
+                    "campo": "documentos.cev_letra",
+                    "op": "en",
+                    "valor": [
+                      "A+",
+                      "A",
+                      "B",
+                      "C",
+                      "D"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Separar alternativas propias, BEI y FOGAES. Un crédito del comprador corresponde al comprador.",
+        "pares": [
+          {
+            "id": "ecovivienda_bei",
+            "estado": "incompatible",
+            "nota": "Líneas alternativas para una misma hipoteca."
+          },
+          {
+            "id": "subsidio_tasa_21748",
+            "estado": "requiere_verificacion",
+            "nota": "Aplicar tramo cotizado y cupo; evitar duplicar la rebaja de tasa."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "desembolso_financiero",
+        "servicio_deuda"
+      ],
+      "fuentes": [
+        "eco_banco",
+        "eco_nov_26"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "ecovivienda_bei",
+      "nombre": "BancoEstado EcoVivienda – línea BEI",
+      "categoria": "financiamiento",
+      "estado": "comercial",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Condiciones de producto BancoEstado y BEI",
+      "periodos": [],
+      "beneficiarios": "Comprador de primera vivienda en proyecto elegible.",
+      "modificaciones_arquitectonicas": "Acreditar CEV C o mejor del proyecto y de la vivienda, zona urbana residencial y situación ambiental.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Valor de vivienda hasta 4.000 UF; tasa y monto de crédito sujetos a cotización."
+      },
+      "regla": {
+        "todos": [
+          {
+            "todos": [
+              {
+                "campo": "edificio.tipo",
+                "op": "eq",
+                "valor": "nuevo"
+              },
+              {
+                "campo": "edificio.destino",
+                "op": "eq",
+                "valor": "residencial"
+              },
+              {
+                "campo": "operacion.primera_venta",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "solicitante.tipo",
+                "op": "eq",
+                "valor": "persona_natural"
+              },
+              {
+                "campo": "finanzas.banco_aprueba",
+                "op": "eq",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "campo": "documentos.cev_letra",
+            "op": "en",
+            "valor": [
+              "A+",
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          {
+            "campo": "documentos.proyecto_cev_c_o_mejor",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "predio.urbano_residencial",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.proyecto_requiere_o_requirio_eia",
+            "op": "eq",
+            "valor": false
+          },
+          {
+            "campo": "operacion.primera_vivienda",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "operacion.valor_uf",
+            "op": "max",
+            "valor": 4000
+          },
+          {
+            "campo": "operacion.recepcion_dentro_de_12_meses_escritura",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "desembolso_financiero",
+        "servicio_deuda"
+      ],
+      "fuentes": [
+        "eco_banco"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "bci_verde",
+      "nombre": "Bci Hipotecario Verde",
+      "categoria": "financiamiento",
+      "estado": "comercial",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Condiciones de producto Bci",
+      "periodos": [],
+      "beneficiarios": "Comprador de vivienda en proyecto aprobado por Bci.",
+      "modificaciones_arquitectonicas": "Mejorar desempeño según CEV y comprobar aceptación del proyecto por el banco.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Descuento de tasa y condiciones según aprobación y cotización."
+      },
+      "regla": {
+        "todos": [
+          {
+            "todos": [
+              {
+                "campo": "edificio.tipo",
+                "op": "eq",
+                "valor": "nuevo"
+              },
+              {
+                "campo": "edificio.destino",
+                "op": "eq",
+                "valor": "residencial"
+              },
+              {
+                "campo": "operacion.primera_venta",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "solicitante.tipo",
+                "op": "eq",
+                "valor": "persona_natural"
+              },
+              {
+                "campo": "finanzas.banco_aprueba",
+                "op": "eq",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "campo": "documentos.cev_letra",
+            "op": "en",
+            "valor": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "campo": "finanzas.proyecto_aprobado_bci",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "desembolso_financiero",
+        "servicio_deuda"
+      ],
+      "fuentes": [
+        "bci"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "scotia_verde",
+      "nombre": "Scotiabank – proyectos sustentables",
+      "categoria": "financiamiento",
+      "estado": "comercial",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Condiciones de convenio Scotiabank",
+      "periodos": [],
+      "beneficiarios": "Comprador en proyecto seleccionado.",
+      "modificaciones_arquitectonicas": "Acreditar CEV y convenio por proyecto.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Tasa, gastos o gracia según proyecto y campaña."
+      },
+      "regla": {
+        "todos": [
+          {
+            "todos": [
+              {
+                "campo": "edificio.tipo",
+                "op": "eq",
+                "valor": "nuevo"
+              },
+              {
+                "campo": "edificio.destino",
+                "op": "eq",
+                "valor": "residencial"
+              },
+              {
+                "campo": "operacion.primera_venta",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "solicitante.tipo",
+                "op": "eq",
+                "valor": "persona_natural"
+              },
+              {
+                "campo": "finanzas.banco_aprueba",
+                "op": "eq",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "campo": "finanzas.proyecto_convenio_scotia",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.cev_emitida",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "desembolso_financiero",
+        "servicio_deuda"
+      ],
+      "fuentes": [
+        "scotia"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "bancoestado_retrofit",
+      "nombre": "BancoEstado – energías limpias y eficiencia energética",
+      "categoria": "financiamiento",
+      "estado": "comercial",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Condiciones publicadas en plataforma de financiamiento de Energía",
+      "periodos": [],
+      "beneficiarios": "Titular elegible de proyecto de mejoramiento, sujeto a evaluación comercial.",
+      "modificaciones_arquitectonicas": "Instalar medida validada, como aislación, solar, bomba de calor o equipos eficientes.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Hasta 100% según ficha, hasta 60 meses; verificar disponibilidad y cotización."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "existente"
+          },
+          {
+            "campo": "finanzas.banco_aprueba",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.agenciase_valida_medida",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "desembolso_financiero",
+        "servicio_deuda"
+      ],
+      "fuentes": [
+        "banco_retrofit"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "corfo_credito_verde",
+      "nombre": "CORFO Crédito Verde",
+      "categoria": "financiamiento",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Programa Crédito Verde y normas del intermediario",
+      "periodos": [],
+      "beneficiarios": "Empresas privadas productoras de bienes o prestadoras de servicios, incluidas emergentes según ficha.",
+      "modificaciones_arquitectonicas": "Definir inversión ERNC, eficiencia energética, circularidad u otra línea admisible; documentar ahorro y costos.",
+      "monto": {
+        "tipo": "tope_financiero",
+        "max_credito_fraccion": 0.9,
+        "max_leasing_fraccion": 1,
+        "max_inversion_financiada_usd_por_empresa": 30000000,
+        "plazo_max_anios": 15,
+        "plazo_reprogramado_max_anios": 20
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "solicitante.empresa_privada_productiva",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "finanzas.intermediario_corfo_aprueba",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "finanzas.intermediario_confirma_condiciones_credito_verde",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": [
+          {
+            "id": "corfo_proinversion",
+            "estado": "requiere_verificacion",
+            "nota": "Verificar con el intermediario la combinación y su operación."
+          },
+          {
+            "id": "corfo_fogain",
+            "estado": "requiere_verificacion",
+            "nota": "Verificar con el intermediario la combinación y su operación."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "desembolso_financiero",
+        "servicio_deuda"
+      ],
+      "fuentes": [
+        "corfo_verde",
+        "corfo_faq"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "La ficha actual dice sin tope de ventas; la FAQ de 2025 menciona 600.000 UF. Se exige confirmación del intermediario."
+    },
+    {
+      "id": "corfo_proinversion",
+      "nombre": "CORFO Garantía Pro-Inversión",
+      "categoria": "garantia",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Reglamento CORFO y reglas de intermediación",
+      "periodos": [],
+      "beneficiarios": "Empresa elegible por ventas y política del intermediario.",
+      "modificaciones_arquitectonicas": "Justificar activo o inversión según destino y producto.",
+      "monto": {
+        "tipo": "sin_transferencia_directa",
+        "detalle": "Garantía parcial del crédito. Registrar costo/comisión y términos en la financiación subyacente."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "solicitante.empresa_privada_productiva",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "solicitante.ventas_anuales_uf",
+            "op": "max",
+            "valor": 600000
+          },
+          {
+            "campo": "finanzas.intermediario_aprueba_garantia",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Proveedor debe confirmar aplicación al Crédito Verde y cobertura de la misma operación.",
+        "pares": []
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "corfo_proinversion"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "corfo_fogain",
+      "nombre": "CORFO FOGAIN",
+      "categoria": "garantia",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Reglamento CORFO y reglas de intermediación",
+      "periodos": [],
+      "beneficiarios": "Empresa elegible por ventas y política del intermediario.",
+      "modificaciones_arquitectonicas": "Justificar activo o inversión según destino y producto.",
+      "monto": {
+        "tipo": "sin_transferencia_directa",
+        "detalle": "Garantía parcial del crédito. Registrar costo/comisión y términos en la financiación subyacente."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "solicitante.empresa_privada_productiva",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "solicitante.ventas_anuales_uf",
+            "op": "max",
+            "valor": 100000
+          },
+          {
+            "campo": "finanzas.intermediario_aprueba_garantia",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Proveedor debe confirmar aplicación al Crédito Verde y cobertura de la misma operación.",
+        "pares": []
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "corfo_fogain"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "ds27_iv_2026_termico",
+      "nombre": "DS27 IV 2026 – acondicionamiento térmico",
+      "categoria": "subsidio",
+      "estado": "cerrado",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "DS 27/2016 capítulo IV; Res. Ex. 1048/2026",
+      "periodos": [
+        {
+          "desde": "2026-08-10",
+          "hasta": "2026-08-31",
+          "estado": "vigente"
+        },
+        {
+          "desde": "2026-09-01",
+          "hasta": null,
+          "estado": "cerrado"
+        }
+      ],
+      "beneficiarios": "Propietarios o asignatarios de vivienda elegible, con Entidad Patrocinante.",
+      "modificaciones_arquitectonicas": "Aislación, ventanas, infiltraciones, ventilación y puentes térmicos según expediente.",
+      "monto": {
+        "tipo": "tabla_uf",
+        "columna": "predio.grupo_termico_ds27_2026",
+        "por_grupo": {
+          "D_RM_Valparaiso_OHiggins": {
+            "base_uf": 151,
+            "maximo_uf": 349
+          },
+          "D_Maule": {
+            "base_uf": 164,
+            "maximo_uf": 362
+          },
+          "E_F": {
+            "base_uf": 176,
+            "maximo_uf": 445
+          },
+          "G": {
+            "base_uf": 201,
+            "maximo_uf": 483
+          },
+          "H_I": {
+            "base_uf": 251,
+            "maximo_uf": 578
+          }
+        },
+        "nota": "SERVIU 2026, montos en UF. Constitución y Cauquenes figuran en Zona E. El máximo requiere incrementos admisibles."
+      },
+      "regla": {
+        "todos": [
+          {
+            "todos": [
+              {
+                "campo": "edificio.tipo",
+                "op": "eq",
+                "valor": "existente"
+              },
+              {
+                "campo": "edificio.destino",
+                "op": "eq",
+                "valor": "residencial"
+              },
+              {
+                "campo": "edificio.superficie_m2",
+                "op": "max",
+                "valor": 140
+              },
+              {
+                "campo": "predio.localidad_urbana_poblacion",
+                "op": "mayor",
+                "valor": 5000
+              },
+              {
+                "campo": "documentos.recepcion_final",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "alguno": [
+                  {
+                    "campo": "edificio.vivienda_social_o_serviu",
+                    "op": "eq",
+                    "valor": true
+                  },
+                  {
+                    "todos": [
+                      {
+                        "campo": "predio.region_cut",
+                        "op": "eq",
+                        "valor": "12"
+                      },
+                      {
+                        "campo": "edificio.avaluo_fiscal_uf",
+                        "op": "max",
+                        "valor": 1500
+                      }
+                    ]
+                  },
+                  {
+                    "todos": [
+                      {
+                        "campo": "predio.region_cut",
+                        "op": "en",
+                        "valor": [
+                          "01",
+                          "02",
+                          "03",
+                          "04",
+                          "05",
+                          "06",
+                          "07",
+                          "08",
+                          "09",
+                          "10",
+                          "11",
+                          "13",
+                          "14",
+                          "15",
+                          "16"
+                        ]
+                      },
+                      {
+                        "campo": "edificio.avaluo_fiscal_uf",
+                        "op": "max",
+                        "valor": 1375
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "campo": "solicitante.propietario_o_asignatario",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "solicitante.numero_viviendas",
+                "op": "eq",
+                "valor": 1
+              },
+              {
+                "campo": "solicitante.edad",
+                "op": "min",
+                "valor": 18
+              },
+              {
+                "campo": "solicitante.rsh_y_domicilio_validos",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.ep_crat_e_informe_confirmados",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.constructora_idonea",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.identidad_vigente",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "diseno.factibilidad_estructural_y_habitabilidad",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.no_subsidio_previo_pendiente_pago",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.cumple_bases_linea_ds27",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "alguno": [
+                  {
+                    "todos": [
+                      {
+                        "campo": "solicitante.adulto_mayor",
+                        "op": "eq",
+                        "valor": true
+                      },
+                      {
+                        "campo": "finanzas.ahorro_acreditado_uf",
+                        "op": "min",
+                        "valor": 1
+                      }
+                    ]
+                  },
+                  {
+                    "campo": "finanzas.ahorro_acreditado_uf",
+                    "op": "min",
+                    "valor": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "todos": [
+              {
+                "campo": "edificio.antiguedad_anios",
+                "op": "mayor",
+                "valor": 5
+              },
+              {
+                "campo": "documentos.permiso_previo_corte_linea_termica",
+                "op": "eq",
+                "valor": true
+              }
+            ]
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Revisar partida, línea y bases con SERVIU. Un subsidio DS27/DS255 anterior debe estar totalmente pagado.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "subsidio"
+      ],
+      "fuentes": [
+        "ds27",
+        "ds27_2026",
+        "ds27_valpo"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Postulación cerrada. Habilitación y calificación de carpetas son etapas distintas de una adjudicación."
+    },
+    {
+      "id": "ds27_iv_2026_fv",
+      "nombre": "DS27 IV 2026 – solar fotovoltaico",
+      "categoria": "subsidio",
+      "estado": "cerrado",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "DS 27/2016 capítulo IV; Res. Ex. 1048/2026",
+      "periodos": [
+        {
+          "desde": "2026-08-10",
+          "hasta": "2026-08-31",
+          "estado": "vigente"
+        },
+        {
+          "desde": "2026-09-01",
+          "hasta": null,
+          "estado": "cerrado"
+        }
+      ],
+      "beneficiarios": "Propietarios o asignatarios de vivienda elegible, con Entidad Patrocinante.",
+      "modificaciones_arquitectonicas": "Verificar cubierta, anclajes, orientación, tablero y SEC.",
+      "monto": {
+        "tipo": "valor_referencial",
+        "valor": 75,
+        "unidad": "UF",
+        "nota": "Base referencial del llamado 2026; confirmar resolución y adjudicación."
+      },
+      "regla": {
+        "todos": [
+          {
+            "todos": [
+              {
+                "campo": "edificio.tipo",
+                "op": "eq",
+                "valor": "existente"
+              },
+              {
+                "campo": "edificio.destino",
+                "op": "eq",
+                "valor": "residencial"
+              },
+              {
+                "campo": "edificio.superficie_m2",
+                "op": "max",
+                "valor": 140
+              },
+              {
+                "campo": "predio.localidad_urbana_poblacion",
+                "op": "mayor",
+                "valor": 5000
+              },
+              {
+                "campo": "documentos.recepcion_final",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "alguno": [
+                  {
+                    "campo": "edificio.vivienda_social_o_serviu",
+                    "op": "eq",
+                    "valor": true
+                  },
+                  {
+                    "todos": [
+                      {
+                        "campo": "predio.region_cut",
+                        "op": "eq",
+                        "valor": "12"
+                      },
+                      {
+                        "campo": "edificio.avaluo_fiscal_uf",
+                        "op": "max",
+                        "valor": 1500
+                      }
+                    ]
+                  },
+                  {
+                    "todos": [
+                      {
+                        "campo": "predio.region_cut",
+                        "op": "en",
+                        "valor": [
+                          "01",
+                          "02",
+                          "03",
+                          "04",
+                          "05",
+                          "06",
+                          "07",
+                          "08",
+                          "09",
+                          "10",
+                          "11",
+                          "13",
+                          "14",
+                          "15",
+                          "16"
+                        ]
+                      },
+                      {
+                        "campo": "edificio.avaluo_fiscal_uf",
+                        "op": "max",
+                        "valor": 1375
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "campo": "solicitante.propietario_o_asignatario",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "solicitante.numero_viviendas",
+                "op": "eq",
+                "valor": 1
+              },
+              {
+                "campo": "solicitante.edad",
+                "op": "min",
+                "valor": 18
+              },
+              {
+                "campo": "solicitante.rsh_y_domicilio_validos",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.ep_crat_e_informe_confirmados",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.constructora_idonea",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.identidad_vigente",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "diseno.factibilidad_estructural_y_habitabilidad",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.no_subsidio_previo_pendiente_pago",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.cumple_bases_linea_ds27",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "alguno": [
+                  {
+                    "todos": [
+                      {
+                        "campo": "solicitante.adulto_mayor",
+                        "op": "eq",
+                        "valor": true
+                      },
+                      {
+                        "campo": "finanzas.ahorro_acreditado_uf",
+                        "op": "min",
+                        "valor": 1
+                      }
+                    ]
+                  },
+                  {
+                    "campo": "finanzas.ahorro_acreditado_uf",
+                    "op": "min",
+                    "valor": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "campo": "diseno.fv_potencia_kw",
+            "op": "min",
+            "valor": 2
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Revisar partida, línea y bases con SERVIU. Un subsidio DS27/DS255 anterior debe estar totalmente pagado.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "subsidio"
+      ],
+      "fuentes": [
+        "ds27",
+        "ds27_2026",
+        "ds27_valpo"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Postulación cerrada. Habilitación y calificación de carpetas son etapas distintas de una adjudicación."
+    },
+    {
+      "id": "ds27_iv_2026_sst",
+      "nombre": "DS27 IV 2026 – solar térmico",
+      "categoria": "subsidio",
+      "estado": "cerrado",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "DS 27/2016 capítulo IV; Res. Ex. 1048/2026",
+      "periodos": [
+        {
+          "desde": "2026-08-10",
+          "hasta": "2026-08-31",
+          "estado": "vigente"
+        },
+        {
+          "desde": "2026-09-01",
+          "hasta": null,
+          "estado": "cerrado"
+        }
+      ],
+      "beneficiarios": "Propietarios o asignatarios de vivienda elegible, con Entidad Patrocinante.",
+      "modificaciones_arquitectonicas": "Verificar cubierta, soportes y adecuar redes de agua caliente.",
+      "monto": {
+        "tipo": "valor_referencial",
+        "valor": 59,
+        "unidad": "UF",
+        "nota": "Base referencial del llamado 2026; confirmar resolución y adjudicación."
+      },
+      "regla": {
+        "todos": [
+          {
+            "todos": [
+              {
+                "campo": "edificio.tipo",
+                "op": "eq",
+                "valor": "existente"
+              },
+              {
+                "campo": "edificio.destino",
+                "op": "eq",
+                "valor": "residencial"
+              },
+              {
+                "campo": "edificio.superficie_m2",
+                "op": "max",
+                "valor": 140
+              },
+              {
+                "campo": "predio.localidad_urbana_poblacion",
+                "op": "mayor",
+                "valor": 5000
+              },
+              {
+                "campo": "documentos.recepcion_final",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "alguno": [
+                  {
+                    "campo": "edificio.vivienda_social_o_serviu",
+                    "op": "eq",
+                    "valor": true
+                  },
+                  {
+                    "todos": [
+                      {
+                        "campo": "predio.region_cut",
+                        "op": "eq",
+                        "valor": "12"
+                      },
+                      {
+                        "campo": "edificio.avaluo_fiscal_uf",
+                        "op": "max",
+                        "valor": 1500
+                      }
+                    ]
+                  },
+                  {
+                    "todos": [
+                      {
+                        "campo": "predio.region_cut",
+                        "op": "en",
+                        "valor": [
+                          "01",
+                          "02",
+                          "03",
+                          "04",
+                          "05",
+                          "06",
+                          "07",
+                          "08",
+                          "09",
+                          "10",
+                          "11",
+                          "13",
+                          "14",
+                          "15",
+                          "16"
+                        ]
+                      },
+                      {
+                        "campo": "edificio.avaluo_fiscal_uf",
+                        "op": "max",
+                        "valor": 1375
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "campo": "solicitante.propietario_o_asignatario",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "solicitante.numero_viviendas",
+                "op": "eq",
+                "valor": 1
+              },
+              {
+                "campo": "solicitante.edad",
+                "op": "min",
+                "valor": 18
+              },
+              {
+                "campo": "solicitante.rsh_y_domicilio_validos",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.ep_crat_e_informe_confirmados",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.constructora_idonea",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.identidad_vigente",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "diseno.factibilidad_estructural_y_habitabilidad",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.no_subsidio_previo_pendiente_pago",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "documentos.cumple_bases_linea_ds27",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "alguno": [
+                  {
+                    "todos": [
+                      {
+                        "campo": "solicitante.adulto_mayor",
+                        "op": "eq",
+                        "valor": true
+                      },
+                      {
+                        "campo": "finanzas.ahorro_acreditado_uf",
+                        "op": "min",
+                        "valor": 1
+                      }
+                    ]
+                  },
+                  {
+                    "campo": "finanzas.ahorro_acreditado_uf",
+                    "op": "min",
+                    "valor": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "campo": "diseno.solar_termico_cumple_bases",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Revisar partida, línea y bases con SERVIU. Un subsidio DS27/DS255 anterior debe estar totalmente pagado.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "subsidio"
+      ],
+      "fuentes": [
+        "ds27",
+        "ds27_2026",
+        "ds27_valpo"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Postulación cerrada. Habilitación y calificación de carpetas son etapas distintas de una adjudicación."
+    },
+    {
+      "id": "ds27_iv_pagos_adjudicados",
+      "nombre": "DS27 IV – desembolso de subsidio adjudicado",
+      "categoria": "subsidio",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "DS 27/2016 Capítulo IV, resolución de adjudicación y condiciones de pago",
+      "periodos": [],
+      "beneficiarios": "Beneficiario con subsidio adjudicado y derecho de pago verificado.",
+      "modificaciones_arquitectonicas": "Ejecutar y acreditar las partidas adjudicadas según condiciones SERVIU.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Usar monto y fecha de pago acreditados por SERVIU; varían por adjudicación."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "existente"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "documentos.ds27_adjudicacion_vigente",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.ds27_pago_certificado_por_serviu",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": [
+          {
+            "id": "net_billing",
+            "estado": "requiere_verificacion",
+            "nota": "Confirmar bases FV, conexión y destino de excedentes."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "subsidio"
+      ],
+      "fuentes": [
+        "ds27",
+        "ds27_2026"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Ruta de cobro de una adjudicación; no representa un llamado abierto."
+    },
+    {
+      "id": "ds27_ii_2026",
+      "nombre": "DS27 II 2026 – proyectos para la vivienda",
+      "categoria": "subsidio",
+      "estado": "cerrado",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "DS 27/2016 capítulo II; Res. Ex. 1001/2026",
+      "periodos": [],
+      "beneficiarios": "Propietarios de vivienda elegible mediante Entidad Patrocinante.",
+      "modificaciones_arquitectonicas": "Resolver habitabilidad, seguridad, accesibilidad, conservación o ampliación en las partidas adjudicables.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Tope base por tipología y partida según cuadro del llamado."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "existente"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "documentos.cumple_bases_ds27_ii_2026",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Es una vía complementaria de rehabilitación. Verificar partidas para evitar duplicidad con otras líneas.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "subsidio"
+      ],
+      "fuentes": [
+        "ds27",
+        "ds27_ii"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "ds27_iii_2026",
+      "nombre": "DS27 III 2026 – condominios sociales",
+      "categoria": "subsidio",
+      "estado": "cerrado",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "DS 27/2016 capítulo III art. 98; Res. Ex. 1000/2026",
+      "periodos": [],
+      "beneficiarios": "Comunidades de condominios sociales mediante Entidad Patrocinante.",
+      "modificaciones_arquitectonicas": "Mejorar bienes comunes; con incremento por eficiencia térmica, energética o hídrica en PDA, verificar ahorro adicional y obras.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Monto por tipología de obra. Ahorro adicional de 0,5 UF por postulante y tipo cuando corresponde al incremento art. 98."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "existente"
+          },
+          {
+            "campo": "edificio.condominio_social",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.acuerdo_y_bases_condominio_social",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "subsidio"
+      ],
+      "fuentes": [
+        "ds27",
+        "ds27_cond"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Postulación 2026 cerrada. Ver calendario para futuros llamados."
+    },
+    {
+      "id": "ds27_futuro",
+      "nombre": "DS27 – futuros llamados de eficiencia",
+      "categoria": "subsidio",
+      "estado": "por_verificar",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "DS 27/2016. Fecha y requisitos definidos por resolución de cada llamado.",
+      "periodos": [],
+      "beneficiarios": "Propietarios, asignatarios o condominios según línea.",
+      "modificaciones_arquitectonicas": "Conservar diagnóstico, situación de dominio y medidas elegibles para postular a la línea aplicable.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Pendiente de bases y región."
+      },
+      "regla": {
+        "campo": "edificio.tipo",
+        "op": "eq",
+        "valor": "existente"
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "ds27"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Programa vigente; un próximo llamado específico requiere publicación."
+    },
+    {
+      "id": "casa_solar",
+      "nombre": "Casa Solar – compras agregadas",
+      "categoria": "subsidio",
+      "estado": "cerrado",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Bases territoriales Ministerio de Energía y AgenciaSE",
+      "periodos": [],
+      "beneficiarios": "Propietarios participantes de las ediciones territoriales.",
+      "modificaciones_arquitectonicas": "Instalar FV residencial con antecedentes eléctricos, cubierta y conexión aprobados.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Copago, ahorro por agregación y eventual cofinanciamiento según edición."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "existente"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "documentos.casa_solar_cupo_y_bases",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "subsidio"
+      ],
+      "fuentes": [
+        "casasolar"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "fomento_2024",
+      "nombre": "Fomento al Ahorro Energético – edición 2024",
+      "categoria": "subsidio",
+      "estado": "cerrado",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Bases AgenciaSE del concurso 2024",
+      "periodos": [],
+      "beneficiarios": "Micro y pequeñas empresas elegibles.",
+      "modificaciones_arquitectonicas": "Implementar medidas y acreditar ahorro según bases.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Topes históricos de 4.000.000 CLP para micro y 7.500.000 CLP para pequeñas; porcentaje según retorno, sujeto a bases."
+      },
+      "regla": {
+        "campo": "solicitante.mipe",
+        "op": "eq",
+        "valor": true
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "subsidio"
+      ],
+      "fuentes": [
+        "fomento_ahorro"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "esco_desempeno",
+      "nombre": "ESCO – contrato de desempeño energético",
+      "categoria": "financiamiento",
+      "estado": "contractual",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Contrato de desempeño; exigencias de compras y presupuesto para mandantes públicos",
+      "periodos": [],
+      "beneficiarios": "Propietarios, operadores públicos y privados, o comunidad con atribuciones y contraparte solvente.",
+      "modificaciones_arquitectonicas": "Diagnóstico y línea base normalizada; iluminación, envolvente, climatización o generación; plan de medición y verificación.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Capital de tercero, leasing o PPA y pagos según contrato. Ahorro residual = ahorro verificado – O&M incremental – pagos atribuibles."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "finanzas.esco_contrato_firmado",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.linea_base_y_mv_acordadas",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "finanzas.asignacion_riesgos_y_costos_confirmada",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Repartir atributos, incentivos, ahorros y excedentes entre ESCO y mandante por contrato.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "desembolso_financiero",
+        "servicio_deuda",
+        "ahorro_operacional"
+      ],
+      "fuentes": [
+        "esco",
+        "tsp2"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "techos_solares_publicos_2",
+      "nombre": "Techos Solares Públicos 2.0",
+      "categoria": "financiamiento",
+      "estado": "cerrado",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Ministerio de Energía, bases de convocatoria y contrato de venta de energía",
+      "periodos": [],
+      "beneficiarios": "Titulares de edificios del sector público seleccionados.",
+      "modificaciones_arquitectonicas": "Cubierta de al menos 350 m² y condiciones técnicas compatibles con FV.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "PPA sin desembolso inicial del mandante conforme al contrato de cada sitio."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "solicitante.organismo_publico",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "diseno.cubierta_disponible_m2",
+            "op": "min",
+            "valor": 350
+          },
+          {
+            "campo": "finanzas.factura_electrica_anual_clp",
+            "op": "min",
+            "valor": 12000000
+          },
+          {
+            "campo": "documentos.cumple_bases_techos_solares_publicos",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "ahorro_operacional"
+      ],
+      "fuentes": [
+        "tsp2"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "net_billing",
+      "nombre": "Net Billing – autogeneración y excedentes",
+      "categoria": "ingreso_y_ahorro_operacional",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Ley 20.571 y Ley 21.118, LGSE arts. 149 bis y siguientes, DS 57 y reglas SEC",
+      "periodos": [],
+      "beneficiarios": "Cliente regulado con proyecto individual o de propiedad conjunta admisible.",
+      "modificaciones_arquitectonicas": "Dimensionar ERNC o cogeneración eficiente, revisar cubierta y red, protecciones, TE4, medición y contrato según corresponda.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Autoconsumo kWh × costo marginal evitado. Inyección kWh × precio regulado publicado por distribuidora. Restar O&M; reglas de saldo o pago según modalidad."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "energia.cliente_regulado",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "energia.fuente",
+            "op": "en",
+            "valor": [
+              "ernc",
+              "cogeneracion_eficiente"
+            ]
+          },
+          {
+            "campo": "energia.potencia_kw",
+            "op": "mayor",
+            "valor": 0
+          },
+          {
+            "campo": "energia.potencia_kw",
+            "op": "max",
+            "valor": 300
+          },
+          {
+            "campo": "documentos.sec_te4_y_distribuidora_conexion",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.reglas_sec_equipo_y_copropiedad_confirmadas",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Asignar excedentes y ahorros al titular contractual y no valorar un kWh en ambos flujos.",
+        "pares": [
+          {
+            "id": "esco_desempeno",
+            "estado": "requiere_verificacion",
+            "nota": "Derechos y pagos dependen de contrato ESCO y conexión."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional",
+        "ahorro_operacional"
+      ],
+      "fuentes": [
+        "sec_gda",
+        "ds57",
+        "gda_faq",
+        "sec_2026"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "aguas_grises",
+      "nombre": "Reutilización de aguas grises",
+      "categoria": "ahorro_operacional",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Ley 21.075 consolidada, DS 40/2022 MINSAL, OGUC 4.1.17 y RIDAA",
+      "periodos": [
+        {
+          "desde": "2024-11-06",
+          "hasta": null,
+          "estado": "vigente"
+        }
+      ],
+      "beneficiarios": "Propietario, comunidad o titular del sistema, según uso y escala.",
+      "modificaciones_arquitectonicas": "Separar redes, tratar, almacenar y distribuir a usos habilitados; prever rebalse, mantención y monitoreo; verificar espacio y acceso técnico.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "m³ efectivamente sustituidos × costo variable evitable de agua/saneamiento – energía, insumos, monitoreo y mantención."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "agua.destino_autorizable",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.aprobacion_y_funcionamiento_sanitario_o_excepcion_acreditada",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.concesion_y_copropiedad_si_corresponde",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "diseno.factibilidad_aguas_grises",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Separar obra obligatoria OGUC de una mejora adicional. La Ley 21.770 contempla excepción de bajo riesgo según reglamento y procedimiento del Código Sanitario.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "ahorro_operacional"
+      ],
+      "fuentes": [
+        "21075",
+        "ds40",
+        "ag_oguc"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "aguas_grises_oguc_exigencia",
+      "nombre": "Aguas grises exigidas por OGUC 4.1.17",
+      "categoria": "requisito_regulatorio",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "OGUC art. 4.1.17 y régimen transitorio del DS 10; Ley 21.075",
+      "periodos": [],
+      "beneficiarios": "Titular de un proyecto que entra en el ámbito obligatorio de OGUC 4.1.17.",
+      "modificaciones_arquitectonicas": "Integrar el sistema exigido en el proyecto base, desde arquitectura hasta especialidad sanitaria.",
+      "monto": {
+        "tipo": "sin_transferencia_directa",
+        "detalle": "El costo normativo se incorpora a ambas variantes."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "documentos.regimen_oguc_417_aplicable_al_permiso",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "alguno": [
+              {
+                "todos": [
+                  {
+                    "campo": "edificio.destino_no_vivienda_verificado",
+                    "op": "eq",
+                    "valor": true
+                  },
+                  {
+                    "campo": "edificio.superficie_edificada_m2",
+                    "op": "min",
+                    "valor": 5000
+                  }
+                ]
+              },
+              {
+                "todos": [
+                  {
+                    "campo": "edificio.destino",
+                    "op": "eq",
+                    "valor": "terminal_transporte"
+                  },
+                  {
+                    "campo": "edificio.sala_espera_carga_personas",
+                    "op": "mayor",
+                    "valor": 500
+                  }
+                ]
+              },
+              {
+                "todos": [
+                  {
+                    "campo": "predio.urbano",
+                    "op": "eq",
+                    "valor": true
+                  },
+                  {
+                    "campo": "predio.region_cut",
+                    "op": "en",
+                    "valor": [
+                      "15",
+                      "01",
+                      "02",
+                      "03",
+                      "04",
+                      "05"
+                    ]
+                  },
+                  {
+                    "campo": "edificio.destino",
+                    "op": "en",
+                    "valor": [
+                      "hospedaje",
+                      "servicios"
+                    ]
+                  },
+                  {
+                    "campo": "edificio.carga_ocupacion_personas",
+                    "op": "mayor",
+                    "valor": 100
+                  }
+                ]
+              },
+              {
+                "todos": [
+                  {
+                    "campo": "predio.urbano",
+                    "op": "eq",
+                    "valor": true
+                  },
+                  {
+                    "campo": "predio.region_cut",
+                    "op": "en",
+                    "valor": [
+                      "15",
+                      "01",
+                      "02",
+                      "03",
+                      "04",
+                      "05"
+                    ]
+                  },
+                  {
+                    "campo": "edificio.destino",
+                    "op": "en",
+                    "valor": [
+                      "educacion"
+                    ]
+                  },
+                  {
+                    "campo": "edificio.carga_ocupacion_personas",
+                    "op": "mayor",
+                    "valor": 500
+                  }
+                ]
+              },
+              {
+                "todos": [
+                  {
+                    "campo": "predio.urbano",
+                    "op": "eq",
+                    "valor": true
+                  },
+                  {
+                    "campo": "predio.region_cut",
+                    "op": "en",
+                    "valor": [
+                      "15",
+                      "01",
+                      "02",
+                      "03",
+                      "04",
+                      "05"
+                    ]
+                  },
+                  {
+                    "campo": "edificio.destino",
+                    "op": "en",
+                    "valor": [
+                      "comercio"
+                    ]
+                  },
+                  {
+                    "campo": "edificio.carga_ocupacion_personas",
+                    "op": "mayor",
+                    "valor": 250
+                  }
+                ]
+              },
+              {
+                "todos": [
+                  {
+                    "campo": "predio.urbano",
+                    "op": "eq",
+                    "valor": true
+                  },
+                  {
+                    "campo": "predio.region_cut",
+                    "op": "en",
+                    "valor": [
+                      "13",
+                      "06",
+                      "07",
+                      "16",
+                      "08",
+                      "09",
+                      "14",
+                      "10",
+                      "11",
+                      "12"
+                    ]
+                  },
+                  {
+                    "campo": "edificio.destino",
+                    "op": "en",
+                    "valor": [
+                      "hospedaje",
+                      "servicios"
+                    ]
+                  },
+                  {
+                    "campo": "edificio.carga_ocupacion_personas",
+                    "op": "mayor",
+                    "valor": 250
+                  }
+                ]
+              },
+              {
+                "todos": [
+                  {
+                    "campo": "predio.urbano",
+                    "op": "eq",
+                    "valor": true
+                  },
+                  {
+                    "campo": "predio.region_cut",
+                    "op": "en",
+                    "valor": [
+                      "13",
+                      "06",
+                      "07",
+                      "16",
+                      "08",
+                      "09",
+                      "14",
+                      "10",
+                      "11",
+                      "12"
+                    ]
+                  },
+                  {
+                    "campo": "edificio.destino",
+                    "op": "en",
+                    "valor": [
+                      "educacion"
+                    ]
+                  },
+                  {
+                    "campo": "edificio.carga_ocupacion_personas",
+                    "op": "mayor",
+                    "valor": 1000
+                  }
+                ]
+              },
+              {
+                "todos": [
+                  {
+                    "campo": "predio.urbano",
+                    "op": "eq",
+                    "valor": true
+                  },
+                  {
+                    "campo": "predio.region_cut",
+                    "op": "en",
+                    "valor": [
+                      "13",
+                      "06",
+                      "07",
+                      "16",
+                      "08",
+                      "09",
+                      "14",
+                      "10",
+                      "11",
+                      "12"
+                    ]
+                  },
+                  {
+                    "campo": "edificio.destino",
+                    "op": "en",
+                    "valor": [
+                      "comercio"
+                    ]
+                  },
+                  {
+                    "campo": "edificio.carga_ocupacion_personas",
+                    "op": "mayor",
+                    "valor": 500
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "oguc_417",
+        "21075",
+        "ds40"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Para usos mixtos y fecha de exigibilidad usar revisión predial del expediente. Los umbrales de carga son estrictos."
+    },
+    {
+      "id": "solar_termico_20365",
+      "nombre": "Franquicia solar térmica Ley 20.365",
+      "categoria": "tributario",
+      "estado": "vencido",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Ley 20.365 y Ley 20.897; régimen transitorio de recepción",
+      "periodos": [
+        {
+          "desde": "2015-01-01",
+          "hasta": "2020-12-31",
+          "estado": "vigente"
+        },
+        {
+          "desde": "2021-01-01",
+          "hasta": null,
+          "estado": "vencido"
+        }
+      ],
+      "beneficiarios": "Constructoras de viviendas nuevas con sistema solar térmico y recepción admisible.",
+      "modificaciones_arquitectonicas": "Instalación y acreditación de sistemas solares térmicos conforme al reglamento histórico.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Crédito histórico parcial o total sobre sistema e instalación según tabla y periodo."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "nuevo"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "solicitante.tipo",
+            "op": "eq",
+            "valor": "constructora"
+          },
+          {
+            "campo": "diseno.solar_termico_historico_ley20365",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.recepcion_fecha",
+            "op": "hasta",
+            "valor": "2020-12-31"
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "credito_tributario"
+      ],
+      "fuentes": [
+        "20365",
+        "sst_energia"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Consultar transición de solicitudes históricas en la ley. No usar en obras 2026."
+    },
+    {
+      "id": "ceec_transicion",
+      "nombre": "CEEC – transición tributaria de constructoras",
+      "categoria": "tributario_general",
+      "estado": "transitorio",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "DL 910 art. 21 y disposiciones transitorias de Ley 21.420, modificadas",
+      "periodos": [
+        {
+          "desde": "2022-02-04",
+          "hasta": "2026-12-31",
+          "estado": "transitorio"
+        },
+        {
+          "desde": "2027-01-01",
+          "hasta": null,
+          "estado": "vencido"
+        }
+      ],
+      "beneficiarios": "Constructora sujeta al régimen transitorio aplicable al hito y tipo de operación.",
+      "modificaciones_arquitectonicas": "Documentar destino habitacional, permiso, contrato/inicio de obra, subsidio y otras condiciones pertinentes.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Monto por tramo y régimen. Registrar únicamente el crédito efectivo atribuible al titular y a la variante."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "solicitante.tipo",
+            "op": "eq",
+            "valor": "constructora"
+          },
+          {
+            "campo": "documentos.regimen_ceec_y_monto_validados",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "credito_tributario"
+      ],
+      "fuentes": [
+        "ceec"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Calendario general. Validar derechos transitorios por operación y cambios legales posteriores."
+    },
+    {
+      "id": "activo_fijo_33bis",
+      "nombre": "Crédito por activo fijo, art. 33 bis LIR",
+      "categoria": "tributario_general",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "DL 824 art. 33 bis y resoluciones SII",
+      "periodos": [],
+      "beneficiarios": "Contribuyente de primera categoría bajo régimen aplicable, titular de activo elegible.",
+      "modificaciones_arquitectonicas": "Individualizar equipos nuevos y su contabilización; evaluar exclusión de bienes utilizables para fines habitacionales.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Aplicar tasa y tope SII del contribuyente sobre activos admisibles y crédito efectivamente utilizable."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "solicitante.primera_categoria",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.activo_y_tramo_33bis_validados",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "credito_tributario"
+      ],
+      "fuentes": [
+        "activo_fijo"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Vía general de inversión sin requisito ambiental. No imputar por defecto a vivienda."
+    },
+    {
+      "id": "sce_reducciones",
+      "nombre": "Sistema de Compensación de Emisiones",
+      "categoria": "ingreso_adicional",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Ley 20.780 art. 8, Ley 21.210, DS 4/2023 MMA",
+      "periodos": [],
+      "beneficiarios": "Titular de proyecto nacional de reducción con metodología y verificación; contraparte compradora elegible.",
+      "modificaciones_arquitectonicas": "Evaluar línea base, adicionalidad, monitoreo y verificación de mejoras energéticas u otras medidas admitidas.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Unidades certificadas y comercializables × precio de contrato menos verificación y transacción."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "documentos.sce_metodologia_y_adicionalidad_aprobadas",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.sce_certificados_emitidos",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "finanzas.sce_compraventa_acreditada",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Revisar titularidad, metodología, doble contabilidad y adicionalidad con otros apoyos.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional"
+      ],
+      "fuentes": [
+        "sce"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "subsidio_tasa_21748",
+      "nombre": "Subsidio hipotecario a la tasa y garantía FOGAES",
+      "categoria": "subsidio_financiero_general",
+      "estado": "transitorio",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Ley 21.748 actualizada por Ley 21.836; DS y bases operativas Hacienda",
+      "periodos": [
+        {
+          "desde": "2026-08-17",
+          "hasta": "2028-05-31",
+          "estado": "transitorio"
+        },
+        {
+          "desde": "2028-06-01",
+          "hasta": null,
+          "estado": "vencido"
+        }
+      ],
+      "beneficiarios": "Comprador persona natural de vivienda nueva, sujeto a cupos y aprobación.",
+      "modificaciones_arquitectonicas": "Acreditar primera venta, valor, promesa, declaraciones y tramo. Para tramo MINVU, verificar primera vivienda y subsidio habilitante.",
+      "monto": {
+        "tipo": "valor_referencial",
+        "valor": 60,
+        "unidad": "puntos base de tasa",
+        "nota": "Máximo legal. Beneficio del comprador, condicionado al crédito y los cupos."
+      },
+      "regla": {
+        "todos": [
+          {
+            "todos": [
+              {
+                "campo": "edificio.tipo",
+                "op": "eq",
+                "valor": "nuevo"
+              },
+              {
+                "campo": "edificio.destino",
+                "op": "eq",
+                "valor": "residencial"
+              },
+              {
+                "campo": "operacion.primera_venta",
+                "op": "eq",
+                "valor": true
+              },
+              {
+                "campo": "solicitante.tipo",
+                "op": "eq",
+                "valor": "persona_natural"
+              },
+              {
+                "campo": "finanzas.banco_aprueba",
+                "op": "eq",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "campo": "operacion.valor_uf",
+            "op": "max",
+            "valor": 6000
+          },
+          {
+            "campo": "finanzas.cupo_21748_y_fogaes_confirmado",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.promesa_y_tramo_21748_validados",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "La Ley 21.748 prevé compatibilidad con los subsidios habitacionales que señala. Confirmar tramo del producto EcoVivienda.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "rebaja_servicio_deuda"
+      ],
+      "fuentes": [
+        "21748",
+        "21836",
+        "eco_nov_26"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "iva_vivienda_21850",
+      "nombre": "Exención transitoria IVA – primera venta vivienda nueva",
+      "categoria": "tributario_general",
+      "estado": "transitorio",
+      "ubicacion": {
+        "ambito": "Chile",
+        "cut": []
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Ley 21.850 art. cuarto transitorio",
+      "periodos": [
+        {
+          "desde": "2026-12-01",
+          "hasta": "2027-12-01",
+          "estado": "transitorio"
+        },
+        {
+          "desde": "2027-12-02",
+          "hasta": null,
+          "estado": "vencido"
+        }
+      ],
+      "beneficiarios": "Vendedor contribuyente de IVA que opta y cumple requisitos de la norma.",
+      "modificaciones_arquitectonicas": "Acreditar primera venta, recepción y documentación de la operación; cuantificar efecto neto y verificar uso del crédito fiscal de IVA soportado.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Exención en la operación bajo condiciones; cuantificar incidencia tributaria y contractual."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "nuevo"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "operacion.primera_venta",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.tributario_art_4_21850_validado",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [
+        "credito_tributario"
+      ],
+      "fuentes": [
+        "21850",
+        "sii_circ46"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Vía general ajena a la certificación ambiental. Promesas protocolizadas, escrituraciones posteriores y devolución histórica requieren evaluación tributaria específica."
+    },
+    {
+      "id": "maipu_espacio_publico",
+      "nombre": "Maipú – puntaje por integración, espacio público y áreas verdes",
+      "categoria": "bonificacion_urbanistica",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Maipú, ZC2, ZC3, ZC4 y ZH8",
+        "cut": [
+          "13119"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Modificación 4 PRC Maipú, art. 51, Decreto 5.664/2024",
+      "periodos": [
+        {
+          "desde": "2024-09-13",
+          "hasta": null,
+          "estado": "vigente"
+        }
+      ],
+      "beneficiarios": "Titular de un proyecto en ZC2, ZC3, ZC4 o ZH8.",
+      "modificaciones_arquitectonicas": "Incorporar VIP, clases aptas de equipamiento en primer piso o aportes adicionales de espacio público, libre tránsito o áreas verdes. Obtener aprobación de Asesoría Urbana cuando corresponda y acreditar al recibir.",
+      "monto": {
+        "tipo": "puntajes_prc",
+        "partidas": {
+          "vip": {
+            "campo": "diseno.maipu_fraccion_vip",
+            "min_2": 0.15,
+            "min_4": 0.3
+          },
+          "equipamiento": {
+            "campo": "diseno.maipu_clases_equipamiento_primer_piso_aptas",
+            "min_2": 1,
+            "min_4": 2
+          },
+          "espacio_publico": {
+            "campo": "diseno.maipu_espacio_publico_adicional_aprobado_m2",
+            "min_2": 250,
+            "min_4": 500
+          },
+          "libre_transito": {
+            "campo": "diseno.maipu_fraccion_cesion_libre_transito_aprobada",
+            "min_2": 0.15,
+            "min_4": 0.3
+          },
+          "areas_verdes": {
+            "campo": "diseno.maipu_area_verde_adicional_m2_por_habitante",
+            "min_2": 4.5,
+            "min_4": 9
+          }
+        },
+        "pisos_por_puntaje_expreso": {
+          "0": 0,
+          "4": 1,
+          "8": 2
+        }
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "predio.cut",
+            "op": "eq",
+            "valor": "13119"
+          },
+          {
+            "campo": "predio.zona",
+            "op": "en",
+            "valor": [
+              "ZC2",
+              "ZC3",
+              "ZC4",
+              "ZH8"
+            ]
+          },
+          {
+            "campo": "edificio.tramite_dom",
+            "op": "eq",
+            "valor": "nuevo_o_modificacion_aplicable"
+          },
+          {
+            "campo": "documentos.dom_zona_y_aporte_maipu_confirmados",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "alguno": [
+              {
+                "campo": "diseno.maipu_fraccion_vip",
+                "op": "min",
+                "valor": 0.15
+              },
+              {
+                "campo": "diseno.maipu_clases_equipamiento_primer_piso_aptas",
+                "op": "min",
+                "valor": 1
+              },
+              {
+                "campo": "diseno.maipu_espacio_publico_adicional_aprobado_m2",
+                "op": "min",
+                "valor": 250
+              },
+              {
+                "campo": "diseno.maipu_fraccion_cesion_libre_transito_aprobada",
+                "op": "min",
+                "valor": 0.15
+              },
+              {
+                "campo": "diseno.maipu_area_verde_adicional_m2_por_habitante",
+                "op": "min",
+                "valor": 4.5
+              }
+            ]
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": [
+          {
+            "id": "lguc_63_fusion",
+            "estado": "incompatible",
+            "nota": "Art. 184: exclusión territorial del art. 63."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional"
+      ],
+      "fuentes": [
+        "maipu_mod4",
+        "maipu_web"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "La Tabla 2 expresa solamente 0, 4 y 8 puntos. Campos de aportes deben consignar 0 si no se usan. Para sumas no tabuladas o combinación entre subletras c), pedir pronunciamiento DOM."
+    },
+    {
+      "id": "pac_incentivos",
+      "nombre": "Pedro Aguirre Cerda – inventario de incentivos art. 1.10",
+      "categoria": "bonificacion_urbanistica",
+      "estado": "por_verificar",
+      "ubicacion": {
+        "ambito": "Pedro Aguirre Cerda",
+        "cut": [
+          "13121"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Decreto Alcaldicio 4.751/2025, art. 1.10; revisar reclamación Rol 83-2025",
+      "periodos": [],
+      "beneficiarios": "Titular en área aplicable según texto y estado judicial verificado.",
+      "modificaciones_arquitectonicas": "Consultar condiciones, destino y cuadro de parámetros con DOM.",
+      "monto": {
+        "tipo": "formula_o_cotizacion",
+        "detalle": "Pendiente de lectura de tablas y alcance judicial."
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "predio.cut",
+            "op": "eq",
+            "valor": "13121"
+          },
+          {
+            "campo": "edificio.tramite_dom",
+            "op": "eq",
+            "valor": "nuevo_o_modificacion_aplicable"
+          },
+          {
+            "campo": "documentos.dom_y_estado_judicial_pac_confirmados",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": [
+          {
+            "id": "lguc_63_fusion",
+            "estado": "incompatible",
+            "nota": "Art. 184: exclusión territorial del art. 63."
+          }
+        ]
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "pac_cgr",
+        "ipt"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "antofagasta_estudio_2021",
+      "nombre": "Antofagasta – antecedente de incentivo objetado",
+      "categoria": "antecedente",
+      "estado": "historico",
+      "ubicacion": {
+        "ambito": "Antofagasta",
+        "cut": [
+          "02101"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Dictamen E123808/2021",
+      "periodos": [],
+      "beneficiarios": "Referencia jurídica del incentivo objetado.",
+      "modificaciones_arquitectonicas": "Consultar el expediente vigente; identificar condiciones permitidas en el nivel del instrumento.",
+      "monto": {
+        "tipo": "sin_transferencia_directa",
+        "detalle": "Antecedente jurídico sin monto disponible."
+      },
+      "regla": {
+        "campo": "predio.cut",
+        "op": "eq",
+        "valor": "02101"
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": []
+      },
+      "flujos_permitidos": [],
+      "fuentes": [
+        "antofagasta_cgr"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "papudo_z3c",
+      "nombre": "Papudo – recuperación vegetal Z3c",
+      "categoria": "bonificacion_urbanistica",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Papudo, zona Z3c",
+        "cut": [
+          "05403"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Decreto Alcaldicio 405/2023, Ordenanza PRC, zona Z3c",
+      "periodos": [
+        {
+          "desde": "2023-03-23",
+          "hasta": null,
+          "estado": "vigente"
+        }
+      ],
+      "beneficiarios": "Titular de proyecto de construcción o urbanización en la zona.",
+      "modificaciones_arquitectonicas": "Resguardar vegetación nativa, limitar área intervenida y revegetar áreas libres con riego eficiente.",
+      "monto": {
+        "tipo": "parametros_prc",
+        "por_zona": {
+          "Z3c": {
+            "densidad": {
+              "base": 8,
+              "final": 16
+            },
+            "ocupacion_suelo": {
+              "base": 0.08,
+              "final": 0.15
+            },
+            "constructibilidad": {
+              "base": 0.08,
+              "final": 0.15
+            },
+            "subdivision_min_m2": {
+              "base": 5000,
+              "final": 2500
+            }
+          }
+        }
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "predio.cut",
+            "op": "eq",
+            "valor": "05403"
+          },
+          {
+            "campo": "predio.zona",
+            "op": "eq",
+            "valor": "Z3c"
+          },
+          {
+            "campo": "edificio.tramite_dom",
+            "op": "eq",
+            "valor": "nuevo_o_modificacion_aplicable"
+          },
+          {
+            "campo": "diseno.fraccion_predio_intervenida",
+            "op": "max",
+            "valor": 0.2
+          },
+          {
+            "campo": "diseno.area_libre_multiplo_superficie_utilizada",
+            "op": "min",
+            "valor": 4
+          },
+          {
+            "campo": "diseno.fraccion_area_libre_en_predio",
+            "op": "max",
+            "valor": 0.8
+          },
+          {
+            "campo": "diseno.plantacion_un_nativo_cada_500m2_verificada",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "diseno.riego_eficiente_y_nativos_existentes_resguardados",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.dom_confirma_aportes_reforestacion_papudo",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": [
+          {
+            "id": "lguc_63_fusion",
+            "estado": "incompatible",
+            "nota": "Art. 184: exclusión territorial del art. 63."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional"
+      ],
+      "fuentes": [
+        "papudo",
+        "papudo_ordenanza"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "El cálculo de área intervenida incluye vialidad interna y estacionamientos superficiales según el artículo."
+    },
+    {
+      "id": "papudo_z3d_1",
+      "nombre": "Papudo – recuperación vegetal Z3d-1",
+      "categoria": "bonificacion_urbanistica",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Papudo, zona Z3d-1",
+        "cut": [
+          "05403"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Decreto Alcaldicio 405/2023, Ordenanza PRC, zona Z3d-1",
+      "periodos": [
+        {
+          "desde": "2023-03-23",
+          "hasta": null,
+          "estado": "vigente"
+        }
+      ],
+      "beneficiarios": "Titular de proyecto de construcción o urbanización en la zona.",
+      "modificaciones_arquitectonicas": "Resguardar vegetación nativa, limitar área intervenida y revegetar áreas libres con riego eficiente.",
+      "monto": {
+        "tipo": "parametros_prc",
+        "por_zona": {
+          "Z3d-1": {
+            "densidad": {
+              "base": 4,
+              "final": 16
+            },
+            "ocupacion_suelo": {
+              "base": 0.05,
+              "final": 0.1
+            },
+            "constructibilidad": {
+              "base": 0.05,
+              "final": 0.1
+            },
+            "subdivision_min_m2": {
+              "base": 10000,
+              "final": 3500
+            }
+          }
+        }
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "predio.cut",
+            "op": "eq",
+            "valor": "05403"
+          },
+          {
+            "campo": "predio.zona",
+            "op": "eq",
+            "valor": "Z3d-1"
+          },
+          {
+            "campo": "edificio.tramite_dom",
+            "op": "eq",
+            "valor": "nuevo_o_modificacion_aplicable"
+          },
+          {
+            "campo": "diseno.fraccion_predio_intervenida",
+            "op": "max",
+            "valor": 0.2
+          },
+          {
+            "campo": "diseno.area_libre_multiplo_superficie_utilizada",
+            "op": "min",
+            "valor": 4
+          },
+          {
+            "campo": "diseno.fraccion_area_libre_en_predio",
+            "op": "max",
+            "valor": 0.8
+          },
+          {
+            "campo": "diseno.plantacion_un_nativo_cada_500m2_verificada",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "diseno.riego_eficiente_y_nativos_existentes_resguardados",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.dom_confirma_aportes_reforestacion_papudo",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": [
+          {
+            "id": "lguc_63_fusion",
+            "estado": "incompatible",
+            "nota": "Art. 184: exclusión territorial del art. 63."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional"
+      ],
+      "fuentes": [
+        "papudo",
+        "papudo_ordenanza"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "El cálculo de área intervenida incluye vialidad interna y estacionamientos superficiales según el artículo."
+    },
+    {
+      "id": "papudo_z3b_integracion",
+      "nombre": "Papudo – integración residencial Z3b",
+      "categoria": "bonificacion_urbanistica",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Papudo, zona Z3b",
+        "cut": [
+          "05403"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Decreto Alcaldicio 405/2023, Ordenanza PRC, zona Z3b",
+      "periodos": [
+        {
+          "desde": "2023-03-23",
+          "hasta": null,
+          "estado": "vigente"
+        }
+      ],
+      "beneficiarios": "Titular de proyecto habitacional de integración social.",
+      "modificaciones_arquitectonicas": "Distribuir unidades VIP y acreditarlas para programas de subsidio según tramos RSH exigidos.",
+      "monto": {
+        "tipo": "parametros_prc",
+        "por_zona": {
+          "Z3b": {
+            "densidad": {
+              "base": 100,
+              "final": 320
+            },
+            "ocupacion_suelo": {
+              "base": 0.6,
+              "final": 0.7
+            },
+            "constructibilidad": {
+              "base": 0.8,
+              "final": 1
+            },
+            "altura_m": {
+              "base": 7,
+              "final": 14
+            },
+            "pisos": {
+              "base": 2,
+              "final": 4
+            },
+            "subdivision_min_m2": {
+              "base": 350,
+              "final": 180
+            }
+          }
+        }
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "predio.cut",
+            "op": "eq",
+            "valor": "05403"
+          },
+          {
+            "campo": "predio.zona",
+            "op": "eq",
+            "valor": "Z3b"
+          },
+          {
+            "campo": "edificio.tramite_dom",
+            "op": "eq",
+            "valor": "nuevo_o_modificacion_aplicable"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "diseno.fraccion_vip_rsh90",
+            "op": "min",
+            "valor": 0.5
+          },
+          {
+            "campo": "diseno.fraccion_de_vip_para_rsh40",
+            "op": "min",
+            "valor": 0.2
+          },
+          {
+            "campo": "documentos.dom_valida_vip_papudo",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": [
+          {
+            "id": "lguc_63_fusion",
+            "estado": "incompatible",
+            "nota": "Art. 184: exclusión territorial del art. 63."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional"
+      ],
+      "fuentes": [
+        "papudo",
+        "papudo_ordenanza"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "lobarnechea_laderas",
+      "nombre": "Lo Barnechea – Incentivo 5 manejo de laderas",
+      "categoria": "bonificacion_urbanistica",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Lo Barnechea, ZHE-2-DC1/DC2/DC3",
+        "cut": [
+          "13115"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Decreto Alcaldicio 970/2025, art. 1.5.1 e) y cuadros, pp. 18, 22, 25, 27",
+      "periodos": [
+        {
+          "desde": "2025-10-30",
+          "hasta": null,
+          "estado": "vigente"
+        }
+      ],
+      "beneficiarios": "Titular en zona con tabla aplicable.",
+      "modificaciones_arquitectonicas": "Concentrar obras y estacionamientos de superficie en 20% del predio; acreditar paisajismo y manejo de ladera.",
+      "monto": {
+        "tipo": "parametros_prc",
+        "por_zona": {
+          "ZHE-2-DC1": {
+            "densidad": {
+              "base": 10,
+              "final": 16
+            },
+            "ocupacion_suelo": {
+              "base": 0.1,
+              "final": 0.2
+            },
+            "constructibilidad": {
+              "base": 0.2,
+              "final": 0.4
+            }
+          },
+          "ZHE-2-DC2": {
+            "densidad": {
+              "base": 10,
+              "final": 16
+            },
+            "ocupacion_suelo": {
+              "base": 0.1,
+              "final": 0.2
+            },
+            "constructibilidad": {
+              "base": 0.2,
+              "final": 0.4
+            }
+          },
+          "ZHE-2-DC3": {
+            "densidad": {
+              "base": 8,
+              "final": 12
+            },
+            "ocupacion_suelo": {
+              "base": 0.1,
+              "final": 0.2
+            },
+            "constructibilidad": {
+              "base": 0.1,
+              "final": 0.2
+            }
+          }
+        }
+      },
+      "regla": {
+        "todos": [
+          {
+            "campo": "predio.cut",
+            "op": "eq",
+            "valor": "13115"
+          },
+          {
+            "campo": "predio.zona",
+            "op": "en",
+            "valor": [
+              "ZHE-2-DC1",
+              "ZHE-2-DC2",
+              "ZHE-2-DC3"
+            ]
+          },
+          {
+            "campo": "edificio.tramite_dom",
+            "op": "eq",
+            "valor": "nuevo_o_modificacion_aplicable"
+          },
+          {
+            "campo": "diseno.fraccion_suelo_ocupado_incluye_estacionamientos",
+            "op": "max",
+            "valor": 0.2
+          },
+          {
+            "campo": "documentos.dom_aprueba_manejo_ladera",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": [
+          {
+            "id": "lguc_63_fusion",
+            "estado": "incompatible",
+            "nota": "Art. 184: exclusión territorial del art. 63."
+          },
+          {
+            "id": "lobarnechea_laderas_cvs",
+            "estado": "incompatible",
+            "nota": "Usar solo la fila conjunta publicada 5+8 para calcular el escenario acumulado, evitando repetir componentes."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional"
+      ],
+      "fuentes": [
+        "lobarnechea",
+        "lobarnechea_do"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": null
+    },
+    {
+      "id": "lobarnechea_laderas_cvs",
+      "nombre": "Lo Barnechea – sumatoria publicada de incentivos 5+8",
+      "categoria": "bonificacion_urbanistica",
+      "estado": "vigente",
+      "ubicacion": {
+        "ambito": "Lo Barnechea, ZHE-2-DC1/DC2/DC3",
+        "cut": [
+          "13115"
+        ]
+      },
+      "aplicabilidad": "Obra nueva y edificios existentes, sujeto al alcance de la regla.",
+      "normativa": "Decreto Alcaldicio 970/2025, arts. 1.5.1 e) y h) y cuadros de sumatoria",
+      "periodos": [
+        {
+          "desde": "2025-10-30",
+          "hasta": null,
+          "estado": "vigente"
+        }
+      ],
+      "beneficiarios": "Titular de proyectos residenciales que cumplen ambos requisitos en tres zonas publicadas.",
+      "modificaciones_arquitectonicas": "Concentrar obras, verificar paisajismo y manejo de ladera, y obtener CVS.",
+      "monto": {
+        "tipo": "parametros_prc",
+        "por_zona": {
+          "ZHE-2-DC1": {
+            "densidad": {
+              "base": 10,
+              "final": 19
+            },
+            "ocupacion_suelo": {
+              "base": 0.1,
+              "final": 0.24
+            },
+            "constructibilidad": {
+              "base": 0.2,
+              "final": 0.48
+            }
+          },
+          "ZHE-2-DC2": {
+            "densidad": {
+              "base": 10,
+              "final": 19
+            },
+            "ocupacion_suelo": {
+              "base": 0.1,
+              "final": 0.24
+            },
+            "constructibilidad": {
+              "base": 0.2,
+              "final": 0.48
+            }
+          },
+          "ZHE-2-DC3": {
+            "densidad": {
+              "base": 8,
+              "final": 14
+            },
+            "ocupacion_suelo": {
+              "base": 0.1,
+              "final": 0.24
+            },
+            "constructibilidad": {
+              "base": 0.1,
+              "final": 0.24
+            }
+          }
+        }
+      },
+      "regla": {
+        "todos": [
+          {
+            "todos": [
+              {
+                "campo": "predio.cut",
+                "op": "eq",
+                "valor": "13115"
+              },
+              {
+                "campo": "predio.zona",
+                "op": "en",
+                "valor": [
+                  "ZHE-2-DC1",
+                  "ZHE-2-DC2",
+                  "ZHE-2-DC3"
+                ]
+              },
+              {
+                "campo": "edificio.tramite_dom",
+                "op": "eq",
+                "valor": "nuevo_o_modificacion_aplicable"
+              },
+              {
+                "campo": "diseno.fraccion_suelo_ocupado_incluye_estacionamientos",
+                "op": "max",
+                "valor": 0.2
+              },
+              {
+                "campo": "documentos.dom_aprueba_manejo_ladera",
+                "op": "eq",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "campo": "edificio.tipo",
+            "op": "eq",
+            "valor": "nuevo"
+          },
+          {
+            "campo": "edificio.destino",
+            "op": "eq",
+            "valor": "residencial"
+          },
+          {
+            "campo": "documentos.asesor_cvs_permiso",
+            "op": "eq",
+            "valor": true
+          },
+          {
+            "campo": "documentos.cvs_final",
+            "op": "eq",
+            "valor": true
+          }
+        ]
+      },
+      "compatibilidad": {
+        "nota": "Confirmar alcance, titular y reglas del instrumento.",
+        "pares": [
+          {
+            "id": "lguc_63_fusion",
+            "estado": "incompatible",
+            "nota": "Art. 184: exclusión territorial del art. 63."
+          }
+        ]
+      },
+      "flujos_permitidos": [
+        "ingreso_adicional"
+      ],
+      "fuentes": [
+        "lobarnechea",
+        "lobarnechea_do",
+        "cvs"
+      ],
+      "fecha_verificacion": "2026-12-06",
+      "nota": "Usar los valores del cuadro conjunto. La columna de ocupación combinada no elimina por sí misma la condición del Incentivo 5; confirmar la lectura con DOM."
+    }
+  ],
+  "fuentes": {
+    "lguc": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=13560",
+      "localizador": "DFL 458, arts. 63, 173, 183, 184 y 184 bis",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "20958": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1095541",
+      "localizador": "Ley 20.958, artículo primero",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "21450": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1176603",
+      "localizador": "Ley 21.450, cambios de integración social y 184 bis",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "21807": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1221500",
+      "localizador": "Ley 21.807, art. quinto, numeral 38 y disposiciones transitorias",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "21078": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1115067",
+      "localizador": "Ley 21.078, artículo quinto interpretativo",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "aguilucho_do": {
+      "organismo": "Diario Oficial / Providencia",
+      "url": "https://providencia.cl/provi/site/docs/20220607/20220607114005/prcp_mod_7_publicacion_en_diario_oficial_29_may_25.pdf",
+      "localizador": "CVE 2650951, 29-05-2025, art. 4.2.28, pp. 5–8",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "aguilucho_plano": {
+      "organismo": "Municipalidad de Providencia",
+      "url": "https://providencia.cl/provi/municipalidad/servicios/plan-regulador-comunal/modificacion-n-7-el-aguilucho-m7",
+      "localizador": "Plano de Detalle 03 y expediente",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "aguilucho_anteproyecto": {
+      "organismo": "Municipalidad de Providencia",
+      "url": "https://providencia.cl/provi/site/docs/20220607/20220607114005/texto_aprobatorio_anteproyecto_modificacion_n_7_barrio_el_aguilucho_1.pdf",
+      "localizador": "Texto de anteproyecto previo al Decreto Exento 701",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "lobarnechea": {
+      "organismo": "Municipalidad de Lo Barnechea",
+      "url": "https://lobarnechea.cl/wp-content/uploads/2025/10/ORDENANZA-LOCAL_SIN-FIRMA.pdf",
+      "localizador": "Ordenanza Local, Incentivo 8 y cuadros de zona",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ipt": {
+      "organismo": "MINVU",
+      "url": "https://portalipt.minvu.cl/instrumentos",
+      "localizador": "Buscador de instrumentos",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "cvs": {
+      "organismo": "MINVU DITEC",
+      "url": "https://www.minvu.gob.cl/ditec/certificacion-vivienda-sustentable/",
+      "localizador": "Manual y proceso CVS",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "cvs_2026": {
+      "organismo": "Diario Oficial",
+      "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/06/05/44467/01/2818093.pdf",
+      "localizador": "Res. Ex. 796/2026, alternativa para confort térmico",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "cev_ds5": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1207208",
+      "localizador": "DS 5 (V. y U.) de 2022, arts. 4–6 y transitorio",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "21305": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1155887",
+      "localizador": "Ley 21.305 art. 3 y art. cuarto transitorio",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "cev_manual": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1217308",
+      "localizador": "Res. Ex. 1339/2025, transición técnica",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ces": {
+      "organismo": "Instituto de la Construcción",
+      "url": "https://www.certificacionsustentable.cl/conoce-la-certificacion/",
+      "localizador": "Tipologías y proceso",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ces_manual": {
+      "organismo": "Instituto de la Construcción",
+      "url": "https://www.certificacionsustentable.cl/wp-content/uploads/2025/12/Manual-CES-1.1_octubre2025.pdf",
+      "localizador": "CES Uso Público v1.1, alcance en retrofit",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ces_existentes": {
+      "organismo": "Instituto de la Construcción",
+      "url": "https://www.certificacionsustentable.cl/tag/ces-edificios-existentes/",
+      "localizador": "Información pública de CES Existentes",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "eco_banco": {
+      "organismo": "BancoEstado",
+      "url": "https://nwm.bancoestado.cl/content/bancoestado-public/cl/es/home/home/productos-/creditos/creditos-hipotecarios/financiamiento-eco-vivienda.html",
+      "localizador": "Nuevo Financiamiento EcoVivienda, tramos y condiciones",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "eco_nov_26": {
+      "organismo": "BancoEstado",
+      "url": "https://nwm.bancoestado.cl/content/bancoestado-public/cl/es/home/inicio---bancoestado-corporativo/noticias/sala-de-prensa-2026---bancoestado-corporativo/noviembre---bancoestado-corporativo/bancoestado-presenta-oferta-hipotecaria-con-tasa-de-3-25--e-impu.html",
+      "localizador": "Campaña Hipotecario PRO, noviembre 2026",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "bci": {
+      "organismo": "Bci",
+      "url": "https://www.bci.cl/personas/credito-hipotecario/credito-hipotecario-verde",
+      "localizador": "Hipotecario Verde",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "scotia": {
+      "organismo": "Scotiabank Chile",
+      "url": "https://www.scotiabankchile.cl/credito-hipotecario/proyectos-sustentables",
+      "localizador": "Convenios y proyectos seleccionados",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "banco_retrofit": {
+      "organismo": "Ministerio de Energía",
+      "url": "https://pfinanciamiento.minenergia.cl/?financiamiento=credito-para-energias-limpias-y-eficiencia-energetica2",
+      "localizador": "Crédito para energías limpias y eficiencia energética",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "corfo_verde": {
+      "organismo": "CORFO",
+      "url": "https://www.corfo.gob.cl/sites/cpp/convocatoria/credito_verde/",
+      "localizador": "Ficha del Crédito Verde e intermediarios",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "corfo_faq": {
+      "organismo": "CORFO",
+      "url": "https://www.corfo.gob.cl/sites/cpp/wp-content/uploads/2025/05/creditoverdepreguntasfrecuentes.pdf",
+      "localizador": "Preguntas frecuentes, mayo 2025",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ds27": {
+      "organismo": "MINVU",
+      "url": "https://www.minvu.gob.cl/programa-de-mejoramiento-de-viviendas-y-barrios/",
+      "localizador": "D.S. 27 (V. y U.) de 2016, capítulos II–IV",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ds27_2026": {
+      "organismo": "MINVU",
+      "url": "https://www.minvu.gob.cl/postulacion/llamado-nacional-en-condiciones-especiales-ano-2026-proyectos-de-eficiencia-energetica-y-acondicionamiento-termico-capitulo-iv-d-s-27/",
+      "localizador": "Res. Ex. 1048/2026, CVE 2843719 y calendario",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ds27_ii": {
+      "organismo": "MINVU",
+      "url": "https://www.minvu.gob.cl/postulacion/llamado-nacional-en-condiciones-especiales-ano-2026-proyectos-para-la-vivienda-capitulo-ii-d-s-27/",
+      "localizador": "Res. Ex. 1001/2026 y cuadro de intervenciones",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ds27_cond": {
+      "organismo": "MINVU",
+      "url": "https://www.minvu.gob.cl/postulacion/llamado-nacional-en-condiciones-especiales-ano-2026-proyectos-de-mejoramiento-de-condominios-sociales-capitulo-iii-d-s-27/",
+      "localizador": "Res. Ex. 1000/2026; art. 98 y ahorro adicional en PDA",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ds27_valpo": {
+      "organismo": "SERVIU Valparaíso",
+      "url": "https://valpo.serviu.cl/portalep/wp-content/uploads/2026/01/2026.07.22-Llamados-DS27-2026-DPH-NACIONAL.pdf",
+      "localizador": "Presentación oficial llamados 2026",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "casasolar": {
+      "organismo": "AgenciaSE",
+      "url": "https://plataforma.casasolar.cl/",
+      "localizador": "Cupos y estado de plataforma",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "esco": {
+      "organismo": "Ministerio de Energía",
+      "url": "https://atencionciudadana.minenergia.cl/tramites/informacion/20",
+      "localizador": "Contrato de desempeño energético",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "tsp2": {
+      "organismo": "Ministerio de Energía",
+      "url": "https://energia.gob.cl/techosolarespublicos2",
+      "localizador": "Techos Solares Públicos 2.0, condiciones de edificios",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "sec_gda": {
+      "organismo": "SEC",
+      "url": "https://www.sec.cl/gda/",
+      "localizador": "Conexión, instalador, TE4 y valorización",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ds57": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1149788",
+      "localizador": "DS 57 de 2019 de Energía, publicado en 2020",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "gda_faq": {
+      "organismo": "Ministerio de Energía",
+      "url": "https://generaciondistribuida.minenergia.cl/preguntas-frecuentes",
+      "localizador": "Potencia máxima y mecanismos",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "sec_2026": {
+      "organismo": "SEC",
+      "url": "https://www.sec.cl/gda/marco-regulatorio/",
+      "localizador": "Protección AFCI exigible desde 2026 en inversores FV",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "21075": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1115066",
+      "localizador": "Ley 21.075, arts. 3, 8, 9 y 12, texto consolidado",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ds40": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1203416",
+      "localizador": "DS 40 de 2022 (MINSAL), arts. 2, 11 y 34 y transitorios",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ag_oguc": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1153728",
+      "localizador": "DS 10 de 2019 (MINVU), OGUC 4.1.17",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "20365": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1005169",
+      "localizador": "Ley 20.365 modificada por 20.897; recepción y transición",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "sst_energia": {
+      "organismo": "Ministerio de Energía",
+      "url": "https://energia.gob.cl/node/142",
+      "localizador": "Franquicia 2015–2020 y subsidio histórico a viviendas sociales nuevas",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ceec": {
+      "organismo": "SII",
+      "url": "https://www.sii.cl/preguntas_frecuentes/impuestos_mensuales/001_130_5996.htm",
+      "localizador": "Término y formulario F29",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "activo_fijo": {
+      "organismo": "SII",
+      "url": "https://www.sii.cl/contribuyentes/actividades_especiales/incentivos_a_inversion.htm",
+      "localizador": "Art. 33 bis LIR, verificar tramo y ley vigente",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "sce": {
+      "organismo": "MMA",
+      "url": "https://portalcompensaciones.mma.gob.cl/que-es-el-sce/",
+      "localizador": "Sistema de Compensación de Emisiones, Ley 20.780 art. 8, Ley 21.210, DS MMA 4/2023",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "lobarnechea_do": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1218016",
+      "localizador": "Decreto Alcaldicio 970, vigencia 30-10-2025",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "lobarnechea_web": {
+      "organismo": "Municipalidad de Lo Barnechea",
+      "url": "https://lobarnechea.cl/municipalidad/plan-regulador/plan-regulador-comunal-vigente/",
+      "localizador": "Expediente vigente",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "papudo": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1190551",
+      "localizador": "Decreto Alcaldicio 405/2023, Ordenanza PRC, zona Z2b",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "papudo_ordenanza": {
+      "organismo": "Municipalidad de Papudo",
+      "url": "https://munipapudo.cl/images/PlanReguladorComunal/ORDENANZA/PRC_Papudo_2.%20Ordenanza.pdf",
+      "localizador": "Ordenanza Local, pp. 15–16, 18–19 y 20–23",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "papudo_mod": {
+      "organismo": "Municipalidad de Papudo",
+      "url": "https://munipapudo.cl/municipalidad/accesos-directos/plan-regulador-comunal",
+      "localizador": "Expediente vigente y modificación en EAE",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "ddu540": {
+      "organismo": "MINVU",
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2019/06/DDU-540.pdf",
+      "localizador": "DDU 540, Ley 21.807, incentivos y procedimiento",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "corfo_proinversion": {
+      "organismo": "CORFO",
+      "url": "https://www.corfo.gob.cl/sites/cpp/convocatoria/garantia_pro_inversion/",
+      "localizador": "Reglamento y ficha de garantía",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "corfo_fogain": {
+      "organismo": "CORFO",
+      "url": "https://www.corfo.gob.cl/sites/cpp/convocatoria/fogain/",
+      "localizador": "Reglamento y ficha de garantía",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "fomento_ahorro": {
+      "organismo": "AgenciaSE",
+      "url": "https://www.agenciase.org/fomento-al-ahorro/",
+      "localizador": "Edición visible 2024",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "oguc_417": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201&idParte=100008883&idVersion=2026-06-22",
+      "localizador": "OGUC art. 4.1.17, tipologías, superficie y cargas",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "21748": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1213759",
+      "localizador": "Ley 21.748, texto actualizado al 17-08-2026, subsidio y FOGAES",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "21836": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1227071",
+      "localizador": "Aumenta a 6.000 UF y extiende a mayo de 2028",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "21850": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1229250&idParte=10613958&idVersion=2026-10-17",
+      "localizador": "Ley 21.850, art. cuarto transitorio",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "sii_circ46": {
+      "organismo": "SII",
+      "url": "https://www.sii.cl/normativa_legislacion/circulares/2026/circu46.pdf",
+      "localizador": "Circular 46/2026, vigencia y aplicación",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "21558": {
+      "organismo": "BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idLey=21558",
+      "localizador": "Ley 21.558, modificaciones relacionadas con vivienda de interés público",
+      "clase": "A",
+      "fecha_consulta": "2026-12-06"
+    },
+    "maipu_mod4": {
+      "organismo": "Diario Oficial",
+      "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2024/09/13/43950/01/2545334.pdf",
+      "localizador": "CVE 2545334, Decreto 5.664/2024, art. 51",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "maipu_web": {
+      "organismo": "Municipalidad de Maipú",
+      "url": "https://planregulador.municipalidadmaipu.cl/documentos/documentos/proyecto",
+      "localizador": "Expediente del proyecto, copia de la publicación oficial y texto aprobatorio",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "pac_cgr": {
+      "organismo": "Contraloría",
+      "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/D293N26/html",
+      "localizador": "D293/2026, actualización PRC y reclamación",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    },
+    "antofagasta_cgr": {
+      "organismo": "Contraloría",
+      "url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E123808N21/html",
+      "localizador": "E123808/2021, exigencia de Estudio de Impacto Urbano",
+      "clase": "B",
+      "fecha_consulta": "2026-12-06"
+    }
+  }
+}

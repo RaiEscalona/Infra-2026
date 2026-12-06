@@ -1,0 +1,42 @@
+{
+  "predio": {"cut": "09101", "region_cut": "09", "grupo_termico_ds27_2026": "E_F"},
+  "edificio": {"tipo": "existente", "destino": "residencial"},
+  "documentos": {
+    "recepcion_final": true,
+    "ds27_adjudicacion_vigente": true,
+    "ds27_pago_certificado_por_serviu": true
+  },
+  "guardas": {
+    "intencion": true,
+    "prestaciones": true,
+    "normativa": true,
+    "estructura": true,
+    "impacto_menor": true
+  },
+  "presupuesto": {
+    "titular": "propietaria_demo",
+    "fin_obra": "2027-05-31",
+    "obra_base_clp": 4000000,
+    "obra_propuesta_bruta_clp": 6500000,
+    "flujos": [
+      {
+        "id": "pago_ds27",
+        "tipo": "subsidio",
+        "incentivo_id": "ds27_iv_pagos_adjudicados",
+        "titular": "propietaria_demo",
+        "monto_clp": 2500000,
+        "fecha": "2027-05-25",
+        "estado": "confirmado",
+        "evidencia": "SUPUESTO DE EJEMPLO. Certificado y fecha de pago SERVIU atribuibles a esta obra."
+      },
+      {
+        "id": "ahorro_calefaccion",
+        "tipo": "ahorro_operacional",
+        "titular": "propietaria_demo",
+        "monto_clp": 140000,
+        "fecha": "2028-05-31",
+        "estado": "proyectado"
+      }
+    ]
+  }
+}

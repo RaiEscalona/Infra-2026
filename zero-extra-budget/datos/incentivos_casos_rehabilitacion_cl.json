@@ -1,0 +1,175 @@
+{
+  "dataset": "incentivos_casos_rehabilitacion_cl",
+  "version": "1.0",
+  "generado": "2026-12-06",
+  "agente": "ZeroDelta / Opus y Sonnet / implementación Codex",
+  "descripcion": "Intervenciones reales de edificios existentes y evidencia de resultados.",
+  "campos": {
+    "cut": "Código único territorial de comuna.",
+    "anio_dato": "Año del caso, si publicado.",
+    "resultados": "Indicadores con valor y unidad.",
+    "tipo_evidencia": "Medición, proyección o declaración.",
+    "supuestos": "Límites de uso de la evidencia."
+  },
+  "registros": [
+    {
+      "id": "hospital_valdivia_2017",
+      "nombre": "Hospital Base Valdivia",
+      "cut": "14101",
+      "anio_dato": 2017,
+      "medidas": "Sustitución de calderas de carbón, iluminación LED y regulación térmica y de control.",
+      "resultados": [
+        {
+          "indicador": "ahorro_energia_anual",
+          "valor": 10639035,
+          "unidad": "kWh/año"
+        },
+        {
+          "indicador": "ahorro_energia_relativo",
+          "valor": 41,
+          "unidad": "%"
+        }
+      ],
+      "tipo_evidencia": "declarado_oficial",
+      "supuestos": "Comunicado de inauguración; sin informe de medición disponible en la fuente. No usar para dimensionar caja.",
+      "fuente": "Ministerio de Energía",
+      "url": "https://energia.gob.cl/noticias/nacional/inauguran-moderno-proyecto-de-eficiencia-energetica-en-hospital-base-de-valdivia",
+      "fecha_consulta": "2026-12-06"
+    },
+    {
+      "id": "hospital_uc_2019",
+      "nombre": "Hospital Clínico RED UC",
+      "cut": "13101",
+      "anio_dato": 2019,
+      "medidas": "Recambio por calderas de condensación y modernización de central térmica mediante contrato ESCO de ahorros garantizados.",
+      "resultados": [
+        {
+          "indicador": "reduccion_costos_operacionales_estimada",
+          "valor": 40,
+          "unidad": "%",
+          "tipo": "proyectado"
+        },
+        {
+          "indicador": "ahorro_minimo_en_consumo_combustible_garantizado",
+          "valor": 15,
+          "unidad": "%",
+          "tipo": "garantia_contractual_declarada"
+        }
+      ],
+      "tipo_evidencia": "proyectado_y_garantizado",
+      "supuestos": "Ahorro esperado y garantía contractual según comunicado. No se publica verificación ex post.",
+      "fuente": "Ministerio de Energía",
+      "url": "https://www.energia.gob.cl/noticias/nacional/subsecretario-de-energia-inaugura-proyecto-de-eficiencia-energetica-que-permitira-un-ahorro-de-40-en-costos-operacionales-hospital-clinico-red-uc",
+      "fecha_consulta": "2026-12-06"
+    },
+    {
+      "id": "teleton_santiago",
+      "nombre": "Edificio Teletón Santiago",
+      "cut": "13101",
+      "anio_dato": null,
+      "medidas": "Implementación de central térmica.",
+      "resultados": [
+        {
+          "indicador": "ahorro_electrico_esperado",
+          "valor": 542399,
+          "unidad": "kWhe"
+        }
+      ],
+      "tipo_evidencia": "proyectado",
+      "supuestos": "La página publica ahorro esperado; validar periodo y base antes de extrapolar.",
+      "fuente": "AgenciaSE",
+      "url": "https://www.agenciase.org/programa-de-eficiencia-energetica-en-edificios-publicos/",
+      "fecha_consulta": "2026-12-06"
+    },
+    {
+      "id": "barros_arana_temuco",
+      "nombre": "Condominio Barros Arana, Temuco",
+      "cut": "09101",
+      "anio_dato": 2013,
+      "medidas": "Aislación térmica exterior y cambios de ventanas de vidrio simple.",
+      "resultados": [
+        {
+          "indicador": "temperatura_interior_sin_calefaccion_en_observacion",
+          "valor": 17,
+          "unidad": "°C"
+        },
+        {
+          "indicador": "temperatura_exterior_en_observacion",
+          "valor": 13.6,
+          "unidad": "°C"
+        }
+      ],
+      "tipo_evidencia": "medido_estudio",
+      "supuestos": "Observación de un día y muestra acotada; se observaron puentes térmicos, humedad y CO₂. Mantener guardas de calidad del aire.",
+      "fuente": "Universidad Central / ENCAC",
+      "url": "https://boletin-faup.ucentral.cl/publicaciones_labbio/encac_2013_re-acondicionamiento_termico_en_temuco_padre_las_casas.pdf",
+      "fecha_consulta": "2026-12-06"
+    },
+    {
+      "id": "temuco_expost",
+      "nombre": "Evaluación de aislación residencial en Temuco",
+      "cut": "09101",
+      "anio_dato": 2021,
+      "medidas": "Evaluación ex post del programa de aislación residencial.",
+      "resultados": [],
+      "tipo_evidencia": "evaluacion_expost",
+      "supuestos": "El estudio no detecta reducción significativa de consumo y comunica mejora en confort percibido.",
+      "fuente": "ANID DataCiencia / Mardones",
+      "url": "https://dataciencia.anid.gob.cl/article/259091",
+      "fecha_consulta": "2026-12-06"
+    },
+    {
+      "id": "mi_barrio_hidrico",
+      "nombre": "Mi Barrio Hídrico, Independencia",
+      "cut": "13108",
+      "anio_dato": null,
+      "medidas": "Tratamiento de aguas grises de departamentos en dos bloques y riego por goteo mediante sistema piloto.",
+      "resultados": [
+        {
+          "indicador": "caudal_medio",
+          "valor": 1328,
+          "unidad": "L/día"
+        },
+        {
+          "indicador": "balance_economico_estimado",
+          "valor": -80000,
+          "unidad": "CLP/año"
+        },
+        {
+          "indicador": "superficie_verde_intervenida",
+          "valor": 130,
+          "unidad": "m²"
+        }
+      ],
+      "tipo_evidencia": "piloto_fuente_primaria",
+      "supuestos": "Caudal y balance corresponden a indicadores distintos. El balance es estimado y negativo en el dossier.",
+      "fuente": "FONDEF / equipo ejecutor",
+      "url": "https://fondefsis.conicyt.cl/cgi-bin/files/SUC240130/resultados/resultado_008/DOSSIER_1.pdf",
+      "fecha_consulta": "2026-12-06"
+    },
+    {
+      "id": "bci_santiago_agua",
+      "nombre": "Griferías y WC, edificios Bci",
+      "cut": "13101",
+      "anio_dato": 2023,
+      "medidas": "Renovación de artefactos sanitarios eficientes en edificios existentes.",
+      "resultados": [
+        {
+          "indicador": "reduccion_consumo_huerfanos_1134",
+          "valor": 12,
+          "unidad": "%"
+        },
+        {
+          "indicador": "reduccion_consumo_bandera_250",
+          "valor": 20,
+          "unidad": "%"
+        }
+      ],
+      "tipo_evidencia": "declarado_por_operador",
+      "supuestos": "Resultados reportados por Bci para primera etapa. Sin protocolo de verificación independiente publicado en la ficha.",
+      "fuente": "Bci / Pacto Global Chile",
+      "url": "https://conecta.pactoglobal.cl/casos-de-empresas/eficiencia-hidrica-en-servicios-sanitarios-en-edificios-bci/",
+      "fecha_consulta": "2026-12-06"
+    }
+  ]
+}
