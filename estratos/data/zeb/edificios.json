@@ -1,0 +1,45 @@
+{
+ "version": "zeb-edificios/0.1",
+ "edificios": [
+  {
+   "id": "duplex",
+   "nombre": "Dúplex (modelo abierto de buildingSMART)",
+   "ubicacion": null,
+   "licencia": "Muestra comunitaria de buildingSMART",
+   "origen": "https://github.com/buildingsmart-community/Community-Sample-Test-Files",
+   "ifc": "zeb/duplex/modelo.ifc",
+   "resultado": "zeb/duplex/resultado.json",
+   "elementos": 154
+  },
+  {
+   "id": "fzk-haus",
+   "nombre": "FZK-Haus (vivienda de 2 pisos, KIT)",
+   "ubicacion": null,
+   "licencia": "Uso sin restricciones citando IAI/KIT",
+   "origen": "https://www.ifcwiki.org/index.php?title=KIT_IFC_Examples",
+   "ifc": "zeb/fzk-haus/modelo.ifc",
+   "resultado": "zeb/fzk-haus/resultado.json",
+   "elementos": 82
+  },
+  {
+   "id": "quinta-monroy",
+   "nombre": "Quinta Monroy, Iquique (ELEMENTAL, 2004) · bloque tipo",
+   "ubicacion": "Iquique, Tarapacá",
+   "licencia": "Reconstrucción LOD 200 desde planos donados por ELEMENTAL (uso como guía, citar)",
+   "origen": "Planos ELEMENTAL-QUINTA-MONROY-ARQ y DETALLES (2024)",
+   "ifc": "zeb/quinta-monroy/modelo.ifc",
+   "resultado": "zeb/quinta-monroy/resultado.json",
+   "elementos": 85
+  },
+  {
+   "id": "lo-barnechea",
+   "nombre": "Lo Barnechea, Santiago (ELEMENTAL, 2010) · casas pareadas",
+   "ubicacion": "Lo Barnechea, RM",
+   "licencia": "Reconstrucción LOD 200 desde planos donados por ELEMENTAL (uso como guía, citar)",
+   "origen": "Planos ELEMENTAL-BARNECHEA-ARQ y DET (2024)",
+   "ifc": "zeb/lo-barnechea/modelo.ifc",
+   "resultado": "zeb/lo-barnechea/resultado.json",
+   "elementos": 67
+  }
+ ]
+}

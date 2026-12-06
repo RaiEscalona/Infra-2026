@@ -1,0 +1,1241 @@
+{
+ "version": "zeb-resultado/0.1",
+ "generado": "2026-12-06T00:15:46",
+ "id": "fzk-haus",
+ "nombre": "FZK-Haus (vivienda de 2 pisos, KIT)",
+ "archivo": "modelo.ifc",
+ "esquema": "IFC4",
+ "catalogo": "zeb-catalogo/0.1",
+ "calidad": {
+  "elementos": 82,
+  "sin_partida": 45,
+  "partidas_inferidas": 11,
+  "fuente_volumen": {
+   "IfcElementQuantity": 34,
+   "geometría": 48
+  },
+  "avisos": {
+   "sin partida: Solid": 44,
+   "sin partida: Holz": 1
+  }
+ },
+ "cantidades": {
+  "hormigon_estructural": 132.168,
+  "puerta": 12.14,
+  "ventana": 23.6,
+  "acero_armadura": 10573.424
+ },
+ "escenarios": {
+  "automatico": {
+   "nivel_max": "automatico",
+   "eleccion": {
+    "hormigon_estructural": "base",
+    "puerta": "base",
+    "ventana": "base",
+    "acero_armadura": "acero_eaf_aza"
+   },
+   "costo_base": 31624645,
+   "costo": 31624645,
+   "co2_base_kg": 70454,
+   "co2_kg": 48747,
+   "delta_costo": 0,
+   "delta_co2_kg": -21707,
+   "delta_co2_pct": -30.81
+  },
+  "revision": {
+   "nivel_max": "revision",
+   "eleccion": {
+    "hormigon_estructural": "base",
+    "puerta": "base",
+    "ventana": "ventana_pvc",
+    "acero_armadura": "acero_eaf_aza"
+   },
+   "costo_base": 31624645,
+   "costo": 31575486,
+   "co2_base_kg": 70454,
+   "co2_kg": 47520,
+   "delta_costo": -49159,
+   "delta_co2_kg": -22934,
+   "delta_co2_pct": -32.55
+  },
+  "tramite": {
+   "nivel_max": "tramite",
+   "eleccion": {
+    "hormigon_estructural": "grado_menor",
+    "puerta": "base",
+    "ventana": "ventana_pvc",
+    "acero_armadura": "acero_eaf_aza"
+   },
+   "costo_base": 31624645,
+   "costo": 31195447,
+   "co2_base_kg": 70454,
+   "co2_kg": 45295,
+   "delta_costo": -429198,
+   "delta_co2_kg": -25159,
+   "delta_co2_pct": -35.71
+  }
+ },
+ "elementos": [
+  {
+   "guid": "3tCgZT92j6fw8fXgwCL3Jm",
+   "clase": "IFCBEAM",
+   "nombre": "Unterzug-1",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1958,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1958,
+     "material": "Radial Gradient Fill 1515460218",
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "0eaC0nL3XAOfFxRXK_2iAr",
+   "clase": "IFCBEAM",
+   "nombre": "Pfette-2-1",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.1664,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1664,
+     "material": "Solid",
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "3jZHeNcfvDMf9wG$wx9XqG",
+   "clase": "IFCBEAM",
+   "nombre": "Pfette-1-1",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.1664,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1664,
+     "material": "Solid",
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "20bTaetQDApP5w8egFxj13",
+   "clase": "IFCBEAM",
+   "nombre": "First",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.1664,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1664,
+     "material": "Solid",
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1Oms875aH3Wg$9l65H2ZGw",
+   "clase": "IFCDOOR",
+   "nombre": "Innentuer-1",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0856,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.7788,
+     "material": "Holz",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0pGAjlJMP3ifYPATVF5xAR",
+   "clase": "IFCDOOR",
+   "nombre": "Innentuer-2",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0856,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.7788,
+     "material": "Holz",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2qiPPF3FrF8OIqfrKiSUqm",
+   "clase": "IFCDOOR",
+   "nombre": "Innentuer-3",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0856,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.7788,
+     "material": "Holz",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2jTRqchjf7oB0yhQ6462T0",
+   "clase": "IFCDOOR",
+   "nombre": "Haustuer",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1496,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 2.0301,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1M$gxUrX1Fiwe3P64ww7U5",
+   "clase": "IFCDOOR",
+   "nombre": "Terrassentuer",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1354,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 4.7737,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "0oTQ6V1VbChulreA_hfmUa",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-1",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "1tpUOcVEPCGgFqSz0VbniQ",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-2",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "1ulHlNTuj798Os3k9phhVC",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-3",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "1OckORehXEoB_KILQGJao5",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-4",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "0nsN_jkIrBQBuGFMg_zMEg",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-5",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "31Quw2HAvFqv$9_JgCuemp",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-6",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "35W3cFc4L7MhJR0gIk9uis",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-7",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "3F58AqxJfF$QkuoceQhWg3",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-8",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "1nGDFBBHvBJ9NmlweQO0fX",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-9",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "3qFc3Wrr9BBPJyb2wB$4Ra",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-10",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "37ab3q_iz8XRterfnMKTQX",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-11",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "3xdLwxTMD7bw4hWoOQL41M",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-12",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "2OHMT7B69F5PRG_f3rMcjF",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-13",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "34zPS2PUTBDOe7g7RIRXK0",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-14",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "0VzptM87L6uOjQj08tTXIQ",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-15",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "2CxE0$jXr8iOH1VC2gLCXX",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-16",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "3sG$iUZAX499eUK87UfZk_",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-17",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "0q1clcN4jF4gdikC9OySy7",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-18",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "36KGWr2Rv8QuUhNnocm2nH",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-19",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "0OKCG9uG53i9K16_x3YNfz",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-20",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "3ePWkSzvLApwXTt3b0I2nV",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-21",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "09OmJpUcj4WvNp2dXHFMWj",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-22",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "3iSL8frGLDweFar9j4zgJ_",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-23",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "23pmL_2aH88OVqWp_5Lfkf",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-24",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "06JZMOVBX8VucSQwQ3o$8d",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-25",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "31ry3UPYD7weLluBlhQxXZ",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-26",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "20AsUDMgH0JwAitydKgsOm",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-27",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "2SfSpj_pX9nvTeCOxeKqTd",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-28",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "17MHCgVYn2YPLX56yXUJbL",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-29",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "2XyYurmzzDOAIoZ52R97Jm",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-30",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "0hRh9WB$jCLwlAiq3vfmg9",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-31",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "1NBDw_i_jD$u7IjvwmbPmx",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-32",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "2DH$OLoObDkAtwqVzNdUnS",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-33",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "1qMEiq1Qz6guq8g1GCODiJ",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-34",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "2AxITdtlD1h9Y3ye8U93bV",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-35",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "0DTRkEz0r6gvzG6VdDr24n",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-36",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "3UTqpydzf7i8J6iMY2tHil",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-37",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "3CS1rsE3bB7vMHAdjyaamh",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-38",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "2jBFZiQw110vV7XY77KKfx",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-39",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "22oN_bO9T4jO5eG4GKW7be",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-40",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "2in0QvfYXEawl1f3MP1bq2",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-41",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "3EgsECVVb6zQXnK3YFcWAu",
+   "clase": "IFCMEMBER",
+   "nombre": "Sparren-42",
+   "piso": "Dachgeschoss",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0813,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "0o5vgCKyTBzO5$QJcI2YDP",
+   "clase": "IFCRAILING",
+   "nombre": "",
+   "piso": "Dachgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0134,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "09axaKU7X1_O8n6dmmiZ1E",
+   "clase": "IFCRAILING",
+   "nombre": "",
+   "piso": "Dachgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0256,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "1pPHnf7cXCpPsNEnQf8_6B",
+   "clase": "IFCSLAB",
+   "nombre": "Bodenplatte",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 24.0,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 24.0,
+     "material": "Stahlbeton 65690",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2RGlQk4xH47RHK93zcTzUL",
+   "clase": "IFCSLAB",
+   "nombre": "Slab-033",
+   "piso": "Dachgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 19.9672,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 19.9672,
+     "material": "Solid 397409098",
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "07Enbsqm9C7AQC9iyBwfSD",
+   "clase": "IFCSLAB",
+   "nombre": "Dach-1",
+   "piso": "Dachgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 16.5122,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 16.5122,
+     "material": "Solid 397409098",
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "2IxUUNUVPB6Ob$eicCfP2N",
+   "clase": "IFCSLAB",
+   "nombre": "Dach-2",
+   "piso": "Dachgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 16.5122,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 16.5122,
+     "material": "Solid 397409098",
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "38a9vdh9bF5Qg28GWyHhlr",
+   "clase": "IFCSTAIR",
+   "nombre": "Wendeltreppe",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 0.2079,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "2XPyKWY018sA1ygZKgQPtU",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Wand-Int-ERDG-4",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.4962,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 2.4962,
+     "material": "Leichtbeton 102890359",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3PfS__Y_DBAfq5naM6zD2Z",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Wand-Int-ERDG-2",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.9093,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 2.9093,
+     "material": "Leichtbeton 102890359",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2ptk1k7qn8_Qk22vjh$0DE",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Wand-Int-ERDG-1",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.226,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 2.226,
+     "material": "Leichtbeton 102890359",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3jjW3rL656ex34Gws22EfM",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Wand-Int-ERDG-3",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 3.4122,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 3.4122,
+     "material": "Leichtbeton 102890359",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1$wmdwWPjDYuku_ghVkynE",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Wand-Int-ERDG-5",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.089,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 2.089,
+     "material": "Leichtbeton 102890359",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3rPX_Juz59peXXY6wDJl18",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Wand-Ext-ERDG-1",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 5.808,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 5.808,
+     "material": "Leichtbeton 102890359",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "16DNNqzfP2thtfaOflvsKA",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Wand-Ext-ERDG-4",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 6.6049,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 6.6049,
+     "material": "Leichtbeton 102890359",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "25fsbPyk15VvuXI$yNKenK",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Wand-Ext-ERDG-3",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 6.417,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 6.417,
+     "material": "Leichtbeton 102890359",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1bzfVsJqn8De5PukCrqylz",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Wand-Ext-ERDG-2",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 7.317,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 7.317,
+     "material": "Leichtbeton 102890359",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0knNIAVBPBFvBy_m5QVHsU",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Wand-Ext-OG-1",
+   "piso": "Dachgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 5.5444,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 5.5444,
+     "material": "Leichtbeton 102890359",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "25OWQvmXj5BPgyergP43tY",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Wand-Ext-OG-2",
+   "piso": "Dachgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.0564,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 2.0564,
+     "material": "Leichtbeton 102890359",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3VCarUKgH1buLo22Ozxe6J",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Wand-Ext-OG-3",
+   "piso": "Dachgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 5.5444,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 5.5444,
+     "material": "Leichtbeton 102890359",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Ttjr$59XEWfWN1WUHjelZ",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Wand-Ext-OG-4",
+   "piso": "Dachgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.0564,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 2.0564,
+     "material": "Leichtbeton 102890359",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1srAI$R4T8ihLXSNHmUSET",
+   "clase": "IFCWINDOW",
+   "nombre": "EG-Fenster-6",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0397,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 2.4,
+     "material": "Holz",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0B1RwEzzP3CfME5NR$Vqh5",
+   "clase": "IFCWINDOW",
+   "nombre": "EG-Fenster-7",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0397,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 2.4,
+     "material": "Holz",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "25nJxEpYf8LRDJNkMUVO0m",
+   "clase": "IFCWINDOW",
+   "nombre": "EG-Fenster-4",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0397,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 2.4,
+     "material": "Holz",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3BFcylCsX74PQAoRAe5fNv",
+   "clase": "IFCWINDOW",
+   "nombre": "EG-Fenster-5",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0397,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 2.4,
+     "material": "Holz",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "13aSY79zb8fP4HApEJ0z_e",
+   "clase": "IFCWINDOW",
+   "nombre": "EG-Fenster-8",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0397,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 2.4,
+     "material": "Holz",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2EQh_jhP1B_A_AMuSJc5E0",
+   "clase": "IFCWINDOW",
+   "nombre": "EG-Fenster-9",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0397,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 2.4,
+     "material": "Holz",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1TAI4ouKX4Xx4lBDZIu5qM",
+   "clase": "IFCWINDOW",
+   "nombre": "EG-Fenster-1",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0397,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 2.4,
+     "material": "Holz",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2Q9w7oRXP249jBobEMVqlZ",
+   "clase": "IFCWINDOW",
+   "nombre": "EG-Fenster-2",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0397,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 2.4,
+     "material": "Holz",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1DiYqhfzH9xxuJdVHwXCNa",
+   "clase": "IFCWINDOW",
+   "nombre": "EG-Fenster-3",
+   "piso": "Erdgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0397,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 2.4,
+     "material": "Holz",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1zOBw0Gej5Wf0QAJfHnOc0",
+   "clase": "IFCWINDOW",
+   "nombre": "OG-Fenster-2",
+   "piso": "Dachgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0302,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.0,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "2ACmFFQhT1Ouf0x4YRUh9m",
+   "clase": "IFCWINDOW",
+   "nombre": "OG-Fenster-1",
+   "piso": "Dachgeschoss",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0302,
+   "fuente_volumen": "IfcElementQuantity",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.0,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  }
+ ]
+}

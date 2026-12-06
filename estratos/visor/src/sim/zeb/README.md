@@ -1,0 +1,71 @@
+# zeb · Zero Extra Budget en BIM (módulo del visor)
+
+**Pregunta:** ¿cómo bajo la huella de carbono de este edificio con el mismo presupuesto?
+
+Abre un edificio en 3D desde su IFC y lo muestra **antes y después** con un divisor: a la izquierda el proyecto original, a la derecha
+con las sustituciones que bajan el carbono incorporado (A1-A3) sin subir el costo de las partidas. Cada cambio dice quién lo aprueba.
+
+## Cómo se usa
+- **Banco de pruebas sin mapa:** `npm run dev` y abre `/src/sim/zeb/demo.html?id=duplex` (o `?id=fzk-haus`), o sube un IFC propio ahí.
+- **En el visor:** `/?explorar=1`, módulo «Zero Extra Budget (BIM)». También `window.__zeb.abrir('duplex')` o `window.__zeb.abrirArchivo(file)`
+  para conectarlo desde el shell de NETEO.
+- **Controles:** arrastrar gira, Shift o botón derecho desplaza, rueda acerca, clic en un elemento muestra su ficha. Teclado: flechas, `+`/`-`,
+  `[`/`]` mueven el divisor, Esc cierra. Arriba se elige hasta dónde se permite cambiar y el color (carbono por m³, cambios por viabilidad, colores IFC).
+
+## Caso chileno: Quinta Monroy (ELEMENTAL, Iquique, 2004)
+Las descargas de edificios chilenos (`~/Descargas/BIM-Chile`) traen planos CAD (DWG) y PDF, **no IFC**. Por eso el bloque tipo de Quinta Monroy
+(2 casas de 6,00 × 6,05 m y 3 dúplex de 3,00 × 6,05 m) se **reconstruyó en IFC4, LOD 200**, con `scripts/zeb/modelos/quinta_monroy.py`
+a partir de los planos donados por ELEMENTAL: grilla, niveles (±0,00 / +2,34 / +4,68 / +7,32) y materialidad (bloqueta 39×19×14, losa H.A. 10 cm,
+viga H.A. 35×14, plancha de zinc, tabiques Volcometal, marcos de pino). Vanos, tabiques, entrepiso de madera, cimientos y radier son supuestos
+y el docstring del script los lista. "Diseñado en base a dibujos planimétricos donados por Elemental".
+```bash
+uv run --with ifcopenshell scripts/zeb/modelos/quinta_monroy.py /tmp/quinta_monroy.ifc
+uv run --with ifcopenshell scripts/zeb/procesar.py /tmp/quinta_monroy.ifc --id quinta-monroy --nombre "Quinta Monroy, Iquique (ELEMENTAL, 2004) · bloque tipo"
+```
+Resultado: −22,8 % de carbono A1-A3 con el mismo costo (solo especificación) y −43,6 % con −$306 mil (con validación profesional).
+
+## Lo Barnechea (ELEMENTAL, Santiago, 2007-2010)
+Par de casas pareadas de 4,50 × 6,00 m en tres niveles con techo a dos aguas, reconstruido igual que Quinta Monroy
+(`scripts/zeb/modelos/lo_barnechea.py`, utilidades en `modelos/_base.py`): ladrillo Santiago Te, pilares, cadenas y losa H.A., techumbre
+Metalcon con aislación de 80 mm, OSB y zincalum 0,4 mm, tabiques de pino con volcanita (RH en baño) y ventanas de aluminio.
+
+## Flujo del plan (plan.ts), según el esquema del equipo
+① modelo con GUID → ② candidatos (partida × medida, con costo, carbono, plazo y efecto estructural) → ③ filtro (permitida, condicionada o
+excluida con su regla) → ④ optimizador (mínimo carbono con costo + costo del plazo ≤ base y días ≤ máximo) → ⑤ plan por GUID →
+**⑤b segunda revisión de todos los guardrails** (G1 presupuesto recalculado por elemento, G2 presupuesto con precios pesimistas, G3 plazo,
+G4 etapa, G5 estructura, G6 fuego, G7 humedad, G8 confianza); si algo falla se excluye el cambio responsable y se vuelve a ④ →
+⑥ 3D del plan → ⑦ datos verificados frente a estimados → ⑧ ID reproducible y plan descargable en JSON. Cada descarte queda en «¿Por qué no?».
+Restricciones editables en la ficha: etapa, días extra aceptados, cobrar el plazo (gastos generales por día, `data/zeb/<id>/contexto.json`)
+y neutralidad con precios pesimistas. Cada cambio tiene casilla: desmarcarla re-optimiza el plan sin él.
+
+## Agregar un edificio (por ejemplo, los que se encuentren en Chile)
+```bash
+cd estratos
+uv run scripts/zeb/catalogo.py                       # solo si cambió el catálogo
+uv run --with ifcopenshell scripts/zeb/procesar.py RUTA/edificio.ifc --id mi-edificio --nombre "Edificio X, Ñuñoa" \
+  --ubicacion "Ñuñoa, RM" --licencia "..." --origen "URL o quién lo entregó"
+```
+Deja `data/zeb/<id>/modelo.ifc` y `resultado.json`, y lo agrega a `data/zeb/edificios.json`. Imprime la calidad del modelo (cuántos elementos
+quedaron sin partida o con material inferido): si es alta, agrega reglas en `scripts/zeb/catalogo.py` (`REGLAS`, regex compatibles con JS).
+
+## Método
+1. **Cubicación por elemento** (`procesar.py`, IfcOpenShell): volumen de `IfcElementQuantity`, si no del Pset de Revit, si no de la geometría.
+   Con capas (`IfcMaterialLayerSet`), el volumen se reparte por espesor y el área es volumen / espesor total.
+2. **Partidas** (`data/zeb/catalogo.json`): reglas por nombre de material o clase IFC. Sin material, muros y losas se suponen de hormigón (marcado «inferido»).
+3. **Escenarios:** por partida se elige la base o una sustitución permitida por el nivel (solo especificación → con validación profesional →
+   con modificación de proyecto). Se minimiza kgCO2e con costo ≤ costo base, por enumeración exacta. El navegador (`calculo.ts`) usa el mismo
+   algoritmo; para IFC subidos también cubica (`cubicar.ts`, web-ifc), en versión simple.
+
+## Datos y fuentes
+Factores y precios del dataset Z01 de `zero-extra-budget/` (EPD de AZA, CAP, Volcán; DAP Polpaico; tabla MINVU DS 27 2026; cotizaciones),
+viabilidad de los informes Z13, Z14 y Z15. Cada cifra lleva fuente, tipo y confianza en la ficha.
+
+## Limitaciones (decirlas en la demo)
+- Los precios de hormigón y acero son de **suministro**: el total es del material de las partidas cubicadas, no el presupuesto de la obra.
+- **Supuestos:** el precio del hormigón de bajo carbono (+3 %, Polpaico solo cotiza) y la cuantía de acero (80 kg/m³; el IFC no trae la armadura).
+- Yeso-cartón, puertas, madera y perfiles de acero usan valores **ilustrativos** del prototipo Z10.
+- Los dos IFC de prueba son modelos abiertos extranjeros (Dúplex de buildingSMART, FZK-Haus del KIT), no edificios chilenos.
+- En IFC subidos, las ventanas compuestas (IfcWindow con IfcPlate) pueden quedar sub-cubicadas; el cálculo en Python es la referencia.
+- Los ahorros de operación (energía, agua) no se usan para pagar cambios.
+
+**Frase para el guion:** "Subo el IFC del proyecto; con el mismo presupuesto baja 42 % el carbono de sus materiales, y cada cambio dice quién lo firma."

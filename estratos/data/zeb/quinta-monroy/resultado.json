@@ -1,0 +1,1728 @@
+{
+ "version": "zeb-resultado/0.1",
+ "generado": "2026-12-06T00:44:20",
+ "id": "quinta-monroy",
+ "nombre": "Quinta Monroy, Iquique (ELEMENTAL, 2004) · bloque tipo",
+ "archivo": "modelo.ifc",
+ "esquema": "IFC4",
+ "catalogo": "zeb-catalogo/0.1",
+ "calidad": {
+  "elementos": 85,
+  "sin_partida": 0,
+  "partidas_inferidas": 0,
+  "fuente_volumen": {
+   "geometría": 85
+  },
+  "avisos": {}
+ },
+ "cantidades": {
+  "hormigon_estructural": 33.509,
+  "puerta": 11.6,
+  "madera": 1.941,
+  "cubierta_zinc": 54.45,
+  "albanileria_bloque_14": 314.269,
+  "yeso_carton": 79.143,
+  "tabique_estructura": 39.572,
+  "ventana_madera": 20.54,
+  "acero_armadura": 2680.712
+ },
+ "escenarios": {
+  "automatico": {
+   "nivel_max": "automatico",
+   "eleccion": {
+    "hormigon_estructural": "base",
+    "puerta": "base",
+    "madera": "base",
+    "cubierta_zinc": "base",
+    "albanileria_bloque_14": "base",
+    "yeso_carton": "base",
+    "tabique_estructura": "base",
+    "ventana_madera": "base",
+    "acero_armadura": "acero_eaf_aza"
+   },
+   "costo_base": 22141861,
+   "costo": 22141861,
+   "co2_base_kg": 24154,
+   "co2_kg": 18650,
+   "delta_costo": 0,
+   "delta_co2_kg": -5504,
+   "delta_co2_pct": -22.79
+  },
+  "revision": {
+   "nivel_max": "revision",
+   "eleccion": {
+    "hormigon_estructural": "hormigon_bajo_carbono",
+    "puerta": "base",
+    "madera": "base",
+    "cubierta_zinc": "zinc_035",
+    "albanileria_bloque_14": "base",
+    "yeso_carton": "base",
+    "tabique_estructura": "tabique_pino",
+    "ventana_madera": "base",
+    "acero_armadura": "acero_eaf_aza"
+   },
+   "costo_base": 22141861,
+   "costo": 21835809,
+   "co2_base_kg": 24154,
+   "co2_kg": 13612,
+   "delta_costo": -306052,
+   "delta_co2_kg": -10542,
+   "delta_co2_pct": -43.64
+  },
+  "tramite": {
+   "nivel_max": "tramite",
+   "eleccion": {
+    "hormigon_estructural": "hormigon_bajo_carbono",
+    "puerta": "base",
+    "madera": "base",
+    "cubierta_zinc": "zinc_035",
+    "albanileria_bloque_14": "base",
+    "yeso_carton": "base",
+    "tabique_estructura": "tabique_pino",
+    "ventana_madera": "base",
+    "acero_armadura": "acero_eaf_aza"
+   },
+   "costo_base": 22141861,
+   "costo": 21835809,
+   "co2_base_kg": 24154,
+   "co2_kg": 13612,
+   "delta_costo": -306052,
+   "delta_co2_kg": -10542,
+   "delta_co2_pct": -43.64
+  }
+ },
+ "elementos": [
+  {
+   "guid": "1vLKHEzmfDXhs7xr$3kQtu",
+   "clase": "IFCBEAM",
+   "nombre": "Viga H.A. 35x14 fachada y=0.00",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.63,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.63,
+     "material": "Hormigón armado H25 viga 35x14",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1ZA0WEQtzBGx9XcyXhL2bi",
+   "clase": "IFCBEAM",
+   "nombre": "Viga H.A. 35x14 fachada y=5.91",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.63,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.63,
+     "material": "Hormigón armado H25 viga 35x14",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2BolRn4lPDSv4nkEz7EXSR",
+   "clase": "IFCBEAM",
+   "nombre": "Viga H.A. 35x14 eje x=0",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.2019,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.2019,
+     "material": "Hormigón armado H25 viga 35x14",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1Ik3ztRI58Afk$qCoiQO9P",
+   "clase": "IFCBEAM",
+   "nombre": "Viga H.A. 35x14 eje x=6",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.2019,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.2019,
+     "material": "Hormigón armado H25 viga 35x14",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0U4ndjYUrCP8L1iVMs82AL",
+   "clase": "IFCBEAM",
+   "nombre": "Viga H.A. 35x14 eje x=12",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.2019,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.2019,
+     "material": "Hormigón armado H25 viga 35x14",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2AZJTRXebDihHdYjxXPMZ1",
+   "clase": "IFCBEAM",
+   "nombre": "Viga H.A. 35x14 eje x=18",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.202,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.202,
+     "material": "Hormigón armado H25 viga 35x14",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2kO2UGXPnEE922neuu2Rtl",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. coronación dúplex 1 y=0.00",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.084,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.084,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2fHikv6dXA7gLNV6Gfuy54",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. coronación dúplex 1 y=5.91",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.084,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.084,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1d0fcrMj50fAIkzZIjXRk4",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. coronación dúplex 1 x=0",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1616,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1616,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1pvrDZWNr8AP1oH2a_07Df",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. coronación dúplex 1 x=3",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1616,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1616,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3lt8uJqxHDIApZOq2MRYmg",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. coronación dúplex 2 y=0.00",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.084,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.084,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "14g7YB_FHCHxHCt6MJsQSd",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. coronación dúplex 2 y=5.91",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.084,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.084,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2XBJXaGsH01QS1s$5b1JNh",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. coronación dúplex 2 x=6",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1616,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1616,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2Ce_gRwV9A7uANNDr3avXP",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. coronación dúplex 2 x=9",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1616,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1616,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1pfbhM7kf2FfR6_qTGwXc7",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. coronación dúplex 3 y=0.00",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.084,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.084,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0WLNYo5evBJx64Gl4u1a8T",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. coronación dúplex 3 y=5.91",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.084,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.084,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0gaHoAXojEGuHquBU1F$6B",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. coronación dúplex 3 x=12",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1616,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1616,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "09rGLMVYf9WuF2Y41nyQaR",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. coronación dúplex 3 x=15",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1616,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1616,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3wzUbMzJHBFhn1CKqccCr3",
+   "clase": "IFCDOOR",
+   "nombre": "Puerta acceso casa 1",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.09,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.8,
+     "material": "Puerta de madera (hoja y marco de pino)",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2lsI9aWPT4AA4CJK01cyx2",
+   "clase": "IFCDOOR",
+   "nombre": "Puerta patio casa 1",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.08,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.6,
+     "material": "Puerta de madera (hoja y marco de pino)",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "05sFgluan5pPZlgAT90hx$",
+   "clase": "IFCDOOR",
+   "nombre": "Puerta acceso casa 2",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.09,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.8,
+     "material": "Puerta de madera (hoja y marco de pino)",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0ae1xpfoT4tPb7rYeEaOsP",
+   "clase": "IFCDOOR",
+   "nombre": "Puerta patio casa 2",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.08,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.6,
+     "material": "Puerta de madera (hoja y marco de pino)",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Hx8e2Jxn3TRkpVpzGy3IC",
+   "clase": "IFCDOOR",
+   "nombre": "Puerta acceso dúplex 1",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.08,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.6,
+     "material": "Puerta de madera (hoja y marco de pino)",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3DVe2cdrz2jPabAbp4TgKy",
+   "clase": "IFCDOOR",
+   "nombre": "Puerta acceso dúplex 2",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.08,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.6,
+     "material": "Puerta de madera (hoja y marco de pino)",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2PuT5PU1j1zBvh9o7Z_i5e",
+   "clase": "IFCDOOR",
+   "nombre": "Puerta acceso dúplex 3",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.08,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.6,
+     "material": "Puerta de madera (hoja y marco de pino)",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "22_qmz$4j9FQs_H9T3$6dE",
+   "clase": "IFCFOOTING",
+   "nombre": "Cimiento corrido eje x=0",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.5144,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 1.5144,
+     "material": "Hormigón armado H25 cimiento",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1TZBv3rI92g9mbXJVnUavn",
+   "clase": "IFCFOOTING",
+   "nombre": "Cimiento corrido eje x=6",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.5144,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 1.5144,
+     "material": "Hormigón armado H25 cimiento",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1LWgIOLmvEOecCYZGVWavB",
+   "clase": "IFCFOOTING",
+   "nombre": "Cimiento corrido eje x=12",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.5144,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 1.5144,
+     "material": "Hormigón armado H25 cimiento",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1Y8gO8h_PFRQ2PwGn$efVo",
+   "clase": "IFCFOOTING",
+   "nombre": "Cimiento corrido eje x=18",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.5144,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 1.5144,
+     "material": "Hormigón armado H25 cimiento",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2W6lo5Aa1CHx5jKvqKweeE",
+   "clase": "IFCFOOTING",
+   "nombre": "Cimiento corrido fachada casa 1 y=0.00",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.44,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 1.44,
+     "material": "Hormigón armado H25 cimiento",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2LYtBLINTAvPK47U7htYkc",
+   "clase": "IFCFOOTING",
+   "nombre": "Cimiento corrido fachada casa 1 y=6.05",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.44,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 1.44,
+     "material": "Hormigón armado H25 cimiento",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0U44pKBpT1XPXroMDfeXPw",
+   "clase": "IFCFOOTING",
+   "nombre": "Cimiento corrido fachada casa 2 y=0.00",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.44,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 1.44,
+     "material": "Hormigón armado H25 cimiento",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3dZVekTRX8TB1Dr7ib3gCN",
+   "clase": "IFCFOOTING",
+   "nombre": "Cimiento corrido fachada casa 2 y=6.05",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.44,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 1.44,
+     "material": "Hormigón armado H25 cimiento",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1KB3ASER1AnR7kdbHLZmaT",
+   "clase": "IFCSLAB",
+   "nombre": "Radier casa 1",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 3.63,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 3.63,
+     "material": "Hormigón H20 radier",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0WKz90zxvBPOvTW9hK8bJO",
+   "clase": "IFCSLAB",
+   "nombre": "Radier casa 2",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 3.63,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 3.63,
+     "material": "Hormigón H20 radier",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1ihXw9_7f74wY0ypUgByuE",
+   "clase": "IFCSLAB",
+   "nombre": "Losa H.A. 10 cm nivel +2,34",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 10.89,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 10.89,
+     "material": "Hormigón armado H25 losa 10 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3GEn$wEVL9$R1alFkPJJGZ",
+   "clase": "IFCSLAB",
+   "nombre": "Entrepiso de madera +4,68 dúplex 1",
+   "piso": "Nivel 3",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.668,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 0.3202,
+     "material": "Entramado de piso pino 2x6 con OSB",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2IHDNb3nj3qQT1v6I0G9Lk",
+   "clase": "IFCSLAB",
+   "nombre": "Cubierta zinc dúplex 1",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.7298,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "cubierta_zinc",
+     "cantidad": 18.15,
+     "material": "Plancha zinc-alum 0,40 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.3267,
+     "material": "Entramado de techumbre pino 2x6",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3xxCwv7iXF0OuHoDFT_$z6",
+   "clase": "IFCSLAB",
+   "nombre": "Entrepiso de madera +4,68 dúplex 2",
+   "piso": "Nivel 3",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.668,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 0.3202,
+     "material": "Entramado de piso pino 2x6 con OSB",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "05GxYPqTX2O8Ye27Qhec3K",
+   "clase": "IFCSLAB",
+   "nombre": "Cubierta zinc dúplex 2",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.7298,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "cubierta_zinc",
+     "cantidad": 18.15,
+     "material": "Plancha zinc-alum 0,40 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.3267,
+     "material": "Entramado de techumbre pino 2x6",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1_2C0IEmX3ig8hiF8D$yGF",
+   "clase": "IFCSLAB",
+   "nombre": "Entrepiso de madera +4,68 dúplex 3",
+   "piso": "Nivel 3",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.668,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 0.3202,
+     "material": "Entramado de piso pino 2x6 con OSB",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0TlH1VfZT2dPOS9ZzOWTwG",
+   "clase": "IFCSLAB",
+   "nombre": "Cubierta zinc dúplex 3",
+   "piso": "Cubierta",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.7298,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "cubierta_zinc",
+     "cantidad": 18.15,
+     "material": "Plancha zinc-alum 0,40 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.3267,
+     "material": "Entramado de techumbre pino 2x6",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1jgzb1lDf7dPNbwoP4$Luf",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral eje 1 · N1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.6855,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 12.0395,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1nNabFoqXDAgqc_3YawMrf",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral eje 3 · N1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 1.6855,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 12.0395,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "24poR5K2zB1RLcG1Uo$vZF",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral eje 5 · N1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 1.6855,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 12.0395,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1eICSCGUTCZfzuqOZuSNdd",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral eje 7 · N1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.6855,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 12.0395,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1y_ksFaEXC9vYbLFf8x8y$",
+   "clase": "IFCWALL",
+   "nombre": "Fachada frontal casa 1 · N1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.1682,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 8.3444,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3h0SmkNN96ywIky$LwqTZW",
+   "clase": "IFCWALL",
+   "nombre": "Fachada posterior casa 1 · N1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.2851,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 9.1794,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2wEK4LRbzCyeGIMSf6dsuv",
+   "clase": "IFCWALL",
+   "nombre": "Tabique baño casa 1",
+   "piso": "Nivel 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.4633,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.7909,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 5.7909,
+     "material": "Perfil Volcometal 60 mm",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.7909,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Adcgt5Bn7XwdHBh9b1i5R",
+   "clase": "IFCWALL",
+   "nombre": "Tabique removible casa 1",
+   "piso": "Nivel 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.3232,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.0397,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 4.0397,
+     "material": "Perfil Volcometal 60 mm",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.0397,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3euRmAfTn7OAU7I$W1JUW4",
+   "clase": "IFCWALL",
+   "nombre": "Fachada frontal casa 2 · N1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.1682,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 8.3444,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3nE8HWVY1FxOAirb__xlv9",
+   "clase": "IFCWALL",
+   "nombre": "Fachada posterior casa 2 · N1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.2851,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 9.1794,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0v4z3OL757dAik4fl470ga",
+   "clase": "IFCWALL",
+   "nombre": "Tabique baño casa 2",
+   "piso": "Nivel 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.4633,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.7909,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 5.7909,
+     "material": "Perfil Volcometal 60 mm",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.7909,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Ya4UmSjL3rx5HIqAxsRsn",
+   "clase": "IFCWALL",
+   "nombre": "Tabique removible casa 2",
+   "piso": "Nivel 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.3232,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.0397,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 4.0397,
+     "material": "Perfil Volcometal 60 mm",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.0397,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2gQ8fhYLn12Qj3HkUurndo",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral dúplex 1 x=0",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 4.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 28.919,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2GC6DoQpH3ohG9tU401$lM",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral dúplex 1 x=3",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 4.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 28.919,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1ouBjICuv8HhLc6C9fjTHq",
+   "clase": "IFCWALL",
+   "nombre": "Fachada frontal dúplex 1",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.1678,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 8.3416,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3EsxEyHJP58PPdgZmZ49os",
+   "clase": "IFCWALL",
+   "nombre": "Fachada posterior dúplex 1",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.5178,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 10.8416,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3BNbjR8dn4ewDaUDPIsQ05",
+   "clase": "IFCWALL",
+   "nombre": "Tabique baño dúplex 1",
+   "piso": "Nivel 3",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.5309,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.6368,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 6.6368,
+     "material": "Perfil Volcometal 60 mm",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.6368,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1pa7Kw1n17GBhOZhE$u5JF",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral dúplex 2 x=6",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 4.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 28.919,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0weRRQmsn6AhsqaXdIhIMK",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral dúplex 2 x=9",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 4.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 28.919,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "123w05BNHCUxqmUqiL7sNu",
+   "clase": "IFCWALL",
+   "nombre": "Fachada frontal dúplex 2",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.1678,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 8.3416,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0QiiQUQbj3DeCZJm_BpgZg",
+   "clase": "IFCWALL",
+   "nombre": "Fachada posterior dúplex 2",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.5178,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 10.8416,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0Ah_rqBAz6eeAH2eEWT2CL",
+   "clase": "IFCWALL",
+   "nombre": "Tabique baño dúplex 2",
+   "piso": "Nivel 3",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.5309,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.6368,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 6.6368,
+     "material": "Perfil Volcometal 60 mm",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.6368,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1BPPeFxE5AKPnjxmbjCMh2",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral dúplex 3 x=12",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 4.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 28.919,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3hJwteZtrFkAcD2ZrAqp4A",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral dúplex 3 x=15",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 4.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 28.919,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1f8Q6SoQT5UwBjxO9wEKwI",
+   "clase": "IFCWALL",
+   "nombre": "Fachada frontal dúplex 3",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.1678,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 8.3416,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3VgDk_ELn5LQWh8JBBdCC0",
+   "clase": "IFCWALL",
+   "nombre": "Fachada posterior dúplex 3",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.5178,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_bloque_14",
+     "cantidad": 10.8416,
+     "material": "Bloqueta hormigón 39x19x14 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2PUDrzNKb7UfMiAmjF4gn_",
+   "clase": "IFCWALL",
+   "nombre": "Tabique baño dúplex 3",
+   "piso": "Nivel 3",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.5309,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.6368,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 6.6368,
+     "material": "Perfil Volcometal 60 mm",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.6368,
+     "material": "Plancha yeso-cartón 10 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2GCVQXGJD4mhZpxkrqMZ6S",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana estar casa 1",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.077,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.54,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1zFhpgzUL1IuyZewCYqr4D",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana cocina casa 1",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.045,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 0.9,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2KAAMiVkzFagSml2GpJVKy",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana estar casa 2",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.077,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.54,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3j0Y6qql5DpBaXy2vfwYmp",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana cocina casa 2",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.045,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 0.9,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2E9va66Hb3dwOYlA2vIM9E",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana frontal dúplex 1 nivel 2",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0765,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.53,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1VQxlNToX7iPDmiBX6L$sG",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana posterior dúplex 1 nivel 2",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.054,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.08,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "05uXU7sqn0gugk1VawrKeO",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana frontal dúplex 1 nivel 3",
+   "piso": "Nivel 3",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0765,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.53,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "01etvhsF1ABP9YnjFEqUmI",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana posterior dúplex 1 nivel 3",
+   "piso": "Nivel 3",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.054,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.08,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3KiZ2iEYTAThwlbPjWSH04",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana frontal dúplex 2 nivel 2",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0765,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.53,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2ZeqbDwWX5vA5Zdv8vEL45",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana posterior dúplex 2 nivel 2",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.054,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.08,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1Y_dslf7v98x9GD12Wr_dP",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana frontal dúplex 2 nivel 3",
+   "piso": "Nivel 3",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0765,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.53,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "34cxhSWyz6bRbX5uSHmuPO",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana posterior dúplex 2 nivel 3",
+   "piso": "Nivel 3",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.054,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.08,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2EL$m4OO5EHex0Qzco4mxd",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana frontal dúplex 3 nivel 2",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0765,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.53,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1H0I9cpYf9beJt5X4abds5",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana posterior dúplex 3 nivel 2",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.054,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.08,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2EaFQL1$TB1e_KawUB43eF",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana frontal dúplex 3 nivel 3",
+   "piso": "Nivel 3",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0765,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.53,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1GQ5D2lUTBU8wVHavCxNIH",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana posterior dúplex 3 nivel 3",
+   "piso": "Nivel 3",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.054,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana_madera",
+     "cantidad": 1.08,
+     "material": "Marco pino 1,5x3 finger-joint con vidrio simple",
+     "inferido": false
+    }
+   ]
+  }
+ ]
+}

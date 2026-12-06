@@ -1,0 +1,1198 @@
+{
+ "version": "zeb-catalogo/0.1",
+ "generado": "2026-12-06",
+ "descripcion": "Partidas, factores (kgCO2e A1-A3) y precios (CLP) con sustituciones y su viabilidad. Fuente principal: dataset Z01 de zero-extra-budget.",
+ "moneda": "CLP 2026",
+ "uf_clp": 40798.57,
+ "alcance_carbono": "A1-A3, sin carbono biogénico",
+ "advertencias": [
+  "Los precios de hormigón y acero son de suministro, no de partida colocada: el total es del material de las partidas cubicadas, no el presupuesto completo de la obra.",
+  "El precio del hormigón de bajo carbono es un supuesto (+3 %): Polpaico solo cotiza.",
+  "La cuantía de acero (80 kg/m³) es un supuesto: el IFC no trae la armadura.",
+  "Los ahorros operacionales (energía, agua) no se usan para pagar cambios: el presupuesto se compara solo en costo de construcción."
+ ],
+ "viabilidad_niveles": {
+  "automatico": "Especificación equivalente: misma norma y desempeño; la ITO lo verifica",
+  "revision": "Requiere validación de un profesional (calculista, arquitecto o especialista), sin trámite municipal",
+  "tramite": "Cambia el proyecto aprobado: modificación de proyecto ante la DOM (OGUC 5.1.17)"
+ },
+ "fuente_viabilidad": "research-zeb Z13 (arquitectura), Z14 (estructura), Z15 (tramitación)",
+ "partidas": {
+  "hormigon_estructural": {
+   "nombre": "Hormigón premezclado en muros, losas, vigas, pilares y fundaciones",
+   "unidad": "m3",
+   "estructural": true,
+   "costo": {
+    "valor": 121730.0,
+    "unidad": "CLP/m3",
+    "fuente": "Global GTC: Hormigon HN25-90%-20 C/7-8 camion mixer",
+    "tipo": "cotizacion",
+    "confianza": "media",
+    "url": "https://globalgtc.cl/producto/hormigon/hormigon-hn25-hn20-90-25-c-7-8-camion-mixer/",
+    "nota": "idem",
+    "registro": "Z01-003"
+   },
+   "co2": {
+    "valor": 320.0,
+    "unidad": "kgCO2e/m3",
+    "fuente": "Linea base nacional 320 kgCO2e/m3 - Inventario Chile GBC (2026), citado en brochure HormiEco de Polpaico",
+    "tipo": "literatura",
+    "confianza": "media",
+    "url": "https://www.polpaico.cl/hormigones/hormieco/",
+    "nota": "Referencia internacional: 330 (EC3/CLF 2021).",
+    "registro": "Z01-008"
+   },
+   "opciones": [
+    {
+     "id": "hormigon_bajo_carbono",
+     "nombre": "Hormigón con DAP de bajo carbono (Polpaico HormiEco, 179 kgCO2e/m³)",
+     "costo": {
+      "valor": 125381.9,
+      "unidad": "CLP/m3",
+      "fuente": "Supuesto: +3 % sobre HN25 (Polpaico no publica precio de HormiEco; cotizar)",
+      "tipo": "supuesto",
+      "confianza": "baja",
+      "url": null,
+      "nota": "Z01-008: precio indeterminado",
+      "registro": null
+     },
+     "co2": {
+      "valor": 179.0,
+      "unidad": "kgCO2e/m3",
+      "fuente": "Polpaico: DAP verificada (EN 15804+A2, vigencia hasta 2030) del hormigon GN35.0(10)20/10, produccion en Santiago",
+      "tipo": "medido",
+      "confianza": "alta",
+      "url": "https://www.emb.cl/construccion/noticia.mvc?ni=polpaico-obtiene-certificacion-ambiental-clave-para-su-hormigon-y-lanza-solucion-con-39-menos-emisiones&nid=20260512w1",
+      "nota": "La DAP se anuncia como la unica DAP de hormigon vigente en Chile (mayo 2026). No se pudo bajar el PDF de EPD International.",
+      "registro": "Z01-008"
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "revision",
+      "aprueba": "Ingeniero calculista y proveedor",
+      "motivo": "Misma resistencia especificada; verificar resistencia temprana, plazos de descimbre y DS 60"
+     },
+     "nota": null,
+     "descripcion": "Hormigón premezclado con cemento con adiciones (puzolana o escoria) que reemplazan parte del clínker, con declaración ambiental (DAP) verificada. Se pide la misma resistencia especificada.",
+     "estructura": {
+      "tipo": "condicion",
+      "texto": "Resistencia final igual, pero gana resistencia más lento: el calculista debe confirmar resistencia a 28 días con ensayos (NCh 1037) y el plazo de descimbre. No cambia el diseño."
+     },
+     "plazo": {
+      "dias": 3,
+      "por": {
+       "clase": "IFCSLAB",
+       "partida": "hormigon_estructural",
+       "excluir_nombre": "radier"
+      },
+      "texto": "Supuesto: +3 días de descimbre por cada losa con moldaje (resistencia temprana menor). Muros, cimientos y radier no lo suman."
+     }
+    },
+    {
+     "id": "grado_menor",
+     "nombre": "Bajar un grado donde está sobreespecificado (G30 → G25)",
+     "costo": {
+      "valor": 118854.57,
+      "unidad": "CLP/m3",
+      "fuente": "Global GTC: Hormigon HN25-90%-20 C/7-8 camion mixer × variación Z01-003 (-2.36 %)",
+      "tipo": "cotizacion",
+      "confianza": "baja",
+      "url": "https://globalgtc.cl/producto/hormigon/hormigon-hn25-hn20-90-25-c-7-8-camion-mixer/",
+      "nota": null,
+      "registro": "Z01-003"
+     },
+     "co2": {
+      "valor": 303.17,
+      "unidad": "kgCO2e/m3",
+      "fuente": "Linea base nacional 320 kgCO2e/m3 - Inventario Chile GBC (2026), citado en brochure HormiEco de Polpaico × variación Z01-003 (-5.26 %)",
+      "tipo": "estimado",
+      "confianza": "baja",
+      "url": "https://manual.ondac.com/cl/actividades/CA/00221",
+      "nota": null,
+      "registro": "Z01-003"
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "tramite",
+      "aprueba": "Ingeniero calculista (memoria modificada) y revisor de cálculo si aplica",
+      "motivo": "Cambia la especificación estructural; límite axial 0,35·f'c·Ag (DS 60) puede impedirlo"
+     },
+     "nota": "Variación relativa del par G30→G25 de Z01-003 (precio −2,36 %, carbono −5,26 %) aplicada sobre la base",
+     "descripcion": "Especificar un grado de hormigón menor (G30 → G25) en elementos donde el cálculo da holgura: menos cemento por m³.",
+     "estructura": {
+      "tipo": "resistencia",
+      "texto": "Cambia la resistencia de diseño: requiere recalcular y modificar la memoria (DS 60). El límite axial 0,35·f'c·Ag en muros puede impedirlo."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "Sin efecto en obra; sí agrega el tiempo del recálculo y la modificación de proyecto (fuera de la obra)."
+     }
+    }
+   ],
+   "categoria": "estructura"
+  },
+  "acero_armadura": {
+   "nombre": "Barras de refuerzo A630-420H",
+   "unidad": "kg",
+   "estructural": true,
+   "costo": {
+    "valor": 1134.6,
+    "unidad": "CLP/kg",
+    "fuente": "MrConstructor (marca no indicada)",
+    "tipo": "supuesto",
+    "confianza": "baja",
+    "url": "https://mrconstructor.cl/producto/barra-redonda-para-hormigon-o12mm-x-12-m",
+    "nota": "Delta=0 asumido",
+    "registro": "Z01-012"
+   },
+   "co2": {
+    "valor": 2.34,
+    "unidad": "kgCO2e/kg",
+    "fuente": "worldsteel 2025 via docs/neteo/metricas.md del repo (alto horno 2,34 tCO2/t; horno electrico 0,69)",
+    "tipo": "literatura",
+    "confianza": "baja",
+    "url": "Infra-2026/estratos/docs/neteo/metricas.md",
+    "nota": "Chile importa barras desde varios origenes; sin datos de origen.",
+    "registro": "Z01-012"
+   },
+   "cantidad_desde": {
+    "partida": "hormigon_estructural",
+    "kg_por_m3": 80,
+    "fuente": "Supuesto: cuantía media 80 kg de acero por m³ de hormigón (el IFC no trae la armadura); ajustar con la cubicación real"
+   },
+   "opciones": [
+    {
+     "id": "acero_eaf_aza",
+     "nombre": "Barras AZA de horno eléctrico con chatarra (EPD 287 kgCO2e/t)",
+     "costo": {
+      "valor": 1134.6,
+      "unidad": "CLP/kg",
+      "fuente": "idem",
+      "tipo": "supuesto",
+      "confianza": "baja",
+      "url": "https://mrconstructor.cl/producto/barra-redonda-para-hormigon-o12mm-x-12-m",
+      "nota": "",
+      "registro": "Z01-012"
+     },
+     "co2": {
+      "valor": 0.287,
+      "unidad": "kgCO2e/kg",
+      "fuente": "EPD AZA S-P-06700",
+      "tipo": "medido",
+      "confianza": "alta",
+      "url": "https://environdec.com/library/epd6700",
+      "nota": "",
+      "registro": "Z01-012"
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "automatico",
+      "aprueba": "ITO (especificación técnica)",
+      "motivo": "Misma norma NCh 204 y grado A630-420H; solo cambia el origen del acero"
+     },
+     "nota": null,
+     "descripcion": "Las barras de refuerzo se compran a una acería de horno de arco eléctrico (AZA), que funde chatarra de acero con electricidad, en vez de acero de alto horno, que reduce mineral de hierro con coque (carbón). Es el mismo producto: barra A630-420H según NCh 204, con iguales propiedades mecánicas.",
+     "estructura": {
+      "tipo": "ninguno",
+      "texto": "Misma norma (NCh 204) y grado A630-420H: igual resistencia, ductilidad y soldabilidad. El cálculo estructural no cambia."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "Sin efecto en obra: AZA es hoy el principal productor nacional de barras."
+     }
+    }
+   ],
+   "categoria": "estructura"
+  },
+  "albanileria_ladrillo": {
+   "nombre": "Albañilería armada de ladrillo cerámico",
+   "unidad": "m2",
+   "estructural": true,
+   "costo": {
+    "valor": 35152.0,
+    "unidad": "UF/m2",
+    "fuente": "MINVU DS27 2026, cod. C 05 03 01 90028",
+    "tipo": "oficial",
+    "confianza": "alta",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+    "nota": "",
+    "registro": "Z01-020"
+   },
+   "co2": {
+    "valor": 23.1,
+    "unidad": "kgCO2e/m2",
+    "fuente": "Derivado: 2,78 kg/un x 39 un/m2 (Cerámica Santiago Princesa S7) x 0,213 kgCO2e/kg (ICE v3, ladrillo generico)",
+    "tipo": "estimado",
+    "confianza": "baja",
+    "url": "https://ceramicasantiago.cl/ladrillos/princesa-santiago/",
+    "nota": "EF ICE UK, no chileno; excluye mortero, grout y acero",
+    "registro": "Z01-020"
+   },
+   "opciones": [
+    {
+     "id": "bloque_hormigon",
+     "nombre": "Albañilería armada de bloque de hormigón 15 cm",
+     "costo": {
+      "valor": 32467.5,
+      "unidad": "UF/m2",
+      "fuente": "MINVU DS27 2026, cod. C 05 01 01 90003",
+      "tipo": "oficial",
+      "confianza": "alta",
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+      "nota": "Retail: ladrillo 7E $490/un (Sodimac) vs bloque 14x19x39 $1.750/un.",
+      "registro": "Z01-020"
+     },
+     "co2": {
+      "valor": 14.5,
+      "unidad": "kgCO2e/m2",
+      "fuente": "Derivado: 12,5 kg/un (SUPUESTO) x 12,5 un/m2 x 0,093 kgCO2e/kg (ICE v3, bloque hormigon)",
+      "tipo": "supuesto",
+      "confianza": "baja",
+      "url": "https://github.com/BahriyeIlhan/pycab/blob/main/EC_MaterialsDB.csv",
+      "nota": "Peso del bloque hueco 40x20x15 NO verificado (11-13 kg tipico)",
+      "registro": "Z01-020"
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "tramite",
+      "aprueba": "Arquitecto y calculista (modificación de proyecto)",
+      "motivo": "Cambia material estructural y apariencia del muro"
+     },
+     "nota": null,
+     "descripcion": "Reemplazar la albañilería armada de ladrillo cerámico por bloque de hormigón de 15 cm.",
+     "estructura": {
+      "tipo": "resistencia",
+      "texto": "Cambia el material del muro resistente: nuevo cálculo de albañilería armada (NCh 1928) y del muro bajo sismo."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "Supuesto: rendimiento de colocación similar."
+     }
+    }
+   ],
+   "categoria": "estructura"
+  },
+  "albanileria_bloque": {
+   "nombre": "Albañilería de bloque de hormigón",
+   "unidad": "m2",
+   "estructural": true,
+   "costo": {
+    "valor": 35327.5,
+    "unidad": "UF/m2",
+    "fuente": "MINVU DS27 2026, cod. C 05 01 01 90002",
+    "tipo": "oficial",
+    "confianza": "alta",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+    "nota": "",
+    "registro": "Z01-021"
+   },
+   "co2": {
+    "valor": 19.4,
+    "unidad": "kgCO2e/m2",
+    "fuente": "Derivado: masa de bloque 15 cm / 0,75 (SUPUESTO) x 0,093",
+    "tipo": "supuesto",
+    "confianza": "baja",
+    "url": "https://github.com/BahriyeIlhan/pycab/blob/main/EC_MaterialsDB.csv",
+    "nota": "",
+    "registro": "Z01-021"
+   },
+   "opciones": [
+    {
+     "id": "bloque_15",
+     "nombre": "Bloque 15 cm en vez de 20 cm donde el cálculo lo permite",
+     "costo": {
+      "valor": 32467.5,
+      "unidad": "UF/m2",
+      "fuente": "MINVU DS27 2026, cod. C 05 01 01 90003",
+      "tipo": "oficial",
+      "confianza": "alta",
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+      "nota": "",
+      "registro": "Z01-021"
+     },
+     "co2": {
+      "valor": 14.5,
+      "unidad": "kgCO2e/m2",
+      "fuente": "Derivado: 12,5 kg/un x 12,5 un/m2 x 0,093",
+      "tipo": "supuesto",
+      "confianza": "baja",
+      "url": "https://github.com/BahriyeIlhan/pycab/blob/main/EC_MaterialsDB.csv",
+      "nota": "",
+      "registro": "Z01-021"
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "tramite",
+      "aprueba": "Calculista y arquitecto",
+      "motivo": "Cambia espesor de muro estructural"
+     },
+     "nota": null,
+     "descripcion": "Bloque de hormigón de 15 cm en vez de 20 cm donde el cálculo lo permite.",
+     "estructura": {
+      "tipo": "resistencia",
+      "texto": "Menor espesor de muro resistente: requiere recalcular."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "Sin efecto."
+     }
+    }
+   ],
+   "categoria": "estructura"
+  },
+  "albanileria_bloque_14": {
+   "nombre": "Albañilería de bloqueta de hormigón 39×19×14 cm",
+   "unidad": "m2",
+   "estructural": true,
+   "costo": {
+    "valor": 32467.5,
+    "unidad": "UF/m2",
+    "fuente": "MINVU DS27 2026, cod. C 05 01 01 90003",
+    "tipo": "oficial",
+    "confianza": "alta",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+    "nota": "",
+    "registro": "Z01-021"
+   },
+   "co2": {
+    "valor": 14.5,
+    "unidad": "kgCO2e/m2",
+    "fuente": "Derivado: 12,5 kg/un x 12,5 un/m2 x 0,093",
+    "tipo": "supuesto",
+    "confianza": "baja",
+    "url": "https://github.com/BahriyeIlhan/pycab/blob/main/EC_MaterialsDB.csv",
+    "nota": "",
+    "registro": "Z01-021"
+   },
+   "opciones": [],
+   "categoria": "estructura"
+  },
+  "cubierta_zinc": {
+   "nombre": "Cubierta de plancha zinc-alum 0,40 mm",
+   "unidad": "m2",
+   "estructural": false,
+   "costo": {
+    "valor": 9240.9,
+    "unidad": "UF/m2",
+    "fuente": "MINVU DS27 2026, cod. C 11 02 02 90010",
+    "tipo": "oficial",
+    "confianza": "alta",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+    "nota": "",
+    "registro": "Z01-016"
+   },
+   "co2": {
+    "valor": 10.1,
+    "unidad": "kgCO2e/m2",
+    "fuente": "Derivado: 7.850 kg/m3 x 0,40 mm x 1,15 x 2,79",
+    "tipo": "estimado",
+    "confianza": "baja",
+    "url": "https://manage.epdhub.com/declarations/file/download/epdSigned/lang/4112/en/",
+    "nota": "",
+    "registro": "Z01-016"
+   },
+   "opciones": [
+    {
+     "id": "zinc_035",
+     "nombre": "Plancha zinc-alum 0,35 mm donde el viento y las costaneras lo permiten",
+     "costo": {
+      "valor": 7617.1,
+      "unidad": "UF/m2",
+      "fuente": "MINVU DS27 2026, cod. C 11 02 02 90009",
+      "tipo": "oficial",
+      "confianza": "alta",
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+      "nota": "",
+      "registro": "Z01-016"
+     },
+     "co2": {
+      "valor": 8.8,
+      "unidad": "kgCO2e/m2",
+      "fuente": "Derivado: idem con 0,35 mm",
+      "tipo": "estimado",
+      "confianza": "baja",
+      "url": "https://manage.epdhub.com/declarations/file/download/epdSigned/lang/4112/en/",
+      "nota": "",
+      "registro": "Z01-016"
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "revision",
+      "aprueba": "Arquitecto o calculista (viento, NCh 432, y distancia entre costaneras)",
+      "motivo": "Menor espesor de plancha: verificar luz entre costaneras y succión de viento"
+     },
+     "nota": null,
+     "descripcion": "Plancha de zinc-alum de 0,35 mm en vez de 0,40 mm.",
+     "estructura": {
+      "tipo": "condicion",
+      "texto": "Plancha más flexible: puede exigir costaneras más juntas y más fijaciones por viento (NCh 432). La estructura principal no cambia (−0,4 kg/m²)."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "Sin efecto si la distancia entre costaneras no cambia."
+     }
+    }
+   ],
+   "categoria": "envolvente"
+  },
+  "techumbre_acero": {
+   "nombre": "Estructura de techumbre con perfiles de acero galvanizado (Metalcon)",
+   "unidad": "m2",
+   "estructural": true,
+   "costo": {
+    "valor": 55845.1,
+    "unidad": "UF/m2",
+    "fuente": "MINVU DS27 2026, cod. C 04 02 04 90000",
+    "tipo": "oficial",
+    "confianza": "alta",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+    "nota": "",
+    "registro": "Z01-014"
+   },
+   "co2": {
+    "valor": 14.88,
+    "unidad": "kgCO2e/m2",
+    "fuente": "Derivado: 2,5 m/m2 (@0,40 m) x 1,94 kg/m (Metalcon C 150CA10) x 1,10 (soleras/bloqueo) x 2,79 kgCO2e/kg",
+    "tipo": "estimado",
+    "confianza": "baja",
+    "url": "https://portal.ondac.com/601/articles-70896_recurso_6.pdf",
+    "nota": "Perfil y espaciamiento supuestos; el item MINVU puede incluir elementos adicionales",
+    "registro": "Z01-014"
+   },
+   "opciones": [
+    {
+     "id": "techumbre_pino",
+     "nombre": "Estructura de techumbre en pino 2\"x6\"",
+     "costo": {
+      "valor": 12117.2,
+      "unidad": "UF/m2",
+      "fuente": "MINVU DS27 2026, cod. C 04 02 03 090007",
+      "tipo": "oficial",
+      "confianza": "alta",
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+      "nota": "",
+      "registro": "Z01-014"
+     },
+     "co2": {
+      "valor": 1.2,
+      "unidad": "kgCO2e/m2",
+      "fuente": "Derivado: 2,5 m/m2 x 0,041x0,138 m x 500 kg/m3 x 0,17 kgCO2e/kg",
+      "tipo": "estimado",
+      "confianza": "baja",
+      "url": "https://www.mdpi.com/2075-5309/11/8/362",
+      "nota": "Excluye CO2 biogenico almacenado",
+      "registro": "Z01-014"
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "revision",
+      "aprueba": "Ingeniero calculista (luces, cargas de techo y viento) y arquitecto (fuego)",
+      "motivo": "Cambia el material de la estructura de techo"
+     },
+     "nota": "Z01 marcó el −78 % de precio de este par como posiblemente anómalo: validar con cotización",
+     "descripcion": "Estructura de techumbre en pino 2\"x6\" en vez de perfiles de acero galvanizado.",
+     "estructura": {
+      "tipo": "condicion",
+      "texto": "Cambia el material de la estructura de techo (cerchas o vigas): el calculista verifica luces, uniones y anclajes a la cadena."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "Supuesto: rendimiento similar."
+     },
+     "fuego": true
+    }
+   ],
+   "categoria": "techumbre"
+  },
+  "ventana_madera": {
+   "nombre": "Ventanas de marco de pino con vidrio simple",
+   "unidad": "m2",
+   "estructural": false,
+   "costo": {
+    "valor": 60000,
+    "unidad": "CLP/m2",
+    "fuente": "Supuesto (sin precio chileno verificado de ventana de pino)",
+    "tipo": "supuesto",
+    "confianza": "baja",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "co2": {
+    "valor": 45,
+    "unidad": "kgCO2e/m2",
+    "fuente": "Supuesto: vidrio simple 4 mm ~10 kg/m² × 1,44 (ICE v3) + marco de pino",
+    "tipo": "supuesto",
+    "confianza": "baja",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "opciones": [],
+   "categoria": "envolvente"
+  },
+  "aislacion": {
+   "nombre": "Aislación térmica (a resistencia térmica R equivalente)",
+   "unidad": "m2",
+   "estructural": false,
+   "costo": {
+    "valor": 4521.0,
+    "unidad": "CLP/m2",
+    "fuente": "Sodimac: Lana Mineral 50 mm 0,5x1,2 m R122 precio internet $54.256 (pack de 12 m2 supuesto, igual que tienda Volcan)",
+    "tipo": "cotizacion",
+    "confianza": "media",
+    "url": "https://www.sodimac.cl/sodimac-cl/lista/CATG10948/Lana-Mineral",
+    "nota": "Pack = 12 m2 (Tienda Volcan lo vende a $62.890 el pack de 12 m2 = $5.241/m2)",
+    "registro": "Z01-024"
+   },
+   "co2": {
+    "valor": 4.81,
+    "unidad": "kgCO2e/m2",
+    "fuente": "EPD S-P-05626 Volcan, lana mineral Aislan (GWP-total A1-A3 colchoneta libre 50 mm: 4,81; 1,8 kg/m2; lambda 0,040)",
+    "tipo": "medido",
+    "confianza": "alta",
+    "url": "https://www.environdec.com/library/epd5626",
+    "nota": "Valida hasta 2027-04-27; planta CIVSA Puente Alto.",
+    "registro": "Z01-024"
+   },
+   "opciones": [
+    {
+     "id": "lana_vidrio",
+     "nombre": "Lana de vidrio a igual R (Volcán Aislanglass, EPD)",
+     "costo": {
+      "valor": 2298.0,
+      "unidad": "CLP/m2",
+      "fuente": "Tienda Volcan: Lana de vidrio Aislanglass rollo libre 50 mm 1,2x12 m, $33.090 / 14,4 m2",
+      "tipo": "cotizacion",
+      "confianza": "alta",
+      "url": "https://tienda.volcan.cl/products/4000154-lana-de-vidrio-aislanglass-rollo-libre-50mm-r100-122-12-x-12",
+      "nota": "MINVU DS27 2026 instalado: lana de vidrio 50 mm 0,0565 UF/m2 vs lana mineral 50 mm 0,1015 UF/m2 (-44%).",
+      "registro": "Z01-024"
+     },
+     "co2": {
+      "valor": 1.09,
+      "unidad": "kgCO2e/m2",
+      "fuente": "EPD S-P-05623 Volcan, lana de vidrio Aislanglass rollo libre 50 mm (GWP-total A1-A3 1,09; 0,60 kg/m2; lambda 0,041)",
+      "tipo": "medido",
+      "confianza": "alta",
+      "url": "https://api.environdec.com/api/v1/EPDLibrary/Files/EPDs/f31580d0-c6fa-462d-314d-08d9f097c21e/Documents",
+      "nota": "46% vidrio reciclado.",
+      "registro": "Z01-024"
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "automatico",
+      "aprueba": "ITO (especificación técnica)",
+      "motivo": "Misma R y clase de reacción al fuego A1; cumple DS 15 igual que la base"
+     },
+     "nota": null,
+     "descripcion": "Lana de vidrio en vez de lana mineral, con la misma resistencia térmica R y la misma clase de reacción al fuego (A1).",
+     "estructura": {
+      "tipo": "ninguno",
+      "texto": "No estructural; es más liviana (18 vs 40 kg/m³)."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "Sin efecto: se instala igual."
+     }
+    },
+    {
+     "id": "eps",
+     "nombre": "Poliestireno expandido a igual R",
+     "costo": {
+      "valor": 2168.0,
+      "unidad": "CLP/m2",
+      "fuente": "Sodimac: plancha poliestireno 50 mm 1x0,5 m, 12 un. $13.006 (6 m2); Easy $14.990",
+      "tipo": "cotizacion",
+      "confianza": "alta",
+      "url": "https://www.sodimac.cl/sodimac-cl/b/aislapol-50mm",
+      "nota": "MINVU DS27 instalado: EPS 50 mm muros 0,1156 UF/m2 vs lana mineral 0,1015 (+14%): el precio instalado no confirma el ahorro.",
+      "registro": "Z01-026"
+     },
+     "co2": {
+      "valor": 1.5,
+      "unidad": "kgCO2e/m2",
+      "fuente": "Derivado: EPD IVH/EUMEPS EPS blanco 15 kg/m3 = 45 kgCO2e/m3 -> 3,0 kgCO2e/kg x 10 kg/m3 x 0,05 m",
+      "tipo": "supuesto",
+      "confianza": "baja",
+      "url": "https://atlas.emidat.com/epd/451f72fb-3f95-5c6c-912e-a34bcdf90d75",
+      "nota": "EF por kg de EPS europeo; no hay EPD chilena de Aislapol; el EPS de 10 kg/m3 tiene lambda ligeramente peor que lana",
+      "registro": "Z01-026"
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "revision",
+      "aprueba": "Arquitecto (comportamiento al fuego)",
+      "motivo": "Combustible: revisar exigencias de resistencia al fuego de la OGUC"
+     },
+     "nota": null,
+     "descripcion": "Poliestireno expandido en vez de lana mineral, a igual R.",
+     "estructura": {
+      "tipo": "ninguno",
+      "texto": "No estructural."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "Sin efecto."
+     },
+     "fuego": true
+    }
+   ],
+   "categoria": "envolvente"
+  },
+  "tabique_estructura": {
+   "nombre": "Estructura de tabiques (perfiles metálicos galvanizados)",
+   "unidad": "m2",
+   "estructural": false,
+   "costo": {
+    "valor": 17302.7,
+    "unidad": "UF/m2",
+    "fuente": "MINVU DS27 2026, cod. C 05 04 02 090014",
+    "tipo": "oficial",
+    "confianza": "alta",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+    "nota": "",
+    "registro": "Z01-013"
+   },
+   "co2": {
+    "valor": 6.7,
+    "unidad": "kgCO2e/m2",
+    "fuente": "Derivado: 2,5 m de perfil/m2 x 0,96 kg/m (Metalcon 60CA085, manual Cintac/ONDAC) x 2,79 kgCO2e/kg (EPD Hub Etex 2,76 y Hadley 2,82, perfil galvanizado conformado en frio)",
+    "tipo": "estimado",
+    "confianza": "baja",
+    "url": "https://manage.epdhub.com/declarations/file/download/epdSigned/lang/4112/en/",
+    "nota": "Geometria supuesta; EF de EPD internacional (la EPD chilena de Cintac S-P-24054 existe pero su cifra no se pudo obtener)",
+    "registro": "Z01-013"
+   },
+   "opciones": [
+    {
+     "id": "tabique_pino",
+     "nombre": "Estructura de tabique en pino 2\"x3\"",
+     "costo": {
+      "valor": 8710.5,
+      "unidad": "UF/m2",
+      "fuente": "MINVU DS27 2026, cod. C 05 04 03 090018",
+      "tipo": "oficial",
+      "confianza": "alta",
+      "url": "https://www.minvu.gob.cl/wp-content/uploads/2026/07/TABLA-DE-PRECIOS-REFERENCIALES-DS27-REGION-DE-VALPARAISO-2026.pdf",
+      "nota": "",
+      "registro": "Z01-013"
+     },
+     "co2": {
+      "valor": 0.57,
+      "unidad": "kgCO2e/m2",
+      "fuente": "Derivado: 2,5 m x 0,041x0,065 m x 500 kg/m3 x 0,17 kgCO2e/kg (mediana EPD madera aserrada sin CO2 biogenico, Andersen 2021)",
+      "tipo": "estimado",
+      "confianza": "baja",
+      "url": "https://www.mdpi.com/2075-5309/11/8/362",
+      "nota": "Escuadria 41x65 mm supuesta; excluye CO2 biogenico almacenado (~6 kg CO2/m2 adicionales)",
+      "registro": "Z01-013"
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "revision",
+      "aprueba": "Arquitecto (resistencia al fuego y acústica)",
+      "motivo": "No portante; verificar clase de resistencia al fuego exigida por la OGUC"
+     },
+     "nota": null,
+     "descripcion": "Estructura de tabiques interiores no portantes en pino 2\"x3\" en vez de perfiles de acero galvanizado.",
+     "estructura": {
+      "tipo": "ninguno",
+      "texto": "Tabique no portante: no participa de la estructura."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "Supuesto: rendimiento de armado similar."
+     },
+     "fuego": true,
+     "humedad": true
+    }
+   ],
+   "categoria": "interiores"
+  },
+  "ventana": {
+   "nombre": "Ventanas de aluminio con termopanel",
+   "unidad": "m2",
+   "estructural": false,
+   "costo": {
+    "valor": 106243.0,
+    "unidad": "CLP/m2",
+    "fuente": "Energia Futura citando Sodimac 25-11-2026: aluminio termopanel 120x120 $152.990",
+    "tipo": "cotizacion",
+    "confianza": "media",
+    "url": "https://energiafutura.cl/noticias/termopanel-que-es-cuanto-ahorra-en-calefaccion-precio-por-m2-en-chile-y-si-conviene",
+    "nota": "Linea Termohome: aluminio 100x100 $220.990 vs PVC $359.990 (PVC mas caro).",
+    "registro": "Z01-029"
+   },
+   "co2": {
+    "valor": 132.0,
+    "unidad": "kgCO2e/m2",
+    "fuente": "EPD S-P-05211 (EPD International) Strugal, ventanas de aluminio extruido recubierto 1,23x1,48 m (Espana)",
+    "tipo": "medido",
+    "confianza": "media",
+    "url": "https://materials.oneclicklca.com/en/material/windows-from-extruded-coated-aluminium-profiles/61f554279ccee9009d5d24f9",
+    "nota": "EPD europea; incluye vidrio y herrajes segun declaracion del fabricante; sin EPD chilena de Alumco/Indalum/Wintec",
+    "registro": "Z01-029"
+   },
+   "opciones": [
+    {
+     "id": "ventana_pvc",
+     "nombre": "Ventanas de PVC con termopanel (mismas dimensiones)",
+     "costo": {
+      "valor": 104160.0,
+      "unidad": "CLP/m2",
+      "fuente": "Energia Futura citando Sodimac 25-11-2026: PVC termopanel 120x120 $149.990",
+      "tipo": "cotizacion",
+      "confianza": "media",
+      "url": "https://energiafutura.cl/noticias/termopanel-que-es-cuanto-ahorra-en-calefaccion-precio-por-m2-en-chile-y-si-conviene",
+      "nota": "",
+      "registro": "Z01-029"
+     },
+     "co2": {
+      "valor": 80.0,
+      "unidad": "kgCO2e/m2",
+      "fuente": "EPD EPD-QKE-20220002-IBG1-DE (QKE/GKFP/EPPA, via Deceuninck): ventana PVC-U 1,23x1,48 m con vidrio aislante doble, GWP-total A1-A3 = 80,0 por m2",
+      "tipo": "medido",
+      "confianza": "media",
+      "url": "https://www.deceuninck.com/content/dam/deceuninck/certificates/epd/epa-double/Deceuninck_EPD-EPPA-PVC-U-window-123-x-148-m-with-insulated-double-glazing-EPD-QKE-20220002-IBG1-EN-03-05-2022.pdf",
+      "nota": "EPD asociacion europea (IBU); PVC chileno puede diferir",
+      "registro": "Z01-029"
+     },
+     "qty_mult": 1.0,
+     "viabilidad": {
+      "nivel": "revision",
+      "aprueba": "Arquitecto (cambia el marco visible)",
+      "motivo": "Mismo vano y U igual o mejor; el precio instalado puede subir (Z01-030: +18 %)"
+     },
+     "nota": null,
+     "descripcion": "Ventanas de PVC con termopanel en vez de aluminio, con el mismo vano y transmitancia U igual o mejor.",
+     "estructura": {
+      "tipo": "ninguno",
+      "texto": "No estructural; mismo vano."
+     },
+     "plazo": {
+      "dias": 0,
+      "texto": "En obra no cambia; la fabricación puede tardar más: comprar con anticipación para que no entre en la ruta crítica."
+     }
+    }
+   ],
+   "categoria": "envolvente"
+  },
+  "yeso_carton": {
+   "nombre": "Planchas de yeso-cartón",
+   "unidad": "m2",
+   "estructural": false,
+   "costo": {
+    "valor": 6800,
+    "unidad": "CLP/m2",
+    "fuente": "Z10, catálogo ilustrativo (no es dato chileno verificado)",
+    "tipo": "ilustrativo",
+    "confianza": "baja",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "co2": {
+    "valor": 4.0,
+    "unidad": "kgCO2e/m2",
+    "fuente": "~10 kg/m² × 0,39 kgCO2e/kg (ICE v2 vía IStructE 2020)",
+    "tipo": "literatura",
+    "confianza": "baja",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "opciones": [],
+   "categoria": "interiores"
+  },
+  "puerta": {
+   "nombre": "Puertas (hoja y marco)",
+   "unidad": "m2",
+   "estructural": false,
+   "costo": {
+    "valor": 85000,
+    "unidad": "CLP/m2",
+    "fuente": "Z10, catálogo ilustrativo (no es dato chileno verificado)",
+    "tipo": "ilustrativo",
+    "confianza": "baja",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "co2": {
+    "valor": 25,
+    "unidad": "kgCO2e/m2",
+    "fuente": "Z10, catálogo ilustrativo (no es dato chileno verificado)",
+    "tipo": "ilustrativo",
+    "confianza": "baja",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "opciones": [],
+   "categoria": "interiores"
+  },
+  "madera": {
+   "nombre": "Madera estructural y revestimientos de madera",
+   "unidad": "m3",
+   "estructural": false,
+   "costo": {
+    "valor": 450000,
+    "unidad": "CLP/m3",
+    "fuente": "Z10, catálogo ilustrativo (no es dato chileno verificado)",
+    "tipo": "ilustrativo",
+    "confianza": "baja",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "co2": {
+    "valor": 131.5,
+    "unidad": "kgCO2e/m3",
+    "fuente": "0,263 kgCO2e/kg × 500 kg/m³ (ICE v3 vía IStructE 2020; sin biogénico)",
+    "tipo": "literatura",
+    "confianza": "baja",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "opciones": [],
+   "categoria": "techumbre"
+  },
+  "acero_estructural": {
+   "nombre": "Perfiles de acero estructural",
+   "unidad": "kg",
+   "estructural": true,
+   "costo": {
+    "valor": 2800,
+    "unidad": "CLP/kg",
+    "fuente": "Z10, catálogo ilustrativo (no es dato chileno verificado)",
+    "tipo": "ilustrativo",
+    "confianza": "baja",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "co2": {
+    "valor": 1.55,
+    "unidad": "kgCO2e/kg",
+    "fuente": "Perfiles, promedio mundial ICE v3 vía IStructE 2020",
+    "tipo": "literatura",
+    "confianza": "baja",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "opciones": [],
+   "categoria": "estructura"
+  }
+ },
+ "reglas": [
+  {
+   "campo": "material",
+   "patron": "air|aire|cavity|c[aá]mara",
+   "partida": null,
+   "motivo": "capa de aire"
+  },
+  {
+   "campo": "material",
+   "patron": "pino|madera|wood",
+   "partida": "ventana_madera",
+   "base": "area_ventana",
+   "solo_clases": "IFCWINDOW"
+  },
+  {
+   "campo": "material",
+   "patron": "puerta|door|madera|wood",
+   "partida": "puerta",
+   "base": "area_ventana",
+   "solo_clases": "IFCDOOR"
+  },
+  {
+   "campo": "material",
+   "patron": "zinc|plancha met|calamina",
+   "partida": "cubierta_zinc",
+   "base": "area"
+  },
+  {
+   "campo": "material",
+   "patron": "bloqueta|bloque.*14",
+   "partida": "albanileria_bloque_14",
+   "base": "area"
+  },
+  {
+   "campo": "material",
+   "patron": "insulat|aislan|aislaci|lana|wool|poliestireno|aislapol|eps|xps|rigid|d[aä]mm",
+   "partida": "aislacion",
+   "base": "area"
+  },
+  {
+   "campo": "material",
+   "patron": "techumbre.*(metalcon|acero)|metalcon.*techo|viga techo",
+   "partida": "techumbre_acero",
+   "base": "area"
+  },
+  {
+   "campo": "material",
+   "patron": "osb|terciado",
+   "partida": "madera",
+   "base": "volumen"
+  },
+  {
+   "campo": "material",
+   "patron": "stud|metalcon|volcometal|perfil galv",
+   "partida": "tabique_estructura",
+   "base": "area"
+  },
+  {
+   "campo": "material",
+   "patron": "plaster|gypsum|yeso|drywall|volcanita",
+   "partida": "yeso_carton",
+   "base": "area"
+  },
+  {
+   "campo": "material",
+   "patron": "brick|ladrillo|ziegel",
+   "partida": "albanileria_ladrillo",
+   "base": "area"
+  },
+  {
+   "campo": "material",
+   "patron": "block|bloque",
+   "partida": "albanileria_bloque",
+   "base": "area"
+  },
+  {
+   "campo": "material",
+   "patron": "concrete|hormig|cement|beton",
+   "partida": "hormigon_estructural",
+   "base": "volumen"
+  },
+  {
+   "campo": "material",
+   "patron": "steel|acero|metal",
+   "partida": "acero_estructural",
+   "base": "masa_acero",
+   "solo_clases": "IFCBEAM|IFCCOLUMN|IFCMEMBER"
+  },
+  {
+   "campo": "material",
+   "patron": "dimensional lumber|joist|entramado|framing",
+   "partida": "madera",
+   "base": "volumen",
+   "fraccion": 0.12,
+   "nota": "capa de entramado: el IFC trae el volumen de la cavidad; se toma 12 % como madera sólida (supuesto)"
+  },
+  {
+   "campo": "material",
+   "patron": "wood|madera|timber|lumber|pino|holz",
+   "partida": "madera",
+   "base": "volumen"
+  },
+  {
+   "campo": "clase",
+   "patron": "IFCWINDOW",
+   "partida": "ventana",
+   "base": "area_ventana"
+  },
+  {
+   "campo": "clase",
+   "patron": "IFCDOOR",
+   "partida": "puerta",
+   "base": "area_ventana"
+  },
+  {
+   "campo": "clase",
+   "patron": "IFCFOOTING|IFCPILE",
+   "partida": "hormigon_estructural",
+   "base": "volumen",
+   "inferido": true
+  },
+  {
+   "campo": "clase",
+   "patron": "IFCWALL|IFCSLAB|IFCCOLUMN|IFCBEAM",
+   "partida": "hormigon_estructural",
+   "base": "volumen",
+   "inferido": true,
+   "nota": "sin material en el IFC: se supone hormigón (tipología chilena dominante); confianza baja"
+  }
+ ],
+ "guardrails": [
+  {
+   "id": "G1",
+   "nombre": "Presupuesto",
+   "regla": "Costo de materiales + costo del plazo extra (gastos generales por día) ≤ costo base"
+  },
+  {
+   "id": "G2",
+   "nombre": "Presupuesto con precios pesimistas",
+   "regla": "Con +15 % en el precio supuesto de una alternativa (+5 % si la base usa el mismo supuesto), el plan sigue sin subir el costo"
+  },
+  {
+   "id": "G3",
+   "nombre": "Plazo",
+   "regla": "Días extra en la ruta crítica ≤ máximo aceptado por el mandante"
+  },
+  {
+   "id": "G4",
+   "nombre": "Etapa de la obra",
+   "regla": "En obra no se cambian partidas estructurales (ya contratadas o ejecutadas)"
+  },
+  {
+   "id": "G5",
+   "nombre": "Estructura",
+   "regla": "Un cambio de resistencia exige recálculo y modificación de proyecto; cualquier efecto estructural exige la firma del calculista"
+  },
+  {
+   "id": "G6",
+   "nombre": "Fuego",
+   "regla": "Materiales combustibles no van en muros divisorios entre viviendas ni en elementos con resistencia al fuego exigida (OGUC 4.3)"
+  },
+  {
+   "id": "G7",
+   "nombre": "Humedad",
+   "regla": "Madera en recintos húmedos (baño, cocina) solo con placa resistente a la humedad y ventilación"
+  },
+  {
+   "id": "G8",
+   "nombre": "Confianza de los datos",
+   "regla": "Se avisa cuando un cambio depende de un precio o factor 'supuesto'"
+  }
+ ],
+ "categorias": [
+  {
+   "id": "estructura",
+   "nombre": "Estructura y obra gruesa",
+   "descripcion": "Hormigón, acero y albañilería: lo que sostiene el edificio. Casi todo pide al calculista."
+  },
+  {
+   "id": "envolvente",
+   "nombre": "Envolvente",
+   "descripcion": "Aislación, ventanas y cubierta: lo que separa el interior del clima."
+  },
+  {
+   "id": "techumbre",
+   "nombre": "Estructura de techumbre",
+   "descripcion": "Lo que soporta la cubierta."
+  },
+  {
+   "id": "interiores",
+   "nombre": "Interiores y terminaciones",
+   "descripcion": "Tabiques no portantes, revestimientos, puertas."
+  },
+  {
+   "id": "energia",
+   "nombre": "Energía: adiciones pagadas con el ahorro",
+   "descripcion": "Lo que se agrega al proyecto con el dinero que liberan los demás cambios."
+  }
+ ],
+ "fotovoltaica": {
+  "costo_kwp": {
+   "valor": 1256520,
+   "unidad": "CLP/kWp",
+   "fuente": "Ministerio de Energía, programa Casa Solar (compra agregada); el rango de mercado es 1,0-4,0 M CLP/kWp (repo NETEO, costos [57][58][59])",
+   "tipo": "oficial",
+   "confianza": "media",
+   "url": "https://www.energia.gob.cl/noticias/nacional/programa-casa-solar-ha-logrado-mas-de-un-30-de-descuento-en-la-compra-agregada-de-paneles-solares",
+   "nota": null,
+   "registro": null
+  },
+  "co2_kwp": {
+   "valor": 1048,
+   "unidad": "kgCO2e/kWp",
+   "fuente": "IEA PVPS Task 12 (2023): 35,8 g/kWh × 976 kWh/kWp·año × 30 años; incluye inversor y BOS (Z03)",
+   "tipo": "estimado",
+   "confianza": "media",
+   "url": "https://iea-pvps.org/wp-content/uploads/2024/05/Slides_IEA-PVPS_T12_Fact-Sheet-update-2023_v2.0.pdf",
+   "nota": null,
+   "registro": null
+  },
+  "rendimiento": {
+   "valor": 1733,
+   "unidad": "kWh/kWp·año",
+   "fuente": "PVGIS v5.3, Santiago, 10° al norte, pérdidas 14 % (Z03); 30° al norte da 1.831",
+   "tipo": "medido",
+   "confianza": "media",
+   "url": "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=-33.45&lon=-70.66&peakpower=1&loss=14&angle=10&aspect=180&outputformat=json&raddatabase=PVGIS-ERA5",
+   "nota": null,
+   "registro": null
+  },
+  "factor_orientacion": {
+   "valor": 0.85,
+   "unidad": "fracción",
+   "fuente": "Supuesto: el modelo no tiene orientación verificada; se descuenta 15 % frente al óptimo norte",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "m2_por_kwp": {
+   "valor": 5.5,
+   "unidad": "m2/kWp",
+   "fuente": "Supuesto: módulos de ~400 Wp y 2 m² con separación de mantención",
+   "tipo": "supuesto",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "fraccion_techo_util": {
+   "valor": 0.5,
+   "unidad": "fracción",
+   "fuente": "Supuesto: la mitad de la cubierta (un agua o sin sombras ni bordes)",
+   "tipo": "supuesto",
+   "confianza": "baja",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "degradacion_anual": {
+   "valor": 0.005,
+   "unidad": "1/año",
+   "fuente": "Literatura (Z03: 0,5 %/año)",
+   "tipo": "literatura",
+   "confianza": "media",
+   "url": null,
+   "nota": null,
+   "registro": null
+  },
+  "red": {
+   "anio0": 2025,
+   "fe0": {
+    "valor": 0.2468,
+    "unidad": "tCO2e/MWh",
+    "fuente": "CEN/HuellaChile 2025 (Z03, Z09)",
+    "tipo": "oficial",
+    "confianza": "alta",
+    "url": null,
+    "nota": null,
+    "registro": null
+   },
+   "fe2050": {
+    "valor": 0.03,
+    "unidad": "tCO2e/MWh",
+    "fuente": "Cota superior al 2050, estudio del Ministerio de Energía (Z03); trayectoria lineal supuesta",
+    "tipo": "literatura",
+    "confianza": "media",
+    "url": null,
+    "nota": null,
+    "registro": null
+   }
+  },
+  "vida_anios": 30,
+  "plazo": {
+   "dias": 0,
+   "texto": "Se instala al final con las terminaciones: no entra en la ruta crítica."
+  },
+  "estructura": {
+   "tipo": "condicion",
+   "texto": "Paneles con fijación a costaneras pesan 12-15 kg/m² (lastrados 30-100, Z14): el calculista verifica la cubierta; la OGUC admite paneles en azotea de hasta 2 m (Z15)."
+  },
+  "viabilidad": {
+   "nivel": "revision",
+   "aprueba": "Calculista (carga de techo) e instalador SEC (TE4, netbilling Ley 21.118)",
+   "motivo": "Agrega carga y una instalación eléctrica"
+  }
+ }
+}

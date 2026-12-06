@@ -1,0 +1,9 @@
+{
+ "plazo_base_dias": 150,
+ "gg_pct": 0.15,
+ "etapa": "permiso",
+ "zona_termica": "A",
+ "fuente": "Supuesto: obra de 150 días y gastos generales de 15 % del costo directo (Z02 midió 7,3-22,8 % en itemizados chilenos); zona térmica A del DS 15 según comuna (Z06)",
+ "rendimiento_pv": null,
+ "fuente_pv": "Sin dato verificado para Iquique: se usa el de Santiago (en el norte debería ser mayor)"
+}

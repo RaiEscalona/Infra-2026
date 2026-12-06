@@ -1,0 +1,1510 @@
+{
+ "version": "zeb-resultado/0.1",
+ "generado": "2026-12-06T00:57:47",
+ "id": "lo-barnechea",
+ "nombre": "Lo Barnechea, Santiago (ELEMENTAL, 2010) · casas pareadas",
+ "archivo": "modelo.ifc",
+ "esquema": "IFC4",
+ "catalogo": "zeb-catalogo/0.1",
+ "calidad": {
+  "elementos": 67,
+  "sin_partida": 0,
+  "partidas_inferidas": 0,
+  "fuente_volumen": {
+   "geometría": 67
+  },
+  "avisos": {}
+ },
+ "cantidades": {
+  "hormigon_estructural": 17.032,
+  "puerta": 6.8,
+  "madera": 2.453,
+  "cubierta_zinc": 84.038,
+  "aislacion": 84.038,
+  "techumbre_acero": 84.038,
+  "yeso_carton": 191.694,
+  "albanileria_ladrillo": 183.661,
+  "ventana": 13.16,
+  "acero_armadura": 1362.592
+ },
+ "escenarios": {
+  "automatico": {
+   "nivel_max": "automatico",
+   "eleccion": {
+    "hormigon_estructural": "base",
+    "puerta": "base",
+    "madera": "base",
+    "cubierta_zinc": "base",
+    "aislacion": "lana_vidrio",
+    "techumbre_acero": "base",
+    "yeso_carton": "base",
+    "albanileria_ladrillo": "base",
+    "ventana": "base",
+    "acero_armadura": "acero_eaf_aza"
+   },
+   "costo_base": 20308570,
+   "costo": 20121753,
+   "co2_base_kg": 18381,
+   "co2_kg": 15271,
+   "delta_costo": -186816,
+   "delta_co2_kg": -3110,
+   "delta_co2_pct": -16.92
+  },
+  "revision": {
+   "nivel_max": "revision",
+   "eleccion": {
+    "hormigon_estructural": "hormigon_bajo_carbono",
+    "puerta": "base",
+    "madera": "base",
+    "cubierta_zinc": "zinc_035",
+    "aislacion": "lana_vidrio",
+    "techumbre_acero": "techumbre_pino",
+    "yeso_carton": "base",
+    "albanileria_ladrillo": "base",
+    "ventana": "ventana_pvc",
+    "acero_armadura": "acero_eaf_aza"
+   },
+   "costo_base": 20308570,
+   "costo": 16345275,
+   "co2_base_kg": 18381,
+   "co2_kg": 10927,
+   "delta_costo": -3963294,
+   "delta_co2_kg": -7455,
+   "delta_co2_pct": -40.56
+  },
+  "tramite": {
+   "nivel_max": "tramite",
+   "eleccion": {
+    "hormigon_estructural": "hormigon_bajo_carbono",
+    "puerta": "base",
+    "madera": "base",
+    "cubierta_zinc": "zinc_035",
+    "aislacion": "lana_vidrio",
+    "techumbre_acero": "techumbre_pino",
+    "yeso_carton": "base",
+    "albanileria_ladrillo": "bloque_hormigon",
+    "ventana": "ventana_pvc",
+    "acero_armadura": "acero_eaf_aza"
+   },
+   "costo_base": 20308570,
+   "costo": 15852237,
+   "co2_base_kg": 18381,
+   "co2_kg": 9347,
+   "delta_costo": -4456333,
+   "delta_co2_kg": -9034,
+   "delta_co2_pct": -49.15
+  }
+ },
+ "elementos": [
+  {
+   "guid": "1KEIFw3zzEk8J04uqagUb3",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. casa A N1 y=0.00",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0756,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0756,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1HoHSsnbXEZRgAexahDryY",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. casa A N1 y=5.86",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0756,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0756,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "37y4XbMZ18fPu8VNybe9n9",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. casa A N2 y=0.00",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0945,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0945,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0iOfGurjb5ifHfUDLCCxqa",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. casa A N2 y=5.86",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0945,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0945,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0lgGzIIyDETAVxuz$1d7TG",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. casa B N1 y=0.00",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0756,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0756,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "19x4BoMlDBq8oWHBFyhUM8",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. casa B N1 y=5.86",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0756,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0756,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1yoqPtaNbFMhJT2ujYygu2",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. casa B N2 y=0.00",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0945,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0945,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1XnF5ndv9139tMEFuj115M",
+   "clase": "IFCBEAM",
+   "nombre": "Cadena H.A. casa B N2 y=5.86",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0945,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0945,
+     "material": "Hormigón armado H25 cadena",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0c3usAFv52cw24yHHWNTEj",
+   "clase": "IFCCOLUMN",
+   "nombre": "Pilar H.A. 15x15 casa A x=0.00",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1136,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1136,
+     "material": "Hormigón armado H25 pilar",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1Rt84R9Wv6e9NLPb39n5iW",
+   "clase": "IFCCOLUMN",
+   "nombre": "Pilar H.A. 15x15 casa A x=4.35",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1136,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1136,
+     "material": "Hormigón armado H25 pilar",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3FHW6Xh3HA58DRr14ap8oE",
+   "clase": "IFCCOLUMN",
+   "nombre": "Pilar H.A. 15x15 casa B x=4.50",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1136,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1136,
+     "material": "Hormigón armado H25 pilar",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0JNsJlN5L6i8GgDgdXVFo0",
+   "clase": "IFCCOLUMN",
+   "nombre": "Pilar H.A. 15x15 casa B x=8.85",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1136,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1136,
+     "material": "Hormigón armado H25 pilar",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "28bH4UTZv0bBMzjMQTVGH2",
+   "clase": "IFCDOOR",
+   "nombre": "Puerta acceso casa A",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.09,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.8,
+     "material": "Puerta de madera (hoja y marco)",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3b6xziOH9EAeCQnfAfh5Ii",
+   "clase": "IFCDOOR",
+   "nombre": "Puerta patio casa A",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.08,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.6,
+     "material": "Puerta de madera (hoja y marco)",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2kWDr7GXT6mAk1$BoI75vO",
+   "clase": "IFCDOOR",
+   "nombre": "Puerta acceso casa B",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.09,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.8,
+     "material": "Puerta de madera (hoja y marco)",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Li85CMXrEJeAJb4lU7xTx",
+   "clase": "IFCDOOR",
+   "nombre": "Puerta patio casa B",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.08,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.6,
+     "material": "Puerta de madera (hoja y marco)",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1gXk6KurP0Se_kG5yvLz8H",
+   "clase": "IFCFOOTING",
+   "nombre": "Cimiento corrido fachada casa A y=0",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.08,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 1.08,
+     "material": "Hormigón armado H25 cimiento",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0Yktk2Se1EbPPROip4Y7BS",
+   "clase": "IFCFOOTING",
+   "nombre": "Cimiento corrido fachada casa A y=6",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.08,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 1.08,
+     "material": "Hormigón armado H25 cimiento",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1sFNtU0Nz0ExWEzmoYYZjX",
+   "clase": "IFCFOOTING",
+   "nombre": "Cimiento corrido fachada casa B y=0",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.08,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 1.08,
+     "material": "Hormigón armado H25 cimiento",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1QmJ1HmKz4K8oPLUFihKY1",
+   "clase": "IFCFOOTING",
+   "nombre": "Cimiento corrido fachada casa B y=6",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.08,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 1.08,
+     "material": "Hormigón armado H25 cimiento",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1TofTyhP5EdBh4IqQbXecc",
+   "clase": "IFCSLAB",
+   "nombre": "Radier casa A",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.7,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 2.7,
+     "material": "Hormigón H20 radier",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0ONoW0gcP1kudqM5HyCHJT",
+   "clase": "IFCSLAB",
+   "nombre": "Losa H.A. 12 cm casa A +2,60",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 3.0888,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 3.0888,
+     "material": "Hormigón armado H25 losa 12 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1P0ukzakr7M9B9mXKkD2ms",
+   "clase": "IFCSLAB",
+   "nombre": "Entrepiso mansarda casa A +5,20",
+   "piso": "Mansarda",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 3.8621,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 0.23,
+     "material": "Placa OSB 9,5 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.4359,
+     "material": "Envigado de piso pino 2x6 entramado",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2GjCaivb59PuHG3KGTgspk",
+   "clase": "IFCSLAB",
+   "nombre": "Techo frontal casa A",
+   "piso": "Mansarda",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 5.2503,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "cubierta_zinc",
+     "cantidad": 21.0095,
+     "material": "Plancha zincalum 0,4 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.1996,
+     "material": "Placa OSB 9,5 mm",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 21.0095,
+     "material": "Aislación lana mineral 80 mm",
+     "inferido": false
+    },
+    {
+     "partida": "techumbre_acero",
+     "cantidad": 21.0095,
+     "material": "Estructura techumbre metalcon 150",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 21.0095,
+     "material": "Volcanita cielo 10 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0Rk0u$xKzAThvzk6ZH60lw",
+   "clase": "IFCSLAB",
+   "nombre": "Techo posterior casa A",
+   "piso": "Mansarda",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 5.2503,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "cubierta_zinc",
+     "cantidad": 21.0095,
+     "material": "Plancha zincalum 0,4 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.1996,
+     "material": "Placa OSB 9,5 mm",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 21.0095,
+     "material": "Aislación lana mineral 80 mm",
+     "inferido": false
+    },
+    {
+     "partida": "techumbre_acero",
+     "cantidad": 21.0095,
+     "material": "Estructura techumbre metalcon 150",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 21.0095,
+     "material": "Volcanita cielo 10 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2axxJFtNL5HB$1gJRFlkRZ",
+   "clase": "IFCSLAB",
+   "nombre": "Radier casa B",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.7,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 2.7,
+     "material": "Hormigón H20 radier",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0RN18XPDPAs9AFFa59mGS7",
+   "clase": "IFCSLAB",
+   "nombre": "Losa H.A. 12 cm casa B +2,60",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 3.0888,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 3.0888,
+     "material": "Hormigón armado H25 losa 12 cm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3AzbdWSgf6LgKCx9rIYs27",
+   "clase": "IFCSLAB",
+   "nombre": "Entrepiso mansarda casa B +5,20",
+   "piso": "Mansarda",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 3.8621,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 0.23,
+     "material": "Placa OSB 9,5 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.4359,
+     "material": "Envigado de piso pino 2x6 entramado",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "06ZDlnccT069i7xu01s8CK",
+   "clase": "IFCSLAB",
+   "nombre": "Techo frontal casa B",
+   "piso": "Mansarda",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 5.2503,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "cubierta_zinc",
+     "cantidad": 21.0095,
+     "material": "Plancha zincalum 0,4 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.1996,
+     "material": "Placa OSB 9,5 mm",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 21.0095,
+     "material": "Aislación lana mineral 80 mm",
+     "inferido": false
+    },
+    {
+     "partida": "techumbre_acero",
+     "cantidad": 21.0095,
+     "material": "Estructura techumbre metalcon 150",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 21.0095,
+     "material": "Volcanita cielo 10 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2IFmc2Nn9E8QwKeARlpoz0",
+   "clase": "IFCSLAB",
+   "nombre": "Techo posterior casa B",
+   "piso": "Mansarda",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 5.2503,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "cubierta_zinc",
+     "cantidad": 21.0095,
+     "material": "Plancha zincalum 0,4 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.1996,
+     "material": "Placa OSB 9,5 mm",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 21.0095,
+     "material": "Aislación lana mineral 80 mm",
+     "inferido": false
+    },
+    {
+     "partida": "techumbre_acero",
+     "cantidad": 21.0095,
+     "material": "Estructura techumbre metalcon 150",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 21.0095,
+     "material": "Volcanita cielo 10 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3q8zT7JBn9_gerAVCWYi05",
+   "clase": "IFCWALL",
+   "nombre": "Fachada frontal casa A N1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 0.9906,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 7.076,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2lMlgxdSr1Z9JHfe1Yr1wQ",
+   "clase": "IFCWALL",
+   "nombre": "Fachada posterior casa A N1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.1012,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 7.8656,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1rBnZLfTD4OeUIWGDVtb5a",
+   "clase": "IFCWALL",
+   "nombre": "Tabique cocina-estar casa A",
+   "piso": "Nivel 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.2619,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 3.968,
+     "material": "Volcanita 8 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.0238,
+     "material": "Tabique pino 2x2 entramado @40",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 3.968,
+     "material": "Volcanita 8 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "38igeyJwnFiuOMsKxsUZjP",
+   "clase": "IFCWALL",
+   "nombre": "Fachada frontal casa A N2",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.239,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 8.85,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0HyZczcz97del7SjS1Z3XS",
+   "clase": "IFCWALL",
+   "nombre": "Fachada posterior casa A N2",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.1955,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 8.539,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3mLitt8PX0IuxQD5B_joLc",
+   "clase": "IFCWALL",
+   "nombre": "Tabique dormitorios casa A",
+   "piso": "Nivel 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.6824,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.339,
+     "material": "Volcanita 8 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.062,
+     "material": "Tabique pino 2x2 entramado @40",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.339,
+     "material": "Volcanita 8 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0TP9IhWzXAAgiNTQ140N7V",
+   "clase": "IFCWALL",
+   "nombre": "Tabique baño casa A",
+   "piso": "Nivel 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.4625,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 7.007,
+     "material": "Volcanita RH 8 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.042,
+     "material": "Tabique pino 2x2 entramado @40",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 7.007,
+     "material": "Volcanita RH 8 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1UBFLwr3zD8wY1JnWlda7V",
+   "clase": "IFCWALL",
+   "nombre": "Tabique mansarda casa A",
+   "piso": "Mansarda",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.3696,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.6,
+     "material": "Volcanita 8 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.0336,
+     "material": "Tabique pino 2x2 entramado @40",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.6,
+     "material": "Volcanita 8 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1eee9HrVfAm83z1lbANo9i",
+   "clase": "IFCWALL",
+   "nombre": "Fachada frontal casa B N1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 0.9906,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 7.076,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3DpIUlgnX37OtNqqfBeTRV",
+   "clase": "IFCWALL",
+   "nombre": "Fachada posterior casa B N1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.1012,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 7.8656,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2C0PkyE0v1dwS4Ip8ucHLe",
+   "clase": "IFCWALL",
+   "nombre": "Tabique cocina-estar casa B",
+   "piso": "Nivel 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.2619,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 3.968,
+     "material": "Volcanita 8 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.0238,
+     "material": "Tabique pino 2x2 entramado @40",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 3.968,
+     "material": "Volcanita 8 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3hMic53$DBluTFMu2NZ_Dm",
+   "clase": "IFCWALL",
+   "nombre": "Fachada frontal casa B N2",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.239,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 8.85,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3_iF3Cj6bEUwQyp70S26If",
+   "clase": "IFCWALL",
+   "nombre": "Fachada posterior casa B N2",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.1955,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 8.539,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "15JNrFj4PDqfSCaMzvtvxw",
+   "clase": "IFCWALL",
+   "nombre": "Tabique dormitorios casa B",
+   "piso": "Nivel 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.6824,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.339,
+     "material": "Volcanita 8 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.062,
+     "material": "Tabique pino 2x2 entramado @40",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.339,
+     "material": "Volcanita 8 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0sRGqLRdfAHPv_deWKrNs4",
+   "clase": "IFCWALL",
+   "nombre": "Tabique baño casa B",
+   "piso": "Nivel 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.4625,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 7.007,
+     "material": "Volcanita RH 8 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.042,
+     "material": "Tabique pino 2x2 entramado @40",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 7.007,
+     "material": "Volcanita RH 8 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2gW8vQXND0QvX0WfkZkTOX",
+   "clase": "IFCWALL",
+   "nombre": "Tabique mansarda casa B",
+   "piso": "Mansarda",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.3696,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.6,
+     "material": "Volcanita 8 mm",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 0.0336,
+     "material": "Tabique pino 2x2 entramado @40",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.6,
+     "material": "Volcanita 8 mm",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2x5DAmax11fga70biequoD",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral casa A Nivel 1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 2.072,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 14.8,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Epu9kLSP91BUvGPpsZw_J",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral casa A Nivel 2",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 2.184,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 15.6,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "17XbKca0jFYPyNJAZLkTWH",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral casa A frontón",
+   "piso": "Mansarda",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.26,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 9.0,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3dTsokrIDCzukkPYoK_OEQ",
+   "clase": "IFCWALL",
+   "nombre": "Muro medianero (divisorio) A-B Nivel 1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 2.184,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 15.6,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3R0HuW2Ez1eeDqcNwo8Wyj",
+   "clase": "IFCWALL",
+   "nombre": "Muro medianero (divisorio) A-B Nivel 2",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 2.184,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 15.6,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2JHV9kj6DFXfiiKGi1eYfV",
+   "clase": "IFCWALL",
+   "nombre": "Muro medianero (divisorio) A-B frontón",
+   "piso": "Mansarda",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 1.26,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 9.0,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0Gk$K22t55XA7Nb_lxr2jQ",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral casa B Nivel 1",
+   "piso": "Nivel 1",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 2.072,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 14.8,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1O8Dx6ugzCDBrLmNIyXA7B",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral casa B Nivel 2",
+   "piso": "Nivel 2",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 2.184,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 15.6,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1$HZb7Oa1BzBoJTdwRKSkH",
+   "clase": "IFCWALL",
+   "nombre": "Muro lateral casa B frontón",
+   "piso": "Mansarda",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 1.26,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 9.0,
+     "material": "Albañilería ladrillo Santiago Te 29x14x7,1",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "379KDgjpfECABzLCMTN_Pn",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana estar casa A",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.077,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.54,
+     "material": "Ventana aluminio línea económica, vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1y9yOTqO9FGeZvbImRdGRO",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana cocina casa A",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.05,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.0,
+     "material": "Ventana aluminio línea económica, vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1PKVN8wl1EAwHTAxaBylZv",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana dormitorio 2 casa A",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.072,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.44,
+     "material": "Ventana aluminio línea económica, vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "14_QVMnhj9pugUVT6O30df",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana dormitorio 1 casa A",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.072,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.44,
+     "material": "Ventana aluminio línea económica, vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2VlSJ4Sr1428DNl7um6Q4T",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana baño casa A",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.018,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.36,
+     "material": "Ventana aluminio línea económica, vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1tL10XBtv0e94MuLEE$JG2",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana estar casa B",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.077,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.54,
+     "material": "Ventana aluminio línea económica, vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2GeGr7CMb6QxjuCIz3qtMS",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana cocina casa B",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.05,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.0,
+     "material": "Ventana aluminio línea económica, vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2pLOOdHyX5Z93hpq1dtWsF",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana dormitorio 2 casa B",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.072,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.44,
+     "material": "Ventana aluminio línea económica, vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2XzPMInyr9jRyKm0RWm1F3",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana dormitorio 1 casa B",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.072,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.44,
+     "material": "Ventana aluminio línea económica, vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3DUU$6O3r8LQ9YtUPSEbVN",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana baño casa B",
+   "piso": "Nivel 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.018,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.36,
+     "material": "Ventana aluminio línea económica, vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3NWmvHtQj3Zf2kWLsTYOLm",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana lateral Muro lateral casa A N1",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.04,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.8,
+     "material": "Ventana aluminio línea económica, vidrio simple",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1v9_XnEmj0EuMRwyrJ_k_j",
+   "clase": "IFCWINDOW",
+   "nombre": "Ventana lateral Muro lateral casa B N1",
+   "piso": "Nivel 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.04,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.8,
+     "material": "Ventana aluminio línea económica, vidrio simple",
+     "inferido": false
+    }
+   ]
+  }
+ ]
+}

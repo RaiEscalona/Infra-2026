@@ -1,0 +1,3734 @@
+{
+ "version": "zeb-resultado/0.1",
+ "generado": "2026-12-06T00:15:44",
+ "id": "duplex",
+ "nombre": "Dúplex (modelo abierto de buildingSMART)",
+ "archivo": "modelo.ifc",
+ "esquema": "IFC2X3",
+ "catalogo": "zeb-catalogo/0.1",
+ "calidad": {
+  "elementos": 154,
+  "sin_partida": 10,
+  "partidas_inferidas": 57,
+  "fuente_volumen": {
+   "Pset de Revit": 106,
+   "geometría": 48
+  },
+  "avisos": {
+   "sin partida: IFCMEMBER": 4,
+   "sin partida: IFCRAILING": 4,
+   "sin partida: Site - Grass": 1,
+   "sin partida: Roofing - Barrier": 1,
+   "sin partida: Roofing - EPDM Membrane": 1,
+   "parte agregada sin material omitida (el padre ya cuenta su volumen)": 1,
+   "elemento sin volumen": 2,
+   "sin partida: IFCSTAIRFLIGHT": 2
+  }
+ },
+ "cantidades": {
+  "acero_estructural": 2556.099,
+  "tabique_estructura": 830.857,
+  "yeso_carton": 946.643,
+  "puerta": 31.223,
+  "hormigon_estructural": 73.499,
+  "aislacion": 597.008,
+  "madera": 16.56,
+  "albanileria_bloque": 410.501,
+  "albanileria_ladrillo": 267.162,
+  "ventana": 67.324,
+  "acero_armadura": 5879.936
+ },
+ "escenarios": {
+  "automatico": {
+   "nivel_max": "automatico",
+   "eleccion": {
+    "acero_estructural": "base",
+    "tabique_estructura": "base",
+    "yeso_carton": "base",
+    "puerta": "base",
+    "hormigon_estructural": "base",
+    "aislacion": "lana_vidrio",
+    "madera": "base",
+    "albanileria_bloque": "base",
+    "albanileria_ladrillo": "base",
+    "ventana": "base",
+    "acero_armadura": "acero_eaf_aza"
+   },
+   "costo_base": 87439833,
+   "costo": 86112684,
+   "co2_base_kg": 79446,
+   "co2_kg": 65153,
+   "delta_costo": -1327150,
+   "delta_co2_kg": -14292,
+   "delta_co2_pct": -17.99
+  },
+  "revision": {
+   "nivel_max": "revision",
+   "eleccion": {
+    "acero_estructural": "base",
+    "tabique_estructura": "tabique_pino",
+    "yeso_carton": "base",
+    "puerta": "base",
+    "hormigon_estructural": "hormigon_bajo_carbono",
+    "aislacion": "lana_vidrio",
+    "madera": "base",
+    "albanileria_bloque": "base",
+    "albanileria_ladrillo": "base",
+    "ventana": "ventana_pvc",
+    "acero_armadura": "acero_eaf_aza"
+   },
+   "costo_base": 87439833,
+   "costo": 79101969,
+   "co2_base_kg": 79446,
+   "co2_kg": 46196,
+   "delta_costo": -8337865,
+   "delta_co2_kg": -33250,
+   "delta_co2_pct": -41.85
+  },
+  "tramite": {
+   "nivel_max": "tramite",
+   "eleccion": {
+    "acero_estructural": "base",
+    "tabique_estructura": "tabique_pino",
+    "yeso_carton": "base",
+    "puerta": "base",
+    "hormigon_estructural": "hormigon_bajo_carbono",
+    "aislacion": "lana_vidrio",
+    "madera": "base",
+    "albanileria_bloque": "bloque_15",
+    "albanileria_ladrillo": "bloque_hormigon",
+    "ventana": "ventana_pvc",
+    "acero_armadura": "acero_eaf_aza"
+   },
+   "costo_base": 87439833,
+   "costo": 77210740,
+   "co2_base_kg": 79446,
+   "co2_kg": 41887,
+   "delta_costo": -10229093,
+   "delta_co2_kg": -37559,
+   "delta_co2_pct": -47.28
+  }
+ },
+ "elementos": [
+  {
+   "guid": "2OrWItJ6zAwBNp0OUxK_l8",
+   "clase": "IFCBEAM",
+   "nombre": "M_W-Wide Flange:W310X60:W310X60:207325",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0549,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "acero_estructural",
+     "cantidad": 430.7887,
+     "material": "Metal - Steel - 345 MPa",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OrWItJ6zAwBNp0OUxK$8W",
+   "clase": "IFCBEAM",
+   "nombre": "M_W-Wide Flange:W410X60:W410X60:208949",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0463,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "acero_estructural",
+     "cantidad": 363.6471,
+     "material": "Metal - Steel - 345 MPa",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OrWItJ6zAwBNp0OUxK$Bq",
+   "clase": "IFCBEAM",
+   "nombre": "M_W-Wide Flange:W410X60:W410X60:209121",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0309,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "acero_estructural",
+     "cantidad": 242.4327,
+     "material": "Metal - Steel - 345 MPa",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OrWItJ6zAwBNp0OUxK$CR",
+   "clase": "IFCBEAM",
+   "nombre": "M_W-Wide Flange:W410X60:W410X60:209166",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0307,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "acero_estructural",
+     "cantidad": 241.1809,
+     "material": "Metal - Steel - 345 MPa",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OrWItJ6zAwBNp0OUxK$Dv",
+   "clase": "IFCBEAM",
+   "nombre": "M_W-Wide Flange:W310X60:W310X60:209260",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0549,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "acero_estructural",
+     "cantidad": 430.7887,
+     "material": "Metal - Steel - 345 MPa",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OrWItJ6zAwBNp0OUxK$Du",
+   "clase": "IFCBEAM",
+   "nombre": "M_W-Wide Flange:W410X60:W410X60:209261",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0463,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "acero_estructural",
+     "cantidad": 363.6471,
+     "material": "Metal - Steel - 345 MPa",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OrWItJ6zAwBNp0OUxK$Dx",
+   "clase": "IFCBEAM",
+   "nombre": "M_W-Wide Flange:W410X60:W410X60:209262",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0309,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "acero_estructural",
+     "cantidad": 242.4327,
+     "material": "Metal - Steel - 345 MPa",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OrWItJ6zAwBNp0OUxK$Dw",
+   "clase": "IFCBEAM",
+   "nombre": "M_W-Wide Flange:W410X60:W410X60:209263",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0307,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "acero_estructural",
+     "cantidad": 241.1809,
+     "material": "Metal - Steel - 345 MPa",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3bXiCStxP6Fgxdej$yc5T8",
+   "clase": "IFCCOVERING",
+   "nombre": "Compound Ceiling:Gypsum Board:187149",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 3.251,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 57.0343,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 57.0343,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3bXiCStxP6Fgxdej$yc503",
+   "clase": "IFCCOVERING",
+   "nombre": "Compound Ceiling:Gypsum Board:187462",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1811,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 3.1764,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 3.1764,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3bXiCStxP6Fgxdej$yc50B",
+   "clase": "IFCCOVERING",
+   "nombre": "Compound Ceiling:Gypsum Board:187470",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1811,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 3.1764,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 3.1764,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3bXiCStxP6Fgxdej$yc50U",
+   "clase": "IFCCOVERING",
+   "nombre": "Compound Ceiling:Gypsum Board:187483",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.1919,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 3.3672,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 3.3672,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3bXiCStxP6Fgxdej$yc50n",
+   "clase": "IFCCOVERING",
+   "nombre": "Compound Ceiling:Gypsum Board:187508",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 3.2181,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 56.4575,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 56.4575,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3bXiCStxP6Fgxdej$yc52o",
+   "clase": "IFCCOVERING",
+   "nombre": "Compound Ceiling:Gypsum Board:187639",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.2565,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 22.0432,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 22.0432,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3bXiCStxP6Fgxdej$yc554",
+   "clase": "IFCCOVERING",
+   "nombre": "Compound Ceiling:Gypsum Board:187649",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.2565,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 22.0432,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 22.0432,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3bXiCStxP6Fgxdej$yc55E",
+   "clase": "IFCCOVERING",
+   "nombre": "Compound Ceiling:Gypsum Board:187659",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.3839,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 6.735,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.735,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3bXiCStxP6Fgxdej$yc55M",
+   "clase": "IFCCOVERING",
+   "nombre": "Compound Ceiling:Gypsum Board:187667",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.5302,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 9.3019,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 9.3019,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3bXiCStxP6Fgxdej$yc55U",
+   "clase": "IFCCOVERING",
+   "nombre": "Compound Ceiling:Gypsum Board:187675",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.3839,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 6.735,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.735,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3bXiCStxP6Fgxdej$yc55c",
+   "clase": "IFCCOVERING",
+   "nombre": "Compound Ceiling:Gypsum Board:187683",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.5302,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 9.3019,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 9.3019,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3bXiCStxP6Fgxdej$yc55k",
+   "clase": "IFCCOVERING",
+   "nombre": "Compound Ceiling:Gypsum Board:187691",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.2565,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 22.0432,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 22.0432,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3bXiCStxP6Fgxdej$yc55m",
+   "clase": "IFCCOVERING",
+   "nombre": "Compound Ceiling:Gypsum Board:187701",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.2565,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 22.0432,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 22.0432,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlRGQ",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Flush:1250mm x 2010mm:1250mm x 2010mm:146596",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.1487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 2.9246,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlRH8",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Flush:1250mm x 2010mm:1250mm x 2010mm:146678",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.1487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 2.9246,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlS8Z",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Flush:0762 x 2032mm:0762 x 2032mm:150173",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 0.0979,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.9267,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlS9F",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Flush:0762 x 2032mm:0762 x 2032mm:150257",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 0.0979,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.9267,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlSFK",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Flush:0864 x 2032mm:0864 x 2032mm:150378",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 0.1088,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 2.1417,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlSDm",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Flush:0864 x 2032mm:0864 x 2032mm:150478",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 0.1088,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 2.1417,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUuXp",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Flush:0864 x 2032mm:0864 x 2032mm:159734",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 0.1088,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 2.1417,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUvVV",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Flush:0864 x 2032mm:0864 x 2032mm:159834",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 0.1088,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 2.1417,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUvR4",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Flush:0864 x 2032mm:0864 x 2032mm:160065",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 0.1088,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 2.1417,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUvPL",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Flush:0864 x 2032mm:0864 x 2032mm:160208",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 0.1088,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 2.1417,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1s1jVhK8z0pgKYcr9jt781",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Glass 1:0813 x 2420mm:0813 x 2420mm:171853",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0621,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 2.4086,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1s1jVhK8z0pgKYcr9jt7AB",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Glass 1:0813 x 2420mm:0813 x 2420mm:171975",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0621,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 2.4086,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1aj$VJZFn2TxepZUBcKp$i",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Flush:0762 x 2032mm:0762 x 2032mm:203720",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 0.0979,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.9267,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1aj$VJZFn2TxepZUBcKpac",
+   "clase": "IFCDOOR",
+   "nombre": "M_Single-Flush:0762 x 2032mm:0762 x 2032mm:204034",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 0.0979,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "puerta",
+     "cantidad": 1.9267,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "0kF45Qs8L9PAM9kmb1lT5d",
+   "clase": "IFCFOOTING",
+   "nombre": "Wall Foundation:Bearing Footing - 900 x 300:186596",
+   "piso": "T/FDN",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 4.9364,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 4.9364,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "0kF45Qs8L9PAM9kmb1lT5l",
+   "clase": "IFCFOOTING",
+   "nombre": "Wall Foundation:Bearing Footing - 900 x 300:186604",
+   "piso": "T/FDN",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.2634,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 2.2634,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "0kF45Qs8L9PAM9kmb1lT5t",
+   "clase": "IFCFOOTING",
+   "nombre": "Wall Foundation:Bearing Footing - 900 x 300:186612",
+   "piso": "T/FDN",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 4.6934,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 4.6934,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "0kF45Qs8L9PAM9kmb1lT5$",
+   "clase": "IFCFOOTING",
+   "nombre": "Wall Foundation:Bearing Footing - 900 x 300:186620",
+   "piso": "T/FDN",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 2.0204,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 2.0204,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "0kF45Qs8L9PAM9kmb1lT2B",
+   "clase": "IFCFOOTING",
+   "nombre": "Wall Foundation:Bearing Footing - 900 x 300:186632",
+   "piso": "T/FDN",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 1.1317,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 1.1317,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "0kF45Qs8L9PAM9kmb1lT2N",
+   "clase": "IFCFOOTING",
+   "nombre": "Wall Foundation:Bearing Footing - 900 x 300:186644",
+   "piso": "T/FDN",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.594,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.594,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "0kF45Qs8L9PAM9kmb1lT2Z",
+   "clase": "IFCFOOTING",
+   "nombre": "Wall Foundation:Bearing Footing - 900 x 300:186656",
+   "piso": "T/FDN",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.8887,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.8887,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1gtrSK5QnDuxDwygd0EDGO",
+   "clase": "IFCMEMBER",
+   "nombre": "Stair:Residential - 200mm Max Riser 250mm Tread:151086:1",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0926,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "34qUFGjJzFKwVWpXe2dTPt",
+   "clase": "IFCMEMBER",
+   "nombre": "Stair:Residential - 200mm Max Riser 250mm Tread:151086:2",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0926,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "01KzA4SPn5IOODwLEb5RNY",
+   "clase": "IFCMEMBER",
+   "nombre": "Stair:Residential - 200mm Max Riser 250mm Tread:198878:1",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0926,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "37Fy90kSD2PvviizyM7EKl",
+   "clase": "IFCMEMBER",
+   "nombre": "Stair:Residential - 200mm Max Riser 250mm Tread:198878:2",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.0926,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "0wkEuT1wr1kOyafLY4v_PL",
+   "clase": "IFCRAILING",
+   "nombre": "Railing:900mm Handrail Only:151162",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 0.0062,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "0wkEuT1wr1kOyafLY4v_PH",
+   "clase": "IFCRAILING",
+   "nombre": "Railing:1100mm Guard Rail:151166",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 15.8161,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "21ldoMpbP4VfsJ0XGY_34P",
+   "clase": "IFCRAILING",
+   "nombre": "Railing:900mm Handrail Only:198880",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 0.0041,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "21ldoMpbP4VfsJ0XGY_335",
+   "clase": "IFCRAILING",
+   "nombre": "Railing:1100mm Guard Rail:198972",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 9.2612,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "0jf0rYHfX3RAB3bSIRjmxl",
+   "clase": "IFCROOF",
+   "nombre": "Basic Roof:Live Roof over Wood Joist Flat Roof:184483",
+   "piso": "Roof",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 60.7472,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "aislacion",
+     "cantidad": 132.926,
+     "material": "Insulation / Thermal Barriers - Rigid insulation",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 2.5256,
+     "material": "Wood - Sheathing - plywood",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 4.562,
+     "material": "Wood - Dimensional Lumber",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FK4F",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:127mm Slab on Grade:141232",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 8.2271,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 8.2271,
+     "material": "Concrete",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FKcz",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:127mm Slab on Grade:143106",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 8.2431,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 8.2431,
+     "material": "Concrete",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlRqU",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Residential - Wood Joist with Subflooring:144800",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 18.0649,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 1.1254,
+     "material": "Wood - Sheathing - plywood",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 2.0327,
+     "material": "Wood - Dimensional Lumber",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlRrM",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Residential - Wood Joist with Subflooring:144872",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 18.0968,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 1.1273,
+     "material": "Wood - Sheathing - plywood",
+     "inferido": false
+    },
+    {
+     "partida": "madera",
+     "cantidad": 2.0363,
+     "material": "Wood - Dimensional Lumber",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUtC0",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Wood:169093",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.4188,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 0.3527,
+     "material": "Wood - Flooring",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 22.0432,
+     "material": "Insulation / Thermal Barriers - Semi-rigid insulation",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUtDX",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Wood:169188",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.4188,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 0.3527,
+     "material": "Wood - Flooring",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 22.0432,
+     "material": "Insulation / Thermal Barriers - Semi-rigid insulation",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUtBP",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Wood:169308",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.4193,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 0.3531,
+     "material": "Wood - Flooring",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 22.0691,
+     "material": "Insulation / Thermal Barriers - Semi-rigid insulation",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUt8F",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Wood:169354",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.4188,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 0.3527,
+     "material": "Wood - Flooring",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 22.0432,
+     "material": "Insulation / Thermal Barriers - Semi-rigid insulation",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUt8s",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Wood:169395",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.137,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 0.1154,
+     "material": "Wood - Flooring",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 7.2109,
+     "material": "Insulation / Thermal Barriers - Semi-rigid insulation",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUt5W",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Wood:169701",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.137,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 0.1154,
+     "material": "Wood - Flooring",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 7.2109,
+     "material": "Insulation / Thermal Barriers - Semi-rigid insulation",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUt2f",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Ceramic Tile:169772",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0824,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0634,
+     "material": "Ceramic Tile",
+     "inferido": true
+    },
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.019,
+     "material": "Masonry - Grout",
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUt0F",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Ceramic Tile:169866",
+   "piso": "Level 2",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0824,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0634,
+     "material": "Ceramic Tile",
+     "inferido": true
+    },
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.019,
+     "material": "Masonry - Grout",
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUtxr",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Wood:170352",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.8958,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 0.7544,
+     "material": "Wood - Flooring",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 47.1499,
+     "material": "Insulation / Thermal Barriers - Semi-rigid insulation",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUtoa",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Ceramic Tile:170785",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.1684,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1295,
+     "material": "Ceramic Tile",
+     "inferido": true
+    },
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0389,
+     "material": "Masonry - Grout",
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUtjR",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Ceramic Tile:171230",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0411,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0316,
+     "material": "Ceramic Tile",
+     "inferido": true
+    },
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0095,
+     "material": "Masonry - Grout",
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUtju",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Ceramic Tile:171261",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.0411,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0316,
+     "material": "Ceramic Tile",
+     "inferido": true
+    },
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0095,
+     "material": "Masonry - Grout",
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUtgP",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Wood:171292",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.8959,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "madera",
+     "cantidad": 0.7544,
+     "material": "Wood - Flooring",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 47.1501,
+     "material": "Insulation / Thermal Barriers - Semi-rigid insulation",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2OBrcmyk58NupXoVOHUten",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:Finish Floor - Ceramic Tile:171444",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 0.1684,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.1295,
+     "material": "Ceramic Tile",
+     "inferido": true
+    },
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.0389,
+     "material": "Masonry - Grout",
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1CZILmCaHETO8tf3SgGEWh",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:150mm Exterior Slab on Grade:216507",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 3.813,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 3.813,
+     "material": "Concrete - Cast In Situ",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1CZILmCaHETO8tf3SgGEXu",
+   "clase": "IFCSLAB",
+   "nombre": "Floor:150mm Exterior Slab on Grade:216552",
+   "piso": "Level 1",
+   "portante": true,
+   "externo": false,
+   "volumen_m3": 3.813,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 3.813,
+     "material": "Concrete - Cast In Situ",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1oKjKg9PD3fP1iIwXLh3lK",
+   "clase": "IFCSTAIRFLIGHT",
+   "nombre": "Stair:Residential - 200mm Max Riser 250mm Tread:151086:1",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.2084,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "3KMJUyUe9DfQ2FOCd5ZoiN",
+   "clase": "IFCSTAIRFLIGHT",
+   "nombre": "Stair:Residential - 200mm Max Riser 250mm Tread:198878:1",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": null,
+   "volumen_m3": 0.2084,
+   "fuente_volumen": "geometría",
+   "partidas": []
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FKau",
+   "clase": "IFCWALL",
+   "nombre": "Basic Wall:Party Wall - CMU Residential Unit Dimising Wall:143239",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 25.8301,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 46.9638,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 46.9638,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 46.9638,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 46.9638,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 46.9638,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 46.9638,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FNtn",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Exterior - Brick on Block:138062",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 5.6761,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 13.6118,
+     "material": "Masonry - Brick",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 13.6118,
+     "material": "Insulation / Thermal Barriers - Rigid insulation",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 13.6118,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 13.6118,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 13.6118,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FNqI",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Exterior - Brick on Block:138157",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 20.7352,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 49.7248,
+     "material": "Masonry - Brick",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 49.7248,
+     "material": "Insulation / Thermal Barriers - Rigid insulation",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 49.7248,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 49.7248,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 49.7248,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FNr2",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Exterior - Brick on Block:138237",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 5.1371,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 12.3191,
+     "material": "Masonry - Brick",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 12.3191,
+     "material": "Insulation / Thermal Barriers - Rigid insulation",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 12.3191,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 12.3191,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 12.3191,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FNhv",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Exterior - Brick on Block:138310",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 20.1962,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 48.4321,
+     "material": "Masonry - Brick",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 48.4321,
+     "material": "Insulation / Thermal Barriers - Rigid insulation",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 48.4321,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 48.4321,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 48.4321,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FNld",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):138584",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 1.2418,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.0145,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 10.0145,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.0145,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FNau",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):139143",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.82,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.613,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 6.613,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.613,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FNbT",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Party Wall - CMU Residential Unit Dimising Wall:139234",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 5.7887,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.5249,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 10.5249,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 10.5249,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 10.5249,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 10.5249,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.5249,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FKRi",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Party Wall - CMU Residential Unit Dimising Wall:139347",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 5.7887,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.5249,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 10.5249,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 10.5249,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 10.5249,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 10.5249,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.5249,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FKRH",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Party Wall - CMU Residential Unit Dimising Wall:139374",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 2.0107,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 3.6559,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 3.6559,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 3.6559,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 3.6559,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 3.6559,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 3.6559,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FKST",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):139682",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.82,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.613,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 6.613,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.613,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FKIu",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):139783",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.5046,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.0695,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 4.0695,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.0695,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FKGS",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):139939",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 1.2418,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.0145,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 10.0145,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.0145,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FK80",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Foundation - Concrete (417mm):140479",
+   "piso": "T/FDN",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 4.587,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 4.587,
+     "material": "Concrete - Cast In Situ",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FK9N",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Foundation - Concrete (417mm):140520",
+   "piso": "T/FDN",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 9.0609,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 9.0609,
+     "material": "Concrete - Cast In Situ",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FKEr",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Foundation - Concrete (417mm):140554",
+   "piso": "T/FDN",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 4.3696,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 4.3696,
+     "material": "Concrete - Cast In Situ",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FKE5",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Foundation - Concrete (417mm):140602",
+   "piso": "T/FDN",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 8.8435,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 8.8435,
+     "material": "Concrete - Cast In Situ",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FK3E",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Foundation - Concrete (435mm):140913",
+   "piso": "T/FDN",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 2.284,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 2.284,
+     "material": "Concrete - Cast In Situ",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FK04",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Foundation - Concrete (435mm):140987",
+   "piso": "T/FDN",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 2.284,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 2.284,
+     "material": "Concrete - Cast In Situ",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FK1b",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Foundation - Concrete (435mm):141018",
+   "piso": "T/FDN",
+   "portante": true,
+   "externo": true,
+   "volumen_m3": 0.8622,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "hormigon_estructural",
+     "cantidad": 0.8622,
+     "material": "Concrete - Cast In Situ",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FLQD",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Exterior - Brick on Block:143410",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 6.546,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 15.6978,
+     "material": "Masonry - Brick",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 15.6978,
+     "material": "Insulation / Thermal Barriers - Rigid insulation",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 15.6978,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 15.6978,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 15.6978,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FLR9",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Exterior - Brick on Block:143478",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 16.7416,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 40.1478,
+     "material": "Masonry - Brick",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 40.1478,
+     "material": "Insulation / Thermal Barriers - Rigid insulation",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 40.1478,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 40.1478,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 40.1478,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FLOH",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Exterior - Brick on Block:143534",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 6.546,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 15.6978,
+     "material": "Masonry - Brick",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 15.6978,
+     "material": "Insulation / Thermal Barriers - Rigid insulation",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 15.6978,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 15.6978,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 15.6978,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FLPP",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Exterior - Brick on Block:143590",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 16.7416,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 40.1478,
+     "material": "Masonry - Brick",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 40.1478,
+     "material": "Insulation / Thermal Barriers - Rigid insulation",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 40.1478,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 40.1478,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 40.1478,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FLTF",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):143856",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.6599,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.3219,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 5.3219,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.3219,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FLIE",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):143921",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 1.7328,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 13.974,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 13.974,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 13.974,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FLJd",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):143960",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.4889,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 3.9429,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 3.9429,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 3.9429,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FLMr",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Plumbing (152mm Stud):144138",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.8639,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.6951,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 4.6951,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.6951,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FLKI",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):144301",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.5822,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.6951,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 4.6951,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.6951,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FL8v",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):144518",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.6599,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.3219,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 5.3219,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.3219,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FL9r",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):144586",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 1.7328,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 13.974,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 13.974,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 13.974,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FL96",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):144633",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.4889,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 3.9429,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 3.9429,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 3.9429,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FLEJ",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):144684",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.5822,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.6951,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 4.6951,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.6951,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "2O2Fr$t4X7Zf8NOew3FLCm",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Plumbing (152mm Stud):144783",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.8639,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.6951,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 4.6951,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.6951,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0jf0rYHfX3RAB3bSIRjmmy",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Exterior - Brick on Block:184944",
+   "piso": "Roof",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 2.2348,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 5.3592,
+     "material": "Masonry - Brick",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 5.3592,
+     "material": "Insulation / Thermal Barriers - Rigid insulation",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 5.3592,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 5.3592,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.3592,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0jf0rYHfX3RAB3bSIRjmpw",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Exterior - Brick on Block:185014",
+   "piso": "Roof",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 4.4145,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 10.5862,
+     "material": "Masonry - Brick",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 10.5862,
+     "material": "Insulation / Thermal Barriers - Rigid insulation",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 10.5862,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 10.5862,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.5862,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0jf0rYHfX3RAB3bSIRjmoa",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Exterior - Brick on Block:185064",
+   "piso": "Roof",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 2.1289,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 5.1052,
+     "material": "Masonry - Brick",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 5.1052,
+     "material": "Insulation / Thermal Barriers - Rigid insulation",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 5.1052,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 5.1052,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 5.1052,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0jf0rYHfX3RAB3bSIRjmr1",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Exterior - Brick on Block:185101",
+   "piso": "Roof",
+   "portante": false,
+   "externo": true,
+   "volumen_m3": 4.3086,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "albanileria_ladrillo",
+     "cantidad": 10.3323,
+     "material": "Masonry - Brick",
+     "inferido": false
+    },
+    {
+     "partida": "aislacion",
+     "cantidad": 10.3323,
+     "material": "Insulation / Thermal Barriers - Rigid insulation",
+     "inferido": false
+    },
+    {
+     "partida": "albanileria_bloque",
+     "cantidad": 10.3323,
+     "material": "Masonry - Concrete Block",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 10.3323,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.3323,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0iEHWY1$XA8eQeeULq4jZ1",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (152 mm Stud):189074",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 1.8493,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 12.1666,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 12.1666,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0iEHWY1$XA8eQeeULq4j_U",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (152 mm Stud):189901",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 1.0098,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 6.6433,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.6433,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0iEHWY1$XA8eQeeULq4jpl",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):190140",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.5046,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.0695,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 4.0695,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 4.0695,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0iEHWY1$XA8eQeeULq4jDb",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (152 mm Stud):190774",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.975,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 6.4145,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 6.4145,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0iEHWY1$XA8eQeeULq4jE6",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (152 mm Stud):190933",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 1.7848,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 11.7418,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 11.7418,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0dxE1Sy6nDqfpDb5vIMNiA",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (152 mm Stud):193247",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 1.6409,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 10.7952,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.7952,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "0dxE1Sy6nDqfpDb5vIMN_Z",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (152 mm Stud):194166",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 1.6409,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 10.7952,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 10.7952,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1aj$VJZFn2TxepZUBcKpvt",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):203347",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.356,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 2.8712,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 2.8712,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 2.8712,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1aj$VJZFn2TxepZUBcKpZw",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):203998",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.356,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 2.8712,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 2.8712,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 2.8712,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1aj$VJZFn2TxepZUBcKpee",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):204300",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.2103,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 1.6958,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 1.6958,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 1.6958,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1aj$VJZFn2TxepZUBcKphf",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Partition (92mm Stud):204493",
+   "piso": "Level 1",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.2103,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "yeso_carton",
+     "cantidad": 1.6958,
+     "material": "Plasterboard",
+     "inferido": false
+    },
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 1.6958,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 1.6958,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Y4YRln2r91vflHcHE5IVS",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (38 mm Stud):217414",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.0168,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 0.3119,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 0.3119,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Y4YRln2r91vflHcHE5IVT",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (38 mm Stud):217415",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.0177,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 0.3269,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 0.3269,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Y4YRln2r91vflHcHE5IVI",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (38 mm Stud):217416",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.0168,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 0.3119,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 0.3119,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Y4YRln2r91vflHcHE5IVJ",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (38 mm Stud):217417",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.0177,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 0.3269,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 0.3269,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Y4YRln2r91vflHcHE5ITp",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (38 mm Stud):217577",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.0168,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 0.3119,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 0.3119,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Y4YRln2r91vflHcHE5ITm",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (38 mm Stud):217578",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.0177,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 0.3269,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 0.3269,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Y4YRln2r91vflHcHE5ITn",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (38 mm Stud):217579",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.0168,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 0.3119,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 0.3119,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "3Y4YRln2r91vflHcHE5ITs",
+   "clase": "IFCWALLSTANDARDCASE",
+   "nombre": "Basic Wall:Interior - Furring (38 mm Stud):217580",
+   "piso": "Level 2",
+   "portante": false,
+   "externo": false,
+   "volumen_m3": 0.0177,
+   "fuente_volumen": "Pset de Revit",
+   "partidas": [
+    {
+     "partida": "tabique_estructura",
+     "cantidad": 0.3269,
+     "material": "Metal - Stud Layer",
+     "inferido": false
+    },
+    {
+     "partida": "yeso_carton",
+     "cantidad": 0.3269,
+     "material": "Plasterboard",
+     "inferido": false
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlR72",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:4835mm x 2420mm:4835mm x 2420mm:145788",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.3373,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 11.7007,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlRBU",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:4835mm x 2420mm:4835mm x 2420mm:146016",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.3373,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 11.7007,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlRLx",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:750mm x 2200mm:750mm x 2200mm:146885",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0987,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.65,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlRRL",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:750mm x 2200mm:750mm x 2200mm:147051",
+   "piso": "Level 1",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0987,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.65,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlSXO",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:2800mm x 2410mm:2800mm x 2410mm:147686",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.2218,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 6.748,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlSga",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:819mm x 759mm:819mm x 759mm:147994",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.6216,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlSp1",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Casement:819mm x 759mm:819mm x 759mm:148607",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0489,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.6216,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlSnC",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:819mm x 759mm:819mm x 759mm:148722",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.6216,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlS_W",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:2800mm x 2410mm:2800mm x 2410mm:149278",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.2218,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 6.748,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlS2V",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:819mm x 759mm:819mm x 759mm:149537",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.6216,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlS1M",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Casement:819mm x 759mm:819mm x 759mm:149736",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0489,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.6216,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1hOSvn6df7F8_7GcBWlS4Q",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:819mm x 759mm:819mm x 759mm:149924",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.6216,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1l0GAJtRTFv8$zmKJOH4$e",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:2800mm x 2410mm:2800mm x 2410mm:180318",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.2218,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 6.748,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1l0GAJtRTFv8$zmKJOH4u1",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:819mm x 759mm:819mm x 759mm:180663",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.6216,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1l0GAJtRTFv8$zmKJOH4qs",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:819mm x 759mm:819mm x 759mm:180864",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.6216,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1l0GAJtRTFv8$zmKJOH4oq",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Casement:819mm x 759mm:819mm x 759mm:180994",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0489,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.6216,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1l0GAJtRTFv8$zmKJOH4pU",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:2800mm x 2410mm:2800mm x 2410mm:181096",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.2218,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 6.748,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1l0GAJtRTFv8$zmKJOH4kJ",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:819mm x 759mm:819mm x 759mm:181285",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.6216,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1l0GAJtRTFv8$zmKJOH4gQ",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Casement:819mm x 759mm:819mm x 759mm:181548",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0489,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.6216,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1l0GAJtRTFv8$zmKJOH4hv",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:819mm x 759mm:819mm x 759mm:181583",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0487,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 0.6216,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1l0GAJtRTFv8$zmKJOH4aS",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:750mm x 2200mm:750mm x 2200mm:181930",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0987,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.65,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1l0GAJtRTFv8$zmKJOH4ZZ",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Fixed:750mm x 2200mm:750mm x 2200mm:182101",
+   "piso": "Level 2",
+   "portante": null,
+   "externo": true,
+   "volumen_m3": 0.0987,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.65,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1Eo2$BaHX42AEkDvQQDocD",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Skylight:1180 x 1170mm:1180 x 1170mm:185337",
+   "piso": "Roof",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 6.5459,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.4358,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  },
+  {
+   "guid": "1Eo2$BaHX42AEkDvQQDoy2",
+   "clase": "IFCWINDOW",
+   "nombre": "M_Skylight:1180 x 1170mm:1180 x 1170mm:185718",
+   "piso": "Roof",
+   "portante": null,
+   "externo": false,
+   "volumen_m3": 4.4017,
+   "fuente_volumen": "geometría",
+   "partidas": [
+    {
+     "partida": "ventana",
+     "cantidad": 1.4358,
+     "material": null,
+     "inferido": true
+    }
+   ]
+  }
+ ]
+}
